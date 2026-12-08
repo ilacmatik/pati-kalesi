@@ -28,20 +28,32 @@ Her görsel Flow ile üretilir ve bu klasöre kaydedilir. Adımlar sırayla gide
 - [x] Fare kaptanı (mini boss, göz bantlı, çatallı) → `dusmanlar/fare-kaptan.jpg`
 - [x] Sokak köpeği (orta boy, hızlı, bandanalı) → `dusmanlar/sokak-kopegi.jpg`
 
-## Adım 3 — Kale gelişim aşamaları (aynı açı, aynı bahçe)
-Stil: izometrik diorama (kare çim parçası, açık krem arka plan). Her seviyede bir önceki seviye Ingredients olarak eklenir.
+## Adım 3A — Kale parçaları (oyun içi, Lego mantığı)
+Oyundaki kale parça parça kurulur; her parça ayrı görsel, kod haritaya dizer. Yükseltilen parçanın sadece görseli değişir.
+Kural: tek parça, 45° izometrik, ortalanmış, düz beyaz arka plan, zemin yok, yazı yok. Ingredients: `kale/kale-1-karton.jpg` (malzeme/stil referansı) + aynı malzemenin ilk parçası.
+
+| Parça | Karton | Tahta | Taş |
+|---|---|---|---|
+| Düz duvar | [ ] `parcalar/duvar-karton.jpg` | [ ] `parcalar/duvar-tahta.jpg` | [ ] `parcalar/duvar-tas.jpg` |
+| Köşe duvar | [ ] `parcalar/kose-karton.jpg` | [ ] `parcalar/kose-tahta.jpg` | [ ] `parcalar/kose-tas.jpg` |
+| Kule | [ ] `parcalar/kule-karton.jpg` | [ ] `parcalar/kule-tahta.jpg` | [ ] `parcalar/kule-tas.jpg` |
+| Kapı | [ ] `parcalar/kapi-karton.jpg` | [ ] `parcalar/kapi-tahta.jpg` | [ ] `parcalar/kapi-tas.jpg` |
+
+- [ ] Zemin: çim karo → `parcalar/zemin-cim.jpg`
+- [ ] Zemin: toprak yol karo → `parcalar/zemin-yol.jpg`
+
+## Adım 3B — Kale seviye bilgilendirme ekranları (diorama)
+"Kale Seviye X'e yükseldi!" ekranında gösterilir; bölüm haritasında ikon olarak da kullanılır. Stil: izometrik diorama, her seviyede bir öncekini Ingredients olarak ekle.
 İlk deneme (gerçekçi, alt açı, kullanılmadı): `kale/kale-0-deneme-1-gercekci.jpg` — hikaye sahnesi olarak kullanılabilir.
-- [x] Seviye 0: Yıkık karton kulübe (diorama stili) ⭐ referans → `kale/kale-0-yikik.jpg`
-- [ ] Seviye 1: Karton kutu kale → `kale/kale-1-karton.jpg`
-- [ ] Seviye 2: Tahta çitli kale → `kale/kale-2-tahta.jpg`
+- [x] Seviye 0: Yıkık karton kulübe → `kale/kale-0-yikik.jpg` ⭐ referans
+- [x] Seviye 1: Karton kale → `kale/kale-1-karton.jpg`
+- [ ] Seviye 2: Tahta kale → `kale/kale-2-tahta.jpg`
 - [ ] Seviye 3: Taş surlu kale → `kale/kale-3-tas.jpg`
 - [ ] Seviye 4: Bayraklı büyük kale → `kale/kale-4-tam.jpg`
 - [ ] Hasarlı kale (saldırı altında) → `kale/kale-hasarli.jpg`
-- [ ] Yıkılmış kale (yenilgi) → `kale/kale-yenilgi.jpg`
+- [ ] Yıkılmış kale (yenilgi ekranı) → `kale/kale-yenilgi.jpg`
 
 ## Adım 4 — Yapılar
-- [ ] Yumak kulesi seviye 1-2-3 → `yapilar/kule-1.jpg` …
-- [ ] Kapı: karton / tahta / taş → `yapilar/kapi-1.jpg` …
 - [ ] Satış tezgahı → `yapilar/tezgah.jpg`
 - [ ] Balık deposu → `yapilar/depo.jpg`
 
