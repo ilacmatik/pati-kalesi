@@ -30,10 +30,10 @@ Kedi krallığını farelerden ve köpeklerden koruyan, kaynak topla → taşı 
 ## 3. Karakterler
 | Dosya | Karakter | Rol |
 |---|---|---|
-| `assets/concept/kral-tekir-ana.jpg` | Kral Tekir (önden) | Oyuncu karakteri — **ana referans** |
-| `assets/concept/kral-tekir-merakli.jpg` | Kral Tekir (yukarı bakan) | Hikaye/ödül anları |
-| `assets/concept/fare-mizrakci.jpg` | Mızraklı fare er | Temel düşman (deri zırhlı, menzilli dürtme) |
-| `assets/concept/fare-kilicli.jpg` | Kılıçlı fare | Hızlı düşman |
+| `assets/arsiv/karakterler/kral-tekir-ana.jpg` | Kral Tekir (önden) | Oyuncu karakteri — **ana referans** |
+| `assets/arsiv/karakterler/kral-tekir-merakli.jpg` | Kral Tekir (yukarı bakan) | Hikaye/ödül anları |
+| `assets/arsiv/dusmanlar/fare-mizrakci.jpg` | Mızraklı fare er | Temel düşman (deri zırhlı, menzilli dürtme) |
+| `assets/arsiv/dusmanlar/fare-kilicli.jpg` | Kılıçlı fare | Hızlı düşman |
 
 ### Yapılacak karakterler
 - [ ] Buldok komutan / Kral Buldok (boss)
@@ -104,16 +104,8 @@ Pixar-style 3D game icon, shiny golden canned fish coin, glossy, soft lighting, 
 Game logo text "Pati Kalesi", playful bold 3D letters, golden with paw print and crown, mobile game title style, white background
 ```
 
-## 8. Toplanacak görseller (MVP)
-- [x] Kral Tekir
-- [x] Fare askerleri (2 tip)
-- [ ] Buldok komutan
-- [ ] Logo
-- [ ] Menü arka planı
-- [ ] İkonlar: konserve, yumak, kılçık, süt
-- [ ] Hikaye ara sahneleri (2–3)
-- [ ] Yumakçı kedi (kule birimi)
-- [ ] Yavru kedi müşteri
+## 8. Görsel arşivi
+Tüm görseller ve adım adım yapılacaklar listesi: [`assets/arsiv/GORSEL-LISTESI.md`](../assets/arsiv/GORSEL-LISTESI.md)
 
 ## 9. Açık sorular
 - Bölümlü mü, sonsuz dalga mı? (Öneri: bölümlü + Yeni Oyun+)
