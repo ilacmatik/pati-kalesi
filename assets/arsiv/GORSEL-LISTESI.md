@@ -70,6 +70,17 @@ Her görsel Flow ile üretilir ve bu klasöre kaydedilir. Adımlar sırayla gide
 - [ ] Final: Kral Buldok ile yüzleşme → `sahneler/final.jpg`
 - [ ] Mutlu son → `sahneler/mutlu-son.jpg`
 
+## Adım 8 — Animasyon videoları (Flow video → kareler → sprite animasyonu)
+Beyaz arka plan, sabit kamera, yandan görünüş, döngülü. Videoları ben karelere bölüp arka planı silerim.
+- [ ] Kral Tekir — yürüme → `animasyon/kral-yurume.mp4`
+- [ ] Kral Tekir — kılıç saldırısı → `animasyon/kral-saldiri.mp4`
+- [ ] Kral Tekir — bekleme (nefes alma) → `animasyon/kral-bekleme.mp4`
+- [ ] Yumakçı — yumak fırlatma → `animasyon/yumakci-atis.mp4`
+- [ ] Fare — koşma → `animasyon/fare-kosma.mp4`
+- [ ] Buldok — yürüme → `animasyon/buldok-yurume.mp4`
+
+Diğer tüm karakterler kodla canlandırılır: zıplayarak yürüme, sallanma, vuruşta büyüme, hasarda beyaz parlama, ölünce toz bulutu.
+
 ---
 
 ## Prototip görünüm

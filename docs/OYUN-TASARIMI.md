@@ -27,6 +27,11 @@ Kedi krallığını farelerden ve köpeklerden koruyan, kaynak topla → taşı 
 | Kılıç | Tahta |
 | Düşman vurgusu | Kırmızı tüy, paslı demir miğfer |
 
+### Animasyon yaklaşımı
+1. **Kodla canlandırma (tüm karakterler):** Flow görselleri düz sprite olarak kullanılır; yürüme = zıplama + sağa sola sallanma, saldırı = ileri atılma + büyüme, hasar = beyaz parlama + titreme, ölüm = toz bulutu + konserve düşmesi, taşıma = sırttaki yığının gecikmeli sallanması, bekleme = nefes alma.
+2. **Flow videosundan kare animasyonu (önce Kral Tekir):** Beyaz arka planda döngülü yürüme/saldırı videosu → ffmpeg ile karelere bölünür → arka plan silinir → sprite animasyonu.
+3. **Gerçek 3D model (ileride):** Görselden 3D model + otomatik iskelet; oyun tutarsa.
+
 ## 3. Karakterler
 | Dosya | Karakter | Rol |
 |---|---|---|
