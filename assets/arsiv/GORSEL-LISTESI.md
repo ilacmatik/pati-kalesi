@@ -14,10 +14,11 @@ Her görsel Flow ile üretilir ve bu klasöre kaydedilir. Adımlar sırayla gide
 ## Adım 1 — Kedi karakterleri
 - [x] Kral Tekir (önden) → `karakterler/kral-tekir-ana.jpg` ⭐ ana referans
 - [x] Kral Tekir (meraklı) → `karakterler/kral-tekir-merakli.jpg`
-- [ ] Yumakçı kedi (kulede yün atan, taçsız, farklı renk) → `karakterler/yumakci.jpg`
-- [ ] Pençeci kedi (kapı bekçisi, iri, kalkanlı) → `karakterler/penceci.jpg`
-- [ ] İşçi kedi (sırtında yük taşıyan) → `karakterler/isci.jpg`
-- [ ] Yavru kedi müşteriler (2–3 farklı renk) → `karakterler/yavru-1.jpg` …
+- [x] Yumakçı kedi (kulede yün atan, taçsız, gri tekir) → `karakterler/yumakci.jpg`
+- [x] Pençeci kedi (kapı bekçisi, tencere kapağı kalkanlı) → `karakterler/penceci.jpg`
+- [x] İşçi kedi (hasır şapkalı, sırtında konserve) → `karakterler/isci.jpg`
+- [x] Yavru kedi müşteri, beyaz → `karakterler/yavru-1.jpg`
+- [ ] Yavru kedi müşteri, 2–3 farklı renk daha → `karakterler/yavru-2.jpg` …
 
 ## Adım 2 — Düşmanlar
 - [x] Mızraklı fare → `dusmanlar/fare-mizrakci.jpg` (temel düşman)
@@ -68,3 +69,8 @@ Her görsel Flow ile üretilir ve bu klasöre kaydedilir. Adımlar sırayla gide
 - [ ] Bölüm 2–4 girişleri (sokak, liman, çiftlik) → `sahneler/bolum-2-giris.jpg` …
 - [ ] Final: Kral Buldok ile yüzleşme → `sahneler/final.jpg`
 - [ ] Mutlu son → `sahneler/mutlu-son.jpg`
+
+---
+
+## Prototip görünüm
+- [x] v1 ekran taslağı (dikey telefon) → `docs/prototip/prototip-v1.jpg`
