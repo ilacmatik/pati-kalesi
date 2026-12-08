@@ -30,13 +30,14 @@ Her görsel Flow ile üretilir ve bu klasöre kaydedilir. Adımlar sırayla gide
 
 ## Adım 3A — Kale parçaları (oyun içi, Lego mantığı)
 Oyundaki kale parça parça kurulur; her parça ayrı görsel, kod haritaya dizer. Yükseltilen parçanın sadece görseli değişir.
+Köşelerde ayrı köşe parçası yok: **köşeye kule konur** (test: `docs/prototip/kose-kule-test.jpg`). Diğer yön için duvar aynalanır.
+Yedek: `parcalar/kapi-kulesi-karton.jpg` (kapılı kule; depo/ana bina olarak kullanılabilir).
 Kural: tek parça, 45° izometrik, ortalanmış, düz beyaz arka plan, zemin yok, yazı yok. Ingredients: `kale/kale-1-karton.jpg` (malzeme/stil referansı) + aynı malzemenin ilk parçası.
 
 | Parça | Karton | Tahta | Taş |
 |---|---|---|---|
 | Düz duvar | [x] `parcalar/duvar-karton.jpg` | [ ] `parcalar/duvar-tahta.jpg` | [ ] `parcalar/duvar-tas.jpg` |
-| Köşe duvar | [ ] `parcalar/kose-karton.jpg` | [ ] `parcalar/kose-tahta.jpg` | [ ] `parcalar/kose-tas.jpg` |
-| Kule | [ ] `parcalar/kule-karton.jpg` | [ ] `parcalar/kule-tahta.jpg` | [ ] `parcalar/kule-tas.jpg` |
+| Kule | [x] `parcalar/kule-karton.jpg` | [ ] `parcalar/kule-tahta.jpg` | [ ] `parcalar/kule-tas.jpg` |
 | Kapı | [ ] `parcalar/kapi-karton.jpg` | [ ] `parcalar/kapi-tahta.jpg` | [ ] `parcalar/kapi-tas.jpg` |
 
 - [ ] Zemin: çim karo → `parcalar/zemin-cim.jpg`
