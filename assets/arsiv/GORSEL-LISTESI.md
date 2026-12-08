@@ -25,8 +25,8 @@ Her görsel Flow ile üretilir ve bu klasöre kaydedilir. Adımlar sırayla gide
 - [x] Kılıçlı fare → `dusmanlar/fare-kilicli.jpg` (hızlı düşman)
 - [x] Buldok, madalyalı → `dusmanlar/buldok-komutan-madalyali.jpg` (boss: Kral Buldok)
 - [x] Buldok, kolyeli → `dusmanlar/buldok-kolyeli.jpg` (güçlü köpek askeri)
-- [ ] Fare kaptanı (mini boss, pelerinli) → `dusmanlar/fare-kaptan.jpg`
-- [ ] Sokak köpeği (orta boy, hızlı) → `dusmanlar/sokak-kopegi.jpg`
+- [x] Fare kaptanı (mini boss, göz bantlı, çatallı) → `dusmanlar/fare-kaptan.jpg`
+- [x] Sokak köpeği (orta boy, hızlı, bandanalı) → `dusmanlar/sokak-kopegi.jpg`
 
 ## Adım 3 — Kale gelişim aşamaları (aynı açı, aynı bahçe)
 - [ ] Seviye 0: Yıkık karton kulübe → `kale/kale-0-yikik.jpg`
