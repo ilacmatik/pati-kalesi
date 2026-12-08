@@ -34,7 +34,7 @@ Kural: tek parça, 45° izometrik, ortalanmış, düz beyaz arka plan, zemin yok
 
 | Parça | Karton | Tahta | Taş |
 |---|---|---|---|
-| Düz duvar | [ ] `parcalar/duvar-karton.jpg` | [ ] `parcalar/duvar-tahta.jpg` | [ ] `parcalar/duvar-tas.jpg` |
+| Düz duvar | [x] `parcalar/duvar-karton.jpg` | [ ] `parcalar/duvar-tahta.jpg` | [ ] `parcalar/duvar-tas.jpg` |
 | Köşe duvar | [ ] `parcalar/kose-karton.jpg` | [ ] `parcalar/kose-tahta.jpg` | [ ] `parcalar/kose-tas.jpg` |
 | Kule | [ ] `parcalar/kule-karton.jpg` | [ ] `parcalar/kule-tahta.jpg` | [ ] `parcalar/kule-tas.jpg` |
 | Kapı | [ ] `parcalar/kapi-karton.jpg` | [ ] `parcalar/kapi-tahta.jpg` | [ ] `parcalar/kapi-tas.jpg` |
