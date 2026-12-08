@@ -29,7 +29,9 @@ Her görsel Flow ile üretilir ve bu klasöre kaydedilir. Adımlar sırayla gide
 - [x] Sokak köpeği (orta boy, hızlı, bandanalı) → `dusmanlar/sokak-kopegi.jpg`
 
 ## Adım 3 — Kale gelişim aşamaları (aynı açı, aynı bahçe)
-- [ ] Seviye 0: Yıkık karton kulübe → `kale/kale-0-yikik.jpg`
+Stil: izometrik diorama (kare çim parçası, açık krem arka plan). Her seviyede bir önceki seviye Ingredients olarak eklenir.
+İlk deneme (gerçekçi, alt açı, kullanılmadı): `kale/kale-0-deneme-1-gercekci.jpg` — hikaye sahnesi olarak kullanılabilir.
+- [x] Seviye 0: Yıkık karton kulübe (diorama stili) ⭐ referans → `kale/kale-0-yikik.jpg`
 - [ ] Seviye 1: Karton kutu kale → `kale/kale-1-karton.jpg`
 - [ ] Seviye 2: Tahta çitli kale → `kale/kale-2-tahta.jpg`
 - [ ] Seviye 3: Taş surlu kale → `kale/kale-3-tas.jpg`
