@@ -29,13 +29,17 @@ Exact same composition, same square diorama tile, same camera angle, fence, dirt
 ```
 Exact same composition, same square diorama tile, same camera angle and lighting as reference image. The stone castle becomes a grand cat kingdom castle: taller stone towers with golden roof tips, big blue banners with a golden paw and crown emblem, glowing windows, small garden with flowers inside the walls, Pixar-style stylized 3D cartoon, no characters, no text
 ```
-**#7 Hasarlı kale** — [Ingredients: kale/kale-1-karton.jpg]
+**#4b Seviye 1, karton ana kale** — [Ingredients: kale/kale-2-tahta.jpg + parcalar/kule-karton.jpg]
 ```
-Exact same composition, same diorama tile and camera angle as reference image, the cardboard castle under attack: dented and torn cardboard walls, holes, scattered debris, small fires and smoke, dramatic orange lighting, Pixar-style stylized 3D cartoon, no characters, no text
+Exact same composition, same building shape, size, camera angle, paved base tile and lighting as reference image, but the keep is built from taped cardboard boxes: cardboard walls with crenellations, cardboard double door, a small hand-drawn paw banner on cardboard, Pixar-style stylized 3D cartoon, plain white background, no characters, no text
 ```
-**#8 Yıkılmış kale** — [Ingredients: kale/kale-1-karton.jpg]
+**#7 Hasarlı kale** — [Ingredients: kale/kale-1b-karton-ana.jpg]
 ```
-Exact same composition, same diorama tile and camera angle as reference image, the cardboard castle completely collapsed into a pile of torn flattened cardboard, broken gate, a lost small crown lying on the ground, gloomy blue dusk lighting, Pixar-style stylized 3D cartoon, no characters, no text
+Exact same composition, same building, paved base tile and camera angle as reference image, the cardboard keep under attack: dented and torn cardboard walls, holes, scattered debris, small fires and smoke, dramatic orange lighting, Pixar-style stylized 3D cartoon, no characters, no text
+```
+**#8 Yıkılmış kale** — [Ingredients: kale/kale-1b-karton-ana.jpg]
+```
+Exact same composition, same paved base tile and camera angle as reference image, the cardboard keep completely collapsed into a pile of torn flattened cardboard, broken gate, a lost small crown lying on the ground, gloomy blue dusk lighting, Pixar-style stylized 3D cartoon, no characters, no text
 ```
 
 ## C. İkonlar (hepsi: [Ingredients: ikonlar/konserve-gulen-balik.jpg])
