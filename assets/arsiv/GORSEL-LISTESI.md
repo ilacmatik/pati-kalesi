@@ -41,7 +41,7 @@ Kural: tek parça, 45° izometrik, ortalanmış, düz beyaz arka plan, zemin yok
 | Kapı | [x] `parcalar/kapi-karton.jpg` | [x] `parcalar/kapi-tahta.jpg` | [x] `parcalar/kapi-tas.jpg` |
 
 - [x] Zemin: çim karo (izometrik) → `parcalar/zemin-cim.jpg` — karo olarak dizilince ızgara izi belli oluyor (test: `docs/prototip/zemin-karo-test.jpg`); diorama/ikon için kullanılır
-- [ ] Zemin dokusu: çim, yukarıdan düz, kesintisiz (seamless) → `parcalar/doku-cim.jpg`
+- [x] Zemin dokusu: çim → `parcalar/doku-cim.jpg` (ham: `parcalar/doku-cim-ham.jpg`, kenarlar kodla kesintisiz yapıldı)
 - [ ] Zemin dokusu: toprak yol, yukarıdan düz, kesintisiz → `parcalar/doku-toprak.jpg`
 Not: Oyun zemini tek büyük yüzey olarak kodla çizilir; seamless doku izometrik açıya kod tarafından yatırılır, böylece karo çizgisi olmaz.
 
