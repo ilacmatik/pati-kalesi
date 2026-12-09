@@ -3,7 +3,7 @@ import { Game, WAVES } from './game.js';
 import { Sfx } from './audio.js';
 import { Save } from './save.js';
 
-export const SURUM = 'v4';
+export const SURUM = 'v5';
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -49,9 +49,9 @@ function showMenu() {
   $('o-ad').textContent = u.name;
   const cp = u.checkpoint;
   $('btn-devam').classList.toggle('hidden', !cp);
-  if (cp) $('btn-devam').textContent = `DEVAM · Dalga ${cp.wave + 1}`;
+  if (cp) $('btn-devam').textContent = `DEVAM · Saldırı ${cp.wave + 1}`;
   $('btn-oyna').textContent = cp ? 'Yeni oyun' : 'OYNA'; $('btn-oyna').classList.toggle('ikincil', !!cp);
-  $('rekor').textContent = u.won ? '👑 Arka Bahçe kurtarıldı!' : (u.best ? `En iyi: Dalga ${u.best}/${WAVES}` : '');
+  $('rekor').textContent = u.won ? '👑 Arka Bahçe kurtarıldı!' : (u.best ? `En iyi: Saldırı ${u.best}/${WAVES}` : '');
   const gift = Save.daily();
   if (gift) setTimeout(() => ui.modal({ title: 'Günlük ödül!', img: 'img/gunluk.jpg', text: `${Save.user.streak}. gün: +${gift} konserve! Oyuna başlayınca cebinde olacak. Yarın yine gel, ödül büyüsün.`, btn: 'Al!' }), 300);
 }
@@ -99,7 +99,7 @@ function startTutor(name) {
     { img: 'saskin', t: 'Kılçıkları tezgahın önündeki yeşil kareye bırak. Yavru kediler alır.', until: () => g.delivered >= 1 },
     { img: 'mutlu', t: 'Yavrular konserve ödedi! Hemen yandaki sarı karedeki konserveleri al.', until: () => g.coinsTaken >= 1 },
     { img: 'kararli', t: 'Konserveyle yumaklı fiyat karesinin üstünde dur: yumakçı kulesi kurulur!', until: () => g.built >= 1 },
-    { img: 'mutlu', t: 'Harika! Kaleni büyüt, tüm dalgaları atlat. Fareler başka yönlerden de gelecek!', tap: true, last: true },
+    { img: 'mutlu', t: 'Harika! Kaleni büyüt, tüm saldırıları püskürt. Fareler başka yönlerden de gelecek, kırmızı ok nereden geldiklerini gösterir!', tap: true, last: true },
   ];
   let i = -1, waitTap = false;
   const box = $('anlatici');

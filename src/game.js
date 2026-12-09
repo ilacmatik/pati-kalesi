@@ -32,7 +32,6 @@ export const TILES = [
   { id: 'kule6', type: 'kule', price: 40, tile: [-3.0, -7.6], tower: [-3.0, -9.9], after: ['kale3'] },
   { id: 'kule7', type: 'kule', price: 45, tile: [8.4, -7.8], tower: [10.6, -9.6], after: ['kale3'] },
 ];
-const SIDE_AD = { n: 'kuzeyden', e: 'doğudan', w: 'batıdan' };
 const MAX_CARRY = 12;
 const KING_SPEED = 4.6;
 // Tezgah kalenin içinde; yavru kediler kedi kapısından girip sıraya dizilir
@@ -85,7 +84,7 @@ export class Game {
     this.wave = 0; this.waveState = 'intro'; this.waveTimer = 4; this.toSpawn = []; this.spawnT = 0; this.waveTotal = 1; this.waveKilled = 0; this.holdWaves = false;
     this.hpMax = LEVELS[0].hp; this.hp = this.hpMax;
     this.freeze = 0; this.paused = true; this.over = false; this.time = 0;
-    this.paths = {}; this.activateSide('n', true);
+    this.paths = {}; this.alertFlash = {}; this.activateSide('n', true);
     this.kittens = []; for (let i = 0; i < 4; i++) this.spawnKitten(i, true);
     this.tiles = TILES.map((t) => this.makeTile(t));
     this.tiles.forEach((t) => { if (!t.def.after.length) this.revealTile(t, true); });
@@ -179,7 +178,7 @@ export class Game {
     this.updateTezgah(g); this.updateKittens(g); this.updateTiles(g); this.updateGates(g); this.updateWaves(g);
     this.world.update(g, (p) => this.dust(p, 6, .5));
     this.parts.update(dt); this.sparks.update(dt); this.slashes.update(dt); this.rings.update(dt); this.floaters.update(dt);
-    this.updateGuide(dt); this.updateOverlays();
+    this.updateGuide(dt); this.updateAlerts(dt); this.updateOverlays();
   }
 
   updateCamera(dt) {
@@ -315,7 +314,7 @@ export class Game {
   activateSide(side, quiet) {
     if (this.paths[side]) return;
     this.world.setPath(side, true); this.paths[side] = this.world.pathPts(side);
-    if (!quiet) { this.ui.banner('Dikkat!', `Fareler ${SIDE_AD[side]} da geliyor!`); this.sfx.play('wave'); }
+    this.alertFlash[side] = quiet ? 0 : 9;
   }
   refreshPaths() {
     for (const side of Object.keys(this.paths)) this.paths[side] = this.world.pathPts(side);
@@ -745,8 +744,9 @@ export class Game {
     if (n === WAVES) list.push({ kind: 'kaptan', side: 'n', boss: true });
     this.toSpawn = list; this.spawnT = 0; this.waveTotal = list.length; this.waveKilled = 0;
     this.interval = Math.max(.35, 1.2 - n * .08);
-    const sub = fresh.length ? `Fareler ${fresh.map((s) => SIDE_AD[s]).join(' ve ')} da geliyor!` : (n === WAVES ? 'Fare Kaptan geliyor!' : (n === 1 ? 'Fareler geliyor!' : ''));
-    this.ui.banner(`Dalga ${n}`, sub);
+    for (const s of fresh) this.alertFlash[s] = 9;
+    const sub = fresh.length ? 'Yeni yönden geliyorlar!' : (n === WAVES ? 'Fare Kaptan geliyor!' : (n === 5 ? 'Fare Kaptan da aralarında!' : 'Fareler geliyor!'));
+    this.ui.banner(`Saldırı ${n}`, sub);
     this.sfx.play('wave');
   }
   updateWaves(dt) {
@@ -761,7 +761,7 @@ export class Game {
       }
       if (!this.toSpawn.length && !this.mice.length) {
         if (this.wave >= WAVES) this.win();
-        else { this.waveState = 'break'; this.waveTimer = 9; this.ui.banner('Dalga temizlendi!', 'Kılçıkları topla, kaleni güçlendir'); this.ui.checkpoint?.(this.snapshot()); }
+        else { this.waveState = 'break'; this.waveTimer = 9; this.ui.banner('Saldırı püskürtüldü!', 'Kılçıkları topla, kaleni güçlendir'); this.ui.checkpoint?.(this.snapshot()); }
       }
     }
   }
@@ -800,7 +800,7 @@ export class Game {
     g.broken = true;
     g.leaves.forEach((h) => { this.debris.push({ m: h, v: V(rnd(-2, 2) - g.nx * 3, 6, rnd(-2, 2) - g.nz * 3), spin: V(rnd(-6, 6), rnd(-3, 3), rnd(-6, 6)), t: 0, life: 2.5 }); });
     this.dust(V(g.cx, .5, g.cz), 30, 1, 0xcbb89a); this.shake = .9;
-    setTimeout(() => this.ui.modal({ title: 'Kale düştü!', img: 'img/yenilgi.jpg', text: `Dalga ${this.wave}'e kadar dayandın. Kral Tekir pes etmez!`, btn: 'Son dalgadan devam et', restart: true, lost: true }), 1800);
+    setTimeout(() => this.ui.modal({ title: 'Kale düştü!', img: 'img/yenilgi.jpg', text: `${this.wave}. saldırıda kale düştü. Kral Tekir pes etmez!`, btn: 'Son saldırıdan devam et', restart: true, lost: true }), 1800);
   }
 
   // ======================================================== yön oku ve ipuçları
@@ -838,6 +838,48 @@ export class Game {
     this.ui.hint(o?.hint ?? null);
   }
 
+  // ======================================================== kırmızı saldırı okları
+  // Farelerin geldiği yolda kapıya bakan kırmızı ok + kapı ekran dışındaysa kenarda kırmızı ok
+  updateAlerts(dt) {
+    this.alertEls ??= {}; this.alertMeshes ??= {};
+    for (const side of Object.keys(this.paths)) {
+      const pts = this.paths[side], g = this.gate(side);
+      let n = 0, hitting = false;
+      for (const m of this.mice) if (!m.dead && m.side === side) { n++; if (m.state === 'atk') hitting = true; }
+      if (this.waveState === 'wave') n += this.toSpawn.filter((s) => s.side === side).length;
+      this.alertFlash[side] = Math.max(0, (this.alertFlash[side] || 0) - dt);
+      const on = !this.over && (n > 0 || this.alertFlash[side] > 0) && (this.waveState === 'wave' || this.alertFlash[side] > 0);
+      // yerdeki ok
+      let mesh = this.alertMeshes[side];
+      if (!mesh) {
+        const sh = new THREE.Shape(); sh.moveTo(0, .9); sh.lineTo(.75, 0); sh.lineTo(.3, 0); sh.lineTo(.3, -.8); sh.lineTo(-.3, -.8); sh.lineTo(-.3, 0); sh.lineTo(-.75, 0); sh.closePath();
+        const geo = new THREE.ShapeGeometry(sh); geo.rotateX(-Math.PI / 2); geo.rotateY(Math.PI);
+        mesh = this.alertMeshes[side] = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xff2a1f, transparent: true, depthWrite: false }));
+        mesh.renderOrder = 6; this.scene.add(mesh);
+      }
+      mesh.visible = on;
+      if (on) {
+        const a = pts[Math.max(0, pts.length - 7)], b = pts[pts.length - 1], dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1;
+        const k = (this.time * .9) % 1;
+        mesh.position.set(a.x + dx / l * k * 2.2, .08, a.z + dz / l * k * 2.2); mesh.rotation.y = Math.atan2(dx, dz);
+        mesh.material.opacity = Math.sin(k * Math.PI) * .95; mesh.scale.setScalar(hitting ? 1.5 : 1.25);
+      }
+      // ekran kenarındaki ok
+      let el = this.alertEls[side];
+      if (!el) { el = this.alertEls[side] = document.createElement('div'); el.className = 'edge-ok'; el.innerHTML = '<i></i><b></b>'; this.layer.appendChild(el); }
+      const s = this.project(V(g.cx + g.nx * 2, .5, g.cz + g.nz * 2));
+      let dx = s.x - this.W / 2, dy = s.y - this.H / 2; if (!s.vis) { dx = -dx; dy = -dy; }
+      const mx = this.W / 2 - 34, my = this.H / 2 - 70, t = Math.min(mx / (Math.abs(dx) || 1e-6), my / (Math.abs(dy) || 1e-6));
+      const off = !s.vis || t < 1;
+      el.style.display = on && off ? '' : 'none';
+      if (on && off) {
+        el.style.transform = `translate3d(${this.W / 2 + dx * Math.min(1, t)}px,${this.H / 2 + 20 + dy * Math.min(1, t)}px,0)`;
+        el.firstChild.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`;
+        el.lastChild.textContent = n ? '🐭' + n : '!'; el.classList.toggle('vur', hitting);
+      }
+    }
+  }
+
   // ======================================================== ekran üstü
   updateOverlays() {
     for (const m of this.mice) {
@@ -866,7 +908,7 @@ export class Game {
       const s = this.project(V(head.pos.x, 1.05, head.pos.z)); this.bubble.style.transform = `translate3d(${s.x}px,${s.y}px,0)`;
       this.bubble.querySelector('b').textContent = head.want - head.got; this.bubble.querySelector('.b-fill').style.height = (head.got / head.want * 100) + '%';
     }
-    const txt = this.waveState === 'break' ? `Sonraki dalga ${Math.ceil(this.waveTimer)}` : (this.waveState === 'intro' ? 'Hazırlan!' : `Dalga ${this.wave}/${WAVES}`);
+    const txt = this.waveState === 'break' ? `Sonraki saldırı ${Math.ceil(this.waveTimer)}` : (this.waveState === 'intro' ? 'Hazırlan!' : `Saldırı ${this.wave}/${WAVES}`);
     if (txt !== this._wt) { $('dalga-txt').textContent = txt; this._wt = txt; }
     $('dalga-bar').style.width = (this.waveState === 'wave' ? this.waveKilled / this.waveTotal * 100 : 100) + '%';
     $('kale-bar').style.width = f * 100 + '%'; $('kale-bar').parentElement.classList.toggle('low', f < .35);
