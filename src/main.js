@@ -1,14 +1,17 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game, WAVES } from './game.js';
+import { Game } from './game.js';
+import { Panels } from './panels.js';
+import { RAID, CASTLE } from './data.js';
+import { fmtTime } from './economy.js';
 import { Sfx } from './audio.js';
 import { Save } from './save.js';
 
-export const SURUM = 'v9';
+export const SURUM = 'v10';
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
 
-let game, moved = false, hintTxt = null, tutor = null;
+let game, panels, moved = false, panned = false, hintTxt = null, tutor = null, saveTimer = null;
 const ui = {
   img: {},
   movedOnce() { if (!moved) { moved = true; $('egitim').classList.add('hidden'); } },
@@ -27,10 +30,16 @@ const ui = {
     $('modal-btn').onclick = () => { close(); (o.onBtn || (o.restart ? () => go(o.lost ? 'devam' : 'menu') : null))?.(); };
     b2.onclick = () => { close(); o.onBtn2?.(); };
   },
-  // her temizlenen dalgada ilerleme kaydedilir → oyun baştan başlamaz
-  checkpoint(cp) { Save.update((u) => { u.checkpoint = { gv: 1, ...cp, at: Date.now() }; u.best = Math.max(u.best, cp.wave); }); },
-  finished(wave, won, kills) { Save.update((u) => { u.best = Math.max(u.best, wave); u.kills += kills; if (won) { u.won = true; u.checkpoint = null; } }); },
+  panned() { panned = true; ui.movedOnce(); },
+  panel(kind, arg) { panels?.open(kind, arg); },
+  // krallık kaydı (telefona + buluta). Oyun hiç baştan başlamaz.
+  save() { saveWorld(); },
 };
+function saveWorld() {
+  if (!game?.eco) return;
+  const w = game.saveData();
+  Save.update((u) => { u.world = w; u.checkpoint = null; u.best = Math.max(u.best || 0, w.lvl); });
+}
 function go(where) { location.hash = where; location.reload(); }
 
 function load() {
@@ -47,11 +56,10 @@ function showMenu() {
   $('giris').classList.toggle('hidden', !!u); $('oyuncu').classList.toggle('hidden', !u);
   if (!u) { setMode(Save.hasUsers() ? 'login' : 'register'); return; }
   $('o-ad').textContent = u.name + (u.uid ? ' ☁️' : '');
-  const cp = u.checkpoint;
-  $('btn-devam').classList.toggle('hidden', !cp);
-  if (cp) $('btn-devam').textContent = `DEVAM · Saldırı ${cp.wave + 1}`;
-  $('btn-oyna').textContent = cp ? 'Yeni oyun' : 'OYNA'; $('btn-oyna').classList.toggle('ikincil', !!cp);
-  $('rekor').textContent = u.won ? '👑 Arka Bahçe kurtarıldı!' : (u.best ? `En iyi: Saldırı ${u.best}/${WAVES}` : '');
+  const w = u.world;
+  $('btn-devam').classList.add('hidden');
+  $('btn-oyna').textContent = w ? 'KRALLIĞA GİR' : 'OYNA'; $('btn-oyna').classList.remove('ikincil');
+  $('rekor').textContent = w ? `👑 Seviye ${w.lvl} · ${CASTLE[w.castle]?.ad || ''}` : '';
   const gift = Save.daily();
   if (gift) setTimeout(() => ui.modal({ title: 'Günlük ödül!', img: 'img/gunluk.jpg', text: `${Save.user.streak}. gün: +${gift} konserve! Oyuna başlayınca cebinde olacak. Yarın yine gel, ödül büyüsün.`, btn: 'Al!' }), 300);
 }
@@ -75,34 +83,46 @@ $('giris').onsubmit = async (e) => {
 $('btn-cikis').onclick = () => { Save.logout(); showMenu(); };
 
 // ---------------------------------------------------------------- oyun başlatma
-function play(cont) {
+function play() {
   sfx.unlock();
-  const u = Save.user;
-  if (cont && u?.checkpoint) game.restore(u.checkpoint);
-  else Save.update((x) => { x.checkpoint = null; });
-  if (u?.bonus) { game.konserve += u.bonus; Save.update((x) => { x.bonus = 0; }); game.hud(true); }
+  const u = Save.user, fresh = !u?.world;
+  let data = u?.world || null;
+  if (!data && u?.checkpoint) data = { migrate: u.checkpoint.konserve | 0 }; // eski dalga kaydından geçiş
+  const away = game.loadWorld(data?.v ? data : null);
+  if (data?.migrate) { game.konserve += data.migrate; }
+  if (u?.bonus) { game.konserve += u.bonus; Save.update((x) => { x.bonus = 0; }); }
+  game.hud(true);
   Save.update((x) => { x.games++; });
-  $('menu').classList.add('hidden'); $('hud').classList.remove('hidden');
+  saveWorld();
+  $('menu').classList.add('hidden'); $('hud').classList.remove('hidden'); $('joy').classList.remove('hidden');
   game.start();
   history.pushState({ oyun: 1 }, '');
-  if (!cont && u && !u.tutorialDone) startTutor(u.name); else if (!moved) $('egitim').classList.remove('hidden');
+  clearInterval(saveTimer); saveTimer = setInterval(() => { if (!game.paused) saveWorld(); }, 15000);
+  if (u && (!u.tutorialDone || fresh)) startTutor(u.name);
+  else if (away) showAway(away);
 }
-$('btn-oyna').onclick = () => play(false);
-$('btn-devam').onclick = () => play(true);
+function showAway(a) {
+  const parts = Object.entries(a.gained).filter(([, n]) => n > 0).map(([k, n]) => `+${n} ${k === 'tas' ? 'taş' : k}`);
+  const txt = `${fmtTime(a.ms / 1000)} yoktun. Kediler çalışmaya devam etti!` + (parts.length ? ` ${parts.join(', ')}.` : '') + (a.stocked ? ` Binalarda ${a.stocked} ürün toplanmayı bekliyor.` : '');
+  ui.modal({ title: 'Sen yokken…', img: 'img/cevrimdisi.jpg', text: txt, btn: 'Topla!', pause: true });
+}
+$('btn-oyna').onclick = () => play();
+$('btn-devam').onclick = () => play();
 
 // ---------------------------------------------------------------- anlatıcı (ilk oyun)
 function startTutor(name) {
   const g = game;
+  const e = () => g.eco;
   const steps = [
-    { img: 'mutlu', t: `Merhaba ${name}! Ben Kral Tekir. Fareler bahçemize saldırmaya geliyor!`, tap: true },
-    { img: 'kararli', t: 'Kalemizi birlikte koruyacağız. Sana her şeyi adım adım göstereyim.', tap: true },
-    { img: 'mutlu', t: 'Parmağını ekranda sürükle, ben o yöne yürürüm.', until: () => moved, hold: true, paw: true },
-    { img: 'kararli', t: 'Fareler kapıya geliyor! Yanlarına git, kılıcımı kendim sallarım.', until: () => g.kills >= 1, go: true },
-    { img: 'mutlu', t: 'Düşen kılçıkları topla, sırtımda taşırım. Sarı ok yolu gösterir.', until: () => g.collected >= 3 },
-    { img: 'saskin', t: 'Kılçıkları tezgahın önündeki yeşil kareye bırak. Yavru kediler alır.', until: () => g.delivered >= 1 },
-    { img: 'mutlu', t: 'Yavrular konserve ödedi! Hemen yandaki sarı karedeki konserveleri al.', until: () => g.coinsTaken >= 1 },
-    { img: 'kararli', t: 'Konserveyle yumaklı fiyat karesinin üstünde dur: yumakçı kulesi kurulur!', until: () => g.built >= 1 },
-    { img: 'mutlu', t: 'Harika! Kaleni büyüt, tüm saldırıları püskürt. Fareler başka yönlerden de gelecek, kırmızı ok nereden geldiklerini gösterir!', tap: true, last: true },
+    { img: 'mutlu', t: `Merhaba ${name}! Ben Kral Tekir. Burası bizim krallığımız, birlikte büyüteceğiz!`, tap: true },
+    { img: 'kararli', t: 'Sol alttaki tuşla yürürüm. Ekranın başka yerini sürükleyip haritayı gezebilir, iki parmakla ya da +/− ile yakınlaştırabilirsin.', until: () => moved || panned, paw: true },
+    { img: 'mutlu', t: 'Önce odun lazım! Sağ alttaki 🔨 İnşa düğmesine bas, Oduncu Kampı kur.', until: () => e().list('oduncu').length > 0, glow: 'a-insa' },
+    { img: 'saskin', t: 'İnşaat sürüyor. Bitince oduncu kedi ağaç keser. Biriken odunun baloncuğuna dokun ya da yanına yürü, toplarım.', until: () => e().res.odun > 15 },
+    { img: 'mutlu', t: 'Şimdi bir Kedi Evi kur. Her ev yeni işçi kedi getirir. Binalar bekledikçe üretir, sen yokken bile!', until: () => e().list('kedievi').length > 0, glow: 'a-insa' },
+    { img: 'kararli', t: 'Fareler ara ara saldırır. Üstteki sayaç ne zaman geleceğini, kırmızı ok yönünü gösterir. İşte ilk saldırı! Yanlarına git, kılıcımı kendim sallarım.', until: () => g.kills >= 1, go: true },
+    { img: 'mutlu', t: 'Düşen kılçıkları topla, tezgahın önündeki yeşil kareye bırak. Yavru kediler konserve öder.', until: () => g.delivered >= 1 },
+    { img: 'saskin', t: 'Sarı karedeki konserveleri al! Konserve, odun ve taşla her şeyi kurarsın.', until: () => g.coinsTaken >= 1 },
+    { img: 'mutlu', t: 'Harika! 🏰 Kale düğmesi kaleyi büyütmek için neler gerektiğini gösterir. Depoyu, evleri, kuleleri kur; krallığını adım adım büyüt!', tap: true, last: true },
   ];
   let i = -1, waitTap = false;
   const box = $('anlatici');
@@ -113,16 +133,16 @@ function startTutor(name) {
     $('anl-img').src = `img/portre-${s.img}.jpg`; $('anl-txt').textContent = s.t; $('anl-devam').classList.toggle('hidden', !s.tap);
     box.classList.remove('hidden'); box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
     g.paused = !!s.tap && !s.last; waitTap = !!s.tap;
-    if (s.hold) g.holdWaves = true;
-    if (s.go) { g.holdWaves = false; g.waveTimer = Math.min(g.waveTimer, 1); }
+    document.querySelectorAll('.act-btn').forEach((b) => b.classList.toggle('parla', b.id === s.glow));
+    if (s.go) { g.holdRaids = false; g.eco.w.raid.next = Date.now() + (RAID.warn + 2) * 1000; }
     if (s.paw) $('egitim').classList.remove('hidden');
     sfx.play('happy');
   };
-  const end = () => { tutor = null; clearInterval(timer); box.classList.add('hidden'); g.holdWaves = false; g.paused = false; g.last = performance.now(); Save.update((u) => { u.tutorialDone = true; }); };
+  const end = () => { tutor = null; clearInterval(timer); box.classList.add('hidden'); $('egitim').classList.add('hidden'); g.holdRaids = false; document.querySelectorAll('.act-btn').forEach((b) => b.classList.remove('parla')); g.paused = false; g.last = performance.now(); Save.update((u) => { u.tutorialDone = true; }); };
   box.onclick = (e) => { if (e.target.id === 'anl-gec') return end(); if (waitTap) { g.paused = false; g.last = performance.now(); show(); } };
   const timer = setInterval(() => { const s = steps[i]; if (s && s.until && s.until()) show(); }, 250);
   tutor = { end };
-  g.holdWaves = true;
+  g.holdRaids = true;
   show();
 }
 
@@ -141,13 +161,19 @@ $('btn-yukle').onclick = async () => {
 async function boot() {
   await load();
   game = new Game($('c'), sfx, ui);
+  panels = new Panels(game, sfx);
+  $('a-insa').onclick = () => panels.open('insa');
+  $('a-kale').onclick = () => panels.open('kale');
+  $('a-depo').onclick = () => panels.open('depo');
+  $('z-in').onclick = () => game.setZoom(game.zoom / 1.25);
+  $('z-out').onclick = () => game.setZoom(game.zoom * 1.25);
+  $('z-kral').onclick = () => game.recenter();
   $('load-bar').style.width = '100%';
   game.renderOnce();
   await new Promise((r) => setTimeout(r, 300));
   $('yukleme').classList.add('hidden');
   const h = location.hash; history.replaceState(null, '', location.pathname);
-  if (h === '#devam' && Save.user?.checkpoint) play(true);
-  else if (h === '#oyna' && Save.user) play(false);
+  if ((h === '#devam' || h === '#oyna') && Save.user) play();
   else showMenu();
 }
 
@@ -159,10 +185,10 @@ let menuOpen = false;
 function openPause() {
   if (!game || menuOpen || game.over || $('hud').classList.contains('hidden') || !$('modal').classList.contains('hidden')) return;
   menuOpen = true; game.paused = true;
-  const cp = game.snapshot();
-  $('d-bilgi').textContent = game.waveState === 'wave'
-    ? `Kalen, kulelerin ve ${cp.konserve} konserven kaydedilir. Bu saldırı (Saldırı ${cp.wave + 1}) baştan başlar.`
-    : `Kalen, kulelerin ve ${cp.konserve} konserven kaydedilir. Saldırı ${cp.wave + 1} ile devam edersin.`;
+  panels.close();
+  $('d-bilgi').textContent = game.raid.state === 'raid'
+    ? 'Krallığın kaydedilir. Süren saldırı iptal olur, sonraki saldırı yeniden sayılır. Sen yokken kediler üretmeye devam eder (en çok 8 saat).'
+    : 'Krallığın kaydedilir. Sen yokken kediler üretmeye devam eder (en çok 8 saat birikir).';
   $('d-durum').textContent = ''; $('d-kaydet').disabled = false;
   $('duraklat').classList.remove('hidden');
 }
@@ -175,7 +201,7 @@ $('btn-menu').onclick = openPause;
 $('d-devam').onclick = closePause;
 $('d-kaydet').onclick = async () => {
   $('d-kaydet').disabled = true; $('d-durum').textContent = 'Kaydediliyor…';
-  ui.checkpoint(game.snapshot());
+  saveWorld();
   const ok = await Promise.race([Save.flush(), new Promise((r) => setTimeout(() => r('zaman'), 4000))]);
   $('d-durum').textContent = Save.user?.uid ? (ok === true ? 'Kaydedildi ☁️' : 'Telefona kaydedildi (bulut sonra eşitlenir)') : 'Kaydedildi ✓';
   setTimeout(() => go('menu'), 700);
@@ -188,7 +214,7 @@ addEventListener('pointerdown', () => sfx.unlock(), { once: true });
 document.addEventListener('visibilitychange', () => {
   if (!game) return;
   const waitingTap = tutor && !$('anl-devam').classList.contains('hidden');
-  if (document.hidden) game.paused = true;
+  if (document.hidden) { game.paused = true; if (!$('hud').classList.contains('hidden')) { saveWorld(); Save.flush(); } }
   else if ($('modal').classList.contains('hidden') && !waitingTap && !menuOpen) { game.paused = false; game.last = performance.now(); }
 });
 if ('serviceWorker' in navigator && location.protocol === 'https:') {

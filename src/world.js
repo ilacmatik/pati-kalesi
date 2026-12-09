@@ -1,6 +1,7 @@
 // Dünya: zemin, fare yolları, seviyeyle büyüyen kale (3 kapı + kedi kapısı), bahçe süsleri
 import * as THREE from 'three';
 import { merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js';
+import { SLOTS } from './data.js';
 
 // Kale seviyeleri: güney duvarı (tezgah tarafı) sabit, diğer kenarlar genişler
 export const LEVELS = [
@@ -10,6 +11,7 @@ export const LEVELS = [
 ];
 export const GATE_HALF = 1.2;
 export const PET_DOOR = { x: -6, half: .6 };
+export const SOUTH_GATE = .5;
 // Fare yolları: uzaktaki noktalar sabit, son nokta o anki kapının önü
 const FAR = {
   n: [[5, -46], [8, -38], [3, -31], [7, -24], [3, -17]],
@@ -24,6 +26,8 @@ export function gatesFor(level) {
     { side: 'n', cx: 2, cz: z0, nx: 0, nz: -1, tx: 1, tz: 0, rot: 0 },
     { side: 'e', cx: x1, cz: gz, nx: 1, nz: 0, tx: 0, tz: 1, rot: -Math.PI / 2 },
     { side: 'w', cx: x0, cz: gz, nx: -1, nz: 0, tx: 0, tz: -1, rot: Math.PI / 2 },
+    // güney: yalnız kedilerin kapısı (üretim alanına çıkış)
+    { side: 's', cx: SOUTH_GATE, cz: 7, nx: 0, nz: 1, tx: -1, tz: 0, rot: Math.PI, cats: true },
   ];
 }
 export function pathPoints(side, level) {
@@ -145,6 +149,11 @@ export class World {
     // kalenin arkası: gölet ve tepe (fareler buradan gelemez)
     this.buildPond(4, 14);
     keep.push([new THREE.Vector3(4, 0, 14), 6.2], [new THREE.Vector3(14, 0, 15), 5.5]);
+    // üretim binalarının yerleri ve pazar yolu boş kalsın
+    for (const [t, list] of Object.entries(SLOTS)) for (const [x, z] of list) if (z > 7.5) keep.push([new THREE.Vector3(x, 0, z), t === 'oduncu' ? 3.2 : 3.6]);
+    for (let x = 4; x <= 34; x += 2) keep.push([new THREE.Vector3(x, 0, 21.8 + (x - 4) * .05), 1.6]);
+    keep.push([new THREE.Vector3(SOUTH_GATE, 0, 9), 2.2]);
+    this.buildRoad();
     const placed = [];
     const ok = (x, z, r) => {
       if (x > -14.5 && x < 14.5 && z > -13.5 && z < 9.5) return false;
@@ -171,6 +180,15 @@ export class World {
     im.castShadow = true; im.receiveShadow = true; s.add(im);
   }
 
+  // pazar arabasının yolu (doğuya, şehre)
+  buildRoad() {
+    const pts = []; for (let x = 4.5; x <= 38; x += 3) pts.push([x, 21.8 + (x - 4) * .05 + Math.sin(x * .4) * .4]);
+    this.roadPts = pts;
+    this.scene.add(ribbon(pts, 1.6, this.pathMat, .013).mesh);
+    // kapıdan üretim alanına giden patika
+    this.scene.add(ribbon([[SOUTH_GATE, 7.2], [-.4, 8.8], [-2.6, 10.2], [-3.2, 13.2], [-2.8, 16.4], [-1.4, 20.2], [4.5, 21.8]], 1.3, this.pathMat, .012).mesh);
+  }
+
   buildPond(cx, cz) {
     const s = this.scene, g = new THREE.Group(); g.position.set(cx, 0, cz); s.add(g);
     const shore = new THREE.Mesh(new THREE.CircleGeometry(4.6, 40), new THREE.MeshLambertMaterial({ color: 0xd9c79a })); shore.rotation.x = -Math.PI / 2; shore.position.y = .012; shore.scale.set(1.35, 1, 1); shore.receiveShadow = true; g.add(shore);
@@ -180,8 +198,6 @@ export class World {
     for (let i = 0; i < 7; i++) { const a = i * 2.3, r = 1.2 + (i % 3) * .9; p.push(P(C(.38, .38, .02, 10, false, 0, Math.PI * 1.8), 0x5c9e3c, [Math.cos(a) * r * 1.3, .05, Math.sin(a) * r], [0, a, 0])); if (i % 2) p.push(P(S(.08, 6, 4), 0xff9ec4, [Math.cos(a) * r * 1.3, .1, Math.sin(a) * r])); }
     for (let i = 0; i < 16; i++) { const a = 2.4 + i * .16, r = 4.3; p.push(P(K(.05, .9 + (i % 3) * .25, 4), 0x6f9a3c, [Math.cos(a) * r * 1.3, .45, Math.sin(a) * r])); if (i % 3 === 0) p.push(P(C(.06, .06, .3, 6), 0x7a4e2a, [Math.cos(a) * r * 1.3, 1.05, Math.sin(a) * r])); }
     // küçük iskele
-    for (let i = 0; i < 5; i++) p.push(P(B(.32, .08, 1.3), i % 2 ? 0xb98a55 : 0xa8774a, [-4.2 + i * .34, .22, -2.2], [0, .5, 0]));
-    p.push(P(C(.06, .06, .6, 6), 0x7a4e2a, [-4.3, .15, -2.8]), P(C(.06, .06, .6, 6), 0x7a4e2a, [-2.8, .15, -1.9]));
     const deco = new THREE.Mesh(merge(p), mat); deco.castShadow = true; g.add(deco);
     // tepe ve kayalar
     const hill = new THREE.Mesh(merge([P(S(4.5, 20, 12), 0x79b64c, [0, -2.2, 0], [0, 0, 0], [1.25, .85, 1]), P(S(2.6, 16, 10), 0x86c257, [1.5, -.4, 1.2], [0, 0, 0], [1, .9, 1])]), mat);
@@ -204,7 +220,7 @@ export class World {
       }
     };
     edge(x0 + .6, z0, x1 - .6, z0, [[gate('n').cx, GATE_HALF + .45]]);
-    edge(x0 + .6, z1, x1 - .6, z1, [[PET_DOOR.x, PET_DOOR.half + .3]]);
+    edge(x0 + .6, z1, x1 - .6, z1, [[PET_DOOR.x, PET_DOOR.half + .3], [SOUTH_GATE, GATE_HALF + .45]]);
     edge(x0, z0 + .6, x0, z1 - .6, [[gate('w').cz, GATE_HALF + .45]]);
     edge(x1, z0 + .6, x1, z1 - .6, [[gate('e').cz, GATE_HALF + .45]]);
     return out;

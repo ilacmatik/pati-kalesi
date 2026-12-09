@@ -1,0 +1,543 @@
+// Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
+// Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
+import * as THREE from 'three';
+import * as M from './models.js';
+import { B, SLOTS, KEEP, RES, RAID, ENEMY, CASTLE } from './data.js';
+import { Economy, newWorld, fmtTime } from './economy.js';
+import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE } from './buildings3d.js';
+import { LEVELS, GATE_HALF } from './world.js';
+
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const damp = (a, b, l, dt) => a + (b - a) * (1 - Math.exp(-l * dt));
+const elastic = (k) => 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2);
+const $ = (id) => document.getElementById(id);
+const DEPOSIT = V(-2.75, 0, 4.4);
+const ELEV = 1.29; // ekranın dikey pikseli zeminde daha uzun (kamera eğimi)
+
+// işçilerin binaya göre duruş yerleri (binanın yerel koordinatı)
+const WSPOT = {
+  oduncu: [[1.0, 1.2], [-.6, 1.3], [1.8, .2]], tasocagi: [[.4, .9], [-.8, .7], [1.0, -.4]], balikci: [[.3, 2.0], [-.3, 1.7]],
+  tarla: [[-1.0, 1.6], [1.0, 1.6]], ahir: [[1.6, 1.8], [1.0, 2.0]], suthane: [[1.2, 1.2]],
+};
+
+export const Kingdom = {
+  // ======================================================== kurulum
+  initKingdom() {
+    this.bm = new Map(); this.helpers = []; this.zoom = 1; this.camFree = false;
+    this.raid = { state: 'calm', warned: false, n: 0, stolen: 0, total: 1, killed: 0 };
+    this.breach = null; this.holdRaids = false; this._ecoT = 0; this._fullMsgT = 0;
+    this.keep = null; this.keepLv = 0;
+    this.groundPlane = new THREE.Plane(V(0, 1, 0), 0); this.ray = new THREE.Raycaster();
+  },
+  loadWorld(data) {
+    const now = Date.now();
+    for (const [, r] of this.bm) this.dropRec(r);
+    this.bm.clear();
+    for (const h of this.helpers) this.scene.remove(h.root); this.helpers = [];
+    this.eco = new Economy(data && data.v ? data : newWorld(now), now);
+    this.eco.tick(now, true);
+    this.eco.events.length = 0;
+    const w = this.eco.w;
+    if (w.raid.next < now + 40e3) w.raid.next = now + 40e3;
+    this.raidSeen = now;
+    this.setCastle(w.castle, true);
+    for (const s of this.eco.raidPlan().sides) this.activateSide(s, true);
+    this.syncKingdom(true);
+    this.hud();
+    return this.eco.away;
+  },
+  setCastle(lv, instant) {
+    const L = clamp(lv - 1, 0, LEVELS.length - 1);
+    if (this.world.level !== L || !this.keep) {
+      if (this.world.level !== L) this.world.buildFence(L, !instant);
+      this.hpMax = LEVELS[L].hp; this.hp = this.hpMax;
+      this.refreshPaths(); for (const g of this.world.gates) g.hitT = -9;
+    }
+    if (this.keepLv !== lv) {
+      if (this.keep) { this.scene.remove(this.keep); }
+      this.keep = keepMesh(lv); this.keep.position.set(KEEP.x, 0, KEEP.z); this.keep.rotation.y = Math.PI / 4; this.scene.add(this.keep);
+      if (!this._keepCol) { this._keepCol = { x: KEEP.x, z: KEEP.z, r: 1.45 }; this.world.colliders.push(this._keepCol); }
+      this.keepLv = lv;
+      if (!instant) { this.keep.scale.set(1, .01, 1); this.grow(this.keep, .6); }
+    }
+  },
+  grow(obj, delay = 0, dur = .55) { (this.growers ??= []).push({ obj, t: -delay, dur }); },
+  updateGrowers(dt) {
+    if (!this.growers) return;
+    for (let i = this.growers.length - 1; i >= 0; i--) {
+      const g = this.growers[i]; g.t += dt; if (g.t < 0) continue;
+      const k = Math.min(1, g.t / g.dur), e = elastic(k);
+      g.obj.scale.set(1 + (1 - k) * .15, Math.max(.01, e), 1 + (1 - k) * .15);
+      if (k >= 1) { g.obj.scale.set(1, 1, 1); this.growers.splice(i, 1); }
+    }
+  },
+
+  // ======================================================== binalar (3D)
+  slotPos(b) { const s = SLOTS[b.t][b.slot]; return { x: s[0], z: s[1] }; },
+  syncKingdom(instant = false) {
+    const seen = new Set();
+    for (const b of this.eco.w.bld) {
+      seen.add(b.id);
+      let r = this.bm.get(b.id);
+      const site = !!b.until;
+      if (r && r.lv === b.lv && r.site === site) continue;
+      const fresh = !r;
+      if (!r) { r = { id: b.id, t: b.t, workers: [], cows: [] }; this.bm.set(b.id, r); }
+      this.buildRec(r, b, instant || (!fresh && !site && false));
+      if (!instant && !site && !fresh) this.celebrate(r);
+    }
+    for (const [id, r] of this.bm) if (!seen.has(id)) { this.dropRec(r); this.bm.delete(id); }
+  },
+  buildRec(r, b, instant) {
+    const { x, z } = this.slotPos(b), t = b.t;
+    r.pos = V(x, 0, z); r.lv = b.lv; r.site = !!b.until;
+    if (r.group) this.scene.remove(r.group);
+    const g = r.group = new THREE.Group(); g.position.set(x, 0, z); this.scene.add(g);
+    if (t === 'balikci') g.rotation.y = Math.atan2(4 - x, 14 - z);
+    if (t === 'kule') {
+      if (b.lv >= 1 && !r.tower) { r.tower = this.buildTower([x, z], instant); }
+      if (b.lv < 1) { const sc = scaffold(.8); g.add(sc); r.scaf = sc; if (!instant) { sc.scale.set(1, .01, 1); this.grow(sc); } }
+    } else {
+      if (b.lv >= 1) {
+        const m = buildingMesh(t, b.lv); g.add(m); r.mesh = m;
+        if (!instant) { m.scale.set(1, .01, 1); this.grow(m, .05); }
+      }
+      if (b.until) { const sc = scaffold(BUILD_SIZE[t] || 1.2); g.add(sc); r.scaf = sc; if (!instant) { sc.scale.set(1, .01, 1); this.grow(sc); } }
+      if (t === 'tarla' && b.lv >= 1) { r.crop = null; }
+      if (!r.col && t !== 'tarla') { r.col = { x, z, r: (BUILD_SIZE[t] || 1) * .95 }; this.world.colliders.push(r.col); }
+    }
+    if (!instant) { this.dust(V(x, .3, z), 14, .7); this.rings.spawn(V(x, 0, z), 0xffe27a, 2.4, .5); }
+  },
+  dropRec(r) {
+    if (r.group) this.scene.remove(r.group);
+    for (const w of r.workers) this.scene.remove(w.root);
+    for (const c of r.cows) this.scene.remove(c);
+    if (r.cart) this.scene.remove(r.cart);
+    if (r.badge) r.badge.remove();
+    if (r.col) { const i = this.world.colliders.indexOf(r.col); if (i >= 0) this.world.colliders.splice(i, 1); }
+  },
+  celebrate(r) {
+    const p = r.pos;
+    this.sparks.emit(V(p.x, 1.5, p.z), { count: 26, color: 0xffe27a, speed: 6, life: .8, size: .24, gravity: 3, up: 2 });
+    this.rings.spawn(p, 0xffffff, 3, .5); this.sfx.play('build'); this.shake = Math.max(this.shake, .3);
+  },
+
+  // her kare: işçiler, tarla, at arabası, baloncuklar
+  updateKingdom(dt) {
+    const eco = this.eco; if (!eco) return;
+    const now = Date.now();
+    this._ecoT -= dt;
+    if (this._ecoT <= 0) { this._ecoT = .25; eco.tick(now); this.handleEvents(); this.syncKingdom(); }
+    const K = this.king;
+    for (const b of eco.w.bld) {
+      const r = this.bm.get(b.id); if (!r) continue;
+      const d = B[b.t];
+      // işçi kediler
+      const want = d.worker && b.lv >= 1 && !b.until ? (b.w || 0) : 0;
+      while (r.workers.length < want) {
+        const kind = d.worker, rig = buildWorker(kind), spots = WSPOT[b.t] || [[1, 1]], sp = spots[r.workers.length % spots.length];
+        const lp = V(sp[0], 0, sp[1]).applyAxisAngle(V(0, 1, 0), r.group.rotation.y);
+        rig.root.position.set(r.pos.x + lp.x, b.t === 'balikci' ? .36 : 0, r.pos.z + lp.z);
+        rig.root.rotation.y = Math.atan2(r.pos.x - rig.root.position.x, r.pos.z - rig.root.position.z) + (b.t === 'balikci' ? Math.PI : 0);
+        rig.phase = rnd(0, 6); this.scene.add(rig.root); r.workers.push(rig);
+        rig.root.scale.setScalar(.01); this.grow(rig.root, 0, .4);
+      }
+      while (r.workers.length > want) this.scene.remove(r.workers.pop().root);
+      const full = eco.stock(b) >= eco.bufCap(b) - .01 && eco.bufCap(b) > 0;
+      for (const w of r.workers) this.animWorker(w, dt, !full, b.t);
+      // ahırda inekler
+      if (b.t === 'ahir') {
+        const cows = b.lv >= 1 && !b.until ? b.lv + 1 : 0;
+        while (r.cows.length < cows) { const c = buildCow(), i = r.cows.length; c.position.set(r.pos.x + 1.8 + (i % 2) * .9, 0, r.pos.z + .9 + Math.floor(i / 2) * .8); c.rotation.y = rnd(-1, 1); c.userData.ph = rnd(0, 6); this.scene.add(c); r.cows.push(c); }
+        for (const c of r.cows) { c.rotation.y += Math.sin(this.time * .5 + c.userData.ph) * dt * .3; c.children[0].position.y = Math.abs(Math.sin(this.time * 1.3 + c.userData.ph)) * .02; }
+      }
+      // tarla ürünleri
+      if (b.t === 'tarla' && b.lv >= 1 && !b.until) {
+        const k = b.crop?.k;
+        if (r.cropKind !== k + b.lv) { if (r.crop) r.group.remove(r.crop); r.crop = k ? cropField(k, b.lv) : null; if (r.crop) r.group.add(r.crop); r.cropKind = k + b.lv; }
+        if (r.crop) { const p = eco.cropProgress(b, now), s = .25 + .75 * p; r.crop.scale.set(1, s, 1); r.crop.position.y = (s - 1) * .1; }
+      }
+      // at arabası
+      if (b.t === 'pazar' && b.lv >= 1 && !b.until) {
+        if (!r.cart) { r.cart = buildCart(); this.scene.add(r.cart); }
+        this.animCart(r, b, now, dt);
+      }
+      // iskele (inşaat sürerken sallanma ve toz)
+      if (r.scaf && b.until) { r.scaf.rotation.y = Math.sin(this.time * 9) * .01; if (Math.random() < dt * 2) this.dust(V(r.pos.x + rnd(-1, 1), .3, r.pos.z + rnd(-1, 1)), 2, .4); }
+      // kral yakınsa stoğu kendiliğinden toplar
+      const near = Math.hypot(K.pos.x - r.pos.x, K.pos.z - r.pos.z) < (BUILD_SIZE[b.t] || 1) + 1.4;
+      if (near && b.lv >= 1 && eco.stock(b) >= 1) { r.autoT = (r.autoT ?? 0) - dt; if (r.autoT <= 0) { r.autoT = .35; eco.collectAny(b); this.handleEvents(); } }
+      if (near && b.t === 'tarla' && !(b.w > 0) && eco.cropReady(b, now)) { eco.harvest(b, now); this.handleEvents(); }
+    }
+    // kale binası tepe bayrağı
+    if (this.keep) this.keep.rotation.y = Math.PI / 4 + Math.sin(this.time * .6) * .01;
+    if (eco.w.castleUp && Math.random() < dt * 3) this.dust(V(KEEP.x + rnd(-1.5, 1.5), rnd(.3, 2.5), KEEP.z + rnd(-1.5, 1.5)), 2, .5);
+    this.updateHelpers(dt);
+    this.updateBadges();
+  },
+  animWorker(w, dt, busy, t) {
+    w.phase += dt * (busy ? 1 : .2);
+    const a = w.arms[0], ph = w.phase * 5;
+    if (busy && t !== 'balikci') {
+      const s = Math.sin(ph); a.rotation.x = -1.2 - s * 1.0; w.body.rotation.x = Math.max(0, s) * .15;
+      if (t !== 'tarla' && Math.sin(ph - .2) < -.97 && Math.random() < .5) this.parts.emit(V(w.root.position.x + Math.sin(w.root.rotation.y) * .5, .3, w.root.position.z + Math.cos(w.root.rotation.y) * .5), { count: 2, color: t === 'oduncu' ? 0xd6a35f : (t === 'tasocagi' ? 0xb0b2b8 : 0xffffff), speed: 2, life: .4, size: .1, gravity: 8, up: 1 });
+    } else if (t === 'balikci') { a.rotation.x = -1.0 + Math.sin(w.phase * 2) * .1; }
+    else { a.rotation.x = damp(a.rotation.x, -.3, 6, dt); w.body.rotation.x = 0; }
+    w.tail.rotation.y = Math.sin(this.time * 2.5 + w.phase) * .35;
+    w.body.position.y = Math.abs(Math.sin(this.time * 2 + w.phase)) * .015;
+  },
+  animCart(r, b, now, dt) {
+    const c = r.cart, road = this.world.roadPts, U = c.userData;
+    let x, z, yaw, moving = false;
+    if (b.cart) {
+      const k = clamp((now - b.cart.at) / (b.cart.until - b.cart.at), 0, 1), out = k < .5, u = out ? k * 2 : 2 - k * 2;
+      const f = u * (road.length - 1), i = Math.min(road.length - 2, Math.floor(f)), q = f - i;
+      const [ax, az] = road[i], [bx, bz] = road[i + 1];
+      x = ax + (bx - ax) * q; z = az + (bz - az) * q + 1.2; yaw = Math.atan2(bx - ax, bz - az) + (out ? 0 : Math.PI);
+      moving = u > .02 && u < .98; U.load.visible = out;
+      c.visible = u < .985;
+    } else { x = r.pos.x + 2.3; z = r.pos.z + .8; yaw = Math.PI * .5; U.load.visible = this.eco.cartLoad()?.value > 0; c.visible = true; }
+    c.position.x = damp(c.position.x || x, x, 6, dt); c.position.z = damp(c.position.z || z, z, 6, dt);
+    c.rotation.y = yaw;
+    const t = this.time * (moving ? 9 : 0);
+    U.legs.forEach((l, i) => { l.rotation.x = moving ? Math.sin(t + (i % 2) * Math.PI) * .5 : 0; });
+    U.wheels.forEach((w) => { w.rotation.x += moving ? dt * 4 : 0; });
+    U.horse.position.y = moving ? Math.abs(Math.sin(t)) * .04 : 0;
+  },
+
+  // ======================================================== olaylar
+  handleEvents() {
+    const ev = this.eco.events; if (!ev.length) return;
+    for (const e of ev) {
+      const r = e.b && this.bm.get(e.b.id), p = r ? V(r.pos.x, 2.2, r.pos.z) : V(this.king.pos.x, 2.4, this.king.pos.z);
+      if (e.type === 'done') { this.syncKingdom(); this.floaters.spawn(`${B[e.b.t].ad} hazır!`, p, 'gain', { life: 1.6, rise: 50 }); this.sfx.play('win'); this.ui.onBuilt?.(e.b); }
+      else if (e.type === 'collect') { this.floaters.spawn(`+${e.n} ${RES[e.k].ad.toLowerCase()}`, p, 'gain', { life: 1 }); this.sfx.play('pickup'); }
+      else if (e.type === 'full') { if (this.time - this._fullMsgT > 3) { this._fullMsgT = this.time; this.floaters.spawn('Depo dolu! Depoyu yükselt', V(this.king.pos.x, 2.4, this.king.pos.z), 'gain', { life: 1.6 }); this.sfx.play('full'); } }
+      else if (e.type === 'level') { this.ui.banner(`Seviye ${e.lvl}!`, `+${e.bonus} konserve ödül`); this.sfx.play('win'); this.sparks.emit(V(this.king.pos.x, 1.6, this.king.pos.z), { count: 30, color: 0xffe27a, speed: 6, life: 1, size: .25, gravity: 3, up: 2 }); }
+      else if (e.type === 'age') this.onAge(e.castle);
+      else if (e.type === 'ageStart') { this.sfx.play('build'); this.ui.banner('Kale yükseliyor!', 'İşçiler çalışıyor…'); }
+      else if (e.type === 'cartGo') { this.sfx.play('happy'); }
+      else if (e.type === 'cartBack') { this.floaters.spawn(`+${e.value} konserve`, p, 'gain', { life: 1.6, rise: 60 }); this.sfx.play('coin'); }
+      else if (e.type === 'crafted') { /* sessiz */ }
+    }
+    ev.length = 0; this.hud(true);
+  },
+  onAge(lv) {
+    this.setCastle(lv, false);
+    this.sfx.play('build'); this.shake = .5;
+    for (const s of this.eco.raidPlan().sides) this.activateSide(s, true);
+    setTimeout(() => { this.sfx.play('win'); this.ui.modal({ title: `${CASTLE[lv].ad}!`, img: CASTLE[lv].img, text: `Kale büyüdü! İçeride yeni alanlar açıldı, daha çok kule ve yeni binalar kurabilirsin. Kale canı ${this.hpMax}.`, btn: 'Harika!', pause: true }); }, 2200);
+    this.ui.save?.();
+  },
+
+  // ======================================================== binaların üstündeki baloncuklar
+  updateBadges() {
+    const eco = this.eco, now = Date.now();
+    for (const b of eco.w.bld) {
+      const r = this.bm.get(b.id); if (!r) continue;
+      let html = null, cls = '';
+      if (b.until) {
+        const k = clamp((now - (b.start || now)) / (b.until - (b.start || now)), 0, 1);
+        html = `<div class="bb-bar"><i style="width:${k * 100}%"></i></div><span>${fmtTime((b.until - now) / 1000)}</span>`; cls = 'insa';
+      } else if (b.lv >= 1) {
+        const st = eco.stock(b), d = B[b.t];
+        if (d.farm && !(b.w > 0) && eco.cropReady(b, now)) { html = `<img src="${RES[b.crop.k].img}"><b>Hasat</b>`; cls = 'hazir'; }
+        else if (st >= 1) {
+          const k = b.bag ? Object.keys(b.bag).find((q) => b.bag[q] >= 1) : d.prod?.res;
+          html = `<img src="${RES[k].img}"><b>${st}</b>`; cls = st >= eco.bufCap(b) ? 'hazir dolu' : 'hazir';
+        } else if (d.worker && !(b.w > 0)) { html = '<b>👥 İşçi yok</b>'; cls = 'uyari'; }
+        else if (d.market && b.cart) { html = `<img src="img/r-saat.png"><span>${fmtTime((b.cart.until - now) / 1000)}</span>`; }
+        else if (d.market && eco.cartLoad()?.value) { html = '<b>🐴 Gönder</b>'; cls = 'hazir'; }
+      }
+      if (!html) { if (r.badge) r.badge.style.display = 'none'; continue; }
+      if (!r.badge) { r.badge = document.createElement('div'); r.badge.className = 'bb'; this.layer.appendChild(r.badge); r.badge.onpointerdown = (e) => { e.stopPropagation(); this.tapBuilding(b.id, true); }; }
+      if (r._html !== html) { r.badge.innerHTML = html; r._html = html; }
+      r.badge.className = 'bb ' + cls;
+      const s = this.project(V(r.pos.x, b.t === 'tarla' ? 1.2 : 2.6 + (b.t === 'depo' ? .4 : 0), r.pos.z));
+      const vis = s.vis && s.x > -40 && s.x < this.W + 40 && s.y > -40 && s.y < this.H + 40;
+      r.badge.style.display = vis ? '' : 'none';
+      if (vis) r.badge.style.transform = `translate3d(${s.x}px,${s.y}px,0)`;
+    }
+  },
+  // dokunma: baloncuk → hızlı işlem; bina → panel
+  tapBuilding(id, quick) {
+    const eco = this.eco, b = eco.byId(id), now = Date.now(); if (!b) return;
+    this.sfx.unlock();
+    if (quick && b.lv >= 1 && !b.until) {
+      if (B[b.t].farm && !(b.w > 0) && eco.cropReady(b, now)) { eco.harvest(b, now); this.handleEvents(); return; }
+      if (eco.stock(b) >= 1) { eco.collectAny(b); this.handleEvents(); return; }
+      if (B[b.t].market && !b.cart && eco.cartLoad()?.value) { eco.sendCart(now); this.handleEvents(); this.ui.banner('Araba yola çıktı!', `${eco.done('pazar')[0].cart.value} konserve getirecek`); return; }
+    }
+    this.ui.panel?.('bina', id);
+  },
+  tap(x, y) {
+    const v = new THREE.Vector2(x / this.W * 2 - 1, -(y / this.H) * 2 + 1);
+    this.ray.setFromCamera(v, this.camera);
+    const p = this.ray.ray.intersectPlane(this.groundPlane, V()); if (!p) return;
+    let best = null, bd = 1e9;
+    for (const b of this.eco.w.bld) {
+      const r = this.bm.get(b.id); if (!r) continue;
+      const d = Math.hypot(p.x - r.pos.x, p.z - r.pos.z) - ((BUILD_SIZE[b.t] || 1) + .6);
+      if (d < 0 && d < bd) { bd = d; best = b; }
+    }
+    if (Math.hypot(p.x - KEEP.x, p.z - KEEP.z) < 2.2) return this.ui.panel?.('kale');
+    if (best) return this.tapBuilding(best.id, false);
+    if (Math.hypot(p.x + 4.2, p.z - 4.4) < 1.4) return this.ui.panel?.('tezgah');
+  },
+
+  // ======================================================== yardımcı kediler (kılçık toplar)
+  updateHelpers(dt) {
+    const y = this.eco.done('yardimci')[0], want = y && !y.until ? B.yardimci.helpers[y.lv - 1] : 0;
+    while (this.helpers.length < want) {
+      const r = this.bm.get(y.id), rig = buildWorker('yardimci');
+      rig.root.position.set(r.pos.x + 1.2, 0, r.pos.z + 1.2); this.scene.add(rig.root);
+      this.helpers.push(Object.assign(rig, { pos: rig.root.position, home: V(r.pos.x + rnd(-1, 1.5), 0, r.pos.z + 1.6), load: [], tgt: null, yaw: 0, state: 'idle', via: null }));
+    }
+    const F = this.world.F, inside = (p) => p.x > F.x0 && p.x < F.x1 && p.z > F.z0 && p.z < F.z1;
+    for (const h of this.helpers) {
+      let dest = null;
+      if (h.state === 'idle' || h.state === 'seek') {
+        if (!h.tgt || !this.drops.includes(h.tgt) || h.tgt.state !== 'rest') {
+          h.tgt = null; let bd = 1e9;
+          for (const d of this.drops) { if (d.state !== 'rest' || d.claim) continue; const dd = Math.hypot(d.mesh.position.x - h.pos.x, d.mesh.position.z - h.pos.z); if (dd < bd) { bd = dd; h.tgt = d; } }
+          if (h.tgt) h.tgt.claim = h;
+        }
+        h.state = h.tgt ? 'seek' : (h.load.length ? 'deliver' : 'idle');
+      }
+      if (h.state === 'seek') dest = h.tgt.mesh.position;
+      else if (h.state === 'deliver') dest = DEPOSIT;
+      else dest = h.home;
+      // kale duvarını kapıdan geç
+      const din = inside(dest), hin = inside(h.pos);
+      let goal = dest;
+      if (din !== hin) {
+        let bg = null, bgd = 1e9;
+        for (const g of this.world.gates) { if (this.breach === g) continue; const d = Math.hypot(g.cx - h.pos.x, g.cz - h.pos.z) + Math.hypot(g.cx - dest.x, g.cz - dest.z); if (d < bgd) { bgd = d; bg = g; } }
+        const side = hin ? -1 : 1; // içerideyse önce iç taraf
+        const a = V(bg.cx + bg.nx * 1.2 * side, 0, bg.cz + bg.nz * 1.2 * side);
+        goal = Math.hypot(a.x - h.pos.x, a.z - h.pos.z) > .5 ? a : V(bg.cx - bg.nx * 1.4 * side, 0, bg.cz - bg.nz * 1.4 * side);
+      }
+      const dx = goal.x - h.pos.x, dz = goal.z - h.pos.z, d = Math.hypot(dx, dz);
+      let sp = 0;
+      if (d > .15) { sp = Math.min(3.2, d / dt); h.pos.x += dx / d * sp * dt; h.pos.z += dz / d * sp * dt; h.yaw = Math.atan2(dx, dz); }
+      if (din === hin) this.collide(h.pos, .25);
+      h.root.rotation.y = h.yaw;
+      this.animCat(h, dt, sp / 3.2);
+      if (h.state === 'seek' && Math.hypot(dest.x - h.pos.x, dest.z - h.pos.z) < .5) {
+        const i = this.drops.indexOf(h.tgt); if (i >= 0) { this.drops.splice(i, 1); h.load.push(h.tgt.mesh); h.tgt.mesh.scale.setScalar(1.0); this.sfx.play('pickup', .05); }
+        h.tgt = null; h.state = h.load.length >= 4 ? 'deliver' : 'seek';
+      }
+      if (h.state === 'deliver' && Math.hypot(DEPOSIT.x - h.pos.x, DEPOSIT.z - h.pos.z) < .8) {
+        while (h.load.length && this.pile.length + this.flyingTo('pile') < 16) {
+          const m = h.load.pop(), idx = this.pile.length + this.flyingTo('pile');
+          const to = V(-4.2 + rnd(-.15, .15), .84 + Math.floor(idx / 2) * .06, 4.4 + (idx % 2 ? .35 : -.35));
+          this.fly(m, m.position.clone(), to, .25, .7, () => { this.pile.push(m); m.rotation.set(0, Math.PI / 2, 0); this.sfx.play('drop', .05); }, 'pile');
+          this.delivered++;
+        }
+        h.state = 'idle';
+      }
+      h.load.forEach((m, i) => { m.position.set(h.pos.x - Math.sin(h.yaw) * .25, .55 + i * .08, h.pos.z - Math.cos(h.yaw) * .25); m.rotation.y = h.yaw + Math.PI / 2; });
+    }
+  },
+
+  // ======================================================== saldırılar (ara ara gelir)
+  updateRaids(dt) {
+    if (!dt || !this.eco) return;
+    const now = Date.now(), R = this.raid, w = this.eco.w;
+    // oyun durdurulduysa (menü, arka plan) geri sayım da durur
+    if (this.raidSeen && now - this.raidSeen > 1500) w.raid.next += now - this.raidSeen;
+    this.raidSeen = now;
+    if (R.state === 'calm') {
+      if (this.holdRaids && w.raid.next - now < (RAID.warn + 8) * 1000) w.raid.next = now + (RAID.warn + 8) * 1000;
+      const left = (w.raid.next - now) / 1000;
+      if (left <= RAID.warn && !R.warned) {
+        R.warned = true; const plan = this.eco.raidPlan();
+        for (const s of plan.sides) { this.activateSide(s, true); this.alertFlash[s] = RAID.warn; }
+        this.ui.banner('Fareler geliyor!', plan.boss ? 'Fare Kaptan da aralarında!' : 'Kuleleri hazırla, kapılara koş');
+        this.sfx.play('wave');
+      }
+      if (left <= 0) this.startRaid();
+      if (this.hp < this.hpMax) this.hp = Math.min(this.hpMax, this.hp + this.hpMax * .02 * dt);
+    } else if (R.state === 'raid') {
+      this.spawnT -= dt;
+      if (this.toSpawn.length && this.spawnT <= 0) { const s = this.toSpawn.shift(); this.spawnMouse(s.kind, s.side, s.boss); this.spawnT = this.interval * rnd(.7, 1.3); }
+      if (!this.toSpawn.length && !this.mice.length) this.endRaid();
+    }
+  },
+  startRaid() {
+    const R = this.raid, plan = this.eco.raidPlan(), n = plan.n;
+    R.state = 'raid'; R.n = n; R.stolen = 0; R.killed = 0;
+    for (const s of plan.sides) this.activateSide(s, true);
+    const list = [];
+    for (let i = 0; i < plan.size; i++) {
+      const side = plan.sides[i % plan.sides.length];
+      let kind = 'mizrakci';
+      for (const [k, e] of Object.entries(ENEMY)) if (!e.boss && e.from !== undefined && n >= e.from && i % 3 === 2 && k !== 'mizrakci') kind = k;
+      list.push({ kind, side });
+    }
+    if (n >= 6 && n % 3 === 0) list.push({ kind: 'kaptan', side: plan.sides[1] || 'n' });
+    if (plan.boss) list.push({ kind: 'kaptan', side: 'n', boss: true });
+    this.toSpawn = list; this.spawnT = 0; R.total = list.length;
+    this.interval = Math.max(.35, 1.1 - n * .05);
+    this.ui.banner(`Saldırı ${n + 1}`, plan.boss ? 'Fare Kaptan geliyor!' : `${list.length} fare geliyor!`);
+    this.sfx.play('wave');
+  },
+  endRaid() {
+    const R = this.raid, now = Date.now();
+    R.state = 'calm'; R.warned = false;
+    const reward = this.eco.raidDone(now, true);
+    this.handleEvents();
+    if (this.breach) {
+      this.breach = null;
+      this.world.buildFence(this.world.level, true); this.updateWalls();
+      this.refreshPaths(); this.ui.banner('Kapı onarıldı', R.stolen ? `Fareler ${R.stolen} ürün kaçırdı` : 'Çalınanlar geri alındı!');
+    } else this.ui.banner('Saldırı püskürtüldü!', `+${reward} konserve · sonraki saldırı ${fmtTime((this.eco.w.raid.next - now) / 1000)} sonra`);
+    this.hp = this.hpMax; this.sfx.play('win');
+    this.ui.save?.();
+  },
+  // kapı kırıldı: oyun bitmez, fareler depoya koşar
+  breachGate(g) {
+    if (this.breach) return;
+    this.breach = g; g.broken = true; this.hp = 0;
+    g.leaves.forEach((h) => { this.debris.push({ m: h, v: V(rnd(-2, 2) - g.nx * 3, 6, rnd(-2, 2) - g.nz * 3), spin: V(rnd(-6, 6), rnd(-3, 3), rnd(-6, 6)), t: 0, life: 2.5 }); });
+    this.dust(V(g.cx, .5, g.cz), 30, 1, 0xcbb89a); this.shake = .9; this.freeze = .12;
+    this.sfx.play('lose');
+    this.ui.banner('Kapı kırıldı!', 'Fareler depoya koşuyor, yakala onları!');
+    for (const m of this.mice) if (!m.dead) this.makeThief(m);
+  },
+  makeThief(m) {
+    if (m.thief) return;
+    const g = this.breach, depo = this.bm.get(this.eco.list('depo')[0]?.id);
+    const dp = depo ? depo.pos : V(4.2, 0, 4.4);
+    m.thief = 'in'; m.state = 'thief'; m.inside = false;
+    m.route = [V(g.cx + g.nx * 1.6, 0, g.cz + g.nz * 1.6), V(g.cx, 0, g.cz), V(g.cx - g.nx * 1.6, 0, g.cz - g.nz * 1.6), V(dp.x + rnd(-.6, .6), 0, dp.z + 1.6)];
+    m.ri = 0;
+  },
+  // fare hırsızı her kare (updateMice içinden)
+  thiefStep(m, dt) {
+    const tgt = m.route[m.ri];
+    if (!tgt) return;
+    const dx = tgt.x - m.pos.x, dz = tgt.z - m.pos.z, d = Math.hypot(dx, dz) || 1, sp = m.st.speed * (m.thief === 'out' ? 1.25 : 1.1);
+    let vx = dx / d * sp, vz = dz / d * sp;
+    if (d < .5) {
+      m.ri++;
+      if (m.thief === 'in' && m.ri >= m.route.length) {
+        const got = this.eco.steal(Math.min(RAID.steal, 2 + this.raid.n));
+        if (got && got.n) {
+          m.loot = got; this.floaters.spawn(`-${got.n} ${RES[got.k].ad.toLowerCase()}`, V(m.pos.x, 1.6, m.pos.z), 'crit', { life: 1.2 });
+          const sack = new THREE.Mesh(M.merge([M.P(M.S(.22, 8, 6), 0xd9c08a, [0, 0, 0], [0, 0, 0], [1, .85, 1]), M.P(M.C(.06, .08, .1, 6), 0xd9c08a, [0, .2, 0])]), this.mat.vc);
+          sack.position.set(0, 1.1, -.1); m.root.add(sack); m.sack = sack; this.sfx.play('squeak'); this.hud();
+        }
+        const g = this.breach || this.gate(m.side), pts = this.paths[m.side];
+        m.thief = 'out'; m.ri = 0;
+        m.route = [V(g.cx - g.nx * 1.6, 0, g.cz - g.nz * 1.6), V(g.cx, 0, g.cz), V(g.cx + g.nx * 2, 0, g.cz + g.nz * 2), ...[...pts].reverse().filter((_, i) => i % 3 === 0)];
+      } else if (m.thief === 'out') {
+        if (m.ri >= m.route.length) { m.dead = true; m.escaped = true; if (m.loot) this.raid.stolen += m.loot.n; }
+      }
+    }
+    m.inside = m.thief === 'in' ? m.ri >= 1 : m.ri < 3;
+    return { vx, vz };
+  },
+
+  // ======================================================== giriş: joystick solda, sürükle = kaydır, iki parmak = zoom, dokun = seç
+  setupInput() {
+    this.input = { x: 0, y: 0 }; this.joy = null; this.keys = {}; this.ptrs = new Map(); this.pan = null; this.pinch = null;
+    const joyEl = $('joy'), knob = joyEl.firstElementChild, R = 55;
+    const inJoyZone = (x, y) => x < this.W * .5 && y > this.H * .5;
+    const home = () => { joyEl.style.left = (70 + (window.visualViewport ? 0 : 0)) + 'px'; joyEl.style.top = (this.H - 120) + 'px'; };
+    this._joyHome = home;
+    const down = (e) => {
+      if (e.target !== this.canvas) return;
+      this.sfx.unlock();
+      this.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now() });
+      if (this.ptrs.size === 1 && !this.joy && inJoyZone(e.clientX, e.clientY)) {
+        this.joy = { id: e.pointerId, bx: e.clientX, by: e.clientY };
+        joyEl.style.left = e.clientX + 'px'; joyEl.style.top = e.clientY + 'px'; joyEl.classList.remove('idle'); knob.style.transform = '';
+        return;
+      }
+      const free = [...this.ptrs.keys()].filter((id) => !this.joy || id !== this.joy.id);
+      if (free.length === 2) {
+        const [a, b] = free.map((id) => this.ptrs.get(id));
+        this.pinch = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: this.zoom }; this.pan = null;
+      } else if (free.length === 1) this.pan = { id: e.pointerId, moved: false };
+    };
+    const move = (e) => {
+      const p = this.ptrs.get(e.pointerId); if (!p) return;
+      const px = p.x, py = p.y; p.x = e.clientX; p.y = e.clientY;
+      const j = this.joy;
+      if (j && e.pointerId === j.id) {
+        let dx = e.clientX - j.bx, dy = e.clientY - j.by; const l = Math.hypot(dx, dy);
+        if (l > R * 1.5) { const k = (l - R * 1.5) / l; j.bx += dx * k; j.by += dy * k; dx = e.clientX - j.bx; dy = e.clientY - j.by; joyEl.style.left = j.bx + 'px'; joyEl.style.top = j.by + 'px'; }
+        const ll = Math.hypot(dx, dy), s = ll > R ? R / ll : 1;
+        knob.style.transform = `translate(${dx * s}px,${dy * s}px)`;
+        const m = Math.min(1, ll / R); this.input.x = ll > 4 ? dx / ll * m : 0; this.input.y = ll > 4 ? dy / ll * m : 0;
+        if (ll > 12) this.ui.movedOnce();
+        return;
+      }
+      if (this.pinch) {
+        const free = [...this.ptrs.keys()].filter((id) => !this.joy || id !== this.joy.id).map((id) => this.ptrs.get(id));
+        if (free.length >= 2) { const d = Math.hypot(free[0].x - free[1].x, free[0].y - free[1].y) || 1; this.setZoom(this.pinch.z0 * this.pinch.d0 / d); }
+        return;
+      }
+      if (this.pan && e.pointerId === this.pan.id) {
+        if (!this.pan.moved && Math.hypot(p.x - p.sx, p.y - p.sy) > 9) { this.pan.moved = true; this.ui.panned?.(); }
+        if (this.pan.moved) this.panBy(p.x - px, p.y - py);
+      }
+    };
+    const up = (e) => {
+      const p = this.ptrs.get(e.pointerId); this.ptrs.delete(e.pointerId);
+      if (this.joy && e.pointerId === this.joy.id) { this.joy = null; this.input.x = this.input.y = 0; joyEl.classList.add('idle'); knob.style.transform = ''; home(); return; }
+      if (this.pinch && this.ptrs.size < 2) { this.pinch = null; this.pan = null; return; }
+      if (this.pan && e.pointerId === this.pan.id) {
+        if (!this.pan.moved && p && performance.now() - p.t < 450 && e.type === 'pointerup' && !this.paused) this.tap(p.x, p.y);
+        this.pan = null;
+      }
+    };
+    addEventListener('pointerdown', down); addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    addEventListener('touchmove', (e) => { if (e.target === this.canvas) e.preventDefault(); }, { passive: false });
+    this.canvas.addEventListener('wheel', (e) => { e.preventDefault(); this.setZoom(this.zoom * Math.exp(e.deltaY * .0012)); }, { passive: false });
+    addEventListener('keydown', (e) => { this.keys[e.code] = true; if (e.key === '+') this.setZoom(this.zoom / 1.2); if (e.key === '-') this.setZoom(this.zoom * 1.2); });
+    addEventListener('keyup', (e) => { this.keys[e.code] = false; });
+    home();
+  },
+  setZoom(z) {
+    this.zoom = clamp(z, .55, 2.2);
+    const s = 22 * Math.max(1, this.zoom), c = this.sun.shadow.camera;
+    if (c.right !== s) { c.left = -s; c.right = s; c.top = s; c.bottom = -s; c.far = 75 * Math.max(1, this.zoom); c.updateProjectionMatrix(); }
+    this.scene.fog.near = 50 * this.zoom; this.scene.fog.far = 105 * this.zoom;
+  },
+  panBy(dx, dy) {
+    const t = Math.tan(THREE.MathUtils.degToRad(16)) * 2, wpp = this.camDist * this.zoom * t / this.H;
+    const rx = -dx * wpp, ry = -dy * wpp * ELEV;
+    this.camTarget.x += (rx + ry) * Math.SQRT1_2; this.camTarget.z += (-rx + ry) * Math.SQRT1_2;
+    this.camTarget.x = clamp(this.camTarget.x, -30, 34); this.camTarget.z = clamp(this.camTarget.z, -40, 28);
+    this.camFree = true;
+  },
+  focus(x, z) { this.camTarget.set(clamp(x, -30, 34), 0, clamp(z, -40, 28)); this.camFree = true; this._focusT = .6; },
+  recenter() { this.camFree = false; },
+  updateCamera(dt) {
+    const k = this.king.pos;
+    if (Math.hypot(this.input?.x || 0, this.input?.y || 0) > .1 || this.readKeysAny?.()) this.camFree = false;
+    if (!this.camFree) {
+      const tx = clamp(k.x, -30, 34), tz = clamp(k.z, -40, 28);
+      if (dt === 0) this.camTarget.set(tx, 0, tz); else { this.camTarget.x = damp(this.camTarget.x, tx, 5, dt); this.camTarget.z = damp(this.camTarget.z, tz, 5, dt); }
+    }
+    this.shake = Math.max(0, this.shake - dt * 2.2);
+    const s = this.shake * this.shake * .9, dist = this.camDist * (this.zoom || 1);
+    this._cz = damp(this._cz ?? dist, dist, 10, dt || 1);
+    this.camera.position.copy(this.camTarget).addScaledVector(this.camDir, this._cz).add(V(rnd(-s, s), rnd(-s, s), rnd(-s, s)));
+    this.camera.lookAt(this.camTarget);
+    this.sun.position.set(this.camTarget.x - 10, 18, this.camTarget.z + 3); this.sun.target.position.copy(this.camTarget);
+  },
+  readKeysAny() { const k = this.keys; return k && (k.KeyA || k.KeyD || k.KeyW || k.KeyS || k.ArrowLeft || k.ArrowRight || k.ArrowUp || k.ArrowDown); },
+
+  // kayıt: kral sırtındaki/tezgahtaki kılçıklar ve yerdeki konserveler de sayılır
+  saveData() {
+    const w = JSON.parse(JSON.stringify(this.eco.w));
+    w.res.konserve = Math.floor(w.res.konserve + this.coinPile.length + this.flyingTo('tcoin') + this.stack.length + this.pile.length);
+    w.last = Date.now();
+    return w;
+  },
+};

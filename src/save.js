@@ -5,8 +5,8 @@ import { cloudEnabled, cloudRegister, cloudLogin, cloudSave, cloudLogout } from 
 
 const KEY = 'pk_db';
 const V = 3;
-const USER_DEF = { name: '', pass: '', uid: '', created: 0, updated: 0, best: 0, won: false, tutorialDone: false, kills: 0, games: 0, checkpoint: null, lastDaily: '', streak: 0, bonus: 0 };
-const SYNC = ['name', 'created', 'updated', 'best', 'won', 'tutorialDone', 'kills', 'games', 'checkpoint', 'lastDaily', 'streak', 'bonus'];
+const USER_DEF = { name: '', pass: '', uid: '', created: 0, updated: 0, best: 0, won: false, tutorialDone: false, kills: 0, games: 0, checkpoint: null, world: null, lastDaily: '', streak: 0, bonus: 0 };
+const SYNC = ['name', 'created', 'updated', 'best', 'won', 'tutorialDone', 'kills', 'games', 'checkpoint', 'world', 'lastDaily', 'streak', 'bonus'];
 
 function read() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
 

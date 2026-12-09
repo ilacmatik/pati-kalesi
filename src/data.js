@@ -1,0 +1,145 @@
+// Pati Kalesi — oyun verileri (denge ayarları buradan yapılır)
+// Süreler saniye. Maliyetler { kaynak: adet }.
+
+export const RES = {
+  konserve: { ad: 'Konserve', img: 'img/konserve.png' },
+  odun: { ad: 'Odun', img: 'img/r-odun.png' },
+  tas: { ad: 'Taş', img: 'img/r-tas.png' },
+  havuc: { ad: 'Havuç', img: 'img/r-havuc.png', fiyat: 3 },
+  marul: { ad: 'Marul', img: 'img/r-marul.png', fiyat: 4 },
+  balik: { ad: 'Balık', img: 'img/r-balik.png', fiyat: 4 },
+  sut: { ad: 'Süt', img: 'img/r-sut.png', fiyat: 3 },
+  peynir: { ad: 'Peynir', img: 'img/r-peynir.png', fiyat: 15 },
+  yogurt: { ad: 'Yoğurt', img: 'img/r-yogurt.png', fiyat: 9 },
+};
+export const GOODS = ['havuc', 'marul', 'balik', 'sut', 'peynir', 'yogurt'];
+// Depo seviyesine göre her kaynaktan sığan adet (konserve sınırsız)
+export const STORE_CAP = [0, 60, 150, 350, 700, 1200];
+// Kralın sırtında taşıyabildiği kılçık
+export const carryCap = (depoLv) => 12 + 4 * Math.max(0, depoLv - 1);
+
+// Kale seviyeleri (Age of Empires çağları gibi): şartlar + maliyet + süre
+export const CASTLE = [
+  null,
+  { ad: 'Karton Kale', img: 'img/kale-karton.jpg', maxKule: 3 },
+  {
+    ad: 'Tahta Kale', img: 'img/kale-tahta.jpg', maxKule: 5,
+    req: { oduncu: 1, tarla: 1, kedievi: 2, depo: 2, kule: 2 }, cost: { konserve: 80, odun: 60 }, time: 90,
+  },
+  {
+    ad: 'Taş Kale', img: 'img/kale-tas.jpg', maxKule: 7,
+    req: { tasocagi: 1, pazar: 1, ahir: 1, kedievi: 3, depo: 3, kule: 4 }, cost: { konserve: 250, odun: 150, tas: 120 }, time: 240,
+  },
+  { ad: 'Büyük Kale', yakinda: true },
+];
+
+// Binalar. lv[i] = (i+1). seviyeye çıkmanın maliyeti/süresi; castle = gereken kale seviyesi
+export const B = {
+  kedievi: {
+    ad: 'Kedi Evi', img: 'img/b-kedievi.jpg', multi: true, castle: 1,
+    desc: 'İşçi kediler burada yaşar. Her ev işçi sayını artırır.',
+    pop: [3, 5, 8],
+    lv: [{ cost: { konserve: 15, odun: 10 }, time: 20 }, { cost: { konserve: 40, odun: 30 }, time: 60 }, { cost: { konserve: 90, odun: 60, tas: 30 }, time: 150, castle: 2 }],
+  },
+  depo: {
+    ad: 'Depo', img: 'img/b-depo.jpg', castle: 1, prebuilt: true,
+    desc: 'Odun, taş ve ürünler burada saklanır. Yükseltince daha çok sığar, kral da sırtında daha çok kılçık taşır.',
+    lv: [{ cost: {}, time: 0 }, { cost: { konserve: 40, odun: 25 }, time: 45 }, { cost: { konserve: 120, odun: 80, tas: 40 }, time: 120 },
+      { cost: { konserve: 300, odun: 200, tas: 150 }, time: 300, castle: 2 }, { cost: { konserve: 600, odun: 400, tas: 300 }, time: 600, castle: 3 }],
+  },
+  oduncu: {
+    ad: 'Oduncu Kampı', img: 'img/b-oduncu.jpg', castle: 1, worker: 'oduncu',
+    desc: 'Oduncu kediler ağaç keser. Odun her şeyin temeli.',
+    prod: { res: 'odun', every: [12, 9.5, 7.5] }, slots: [1, 2, 3], buf: [15, 30, 60],
+    lv: [{ cost: { konserve: 10 }, time: 12 }, { cost: { konserve: 50, odun: 30 }, time: 60 }, { cost: { konserve: 150, odun: 80, tas: 40 }, time: 180, castle: 2 }],
+  },
+  tarla: {
+    ad: 'Tarla', img: 'img/b-tarla.jpg', castle: 1, worker: 'ciftci', farm: true,
+    desc: 'Havuç ve marul ek. Çiftçi kedi varsa kendisi hasat edip yeniden eker.',
+    crops: { havuc: { time: 60, yield: [5, 8, 12] }, marul: { time: 100, yield: [8, 12, 18] } },
+    slots: [1, 1, 2], buf: [20, 40, 80],
+    lv: [{ cost: { konserve: 20, odun: 10 }, time: 20 }, { cost: { konserve: 60, odun: 40 }, time: 70 }, { cost: { konserve: 160, odun: 90, tas: 40 }, time: 200, castle: 2 }],
+  },
+  balikci: {
+    ad: 'Balıkçı İskelesi', img: 'img/b-balikci.jpg', castle: 1, worker: 'balikci',
+    desc: 'Balıkçı kedi gölden balık tutar.',
+    prod: { res: 'balik', every: [20, 16, 12] }, slots: [1, 1, 2], buf: [10, 20, 40],
+    lv: [{ cost: { konserve: 25, odun: 15 }, time: 25 }, { cost: { konserve: 70, odun: 40 }, time: 80 }, { cost: { konserve: 180, odun: 100, tas: 50 }, time: 200, castle: 2 }],
+  },
+  tasocagi: {
+    ad: 'Taş Ocağı', img: 'img/b-tasocagi.jpg', castle: 1, worker: 'madenci',
+    desc: 'Madenci kediler taş çıkarır. Taş Kale için şart.',
+    prod: { res: 'tas', every: [18, 14, 11] }, slots: [1, 2, 3], buf: [12, 25, 50],
+    lv: [{ cost: { konserve: 30, odun: 20 }, time: 30 }, { cost: { konserve: 80, odun: 50 }, time: 90 }, { cost: { konserve: 200, odun: 120, tas: 60 }, time: 240, castle: 2 }],
+  },
+  pazar: {
+    ad: 'Pazar ve At Arabası', img: 'img/b-pazar.jpg', castle: 1, market: true,
+    desc: 'At arabası depodaki ürünleri pazara götürür, konserveyle döner.',
+    cap: [10, 20, 35], trip: [45, 40, 32],
+    lv: [{ cost: { konserve: 40, odun: 30 }, time: 40 }, { cost: { konserve: 100, odun: 60, tas: 20 }, time: 100 }, { cost: { konserve: 250, odun: 150, tas: 80 }, time: 240, castle: 3 }],
+  },
+  ahir: {
+    ad: 'Ahır', img: 'img/b-ahir.jpg', castle: 2, worker: 'sutcu',
+    desc: 'İnekler süt verir. Sütçü kedi sağar.',
+    prod: { res: 'sut', every: [25, 20, 15] }, slots: [1, 1, 2], buf: [10, 20, 40],
+    lv: [{ cost: { konserve: 80, odun: 50, tas: 20 }, time: 60 }, { cost: { konserve: 160, odun: 90, tas: 50 }, time: 150 }, { cost: { konserve: 320, odun: 180, tas: 120 }, time: 300, castle: 3 }],
+  },
+  suthane: {
+    ad: 'Süthane', img: 'img/b-suthane.jpg', castle: 2, worker: 'sutcu', needs: 'ahir',
+    desc: 'Sütten peynir ve yoğurt yapılır. Pazarda çok para eder.',
+    craft: { peynir: { in: { sut: 2 }, time: 50 }, yogurt: { in: { sut: 1 }, time: 30 } }, queue: [3, 5, 8], slots: [1, 1, 1], buf: [10, 20, 40],
+    lv: [{ cost: { konserve: 100, odun: 40, tas: 50 }, time: 90 }, { cost: { konserve: 200, odun: 100, tas: 100 }, time: 200 }, { cost: { konserve: 400, odun: 200, tas: 200 }, time: 400, castle: 3 }],
+  },
+  yardimci: {
+    ad: 'Yardımcı Kedi Evi', img: 'img/b-yardimci.jpg', castle: 2,
+    desc: 'Yardımcı kediler yerdeki kılçıkları toplayıp tezgaha taşır.',
+    helpers: [1, 2, 3],
+    lv: [{ cost: { konserve: 60, odun: 40 }, time: 45 }, { cost: { konserve: 140, odun: 80, tas: 30 }, time: 120 }, { cost: { konserve: 300, odun: 160, tas: 100 }, time: 260, castle: 3 }],
+  },
+  kule: {
+    ad: 'Yumakçı Kulesi', img: 'img/yumak.png', multi: true, castle: 1, tower: true,
+    desc: 'Yumakçı kedi farelere yün yumağı atar. Kale seviyesi arttıkça daha çok kule kurulur.',
+    lv: [{ cost: { konserve: 10, odun: 5 }, time: 15 }],
+  },
+};
+// Kule maliyeti sayıyla artar
+export function towerCost(n) { return { konserve: 10 + 8 * n, odun: 5 + 5 * n }; }
+
+// Bina yerleri: [x, z, gereken kale seviyesi]
+export const SLOTS = {
+  depo: [[4.2, 4.4, 1]],
+  kedievi: [[6.4, 1.4, 1], [-6.2, -4.6, 1], [5.6, -3.6, 1], [-3.6, -7.6, 2], [6.0, -8.0, 2], [-6.0, -9.8, 3], [9.8, -9.8, 3]],
+  kule: [[4.5, -5.9, 1], [-0.6, -5.9, 1], [6.6, 4.8, 1], [-6.8, -1.8, 2], [8.8, -6.5, 2], [-10.2, -9.4, 3], [2, -9.8, 3]],
+  // güney: güvenli üretim alanı (fareler buradan gelmez)
+  balikci: [[-.6, 11.2, 1]],
+  tarla: [[-5.6, 17.6, 1]],
+  oduncu: [[-13.5, 19.5, 1]],
+  pazar: [[4.5, 21.8, 1]],
+  tasocagi: [[17.8, 8.6, 1]],
+  ahir: [[-8.0, 23.0, 2]],
+  suthane: [[-3.0, -4.4, 2]],
+  yardimci: [[-8.0, -7.0, 2]],
+};
+// kale içi merkezdeki ana yapı (dokununca Kale paneli)
+export const KEEP = { x: 1.2, z: -1.2 }; // kalenin merkezindeki ana yapı
+
+// Düşmanlar (yeni türler buraya eklenir; ileride online savaşta da kullanılacak)
+export const ENEMY = {
+  mizrakci: { ad: 'Mızrakçı Fare', hp: 30, speed: 1.6, dmg: 4, cd: 1.2, drop: 1, kb: 1, from: 0 },
+  kilicli: { ad: 'Kılıçlı Fare', hp: 22, speed: 2.5, dmg: 3, cd: .8, drop: 1, kb: 1.15, from: 2 },
+  kaptan: { ad: 'Fare Kaptan', hp: 400, speed: 1.0, dmg: 20, cd: 1.4, drop: 8, kb: .2, boss: true },
+  // ileride: kopek (Sokak Köpeği), buldok (Kral Buldok) …
+};
+
+// Saldırı (baskın) ayarları: ara ara gelir, krallık büyüdükçe büyür
+export const RAID = {
+  first: 75,                                   // ilk saldırıya kalan süre (sn)
+  interval: [0, 150, 200, 240, 270],           // kale seviyesine göre bekleme
+  warn: 20,                                    // uyarı süresi
+  size: (n, castle) => Math.min(40, 5 + Math.floor(n * 1.4) + castle * 2),
+  sides: (n, castle) => (n < 2 ? ['n'] : (n < 5 && castle < 2 ? ['n', 'e'] : ['n', 'e', 'w'])),
+  boss: (n) => n > 0 && n % 5 === 4,
+  reward: (n) => 6 + n * 2,
+  steal: 6,                                    // kapı kırılınca her farenin depodan çaldığı adet
+};
+export const xpNeed = (lvl) => 50 + lvl * 40;
