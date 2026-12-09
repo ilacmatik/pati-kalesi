@@ -42,7 +42,7 @@ Kural: tek parça, 45° izometrik, ortalanmış, düz beyaz arka plan, zemin yok
 
 - [x] Zemin: çim karo (izometrik) → `parcalar/zemin-cim.jpg` — karo olarak dizilince ızgara izi belli oluyor (test: `docs/prototip/zemin-karo-test.jpg`); diorama/ikon için kullanılır
 - [x] Zemin dokusu: çim → `parcalar/doku-cim.jpg` (ham: `parcalar/doku-cim-ham.jpg`, kenarlar kodla kesintisiz yapıldı)
-- [ ] Zemin dokusu: toprak yol, yukarıdan düz, kesintisiz → `parcalar/doku-toprak.jpg`
+- [x] Zemin dokusu: toprak → `parcalar/doku-toprak.jpg` (ham: `parcalar/doku-toprak-ham.jpg`)
 Not: Oyun zemini tek büyük yüzey olarak kodla çizilir; seamless doku izometrik açıya kod tarafından yatırılır, böylece karo çizgisi olmaz.
 
 ## Adım 3B — Kale seviye bilgilendirme ekranları (diorama)
@@ -102,3 +102,4 @@ Diğer tüm karakterler kodla canlandırılır: zıplayarak yürüme, sallanma, 
 
 ## Prototip görünüm
 - [x] v1 ekran taslağı (dikey telefon) → `docs/prototip/prototip-v1.jpg`
+- [x] Gerçek parçalarla kurulan sahne (taş kale, doku zemin) → `docs/prototip/sahne-tas-v1.jpg`
