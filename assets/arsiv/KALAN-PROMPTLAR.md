@@ -159,3 +159,19 @@ Pixar-style 3D animated grey mouse soldier with red-plumed helmet and spear, run
 ```
 Pixar-style 3D animated chubby bulldog warrior with iron helmet and spiked collar, heavy stomping walk in place, side view facing left, seamless looping walk cycle, static camera, plain white background, no text
 ```
+
+## G. Ekran videoları (görselden video)
+Flow'da görseli başlangıç karesi olarak ver.
+
+**#36 Hasarlı kale videosu** — [Başlangıç karesi: kale/kale-hasarli.jpg]
+```
+The small flames on the cardboard keep gently flicker, thin smoke wisps slowly rise, tiny embers float up, static camera, seamless loop, no new objects, no text
+```
+**#37 Yıkılmış kale videosu** — [Başlangıç karesi: kale/kale-yenilgi.jpg]
+```
+Dust slowly settles around the collapsed cardboard keep, a few torn cardboard pieces gently flutter, the small golden crown on the ground catches a soft glint of light, static camera, seamless loop, no text
+```
+**#38 Kale yükselme videosu** — [Başlangıç karesi: kale/kale-1b-karton-ana.jpg, bitiş karesi: kale/kale-2-tahta.jpg]
+```
+Magical upgrade transformation: golden sparkles swirl around the cardboard keep and it transforms into the wooden keep, short burst of light, static camera, no text
+```

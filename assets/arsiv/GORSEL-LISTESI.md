@@ -55,8 +55,8 @@ Not: Oyun zemini tek büyük yüzey olarak kodla çizilir; seamless doku izometr
 - [x] Seviye 3: Taş ana kale → `kale/kale-3-tas.jpg`
 - [x] Seviye 4: Altın kuleli büyük kale → `kale/kale-4-tam.jpg`
 Not: #4–#6 çim/çitli diorama yerine taş zeminli tek bina olarak çıktı. Bu seri hem **seviye ekranı** hem de avlunun ortasında yükseltilen **Ana Kale binası** olarak kullanılır. Seviye 0/1 dioramaları hikaye sahnesi olarak kalır.
-- [ ] Hasarlı kale (saldırı altında) → `kale/kale-hasarli.jpg`
-- [ ] Yıkılmış kale (yenilgi ekranı) → `kale/kale-yenilgi.jpg`
+- [x] Hasarlı kale (yanan karton ana kale) → `kale/kale-hasarli.jpg`
+- [x] Yıkılmış kale (yerde taç, mavi gece) → `kale/kale-yenilgi.jpg`
 
 ## Adım 4 — Yapılar
 - [x] Satış tezgahı → `yapilar/tezgah.jpg`
@@ -97,6 +97,11 @@ Beyaz arka plan, sabit kamera, yandan görünüş, döngülü. Videoları ben ka
 - [ ] Yumakçı — yumak fırlatma → `animasyon/yumakci-atis.mp4`
 - [ ] Fare — koşma → `animasyon/fare-kosma.mp4`
 - [ ] Buldok — yürüme → `animasyon/buldok-yurume.mp4`
+
+### Ekran videoları (karelere bölünmez, ekranda doğrudan döngülü video olarak oynar)
+- [ ] Hasarlı kale — alevler titrer, duman yükselir → `animasyon/kale-hasarli.mp4`
+- [ ] Yıkılmış kale — toz çöker, taç parlar → `animasyon/kale-yenilgi.mp4`
+- [ ] Ana kale seviye atlama — karton kaleden tahtaya dönüşüm → `animasyon/kale-yukselme.mp4`
 
 Diğer tüm karakterler kodla canlandırılır: zıplayarak yürüme, sallanma, vuruşta büyüme, hasarda beyaz parlama, ölünce toz bulutu.
 
