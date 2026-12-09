@@ -40,8 +40,10 @@ Kural: tek parça, 45° izometrik, ortalanmış, düz beyaz arka plan, zemin yok
 | Kule | [x] `parcalar/kule-karton.jpg` | [x] `parcalar/kule-tahta.jpg` | [x] `parcalar/kule-tas.jpg` |
 | Kapı | [x] `parcalar/kapi-karton.jpg` | [x] `parcalar/kapi-tahta.jpg` | [x] `parcalar/kapi-tas.jpg` |
 
-- [ ] Zemin: çim karo → `parcalar/zemin-cim.jpg`
-- [ ] Zemin: toprak yol karo → `parcalar/zemin-yol.jpg`
+- [x] Zemin: çim karo (izometrik) → `parcalar/zemin-cim.jpg` — karo olarak dizilince ızgara izi belli oluyor (test: `docs/prototip/zemin-karo-test.jpg`); diorama/ikon için kullanılır
+- [ ] Zemin dokusu: çim, yukarıdan düz, kesintisiz (seamless) → `parcalar/doku-cim.jpg`
+- [ ] Zemin dokusu: toprak yol, yukarıdan düz, kesintisiz → `parcalar/doku-toprak.jpg`
+Not: Oyun zemini tek büyük yüzey olarak kodla çizilir; seamless doku izometrik açıya kod tarafından yatırılır, böylece karo çizgisi olmaz.
 
 ## Adım 3B — Kale seviye bilgilendirme ekranları (diorama)
 "Kale Seviye X'e yükseldi!" ekranında gösterilir; bölüm haritasında ikon olarak da kullanılır. Stil: izometrik diorama, her seviyede bir öncekini Ingredients olarak ekle.
