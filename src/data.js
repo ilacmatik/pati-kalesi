@@ -111,11 +111,11 @@ export const SLOTS = {
   kedievi: [[6.4, 1.4, 1], [-6.2, -4.6, 1], [5.6, -3.6, 1], [-3.6, -7.6, 2], [6.0, -8.0, 2], [-6.0, -9.8, 3], [9.8, -9.8, 3]],
   kule: [[4.5, -5.9, 1], [-0.6, -5.9, 1], [6.6, 4.8, 1], [-6.8, -1.8, 2], [8.8, -6.5, 2], [-10.2, -9.4, 3], [2, -9.8, 3]],
   // güney: güvenli üretim alanı (fareler buradan gelmez). Birden çok yer = oyuncu seçer
-  balikci: [[-.6, 11.2, 1], [8.6, 9.8, 1]],
-  tarla: [[-5.6, 17.6, 1], [-11.5, 25.5, 1], [2.5, 27.5, 1]],
-  oduncu: [[-13.5, 19.5, 1], [-20, 23, 1], [-8.5, 30, 1]],
+  balikci: [[-.6, 11.2, 1], [8.6, 9.8, 1], [-6, 38.5, 2, 'gol']],
+  tarla: [[-5.6, 17.6, 1], [-11.5, 25.5, 1], [2.5, 27.5, 1], [9, 37, 2, 'gol']],
+  oduncu: [[-13.5, 19.5, 1], [-20, 23, 1], [-8.5, 30, 1], [-33, 21, 1, 'orman']],
   pazar: [[4.5, 21.8, 1], [12.5, 25.8, 1]],
-  tasocagi: [[17.8, 8.6, 1], [24, 15, 1]],
+  tasocagi: [[17.8, 8.6, 1], [24, 15, 1], [33, 33, 2, 'dag']],
   ahir: [[-8.0, 23.0, 2], [-16.5, 28, 2], [7, 31, 2]],
   suthane: [[-3.0, -4.4, 2]],
   yardimci: [[-8.0, -7.0, 2]],
@@ -127,8 +127,13 @@ export const KEEP = { x: 1.2, z: -1.2 }; // kalenin merkezindeki ana yapı
 export const ENEMY = {
   mizrakci: { ad: 'Mızrakçı Fare', hp: 30, speed: 1.6, dmg: 4, cd: 1.2, drop: 1, kb: 1, from: 0 },
   kilicli: { ad: 'Kılıçlı Fare', hp: 22, speed: 2.5, dmg: 3, cd: .8, drop: 1, kb: 1.15, from: 2 },
-  kaptan: { ad: 'Fare Kaptan', hp: 400, speed: 1.0, dmg: 20, cd: 1.4, drop: 8, kb: .2, boss: true },
-  // ileride: kopek (Sokak Köpeği), buldok (Kral Buldok) …
+  kaptan: { ad: 'Fare Kaptan', hp: 400, speed: 1.0, dmg: 20, cd: 1.4, drop: 8, kb: .2, boss: true, r: .5, scale: 1.55, img: 'img/d-kaptan.jpg', desc: 'Farelerin komutanı. Dev çatalıyla kapıya çok sert vurur.' },
+  kopek: { ad: 'Sokak Köpeği', hp: 45, speed: 3.1, dmg: 5, cd: .8, drop: 2, kb: .9, from: 4, every: 5, r: .34, img: 'img/d-kopek.jpg', dog: true,
+    desc: 'Çok hızlı koşar, kapıya herkesten önce varır. Kuleler onu zor tutturur.' },
+  buldok: { ad: 'Buldok Asker', hp: 150, speed: 1.25, dmg: 12, cd: 1.3, drop: 4, kb: .35, from: 7, every: 7, r: .45, scale: 1.25, armor: .5, img: 'img/d-buldok.jpg', dog: true,
+    desc: 'Zırhlı ve güçlü. Yumaklar ona yarım hasar verir, kılıcınla vur!' },
+  kralbuldok: { ad: 'Kral Buldok', hp: 2600, speed: .9, dmg: 30, cd: 1.5, drop: 16, kb: .1, boss: true, r: .62, scale: 1.9, armor: .6, img: 'img/d-kralbuldok.jpg', dog: true,
+    desc: 'Köpeklerin kralı! Her 10. saldırıda gelir. Kapıyı tek başına kırabilir.' },
 };
 
 // Saldırı (baskın) ayarları: ara ara gelir, krallık büyüdükçe büyür
@@ -139,6 +144,7 @@ export const RAID = {
   size: (n, castle) => Math.min(40, 5 + Math.floor(n * 1.4) + castle * 2),
   sides: (n, castle) => (n < 2 ? ['n'] : (n < 5 && castle < 2 ? ['n', 'e'] : ['n', 'e', 'w'])),
   boss: (n) => n > 0 && n % 5 === 4,
+  kingBoss: (n) => n % 10 === 9,
   reward: (n) => 6 + n * 2,
   steal: 6,                                    // kapı kırılınca her farenin depodan çaldığı adet
 };
@@ -179,3 +185,27 @@ export const QUESTS = [
   { t: 'Depoyu 3. seviyeye çıkar', why: 'Taş Kale için gerekli.', ok: (e) => e.depoLv >= 3, r: { konserve: 60 }, open: 'depo' },
   { t: 'Taş Kale yap', why: 'Krallığın en güçlü hali!', ok: (e) => e.w.castle >= 3, r: { konserve: 200 }, open: 'kale' },
 ];
+
+// Haritanın uzak bölgeleri: sisle kapalı, açınca yeni kaynak ve bina yeri
+export const REGIONS = {
+  orman: { ad: 'Çam Ormanı', img: 'img/bolge-orman.jpg', box: [-46, 6, -25, 36], sign: [-24, 19], castle: 1, cost: { konserve: 60, odun: 20 },
+    desc: 'Sık çam ağaçları: kral ve oduncular burada çok odun keser. İkinci Oduncu Kampı kurulabilir.', bonus: { oduncu: 1 } },
+  gol: { ad: 'Büyük Göl', img: 'img/bolge-gol.jpg', box: [-16, 33, 18, 52], sign: [2, 32.5], castle: 2, cost: { konserve: 150, odun: 80 },
+    desc: 'Kocaman bir göl: bol balık. İkinci Balıkçı İskelesi ve göl kenarına ikinci Tarla kurulabilir.', bonus: { balikci: 1, tarla: 1 } },
+  dag: { ad: 'Dağ ve Maden', img: 'img/bolge-dag.jpg', box: [25, 25, 46, 47], sign: [25.5, 28], castle: 2, cost: { konserve: 220, odun: 120, tas: 30 },
+    desc: 'Kayalık dağ: kral ve madenciler burada çok taş çıkarır. İkinci Taş Ocağı kurulabilir.', bonus: { tasocagi: 1 } },
+};
+
+// Günlük görev şablonları (her gün 3 tanesi seçilir)
+export const DAILY = [
+  { id: 'odun', t: (n) => `${n} odun topla`, stat: (w) => w.stats.got?.odun || 0, need: (c) => 25 + c * 15 },
+  { id: 'tas', t: (n) => `${n} taş topla`, stat: (w) => w.stats.got?.tas || 0, need: (c) => 10 + c * 10, ok: (e) => e.done('tasocagi').length || e.w.castle >= 2 },
+  { id: 'balik', t: (n) => `${n} balık topla`, stat: (w) => w.stats.got?.balik || 0, need: (c) => 6 + c * 4 },
+  { id: 'havuc', t: (n) => `${n} havuç hasat et`, stat: (w) => w.stats.got?.havuc || 0, need: (c) => 10 + c * 8, ok: (e) => e.done('tarla').length },
+  { id: 'kill', t: (n) => `${n} düşman yen`, stat: (w) => w.stats.kills || 0, need: (c) => 15 + c * 10 },
+  { id: 'raid', t: (n) => `${n} saldırı püskürt`, stat: (w) => w.stats.raids || 0, need: () => 2 },
+  { id: 'cart', t: (n) => `Pazara ${n} araba gönder`, stat: (w) => w.stats.carts || 0, need: () => 2, ok: (e) => e.done('pazar').length },
+  { id: 'build', t: (n) => `${n} bina kur ya da yükselt`, stat: (w) => w.stats.builds || 0, need: () => 2 },
+  { id: 'kral', t: (n) => `Kral olarak ${n} kaynak topla`, stat: (w) => w.stats.king || 0, need: (c) => 15 + c * 5 },
+];
+export const WEEKLY = { need: 70, perTask: 10 };

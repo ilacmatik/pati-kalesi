@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import * as M from './models.js';
 import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js';
 import { Particles, Slashes, Rings, Floaters } from './fx.js';
-import { ENEMY, RAID } from './data.js';
+import { ENEMY, RAID, REGIONS } from './data.js';
 import { Kingdom } from './kingdom.js';
 import { Gather } from './gather.js';
 
@@ -248,7 +248,16 @@ export class Game {
         }
       } else this.pushCircle(p, c.x, c.z, c.r, r);
     }
-    p.x = clamp(p.x, -30, 30); p.z = clamp(p.z, -42, 18);
+    p.x = clamp(p.x, -46, 46); p.z = clamp(p.z, -42, 52);
+    // kilitli bölgelere girilmez
+    if (this.eco) for (const [id, R] of Object.entries(REGIONS)) {
+      if (this.eco.regionOpen(id)) continue;
+      const [ax, az, bx, bz] = R.box, m = r;
+      if (p.x > ax - m && p.x < bx + m && p.z > az - m && p.z < bz + m) {
+        const o = [p.x - (ax - m), (bx + m) - p.x, p.z - (az - m), (bz + m) - p.z], i = o.indexOf(Math.min(...o));
+        if (i === 0) p.x = ax - m; else if (i === 1) p.x = bx + m; else if (i === 2) p.z = az - m; else p.z = bz + m;
+      }
+    }
   }
   pushCircle(p, cx, cz, cr, r) {
     const dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz), m = cr + r;
@@ -282,15 +291,16 @@ export class Game {
 
   // ======================================================== fareler
   spawnMouse(kind, side, boss = false) {
-    const st = ENEMY[kind], rig = M.buildMouse(kind), p0 = this.paths[side][0];
+    const st = ENEMY[kind], rig = st.dog ? M.buildDog(kind) : M.buildMouse(kind), p0 = this.paths[side][0];
     rig.root.position.set(p0.x + rnd(-.8, .8), 0, p0.z + rnd(-.8, .8)); this.scene.add(rig.root);
     const hp = Math.round((boss ? 1000 : st.hp) * (1 + (this.raid?.n || 0) * .05));
     const m = Object.assign(rig, {
       kind, st, side, hp, maxHp: hp, pos: rig.root.position, vel: V(), yaw: 0, pi: 1, state: 'walk', atkT: rnd(0, .8), flash: 0, squash: 0,
-      walk: rnd(0, 6), r: kind === 'kaptan' ? .5 : .3, slot: rnd(-1.05, 1.05), poke: 0, dead: false, boss: kind === 'kaptan', hpEl: null,
+      walk: rnd(0, 6), r: st.r || .3, slot: rnd(-1.05, 1.05), poke: 0, dead: false, boss: !!st.boss, hpEl: null, s0: st.scale || 1,
     });
     this.mice.push(m);
-    if (m.boss) { $('boss').classList.remove('hidden'); this.bossM = m; }
+    if (m.boss) { $('boss').classList.remove('hidden'); $('boss').firstElementChild.textContent = st.ad; this.bossM = m; }
+    this.ui.newEnemy?.(kind);
   }
 
   updateMice(dt) {
@@ -331,7 +341,7 @@ export class Game {
       m.armR.position.z = .05 + pk * .3; m.armR.rotation.x = -pk * .4;
       m.flash = Math.max(0, m.flash - dt); m.mat.emissiveIntensity = m.flash > 0 ? .9 * Math.min(1, m.flash / .05) : 0;
       m.squash = Math.max(0, m.squash - dt);
-      const q = m.squash / .18, s0 = m.boss ? 1.55 : 1;
+      const q = m.squash / .18, s0 = m.s0;
       m.root.scale.set(s0 * (1 + q * .25), s0 * (1 - q * .22), s0 * (1 + q * .25));
     }
     for (let i = this.mice.length - 1; i >= 0; i--) if (this.mice[i].dead) { const m = this.mice[i]; this.scene.remove(m.root); m.mat.dispose(); if (m.hpEl) m.hpEl.remove(); this.mice.splice(i, 1); }
@@ -357,18 +367,19 @@ export class Game {
     if (m.sack) m.sack.position.y = 1.1 + Math.abs(Math.sin(w)) * .06;
     m.flash = Math.max(0, m.flash - dt); m.mat.emissiveIntensity = m.flash > 0 ? .9 * Math.min(1, m.flash / .05) : 0;
     m.squash = Math.max(0, m.squash - dt);
-    const q = m.squash / .18, s0 = m.boss ? 1.55 : 1;
+    const q = m.squash / .18, s0 = m.s0;
     m.root.scale.set(s0 * (1 + q * .25), s0 * (1 - q * .22), s0 * (1 + q * .25));
     if (Math.random() < dt * 4) this.dust(V(m.pos.x, .1, m.pos.z), 1, .3);
   }
 
   hurt(m, dmg, from, crit, kbScale) {
+    if (m.st.armor && kbScale < 1) dmg = Math.max(1, Math.round(dmg * m.st.armor));
     m.hp -= dmg; m.flash = .09; m.squash = .18;
     const dx = m.pos.x - from.x, dz = m.pos.z - from.z, d = Math.hypot(dx, dz) || 1;
     const kb = (crit ? 6.5 : 4.6) * kbScale * m.st.kb; m.vel.x += dx / d * kb; m.vel.z += dz / d * kb;
-    const hp = V(m.pos.x - dx / d * .2, .65 * (m.boss ? 1.5 : 1), m.pos.z - dz / d * .2);
+    const hp = V(m.pos.x - dx / d * .2, .65 * m.s0, m.pos.z - dz / d * .2);
     this.sparks.emit(hp, { count: crit ? 14 : 8, color: crit ? 0xffe27a : 0xffffff, speed: crit ? 7 : 5, life: .25, size: .16, gravity: 3, drag: 5, up: .3, dir: { x: dx / d * 1.2, z: dz / d * 1.2, y: 0 } });
-    this.floaters.spawn(String(dmg), V(m.pos.x, 1.15 * (m.boss ? 1.4 : 1), m.pos.z), crit ? 'crit' : '');
+    this.floaters.spawn(String(dmg), V(m.pos.x, 1.15 * Math.max(1, m.s0 * .9), m.pos.z), crit ? 'crit' : '');
     if (m.hp <= 0) { this.killMouse(m, from); return true; }
     return false;
   }
@@ -377,13 +388,13 @@ export class Game {
     m.dead = true; this.kills++; if (this.raid) this.raid.killed++;
     if (this.eco) { this.eco.w.stats.kills++; this.eco.gainXp(m.boss ? 25 : 1); }
     if (m.loot) { const got = this.eco.add(m.loot.k, m.loot.n); this.floaters.spawn(`+${got} geri alındı!`, V(m.pos.x, 1.6, m.pos.z), 'gain', { life: 1.4 }); m.loot = null; this.hud(); }
-    const p = V(m.pos.x, .4, m.pos.z), big = m.boss ? 2 : 1;
+    const p = V(m.pos.x, .4, m.pos.z), big = m.boss ? 2 : (m.s0 > 1.1 ? 1.4 : 1);
     this.dust(p, 14 * big, .55 * big, 0xd9d4cc);
     this.sparks.emit(V(p.x, .7, p.z), { count: 12 * big, color: 0xffd84a, speed: 6, life: .4, size: .2, gravity: 4, up: .8 });
     this.rings.spawn(p, 0xffffff, 1.4 * big, .3);
-    this.sfx.play('squeak'); this.sfx.play('pop');
+    this.sfx.play(m.st.dog ? 'bark' : 'squeak'); this.sfx.play('pop');
     const h = new THREE.Mesh(M.helmetGeo(m.kind), this.mat.vc); h.castShadow = true;
-    h.position.set(m.pos.x, .78 * (m.boss ? 1.55 : 1), m.pos.z); h.scale.setScalar(m.boss ? 1.55 : 1); this.scene.add(h);
+    h.position.set(m.pos.x, .85 * m.s0, m.pos.z); h.scale.setScalar(m.s0); this.scene.add(h);
     const dx = m.pos.x - from.x, dz = m.pos.z - from.z, d = Math.hypot(dx, dz) || 1;
     this.debris.push({ m: h, v: V(dx / d * 3 + rnd(-1, 1), rnd(5, 7), dz / d * 3 + rnd(-1, 1)), spin: V(rnd(-12, 12), rnd(-6, 6), rnd(-12, 12)), t: 0, life: 1.4 });
     for (let i = 0; i < m.st.drop; i++) this.spawnDrop(m.pos);
@@ -759,6 +770,7 @@ export class Game {
     $('lvl').textContent = e.w.lvl; $('xp-bar').style.width = Math.min(100, e.w.xp / (50 + e.w.lvl * 40) * 100) + '%';
     $('pop').textContent = `${e.used}/${e.pop}`;
     this.questHud();
+    const dn = e.dailyClaimable(Date.now()), de = $('gunluk-n'); de.textContent = dn; de.classList.toggle('hidden', !dn);
   }
   raidHud() {
     const R = this.raid, e = this.eco; if (!e) return;

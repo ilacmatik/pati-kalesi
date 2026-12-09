@@ -249,3 +249,11 @@ canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block;
 .card-in .ne { color: #6a4a2a; line-height: 1.25; }
 
 #hud.yerlestir .gorev { display: none; }
+
+.round-btn.gunluk { position: relative; padding: 0; display: grid; place-items: center; background: rgba(120,60,10,.6); }
+.round-btn.gunluk img { width: 30px; height: 30px; object-fit: contain; }
+.round-btn.gunluk i { position: absolute; right: -5px; top: -5px; min-width: 20px; height: 20px; border-radius: 10px; background: #e0301e; color: #fff; font-style: normal; font-size: 12px; font-weight: 900; display: grid; place-items: center; border: 2px solid #fff; }
+.bb.bolge { background: rgba(40,40,55,.85); color: #fff; } .bb.bolge:after { border-top-color: rgba(40,40,55,.85); }
+.sec img.yakinda.genis, img.yakinda.genis { width: 100%; max-width: none; border-radius: 14px; display: block; }
+.gorevsat.alindi { opacity: .6; }
+.sandik { display: flex; gap: 10px; align-items: flex-start; } .sandik > img { width: 84px; height: 84px; object-fit: contain; } .sandik > div { flex: 1; }

@@ -2,7 +2,7 @@
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
 import * as M from './models.js';
-import { B, SLOTS, KEEP, RES, RAID, ENEMY, CASTLE } from './data.js';
+import { B, SLOTS, KEEP, RES, RAID, ENEMY, CASTLE, REGIONS } from './data.js';
 import { Economy, newWorld, fmtTime } from './economy.js';
 import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch } from './buildings3d.js';
 import { LEVELS, GATE_HALF } from './world.js';
@@ -43,6 +43,8 @@ export const Kingdom = {
     if (w.raid.next < now + 40e3) w.raid.next = now + 40e3;
     this.raidSeen = now;
     this.setCastle(w.castle, true);
+    for (const id of w.regions || []) this.world.setRegionOpen(id, false);
+    this.eco.ensureDaily(now);
     for (const s of this.eco.raidPlan().sides) this.activateSide(s, true);
     this.syncKingdom(true);
     this.hud();
@@ -247,6 +249,11 @@ export const Kingdom = {
       else if (e.type === 'cartGo') { this.sfx.play('cart'); }
       else if (e.type === 'cartBack') { this.floaters.spawn(`+${e.value} konserve`, p, 'gain', { life: 1.6, rise: 60 }); this.sfx.play('cart'); this.flyIcons('konserve', p, e.value); }
       else if (e.type === 'crafted') { /* sessiz */ }
+      else if (e.type === 'region') {
+        const R = REGIONS[e.id]; this.world.setRegionOpen(e.id, true); this.sfx.play('levelup'); this.shake = .4;
+        this.focus((R.box[0] + R.box[2]) / 2, (R.box[1] + R.box[3]) / 2); this.setZoom(1.8);
+        setTimeout(() => this.ui.modal({ title: `${R.ad} açıldı!`, img: R.img, text: R.desc, btn: 'Keşfet!', pause: true }), 1600);
+      }
     }
     ev.length = 0; this.hud(true);
   },
@@ -261,6 +268,14 @@ export const Kingdom = {
   // ======================================================== binaların üstündeki baloncuklar
   updateBadges() {
     const eco = this.eco, now = Date.now();
+    this.regionBadges ??= {};
+    for (const [id, R] of Object.entries(REGIONS)) {
+      let el = this.regionBadges[id];
+      if (eco.regionOpen(id)) { if (el) { el.remove(); delete this.regionBadges[id]; } continue; }
+      if (!el) { el = this.regionBadges[id] = document.createElement('div'); el.className = 'bb bolge'; el.innerHTML = `<b>🔒 ${R.ad}</b>`; el.onpointerdown = (e) => { e.stopPropagation(); this.ui.panel?.('bolge', id); }; this.layer.appendChild(el); }
+      const s = this.project(V(R.sign[0], 2.4, R.sign[1])), vis = s.vis && s.x > -60 && s.x < this.W + 60 && s.y > -40 && s.y < this.H + 40;
+      el.style.display = vis ? '' : 'none'; if (vis) el.style.transform = `translate3d(${s.x}px,${s.y}px,0)`;
+    }
     for (const b of eco.w.bld) {
       const r = this.bm.get(b.id); if (!r) continue;
       let html = null, cls = '';
@@ -310,6 +325,7 @@ export const Kingdom = {
       if (d < 0 && d < bd) { bd = d; best = b; }
     }
     if (Math.hypot(p.x - KEEP.x, p.z - KEEP.z) < 2.2) return this.ui.panel?.('kale');
+    for (const [id, R] of Object.entries(REGIONS)) if (!this.eco.regionOpen(id) && ((p.x > R.box[0] && p.x < R.box[2] && p.z > R.box[1] && p.z < R.box[3]) || Math.hypot(p.x - R.sign[0], p.z - R.sign[1]) < 1.5)) return this.ui.panel?.('bolge', id);
     if (best) return this.tapBuilding(best.id, false);
     if (Math.hypot(p.x + 4.2, p.z - 4.4) < 1.4) return this.ui.panel?.('tezgah');
   },
@@ -382,7 +398,7 @@ export const Kingdom = {
       if (left <= RAID.warn && !R.warned) {
         R.warned = true; const plan = this.eco.raidPlan();
         for (const s of plan.sides) { this.activateSide(s, true); this.alertFlash[s] = RAID.warn; }
-        this.ui.banner('Fareler geliyor!', plan.boss ? 'Fare Kaptan da aralarında!' : 'Kuleleri hazırla, kapılara koş');
+        this.ui.banner(RAID.kingBoss(plan.n) ? 'Köpekler geliyor!' : 'Düşman geliyor!', RAID.kingBoss(plan.n) ? 'Kral Buldok da aralarında!' : (plan.boss ? 'Fare Kaptan da aralarında!' : 'Kuleleri hazırla, kapılara koş'));
         this.sfx.play('wave');
       }
       if (left <= 0) this.startRaid();
@@ -401,14 +417,17 @@ export const Kingdom = {
     for (let i = 0; i < plan.size; i++) {
       const side = plan.sides[i % plan.sides.length];
       let kind = 'mizrakci';
-      for (const [k, e] of Object.entries(ENEMY)) if (!e.boss && e.from !== undefined && n >= e.from && i % 3 === 2 && k !== 'mizrakci') kind = k;
+      if (n >= ENEMY.kilicli.from && i % 3 === 2) kind = 'kilicli';
+      if (n >= ENEMY.kopek.from && i % ENEMY.kopek.every === 4) kind = 'kopek';
+      if (n >= ENEMY.buldok.from && i % ENEMY.buldok.every === 6) kind = 'buldok';
       list.push({ kind, side });
     }
     if (n >= 6 && n % 3 === 0) list.push({ kind: 'kaptan', side: plan.sides[1] || 'n' });
-    if (plan.boss) list.push({ kind: 'kaptan', side: 'n', boss: true });
+    if (RAID.kingBoss(n)) list.push({ kind: 'kralbuldok', side: 'n' });
+    else if (plan.boss) list.push({ kind: 'kaptan', side: 'n', boss: true });
     this.toSpawn = list; this.spawnT = 0; R.total = list.length;
     this.interval = Math.max(.35, 1.1 - n * .05);
-    this.ui.banner(`Saldırı ${n + 1}`, plan.boss ? 'Fare Kaptan geliyor!' : `${list.length} fare geliyor!`);
+    this.ui.banner(`Saldırı ${n + 1}`, RAID.kingBoss(n) ? 'Kral Buldok geliyor!' : (plan.boss ? 'Fare Kaptan geliyor!' : `${list.length} düşman geliyor!`));
     this.sfx.play('wave');
   },
   endRaid() {
@@ -539,16 +558,16 @@ export const Kingdom = {
     const t = Math.tan(THREE.MathUtils.degToRad(16)) * 2, wpp = this.camDist * this.zoom * t / this.H;
     const rx = -dx * wpp, ry = -dy * wpp * ELEV;
     this.camTarget.x += (rx + ry) * Math.SQRT1_2; this.camTarget.z += (-rx + ry) * Math.SQRT1_2;
-    this.camTarget.x = clamp(this.camTarget.x, -30, 34); this.camTarget.z = clamp(this.camTarget.z, -40, 28);
+    this.camTarget.x = clamp(this.camTarget.x, -46, 46); this.camTarget.z = clamp(this.camTarget.z, -42, 50);
     this.camFree = true;
   },
-  focus(x, z) { this.camTarget.set(clamp(x, -30, 34), 0, clamp(z, -40, 28)); this.camFree = true; this._focusT = .6; },
+  focus(x, z) { this.camTarget.set(clamp(x, -46, 46), 0, clamp(z, -42, 50)); this.camFree = true; this._focusT = .6; },
   recenter() { this.camFree = false; },
   updateCamera(dt) {
     const k = this.king.pos;
     if (Math.hypot(this.input?.x || 0, this.input?.y || 0) > .1 || this.readKeysAny?.()) this.camFree = false;
     if (!this.camFree) {
-      const tx = clamp(k.x, -30, 34), tz = clamp(k.z, -40, 28);
+      const tx = clamp(k.x, -46, 46), tz = clamp(k.z, -42, 50);
       if (dt === 0) this.camTarget.set(tx, 0, tz); else { this.camTarget.x = damp(this.camTarget.x, tx, 5, dt); this.camTarget.z = damp(this.camTarget.z, tz, 5, dt); }
     }
     this.shake = Math.max(0, this.shake - dt * 2.2);

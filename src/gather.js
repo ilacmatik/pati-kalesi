@@ -45,7 +45,7 @@ export const Gather = {
       this.parts.emit(hp, { count: 6, color: tree ? 0xd6a35f : 0xb0b2b8, speed: 3.5, life: .5, size: .13, gravity: 9, up: 1.2 });
       if (tree && Math.random() < .5) this.parts.emit(V(obj.position.x, 2.2 * obj.userData.s0, obj.position.z), { count: 3, color: 0x6fae45, speed: 1.2, life: 1.2, size: .16, gravity: 2, drag: 2 });
       const got = this.eco.add(res, 1);
-      if (got) { this.flyIcons(res, hp, 1); this.ui.gathered?.(res); }
+      if (got) { this.flyIcons(res, hp, 1); this.eco.w.stats.king = (this.eco.w.stats.king || 0) + 1; }
       else { this.eco.emit('full', { k: res }); this.handleEvents(); K.gT = 1.5; return; }
       if (--obj.userData.stock <= 0) {
         obj.userData.back = now + REGROW; obj.scale.setScalar(obj.userData.s0 * .3);
@@ -56,14 +56,15 @@ export const Gather = {
       return;
     }
     // göl kenarında balık
+    const L = this.world.lakeC, lx = L ? (K.pos.x - L.x) / (L.rx + 1.2) : 9, lz = L ? (K.pos.z - L.z) / (L.rz + 1.2) : 9, onLake = this.eco.regionOpen('gol') && lx * lx + lz * lz < 1;
     const ex = (K.pos.x - POND.x) / 6.6, ez = (K.pos.z - POND.z) / 5.3;
-    if (ex * ex + ez * ez < 1 && K.speed < .6) {
-      K.gT = 2.2;
-      const a = Math.atan2(POND.x - K.pos.x, POND.z - K.pos.z); K.yaw = a;
+    if ((ex * ex + ez * ez < 1 || onLake) && K.speed < .6) {
+      K.gT = onLake ? 1.6 : 2.2;
+      const C0 = onLake ? L : POND, a = Math.atan2(C0.x - K.pos.x, C0.z - K.pos.z); K.yaw = a;
       const wp = V(K.pos.x + Math.sin(a) * 1.4, .1, K.pos.z + Math.cos(a) * 1.4);
       this.parts.emit(wp, { count: 10, color: 0xbfe6ff, speed: 2.5, life: .5, size: .13, gravity: 8, up: 1.5 });
       this.rings.spawn(wp, 0xffffff, 1.2, .4);
-      if (Math.random() < .7) { const got = this.eco.add('balik', 1); if (got) { this.flyIcons('balik', wp, 1); this.sfx.play('collect'); this.ui.gathered?.('balik'); } else { this.eco.emit('full', { k: 'balik' }); this.handleEvents(); } }
+      if (Math.random() < .7) { const got = this.eco.add('balik', 1); if (got) { this.flyIcons('balik', wp, 1); this.sfx.play('collect'); this.eco.w.stats.king = (this.eco.w.stats.king || 0) + 1; } else { this.eco.emit('full', { k: 'balik' }); this.handleEvents(); } }
       else this.sfx.play('yarn');
     }
   },

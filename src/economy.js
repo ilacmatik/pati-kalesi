@@ -1,6 +1,6 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { RES, GOODS, STORE_CAP, CASTLE, B, SLOTS, RAID, xpNeed, towerCost, carryCap, QUESTS } from './data.js';
+import { RES, GOODS, STORE_CAP, CASTLE, B, SLOTS, RAID, xpNeed, towerCost, carryCap, QUESTS, REGIONS, DAILY, WEEKLY } from './data.js';
 
 const OFFLINE_MAX = 8 * 3600e3;
 const BUILDERS = 2; // aynı anda kaç inşaat
@@ -65,8 +65,65 @@ export class Economy {
   // yeni bina için uygun boş yerler
   freeSlots(t) {
     const used = new Set(this.list(t).map((b) => b.slot));
-    return (SLOTS[t] || []).map((s, i) => ({ i, x: s[0], z: s[1], castle: s[2] })).filter((s) => !used.has(s.i) && s.castle <= this.w.castle);
+    const open = this.w.regions || [];
+    return (SLOTS[t] || []).map((s, i) => ({ i, x: s[0], z: s[1], castle: s[2], region: s[3] })).filter((s) => !used.has(s.i) && s.castle <= this.w.castle && (!s.region || open.includes(s.region)));
   }
+  // bir binadan en çok kaç tane kurulabilir (bölgeler +1 verir)
+  maxOf(t) {
+    if (B[t].multi) return Infinity;
+    let n = 1; for (const id of this.w.regions || []) n += REGIONS[id].bonus[t] || 0;
+    return n;
+  }
+  // ---------- bölgeler ----------
+  regionOpen(id) { return (this.w.regions || []).includes(id); }
+  canOpenRegion(id) {
+    const R = REGIONS[id];
+    if (this.regionOpen(id)) return { ok: false, why: 'Açık' };
+    if (R.castle > this.w.castle) return { ok: false, why: `${CASTLE[R.castle].ad} gerekli` };
+    if (!this.canAfford(R.cost)) return { ok: false, why: 'Kaynak yetmiyor', cost: true };
+    return { ok: true };
+  }
+  openRegion(id) {
+    const c = this.canOpenRegion(id); if (!c.ok) return c;
+    this.pay(REGIONS[id].cost); (this.w.regions ??= []).push(id); this.gainXp(40);
+    this.emit('region', { id });
+    return { ok: true };
+  }
+  // ---------- günlük görevler + haftalık sandık ----------
+  dayKey(now) { const d = new Date(now); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
+  weekKey(now) { const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return this.dayKey(d.getTime()); }
+  ensureDaily(now) {
+    const w = this.w, day = this.dayKey(now), week = this.weekKey(now);
+    if (!w.weekly || w.weekly.week !== week) w.weekly = { week, pts: 0, opened: false };
+    if (w.daily && w.daily.day === day) return w.daily;
+    let seed = [...day].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7) >>> 0;
+    const rnd = () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296);
+    const pool = DAILY.filter((d) => !d.ok || d.ok(this));
+    const pick = [];
+    while (pick.length < 3 && pool.length) pick.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+    w.daily = { day, list: pick.map((d) => ({ id: d.id, need: d.need(w.castle), base: d.stat(w), claimed: false })) };
+    return w.daily;
+  }
+  dailyTasks(now) {
+    const D = this.ensureDaily(now);
+    return D.list.map((q, i) => { const d = DAILY.find((x) => x.id === q.id), got = Math.max(0, d.stat(this.w) - q.base); return { i, t: d.t(q.need), need: q.need, got: Math.min(got, q.need), done: got >= q.need, claimed: q.claimed, reward: 20 + this.w.castle * 10 }; });
+  }
+  claimDaily(i, now) {
+    const t = this.dailyTasks(now)[i]; if (!t || !t.done || t.claimed) return null;
+    this.w.daily.list[i].claimed = true;
+    this.add('konserve', t.reward); this.gainXp(10);
+    this.w.weekly.pts = Math.min(WEEKLY.need, this.w.weekly.pts + WEEKLY.perTask);
+    return t;
+  }
+  chestReward() { const c = this.w.castle; return { konserve: 120 * c, odun: 50 + 30 * c, tas: 20 + 25 * c, balik: 10, havuc: 15 }; }
+  openChest(now) {
+    this.ensureDaily(now); const W = this.w.weekly;
+    if (W.opened || W.pts < WEEKLY.need) return null;
+    W.opened = true; const r = this.chestReward(), got = {};
+    for (const [k, v] of Object.entries(r)) got[k] = this.add(k, v);
+    this.gainXp(50); return got;
+  }
+  dailyClaimable(now) { return this.dailyTasks(now).filter((t) => t.done && !t.claimed).length + (this.w.weekly.pts >= WEEKLY.need && !this.w.weekly.opened ? 1 : 0); }
   buildCost(t) {
     if (t === 'kule') return towerCost(this.list('kule').length);
     return B[t].lv[0].cost;
@@ -77,7 +134,8 @@ export class Economy {
     if (d.castle > this.w.castle) return { ok: false, why: `${CASTLE[d.castle].ad} gerekli` };
     if (d.needs && !this.done(d.needs).length) return { ok: false, why: `Önce ${B[d.needs].ad}` };
     if (t === 'kule' && this.list('kule').length >= this.maxKule) return { ok: false, why: 'Kale seviyesi kuleleri sınırlıyor' };
-    if (!this.freeSlots(t).length) return { ok: false, why: d.multi ? 'Boş yer yok, kaleyi büyüt' : 'Zaten var' };
+    if (this.list(t).length >= this.maxOf(t)) return { ok: false, why: this.maxOf(t) > 1 ? `En çok ${this.maxOf(t)} tane` : 'Zaten var' };
+    if (!this.freeSlots(t).length) return { ok: false, why: 'Boş yer yok, kaleyi büyüt' };
     if (this.building >= BUILDERS) return { ok: false, why: `Aynı anda ${BUILDERS} inşaat` };
     if (!this.canAfford(this.buildCost(t))) return { ok: false, why: 'Kaynak yetmiyor', cost: true };
     return { ok: true };
@@ -113,7 +171,7 @@ export class Economy {
     return { ok: true };
   }
   finish(b, now) {
-    b.lv = b.to; b.until = 0;
+    b.lv = b.to; b.until = 0; this.w.stats.builds = (this.w.stats.builds || 0) + 1;
     this.gainXp(10 + b.lv * 8);
     if (B[b.t].worker && this.free > 0 && (b.w || 0) < this.slotsOf(b)) b.w = (b.w || 0) + 1;
     if (B[b.t].farm && !b.crop) this.plant(b, 'havuc', now);

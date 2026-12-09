@@ -1,12 +1,12 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
 import { Game } from './game.js';
 import { Panels } from './panels.js';
-import { RAID, CASTLE } from './data.js';
+import { RAID, CASTLE, ENEMY } from './data.js';
 import { fmtTime } from './economy.js';
 import { Sfx } from './audio.js';
 import { Save } from './save.js';
 
-export const SURUM = 'v14';
+export const SURUM = 'v15';
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -31,10 +31,21 @@ const ui = {
     b2.onclick = () => { close(); o.onBtn2?.(); };
   },
   panned() { panned = true; ui.movedOnce(); },
+  // yeni düşman ilk kez görününce tanıtım
+  newEnemy(kind) {
+    const w = game?.eco?.w; if (!w) return; w.seen ??= ['mizrakci']; if (w.seen.includes(kind)) return; w.seen.push(kind);
+    const E = ENEMY[kind]; if (!E?.desc || tutor) return;
+    enemyQ.push(E); if (enemyQ.length === 1) setTimeout(nextEnemy, 400);
+  },
   panel(kind, arg) { panels?.open(kind, arg); },
   // krallık kaydı (telefona + buluta). Oyun hiç baştan başlamaz.
   save() { saveWorld(); },
 };
+const enemyQ = [];
+function nextEnemy() {
+  const E = enemyQ[0]; if (!E) return;
+  ui.modal({ title: `Yeni düşman: ${E.ad}!`, img: E.img, text: E.desc, btn: 'Hazırım!', pause: true, onBtn: () => { enemyQ.shift(); if (enemyQ.length) setTimeout(nextEnemy, 250); } });
+}
 function saveWorld() {
   if (!game?.eco) return;
   const w = game.saveData();
@@ -169,6 +180,7 @@ async function boot() {
   $('z-out').onclick = () => game.setZoom(game.zoom * 1.25);
   $('z-kral').onclick = () => game.recenter();
   $('gorev').onclick = () => game.questTap();
+  $('btn-gunluk').onclick = () => panels.open('gunluk');
   $('yer-x').onclick = () => game.endPlace();
   $('load-bar').style.width = '100%';
   game.renderOnce();

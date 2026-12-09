@@ -246,7 +246,64 @@ export function buildMouse(kind) {
   if (kind === 'kaptan') root.scale.setScalar(1.55);
   return { root, body, legs, armR, armL, mat, shadow };
 }
-export function helmetGeo(kind = 'mizrakci') { return mouseGeos(kind).helmet; }
+export function helmetGeo(kind = 'mizrakci') { return (DOGS.has(kind) ? dogGeos(kind) : mouseGeos(kind)).helmet; }
+
+// =====================================================================
+// KÖPEKLER (sokak köpeği / buldok asker / Kral Buldok) — farelerle aynı iskelet
+// =====================================================================
+const DOGS = new Set(['kopek', 'buldok', 'kralbuldok']);
+const dogGeoCache = {};
+function dogGeos(kind) {
+  if (dogGeoCache[kind]) return dogGeoCache[kind];
+  const bull = kind !== 'kopek', king = kind === 'kralbuldok';
+  const fur = bull ? (king ? 0xc9a27a : 0xb8a48e) : 0xa86a3a, furL = bull ? 0xeadbc8 : 0xe8c79a, dark = bull ? 0x5a4636 : 0x5a3a20;
+  const parts = [
+    P(S(.27, 14, 10), fur, [0, .34, 0], [0, 0, 0], [1.1, 1.05, 1]),
+    P(S(.19), furL, [0, .31, .11], [0, 0, 0], [1, 1.1, .6]),
+    P(S(.28, 16, 12), fur, [0, .74, 0], [0, 0, 0], bull ? [1.15, .9, 1] : [1, .95, 1]),
+    P(S(.15, 12, 8), furL, [0, .66, .22], [0, 0, 0], bull ? [1.4, .8, .9] : [1, .8, 1.2]),
+    P(S(.06, 8, 6), 0x1b1717, [0, .72, bull ? .35 : .37]),
+  ];
+  for (const sx of [1, -1]) {
+    parts.push(P(S(.05, 8, 6), COL.black, [.11 * sx, .8, .23]), P(S(.018, 6, 4), COL.white, [.1 * sx, .82, .27]));
+    if (bull) parts.push(P(S(.1, 10, 8), dark, [.25 * sx, .9, 0], [0, 0, .6 * sx], [1, .5, .9]), P(K(.03, .06, 5), 0xffffff, [.07 * sx, .6, .3], [Math.PI, 0, 0]));
+    else parts.push(P(S(.12, 10, 8), dark, [.24 * sx, .78, -.02], [0, 0, .3 * sx], [.5, 1.3, .8]));
+  }
+  if (kind === 'kopek') parts.push(P(C(.21, .24, .1, 12), 0xc4322c, [0, .53, .02]), P(K(.08, .16, 4), 0xc4322c, [0, .5, .22], [Math.PI / 2 + .3, 0, 0]));
+  if (bull) parts.push(P(T(.2, .035, 6, 14), king ? COL.gold : 0x444444, [0, .53, 0], [Math.PI / 2, 0, 0]));
+  if (kind === 'buldok') parts.push(P(C(.27, .3, .3, 12, true, .15 * Math.PI, 1.7 * Math.PI), 0x8e909a, [0, .36, 0]));
+  if (king) parts.push(P(C(.22, .45, .6, 16, true, .4 * Math.PI, 1.2 * Math.PI), 0x9c1a22, [0, .32, -.03]), P(C(.06, .06, .02, 10), COL.gold, [.12, .5, .25], [Math.PI / 2, 0, 0]));
+  const tc = new THREE.CatmullRomCurve3([new THREE.Vector3(0, .25, -.22), new THREE.Vector3(0, .35, -.36), new THREE.Vector3(0, .5, -.38)]);
+  parts.push(P(new THREE.TubeGeometry(tc, 8, bull ? .04 : .035, 5), fur));
+  const body = merge(parts);
+  const leg = merge([P(Cap(.065, .06), fur, [0, -.08, 0]), P(S(.075), furL, [0, -.16, .04], [0, 0, 0], [1, .55, 1.4])]);
+  const armL = merge([P(Cap(.06, .1), fur, [0, -.08, 0]), P(S(.065), furL, [0, -.16, 0])]);
+  const a = 1.3, dir = [0, Math.cos(a), Math.sin(a)], at = (d) => [0, -.16 + dir[1] * d, dir[2] * d];
+  const w = [P(Cap(.06, .1), fur, [0, -.08, 0]), P(S(.065), furL, [0, -.16, 0])];
+  if (kind === 'kopek') w.push(P(C(.04, .07, .5, 8), COL.woodD, at(.3), [a, 0, 0]));
+  else if (kind === 'buldok') w.push(P(C(.03, .03, .5, 6), COL.woodD, at(.25), [a, 0, 0]), P(S(.12, 8, 6), 0x777a82, at(.55)));
+  else { w.push(P(C(.035, .035, .7, 6), COL.gold, at(.35), [a, 0, 0]), P(S(.16, 8, 6), COL.gold, at(.75))); for (let i = 0; i < 6; i++) { const p = at(.75); p[0] += Math.cos(i) * .16; p[1] += Math.sin(i * 2) * .16; w.push(P(K(.04, .1, 4), COL.goldD, p)); } }
+  const armR = merge(w);
+  let hp;
+  if (kind === 'kopek') hp = [P(C(.21, .24, .1, 12), 0xc4322c), P(K(.08, .16, 4), 0xc4322c, [0, -.03, .2], [Math.PI / 2 + .3, 0, 0])];
+  else if (kind === 'buldok') hp = [P(new THREE.SphereGeometry(.3, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2), 0x8e909a), P(T(.29, .035, 5, 16), 0x5f6570, [0, 0, 0], [Math.PI / 2, 0, 0]), P(K(.05, .14, 6), 0x5f6570, [0, .32, 0])];
+  else { hp = [P(C(.2, .18, .13, 10), COL.gold), P(S(.04, 8, 6), 0xd8262e, [0, 0, .2])]; for (let i = 0; i < 5; i++) { const q = i / 5 * Math.PI * 2; hp.push(P(K(.05, .12, 6), COL.gold, [Math.sin(q) * .17, .12, Math.cos(q) * .17])); } }
+  // kafa üstü: kask / taç
+  const top = kind === 'kopek' ? null : merge(hp.map((q) => ({ ...q, geo: q.geo.clone() })));
+  return (dogGeoCache[kind] = { body, leg, armL, armR, helmet: merge(hp), top });
+}
+export function buildDog(kind) {
+  const g = dogGeos(kind), mat = vcMat({ emissive: 0xffffff, emissiveIntensity: 0 });
+  const root = grp(); const body = grp(); root.add(body);
+  body.add(mesh(g.body, mat, false));
+  if (g.top) { const t = mesh(g.top, mat, false); t.position.set(0, kind === 'kralbuldok' ? 1.0 : .88, 0); body.add(t); }
+  const legs = [];
+  for (const sx of [1, -1]) { const pv = grp(.12 * sx, .2, 0); pv.add(mesh(g.leg, mat, false)); root.add(pv); legs.push(pv); }
+  const armR = grp(.26, .46, .05); armR.add(mesh(g.armR, mat, false)); body.add(armR);
+  const armL = grp(-.26, .46, 0); armL.add(mesh(g.armL, mat, false)); armL.rotation.z = -.3; body.add(armL);
+  const shadow = blobShadow(.4); root.add(shadow);
+  return { root, body, legs, armR, armL, mat, shadow };
+}
 
 // =====================================================================
 // EŞYALAR

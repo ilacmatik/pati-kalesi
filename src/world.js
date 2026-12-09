@@ -1,7 +1,8 @@
 // Dünya: zemin, fare yolları, seviyeyle büyüyen kale (3 kapı + kedi kapısı), bahçe süsleri
 import * as THREE from 'three';
 import { merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js';
-import { SLOTS } from './data.js';
+const BX = B;
+import { SLOTS, REGIONS } from './data.js';
 
 // Kale seviyeleri: güney duvarı (tezgah tarafı) sabit, diğer kenarlar genişler
 export const LEVELS = [
@@ -123,6 +124,7 @@ export class World {
     this.pathMeshes = {}; this.curves = {}; this.active = new Set();
     this.colliders = [];
     this.buildProps();
+    this.buildRegions();
     this.buildAmbience();
     this.fence = null; this.level = 0; this.anims = [];
     this.buildFence(0, false);
@@ -264,6 +266,73 @@ export class World {
     } else if (old) this.scene.remove(old);
     return pieces;
   }
+  // ---------- uzak bölgeler (sisle kapalı) ----------
+  buildRegions() {
+    const s = this.scene, mat = vcMat(), R = rng(23);
+    const keep = [];
+    for (const list of Object.values(SLOTS)) for (const [x, z, , reg] of list) if (reg) keep.push([x, z, 3.8]);
+    for (const r of Object.values(REGIONS)) keep.push([r.sign[0], r.sign[1], 2]);
+    const free = (x, z, rr) => keep.every(([a, b, c]) => Math.hypot(a - x, b - z) > c + rr);
+    this.trees ??= []; this.rocks ??= [];
+    // Çam Ormanı
+    const O = REGIONS.orman.box;
+    const pine = (seed) => { const h = 1 + (seed % 3) * .25, p = [P(C(.12, .16, .7 * h, 6), 0x7a4e2a, [0, .35 * h, 0])]; for (let i = 0; i < 3; i++) p.push(P(K(.95 - i * .22, 1.1 * h, 8), [0x2f7a3a, 0x3a8a44, 0x469a4e][i], [0, .9 * h + i * .62 * h, 0])); return merge(p); };
+    const pg = [pine(0), pine(1), pine(2)];
+    let n = 0, tries = 0;
+    while (n < 75 && tries++ < 4000) {
+      const x = O[0] + R() * (O[2] - O[0]), z = O[1] + R() * (O[3] - O[1]);
+      if (!free(x, z, 1) || this.colliders.some((c) => !c.box && Math.hypot(c.x - x, c.z - z) < c.r + 1)) continue;
+      const m = new THREE.Mesh(pg[n % 3], mat), sc = .85 + R() * .5; m.position.set(x, 0, z); m.scale.setScalar(sc); m.rotation.y = R() * 6; m.castShadow = m.receiveShadow = true; s.add(m);
+      m.userData.r = .6 * sc; this.trees.push(m); this.colliders.push({ x, z, r: .55 * sc }); n++;
+    }
+    // Büyük Göl
+    const G = REGIONS.gol.box, lx = (G[0] + G[2]) / 2, lz = 43.5;
+    const shore = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshLambertMaterial({ color: 0xd9c79a })); shore.rotation.x = -Math.PI / 2; shore.position.set(lx, .012, lz); shore.scale.set(12.5, 7.6, 1); shore.receiveShadow = true; s.add(shore);
+    const lake = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshStandardMaterial({ color: 0x3f9fd0, roughness: .12, metalness: .1, emissive: 0x0b3a5a, emissiveIntensity: .35 }));
+    lake.rotation.x = -Math.PI / 2; lake.position.set(lx, .03, lz); lake.scale.set(11.5, 6.6, 1); s.add(lake); this.lake = lake;
+    const lp = [];
+    for (let i = 0; i < 30; i++) { const a = i / 30 * Math.PI * 2; if (Math.abs(a - Math.PI * 1.5) < .5) continue; lp.push(P(K(.06, .9 + (i % 3) * .3, 4), 0x6f9a3c, [lx + Math.cos(a) * 12, .45, lz + Math.sin(a) * 7.2])); }
+    for (let i = 0; i < 10; i++) { const a = i * 2.1; lp.push(P(C(.5, .5, .02, 10, false, 0, Math.PI * 1.8), 0x5c9e3c, [lx + Math.cos(a) * (3 + i % 4 * 1.6), .05, lz + Math.sin(a) * (2 + i % 3)], [0, a, 0])); }
+    const ld = new THREE.Mesh(merge(lp), mat); ld.castShadow = true; s.add(ld);
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; this.colliders.push({ x: lx + Math.cos(a) * 9.2, z: lz + Math.sin(a) * 4.6, r: 2.6 }); }
+    this.colliders.push({ x: lx, z: lz, r: 5 });
+    this.lakeC = { x: lx, z: lz, rx: 12.5, rz: 7.6 };
+    // Dağ ve Maden
+    const D = REGIONS.dag.box;
+    const mp = [];
+    for (const [x, z, r, h] of [[40, 44, 6, 9], [33, 46, 5, 7], [44, 36, 4.5, 6.5], [28, 47, 4, 5]]) {
+      mp.push(P(K(r, h, 9), 0x8e8478, [x, h / 2, z]), P(K(r * .38, h * .38, 9), 0xffffff, [x, h - h * .19, z]), P(K(r * .8, h * .5, 9), 0x7f7569, [x + r * .3, h * .25, z - r * .3]));
+      this.colliders.push({ x, z, r: r * .9 });
+    }
+    mp.push(P(BX(2.2, 1.8, .4), 0x5a3a20, [30, .9, 39.5]), P(BX(1.5, 1.3, .45), 0x1b1717, [30, .7, 39.55]), P(BX(2.4, .25, .6), 0x7a4e2a, [30, 1.85, 39.6]));
+    const mt = new THREE.Mesh(merge(mp), mat); mt.castShadow = true; mt.receiveShadow = true; s.add(mt);
+    n = 0; tries = 0;
+    while (n < 18 && tries++ < 3000) {
+      const x = D[0] + 1 + R() * (D[2] - D[0] - 2), z = D[1] + 1 + R() * (D[3] - D[1] - 2);
+      if (!free(x, z, 1) || this.colliders.some((c) => !c.box && Math.hypot(c.x - x, c.z - z) < c.r + .9)) continue;
+      const m = new THREE.Mesh(rockGeo(n * 7), mat), sc = 1 + R() * .7; m.position.set(x, 0, z); m.scale.setScalar(sc); m.rotation.y = R() * 6; m.castShadow = m.receiveShadow = true; s.add(m);
+      m.userData.r = .5 * sc; this.rocks.push(m); this.colliders.push({ x, z, r: .45 * sc }); n++;
+    }
+    // tabelalar ve sis
+    const sign = merge([P(C(.08, .1, 1.6, 6), 0x7a4e2a, [0, .8, 0]), P(BX(1.3, .7, .1), 0xc49a6c, [0, 1.45, 0]), P(BX(1.4, .1, .14), 0x8a5a35, [0, 1.82, 0]), P(BX(1.4, .1, .14), 0x8a5a35, [0, 1.08, 0])]);
+    this.fog = {}; this.signs = {};
+    const fm = new THREE.MeshLambertMaterial({ color: 0xf4f6fa, transparent: true, opacity: .92, emissive: 0x9aa3b0, emissiveIntensity: .35 });
+    for (const [id, r] of Object.entries(REGIONS)) {
+      const sm = new THREE.Mesh(sign, mat); sm.position.set(r.sign[0], 0, r.sign[1]); sm.castShadow = true; s.add(sm); this.signs[id] = sm;
+      const g = new THREE.Group(), [x0, z0, x1, z1] = r.box;
+      for (let i = 0; i < 26; i++) {
+        const c = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), fm); const sc = 2.6 + R() * 3.2;
+        c.position.set(x0 + R() * (x1 - x0), 1.2 + R() * 2.5, z0 + R() * (z1 - z0)); c.scale.set(sc * 1.3, sc * .7, sc); g.add(c);
+      }
+      s.add(g); this.fog[id] = g;
+    }
+  }
+  setRegionOpen(id, anim) {
+    const g = this.fog[id]; if (!g) return;
+    if (!anim) { this.scene.remove(g); delete this.fog[id]; return; }
+    g.children.forEach((c, i) => this.anims.push({ m: c, t: -i * .04, kind: 'fog' }));
+    this.anims.push({ remove: g, t: -2.5 }); delete this.fog[id];
+  }
   // canlılık: ağaç sallanması, göl parıltısı, bulut gölgeleri, kelebekler
   buildAmbience() {
     const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
@@ -306,6 +375,8 @@ export class World {
         if (a.dust) { a.dust = false; onDust(a.m.getWorldPosition(new THREE.Vector3())); }
         const k = Math.min(1, a.t / .45), e = 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2);
         a.m.scale.set(1, Math.max(.001, e), 1); if (k >= 1) { a.m.scale.set(1, 1, 1); this.anims.splice(i, 1); }
+      } else if (a.kind === 'fog') {
+        const k = Math.min(1, a.t / 1.2); a.m.position.y += dt * 4; a.m.scale.multiplyScalar(1 + dt * .6); if (!a.cl) { a.m.material = a.m.material.clone(); a.cl = 1; } a.m.material.opacity = .92 * (1 - k); if (k >= 1) this.anims.splice(i, 1);
       } else {
         const k = Math.min(1, a.t / .3); a.m.scale.set(1 + k * .2, Math.max(.001, 1 - k), 1 + k * .2); if (k >= 1) this.anims.splice(i, 1);
       }

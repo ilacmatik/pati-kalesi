@@ -1,5 +1,5 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { B, RES, CASTLE, STORE_CAP, GOODS, xpNeed, WHAT } from './data.js';
+import { B, RES, CASTLE, STORE_CAP, GOODS, xpNeed, WHAT, REGIONS, WEEKLY } from './data.js';
 import { fmtTime } from './economy.js';
 
 const $ = (id) => document.getElementById(id);
@@ -26,6 +26,8 @@ export class Panels {
     else if (c.kind === 'kale') [title, html] = this.vKale();
     else if (c.kind === 'depo') [title, html] = this.vBina(this.eco.list('depo')[0].id);
     else if (c.kind === 'tezgah') [title, html] = ['Tezgah', '<p class="desc">Farelerden düşen kılçıkları yeşil kareye bırak. Yavru kediler alır, karşılığında konserve öder. Yardımcı Kedi Evi kurarsan kılçıkları onlar da toplar.</p>'];
+    else if (c.kind === 'bolge') [title, html] = this.vBolge(c.arg);
+    else if (c.kind === 'gunluk') [title, html] = this.vGunluk();
     else if (c.kind === 'bina') { const b = this.eco.byId(+c.arg); if (!b) return this.close(); [title, html] = this.vBina(b.id); }
     $('sh-title').textContent = title;
     if (html !== this._last) { this.body.innerHTML = html; this._last = html; }
@@ -124,6 +126,32 @@ export class Panels {
     return '';
   }
 
+  // ---------------- uzak bölge
+  vBolge(id) {
+    const e = this.eco, R = REGIONS[id], ok = e.canOpenRegion(id), open = e.regionOpen(id);
+    const h = `<img class="yakinda genis" src="${R.img}" alt=""><p class="desc">${R.desc}</p>
+      ${open ? '<div class="sec"><b>✅ Bu bölge açık</b></div>' : `<div class="sec up"><b>Bölgeyi aç</b>
+      <div class="costs">${this.cost(R.cost)}</div>
+      ${R.castle > e.w.castle ? `<small class="why">🔒 ${CASTLE[R.castle].ad} gerekli</small>` : ''}
+      ${ok.ok ? `<button class="btn buyuk" data-act="bolgeac" data-arg="${id}">Sisi kaldır, bölgeyi aç</button>` : (R.castle <= e.w.castle ? `<small class="why">${ok.why}</small>` : '')}</div>`}`;
+    return [R.ad, h];
+  }
+  // ---------------- günlük görevler + haftalık sandık
+  vGunluk() {
+    const e = this.eco, now = Date.now(), T = e.dailyTasks(now), W = e.w.weekly;
+    const end = new Date(now); end.setHours(24, 0, 0, 0);
+    let h = `<p class="desc">Her gün 3 yeni görev. Her görev sandığa ${WEEKLY.perTask} puan katar. Yenilenmesine ${fmtTime((end - now) / 1000)} var.</p>`;
+    h += T.map((t) => `<div class="sec gorevsat ${t.claimed ? 'alindi' : ''}"><div class="row"><b>${t.claimed ? '✅ ' : ''}${t.t}</b>
+      ${t.claimed ? '<small>Alındı</small>' : (t.done ? `<button class="btn" data-act="gunlukal" data-arg="${t.i}">+${t.reward} Al</button>` : `<span class="cost"><img src="img/konserve.png">${t.reward}</span>`)}</div>
+      <div class="pbar xp"><i style="width:${t.got / t.need * 100}%"></i></div><small>${t.got}/${t.need}</small></div>`).join('');
+    const full = W.pts >= WEEKLY.need, r = e.chestReward();
+    h += `<div class="sec up sandik"><img src="${W.opened || full ? 'img/sandik-acik.png' : 'img/sandik-kapali.png'}" alt="">
+      <div><b>Haftalık sandık</b><div class="pbar"><i style="width:${Math.min(100, W.pts / WEEKLY.need * 100)}%"></i></div><small>${W.pts}/${WEEKLY.need} puan · her pazartesi yenilenir</small>
+      <div class="costs">${Object.entries(r).map(([k, v]) => `<span class="cost"><img src="${RES[k].img}">${v}</span>`).join('')}</div>
+      ${W.opened ? '<small>Bu hafta açıldı ✅</small>' : (full ? '<button class="btn buyuk" data-act="sandik">Sandığı aç!</button>' : '')}</div></div>`;
+    return ['Günlük görevler', h];
+  }
+
   // ---------------- Kale (çağ atlama)
   vKale() {
     const e = this.eco, w = e.w, cur = CASTLE[w.castle], now = Date.now();
@@ -156,6 +184,9 @@ export class Panels {
     else if (a === 'yap') { const [id, k] = arg.split(':'); const r = e.craft(e.byId(+id), k, now); if (r.ok) this.sfx.play('drop'); }
     else if (a === 'gonder') { const r = e.sendCart(now); if (r.ok) { g.ui.banner('Araba yola çıktı!', `${r.value} konserve getirecek`); this.close(); const p = e.done('pazar')[0]; const q = g.slotPos(p); g.focus(q.x + 4, q.z); } }
     else if (a === 'yukselt') { const r = e.upgrade(e.byId(+arg), now); if (r.ok) { this.sfx.play('build'); g.syncKingdom(); } }
+    else if (a === 'bolgeac') { const r = e.openRegion(arg); if (r.ok) this.close(); }
+    else if (a === 'gunlukal') { const t = e.claimDaily(+arg, now); if (t) { this.sfx.play('levelup'); g.flyIcons('konserve', g.king.pos.clone().setY(1.5), t.reward); } }
+    else if (a === 'sandik') { const got = e.openChest(now); if (got) { this.sfx.play('levelup'); for (const [k, v] of Object.entries(got)) if (v) g.flyIcons(k, g.king.pos.clone().setY(1.5), v); g.ui.modal({ title: 'Haftalık sandık!', img: 'img/sandik-acik.png', text: 'Sandıktan çıkanlar: ' + Object.entries(got).filter(([, v]) => v).map(([k, v]) => `${v} ${RES[k].ad.toLowerCase()}`).join(', ') + '.', btn: 'Harika!' }); } }
     else if (a === 'cag') { const r = e.ageUp(now); if (r.ok) { this.close(); g.focus(1.2, -1.2); } }
     g.handleEvents(); g.hud(true); this._last = null; this.render();
     g.ui.save?.();

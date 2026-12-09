@@ -49,6 +49,7 @@ export class Sfx {
       case 'cart': [0, .18, .36].forEach((d) => this.noise(.07, .14, 700, 300, 2, 'bandpass', d)); this.tone(880, .25, 'sine', .06, null, .4); break;
       case 'collect': this.tone(784, .06, 'sine', .14, 1175); this.tone(1175, .08, 'sine', .1, 1568, .05); break;
       case 'levelup': [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => this.tone(f, .28, 'triangle', .2, null, i * .09)); this.noise(.6, .08, 4000, 8000, .5, 'highpass', .3); break;
+      case 'bark': this.tone(420, .07, 'square', .08, 260); this.tone(380, .09, 'square', .07, 220, .11); this.noise(.08, .12, 900, 400, 1.5); break;
       case 'full': this.tone(220, .1, 'square', .06); break;
     }
   }

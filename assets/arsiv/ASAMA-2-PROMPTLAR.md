@@ -157,3 +157,7 @@ Pixar-style 3D illustration, a team of small cute worker cats carrying wicker ba
 - [x] #91 İşçi ikonu → ikonlar/isci.jpg
 - [x] #92 İnşa / Kale / Depo → ikonlar/insa-cekic.jpg, kale-kule.jpg, depo-sandik.jpg
 - [x] #93 Seviye atladın → karakterler/seviye-atladi.jpg
+- [x] #94 Çam Ormanı → sahneler/bolge-orman.jpg
+- [x] #95 Günlük görev → ikonlar/gunluk-gorev.jpg
+- [x] #96 Haftalık sandık kapalı → ikonlar/sandik-kapali.jpg
+- [x] #97 Haftalık sandık açık → ikonlar/sandik-acik.jpg
