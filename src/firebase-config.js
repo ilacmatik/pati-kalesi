@@ -2,10 +2,10 @@
 // Bu bilgiler gizli değildir; güvenliği Firestore kuralları sağlar (docs/FIREBASE-KURULUM.md).
 // null olursa oyun sadece telefondaki kayıtla çalışır.
 export const FIREBASE = {
-  apiKey: 'AIzaSyCfspQV2SWtWFerMbqqks9YoF_wyFIZUIQ',
-  authDomain: 'myfuturedemo.firebaseapp.com',
-  projectId: 'myfuturedemo',
-  storageBucket: 'myfuturedemo.firebasestorage.app',
-  messagingSenderId: '458184573323',
-  appId: '1:458184573323:web:07cad20510b6b7426c6f8e',
+  apiKey: 'AIzaSyANjcwJTFPcvoqwmh7W3R_idcrjomriToc',
+  authDomain: 'pati-kalesi.firebaseapp.com',
+  projectId: 'pati-kalesi',
+  storageBucket: 'pati-kalesi.firebasestorage.app',
+  messagingSenderId: '529133405397',
+  appId: '1:529133405397:web:ed5286c9aa072d7dabce5c',
 };
