@@ -1,7 +1,7 @@
 // Pati Kalesi — oyun döngüsü
 import * as THREE from 'three';
 import * as M from './models.js';
-import { World, FENCE, GATE, TEZ, KITTEN_PATH, LEVELS } from './world.js';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js';
 import { Particles, Slashes, Rings, Floaters } from './fx.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -10,28 +10,39 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const damp = (a, b, l, dt) => a + (b - a) * (1 - Math.exp(-l * dt));
 const wrapA = (a) => ((a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
 const angDamp = (a, b, l, dt) => a + wrapA(b - a) * (1 - Math.exp(-l * dt));
+const elastic = (k) => 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2);
 const $ = (id) => document.getElementById(id);
 
-export const WAVES = 8;
+export const WAVES = 10;
 const MOUSE = {
-  mizrakci: { hp: 30, speed: 1.6, dmg: 2, cd: 1.2, drop: 1, kb: 1 },
-  kilicli: { hp: 22, speed: 2.5, dmg: 1.5, cd: .8, drop: 1, kb: 1.15 },
-  kaptan: { hp: 220, speed: 1.05, dmg: 7, cd: 1.5, drop: 6, kb: .25 },
+  mizrakci: { hp: 30, speed: 1.6, dmg: 4, cd: 1.2, drop: 1, kb: 1 },
+  kilicli: { hp: 22, speed: 2.5, dmg: 3, cd: .8, drop: 1, kb: 1.15 },
+  kaptan: { hp: 400, speed: 1.0, dmg: 20, cd: 1.4, drop: 8, kb: .2 },
 };
-const TILES = [
-  { id: 'kule1', type: 'kule', price: 10, tile: [4.6, -3.3], tower: [4.6, -5.0], after: [] },
-  { id: 'kule2', type: 'kule', price: 12, tile: [-0.8, -3.3], tower: [-0.8, -5.0], after: ['kule1'] },
-  { id: 'kale2', type: 'kale', price: 30, tile: [2, -0.4], level: 1, after: ['kule2'] },
-  { id: 'kule3', type: 'kule', price: 20, tile: [5.0, 0.6], tower: [6.0, -2.2], after: ['kale2'] },
-  { id: 'kule4', type: 'kule', price: 20, tile: [-3.9, -3.3], tower: [-3.9, -5.0], after: ['kale2'] },
-  { id: 'kale3', type: 'kale', price: 40, tile: [2, -0.4], level: 2, after: ['kule3', 'kule4'] },
+const TOWER = { range: 8, cd: 2.0, dmg: [5, 8], splash: .65 };
+// Fiyatlı kareler (her biri "after" listesindekiler bitince açılır)
+export const TILES = [
+  { id: 'kule1', type: 'kule', price: 10, tile: [4.5, -4.3], tower: [4.5, -5.9], after: [] },
+  { id: 'kule2', type: 'kule', price: 15, tile: [-0.6, -4.3], tower: [-0.6, -5.9], after: ['kule1'] },
+  { id: 'kule3', type: 'kule', price: 20, tile: [5.0, 2.6], tower: [6.9, 2.4], after: ['kule2'] },
+  { id: 'kale2', type: 'kale', price: 45, tile: [1.5, 0.4], level: 1, after: ['kule3'] },
+  { id: 'kule4', type: 'kule', price: 25, tile: [-5.6, -3.0], tower: [-8.0, -3.4], after: ['kale2'] },
+  { id: 'kule5', type: 'kule', price: 30, tile: [6.6, -3.6], tower: [8.8, -4.6], after: ['kale2'] },
+  { id: 'kale3', type: 'kale', price: 80, tile: [1.5, 0.4], level: 2, after: ['kule4', 'kule5'] },
+  { id: 'kule6', type: 'kule', price: 40, tile: [-3.0, -7.6], tower: [-3.0, -9.9], after: ['kale3'] },
+  { id: 'kule7', type: 'kule', price: 45, tile: [8.4, -7.8], tower: [10.6, -9.6], after: ['kale3'] },
 ];
+const SIDE_AD = { n: 'kuzeyden', e: 'doğudan', w: 'batıdan' };
 const MAX_CARRY = 12;
 const KING_SPEED = 4.6;
-const TABLE = { x: TEZ.x, z: FENCE.z1 };
-const DEPOSIT = V(TEZ.x, 0, FENCE.z1 - 1.3);
-const PILE = V(TEZ.x - .55, .84, FENCE.z1 - .05);
-const COINS = V(TEZ.x + .5, .86, FENCE.z1 - .05);
+// Tezgah kalenin içinde; yavru kediler kedi kapısından girip sıraya dizilir
+const TABLE = { x: -4.2, z: 4.4 };
+const DEPOSIT = V(-2.75, 0, 4.4);
+const COIN_TILE = V(-2.75, 0, 2.2);
+const PILE = V(-4.2, .84, 4.4);
+const QUEUE = [[-5.3, 4.4], [-5.45, 5.35], [-5.7, 6.25], [-6, 7.4], [-6.5, 8.5], [-7.6, 9.5], [-9, 10.4]].map(([x, z]) => V(x, 0, z));
+const EXIT = [[-6.6, 5.2], [-6.5, 6.4], [-6.05, 7.9], [-8, 10.2], [-12, 12.6], [-19, 16.5]].map(([x, z]) => V(x, 0, z));
+const KITTEN_SPAWN = V(KITTEN_PATH.at(-1)[0], 0, KITTEN_PATH.at(-1)[1]);
 
 export class Game {
   constructor(canvas, sfx, ui) {
@@ -41,13 +52,13 @@ export class Game {
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
     r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
     const s = this.scene = new THREE.Scene();
-    s.background = new THREE.Color(0xa9d48a); s.fog = new THREE.Fog(0xa9d48a, 45, 95);
-    this.camera = new THREE.PerspectiveCamera(32, 1, .5, 200);
-    this.camDir = V(1, 1.72, 1).normalize(); this.camTarget = V(0, 0, -2); this.camDist = 24; this.shake = 0;
+    s.background = new THREE.Color(0xa9d48a); s.fog = new THREE.Fog(0xa9d48a, 50, 105);
+    this.camera = new THREE.PerspectiveCamera(32, 1, .5, 220);
+    this.camDir = V(1, 1.72, 1).normalize(); this.camTarget = V(0, 0, 0); this.camDist = 24; this.shake = 0;
     s.add(new THREE.HemisphereLight(0xfff3dc, 0x6f9050, 1.7));
     const sun = this.sun = new THREE.DirectionalLight(0xffe4b8, 2.5);
     sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-    Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 70 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02;
+    Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 75 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02;
     s.add(sun, sun.target);
 
     this.world = new World(s);
@@ -55,17 +66,8 @@ export class Game {
     this.slashes = new Slashes(s); this.rings = new Rings(s);
     this.layer = $('fx-layer'); this._pv = V();
     this.floaters = new Floaters(this.layer, (p) => this.project(p));
-
-    // paylaşılan geometri/malzeme
     this.geo = { kilcik: M.kilcikGeo(), coin: M.coinGeo(), yarn: M.yarnGeo(.15) };
     this.mat = { vc: M.vcMat(), coin: M.coinMat() };
-
-    this.pathPts = [];
-    const c = this.world.enemyCurve, L = c.getLength();
-    for (let d = 0; d <= L; d += .9) this.pathPts.push(c.getPointAt(Math.min(1, d / L)));
-    const kc = new THREE.CatmullRomCurve3(KITTEN_PATH.map(([x, z]) => V(x, 0, z)));
-    this.kittenSlots = []; for (let i = 0; i < 6; i++) this.kittenSlots.push(kc.getPointAt(Math.min(1, i * .95 / kc.getLength())));
-    this.kittenSpawn = kc.getPointAt(1);
 
     this.buildTezgah();
     this.king = this.makeKing();
@@ -79,35 +81,41 @@ export class Game {
   resetState() {
     this.konserve = 0; this.stack = []; this.drops = []; this.mice = []; this.fliers = []; this.debris = []; this.projectiles = []; this.towers = [];
     this.kills = 0; this.collected = 0; this.delivered = 0; this.coinsTaken = 0; this.built = 0;
-    this.pile = []; this.tableCoins = [];
-    this.wave = 0; this.waveState = 'intro'; this.waveTimer = 4; this.toSpawn = []; this.spawnT = 0; this.waveTotal = 1; this.waveKilled = 0;
-    this.gateMax = LEVELS[0].gateHp; this.gateHp = this.gateMax; this.gateOpen = 0; this.gateShake = 0;
+    this.pile = []; this.coinPile = [];
+    this.wave = 0; this.waveState = 'intro'; this.waveTimer = 4; this.toSpawn = []; this.spawnT = 0; this.waveTotal = 1; this.waveKilled = 0; this.holdWaves = false;
+    this.hpMax = LEVELS[0].hp; this.hp = this.hpMax;
     this.freeze = 0; this.paused = true; this.over = false; this.time = 0;
+    this.paths = {}; this.activateSide('n', true);
     this.kittens = []; for (let i = 0; i < 4; i++) this.spawnKitten(i, true);
     this.tiles = TILES.map((t) => this.makeTile(t));
     this.tiles.forEach((t) => { if (!t.def.after.length) this.revealTile(t, true); });
+    this.updateWalls();
     this.hud();
   }
 
   makeKing() {
     const k = M.buildKing();
-    k.root.position.set(1.5, 0, -2.5); this.scene.add(k.root);
+    k.root.position.set(1, 0, -.5); this.scene.add(k.root);
     k.arms[0].rotation.order = 'YXZ';
     return Object.assign(k, { pos: k.root.position, yaw: Math.PI * .75, speed: 0, atk: -1, cd: 0, hitDone: false, swingYaw: 0, moving: false });
   }
 
   buildTezgah() {
-    const t = M.buildTezgah(); t.position.set(TABLE.x, 0, TABLE.z); this.scene.add(t);
-    this.world.colliders.push({ box: [TABLE.x - 1.45, TABLE.z - .5, TABLE.x + 1.45, TABLE.z + .5] });
-    // bırakma alanı (yeşil kare, reklamdaki gibi)
-    const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
-    x.fillStyle = 'rgba(80,230,90,.45)'; x.strokeStyle = '#7dff6e'; x.lineWidth = 10; roundRect(x, 8, 8, 112, 112, 22); x.fill(); x.stroke();
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.8), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
-    m.rotation.x = -Math.PI / 2; m.position.set(DEPOSIT.x, .03, DEPOSIT.z); m.renderOrder = 2; this.scene.add(m); this.depositMesh = m;
-    // işçi kedi
-    const isci = M.buildIsci(); isci.root.position.set(TABLE.x + 1.75, 0, TABLE.z - .75); isci.root.rotation.y = Math.PI * .8; this.scene.add(isci.root);
+    const t = M.buildTezgah(); t.position.set(TABLE.x, 0, TABLE.z); t.rotation.y = -Math.PI / 2; this.scene.add(t);
+    this.world.colliders.push({ box: [TABLE.x - .55, TABLE.z - 1.15, TABLE.x + .55, TABLE.z + 1.15] });
+    this.depositMesh = this.groundTile(DEPOSIT, 'rgba(80,230,90,.45)', '#7dff6e', 'kilcik');
+    this.coinMesh = this.groundTile(COIN_TILE, 'rgba(255,200,40,.4)', '#ffd84a', 'konserve');
+    const isci = M.buildIsci(); isci.root.position.set(-3.1, 0, 6.0); isci.root.rotation.y = Math.PI * .75; this.scene.add(isci.root);
     this.isci = Object.assign(isci, { hop: 0 });
-    this.world.colliders.push({ x: isci.root.position.x, z: isci.root.position.z, r: .35 });
+    this.world.colliders.push({ x: -3.1, z: 6.0, r: .35 });
+  }
+  groundTile(p, fill, stroke, icon) {
+    const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+    x.fillStyle = fill; x.strokeStyle = stroke; x.lineWidth = 10; roundRect(x, 8, 8, 112, 112, 22); x.fill(); x.stroke();
+    x.save(); x.globalAlpha = .55; x.translate(64, 64); x.rotate(-Math.PI / 4); x.drawImage(this.ui.img[icon], -30, -30, 60, 60); x.restore();
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.7), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+    m.rotation.x = -Math.PI / 2; m.position.set(p.x, .03, p.z); m.renderOrder = 2; this.scene.add(m); return m;
   }
 
   // ======================================================== giriş (joystick + klavye)
@@ -130,7 +138,7 @@ export class Game {
     };
     const up = (e) => { if (this.joy && e.pointerId === this.joy.id) { this.joy = null; this.input.x = this.input.y = 0; joyEl.classList.add('hidden'); } };
     addEventListener('pointerdown', down); addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
-    addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+    addEventListener('touchmove', (e) => { if (e.target === this.canvas) e.preventDefault(); }, { passive: false });
     addEventListener('keydown', (e) => { this.keys[e.code] = true; }); addEventListener('keyup', (e) => { this.keys[e.code] = false; });
   }
   readKeys() {
@@ -155,7 +163,6 @@ export class Game {
 
   start() { this.paused = false; this.last = performance.now(); this.renderer.setAnimationLoop((t) => this.frame(t)); }
   renderOnce() { this.updateCamera(0); this.renderer.render(this.scene, this.camera); }
-
   frame(t) {
     const dt = Math.min(.05, (t - this.last) / 1000); this.last = t;
     if (!this.paused) this.update(dt);
@@ -169,7 +176,7 @@ export class Game {
     if (this.freeze > 0) { this.freeze -= dt; g = 0; }
     this.updateKing(g); this.updateMice(g); this.updateTowers(g); this.updateProjectiles(g);
     this.updateDrops(g); this.updateStack(dt); this.updateFliers(g); this.updateDebris(g);
-    this.updateTezgah(g); this.updateKittens(g); this.updateTiles(g); this.updateGate(g); this.updateWaves(g);
+    this.updateTezgah(g); this.updateKittens(g); this.updateTiles(g); this.updateGates(g); this.updateWaves(g);
     this.world.update(g, (p) => this.dust(p, 6, .5));
     this.parts.update(dt); this.sparks.update(dt); this.slashes.update(dt); this.rings.update(dt); this.floaters.update(dt);
     this.updateGuide(dt); this.updateOverlays();
@@ -177,7 +184,7 @@ export class Game {
 
   updateCamera(dt) {
     const k = this.king.pos;
-    const tx = clamp(k.x, -16, 18), tz = clamp(k.z, -30, 14);
+    const tx = clamp(k.x, -24, 24), tz = clamp(k.z, -36, 15);
     if (dt === 0) this.camTarget.set(tx, 0, tz); else { this.camTarget.x = damp(this.camTarget.x, tx, 5, dt); this.camTarget.z = damp(this.camTarget.z, tz, 5, dt); }
     this.shake = Math.max(0, this.shake - dt * 2.2);
     const s = this.shake * this.shake * .9;
@@ -191,17 +198,14 @@ export class Game {
     if (!dt) return;
     const K = this.king, inp = this.over ? { x: 0, y: 0 } : this.readKeys();
     const mag = Math.min(1, Math.hypot(inp.x, inp.y));
-    // ekran yönünden dünya yönüne (kamera +x+z köşesinden bakıyor)
     // ekran sağı = dünya (1,0,-1), ekran aşağısı = dünya (1,0,1)
     const mx = (inp.x + inp.y) * Math.SQRT1_2, mz = (-inp.x + inp.y) * Math.SQRT1_2;
-    const prev = K.pos.clone();
     K.speed = damp(K.speed, mag * KING_SPEED, 14, dt);
     if (mag > .05) { const l = Math.hypot(mx, mz); K.dirX = mx / l; K.dirZ = mz / l; K.yawMove = Math.atan2(K.dirX, K.dirZ); }
     if (K.speed > .05 && K.dirX !== undefined) { K.pos.x += K.dirX * K.speed * dt; K.pos.z += K.dirZ * K.speed * dt; }
-    this.collide(K.pos, prev, .38, true);
+    this.collide(K.pos, .38);
     K.moving = K.speed > .4;
 
-    // otomatik saldırı
     K.cd -= dt;
     if (K.atk < 0 && K.cd <= 0) {
       let best = null, bd = 1.65;
@@ -216,12 +220,10 @@ export class Game {
       if (!K.hitDone && K.atk >= .07) { K.hitDone = true; this.kingHit(); }
       if (K.atk >= .28) { K.atk = -1; K.cd = .16; }
     }
-    // yönelme
     const wantYaw = K.atk >= 0 ? K.swingYaw : (K.yawMove ?? K.yaw);
     K.yaw = angDamp(K.yaw, wantYaw, K.atk >= 0 ? 30 : 14, dt);
     K.root.rotation.y = K.yaw;
     this.animCat(K, dt, K.speed / KING_SPEED);
-    // kılıç kolu
     const arm = K.arms[0];
     if (K.atk >= 0) {
       const t = K.atk, e = t < .07 ? t / .07 : 1;
@@ -249,7 +251,7 @@ export class Game {
       hits++; if (this.hurt(m, dmg, K.pos, crit, 1)) kills++;
     }
     if (hits) {
-      this.sfx.play(hits && kills ? 'crit' : 'hit');
+      this.sfx.play(kills ? 'crit' : 'hit');
       this.freeze = Math.max(this.freeze, kills ? .075 : .04);
       this.shake = Math.max(this.shake, kills ? .42 : .26);
     }
@@ -268,18 +270,22 @@ export class Game {
   }
 
   // ======================================================== çarpışma
-  collide(p, prev, r, king) {
-    const th = .32, { x0, x1, z0, z1 } = FENCE;
-    const wallX = (wx) => { if (p.z > z0 - th - r && p.z < z1 + th + r && Math.abs(p.x - wx) < r + th) p.x = wx + Math.sign(prev.x - wx || 1) * (r + th); };
-    const wallZ = (wz, gap) => {
-      if (p.x > x0 - th - r && p.x < x1 + th + r && Math.abs(p.z - wz) < r + th) {
-        if (gap && Math.abs(p.x - gap.x) < gap.half - .05) return;
-        p.z = wz + Math.sign(prev.z - wz || 1) * (r + th);
-      }
-    };
-    wallX(x0); wallX(x1); wallZ(z0, king ? GATE : null); wallZ(z1, null);
-    // kapı direkleri
-    for (const sx of [-1, 1]) this.pushCircle(p, GATE.x + sx * (GATE.half + .15), z0, .42, r);
+  updateWalls() {
+    const { x0, x1, z0, z1 } = this.world.F, h = GATE_HALF - .05;
+    const G = (s) => this.world.gates.find((g) => g.side === s);
+    const n = G('n'), e = G('e'), w = G('w');
+    this.walls = [[x0, z0, n.cx - h, z0], [n.cx + h, z0, x1, z0], [x1, z0, x1, e.cz - h], [x1, e.cz + h, x1, z1], [x0, z0, x0, w.cz - h], [x0, w.cz + h, x0, z1], [x0, z1, x1, z1]];
+    this.pillars = []; for (const g of this.world.gates) for (const s of [-1, 1]) this.pillars.push([g.cx + g.tx * s * (GATE_HALF + .15), g.cz + g.tz * s * (GATE_HALF + .15)]);
+  }
+  collide(p, r) {
+    const rr = r + .32;
+    for (const [ax, az, bx, bz] of this.walls) {
+      const dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1;
+      const t = clamp(((p.x - ax) * dx + (p.z - az) * dz) / L2, 0, 1), cx = ax + dx * t, cz = az + dz * t;
+      const ex = p.x - cx, ez = p.z - cz, d = Math.hypot(ex, ez);
+      if (d < rr && d > 1e-5) { p.x = cx + ex / d * rr; p.z = cz + ez / d * rr; }
+    }
+    for (const [px, pz] of this.pillars) this.pushCircle(p, px, pz, .42, r);
     for (const c of this.world.colliders) {
       if (c.box) {
         const [ax, az, bx, bz] = c.box;
@@ -289,22 +295,46 @@ export class Game {
         }
       } else this.pushCircle(p, c.x, c.z, c.r, r);
     }
-    p.x = clamp(p.x, -22, 23); p.z = clamp(p.z, -32, 16);
+    p.x = clamp(p.x, -30, 30); p.z = clamp(p.z, -42, 18);
   }
   pushCircle(p, cx, cz, cr, r) {
     const dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz), m = cr + r;
     if (d < m && d > 1e-4) { p.x = cx + dx / d * m; p.z = cz + dz / d * m; }
   }
+  // fareler kale alanına giremez
+  pushOutside(p, r) {
+    const { x0, x1, z0, z1 } = this.world.F, m = .45 + r;
+    if (p.x > x0 - m && p.x < x1 + m && p.z > z0 - m && p.z < z1 + m) {
+      const o = [p.x - (x0 - m), (x1 + m) - p.x, p.z - (z0 - m), (z1 + m) - p.z], i = o.indexOf(Math.min(...o));
+      if (i === 0) p.x = x0 - m; else if (i === 1) p.x = x1 + m; else if (i === 2) p.z = z0 - m; else p.z = z1 + m;
+    }
+  }
+
+  // ======================================================== fare yolları
+  gate(side) { return this.world.gates.find((g) => g.side === side); }
+  activateSide(side, quiet) {
+    if (this.paths[side]) return;
+    this.world.setPath(side, true); this.paths[side] = this.world.pathPts(side);
+    if (!quiet) { this.ui.banner('Dikkat!', `Fareler ${SIDE_AD[side]} da geliyor!`); this.sfx.play('wave'); }
+  }
+  refreshPaths() {
+    for (const side of Object.keys(this.paths)) this.paths[side] = this.world.pathPts(side);
+    for (const m of this.mice) {
+      const pts = this.paths[m.side]; let bi = 0, bd = 1e9;
+      pts.forEach((p, i) => { const d = Math.hypot(p.x - m.pos.x, p.z - m.pos.z); if (d < bd) { bd = d; bi = i; } });
+      m.pi = Math.min(pts.length, bi + 1); m.state = 'walk';
+    }
+    this.updateWalls();
+  }
 
   // ======================================================== fareler
-  spawnMouse(kind, boss = false) {
-    const st = MOUSE[kind], rig = M.buildMouse(kind);
-    const p0 = this.pathPts[0];
-    rig.root.position.set(p0.x + rnd(-.8, .8), 0, p0.z + rnd(-.5, .5)); this.scene.add(rig.root);
-    const hp = boss ? 450 : st.hp;
+  spawnMouse(kind, side, boss = false) {
+    const st = MOUSE[kind], rig = M.buildMouse(kind), p0 = this.paths[side][0];
+    rig.root.position.set(p0.x + rnd(-.8, .8), 0, p0.z + rnd(-.8, .8)); this.scene.add(rig.root);
+    const hp = boss ? 1000 : st.hp;
     const m = Object.assign(rig, {
-      kind, st, hp, maxHp: hp, pos: rig.root.position, vel: V(), yaw: 0, pi: 1, state: 'walk', atkT: rnd(0, .8), flash: 0, squash: 0,
-      walk: rnd(0, 6), r: kind === 'kaptan' ? .5 : .3, slotX: rnd(-1.05, 1.05), poke: 0, dead: false, boss: kind === 'kaptan', hpEl: null,
+      kind, st, side, hp, maxHp: hp, pos: rig.root.position, vel: V(), yaw: 0, pi: 1, state: 'walk', atkT: rnd(0, .8), flash: 0, squash: 0,
+      walk: rnd(0, 6), r: kind === 'kaptan' ? .5 : .3, slot: rnd(-1.05, 1.05), poke: 0, dead: false, boss: kind === 'kaptan', hpEl: null,
     });
     this.mice.push(m);
     if (m.boss) { $('boss').classList.remove('hidden'); this.bossM = m; }
@@ -312,41 +342,32 @@ export class Game {
 
   updateMice(dt) {
     if (!dt) return;
-    const gz = FENCE.z0;
     for (const m of this.mice) {
       if (m.dead) continue;
-      const st = m.st;
-      // geri itilme
+      const st = m.st, g = this.gate(m.side), pts = this.paths[m.side];
       m.pos.addScaledVector(m.vel, dt); m.vel.multiplyScalar(Math.exp(-9 * dt));
       let tx, tz;
-      if (m.pi < this.pathPts.length) { const p = this.pathPts[m.pi]; tx = p.x; tz = p.z; if (Math.hypot(tx - m.pos.x, tz - m.pos.z) < 1.0) m.pi++; }
-      else { tx = GATE.x + m.slotX; tz = gz - .8; }
-      let dx = tx - m.pos.x, dz = tz - m.pos.z; const d = Math.hypot(dx, dz) || 1;
+      if (m.pi < pts.length) { const p = pts[m.pi]; tx = p.x; tz = p.z; if (Math.hypot(tx - m.pos.x, tz - m.pos.z) < 1.0) m.pi++; }
+      else { tx = g.cx + g.nx * (.8 + m.r) + g.tx * m.slot; tz = g.cz + g.nz * (.8 + m.r) + g.tz * m.slot; }
+      const dx = tx - m.pos.x, dz = tz - m.pos.z, d = Math.hypot(dx, dz) || 1;
       let vx = 0, vz = 0;
-      const atGate = !this.over && m.pos.z > gz - 1.25 - m.r && Math.abs(m.pos.x - GATE.x) < GATE.half + .7;
-      if (m.state === 'walk' && atGate && m.pi >= this.pathPts.length) m.state = 'atk';
+      const rx = m.pos.x - g.cx, rz = m.pos.z - g.cz, dn = rx * g.nx + rz * g.nz, dtg = rx * g.tx + rz * g.tz;
+      const atGate = !this.over && m.pi >= pts.length && dn < 1.3 + m.r && Math.abs(dtg) < GATE_HALF + .8;
+      if (m.state === 'walk' && atGate) m.state = 'atk';
       if (m.state === 'atk' && !atGate) m.state = 'walk';
-      if (m.state === 'walk') { vx = dx / d * st.speed; vz = dz / d * st.speed; if (d < .15) vx = vz = 0; }
-      if (this.over) { vx = vz = 0; }
-      // birbirini itme
+      if (m.state === 'walk' && !this.over) { vx = dx / d * st.speed; vz = dz / d * st.speed; if (d < .15) vx = vz = 0; }
       for (const o of this.mice) {
         if (o === m || o.dead) continue;
         const ox = m.pos.x - o.pos.x, oz = m.pos.z - o.pos.z, od = Math.hypot(ox, oz), mm = m.r + o.r + .08;
         if (od < mm && od > 1e-4) { const f = (mm - od) / mm * 6; vx += ox / od * f; vz += oz / od * f; }
       }
       m.pos.x += vx * dt; m.pos.z += vz * dt;
-      if (Math.abs(m.pos.x) < FENCE.x1 + .6 && m.pos.z > gz - .45 - m.r) m.pos.z = gz - .45 - m.r; // içeri giremez
+      this.pushOutside(m.pos, m.r);
       this.pushCircle(m.pos, this.king.pos.x, this.king.pos.z, .3, m.r);
       const sp = Math.hypot(vx, vz);
-      // yön
-      const want = m.state === 'atk' ? Math.atan2(GATE.x - m.pos.x, gz - m.pos.z) : (sp > .2 ? Math.atan2(vx, vz) : m.yaw);
+      const want = m.state === 'atk' ? Math.atan2(-g.nx, -g.nz) : (sp > .2 ? Math.atan2(vx, vz) : m.yaw);
       m.yaw = angDamp(m.yaw, want, 10, dt); m.root.rotation.y = m.yaw;
-      // saldırı
-      if (m.state === 'atk') {
-        m.atkT -= dt;
-        if (m.atkT <= 0) { m.atkT = st.cd * rnd(.85, 1.15); m.poke = .25; this.gateHit(st.dmg, m); }
-      }
-      // animasyon
+      if (m.state === 'atk') { m.atkT -= dt; if (m.atkT <= 0) { m.atkT = st.cd * rnd(.85, 1.15); m.poke = .25; this.gateHit(st.dmg, m, g); } }
       m.walk += dt * (sp > .2 ? sp * 1.6 : 0);
       const w = m.walk * 7, a = Math.min(1, sp / 1.2);
       m.legs[0].rotation.x = Math.sin(w) * .9 * a; m.legs[1].rotation.x = -Math.sin(w) * .9 * a;
@@ -359,7 +380,6 @@ export class Game {
       const q = m.squash / .18, s0 = m.boss ? 1.55 : 1;
       m.root.scale.set(s0 * (1 + q * .25), s0 * (1 - q * .22), s0 * (1 + q * .25));
     }
-    // ölüleri temizle
     for (let i = this.mice.length - 1; i >= 0; i--) if (this.mice[i].dead) { const m = this.mice[i]; this.scene.remove(m.root); m.mat.dispose(); if (m.hpEl) m.hpEl.remove(); this.mice.splice(i, 1); }
   }
 
@@ -381,7 +401,6 @@ export class Game {
     this.sparks.emit(V(p.x, .7, p.z), { count: 12 * big, color: 0xffd84a, speed: 6, life: .4, size: .2, gravity: 4, up: .8 });
     this.rings.spawn(p, 0xffffff, 1.4 * big, .3);
     this.sfx.play('squeak'); this.sfx.play('pop');
-    // kask uçar
     const h = new THREE.Mesh(M.helmetGeo(m.kind), this.mat.vc); h.castShadow = true;
     h.position.set(m.pos.x, .78 * (m.boss ? 1.55 : 1), m.pos.z); h.scale.setScalar(m.boss ? 1.55 : 1); this.scene.add(h);
     const dx = m.pos.x - from.x, dz = m.pos.z - from.z, d = Math.hypot(dx, dz) || 1;
@@ -390,46 +409,48 @@ export class Game {
     if (m.boss) { $('boss').classList.add('hidden'); this.bossM = null; this.shake = .8; this.freeze = .15; }
   }
 
-  // ======================================================== kapı
-  gateHit(dmg, m) {
+  // ======================================================== kapılar ve kale canı
+  gateHit(dmg, m, g) {
     if (this.over) return;
-    this.gateHp -= dmg; this.gateShake = .2; this.sfx.play('gate', .1);
+    this.hp -= dmg; g.shake = .2; g.hitT = this.time; this.sfx.play('gate', .1);
     const col = [0xd2a56e, 0x8a5a35, 0xa9a59c][this.world.level];
-    this.parts.emit(V(m.pos.x * .3 + GATE.x * .7, .6, FENCE.z0 - .2), { count: 3, color: col, speed: 3, life: .5, size: .14, gravity: 9, up: .9 });
-    if (this.gateHp <= 0) { this.gateHp = 0; this.lose(); }
+    this.parts.emit(V(g.cx + g.nx * .3 + (m.pos.x - g.cx) * .3, .6, g.cz + g.nz * .3 + (m.pos.z - g.cz) * .3), { count: 3, color: col, speed: 3, life: .5, size: .14, gravity: 9, up: .9 });
+    if (this.hp <= 0) { this.hp = 0; this.lose(g); }
   }
-  updateGate(dt) {
-    const K = this.king, near = !this.over && Math.hypot(K.pos.x - GATE.x, K.pos.z - FENCE.z0) < 2.1;
-    this.gateOpen = damp(this.gateOpen, near ? 1 : 0, 8, dt || .016);
-    this.gateShake = Math.max(0, this.gateShake - (dt || 0));
-    const sh = this.gateShake > 0 ? Math.sin(this.time * 70) * this.gateShake * .25 : 0;
-    const L = this.world.gateParts.leaves;
-    if (!this.over) { L[0].rotation.y = -1.3 * this.gateOpen + sh; L[1].rotation.y = 1.3 * this.gateOpen - sh; }
-    if (this.waveState === 'break' && this.gateHp < this.gateMax) this.gateHp = Math.min(this.gateMax, this.gateHp + 10 * dt);
+  updateGates(dt) {
+    const K = this.king;
+    for (const g of this.world.gates) {
+      const near = !this.over && Math.hypot(K.pos.x - g.cx, K.pos.z - g.cz) < 2.1;
+      g.open = damp(g.open, near ? 1 : 0, 8, dt || .016);
+      g.shake = Math.max(0, g.shake - (dt || 0));
+      const sh = g.shake > 0 ? Math.sin(this.time * 70) * g.shake * .25 : 0;
+      if (!g.broken) { g.leaves[0].rotation.y = -1.3 * g.open + sh; g.leaves[1].rotation.y = 1.3 * g.open - sh; }
+    }
+    if (this.waveState === 'break' && this.hp < this.hpMax) this.hp = Math.min(this.hpMax, this.hp + 15 * dt);
   }
 
   // ======================================================== kuleler
-  buildTower(def) {
+  buildTower(def, instant = false) {
     const [x, z] = def.tower, tree = M.buildCatTree(); tree.position.set(x, 0, z); tree.scale.set(1, .001, 1); tree.castShadow = true; this.scene.add(tree);
     const cat = M.buildYumakci(); cat.root.position.set(x, 2.07, z); cat.root.scale.setScalar(.001); this.scene.add(cat.root); cat.shadow.visible = false;
     cat.arms[0].rotation.order = 'YXZ';
-    const t = { pos: V(x, 0, z), tree, cat, cd: 1, th: -1, grow: 0, yaw: Math.PI };
-    this.towers.push(t); this.world.colliders.push({ x, z, r: .72 });
+    const t = { pos: V(x, 0, z), tree, cat, cd: 1, th: -1, grow: instant ? 5 : 0, yaw: Math.PI };
+    this.towers.push(t); this.world.colliders.push({ x, z, r: .72 }); this.built++;
+    if (instant) return;
     this.dust(V(x, .2, z), 16, .7); this.rings.spawn(V(x, 0, z), 0xffe27a, 2.5, .5);
-    this.sfx.play('build'); this.shake = .35; this.built++;
+    this.sfx.play('build'); this.shake = .35;
     this.floaters.spawn('Yumakçı geldi!', V(x, 2.8, z), 'gain', { life: 1.4, rise: 40 });
   }
   updateTowers(dt) {
     if (!dt) return;
     for (const t of this.towers) {
       t.grow += dt;
-      const k = Math.min(1, t.grow / .5), e = 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2);
+      const e = elastic(Math.min(1, t.grow / .5));
       t.tree.scale.set(1, Math.max(.001, e), 1);
-      const k2 = clamp((t.grow - .45) / .35, 0, 1), e2 = 1 + 2.7 * Math.pow(k2 - 1, 3) + 1.7 * Math.pow(k2 - 1, 2);
-      t.cat.root.scale.setScalar(Math.max(.001, e2 * .85)); t.cat.root.position.y = 2.07 * e;
+      const k2 = clamp((t.grow - .45) / .35, 0, 1);
+      t.cat.root.scale.setScalar(Math.max(.001, elastic(k2) * .85)); t.cat.root.position.y = 2.07 * e;
       if (k2 < 1) continue;
-      // hedef bul
-      let best = null, bd = 9.5;
+      let best = null, bd = TOWER.range;
       for (const m of this.mice) { if (m.dead) continue; const d = Math.hypot(m.pos.x - t.pos.x, m.pos.z - t.pos.z); if (d < bd) { bd = d; best = m; } }
       if (best) t.yaw = Math.atan2(best.pos.x - t.pos.x, best.pos.z - t.pos.z);
       else t.yaw += Math.sin(this.time * .7 + t.pos.x) * dt * .3;
@@ -441,9 +462,9 @@ export class Game {
         t.th += dt; const q = t.th;
         arm.rotation.x = q < .14 ? -1.0 - q / .14 * 1.9 : -2.9 + Math.min(1, (q - .14) / .1) * 2.7; arm.rotation.z = 0;
         if (q >= .17 && t.cat.ball.visible) { t.cat.ball.visible = false; this.throwYarn(t); }
-        if (q > .4) { t.th = -1; t.cd = 1.15; }
+        if (q > .4) { t.th = -1; t.cd = TOWER.cd * rnd(.9, 1.1); }
       } else { arm.rotation.x = damp(arm.rotation.x, -.9 + Math.sin(this.time * 3) * .05, 8, dt); }
-      if (t.cd < .55) t.cat.ball.visible = true;
+      if (t.cd < .6) t.cat.ball.visible = true;
       this.animCat(t.cat, dt, 0);
     }
   }
@@ -451,8 +472,8 @@ export class Game {
     const m = t.target; if (!m || m.dead) return;
     const from = V(t.pos.x + Math.sin(t.yaw) * .3, 2.9, t.pos.z + Math.cos(t.yaw) * .3);
     const d = Math.hypot(m.pos.x - from.x, m.pos.z - from.z), dur = clamp(d / 11, .35, .85);
-    const vel = m.state === 'walk' && m.pi < this.pathPts.length ? m.st.speed : 0;
-    const p = this.pathPts[Math.min(m.pi, this.pathPts.length - 1)], ddx = p.x - m.pos.x, ddz = p.z - m.pos.z, dl = Math.hypot(ddx, ddz) || 1;
+    const pts = this.paths[m.side], walking = m.state === 'walk' && m.pi < pts.length;
+    const p = pts[Math.min(m.pi, pts.length - 1)], ddx = p.x - m.pos.x, ddz = p.z - m.pos.z, dl = Math.hypot(ddx, ddz) || 1, vel = walking ? m.st.speed : 0;
     const to = V(m.pos.x + ddx / dl * vel * dur, .3, m.pos.z + ddz / dl * vel * dur);
     const mesh = new THREE.Mesh(this.geo.yarn, this.mat.vc); mesh.castShadow = true; mesh.position.copy(from); this.scene.add(mesh);
     this.projectiles.push({ mesh, from, to, t: 0, dur, h: 1.6 + d * .12 });
@@ -468,17 +489,15 @@ export class Game {
       if (k >= 1) {
         this.scene.remove(p.mesh); this.projectiles.splice(i, 1);
         this.parts.emit(V(p.to.x, .4, p.to.z), { count: 10, color: 0x4a6cc0, speed: 3.5, life: .45, size: .13, gravity: 7, up: 1 });
-        this.rings.spawn(p.to, 0x8fb2ff, 1.1, .25); this.sfx.play('yarn', .06);
-        let hit = false;
-        for (const m of this.mice) { if (m.dead) continue; if (Math.hypot(m.pos.x - p.to.x, m.pos.z - p.to.z) < .85 + m.r) { this.hurt(m, Math.round(rnd(9, 12)), p.to, false, .5); hit = true; } }
-        if (hit) this.shake = Math.max(this.shake, .12);
+        this.rings.spawn(p.to, 0x8fb2ff, 1.0, .25); this.sfx.play('yarn', .06);
+        for (const m of this.mice) { if (m.dead) continue; if (Math.hypot(m.pos.x - p.to.x, m.pos.z - p.to.z) < TOWER.splash + m.r) this.hurt(m, Math.round(rnd(...TOWER.dmg)), p.to, false, .4); }
       }
     }
   }
 
   // ======================================================== ganimet
   spawnDrop(at) {
-    const mesh = new THREE.Mesh(this.geo.kilcik, this.mat.vc); mesh.castShadow = true;
+    const mesh = new THREE.Mesh(this.geo.kilcik, this.mat.vc); mesh.castShadow = true; mesh.scale.setScalar(1.6);
     mesh.position.set(at.x, .5, at.z); this.scene.add(mesh);
     const a = rnd(0, Math.PI * 2), s = rnd(1.2, 2.6);
     this.drops.push({ mesh, v: V(Math.cos(a) * s, rnd(4.5, 6.5), Math.sin(a) * s), state: 'air', t: 0, spin: rnd(-8, 8) });
@@ -491,23 +510,24 @@ export class Game {
       if (d.state === 'air') {
         d.v.y -= 16 * dt; p.addScaledVector(d.v, dt); d.mesh.rotation.y += d.spin * dt;
         if (p.y < .12) { p.y = .12; if (d.v.y < -2) { d.v.y *= -.38; d.v.x *= .6; d.v.z *= .6; } else { d.state = 'rest'; d.v.set(0, 0, 0); } }
-        if (Math.abs(p.x) < FENCE.x1 && p.z > FENCE.z0 - .5 && p.z < FENCE.z0 + .5) p.z = FENCE.z0 - .5; // çitin üstüne düşmesin
       } else {
         p.y = .14 + Math.sin(this.time * 4 + i) * .05; d.mesh.rotation.y += dt * 1.6;
         if (Math.random() < dt * 1.2) this.sparks.emit(V(p.x, .35, p.z), { count: 1, color: 0xfff4c0, speed: .4, life: .5, size: .12, gravity: -1 });
       }
-      if (d.t > .35 && this.stack.length + this.flyingToStack() < MAX_CARRY && Math.hypot(p.x - K.pos.x, p.z - K.pos.z) < 1.5) {
+      const near = d.t > .35 && Math.hypot(p.x - K.pos.x, p.z - K.pos.z) < 1.5;
+      if (near && this.stack.length + this.flyingTo('stack') < MAX_CARRY) {
         this.drops.splice(i, 1); this.collected++;
+        d.mesh.scale.setScalar(1.25);
         this.fly(d.mesh, p.clone(), () => this.stackTop(this.stack.length), .22, 1.2, () => { this.stack.push(d.mesh); this.sfx.play('pickup'); this.hud(); }, 'stack');
-      } else if (d.t > .35 && this.stack.length >= MAX_CARRY && Math.hypot(p.x - K.pos.x, p.z - K.pos.z) < 1.5 && this.time - (this.fullMsg || 0) > 1.5) {
+      } else if (near && this.time - (this.fullMsg || 0) > 1.5) {
         this.fullMsg = this.time; this.floaters.spawn('Sırtın dolu!', V(K.pos.x, 2.2, K.pos.z), 'gain', { life: 1 }); this.sfx.play('full');
       }
     }
   }
-  flyingToStack() { let n = 0; for (const f of this.fliers) if (f.tag === 'stack') n++; return n; }
+  flyingTo(tag) { let n = 0; for (const f of this.fliers) if (f.tag === tag) n++; return n; }
   stackTop(i) {
     const K = this.king, bx = -Math.sin(K.yaw) * .36, bz = -Math.cos(K.yaw) * .36;
-    return V(K.pos.x + bx, .7 + i * .085 + K.body.position.y, K.pos.z + bz);
+    return V(K.pos.x + bx, .7 + i * .1 + K.body.position.y, K.pos.z + bz);
   }
   updateStack(dt) {
     const K = this.king;
@@ -517,16 +537,16 @@ export class Game {
       m.rotation.set(Math.sin(this.time * 6 + i) * .04 * K.speed, K.yaw + Math.PI / 2 + Math.sin(i * 1.7) * .25, 0);
     });
   }
-
-  // genel uçuş (ganimet → sırt, sırt → tezgah, konserve → kral …)
   fly(mesh, from, to, dur, arc, done, tag, spin = 0) {
-    if (!mesh.parent) this.scene.add(mesh);
-    this.fliers.push({ mesh, from, to, dur, arc, done, tag, t: 0, spin, s0: mesh.scale.x });
+    this.fliers.push({ mesh, from, to, dur, arc, done, tag, t: 0, spin });
   }
   updateFliers(dt) {
     if (!dt) return;
     for (let i = this.fliers.length - 1; i >= 0; i--) {
-      const f = this.fliers[i]; f.t += dt; const k = Math.min(1, f.t / f.dur), e = k * k * (3 - 2 * k);
+      const f = this.fliers[i]; f.t += dt;
+      if (f.t < 0) continue;
+      if (!f.mesh.parent) this.scene.add(f.mesh);
+      const k = Math.min(1, f.t / f.dur), e = k * k * (3 - 2 * k);
       const to = typeof f.to === 'function' ? f.to() : f.to;
       f.mesh.position.lerpVectors(f.from, to, e); f.mesh.position.y += Math.sin(k * Math.PI) * f.arc;
       if (f.spin) f.mesh.rotation.y += f.spin * dt;
@@ -545,40 +565,44 @@ export class Game {
     }
   }
 
-  // ======================================================== tezgah + yavru kediler
-  onDeposit() { const K = this.king; return Math.abs(K.pos.x - DEPOSIT.x) < .95 && Math.abs(K.pos.z - DEPOSIT.z) < .95; }
+  // ======================================================== tezgah, yavru kediler, konserve alanı
+  onTile(p) { const K = this.king; return Math.abs(K.pos.x - p.x) < .9 && Math.abs(K.pos.z - p.z) < .9; }
   updateTezgah(dt) {
     if (!dt) return;
-    const on = this.onDeposit();
-    this.depositMesh.scale.setScalar(on ? 1.06 + Math.sin(this.time * 12) * .03 : 1);
+    const onDep = this.onTile(DEPOSIT), onCoin = this.onTile(COIN_TILE);
+    this.depositMesh.scale.setScalar(onDep ? 1.06 + Math.sin(this.time * 12) * .03 : 1);
+    this.coinMesh.scale.setScalar(onCoin ? 1.06 + Math.sin(this.time * 12) * .03 : (this.coinPile.length ? 1 + Math.sin(this.time * 5) * .03 : 1));
     this.depT = (this.depT ?? 0) - dt; this.colT = (this.colT ?? 0) - dt;
-    if (on && this.stack.length && this.depT <= 0 && this.pile.length + this.flyingPile() < 14) {
+    if (onDep && this.stack.length && this.depT <= 0 && this.pile.length + this.flyingTo('pile') < 16) {
       this.depT = .085;
-      const m = this.stack.pop(), idx = this.pile.length + this.flyingPile();
-      const to = V(PILE.x + rnd(-.12, .12), PILE.y + idx * .06, PILE.z + rnd(-.1, .1));
-      this.fly(m, m.position.clone(), to, .22, .8, () => { this.pile.push(m); m.rotation.set(0, rnd(0, 6), 0); this.sfx.play('drop'); }, 'pile');
+      const m = this.stack.pop(), idx = this.pile.length + this.flyingTo('pile');
+      const to = V(PILE.x + rnd(-.15, .15), PILE.y + Math.floor(idx / 2) * .06, PILE.z + (idx % 2 ? .35 : -.35) + rnd(-.08, .08));
+      this.fly(m, m.position.clone(), to, .22, .8, () => { this.pile.push(m); m.rotation.set(0, Math.PI / 2 + rnd(-.3, .3), 0); this.sfx.play('drop'); }, 'pile');
       this.delivered++; this.hud();
     }
-    if (on && this.tableCoins.length && this.colT <= 0) {
-      this.colT = .05;
-      const c = this.tableCoins.pop();
+    if (onCoin && this.coinPile.length && this.colT <= 0) {
+      this.colT = .04;
+      const c = this.coinPile.pop();
       this.fly(c, c.position.clone(), () => V(this.king.pos.x, 1.2, this.king.pos.z), .2, .9, () => {
         this.scene.remove(c); this.konserve++; this.coinsTaken++; this.sfx.play('coin'); this.hud(true);
       }, 'coin', 10);
     }
-    // işçi kedi
     const I = this.isci; I.hop = Math.max(0, I.hop - dt);
-    I.root.position.y = Math.sin((1 - I.hop / .35) * Math.PI) * (I.hop > 0 ? .25 : 0);
+    I.root.position.y = I.hop > 0 ? Math.sin((1 - I.hop / .35) * Math.PI) * .25 : 0;
     this.animCat(I, dt, 0);
     I.arms[1].rotation.x = -.4 + Math.sin(this.time * 5) * .5; I.arms[1].rotation.z = -.9;
   }
-  flyingPile() { let n = 0; for (const f of this.fliers) if (f.tag === 'pile') n++; return n; }
+  coinSpot(n) {
+    const col = n % 4, row = Math.floor(n / 4);
+    return V(COIN_TILE.x + (col % 2 ? .22 : -.22), .04 + row * .065, COIN_TILE.z + (col > 1 ? .22 : -.22));
+  }
 
   spawnKitten(slot, instant) {
     const rig = M.buildKitten(Math.floor(Math.random() * 4));
-    const p = instant ? this.kittenSlots[slot] : this.kittenSpawn;
+    const p = instant ? QUEUE[Math.min(slot, QUEUE.length - 1)] : KITTEN_SPAWN;
     rig.root.position.set(p.x, 0, p.z); this.scene.add(rig.root);
-    const k = Object.assign(rig, { slot, want: 2 + (Math.random() < .5 ? 1 : 0), got: 0, state: 'queue', pos: rig.root.position, yaw: Math.PI, takeT: .3, hop: 0, exit: 0 });
+    const route = instant ? [] : KITTEN_PATH.slice().reverse().map(([x, z]) => V(x, 0, z)).slice(1);
+    const k = Object.assign(rig, { slot, want: 2 + (Math.random() < .5 ? 1 : 0), got: 0, state: 'queue', pos: rig.root.position, yaw: Math.PI / 2, takeT: .3, hop: 0, exit: 0, route });
     this.kittens.push(k); return k;
   }
   updateKittens(dt) {
@@ -586,25 +610,28 @@ export class Game {
     const head = this.kittens.find((k) => k.state === 'queue' && k.slot === 0);
     for (const k of this.kittens) {
       let target = null;
-      if (k.state === 'queue') target = this.kittenSlots[k.slot];
-      else if (k.state === 'leave') {
-        const ex = [V(TEZ.x + 1.8, 0, FENCE.z1 + 1.6), V(3, 0, 8.6), V(8, 0, 11), V(12, 0, 15)];
-        target = ex[Math.min(k.exit, ex.length - 1)];
-        if (Math.hypot(target.x - k.pos.x, target.z - k.pos.z) < .3) { k.exit++; if (k.exit >= ex.length) k.gone = true; }
+      if (k.state === 'queue') {
+        const slotP = QUEUE[Math.min(k.slot, QUEUE.length - 1)];
+        // dışarıdan gelirken kedi yolunu izle; yerine yaklaşınca doğrudan git
+        while (k.route.length && Math.hypot(k.route[0].x - k.pos.x, k.route[0].z - k.pos.z) < .35) k.route.shift();
+        if (k.route.length && Math.hypot(slotP.x - k.pos.x, slotP.z - k.pos.z) > Math.hypot(slotP.x - k.route[0].x, slotP.z - k.route[0].z)) target = k.route[0];
+        else { k.route.length = 0; target = slotP; }
+      } else if (k.state === 'leave') {
+        target = EXIT[Math.min(k.exit, EXIT.length - 1)];
+        if (Math.hypot(target.x - k.pos.x, target.z - k.pos.z) < .3) { k.exit++; if (k.exit >= EXIT.length) k.gone = true; }
       }
       let sp = 0;
       if (target && k.state !== 'happy') {
         const dx = target.x - k.pos.x, dz = target.z - k.pos.z, d = Math.hypot(dx, dz);
-        if (d > .05) { const s = Math.min(d / dt, 2.4); k.pos.x += dx / d * s * dt; k.pos.z += dz / d * s * dt; sp = s; k.yaw = angDamp(k.yaw, Math.atan2(dx, dz), 10, dt); }
-        else if (k.state === 'queue') k.yaw = angDamp(k.yaw, Math.PI, 8, dt);
+        if (d > .05) { const s = Math.min(d / dt, k.state === 'leave' ? 2.8 : 2.4); k.pos.x += dx / d * s * dt; k.pos.z += dz / d * s * dt; sp = s; k.yaw = angDamp(k.yaw, Math.atan2(dx, dz), 10, dt); }
+        else if (k.state === 'queue') { const f = QUEUE[Math.max(0, k.slot - 1)]; k.yaw = angDamp(k.yaw, k.slot === 0 ? Math.PI / 2 : Math.atan2(f.x - k.pos.x, f.z - k.pos.z), 8, dt); }
       }
       k.root.rotation.y = k.yaw;
       k.hop = Math.max(0, k.hop - dt);
       k.root.position.y = k.hop > 0 ? Math.abs(Math.sin(k.hop * 14)) * .3 : 0;
       this.animCat(k, dt, sp / 2.4);
     }
-    // sıradaki yavru tezgahtan kılçık alır
-    if (head && Math.hypot(head.pos.x - this.kittenSlots[0].x, head.pos.z - this.kittenSlots[0].z) < .2) {
+    if (head && Math.hypot(head.pos.x - QUEUE[0].x, head.pos.z - QUEUE[0].z) < .2) {
       head.takeT -= dt;
       if (head.got < head.want && this.pile.length && head.takeT <= 0) {
         head.takeT = .3; head.got++;
@@ -612,26 +639,25 @@ export class Game {
         this.fly(m, m.position.clone(), V(head.pos.x, .7, head.pos.z), .25, .6, () => { this.scene.remove(m); this.sfx.play('pickup'); }, 'kitten');
       }
       if (head.got >= head.want && head.takeT <= 0) {
-        head.state = 'happy'; head.hop = .6; this.isci.hop = .35; this.sfx.play('happy');
+        head.state = 'happy'; head.hop = .6; head.leaveT = .65; this.isci.hop = .35; this.sfx.play('happy');
         this.sparks.emit(V(head.pos.x, 1.0, head.pos.z), { count: 10, color: 0xff7fb0, speed: 2.5, life: .8, size: .22, gravity: -1.5, up: 2 });
+        // konserveler tezgahın yanındaki sarı alana düşer
         const pay = head.want * 2;
         for (let i = 0; i < pay; i++) {
-          const c = new THREE.Mesh(this.geo.coin, this.mat.coin); c.castShadow = true; c.position.set(head.pos.x, .8, head.pos.z);
-          setTimeout(() => {
-            const n = this.tableCoins.length + this.coinsFlying(), col = n % 2, row = Math.floor(n / 2);
-            this.fly(c, c.position.clone(), V(COINS.x + col * .36, COINS.y + row * .065, COINS.z), .3, 1, () => { this.tableCoins.push(c); this.sfx.play('coin'); }, 'tcoin', 8);
-          }, i * 70);
+          const c = new THREE.Mesh(this.geo.coin, this.mat.coin); c.castShadow = true;
+          const n = this.coinPile.length + this.flyingTo('tcoin');
+          this.fly(c, V(head.pos.x, .8, head.pos.z), this.coinSpot(n), .45, 1.6, () => { this.coinPile.push(c); this.sfx.play('coin'); }, 'tcoin', 8);
+          this.fliers.at(-1).t = -i * .07;
         }
-        setTimeout(() => {
-          head.state = 'leave'; head.slot = -1;
-          for (const k of this.kittens) if (k.state === 'queue') k.slot--;
-          this.spawnKitten(this.kittens.filter((k) => k.state === 'queue').length, false);
-        }, 650);
       }
+    }
+    for (const k of this.kittens) if (k.state === 'happy' && (k.leaveT -= dt) <= 0) {
+      k.state = 'leave'; k.slot = -1;
+      for (const o of this.kittens) if (o.state === 'queue') o.slot--;
+      this.spawnKitten(this.kittens.filter((o) => o.state === 'queue').length, false);
     }
     for (let i = this.kittens.length - 1; i >= 0; i--) if (this.kittens[i].gone) { this.scene.remove(this.kittens[i].root); this.kittens.splice(i, 1); }
   }
-  coinsFlying() { let n = 0; for (const f of this.fliers) if (f.tag === 'tcoin') n++; return n; }
 
   // ======================================================== fiyatlı kareler
   makeTile(def) {
@@ -651,7 +677,6 @@ export class Game {
     if (prog > 0) { x.save(); roundRect(x, 22, 22, 212, 212, 26); x.clip(); x.fillStyle = 'rgba(255,210,60,.55)'; x.fillRect(22, 234 - 212 * prog, 212, 212 * prog); x.restore(); }
     x.strokeStyle = '#fff'; x.lineWidth = 9; x.lineCap = 'round';
     for (const [cx, cy, sx, sy] of [[10, 10, 1, 1], [246, 10, -1, 1], [10, 246, 1, -1], [246, 246, -1, -1]]) { x.beginPath(); x.moveTo(cx, cy + 42 * sy); x.lineTo(cx, cy); x.lineTo(cx + 42 * sx, cy); x.stroke(); }
-    // içerik ekrana göre dik dursun diye 45° döndürülür (kamera çapraz bakıyor)
     x.save(); x.translate(128, 128); x.rotate(-Math.PI / 4);
     if (t.def.type === 'kule') x.drawImage(img.yumak, -38, -88, 76, 76);
     else { x.font = '64px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('🏰', 0, -50); }
@@ -666,18 +691,22 @@ export class Game {
     t.state = 'active'; t.mesh.visible = true; t.pop = quiet ? 1 : 0;
     if (!quiet) { this.sparks.emit(V(t.def.tile[0], .3, t.def.tile[1]), { count: 16, color: 0xffe27a, speed: 3, life: .7, size: .2, gravity: -1, up: 1.5 }); this.sfx.play('happy'); }
   }
+  revealNext(delay = 900) {
+    for (const o of this.tiles) if (o.state === 'hidden' && o.def.after.every((id) => this.tiles.find((q) => q.def.id === id).state === 'done')) {
+      if (delay) setTimeout(() => this.revealTile(o), delay); else this.revealTile(o, true);
+    }
+  }
   updateTiles(dt) {
     if (!dt) return;
     const K = this.king;
     for (const t of this.tiles) {
       if (t.state !== 'active') continue;
       t.pop = Math.min(1, t.pop + dt * 2.5);
-      const e = 1 + 2.7 * Math.pow(t.pop - 1, 3) + 1.7 * Math.pow(t.pop - 1, 2);
       const [tx, tz] = t.def.tile, on = Math.hypot(K.pos.x - tx, K.pos.z - tz) < 1.05;
-      t.mesh.scale.setScalar(Math.max(.01, e) * (on ? 1.07 + Math.sin(this.time * 14) * .03 : 1));
+      t.mesh.scale.setScalar(Math.max(.01, elastic(t.pop)) * (on ? 1.07 + Math.sin(this.time * 14) * .03 : 1));
       t.payT -= dt;
       if (on && this.konserve > 0 && t.left > 0 && t.payT <= 0) {
-        t.payT = .055; this.konserve--; t.left--; this.hud();
+        t.payT = .05; this.konserve--; t.left--; this.hud();
         const c = new THREE.Mesh(this.geo.coin, this.mat.coin); c.position.set(K.pos.x, 1.2, K.pos.z);
         this.fly(c, c.position.clone(), V(tx, .15, tz), .22, 1, () => { this.scene.remove(c); }, 'pay', 10);
         this.sfx.play('pay', .03); this.drawTile(t);
@@ -689,72 +718,106 @@ export class Game {
     t.mesh.visible = false; const p = V(t.def.tile[0], .2, t.def.tile[1]);
     this.rings.spawn(p, 0xffe27a, 2.2, .45); this.sparks.emit(p, { count: 20, color: 0xffe27a, speed: 5, life: .6, size: .2, gravity: 2, up: 1.5 });
     if (t.def.type === 'kule') this.buildTower(t.def); else this.upgradeCastle(t.def.level);
-    for (const o of this.tiles) if (o.state === 'hidden' && o.def.after.every((id) => this.tiles.find((q) => q.def.id === id).state === 'done')) setTimeout(() => this.revealTile(o), 900);
+    this.revealNext();
   }
-  upgradeCastle(level) {
-    this.world.buildFence(level, true);
-    this.gateMax = LEVELS[level].gateHp; this.gateHp = this.gateMax;
+  upgradeCastle(level, instant = false) {
+    this.world.buildFence(level, !instant);
+    this.hpMax = LEVELS[level].hp; this.hp = this.hpMax;
+    this.refreshPaths();
+    for (const g of this.world.gates) g.hitT = -9;
+    if (instant) return;
     this.sfx.play('build'); this.shake = .5;
     setTimeout(() => {
       this.sfx.play('win');
-      this.ui.modal({ title: `${LEVELS[level].ad}!`, img: LEVELS[level].img, text: `Kapı canı ${LEVELS[level].gateHp} oldu. Fareler artık zor girer!`, btn: 'Harika!', pause: true });
-    }, 2100);
+      this.ui.modal({ title: `${LEVELS[level].ad}!`, img: LEVELS[level].img, text: `Kale büyüdü, içeride yeni alan açıldı! Kale canı ${LEVELS[level].hp} oldu.`, btn: 'Harika!', pause: true });
+    }, 2300);
   }
 
   // ======================================================== dalgalar
+  sidesFor(n) { return n < 3 ? ['n'] : (n < 5 ? ['n', 'e'] : ['n', 'e', 'w']); }
   startWave(n) {
     this.wave = n; this.waveState = 'wave';
-    const list = [], count = 4 + n * 2;
-    for (let i = 0; i < count; i++) list.push(n >= 3 && i % 3 === 2 ? 'kilicli' : 'mizrakci');
-    if (n === 4) list.push('kaptan');
-    if (n === WAVES) list.push('boss');
+    const sides = this.sidesFor(n), fresh = sides.filter((s) => !this.paths[s]);
+    for (const s of fresh) this.activateSide(s, true);
+    const list = [], count = 8 + n * 3;
+    for (let i = 0; i < count; i++) list.push({ kind: n >= 3 && i % 3 === 2 ? 'kilicli' : 'mizrakci', side: sides[i % sides.length] });
+    if (n === 5) list.push({ kind: 'kaptan', side: 'n' });
+    if (n === WAVES) list.push({ kind: 'kaptan', side: 'n', boss: true });
     this.toSpawn = list; this.spawnT = 0; this.waveTotal = list.length; this.waveKilled = 0;
-    this.interval = Math.max(.55, 1.35 - n * .1);
-    this.ui.banner(`Dalga ${n}`, n === WAVES ? 'Fare Kaptan geliyor!' : (n === 1 ? 'Fareler geliyor!' : ''));
+    this.interval = Math.max(.35, 1.2 - n * .08);
+    const sub = fresh.length ? `Fareler ${fresh.map((s) => SIDE_AD[s]).join(' ve ')} da geliyor!` : (n === WAVES ? 'Fare Kaptan geliyor!' : (n === 1 ? 'Fareler geliyor!' : ''));
+    this.ui.banner(`Dalga ${n}`, sub);
     this.sfx.play('wave');
   }
   updateWaves(dt) {
     if (!dt || this.over) return;
     if (this.waveState === 'intro' || this.waveState === 'break') {
-      this.waveTimer -= dt;
+      if (!this.holdWaves) this.waveTimer -= dt;
       if (this.waveTimer <= 0) this.startWave(this.wave + 1);
     } else if (this.waveState === 'wave') {
       this.spawnT -= dt;
       if (this.toSpawn.length && this.spawnT <= 0) {
-        const k = this.toSpawn.shift(); this.spawnMouse(k === 'boss' ? 'kaptan' : k, k === 'boss'); this.spawnT = this.interval * rnd(.7, 1.3);
+        const s = this.toSpawn.shift(); this.spawnMouse(s.kind, s.side, s.boss); this.spawnT = this.interval * rnd(.7, 1.3);
       }
       if (!this.toSpawn.length && !this.mice.length) {
         if (this.wave >= WAVES) this.win();
-        else { this.waveState = 'break'; this.waveTimer = 8; this.ui.banner('Dalga temizlendi!', 'Kılçıkları topla, kaleni güçlendir'); }
+        else { this.waveState = 'break'; this.waveTimer = 9; this.ui.banner('Dalga temizlendi!', 'Kılçıkları topla, kaleni güçlendir'); this.ui.checkpoint?.(this.snapshot()); }
       }
     }
   }
 
+  // ======================================================== kayıt: kaldığın dalgadan devam
+  snapshot() {
+    return {
+      wave: this.wave, konserve: this.konserve + this.coinPile.length + this.flyingTo('tcoin') + this.stack.length + this.pile.length,
+      done: this.tiles.filter((t) => t.state === 'done').map((t) => t.def.id),
+      paid: Object.fromEntries(this.tiles.filter((t) => t.state === 'active' && t.left < t.def.price).map((t) => [t.def.id, t.def.price - t.left])),
+    };
+  }
+  restore(cp) {
+    const ids = new Set(cp.done || []);
+    let level = 0;
+    for (const t of this.tiles) {
+      if (!ids.has(t.def.id)) continue;
+      t.state = 'done'; t.left = 0; t.mesh.visible = false;
+      if (t.def.type === 'kule') this.buildTower(t.def, true); else level = Math.max(level, t.def.level);
+    }
+    if (level) this.upgradeCastle(level, true);
+    this.revealNext(0);
+    for (const t of this.tiles) if (t.state === 'active' && cp.paid?.[t.def.id]) { t.left = Math.max(1, t.def.price - cp.paid[t.def.id]); this.drawTile(t); }
+    this.konserve = Math.max(0, cp.konserve | 0); this.wave = clamp(cp.wave | 0, 0, WAVES - 1);
+    for (const s of this.sidesFor(this.wave)) this.activateSide(s, true);
+    this.waveState = 'break'; this.waveTimer = 6; this.hud();
+  }
+
   win() {
-    this.over = true; this.waveState = 'done'; this.sfx.play('win'); this.ui.saveBest(WAVES, true);
+    this.over = true; this.waveState = 'done'; this.sfx.play('win'); this.ui.finished?.(WAVES, true, this.kills);
     for (let i = 0; i < 6; i++) setTimeout(() => this.sparks.emit(V(this.king.pos.x + rnd(-3, 3), 2, this.king.pos.z + rnd(-3, 3)), { count: 25, color: [0xffd84a, 0xff7fb0, 0x7fd0ff][i % 3], speed: 6, life: 1.2, size: .25, gravity: 4, up: 2 }), i * 250);
     setTimeout(() => this.ui.modal({ title: 'Zafer!', img: 'img/zafer.jpg', text: 'Arka Bahçe kurtarıldı! Fare Kaptan kaçtı, krallık güvende.', btn: 'Yeniden Oyna', restart: true }), 1500);
   }
-  lose() {
-    this.over = true; this.sfx.play('lose'); this.ui.saveBest(this.wave, false);
-    const L = this.world.gateParts.leaves;
-    L.forEach((h, i) => { this.debris.push({ m: h, v: V(rnd(-2, 2), 6, 5), spin: V(rnd(-6, 6), rnd(-3, 3), rnd(-6, 6)), t: 0, life: 2.5 }); });
-    this.dust(V(GATE.x, .5, FENCE.z0), 30, 1, 0xcbb89a); this.shake = .9;
-    setTimeout(() => this.ui.modal({ title: 'Kale düştü!', img: 'img/yenilgi.jpg', text: `Dalga ${this.wave}'e kadar dayandın. Kral Tekir pes etmez!`, btn: 'Tekrar Dene', restart: true }), 1800);
+  lose(g) {
+    this.over = true; this.sfx.play('lose'); this.ui.finished?.(this.wave - 1, false, this.kills);
+    g.broken = true;
+    g.leaves.forEach((h) => { this.debris.push({ m: h, v: V(rnd(-2, 2) - g.nx * 3, 6, rnd(-2, 2) - g.nz * 3), spin: V(rnd(-6, 6), rnd(-3, 3), rnd(-6, 6)), t: 0, life: 2.5 }); });
+    this.dust(V(g.cx, .5, g.cz), 30, 1, 0xcbb89a); this.shake = .9;
+    setTimeout(() => this.ui.modal({ title: 'Kale düştü!', img: 'img/yenilgi.jpg', text: `Dalga ${this.wave}'e kadar dayandın. Kral Tekir pes etmez!`, btn: 'Son dalgadan devam et', restart: true, lost: true }), 1800);
   }
 
-  // ======================================================== yön okları ve ipuçları
+  // ======================================================== yön oku ve ipuçları
   objective() {
     const K = this.king; let best = null, bd = 16;
-    if (this.stack.length + this.flyingToStack() < MAX_CARRY) for (const d of this.drops) { const dd = Math.hypot(d.mesh.position.x - K.pos.x, d.mesh.position.z - K.pos.z); if (dd < bd) { bd = dd; best = d.mesh.position; } }
+    if (this.stack.length + this.flyingTo('stack') < MAX_CARRY) for (const d of this.drops) { const dd = Math.hypot(d.mesh.position.x - K.pos.x, d.mesh.position.z - K.pos.z); if (dd < bd) { bd = dd; best = d.mesh.position; } }
     if (best) return { p: best, hint: this.collected < 3 ? 'Kılçıkları topla!' : null };
     if (this.stack.length) return { p: DEPOSIT, hint: this.delivered < 3 ? 'Kılçıkları tezgaha götür!' : null };
-    if (this.tableCoins.length) return { p: DEPOSIT, hint: this.coinsTaken < 3 ? 'Konserveleri al!' : null };
+    if (this.coinPile.length) return { p: COIN_TILE, hint: this.coinsTaken < 3 ? 'Konserveleri al!' : null };
     if (this.konserve > 0) {
       let tb = null, td = 1e9; for (const t of this.tiles) if (t.state === 'active') { const d = Math.hypot(t.def.tile[0] - K.pos.x, t.def.tile[1] - K.pos.z); if (d < td) { td = d; tb = t; } }
       if (tb) return { p: V(tb.def.tile[0], 0, tb.def.tile[1]), hint: this.built < 1 ? 'Konserveyle kule kur!' : null };
     }
-    if (this.kills === 0 && this.mice.length) { let m = this.mice[0]; return { p: m.pos, hint: 'Farelere yaklaş, kral kendisi vurur!' }; }
+    if (this.mice.length) {
+      let m = null, md = 1e9; for (const o of this.mice) { const d = Math.hypot(o.pos.x - K.pos.x, o.pos.z - K.pos.z); if (d < md) { md = d; m = o; } }
+      if (this.kills === 0 || md > 7) return { p: m.pos, hint: this.kills === 0 ? 'Farelere yaklaş, kral kendisi vurur!' : null };
+    }
     return null;
   }
   updateGuide(dt) {
@@ -775,32 +838,38 @@ export class Game {
     this.ui.hint(o?.hint ?? null);
   }
 
-  // ======================================================== ekran üstü (can çubukları, baloncuk)
+  // ======================================================== ekran üstü
   updateOverlays() {
     for (const m of this.mice) {
       if (m.hp < m.maxHp && !m.boss) {
-        if (!m.hpEl) { m.hpEl = document.createElement('div'); m.hpEl.className = 'hpbar low'; m.hpEl.innerHTML = '<i></i>'; m.hpEl.style.width = '40px'; m.hpEl.style.height = '7px'; m.hpEl.style.marginLeft = '-20px'; this.layer.appendChild(m.hpEl); }
+        if (!m.hpEl) { m.hpEl = document.createElement('div'); m.hpEl.className = 'hpbar low mini'; m.hpEl.innerHTML = '<i></i>'; this.layer.appendChild(m.hpEl); }
         const s = this.project(V(m.pos.x, 1.35, m.pos.z));
         m.hpEl.style.transform = `translate3d(${s.x}px,${s.y}px,0)`; m.hpEl.firstChild.style.width = Math.max(0, m.hp / m.maxHp * 100) + '%';
       }
     }
     if (this.bossM) $('boss-bar').style.width = Math.max(0, this.bossM.hp / this.bossM.maxHp * 100) + '%';
-    if (!this.gateEl) { this.gateEl = document.createElement('div'); this.gateEl.className = 'hpbar'; this.gateEl.innerHTML = '<i></i>'; this.layer.appendChild(this.gateEl); }
-    const gs = this.project(V(GATE.x, [1.9, 2.5, 3.0][this.world.level], FENCE.z0));
-    this.gateEl.style.transform = `translate3d(${gs.x}px,${gs.y}px,0)`; const f = this.gateHp / this.gateMax;
-    this.gateEl.firstChild.style.width = f * 100 + '%'; this.gateEl.classList.toggle('low', f < .35);
-    // yavru baloncuğu
-    const head = this.kittens.find((k) => k.state === 'queue' && k.slot === 0 && Math.hypot(k.pos.x - this.kittenSlots[0].x, k.pos.z - this.kittenSlots[0].z) < .3);
+    const f = this.hp / this.hpMax;
+    this.gateEls ??= {};
+    for (const g of this.world.gates) {
+      let el = this.gateEls[g.side];
+      if (!el) { el = this.gateEls[g.side] = document.createElement('div'); el.className = 'hpbar'; el.innerHTML = '<i></i>'; this.layer.appendChild(el); }
+      const vis = !!this.paths[g.side];
+      el.style.display = vis ? '' : 'none'; if (!vis) continue;
+      const s = this.project(V(g.cx, [1.9, 2.5, 3.0][this.world.level], g.cz));
+      el.style.transform = `translate3d(${s.x}px,${s.y}px,0)`; el.firstChild.style.width = f * 100 + '%';
+      el.classList.toggle('low', f < .35); el.classList.toggle('hit', this.time - (g.hitT ?? -9) < .25);
+    }
+    const head = this.kittens.find((k) => k.state === 'queue' && k.slot === 0 && Math.hypot(k.pos.x - QUEUE[0].x, k.pos.z - QUEUE[0].z) < .3);
     if (!this.bubble) { this.bubble = document.createElement('div'); this.bubble.className = 'bubble'; this.bubble.innerHTML = '<div class="b-in"><div class="b-fill"></div><img src="img/kilcik.png"><b></b></div>'; this.layer.appendChild(this.bubble); }
     this.bubble.style.display = head ? '' : 'none';
     if (head) {
       const s = this.project(V(head.pos.x, 1.05, head.pos.z)); this.bubble.style.transform = `translate3d(${s.x}px,${s.y}px,0)`;
       this.bubble.querySelector('b').textContent = head.want - head.got; this.bubble.querySelector('.b-fill').style.height = (head.got / head.want * 100) + '%';
     }
-    // dalga çubuğu
     const txt = this.waveState === 'break' ? `Sonraki dalga ${Math.ceil(this.waveTimer)}` : (this.waveState === 'intro' ? 'Hazırlan!' : `Dalga ${this.wave}/${WAVES}`);
     if (txt !== this._wt) { $('dalga-txt').textContent = txt; this._wt = txt; }
     $('dalga-bar').style.width = (this.waveState === 'wave' ? this.waveKilled / this.waveTotal * 100 : 100) + '%';
+    $('kale-bar').style.width = f * 100 + '%'; $('kale-bar').parentElement.classList.toggle('low', f < .35);
   }
   hud(bumpCoin) {
     const k = $('konserve'), c = $('kilcik');

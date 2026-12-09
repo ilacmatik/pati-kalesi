@@ -1,6 +1,6 @@
 # Pati Kalesi — Oyun Tasarım Belgesi
 
-> Durum: **İlk oynanabilir sürüm (v1)** — Bölüm 1 Arka Bahçe, 8 dalga. Gerçek 3D, reklamdaki gibi yukarıdan çapraz kamera; karakterler ve tüm animasyon/efektler kodla. Flow görselleri menü, yükleme, bilgi pencereleri ve ikonlarda.
+> Durum: **v4** — 10 dalga, 3 yönden saldırı, genişleyen kale, anlatıcı, hesap + kayıt. Önceki: **İlk oynanabilir sürüm (v1)** — Bölüm 1 Arka Bahçe, 8 dalga. Gerçek 3D, reklamdaki gibi yukarıdan çapraz kamera; karakterler ve tüm animasyon/efektler kodla. Flow görselleri menü, yükleme, bilgi pencereleri ve ikonlarda.
 
 ## 1. Özet
 Kedi krallığını farelerden ve köpeklerden koruyan, kaynak topla → taşı → alan aç → kuleler savunsun döngüsüne dayalı hybrid-casual savunma oyunu. Web tabanlı, GitHub Pages üzerinden iPhone ve Android tarayıcısında oynanır ("Ana Ekrana Ekle" ile uygulama gibi).
@@ -114,3 +114,15 @@ Tüm görseller ve adım adım yapılacaklar listesi: [`assets/arsiv/GORSEL-LIST
 
 ## 9. Açık sorular
 - Bölümlü mü, sonsuz dalga mı? (Öneri: bölümlü + Yeni Oyun+)
+
+## 10. Yol haritası (kullanıcının istekleri)
+**v4 (yapıldı):** 3 kapı / 3 yön (kuzey → 3. dalgada doğu → 5. dalgada batı) · daha çok fare, kapıya daha çok hasar · yumakçı daha seyrek ve zayıf · yavrular kedi kapısından içeri girer, tezgah içeride · konserveler tezgahın yanındaki sarı alana düşer · kale seviyeyle genişler (16×14 → 20×16 → 24×18) · ilk oyunda Kral Tekir anlatıcı · kullanıcı adı + şifre (bu cihazda) · her dalgada kayıt, kaybedince son dalgadan devam · günlük ödül · ana ekrana ekle düğmesi · kalenin arkasında gölet ve tepe · daha büyük kılçık, daha zor bosslar.
+
+**Sıradaki:**
+1. Kılçık toplayan yardımcı kediler (satın alınır, oynanışı bozmadan otomatik toplar).
+2. Boss kapıyı kırıp içeri girer → telaş: kral içeride kovalar.
+3. Tarla: havuç / marul ek → hasat → at arabasına yükle → satış (Flow görselleri gerekecek).
+4. İşçiler (Age of Empires tarzı): odun kesme, taş / kaya madenciliği, balık tutma (gölet).
+5. Üretim binaları (FarmVille tarzı, dakikalık / saatlik birikim): süthane → süt, peynir, yoğurt.
+6. Firebase: hesaplar ve ilerleme bulutta, cihaz değişse de kaybolmaz; sıralama tablosu.
+7. Yeni harita bölgeleri: dağ, göl (Flow ile harita görselleri).

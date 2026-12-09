@@ -75,7 +75,7 @@ canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block;
 .joy { position: fixed; width: 130px; height: 130px; margin: -65px 0 0 -65px; border-radius: 50%; border: 3px solid rgba(255,255,255,.55);
   background: rgba(255,255,255,.15); z-index: 11; pointer-events: none; }
 .joy-knob { position: absolute; left: 35px; top: 35px; width: 60px; height: 60px; border-radius: 50%; background: rgba(255,255,255,.55); box-shadow: 0 2px 6px rgba(0,0,0,.25); }
-.egitim { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 16vh); z-index: 13; pointer-events: none; text-align: center; transform: translateX(-50%); }
+.egitim { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 26vh); z-index: 13; pointer-events: none; text-align: center; transform: translateX(-50%); }
 .egitim img { width: 90px; animation: swipe 1.6s ease-in-out infinite; }
 .egitim span { display: block; font-weight: 900; font-size: 22px; text-shadow: 0 2px 4px rgba(0,0,0,.7); }
 @keyframes swipe { 0%,100% { transform: translate(-50px, 0) rotate(-10deg) } 50% { transform: translate(50px, -20px) rotate(10deg) } }
@@ -99,3 +99,32 @@ canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block;
 }
 
 .surum { position: absolute; right: calc(env(safe-area-inset-right) + 10px); bottom: calc(env(safe-area-inset-bottom) + 8px); font-size: 13px; font-weight: 800; opacity: .75; text-shadow: 0 1px 2px #000; }
+
+/* ---------- v4 ---------- */
+.kale-row { display: flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 13px; }
+.kale-row .bar { flex: 1; }
+.kale-row .bar i { background: linear-gradient(#8fd0ff, #2b7fd8); transition: width .15s; }
+.kale-row .bar.low i { background: linear-gradient(#ff7a6a, #d1291b); }
+.hpbar.mini { width: 40px; height: 7px; margin-left: -20px; }
+.hpbar.hit { border-color: #ff5a4a; animation: gatehit .25s; }
+@keyframes gatehit { 50% { transform-origin: center; filter: brightness(1.6); } }
+.anlatici { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 10px); z-index: 40; display: flex; align-items: flex-end; gap: 8px; padding: 0 10px; animation: fade .3s; }
+.anlatici > img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 4px solid #ffd45a; box-shadow: 0 4px 10px rgba(0,0,0,.4); flex: none; animation: talk 1s ease-in-out infinite; }
+@keyframes talk { 50% { transform: translateY(-3px) rotate(-2deg); } }
+.anl-box { flex: 1; background: rgba(255,248,232,.97); color: #5a3416; border-radius: 18px; border: 4px solid #a8743f; padding: 8px 14px 8px; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+.anl-box b { color: #c4600e; font-size: 15px; }
+.anl-box p { margin: 2px 0 4px; font-weight: 800; font-size: 18px; line-height: 1.25; }
+.anl-box small { font-weight: 800; opacity: .6; }
+.anl-gec { position: absolute; right: 14px; top: -34px; border: none; border-radius: 12px; background: rgba(30,25,20,.6); color: #fff; font: inherit; font-weight: 800; padding: 4px 12px; }
+.giris, .oyuncu { display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(84vw, 340px); }
+.giris { background: rgba(255,248,232,.95); border-radius: 22px; border: 4px solid #a8743f; padding: 14px 18px; color: #5a3416; }
+.giris h3 { margin: 0; font-size: 22px; color: #c4600e; }
+.giris input { width: 100%; font: inherit; font-size: 18px; font-weight: 700; padding: 10px 14px; border-radius: 12px; border: 3px solid #d9b98a; background: #fff; color: #5a3416; -webkit-user-select: text; user-select: text; }
+.g-hata { margin: 0; min-height: 18px; color: #c0281c; font-weight: 800; font-size: 14px; }
+.link-btn { background: none; border: none; font: inherit; font-weight: 800; color: #fff; text-decoration: underline; padding: 4px; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+.giris .link-btn, .link-btn.dark { color: #8a4a12; text-shadow: none; }
+.selam { margin: 0 0 4px; font-weight: 800; font-size: 18px; text-shadow: 0 2px 4px rgba(0,0,0,.7); }
+.selam .link-btn { font-size: 14px; }
+.oyuncu .big-btn { width: 100%; padding: 12px 0; }
+#btn-oyna.ikincil { font-size: 20px; padding: 8px 0; background: linear-gradient(#9cd4ff, #3d8fd8); box-shadow: 0 5px 0 #24609c, 0 8px 14px rgba(0,0,0,.3); text-shadow: 0 2px 0 #24609c; animation: none; }
+.install-btn { margin-top: 4px; font: inherit; font-weight: 800; font-size: 16px; color: #fff; background: rgba(30,40,60,.6); border: 2px solid #fff; border-radius: 16px; padding: 6px 14px; }

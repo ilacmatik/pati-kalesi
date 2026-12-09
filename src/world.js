@@ -1,17 +1,35 @@
-// Dünya: zemin, yollar, kale çiti (3 seviye), kapı, bahçe süsleri
+// Dünya: zemin, fare yolları, seviyeyle büyüyen kale (3 kapı + kedi kapısı), bahçe süsleri
 import * as THREE from 'three';
-import { merge, P, S, C, B, K, T, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js';
+import { merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js';
 
-export const FENCE = { x0: -7, x1: 7, z0: -6, z1: 6 };
-export const GATE = { x: 2, half: 1.2 };            // kuzey kenarda (fareler buradan gelir)
-export const TEZ = { x: -3, half: 1.1 };            // güney kenarda tezgah boşluğu
-export const ENEMY_PATH = [[4, -30], [5.5, -23], [2, -18], [4.5, -13], [2.6, -9.6], [2, -7.4]];
-export const KITTEN_PATH = [[-3, 7.1], [-3.5, 8.2], [-4.4, 9.2], [-5.6, 10], [-7, 10.8], [-9, 11.8], [-12, 13.5]];
+// Kale seviyeleri: güney duvarı (tezgah tarafı) sabit, diğer kenarlar genişler
 export const LEVELS = [
-  { ad: 'Karton Kale', gateHp: 120, img: 'img/kale-karton.jpg' },
-  { ad: 'Tahta Kale', gateHp: 260, img: 'img/kale-tahta.jpg' },
-  { ad: 'Taş Kale', gateHp: 450, img: 'img/kale-tas.jpg' },
+  { ad: 'Karton Kale', hp: 200, F: { x0: -8, x1: 8, z0: -7, z1: 7 }, img: 'img/kale-karton.jpg' },
+  { ad: 'Tahta Kale', hp: 420, F: { x0: -10, x1: 10, z0: -9, z1: 7 }, img: 'img/kale-tahta.jpg' },
+  { ad: 'Taş Kale', hp: 700, F: { x0: -12, x1: 12, z0: -11, z1: 7 }, img: 'img/kale-tas.jpg' },
 ];
+export const GATE_HALF = 1.2;
+export const PET_DOOR = { x: -6, half: .6 };
+// Fare yolları: uzaktaki noktalar sabit, son nokta o anki kapının önü
+const FAR = {
+  n: [[5, -46], [8, -38], [3, -31], [7, -24], [3, -17]],
+  e: [[36, 5], [29, -2], [23, 3], [17, -2]],
+  w: [[-38, -7], [-31, 0], [-24, -6], [-17, -1]],
+};
+export const KITTEN_PATH = [[-6, 6.0], [-6, 7.9], [-7.2, 9.2], [-9, 10.4], [-11.5, 12], [-15, 14.5], [-19, 16.5]];
+
+export function gatesFor(level) {
+  const { x0, x1, z0 } = LEVELS[level].F, gz = Math.round((z0 + 7) / 2);
+  return [
+    { side: 'n', cx: 2, cz: z0, nx: 0, nz: -1, tx: 1, tz: 0, rot: 0 },
+    { side: 'e', cx: x1, cz: gz, nx: 1, nz: 0, tx: 0, tz: 1, rot: -Math.PI / 2 },
+    { side: 'w', cx: x0, cz: gz, nx: -1, nz: 0, tx: 0, tz: -1, rot: Math.PI / 2 },
+  ];
+}
+export function pathPoints(side, level) {
+  const g = gatesFor(level).find((q) => q.side === side);
+  return [...FAR[side], [g.cx + g.nx * 1.5, g.cz + g.nz * 1.5]];
+}
 
 function tex(loader, url, rep) {
   const t = loader.load(url); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
@@ -20,7 +38,7 @@ function edgeAlpha() {
   const c = document.createElement('canvas'); c.width = 64; c.height = 4; const x = c.getContext('2d');
   const g = x.createLinearGradient(0, 0, 64, 0);
   g.addColorStop(0, '#000'); g.addColorStop(.3, '#fff'); g.addColorStop(.7, '#fff'); g.addColorStop(1, '#000');
-  x.fillStyle = g; x.fillRect(0, 0, 64, 4); const t = new THREE.CanvasTexture(c); return t;
+  x.fillStyle = g; x.fillRect(0, 0, 64, 4); return new THREE.CanvasTexture(c);
 }
 function ribbon(points, width, mat, y = .015) {
   const curve = new THREE.CatmullRomCurve3(points.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal');
@@ -28,22 +46,24 @@ function ribbon(points, width, mat, y = .015) {
   let dist = 0, prev = curve.getPoint(0);
   for (let i = 0; i <= n; i++) {
     const p = curve.getPoint(i / n), t = curve.getTangent(i / n); dist += p.distanceTo(prev); prev = p;
-    const nx = -t.z, nz = t.x, w = width * (i === 0 || i === n ? .8 : 1) / 2;
+    const nx = -t.z, nz = t.x, w = width / 2;
     pos.push(p.x + nx * w, y, p.z + nz * w, p.x - nx * w, y, p.z - nz * w); uv.push(0, dist / width, 1, dist / width);
     if (i < n) { const k = i * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
-  const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.renderOrder = 0; return { mesh: m, curve };
+  const m = new THREE.Mesh(g, mat); m.receiveShadow = true; return { mesh: m, curve };
 }
+// tohumlu rastgele sayı (her açılışta aynı bahçe)
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 
-// ---------- çit parçası geometrileri (1 birim uzunluk, x ekseni boyunca) ----------
+// ---------- çit parçaları (1 birim, x ekseni boyunca) ----------
 function segGeo(level, v) {
-  if (level === 0) { // karton kutular
+  if (level === 0) {
     const h = .72 + v * .14, tan = [0xc99a63, 0xd2a56e, 0xbf8f58][Math.floor(v * 3) % 3];
     return merge([P(B(.97, h, .6), tan, [0, h / 2, 0]), P(B(.97, .012, .16), 0xe6c690, [0, h + .006, 0]), P(B(.16, h * .98, .612), 0xe6c690, [.2, h / 2, 0]),
       P(B(.22, .14, .62), 0x6d4a2a, [-.22, h * .6, 0]), P(B(.97, .05, .63), 0xa77c48, [0, .025, 0])]);
   }
-  if (level === 1) { // ahşap kazık çit
+  if (level === 1) {
     const p = [P(B(1, .1, .07), 0x6b4428, [0, .38, -.13]), P(B(1, .1, .07), 0x6b4428, [0, 1.0, -.13])];
     for (let i = 0; i < 3; i++) {
       const h = 1.25 + ((v * 7 + i * 3.3) % 1) * .2, col = (i + Math.floor(v * 4)) % 2 ? 0x8a5a35 : 0x9b6a40;
@@ -51,7 +71,6 @@ function segGeo(level, v) {
     }
     return merge(p);
   }
-  // taş sur
   const g = [0xaaa69d, 0xb4b0a6, 0x9f9b92][Math.floor(v * 3) % 3];
   return merge([P(B(1.0, 1.15, .66), g, [0, .575, 0]), P(B(1.01, .035, .67), 0x8b877f, [0, .4, 0]), P(B(1.01, .035, .67), 0x8b877f, [0, .8, 0]),
     P(B(.42, .34, .68), g, [-.25, 1.32, 0]), P(B(.035, .4, .67), 0x8b877f, [.2, .2, 0]), P(B(.035, .4, .67), 0x8b877f, [-.15, .6, 0])]);
@@ -69,7 +88,7 @@ function pillarGeo(level) {
   if (level === 1) return merge([P(C(.24, .27, 1.9, 8), 0x7d5030, [0, .95, 0]), P(K(.28, .4, 8), 0x7d5030, [0, 2.1, 0])]);
   return merge([P(B(.8, 2.1, .85), 0xa9a59c, [0, 1.05, 0]), P(B(.9, .3, .95), 0x9b978e, [0, 2.2, 0]), P(B(.3, .3, .95), 0xa9a59c, [0, 2.5, 0])]);
 }
-function leafGeo(level, dir) { // dir: +1 sol kanat (menteşe solda), -1 sağ kanat
+function leafGeo(level, dir) {
   const o = .575 * dir;
   if (level === 0) return merge([P(B(1.15, .9, .08), 0xd2a56e, [o, .45, 0]), P(B(1.1, .08, .09), 0xe6c690, [o, .45, 0], [0, 0, .65]), P(B(1.1, .08, .09), 0xe6c690, [o, .45, 0], [0, 0, -.65])]);
   if (level === 1) {
@@ -79,52 +98,103 @@ function leafGeo(level, dir) { // dir: +1 sol kanat (menteşe solda), -1 sağ ka
   }
   return merge([P(B(1.15, 1.6, .12), 0x6e4529, [o, .8, 0]), P(B(1.16, .08, .14), 0x3d3d44, [o, .4, 0]), P(B(1.16, .08, .14), 0x3d3d44, [o, 1.2, 0]), P(S(.06, 6, 4), 0xc9a24a, [o - .4 * dir, .8, .07])]);
 }
+function petDoorGeo() {
+  return merge([P(B(.18, 1.0, .7), 0xa77c48, [-.68, .5, 0]), P(B(.18, 1.0, .7), 0xa77c48, [.68, .5, 0]), P(B(1.55, .2, .72), 0xc39159, [0, 1.05, 0]),
+    P(B(.5, .34, .04), 0xfbe6c8, [0, 1.05, .38]), P(S(.06, 8, 6), 0xf08a2c, [0, 1.02, .4]), P(S(.03, 6, 4), 0xf08a2c, [-.07, 1.1, .4]), P(S(.03, 6, 4), 0xf08a2c, [.07, 1.1, .4])]);
+}
 
 export class World {
   constructor(scene) {
     this.scene = scene;
     const L = new THREE.TextureLoader();
-    // zemin
-    const grass = tex(L, 'img/cim.jpg', 30);
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshLambertMaterial({ map: grass, color: 0xe4f2cf }));
-    ground.rotation.x = -Math.PI / 2; ground.position.set(0, 0, -8); ground.receiveShadow = true; scene.add(ground);
-    const inner = tex(L, 'img/cim.jpg', 4); inner.repeat.set(3.5, 3);
-    const yard = new THREE.Mesh(new THREE.PlaneGeometry(14, 12), new THREE.MeshLambertMaterial({ map: inner, color: 0xbff59a }));
-    yard.rotation.x = -Math.PI / 2; yard.position.y = .008; yard.receiveShadow = true; scene.add(yard);
-    // yollar
-    const dirt = tex(L, 'img/toprak.jpg', 1); dirt.repeat.set(1, 1);
-    const pathMat = new THREE.MeshLambertMaterial({ map: dirt, alphaMap: edgeAlpha(), transparent: true, depthWrite: false, color: 0xf2dcc0, polygonOffset: true, polygonOffsetFactor: -1 });
-    const ep = ribbon(ENEMY_PATH, 2.6, pathMat); this.enemyCurve = ep.curve; scene.add(ep.mesh);
-    scene.add(ribbon(KITTEN_PATH, 1.5, pathMat, .014).mesh);
-    this.colliders = []; // {x,z,r}
+    const grass = tex(L, 'img/cim.jpg', 36);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshLambertMaterial({ map: grass, color: 0xe4f2cf }));
+    ground.rotation.x = -Math.PI / 2; ground.position.set(0, 0, -12); ground.receiveShadow = true; scene.add(ground);
+    this.yardTex = tex(L, 'img/cim.jpg', 4);
+    this.yard = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshLambertMaterial({ map: this.yardTex, color: 0xbff59a }));
+    this.yard.rotation.x = -Math.PI / 2; this.yard.position.y = .008; this.yard.receiveShadow = true; scene.add(this.yard);
+    const dirt = tex(L, 'img/toprak.jpg', 1);
+    this.pathMat = new THREE.MeshLambertMaterial({ map: dirt, alphaMap: edgeAlpha(), transparent: true, depthWrite: false, color: 0xf2dcc0, polygonOffset: true, polygonOffsetFactor: -1 });
+    scene.add(ribbon(KITTEN_PATH, 1.5, this.pathMat, .014).mesh);
+    this.pathMeshes = {}; this.curves = {}; this.active = new Set();
+    this.colliders = [];
     this.buildProps();
     this.fence = null; this.level = 0; this.anims = [];
-    this.gate = new THREE.Group(); scene.add(this.gate);
     this.buildFence(0, false);
   }
 
+  // Bir fare yolunu görünür yap (veya seviye değişince yeniden çiz)
+  setPath(side, show = true) {
+    if (this.pathMeshes[side]) { this.scene.remove(this.pathMeshes[side]); this.pathMeshes[side].geometry.dispose(); }
+    const r = ribbon(pathPoints(side, this.level), 2.6, this.pathMat);
+    this.curves[side] = r.curve; this.pathMeshes[side] = r.mesh;
+    if (show) { this.active.add(side); this.scene.add(r.mesh); }
+  }
+  pathPts(side) {
+    if (!this.curves[side]) this.setPath(side, false);
+    const c = this.curves[side], L = c.getLength(), out = [];
+    for (let d = 0; d <= L; d += .9) out.push(c.getPointAt(Math.min(1, d / L)));
+    return out;
+  }
+
   buildProps() {
-    const s = this.scene, mat = vcMat();
-    const put = (geo, x, z, r, rot = 0, sc = 1) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, 0, z); m.rotation.y = rot; m.scale.setScalar(sc); m.castShadow = true; m.receiveShadow = true; s.add(m); if (r) this.colliders.push({ x, z, r: r * sc }); return m; };
-    const trees = [[-11, -10], [-13, -3], [-12, 4], [-15, -16], [-8, -16], [11, -6], [12, 2], [13, -14], [10, 9], [-14, 12], [-4, -22], [12, -24], [-9, -26], [17, -19], [-18, -6], [18, 5], [3, 14], [9, 15], [-18, 18]];
-    trees.forEach(([x, z], i) => put(treeGeo(i + 1), x, z, .6, i, .9 + (i % 3) * .15));
-    const bushes = [[-8.5, -7.5], [-8.6, 7.2], [8.8, 7], [8.6, -8], [-2, -9.5], [7, -12], [-6, -13], [9.5, -1], [-9.5, 1], [0, 9.5], [6, 10.5], [-5, 13], [14, -9], [-16, 0], [6.5, -18]];
-    bushes.forEach(([x, z], i) => put(bushGeo(i + 3), x, z, .45, i));
-    const rocks = [[-1, -12], [9, -16], [-10, -20], [7.5, 4], [-6, 9], [15, 0], [-14, 7], [2, -20]];
-    rocks.forEach(([x, z], i) => put(rockGeo(i + 7), x, z, .45, i, .9 + (i % 2) * .4));
+    const s = this.scene, mat = vcMat(), R = rng(7);
+    const keep = [];
+    for (const side of ['n', 'e', 'w']) { const c = new THREE.CatmullRomCurve3(pathPoints(side, 2).map(([x, z]) => new THREE.Vector3(x, 0, z))); for (let i = 0; i <= 80; i++) keep.push([c.getPoint(i / 80), 2.4]); }
+    const kc = new THREE.CatmullRomCurve3(KITTEN_PATH.map(([x, z]) => new THREE.Vector3(x, 0, z))); for (let i = 0; i <= 30; i++) keep.push([kc.getPoint(i / 30), 1.6]);
+    // kalenin arkası: gölet ve tepe (fareler buradan gelemez)
+    this.buildPond(4, 14);
+    keep.push([new THREE.Vector3(4, 0, 14), 6.2], [new THREE.Vector3(14, 0, 15), 5.5]);
+    const placed = [];
+    const ok = (x, z, r) => {
+      if (x > -14.5 && x < 14.5 && z > -13.5 && z < 9.5) return false;
+      for (const [p, cl] of keep) if (Math.hypot(p.x - x, p.z - z) < cl + r) return false;
+      for (const [px, pz, pr] of placed) if (Math.hypot(px - x, pz - z) < pr + r + .4) return false;
+      return true;
+    };
+    const put = (geo, r, n, sc0, scv) => {
+      let tries = 0;
+      while (n > 0 && tries++ < 3000) {
+        const x = -34 + R() * 64, z = -44 + R() * 64, sc = sc0 + R() * scv;
+        if (!ok(x, z, r * sc)) continue;
+        const m = new THREE.Mesh(geo(Math.floor(R() * 99)), mat); m.position.set(x, 0, z); m.rotation.y = R() * 6; m.scale.setScalar(sc); m.castShadow = m.receiveShadow = true; s.add(m);
+        placed.push([x, z, r * sc]); this.colliders.push({ x, z, r: r * sc * .8 }); n--;
+      }
+    };
+    put(treeGeo, .9, 62, .9, .5); put(bushGeo, .5, 40, .9, .3); put(rockGeo, .5, 16, .8, .6);
     const yarn = yarnGeo(.18);
-    [[8.2, -3], [-8, -3.5], [5.5, 8.5]].forEach(([x, z], i) => { const m = new THREE.Mesh(yarn, mat); m.position.set(x, .18, z); m.rotation.set(i, i * 2, 0); m.castShadow = true; s.add(m); });
-    // bahçe tahta çiti (uzak kenarlar)
+    for (let i = 0; i < 6; i++) { const x = -26 + R() * 52, z = -36 + R() * 50; if (!ok(x, z, .3)) continue; const m = new THREE.Mesh(yarn, mat); m.position.set(x, .18, z); m.rotation.set(i, i * 2, 0); m.castShadow = true; s.add(m); }
     const plank = merge([P(B(1.0, 2.6, .12), 0xc49a6c, [0, 1.3, 0]), P(K(.5, .3, 4), 0xc49a6c, [0, 2.75, 0], [0, Math.PI / 4, 0], [1, 1, .17]), P(B(1.02, .12, .14), 0x9c7550, [0, .6, -.05]), P(B(1.02, .12, .14), 0x9c7550, [0, 2.0, -.05])]);
-    const n1 = 52, n2 = 52, im = new THREE.InstancedMesh(plank, mat, n1 + n2), m4 = new THREE.Matrix4();
-    for (let i = 0; i < n1; i++) im.setMatrixAt(i, m4.makeTranslation(-24 + i * 1.02, 0, -34));
-    for (let i = 0; i < n2; i++) { m4.makeRotationY(Math.PI / 2); m4.setPosition(-24, 0, -34 + i * 1.02); im.setMatrixAt(n1 + i, m4); }
+    const n1 = 78, n2 = 70, im = new THREE.InstancedMesh(plank, mat, n1 + n2), m4 = new THREE.Matrix4();
+    for (let i = 0; i < n1; i++) im.setMatrixAt(i, m4.makeTranslation(-40 + i * 1.02, 0, -50));
+    for (let i = 0; i < n2; i++) { m4.makeRotationY(Math.PI / 2); m4.setPosition(-40, 0, -50 + i * 1.02); im.setMatrixAt(n1 + i, m4); }
     im.castShadow = true; im.receiveShadow = true; s.add(im);
   }
 
+  buildPond(cx, cz) {
+    const s = this.scene, g = new THREE.Group(); g.position.set(cx, 0, cz); s.add(g);
+    const shore = new THREE.Mesh(new THREE.CircleGeometry(4.6, 40), new THREE.MeshLambertMaterial({ color: 0xd9c79a })); shore.rotation.x = -Math.PI / 2; shore.position.y = .012; shore.scale.set(1.35, 1, 1); shore.receiveShadow = true; g.add(shore);
+    const water = new THREE.Mesh(new THREE.CircleGeometry(4, 40), new THREE.MeshStandardMaterial({ color: 0x4fa8d6, roughness: .15, metalness: .1, emissive: 0x0b3a5a, emissiveIntensity: .35 }));
+    water.rotation.x = -Math.PI / 2; water.position.y = .03; water.scale.set(1.35, 1, 1); g.add(water); this.water = water;
+    const mat = vcMat(), p = [];
+    for (let i = 0; i < 7; i++) { const a = i * 2.3, r = 1.2 + (i % 3) * .9; p.push(P(C(.38, .38, .02, 10, false, 0, Math.PI * 1.8), 0x5c9e3c, [Math.cos(a) * r * 1.3, .05, Math.sin(a) * r], [0, a, 0])); if (i % 2) p.push(P(S(.08, 6, 4), 0xff9ec4, [Math.cos(a) * r * 1.3, .1, Math.sin(a) * r])); }
+    for (let i = 0; i < 16; i++) { const a = 2.4 + i * .16, r = 4.3; p.push(P(K(.05, .9 + (i % 3) * .25, 4), 0x6f9a3c, [Math.cos(a) * r * 1.3, .45, Math.sin(a) * r])); if (i % 3 === 0) p.push(P(C(.06, .06, .3, 6), 0x7a4e2a, [Math.cos(a) * r * 1.3, 1.05, Math.sin(a) * r])); }
+    // küçük iskele
+    for (let i = 0; i < 5; i++) p.push(P(B(.32, .08, 1.3), i % 2 ? 0xb98a55 : 0xa8774a, [-4.2 + i * .34, .22, -2.2], [0, .5, 0]));
+    p.push(P(C(.06, .06, .6, 6), 0x7a4e2a, [-4.3, .15, -2.8]), P(C(.06, .06, .6, 6), 0x7a4e2a, [-2.8, .15, -1.9]));
+    const deco = new THREE.Mesh(merge(p), mat); deco.castShadow = true; g.add(deco);
+    // tepe ve kayalar
+    const hill = new THREE.Mesh(merge([P(S(4.5, 20, 12), 0x79b64c, [0, -2.2, 0], [0, 0, 0], [1.25, .85, 1]), P(S(2.6, 16, 10), 0x86c257, [1.5, -.4, 1.2], [0, 0, 0], [1, .9, 1])]), mat);
+    hill.position.set(14 - cx, 0, 15 - cz); hill.receiveShadow = true; hill.castShadow = true; g.add(hill);
+    for (const [x, z, sc] of [[9, 12.5, 1.3], [11, 11, .9], [17.5, 12, 1.6], [16, 18.5, 1.1], [12.5, 19, 1.4]]) { const r = new THREE.Mesh(rockGeo(x), mat); r.position.set(x - cx, 0, z - cz); r.scale.setScalar(sc); r.castShadow = true; g.add(r); }
+    this.colliders.push({ x: cx, z: cz, r: 4.6 }, { x: cx - 2.6, z: cz, r: 3.4 }, { x: cx + 2.6, z: cz, r: 3.4 }, { x: 14, z: 15, r: 5 });
+  }
+
   // ---------- kale çiti ----------
-  fencePlan() {
-    const out = [], { x0, x1, z0, z1 } = FENCE;
+  get F() { return LEVELS[this.level].F; }
+  fencePlan(level) {
+    const out = [], { x0, x1, z0, z1 } = LEVELS[level].F, G = gatesFor(level);
+    const gate = (side) => G.find((g) => g.side === side);
     const edge = (ax, az, bx, bz, gaps) => {
       const len = Math.hypot(bx - ax, bz - az), n = Math.round(len), dx = (bx - ax) / len, dz = (bz - az) / len;
       for (let i = 0; i < n; i++) {
@@ -133,49 +203,55 @@ export class World {
         out.push({ x, z, rot: Math.atan2(-dz, dx) });
       }
     };
-    edge(x0 + .6, z0, x1 - .6, z0, [[GATE.x, GATE.half + .45]]);
-    edge(x0 + .6, z1, x1 - .6, z1, [[TEZ.x, TEZ.half + .1]]);
-    edge(x0, z0 + .6, x0, z1 - .6, []);
-    edge(x1, z0 + .6, x1, z1 - .6, []);
+    edge(x0 + .6, z0, x1 - .6, z0, [[gate('n').cx, GATE_HALF + .45]]);
+    edge(x0 + .6, z1, x1 - .6, z1, [[PET_DOOR.x, PET_DOOR.half + .3]]);
+    edge(x0, z0 + .6, x0, z1 - .6, [[gate('w').cz, GATE_HALF + .45]]);
+    edge(x1, z0 + .6, x1, z1 - .6, [[gate('e').cz, GATE_HALF + .45]]);
     return out;
   }
   buildFence(level, animate) {
-    const old = this.fence, oldGate = this.gateParts;
-    const g = new THREE.Group(), mat = vcMat(), plan = this.fencePlan();
+    const old = this.fence;
+    this.level = level;
+    const { x0, x1, z0, z1 } = this.F;
+    this.yard.scale.set(x1 - x0, z1 - z0, 1); this.yard.position.set((x0 + x1) / 2, .008, (z0 + z1) / 2);
+    this.yardTex.repeat.set((x1 - x0) / 4, (z1 - z0) / 4);
+    const g = new THREE.Group(), mat = vcMat(), plan = this.fencePlan(level);
     const geos = [segGeo(level, .1), segGeo(level, .45), segGeo(level, .8)];
     const pieces = [];
-    plan.forEach((p, i) => {
-      const m = new THREE.Mesh(geos[(i * 7) % 3], mat); m.position.set(p.x, 0, p.z); m.rotation.y = p.rot + ((i % 2) ? Math.PI : 0); m.castShadow = m.receiveShadow = true; g.add(m); pieces.push(m);
-    });
+    plan.forEach((p, i) => { const m = new THREE.Mesh(geos[(i * 7) % 3], mat); m.position.set(p.x, 0, p.z); m.rotation.y = p.rot + ((i % 2) ? Math.PI : 0); m.castShadow = m.receiveShadow = true; g.add(m); pieces.push(m); });
     const cg = cornerGeo(level);
-    for (const [x, z] of [[FENCE.x0, FENCE.z0], [FENCE.x1, FENCE.z0], [FENCE.x0, FENCE.z1], [FENCE.x1, FENCE.z1]]) {
-      const m = new THREE.Mesh(cg, mat); m.position.set(x, 0, z); m.rotation.y = Math.atan2(x, z) + Math.PI; m.castShadow = m.receiveShadow = true; g.add(m); pieces.push(m);
+    for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) { const m = new THREE.Mesh(cg, mat); m.position.set(x, 0, z); m.rotation.y = Math.atan2(x, z) + Math.PI; m.castShadow = m.receiveShadow = true; g.add(m); pieces.push(m); }
+    const pd = new THREE.Mesh(petDoorGeo(), mat); pd.position.set(PET_DOOR.x, 0, z1); pd.castShadow = true; g.add(pd); pieces.push(pd);
+    // kapılar
+    this.gates = gatesFor(level);
+    const pg = pillarGeo(level);
+    for (const gt of this.gates) {
+      const gg = new THREE.Group(); gg.position.set(gt.cx, 0, gt.cz); gg.rotation.y = gt.rot; g.add(gg);
+      gt.leaves = [];
+      for (const sx of [-1, 1]) {
+        const m = new THREE.Mesh(pg, mat); m.position.set(sx * (GATE_HALF + .15), 0, 0); m.castShadow = true; gg.add(m); pieces.push(m);
+        const hinge = new THREE.Group(); hinge.position.set(sx * GATE_HALF, 0, 0);
+        const leaf = new THREE.Mesh(leafGeo(level, -sx), mat); leaf.castShadow = true; hinge.add(leaf); gg.add(hinge); pieces.push(hinge); gt.leaves.push(hinge);
+      }
+      gt.open = 0; gt.shake = 0;
     }
-    // kapı
-    const pg = pillarGeo(level), gp = { pillars: [], leaves: [] };
-    for (const sx of [-1, 1]) {
-      const m = new THREE.Mesh(pg, mat); m.position.set(GATE.x + sx * (GATE.half + .15), 0, FENCE.z0); m.castShadow = true; g.add(m); pieces.push(m); gp.pillars.push(m);
-      const hinge = new THREE.Group(); hinge.position.set(GATE.x + sx * GATE.half, 0, FENCE.z0);
-      const leaf = new THREE.Mesh(leafGeo(level, -sx), mat); leaf.castShadow = true; hinge.add(leaf); g.add(hinge); pieces.push(hinge); gp.leaves.push(hinge);
-    }
-    this.scene.add(g);
-    this.fence = g; this.gateParts = gp; this.level = level;
+    this.scene.add(g); this.fence = g;
+    for (const side of [...this.active]) this.setPath(side, true);
     if (animate) {
-      // eski çit çöker, yenisi kapıdan dışa doğru dalga halinde fırlar
-      pieces.forEach((m) => { const d = Math.hypot(m.position.x - GATE.x, m.position.z - FENCE.z0); m.scale.set(1, .001, 1); this.anims.push({ m, t: -(.35 + d * .045), kind: 'up', dust: true }); });
-      if (old) { old.children.forEach((m) => { const d = Math.hypot(m.position.x - GATE.x, m.position.z - FENCE.z0); this.anims.push({ m, t: -d * .045, kind: 'down' }); }); this.anims.push({ remove: old, t: -2.2 }); }
+      const c = new THREE.Vector3((x0 + x1) / 2, 0, (z0 + z1) / 2);
+      pieces.forEach((m) => { const wp = m.getWorldPosition(new THREE.Vector3()), d = wp.distanceTo(c); m.scale.set(1, .001, 1); this.anims.push({ m, t: -(.5 + d * .05), kind: 'up', dust: true }); });
+      if (old) { old.children.forEach((m) => { const wp = m.getWorldPosition(new THREE.Vector3()), d = wp.distanceTo(c); this.anims.push({ m, t: -d * .03, kind: 'down' }); }); this.anims.push({ remove: old, t: -2.5 }); }
     } else if (old) this.scene.remove(old);
     return pieces;
   }
-  // animasyonları ilerlet; toz çıkarılacak noktaları döndür
   update(dt, onDust) {
     for (let i = this.anims.length - 1; i >= 0; i--) {
       const a = this.anims[i]; a.t += dt;
       if (a.remove) { if (a.t >= 0) { this.scene.remove(a.remove); this.anims.splice(i, 1); } continue; }
       if (a.t < 0) continue;
       if (a.kind === 'up') {
-        if (a.dust) { a.dust = false; onDust(a.m.position); }
-        const k = Math.min(1, a.t / .45), e = 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2); // geri sekmeli
+        if (a.dust) { a.dust = false; onDust(a.m.getWorldPosition(new THREE.Vector3())); }
+        const k = Math.min(1, a.t / .45), e = 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2);
         a.m.scale.set(1, Math.max(.001, e), 1); if (k >= 1) { a.m.scale.set(1, 1, 1); this.anims.splice(i, 1); }
       } else {
         const k = Math.min(1, a.t / .3); a.m.scale.set(1 + k * .2, Math.max(.001, 1 - k), 1 + k * .2); if (k >= 1) this.anims.splice(i, 1);

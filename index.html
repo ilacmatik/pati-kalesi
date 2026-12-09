@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="icon" href="img/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=4">
 <script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
 </head>
 <body>
@@ -24,7 +24,8 @@
     <button id="btn-ses" class="round-btn" aria-label="Ses">🔊</button>
   </div>
   <div class="hud-center">
-    <div id="dalga" class="pill"><span id="dalga-txt">Dalga 1/8</span><div class="bar"><i id="dalga-bar"></i></div></div>
+    <div id="dalga" class="pill"><span id="dalga-txt">Dalga 1/10</span><div class="bar"><i id="dalga-bar"></i></div>
+      <div class="kale-row">🏰<div class="bar"><i id="kale-bar"></i></div></div></div>
     <div id="boss" class="boss hidden"><span>Fare Kaptan</span><div class="bar red"><i id="boss-bar"></i></div></div>
   </div>
   <div class="hud-right">
@@ -38,6 +39,13 @@
 <div id="joy" class="joy hidden"><div class="joy-knob"></div></div>
 <div id="egitim" class="egitim hidden"><img src="img/pati.png" alt=""><span>Sürükle ve yürü</span></div>
 
+<!-- Anlatıcı (ilk oyun) -->
+<div id="anlatici" class="anlatici hidden">
+  <img id="anl-img" src="img/portre-mutlu.jpg" alt="Kral Tekir">
+  <div class="anl-box"><b>Kral Tekir</b><p id="anl-txt"></p><small id="anl-devam">Devam için dokun ▸</small></div>
+  <button id="anl-gec" class="anl-gec">Geç</button>
+</div>
+
 <!-- Yükleme -->
 <div id="yukleme" class="screen" style="background-image:url(img/yukleme.jpg)">
   <div class="load-box"><div class="bar big"><i id="load-bar"></i></div><p id="load-txt">Yükleniyor…</p></div>
@@ -47,11 +55,25 @@
 <div id="menu" class="screen hidden" style="background-image:url(img/menu.jpg)">
   <img class="logo" src="img/logo.png" alt="Pati Kalesi">
   <div class="menu-bottom">
-    <button id="btn-oyna" class="big-btn">OYNA</button>
-    <p id="rekor" class="rekor"></p>
+    <!-- giriş -->
+    <form id="giris" class="giris hidden" autocomplete="on">
+      <h3 id="giris-baslik">Hoş geldin!</h3>
+      <input id="g-ad" name="username" autocomplete="username" placeholder="Kullanıcı adı" maxlength="16" required>
+      <input id="g-sifre" name="password" type="password" autocomplete="current-password" placeholder="Şifre" maxlength="32" required>
+      <p id="g-hata" class="g-hata"></p>
+      <button id="g-giris" class="big-btn small" type="submit">Giriş</button>
+      <button id="g-mod" class="link-btn" type="button">Hesabın yok mu? Yeni hesap aç</button>
+    </form>
+    <!-- oyuncu -->
+    <div id="oyuncu" class="oyuncu hidden">
+      <p class="selam">Merhaba, <b id="o-ad"></b>! <button id="btn-cikis" class="link-btn">Çıkış</button></p>
+      <button id="btn-devam" class="big-btn hidden">DEVAM</button>
+      <button id="btn-oyna" class="big-btn">OYNA</button>
+      <p id="rekor" class="rekor"></p>
+      <button id="btn-yukle" class="install-btn hidden">📲 Ana ekrana ekle</button>
+    </div>
   </div>
-  <div id="surum" class="surum">
-  </div>
+  <div id="surum" class="surum"></div>
 </div>
 
 <!-- Bilgi / sonuç penceresi -->
@@ -61,10 +83,10 @@
     <img id="modal-img" alt="">
     <p id="modal-metin"></p>
     <button id="modal-btn" class="big-btn small">Devam</button>
+    <button id="modal-btn2" class="link-btn dark hidden"></button>
   </div>
 </div>
 
-
-<script type="module" src="src/main.js?v=3"></script>
+<script type="module" src="src/main.js?v=4"></script>
 </body>
 </html>

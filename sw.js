@@ -1,11 +1,12 @@
 // Çevrimdışı çalışsın diye oyun dosyalarını önbelleğe alır.
 // Yeni sürüm yayınlanınca SURUM değişir, eski önbellek silinir.
-const SURUM = 'pk-v3';
+const SURUM = 'pk-v4';
 const DOSYALAR = [
   './', 'index.html', 'css/style.css', 'lib/three.module.min.js',
-  'src/main.js', 'src/game.js', 'src/world.js', 'src/models.js', 'src/fx.js', 'src/audio.js',
+  'src/main.js', 'src/save.js', 'src/game.js', 'src/world.js', 'src/models.js', 'src/fx.js', 'src/audio.js',
   'img/cim.jpg', 'img/toprak.jpg', 'img/konserve.png', 'img/kilcik.png', 'img/yumak.png', 'img/logo.png', 'img/menu.jpg', 'img/yukleme.jpg',
   'img/panel.png', 'img/pati.png', 'img/zafer.jpg', 'img/yenilgi.jpg', 'img/kale-karton.jpg', 'img/kale-tahta.jpg', 'img/kale-tas.jpg',
+  'img/portre-mutlu.jpg', 'img/portre-saskin.jpg', 'img/portre-kararli.jpg', 'img/portre-uzgun.jpg', 'img/gunluk.jpg', 'img/yeni-alan.jpg',
   'img/icon-180.png', 'img/icon-192.png', 'img/icon-512.png', 'manifest.webmanifest',
 ];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(SURUM).then((c) => c.addAll(DOSYALAR.map((u) => new Request(u, { cache: 'reload' }))))); self.skipWaiting(); });
