@@ -11,7 +11,7 @@ const angDamp = (a, b, l, dt) => { const d = ((b - a + Math.PI) % (Math.PI * 2) 
 const $ = (id) => document.getElementById(id);
 const MAT = vcMat();
 const POND = { x: 4, z: 14 };
-const TREE_STOCK = 5, ROCK_STOCK = 4, REGROW = 75;
+const TREE_STOCK = 3, ROCK_STOCK = 3, REGROW = 150;
 
 let _log, _stone, _fish;
 const carryGeo = (t) => t === 'oduncu' ? (_log ??= merge([P(C(.08, .08, .5, 8), 0x8a5a35, [0, 0, 0], [0, 0, Math.PI / 2]), P(C(.065, .065, .01, 8), 0xe8c79a, [.25, 0, 0], [0, 0, Math.PI / 2])]))
@@ -38,7 +38,7 @@ export const Gather = {
     const obj = tree || rock;
     if (obj) {
       const res = tree ? 'odun' : 'tas', a = Math.atan2(obj.position.x - K.pos.x, obj.position.z - K.pos.z);
-      K.atk = 0; K.hitDone = true; K.swingYaw = a; K.yaw = a; K.gT = tree ? .55 : .7;
+      K.atk = 0; K.hitDone = true; K.swingYaw = a; K.yaw = a; K.gT = tree ? 1.1 : 1.3;
       this.slashes.spawn(V(K.pos.x, .6, K.pos.z), a); this.sfx.play('chop', .1);
       obj.userData.shake = 1;
       const hp = V(obj.position.x - Math.sin(a) * .5, .7, obj.position.z - Math.cos(a) * .5);
@@ -166,7 +166,8 @@ export const Gather = {
     const q = this.eco?.quest, el = $('gorev'); if (!el) return;
     if (!q) { el.classList.add('hidden'); return; }
     el.classList.remove('hidden');
-    const html = q.done ? `<b>✅ ${q.t}</b><small>Ödülü al: +${q.r.konserve} konserve</small>` : `<b>🎯 ${q.t}</b><small>${q.why}</small>`;
+    const rw = Object.entries(q.r).map(([k, v]) => `+${v} ${RES[k].ad.toLowerCase()}`).join(', ');
+    const html = q.done ? `<b>✅ ${q.t}</b><small>Ödülü al: ${rw}</small>` : `<b>🎯 ${q.t}</b><small>${q.why}</small>`;
     if (html !== this._qh) { el.innerHTML = html; this._qh = html; }
     el.classList.toggle('bitti', q.done);
   },
@@ -175,8 +176,8 @@ export const Gather = {
     this.sfx.unlock();
     if (q.done) {
       this.eco.claimQuest();
-      this.ui.banner('Görev tamam!', `+${q.r.konserve} konserve`, 'img/pati.png');
-      this.sfx.play('levelup'); this.flyIcons('konserve', V(this.king.pos.x, 1.5, this.king.pos.z), q.r.konserve);
+      this.ui.banner('Görev tamam!', Object.entries(q.r).map(([k, v]) => `+${v} ${RES[k].ad.toLowerCase()}`).join(', '), 'img/kral-tamam.png', true);
+      this.sfx.play('levelup'); for (const [k, v] of Object.entries(q.r)) this.flyIcons(k, V(this.king.pos.x, 1.5, this.king.pos.z), v);
       this.handleEvents(); this.hud(true); this.ui.save?.();
     } else if (q.open) this.ui.panel?.(q.open);
     else this.ui.banner(q.t, q.why);

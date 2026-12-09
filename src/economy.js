@@ -8,7 +8,7 @@ const sec = (ms) => ms / 1000;
 
 export function newWorld(now) {
   const res = {}; for (const k in RES) res[k] = 0;
-  res.konserve = 30; res.odun = 15;
+  res.konserve = 30; res.odun = 25;
   return {
     v: 1, res, xp: 0, lvl: 1, castle: 1, castleUp: null,
     bld: [{ id: 1, t: 'depo', slot: 0, lv: 1, until: 0, to: 1, w: 0, buf: 0 }],
@@ -43,19 +43,19 @@ export class Economy {
 
   canAfford(cost) { return Object.entries(cost).every(([k, v]) => (this.res[k] || 0) >= v); }
   pay(cost) { for (const [k, v] of Object.entries(cost)) this.res[k] -= v; }
-  add(k, n) {
+  add(k, n, gift) {
     if (n <= 0) return 0;
     const room = k === 'konserve' ? Infinity : Math.max(0, this.cap - (this.res[k] || 0));
     const a = Math.min(n, room);
     this.res[k] = (this.res[k] || 0) + a;
-    if (k !== 'konserve' && a > 0) { const g = (this.w.stats.got ??= {}); g[k] = (g[k] || 0) + a; }
+    if (k !== 'konserve' && a > 0 && !gift) { const g = (this.w.stats.got ??= {}); g[k] = (g[k] || 0) + a; }
     return a;
   }
   // ---------- görevler ----------
   get quest() { const i = this.w.quest || 0; return i < QUESTS.length ? { i, ...QUESTS[i], done: QUESTS[i].ok(this) } : null; }
   claimQuest() {
     const q = this.quest; if (!q || !q.done) return null;
-    for (const [k, v] of Object.entries(q.r)) this.add(k, v);
+    for (const [k, v] of Object.entries(q.r)) this.add(k, v, true);
     this.gainXp(15 + q.i * 3);
     this.w.quest = q.i + 1;
     return q;
@@ -105,22 +105,23 @@ export class Economy {
     return w.daily;
   }
   dailyTasks(now) {
-    const D = this.ensureDaily(now);
-    return D.list.map((q, i) => { const d = DAILY.find((x) => x.id === q.id), got = Math.max(0, d.stat(this.w) - q.base); return { i, t: d.t(q.need), need: q.need, got: Math.min(got, q.need), done: got >= q.need, claimed: q.claimed, reward: 20 + this.w.castle * 10 }; });
+    const D = this.ensureDaily(now), c = this.w.castle;
+    const reward = { konserve: 10, odun: 20 + c * 15, ...(c >= 2 ? { tas: 10 + c * 8 } : {}) };
+    return D.list.map((q, i) => { const d = DAILY.find((x) => x.id === q.id), got = Math.max(0, d.stat(this.w) - q.base); return { i, t: d.t(q.need), need: q.need, got: Math.min(got, q.need), done: got >= q.need, claimed: q.claimed, reward }; });
   }
   claimDaily(i, now) {
     const t = this.dailyTasks(now)[i]; if (!t || !t.done || t.claimed) return null;
     this.w.daily.list[i].claimed = true;
-    this.add('konserve', t.reward); this.gainXp(10);
+    for (const [k, v] of Object.entries(t.reward)) this.add(k, v, true); this.gainXp(10);
     this.w.weekly.pts = Math.min(WEEKLY.need, this.w.weekly.pts + WEEKLY.perTask);
     return t;
   }
-  chestReward() { const c = this.w.castle; return { konserve: 120 * c, odun: 50 + 30 * c, tas: 20 + 25 * c, balik: 10, havuc: 15 }; }
+  chestReward() { const c = this.w.castle; return { konserve: 60 * c, odun: 150 + 100 * c, tas: 60 + 80 * c, balik: 20, havuc: 30 }; }
   openChest(now) {
     this.ensureDaily(now); const W = this.w.weekly;
     if (W.opened || W.pts < WEEKLY.need) return null;
     W.opened = true; const r = this.chestReward(), got = {};
-    for (const [k, v] of Object.entries(r)) got[k] = this.add(k, v);
+    for (const [k, v] of Object.entries(r)) got[k] = this.add(k, v, true);
     this.gainXp(50); return got;
   }
   dailyClaimable(now) { return this.dailyTasks(now).filter((t) => t.done && !t.claimed).length + (this.w.weekly.pts >= WEEKLY.need && !this.w.weekly.opened ? 1 : 0); }
@@ -296,7 +297,7 @@ export class Economy {
     while (this.w.xp >= xpNeed(this.w.lvl)) {
       this.w.xp -= xpNeed(this.w.lvl); this.w.lvl++;
       const bonus = 10 + this.w.lvl * 2;
-      this.res.konserve += bonus;
+      this.res.konserve += bonus; this.add('odun', 5 + this.w.lvl * 2, true);
       this.emit('level', { lvl: this.w.lvl, bonus });
     }
   }
@@ -392,11 +393,11 @@ export class Economy {
     this.w.raid.next = now + RAID.interval[this.w.castle] * 1000;
     return won ? RAID.reward(n) : 0;
   }
-  steal(n) {
-    // depodan en bol olan kaynaktan çalar
+  steal() {
+    // depodan en bol olan kaynağın %5'ini çalar (en az 3)
     const keys = ['odun', 'tas', ...GOODS].filter((k) => this.res[k] > 0).sort((a, b) => this.res[b] - this.res[a]);
     const k = keys[0]; if (!k) return null;
-    const got = Math.min(n, Math.floor(this.res[k])); this.res[k] -= got;
+    const got = Math.min(Math.max(3, Math.ceil(this.res[k] * .05)), Math.floor(this.res[k])); this.res[k] -= got;
     return { k, n: got };
   }
 }

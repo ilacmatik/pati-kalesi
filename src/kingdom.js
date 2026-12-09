@@ -48,7 +48,15 @@ export const Kingdom = {
     for (const s of this.eco.raidPlan().sides) this.activateSide(s, true);
     this.syncKingdom(true);
     this.hud();
+    this.warmUp();
     return this.eco.away;
+  },
+  // düşman modelleri ve efektler ilk görünüşte takılmasın diye önceden hazırlanır
+  warmUp() {
+    const tmp = [];
+    for (const k of Object.keys(ENEMY)) { const r = ENEMY[k].dog ? M.buildDog(k) : M.buildMouse(k); r.root.position.set(this.camTarget.x, 0, this.camTarget.z); this.scene.add(r.root); tmp.push(r.root); }
+    try { this.renderer.compile(this.scene, this.camera); this.renderer.render(this.scene, this.camera); } catch (e) { /* önemsiz */ }
+    for (const o of tmp) this.scene.remove(o);
   },
   setCastle(lv, instant) {
     const L = clamp(lv - 1, 0, LEVELS.length - 1);
@@ -342,9 +350,11 @@ export const Kingdom = {
     for (const h of this.helpers) {
       let dest = null;
       if (h.state === 'idle' || h.state === 'seek') {
+        h.seekT = (h.state === 'seek' ? (h.seekT || 0) + dt : 0);
+        if (h.seekT > 15 && h.tgt) { h.tgt.noHelp = true; h.tgt.claim = null; h.tgt = null; h.seekT = 0; }
         if (!h.tgt || !this.drops.includes(h.tgt) || h.tgt.state !== 'rest') {
           h.tgt = null; let bd = 1e9;
-          for (const d of this.drops) { if (d.state !== 'rest' || d.claim) continue; const dd = Math.hypot(d.mesh.position.x - h.pos.x, d.mesh.position.z - h.pos.z); if (dd < bd) { bd = dd; h.tgt = d; } }
+          for (const d of this.drops) { if (d.state !== 'rest' || d.claim || d.noHelp) continue; const dd = Math.hypot(d.mesh.position.x - h.pos.x, d.mesh.position.z - h.pos.z); if (dd < bd) { bd = dd; h.tgt = d; } }
           if (h.tgt) h.tgt.claim = h;
         }
         h.state = h.tgt ? 'seek' : (h.load.length ? 'deliver' : 'idle');
@@ -398,7 +408,7 @@ export const Kingdom = {
       if (left <= RAID.warn && !R.warned) {
         R.warned = true; const plan = this.eco.raidPlan();
         for (const s of plan.sides) { this.activateSide(s, true); this.alertFlash[s] = RAID.warn; }
-        this.ui.banner(RAID.kingBoss(plan.n) ? 'Köpekler geliyor!' : 'Düşman geliyor!', RAID.kingBoss(plan.n) ? 'Kral Buldok da aralarında!' : (plan.boss ? 'Fare Kaptan da aralarında!' : 'Kuleleri hazırla, kapılara koş'));
+        this.ui.banner(RAID.kingBoss(plan.n, this.eco.w.castle) ? 'Köpekler geliyor!' : 'Düşman geliyor!', RAID.kingBoss(plan.n, this.eco.w.castle) ? 'Kral Buldok da aralarında!' : (plan.boss ? 'Fare Kaptan da aralarında!' : 'Kuleleri hazırla, kapılara koş'));
         this.sfx.play('wave');
       }
       if (left <= 0) this.startRaid();
@@ -423,11 +433,11 @@ export const Kingdom = {
       list.push({ kind, side });
     }
     if (n >= 6 && n % 3 === 0) list.push({ kind: 'kaptan', side: plan.sides[1] || 'n' });
-    if (RAID.kingBoss(n)) list.push({ kind: 'kralbuldok', side: 'n' });
+    if (RAID.kingBoss(n, this.eco.w.castle)) list.push({ kind: 'kralbuldok', side: 'n' });
     else if (plan.boss) list.push({ kind: 'kaptan', side: 'n', boss: true });
     this.toSpawn = list; this.spawnT = 0; R.total = list.length;
     this.interval = Math.max(.35, 1.1 - n * .05);
-    this.ui.banner(`Saldırı ${n + 1}`, RAID.kingBoss(n) ? 'Kral Buldok geliyor!' : (plan.boss ? 'Fare Kaptan geliyor!' : `${list.length} düşman geliyor!`));
+    this.ui.banner(`Saldırı ${n + 1}`, RAID.kingBoss(n, this.eco.w.castle) ? 'Kral Buldok geliyor!' : (plan.boss ? 'Fare Kaptan geliyor!' : `${list.length} düşman geliyor!`));
     this.sfx.play('wave');
   },
   endRaid() {
@@ -470,7 +480,7 @@ export const Kingdom = {
     if (d < .5) {
       m.ri++;
       if (m.thief === 'in' && m.ri >= m.route.length) {
-        const got = this.eco.steal(Math.min(RAID.steal, 2 + this.raid.n));
+        const got = this.eco.steal();
         if (got && got.n) {
           m.loot = got; this.floaters.spawn(`-${got.n} ${RES[got.k].ad.toLowerCase()}`, V(m.pos.x, 1.6, m.pos.z), 'crit', { life: 1.2 });
           const sack = new THREE.Mesh(M.merge([M.P(M.S(.22, 8, 6), 0xd9c08a, [0, 0, 0], [0, 0, 0], [1, .85, 1]), M.P(M.C(.06, .08, .1, 6), 0xd9c08a, [0, .2, 0])]), this.mat.vc);

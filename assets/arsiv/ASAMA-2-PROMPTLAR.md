@@ -161,3 +161,4 @@ Pixar-style 3D illustration, a team of small cute worker cats carrying wicker ba
 - [x] #95 Günlük görev → ikonlar/gunluk-gorev.jpg
 - [x] #96 Haftalık sandık kapalı → ikonlar/sandik-kapali.jpg
 - [x] #97 Haftalık sandık açık → ikonlar/sandik-acik.jpg
+- [x] #98 Kral tamam diyor → karakterler/kral-tamam.jpg

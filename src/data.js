@@ -5,16 +5,16 @@ export const RES = {
   konserve: { ad: 'Konserve', img: 'img/konserve.png' },
   odun: { ad: 'Odun', img: 'img/r-odun.png' },
   tas: { ad: 'Taş', img: 'img/r-tas.png' },
-  havuc: { ad: 'Havuç', img: 'img/r-havuc.png', fiyat: 3 },
-  marul: { ad: 'Marul', img: 'img/r-marul.png', fiyat: 4 },
-  balik: { ad: 'Balık', img: 'img/r-balik.png', fiyat: 4 },
-  sut: { ad: 'Süt', img: 'img/r-sut.png', fiyat: 3 },
-  peynir: { ad: 'Peynir', img: 'img/r-peynir.png', fiyat: 15 },
-  yogurt: { ad: 'Yoğurt', img: 'img/r-yogurt.png', fiyat: 9 },
+  havuc: { ad: 'Havuç', img: 'img/r-havuc.png', fiyat: 2 },
+  marul: { ad: 'Marul', img: 'img/r-marul.png', fiyat: 3 },
+  balik: { ad: 'Balık', img: 'img/r-balik.png', fiyat: 3 },
+  sut: { ad: 'Süt', img: 'img/r-sut.png', fiyat: 2 },
+  peynir: { ad: 'Peynir', img: 'img/r-peynir.png', fiyat: 18 },
+  yogurt: { ad: 'Yoğurt', img: 'img/r-yogurt.png', fiyat: 5 },
 };
 export const GOODS = ['havuc', 'marul', 'balik', 'sut', 'peynir', 'yogurt'];
 // Depo seviyesine göre her kaynaktan sığan adet (konserve sınırsız)
-export const STORE_CAP = [0, 60, 150, 350, 700, 1200];
+export const STORE_CAP = [0, 80, 200, 400, 800, 1400];
 // Kralın sırtında taşıyabildiği kılçık
 export const carryCap = (depoLv) => 12 + 4 * Math.max(0, depoLv - 1);
 
@@ -24,11 +24,11 @@ export const CASTLE = [
   { ad: 'Karton Kale', img: 'img/kale-karton.jpg', maxKule: 3 },
   {
     ad: 'Tahta Kale', img: 'img/kale-tahta.jpg', maxKule: 5,
-    req: { oduncu: 1, tarla: 1, kedievi: 2, depo: 2, kule: 2 }, cost: { konserve: 80, odun: 60 }, time: 90,
+    req: { oduncu: 1, tarla: 1, kedievi: 2, depo: 2, kule: 3 }, cost: { konserve: 150, odun: 160 }, time: 240,
   },
   {
     ad: 'Taş Kale', img: 'img/kale-tas.jpg', maxKule: 7,
-    req: { tasocagi: 1, pazar: 1, ahir: 1, kedievi: 3, depo: 3, kule: 4 }, cost: { konserve: 250, odun: 150, tas: 120 }, time: 240,
+    req: { tasocagi: 1, pazar: 1, ahir: 1, suthane: 1, yardimci: 1, kedievi: 4, depo: 4, kule: 5 }, cost: { konserve: 1200, odun: 500, tas: 400 }, time: 900,
   },
   { ad: 'Büyük Kale', img: 'img/kale-buyuk.jpg', yakinda: true },
 ];
@@ -50,26 +50,26 @@ export const B = {
   oduncu: {
     ad: 'Oduncu Kampı', img: 'img/b-oduncu.jpg', castle: 1, worker: 'oduncu',
     desc: 'Oduncu kediler ağaç keser. Odun her şeyin temeli.',
-    prod: { res: 'odun', every: [12, 9.5, 7.5] }, slots: [1, 2, 3], buf: [15, 30, 60],
+    prod: { res: 'odun', every: [12, 9.5, 7.5] }, slots: [1, 2, 3], buf: [60, 120, 240],
     lv: [{ cost: { konserve: 10 }, time: 12 }, { cost: { konserve: 50, odun: 30 }, time: 60 }, { cost: { konserve: 150, odun: 80, tas: 40 }, time: 180, castle: 2 }],
   },
   tarla: {
     ad: 'Tarla', img: 'img/b-tarla.jpg', castle: 1, worker: 'ciftci', farm: true,
     desc: 'Havuç ve marul ek. Çiftçi kedi varsa kendisi hasat edip yeniden eker.',
     crops: { havuc: { time: 60, yield: [5, 8, 12] }, marul: { time: 100, yield: [8, 12, 18] } },
-    slots: [1, 1, 2], buf: [20, 40, 80],
+    slots: [1, 1, 1], buf: [60, 120, 240],
     lv: [{ cost: { konserve: 20, odun: 10 }, time: 20 }, { cost: { konserve: 60, odun: 40 }, time: 70 }, { cost: { konserve: 160, odun: 90, tas: 40 }, time: 200, castle: 2 }],
   },
   balikci: {
     ad: 'Balıkçı İskelesi', img: 'img/b-balikci.jpg', castle: 1, worker: 'balikci',
     desc: 'Balıkçı kedi gölden balık tutar.',
-    prod: { res: 'balik', every: [20, 16, 12] }, slots: [1, 1, 2], buf: [10, 20, 40],
+    prod: { res: 'balik', every: [20, 16, 12] }, slots: [1, 1, 2], buf: [40, 80, 160],
     lv: [{ cost: { konserve: 25, odun: 15 }, time: 25 }, { cost: { konserve: 70, odun: 40 }, time: 80 }, { cost: { konserve: 180, odun: 100, tas: 50 }, time: 200, castle: 2 }],
   },
   tasocagi: {
     ad: 'Taş Ocağı', img: 'img/b-tasocagi.jpg', castle: 1, worker: 'madenci',
     desc: 'Madenci kediler taş çıkarır. Taş Kale için şart.',
-    prod: { res: 'tas', every: [18, 14, 11] }, slots: [1, 2, 3], buf: [12, 25, 50],
+    prod: { res: 'tas', every: [18, 14, 11] }, slots: [1, 2, 3], buf: [50, 100, 200],
     lv: [{ cost: { konserve: 30, odun: 20 }, time: 30 }, { cost: { konserve: 80, odun: 50 }, time: 90 }, { cost: { konserve: 200, odun: 120, tas: 60 }, time: 240, castle: 2 }],
   },
   pazar: {
@@ -81,13 +81,13 @@ export const B = {
   ahir: {
     ad: 'Ahır', img: 'img/b-ahir.jpg', castle: 2, worker: 'sutcu',
     desc: 'İnekler süt verir. Sütçü kedi sağar.',
-    prod: { res: 'sut', every: [25, 20, 15] }, slots: [1, 1, 2], buf: [10, 20, 40],
+    prod: { res: 'sut', every: [25, 20, 15] }, slots: [1, 1, 2], buf: [40, 80, 160],
     lv: [{ cost: { konserve: 80, odun: 50, tas: 20 }, time: 60 }, { cost: { konserve: 160, odun: 90, tas: 50 }, time: 150 }, { cost: { konserve: 320, odun: 180, tas: 120 }, time: 300, castle: 3 }],
   },
   suthane: {
     ad: 'Süthane', img: 'img/b-suthane.jpg', castle: 2, worker: 'sutcu', needs: 'ahir',
     desc: 'Sütten peynir ve yoğurt yapılır. Pazarda çok para eder.',
-    craft: { peynir: { in: { sut: 2 }, time: 50 }, yogurt: { in: { sut: 1 }, time: 30 } }, queue: [3, 5, 8], slots: [1, 1, 1], buf: [10, 20, 40],
+    craft: { peynir: { in: { sut: 2 }, time: 50 }, yogurt: { in: { sut: 1 }, time: 30 } }, queue: [3, 5, 8], slots: [1, 1, 1], buf: [20, 40, 80],
     lv: [{ cost: { konserve: 100, odun: 40, tas: 50 }, time: 90 }, { cost: { konserve: 200, odun: 100, tas: 100 }, time: 200 }, { cost: { konserve: 400, odun: 200, tas: 200 }, time: 400, castle: 3 }],
   },
   yardimci: {
@@ -139,12 +139,12 @@ export const ENEMY = {
 // Saldırı (baskın) ayarları: ara ara gelir, krallık büyüdükçe büyür
 export const RAID = {
   first: 75,                                   // ilk saldırıya kalan süre (sn)
-  interval: [0, 150, 200, 240, 270],           // kale seviyesine göre bekleme
+  interval: [0, 150, 210, 300, 330],           // kale seviyesine göre bekleme
   warn: 20,                                    // uyarı süresi
-  size: (n, castle) => Math.min(40, 5 + Math.floor(n * 1.4) + castle * 2),
+  size: (n, castle) => Math.min(30, 4 + n + castle * 2),
   sides: (n, castle) => (n < 2 ? ['n'] : (n < 5 && castle < 2 ? ['n', 'e'] : ['n', 'e', 'w'])),
   boss: (n) => n > 0 && n % 5 === 4,
-  kingBoss: (n) => n % 10 === 9,
+  kingBoss: (n, castle) => n % 10 === 9 && castle >= 2,
   reward: (n) => 6 + n * 2,
   steal: 6,                                    // kapı kırılınca her farenin depodan çaldığı adet
 };
@@ -166,23 +166,27 @@ export const WHAT = {
 
 // Görevler: oyuncuya sıradaki hedefi ve nedenini gösterir
 export const QUESTS = [
-  { t: 'Oduncu Kampı kur', why: 'Odun olmadan hiçbir şey kurulmaz.', ok: (e) => e.list('oduncu').length > 0, r: { konserve: 15 }, open: 'insa' },
-  { t: '10 odun topla', why: 'Ağaca yürü, kral da keser! Ya da kampın baloncuğuna dokun.', ok: (e) => (e.w.stats.got?.odun || 0) >= 10, r: { konserve: 10 } },
-  { t: 'Kedi Evi kur', why: 'Her ev 3 işçi kedi getirir. İşçisiz bina çalışmaz.', ok: (e) => e.list('kedievi').length > 0, r: { konserve: 20 }, open: 'insa' },
-  { t: '2 işçi çalıştır', why: 'Binaya dokun, ＋ ile işçi ata.', ok: (e) => e.used >= 2, r: { konserve: 15 } },
-  { t: 'Yumakçı Kulesi kur', why: 'Saldırılarda kapıyı korur.', ok: (e) => e.list('kule').length > 0, r: { konserve: 20 }, open: 'insa' },
-  { t: 'Bir saldırıyı püskürt', why: 'Üstteki sayaç saldırının ne zaman geleceğini gösterir.', ok: (e) => e.w.stats.raids >= 1, r: { konserve: 25 } },
-  { t: 'Tarla kur', why: 'Havuç ve marul pazarda satılır.', ok: (e) => e.list('tarla').length > 0, r: { konserve: 20 }, open: 'insa' },
-  { t: 'Depoyu 2. seviyeye çıkar', why: 'Daha çok ürün sığar, kral daha çok kılçık taşır.', ok: (e) => e.depoLv >= 2, r: { konserve: 30 }, open: 'depo' },
-  { t: '2 Kedi Evi olsun', why: 'Tahta Kale için 2 ev gerekli.', ok: (e) => e.done('kedievi').length >= 2, r: { konserve: 25 }, open: 'insa' },
-  { t: '2 kule olsun', why: 'Tahta Kale için 2 kule gerekli.', ok: (e) => e.done('kule').length >= 2, r: { konserve: 25 }, open: 'insa' },
-  { t: 'Tahta Kale yap', why: 'Kale büyür: yeni binalar, daha çok kule.', ok: (e) => e.w.castle >= 2, r: { konserve: 80 }, open: 'kale' },
+  { t: 'Oduncu Kampı kur', why: 'Odun olmadan hiçbir şey kurulmaz.', ok: (e) => e.list('oduncu').length > 0, r: { odun: 15 }, open: 'insa' },
+  { t: '10 odun topla', why: 'Ağaca yürü, kral da keser! Ya da kampın baloncuğuna dokun.', ok: (e) => (e.w.stats.got?.odun || 0) >= 10, r: { konserve: 5 } },
+  { t: 'Kedi Evi kur', why: 'Her ev 3 işçi kedi getirir. İşçisiz bina çalışmaz.', ok: (e) => e.list('kedievi').length > 0, r: { konserve: 10 }, open: 'insa' },
+  { t: '2 işçi çalıştır', why: 'Binaya dokun, ＋ ile işçi ata.', ok: (e) => e.used >= 2, r: { konserve: 7 } },
+  { t: 'Yumakçı Kulesi kur', why: 'Saldırılarda kapıyı korur.', ok: (e) => e.list('kule').length > 0, r: { konserve: 10 }, open: 'insa' },
+  { t: 'Bir saldırıyı püskürt', why: 'Üstteki sayaç saldırının ne zaman geleceğini gösterir.', ok: (e) => e.w.stats.raids >= 1, r: { konserve: 12 } },
+  { t: 'Tarla kur', why: 'Havuç ve marul pazarda satılır.', ok: (e) => e.list('tarla').length > 0, r: { konserve: 10 }, open: 'insa' },
+  { t: 'Depoyu 2. seviyeye çıkar', why: 'Daha çok ürün sığar, kral daha çok kılçık taşır.', ok: (e) => e.depoLv >= 2, r: { konserve: 15 }, open: 'depo' },
+  { t: '2 Kedi Evi olsun', why: 'Tahta Kale için 2 ev gerekli.', ok: (e) => e.done('kedievi').length >= 2, r: { konserve: 12 }, open: 'insa' },
+  { t: '3 kule olsun', why: 'Tahta Kale için 3 kule gerekli.', ok: (e) => e.done('kule').length >= 3, r: { konserve: 12 }, open: 'insa' },
+  { t: 'Tahta Kale yap', why: 'Kale büyür: yeni binalar, daha çok kule.', ok: (e) => e.w.castle >= 2, r: { konserve: 80, odun: 60 }, open: 'kale' },
   { t: 'Taş Ocağı kur', why: 'Taş Kale için taş lazım.', ok: (e) => e.list('tasocagi').length > 0, r: { konserve: 40 }, open: 'insa' },
   { t: 'Pazar kur', why: 'Ürünler konserveye dönüşür.', ok: (e) => e.list('pazar').length > 0, r: { konserve: 40 }, open: 'insa' },
   { t: 'At arabasını pazara gönder', why: 'Pazara dokun, 🐴 Gönder.', ok: (e) => (e.w.stats.carts || 0) >= 1, r: { konserve: 30 } },
   { t: 'Ahır kur', why: 'Süt, peynir ve yoğurdun başlangıcı.', ok: (e) => e.list('ahir').length > 0, r: { konserve: 50 }, open: 'insa' },
   { t: 'Süthanede peynir yap', why: 'Peynir pazarda en pahalı ürün.', ok: (e) => (e.w.stats.got?.peynir || 0) >= 1, r: { konserve: 60 }, open: 'insa' },
-  { t: 'Depoyu 3. seviyeye çıkar', why: 'Taş Kale için gerekli.', ok: (e) => e.depoLv >= 3, r: { konserve: 60 }, open: 'depo' },
+  { t: 'Depoyu 3. seviyeye çıkar', why: 'Daha çok odun ve taş sığar.', ok: (e) => e.depoLv >= 3, r: { konserve: 60 }, open: 'depo' },
+  { t: 'Yardımcı Kedi Evi kur', why: 'Kılçıkları senin yerine toplar. Taş Kale için şart.', ok: (e) => e.list('yardimci').length > 0, r: { konserve: 60, tas: 30 }, open: 'insa' },
+  { t: '4 Kedi Evi olsun', why: 'Taş Kale için 4 ev gerekli.', ok: (e) => e.done('kedievi').length >= 4, r: { odun: 80 }, open: 'insa' },
+  { t: 'Depoyu 4. seviyeye çıkar', why: 'Taş Kale için gerekli.', ok: (e) => e.depoLv >= 4, r: { tas: 60 }, open: 'depo' },
+  { t: '5 kule olsun', why: 'Taş Kale için 5 kule gerekli.', ok: (e) => e.done('kule').length >= 5, r: { odun: 100 }, open: 'insa' },
   { t: 'Taş Kale yap', why: 'Krallığın en güçlü hali!', ok: (e) => e.w.castle >= 3, r: { konserve: 200 }, open: 'kale' },
 ];
 
@@ -198,14 +202,14 @@ export const REGIONS = {
 
 // Günlük görev şablonları (her gün 3 tanesi seçilir)
 export const DAILY = [
-  { id: 'odun', t: (n) => `${n} odun topla`, stat: (w) => w.stats.got?.odun || 0, need: (c) => 25 + c * 15 },
-  { id: 'tas', t: (n) => `${n} taş topla`, stat: (w) => w.stats.got?.tas || 0, need: (c) => 10 + c * 10, ok: (e) => e.done('tasocagi').length || e.w.castle >= 2 },
-  { id: 'balik', t: (n) => `${n} balık topla`, stat: (w) => w.stats.got?.balik || 0, need: (c) => 6 + c * 4 },
-  { id: 'havuc', t: (n) => `${n} havuç hasat et`, stat: (w) => w.stats.got?.havuc || 0, need: (c) => 10 + c * 8, ok: (e) => e.done('tarla').length },
-  { id: 'kill', t: (n) => `${n} düşman yen`, stat: (w) => w.stats.kills || 0, need: (c) => 15 + c * 10 },
-  { id: 'raid', t: (n) => `${n} saldırı püskürt`, stat: (w) => w.stats.raids || 0, need: () => 2 },
+  { id: 'odun', t: (n) => `${n} odun topla`, stat: (w) => w.stats.got?.odun || 0, need: (c) => 80 + c * 40 },
+  { id: 'tas', t: (n) => `${n} taş topla`, stat: (w) => w.stats.got?.tas || 0, need: (c) => 30 + c * 20, ok: (e) => e.done('tasocagi').length || e.w.castle >= 2 },
+  { id: 'balik', t: (n) => `${n} balık topla`, stat: (w) => w.stats.got?.balik || 0, need: (c) => 12 + c * 6 },
+  { id: 'havuc', t: (n) => `${n} havuç hasat et`, stat: (w) => w.stats.got?.havuc || 0, need: (c) => 25 + c * 15, ok: (e) => e.done('tarla').length },
+  { id: 'kill', t: (n) => `${n} düşman yen`, stat: (w) => w.stats.kills || 0, need: (c) => 25 + c * 15 },
+  { id: 'raid', t: (n) => `${n} saldırı püskürt`, stat: (w) => w.stats.raids || 0, need: () => 3 },
   { id: 'cart', t: (n) => `Pazara ${n} araba gönder`, stat: (w) => w.stats.carts || 0, need: () => 2, ok: (e) => e.done('pazar').length },
   { id: 'build', t: (n) => `${n} bina kur ya da yükselt`, stat: (w) => w.stats.builds || 0, need: () => 2 },
-  { id: 'kral', t: (n) => `Kral olarak ${n} kaynak topla`, stat: (w) => w.stats.king || 0, need: (c) => 15 + c * 5 },
+  { id: 'kral', t: (n) => `Kral olarak ${n} kaynak topla`, stat: (w) => w.stats.king || 0, need: (c) => 60 + c * 20 },
 ];
 export const WEEKLY = { need: 70, perTask: 10 };

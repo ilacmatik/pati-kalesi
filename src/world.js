@@ -7,7 +7,7 @@ import { SLOTS, REGIONS } from './data.js';
 // Kale seviyeleri: güney duvarı (tezgah tarafı) sabit, diğer kenarlar genişler
 export const LEVELS = [
   { ad: 'Karton Kale', hp: 200, F: { x0: -8, x1: 8, z0: -7, z1: 7 }, img: 'img/kale-karton.jpg' },
-  { ad: 'Tahta Kale', hp: 420, F: { x0: -10, x1: 10, z0: -9, z1: 7 }, img: 'img/kale-tahta.jpg' },
+  { ad: 'Tahta Kale', hp: 520, F: { x0: -10, x1: 10, z0: -9, z1: 7 }, img: 'img/kale-tahta.jpg' },
   { ad: 'Taş Kale', hp: 700, F: { x0: -12, x1: 12, z0: -11, z1: 7 }, img: 'img/kale-tas.jpg' },
 ];
 export const GATE_HALF = 1.2;
@@ -316,21 +316,20 @@ export class World {
     // tabelalar ve sis
     const sign = merge([P(C(.08, .1, 1.6, 6), 0x7a4e2a, [0, .8, 0]), P(BX(1.3, .7, .1), 0xc49a6c, [0, 1.45, 0]), P(BX(1.4, .1, .14), 0x8a5a35, [0, 1.82, 0]), P(BX(1.4, .1, .14), 0x8a5a35, [0, 1.08, 0])]);
     this.fog = {}; this.signs = {};
-    const fm = new THREE.MeshLambertMaterial({ color: 0xf4f6fa, transparent: true, opacity: .92, emissive: 0x9aa3b0, emissiveIntensity: .35 });
+    const fm = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x9aa3b0, emissiveIntensity: .35 });
     for (const [id, r] of Object.entries(REGIONS)) {
       const sm = new THREE.Mesh(sign, mat); sm.position.set(r.sign[0], 0, r.sign[1]); sm.castShadow = true; s.add(sm); this.signs[id] = sm;
-      const g = new THREE.Group(), [x0, z0, x1, z1] = r.box;
-      for (let i = 0; i < 26; i++) {
-        const c = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), fm); const sc = 2.6 + R() * 3.2;
-        c.position.set(x0 + R() * (x1 - x0), 1.2 + R() * 2.5, z0 + R() * (z1 - z0)); c.scale.set(sc * 1.3, sc * .7, sc); g.add(c);
-      }
-      s.add(g); this.fog[id] = g;
+      // tek parça bulut (telefon için hafif): üst üste binen küreler birleştirilir
+      const [x0, z0, x1, z1] = r.box, parts = [];
+      for (let i = 0; i < 22; i++) { const sc = 2.8 + R() * 3.2; parts.push(P(S(1, 10, 6), [0xf6f8fb, 0xeef1f6, 0xe6eaf0][i % 3], [x0 + R() * (x1 - x0), 1.2 + R() * 2.2, z0 + R() * (z1 - z0)], [0, R() * 3, 0], [sc * 1.3, sc * .65, sc])); }
+      const c = new THREE.Mesh(merge(parts), fm.clone()); c.renderOrder = 9;
+      const g = new THREE.Group(); g.add(c); s.add(g); this.fog[id] = g;
     }
   }
   setRegionOpen(id, anim) {
     const g = this.fog[id]; if (!g) return;
     if (!anim) { this.scene.remove(g); delete this.fog[id]; return; }
-    g.children.forEach((c, i) => this.anims.push({ m: c, t: -i * .04, kind: 'fog' }));
+    g.children.forEach((c) => { c.material.transparent = true; c.material.depthWrite = false; this.anims.push({ m: c, t: 0, kind: 'fog' }); });
     this.anims.push({ remove: g, t: -2.5 }); delete this.fog[id];
   }
   // canlılık: ağaç sallanması, göl parıltısı, bulut gölgeleri, kelebekler
@@ -376,7 +375,7 @@ export class World {
         const k = Math.min(1, a.t / .45), e = 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2);
         a.m.scale.set(1, Math.max(.001, e), 1); if (k >= 1) { a.m.scale.set(1, 1, 1); this.anims.splice(i, 1); }
       } else if (a.kind === 'fog') {
-        const k = Math.min(1, a.t / 1.2); a.m.position.y += dt * 4; a.m.scale.multiplyScalar(1 + dt * .6); if (!a.cl) { a.m.material = a.m.material.clone(); a.cl = 1; } a.m.material.opacity = .92 * (1 - k); if (k >= 1) this.anims.splice(i, 1);
+        const k = Math.min(1, a.t / 1.6); a.m.position.y += dt * 3; a.m.material.opacity = 1 - k; if (k >= 1) this.anims.splice(i, 1);
       } else {
         const k = Math.min(1, a.t / .3); a.m.scale.set(1 + k * .2, Math.max(.001, 1 - k), 1 + k * .2); if (k >= 1) this.anims.splice(i, 1);
       }

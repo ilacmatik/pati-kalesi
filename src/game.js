@@ -31,7 +31,7 @@ export class Game {
   constructor(canvas, sfx, ui) {
     this.canvas = canvas; this.sfx = sfx; this.ui = ui;
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    r.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.pr = Math.min(devicePixelRatio, 1.75); r.setPixelRatio(this.pr); this._ft = [];
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
     r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
     const s = this.scene = new THREE.Scene();
@@ -124,10 +124,21 @@ export class Game {
     return { x: (v.x * .5 + .5) * this.W, y: (-v.y * .5 + .5) * this.H, vis: v.z < 1 };
   }
 
+  // telefon zorlanırsa çözünürlük ve gölgeyi kendiliğinden düşür
+  autoQuality(raw) {
+    if (this.paused || raw > .5) return;
+    const f = this._ft; f.push(raw); if (f.length < 90) return;
+    const avg = f.reduce((a, b) => a + b, 0) / f.length; f.length = 0;
+    if (avg > .026 && this.pr > 1) {
+      this.pr = Math.max(1, this.pr - .25); this.renderer.setPixelRatio(this.pr); this.resize();
+      if (this.pr <= 1.25 && this.sun.shadow.mapSize.x > 1024) { this.sun.shadow.mapSize.set(1024, 1024); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
+    }
+  }
   start() { this.paused = false; this.last = performance.now(); this.renderer.setAnimationLoop((t) => this.frame(t)); }
   renderOnce() { this.updateCamera(0); this.renderer.render(this.scene, this.camera); }
   frame(t) {
-    const dt = Math.min(.05, (t - this.last) / 1000); this.last = t;
+    const raw = (t - this.last) / 1000, dt = Math.min(.05, raw); this.last = t;
+    this.autoQuality(raw);
     if (!this.paused) this.update(dt);
     this.updateCamera(dt);
     this.renderer.render(this.scene, this.camera);
@@ -293,10 +304,10 @@ export class Game {
   spawnMouse(kind, side, boss = false) {
     const st = ENEMY[kind], rig = st.dog ? M.buildDog(kind) : M.buildMouse(kind), p0 = this.paths[side][0];
     rig.root.position.set(p0.x + rnd(-.8, .8), 0, p0.z + rnd(-.8, .8)); this.scene.add(rig.root);
-    const hp = Math.round((boss ? 1000 : st.hp) * (1 + (this.raid?.n || 0) * .05));
+    const hp = Math.round((boss ? 1000 : st.hp) * (1 + Math.min(this.raid?.n || 0, 20) * .04));
     const m = Object.assign(rig, {
       kind, st, side, hp, maxHp: hp, pos: rig.root.position, vel: V(), yaw: 0, pi: 1, state: 'walk', atkT: rnd(0, .8), flash: 0, squash: 0,
-      walk: rnd(0, 6), r: st.r || .3, slot: rnd(-1.05, 1.05), poke: 0, dead: false, boss: !!st.boss, hpEl: null, s0: st.scale || 1,
+      walk: rnd(0, 6), r: st.r || .3, slot: rnd(-1.05, 1.05), poke: 0, dead: false, boss: !!(boss || kind === 'kralbuldok'), hpEl: null, s0: st.scale || 1,
     });
     this.mice.push(m);
     if (m.boss) { $('boss').classList.remove('hidden'); $('boss').firstElementChild.textContent = st.ad; this.bossM = m; }
@@ -397,7 +408,7 @@ export class Game {
     h.position.set(m.pos.x, .85 * m.s0, m.pos.z); h.scale.setScalar(m.s0); this.scene.add(h);
     const dx = m.pos.x - from.x, dz = m.pos.z - from.z, d = Math.hypot(dx, dz) || 1;
     this.debris.push({ m: h, v: V(dx / d * 3 + rnd(-1, 1), rnd(5, 7), dz / d * 3 + rnd(-1, 1)), spin: V(rnd(-12, 12), rnd(-6, 6), rnd(-12, 12)), t: 0, life: 1.4 });
-    for (let i = 0; i < m.st.drop; i++) this.spawnDrop(m.pos);
+    for (let i = 0; i < m.st.drop; i++) this.spawnDrop(m.pos, m.inside);
     if (m.boss) { $('boss').classList.add('hidden'); this.bossM = null; this.shake = .8; this.freeze = .15; }
   }
 
@@ -488,11 +499,11 @@ export class Game {
   }
 
   // ======================================================== ganimet
-  spawnDrop(at) {
+  spawnDrop(at, inside) {
     const mesh = new THREE.Mesh(this.geo.kilcik, this.mat.vc); mesh.castShadow = true; mesh.scale.setScalar(1.6);
     mesh.position.set(at.x, .5, at.z); this.scene.add(mesh);
     const a = rnd(0, Math.PI * 2), s = rnd(1.2, 2.6);
-    this.drops.push({ mesh, v: V(Math.cos(a) * s, rnd(4.5, 6.5), Math.sin(a) * s), state: 'air', t: 0, spin: rnd(-8, 8) });
+    this.drops.push({ mesh, v: V(Math.cos(a) * s, rnd(4.5, 6.5), Math.sin(a) * s), state: 'air', t: 0, spin: rnd(-8, 8), inside: !!inside });
   }
   updateDrops(dt) {
     if (!dt) return;
@@ -501,7 +512,7 @@ export class Game {
       const d = this.drops[i], p = d.mesh.position; d.t += dt;
       if (d.state === 'air') {
         d.v.y -= 16 * dt; p.addScaledVector(d.v, dt); d.mesh.rotation.y += d.spin * dt;
-        if (p.y < .12) { p.y = .12; if (d.v.y < -2) { d.v.y *= -.38; d.v.x *= .6; d.v.z *= .6; } else { d.state = 'rest'; d.v.set(0, 0, 0); } }
+        if (p.y < .12) { p.y = .12; if (d.v.y < -2) { d.v.y *= -.38; d.v.x *= .6; d.v.z *= .6; } else { d.state = 'rest'; d.v.set(0, 0, 0); this.placeDrop(d); } }
       } else {
         p.y = .14 + Math.sin(this.time * 4 + i) * .05; d.mesh.rotation.y += dt * 1.6;
         if (Math.random() < dt * 1.2) this.sparks.emit(V(p.x, .35, p.z), { count: 1, color: 0xfff4c0, speed: .4, life: .5, size: .12, gravity: -1 });
@@ -515,6 +526,14 @@ export class Game {
         this.fullMsg = this.time; this.floaters.spawn('Sırtın dolu!', V(K.pos.x, 2.2, K.pos.z), 'gain', { life: 1 }); this.sfx.play('full');
       }
     }
+  }
+  // kılçık bina/ağaç içinde ya da ulaşılamaz yerde kalmasın; düştüğü taraf (kale içi/dışı) korunur
+  placeDrop(d) {
+    const p = d.mesh.position, q = { x: p.x, z: p.z };
+    q.z = Math.max(q.z, -40.5); q.x = clamp(q.x, -44, 44);
+    for (let i = 0; i < 3; i++) for (const c of this.world.colliders) if (!c.box) this.pushCircle(q, c.x, c.z, c.r, .35);
+    if (!d.inside) this.pushOutside(q, .2);
+    p.x = q.x; p.z = q.z;
   }
   flyingTo(tag) { let n = 0; for (const f of this.fliers) if (f.tag === tag) n++; return n; }
   stackTop(i) {
