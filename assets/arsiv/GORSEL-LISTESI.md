@@ -65,7 +65,7 @@ Not: #4–#6 çim/çitli diorama yerine taş zeminli tek bina olarak çıktı. B
 ## Adım 5 — İkonlar
 - [x] Konserve (düz) → `ikonlar/konserve-duz.jpg`
 - [x] Konserve (gülen balık) → `ikonlar/konserve-gulen-balik.jpg`
-- [ ] Yün yumağı → `ikonlar/yumak.jpg`
+- [x] Yün yumağı → `ikonlar/yumak.jpg` (parlak/plastik görünümlü; istenirse yünlü haliyle yenilenebilir)
 - [ ] Balık kılçığı → `ikonlar/kilcik.jpg`
 - [ ] Süt şişesi → `ikonlar/sut.jpg`
 - [ ] Yükseltme ikonları: hız, taşıma, hasar, can → `ikonlar/yukselt-*.jpg`
