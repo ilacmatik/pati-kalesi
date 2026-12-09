@@ -44,6 +44,11 @@ export class Sfx {
       case 'wave': this.tone(392, .25, 'sawtooth', .07); this.tone(523, .4, 'sawtooth', .07, null, .22); break;
       case 'win': [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, .3, 'triangle', .22, null, i * .12)); break;
       case 'lose': [392, 330, 262, 196].forEach((f, i) => this.tone(f, .35, 'triangle', .2, null, i * .2)); break;
+      case 'chop': this.noise(.06, .22, 900, 300, 2); this.tone(180, .05, 'triangle', .1, 120); break;
+      case 'moo': this.tone(180, .5, 'sawtooth', .05, 140); this.tone(150, .45, 'triangle', .1, 120, .05); break;
+      case 'cart': [0, .18, .36].forEach((d) => this.noise(.07, .14, 700, 300, 2, 'bandpass', d)); this.tone(880, .25, 'sine', .06, null, .4); break;
+      case 'collect': this.tone(784, .06, 'sine', .14, 1175); this.tone(1175, .08, 'sine', .1, 1568, .05); break;
+      case 'levelup': [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => this.tone(f, .28, 'triangle', .2, null, i * .09)); this.noise(.6, .08, 4000, 8000, .5, 'highpass', .3); break;
       case 'full': this.tone(220, .1, 'square', .06); break;
     }
   }

@@ -1,10 +1,45 @@
 // Pati Kalesi — krallık binaları, işçi kediler, inek, at arabası (hepsi kodla)
 import * as THREE from 'three';
-import { merge, P, S, C, B, K, Cap, T, vcMat, mesh, buildCat, rockGeo, treeGeo, COL } from './models.js';
+import { merge, P, S, C, B, K, Cap, T, vcMat, mesh, buildCat, rockGeo, treeGeo, COL, blobShadow } from './models.js';
 
 const MAT = vcMat();
 const grp = (x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); return g; };
-const M = (parts) => { const m = mesh(merge(parts), MAT); m.receiveShadow = true; return m; };
+// dipte koyulaşma (sahte ortam gölgesi): duvarların alt kısmı hafif karanlık
+function ao(geo, h = .9) {
+  const p = geo.attributes.position, c = geo.attributes.color;
+  for (let i = 0; i < p.count; i++) { const k = .68 + .32 * Math.min(1, Math.max(0, p.getY(i) / h)); c.setXYZ(i, c.getX(i) * k, c.getY(i) * k, c.getZ(i) * k); }
+  c.needsUpdate = true; return geo;
+}
+const M = (parts) => { const m = mesh(ao(merge(parts)), MAT); m.receiveShadow = true; return m; };
+
+// bina zemini: çiğnenmiş toprak / taş, altta yumuşak gölge, köşelerde çim tutamları
+const _patch = {};
+function patchTex(kind) {
+  if (_patch[kind]) return _patch[kind];
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+  const col = { toprak: [118, 86, 52], tas: [128, 120, 106], kum: [146, 122, 84] }[kind];
+  const g = x.createRadialGradient(128, 128, 30, 128, 128, 128);
+  g.addColorStop(0, `rgba(${col},.85)`); g.addColorStop(.55, `rgba(${col},.55)`); g.addColorStop(1, `rgba(${col},0)`);
+  x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+  let s = 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 260; i++) { const a = r() * 6.28, d = r() * 100, px = 128 + Math.cos(a) * d, py = 128 + Math.sin(a) * d; x.fillStyle = `rgba(${col.map((v) => v + (r() < .5 ? -30 : 25))},${.35 * (1 - d / 120)})`; x.beginPath(); x.ellipse(px, py, 2 + r() * 6, 1.5 + r() * 4, r() * 3, 0, 6.28); x.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return (_patch[kind] = t);
+}
+const GROUND = { tarla: 'toprak', oduncu: 'toprak', tasocagi: 'tas', ahir: 'toprak', pazar: 'kum', balikci: 'kum', depo: 'kum', kedievi: 'kum', suthane: 'tas', yardimci: 'kum', kule: 'kum' };
+let _tuft;
+export function groundPatch(t, size) {
+  const g = grp(), s = size * 2.6;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshLambertMaterial({ map: patchTex(GROUND[t] || 'kum'), color: 0xc8c0b0, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+  m.rotation.x = -Math.PI / 2; m.rotation.z = (size * 7) % 3; m.position.y = .011; m.receiveShadow = true; m.renderOrder = 1; g.add(m);
+  const sh = blobShadow(size * 1.05); sh.material.opacity = .85; sh.position.y = .016; sh.renderOrder = 2; g.add(sh);
+  if (t !== 'balikci') {
+    _tuft ??= merge([P(K(.05, .32, 4), 0x5f9e35, [0, .14, 0], [.2, 0, .15]), P(K(.05, .26, 4), 0x6fb43f, [.07, .12, .03], [0, 0, -.35]), P(K(.045, .22, 4), 0x4f8f2c, [-.06, .1, -.02], [.1, 0, .4]), P(S(.04, 6, 4), 0xffe066, [.05, .27, .02]), P(S(.035, 6, 4), 0xff9ec4, [-.07, .22, 0])]);
+    const n = 10, im = new THREE.InstancedMesh(_tuft, MAT, n), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
+    for (let i = 0; i < n; i++) { const a = i / n * 6.28 + size, r = size * (1.05 + (i % 3) * .12); q.setFromEuler(new THREE.Euler(0, a * 3, 0)); sc.setScalar(.8 + (i % 4) * .2); m4.compose(new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r), q, sc); im.setMatrixAt(i, m4); }
+    g.add(im);
+  }
+  return g;
+}
 
 // ---- ortak parçalar ----
 // kedi kulaklı çatı (iki yanında üçgen kulak)

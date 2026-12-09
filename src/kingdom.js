@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import * as M from './models.js';
 import { B, SLOTS, KEEP, RES, RAID, ENEMY, CASTLE } from './data.js';
 import { Economy, newWorld, fmtTime } from './economy.js';
-import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE } from './buildings3d.js';
+import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch } from './buildings3d.js';
 import { LEVELS, GATE_HALF } from './world.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -58,6 +58,7 @@ export const Kingdom = {
     if (this.keepLv !== lv) {
       if (this.keep) { this.scene.remove(this.keep); }
       this.keep = keepMesh(lv); this.keep.position.set(KEEP.x, 0, KEEP.z); this.keep.rotation.y = Math.PI / 4; this.scene.add(this.keep);
+      if (!this.keepGround) { this.keepGround = groundPatch('suthane', 1.7); this.keepGround.position.set(KEEP.x, 0, KEEP.z); this.scene.add(this.keepGround); }
       if (!this._keepCol) { this._keepCol = { x: KEEP.x, z: KEEP.z, r: 1.45 }; this.world.colliders.push(this._keepCol); }
       this.keepLv = lv;
       if (!instant) { this.keep.scale.set(1, .01, 1); this.grow(this.keep, .6); }
@@ -95,6 +96,7 @@ export const Kingdom = {
     r.pos = V(x, 0, z); r.lv = b.lv; r.site = !!b.until;
     if (r.group) this.scene.remove(r.group);
     const g = r.group = new THREE.Group(); g.position.set(x, 0, z); this.scene.add(g);
+    g.add(groundPatch(t, BUILD_SIZE[t] || 1.2));
     if (t === 'balikci') g.rotation.y = Math.atan2(4 - x, 14 - z);
     if (t === 'kule') {
       if (b.lv >= 1 && !r.tower) { r.tower = this.buildTower([x, z], instant); }
@@ -164,6 +166,9 @@ export const Kingdom = {
         if (!r.cart) { r.cart = buildCart(); this.scene.add(r.cart); }
         this.animCart(r, b, now, dt);
       }
+      // bacadan duman
+      if (b.t === 'kedievi' && b.lv >= 1 && !b.until && Math.random() < dt * 2.2) this.parts.emit(V(r.pos.x + .5, 2.2 + b.lv * .15, r.pos.z - .2), { count: 1, color: 0xeeeeee, speed: .25, life: 2.4, size: .32, grow: 2.2, gravity: -.7, drag: 1.2, up: .5, jitter: .1 });
+      if (b.t === 'ahir' && r.cows.length && Math.random() < dt * .05 && this.nearCam(r.pos, 12)) this.sfx.play('moo', 3);
       // iskele (inşaat sürerken sallanma ve toz)
       if (r.scaf && b.until) { r.scaf.rotation.y = Math.sin(this.time * 9) * .01; if (Math.random() < dt * 2) this.dust(V(r.pos.x + rnd(-1, 1), .3, r.pos.z + rnd(-1, 1)), 2, .4); }
       // kral yakınsa stoğu kendiliğinden toplar
@@ -182,6 +187,7 @@ export const Kingdom = {
     const a = w.arms[0], ph = w.phase * 5;
     if (busy && t !== 'balikci') {
       const s = Math.sin(ph); a.rotation.x = -1.2 - s * 1.0; w.body.rotation.x = Math.max(0, s) * .15;
+      if (t !== 'tarla' && Math.sin(ph - .2) < -.97 && Math.random() < .5 && this.nearCam(w.root.position, 9)) this.sfx.play('chop', .3);
       if (t !== 'tarla' && Math.sin(ph - .2) < -.97 && Math.random() < .5) this.parts.emit(V(w.root.position.x + Math.sin(w.root.rotation.y) * .5, .3, w.root.position.z + Math.cos(w.root.rotation.y) * .5), { count: 2, color: t === 'oduncu' ? 0xd6a35f : (t === 'tasocagi' ? 0xb0b2b8 : 0xffffff), speed: 2, life: .4, size: .1, gravity: 8, up: 1 });
     } else if (t === 'balikci') { a.rotation.x = -1.0 + Math.sin(w.phase * 2) * .1; }
     else { a.rotation.x = damp(a.rotation.x, -.3, 6, dt); w.body.rotation.x = 0; }
@@ -207,19 +213,38 @@ export const Kingdom = {
     U.horse.position.y = moving ? Math.abs(Math.sin(t)) * .04 : 0;
   },
 
+  nearCam(p, d) { return Math.hypot(p.x - this.camTarget.x, p.z - this.camTarget.z) < d * (this.zoom || 1); },
+  // toplanan ürünlerin ikonları uçarak üstteki sayaca girer
+  flyIcons(k, wp, n) {
+    const tgt = document.getElementById(k === 'konserve' ? 'konserve' : (k === 'odun' || k === 'tas' ? 'r-' + k : 'a-depo'));
+    if (!tgt || !RES[k]) return;
+    const s = this.project(wp), tr = tgt.getBoundingClientRect(), tx = tr.left + tr.width / 2, ty = tr.top + tr.height / 2;
+    const cnt = Math.min(7, Math.max(1, Math.ceil(n / 3)));
+    for (let i = 0; i < cnt; i++) {
+      const el = document.createElement('img'); el.src = RES[k].img; el.className = 'ucan';
+      const ox = (Math.random() - .5) * 50, oy = (Math.random() - .5) * 30;
+      el.style.transform = `translate3d(${s.x + ox}px,${s.y + oy}px,0) scale(.6)`; this.layer.appendChild(el);
+      setTimeout(() => {
+        el.style.transition = 'transform .55s cubic-bezier(.5,-0.3,.7,1), opacity .55s';
+        el.style.transform = `translate3d(${tx}px,${ty}px,0) scale(.9)`;
+        setTimeout(() => { el.remove(); const c = tgt.closest('.counter, .act-btn'); if (c) { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); } this.sfx.play('coin', .06); }, 560);
+      }, 30 + i * 70);
+    }
+  },
+
   // ======================================================== olaylar
   handleEvents() {
     const ev = this.eco.events; if (!ev.length) return;
     for (const e of ev) {
       const r = e.b && this.bm.get(e.b.id), p = r ? V(r.pos.x, 2.2, r.pos.z) : V(this.king.pos.x, 2.4, this.king.pos.z);
       if (e.type === 'done') { this.syncKingdom(); this.floaters.spawn(`${B[e.b.t].ad} hazır!`, p, 'gain', { life: 1.6, rise: 50 }); this.sfx.play('win'); this.ui.onBuilt?.(e.b); }
-      else if (e.type === 'collect') { this.floaters.spawn(`+${e.n} ${RES[e.k].ad.toLowerCase()}`, p, 'gain', { life: 1 }); this.sfx.play('pickup'); }
+      else if (e.type === 'collect') { this.floaters.spawn(`+${e.n} ${RES[e.k].ad.toLowerCase()}`, p, 'gain', { life: 1 }); this.sfx.play('collect'); this.flyIcons(e.k, p, e.n); }
       else if (e.type === 'full') { if (this.time - this._fullMsgT > 3) { this._fullMsgT = this.time; this.floaters.spawn('Depo dolu! Depoyu yükselt', V(this.king.pos.x, 2.4, this.king.pos.z), 'gain', { life: 1.6 }); this.sfx.play('full'); } }
-      else if (e.type === 'level') { this.ui.banner(`Seviye ${e.lvl}!`, `+${e.bonus} konserve ödül`, 'img/seviye.png'); this.sfx.play('win'); this.sparks.emit(V(this.king.pos.x, 1.6, this.king.pos.z), { count: 30, color: 0xffe27a, speed: 6, life: 1, size: .25, gravity: 3, up: 2 }); }
+      else if (e.type === 'level') { this.ui.banner(`Seviye ${e.lvl}!`, `+${e.bonus} konserve ödül`, 'img/seviye.png'); this.sfx.play('levelup'); this.flyIcons('konserve', V(this.king.pos.x, 1.5, this.king.pos.z), e.bonus); this.sparks.emit(V(this.king.pos.x, 1.6, this.king.pos.z), { count: 30, color: 0xffe27a, speed: 6, life: 1, size: .25, gravity: 3, up: 2 }); }
       else if (e.type === 'age') this.onAge(e.castle);
       else if (e.type === 'ageStart') { this.sfx.play('build'); this.ui.banner('Kale yükseliyor!', 'İşçiler çalışıyor…', 'img/i-kale.png'); }
-      else if (e.type === 'cartGo') { this.sfx.play('happy'); }
-      else if (e.type === 'cartBack') { this.floaters.spawn(`+${e.value} konserve`, p, 'gain', { life: 1.6, rise: 60 }); this.sfx.play('coin'); }
+      else if (e.type === 'cartGo') { this.sfx.play('cart'); }
+      else if (e.type === 'cartBack') { this.floaters.spawn(`+${e.value} konserve`, p, 'gain', { life: 1.6, rise: 60 }); this.sfx.play('cart'); this.flyIcons('konserve', p, e.value); }
       else if (e.type === 'crafted') { /* sessiz */ }
     }
     ev.length = 0; this.hud(true);
@@ -529,7 +554,7 @@ export const Kingdom = {
     this._cz = damp(this._cz ?? dist, dist, 10, dt || 1);
     this.camera.position.copy(this.camTarget).addScaledVector(this.camDir, this._cz).add(V(rnd(-s, s), rnd(-s, s), rnd(-s, s)));
     this.camera.lookAt(this.camTarget);
-    this.sun.position.set(this.camTarget.x - 10, 18, this.camTarget.z + 3); this.sun.target.position.copy(this.camTarget);
+    this.sun.position.set(this.camTarget.x - 15, 15, this.camTarget.z + 6); this.sun.target.position.copy(this.camTarget);
   },
   readKeysAny() { const k = this.keys; return k && (k.KeyA || k.KeyD || k.KeyW || k.KeyS || k.ArrowLeft || k.ArrowRight || k.ArrowUp || k.ArrowDown); },
 

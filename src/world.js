@@ -123,6 +123,7 @@ export class World {
     this.pathMeshes = {}; this.curves = {}; this.active = new Set();
     this.colliders = [];
     this.buildProps();
+    this.buildAmbience();
     this.fence = null; this.level = 0; this.anims = [];
     this.buildFence(0, false);
   }
@@ -167,6 +168,7 @@ export class World {
         const x = -34 + R() * 64, z = -44 + R() * 64, sc = sc0 + R() * scv;
         if (!ok(x, z, r * sc)) continue;
         const m = new THREE.Mesh(geo(Math.floor(R() * 99)), mat); m.position.set(x, 0, z); m.rotation.y = R() * 6; m.scale.setScalar(sc); m.castShadow = m.receiveShadow = true; s.add(m);
+        if (geo === treeGeo) (this.trees ??= []).push(m);
         placed.push([x, z, r * sc]); this.colliders.push({ x, z, r: r * sc * .8 }); n--;
       }
     };
@@ -260,7 +262,40 @@ export class World {
     } else if (old) this.scene.remove(old);
     return pieces;
   }
+  // canlılık: ağaç sallanması, göl parıltısı, bulut gölgeleri, kelebekler
+  buildAmbience() {
+    const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+    const g = x.createRadialGradient(64, 64, 4, 64, 64, 64); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.6, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+    const tex = new THREE.CanvasTexture(c);
+    this.clouds = [];
+    for (let i = 0; i < 5; i++) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: .1, depthWrite: false }));
+      m.rotation.x = -Math.PI / 2; m.position.set(-40 + i * 22, .05, -40 + ((i * 37) % 60)); m.scale.set(14 + i * 3, 9 + i * 2, 1); m.renderOrder = 1;
+      this.scene.add(m); this.clouds.push(m);
+    }
+    this.flies = [];
+    const wing = new THREE.PlaneGeometry(.16, .12); wing.translate(.08, 0, 0);
+    for (let i = 0; i < 7; i++) {
+      const col = [0xffe066, 0xff9ec4, 0xffffff, 0x9fd6ff][i % 4], m = new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide });
+      const b = new THREE.Group(), l = new THREE.Mesh(wing, m), r = new THREE.Mesh(wing, m); r.scale.x = -1; b.add(l, r); this.scene.add(b);
+      this.flies.push({ b, l, r, cx: [-4, 6, -9, 3, 10, -2, 14][i], cz: [12, 16, 18, -14, 9, 22, -6][i], ph: i * 1.7 });
+    }
+    this.t = 0;
+  }
+  ambience(dt) {
+    this.t = (this.t || 0) + dt; const t = this.t;
+    if (this.trees) for (let i = 0; i < this.trees.length; i++) { const m = this.trees[i]; m.rotation.z = Math.sin(t * 1.1 + i) * .025; m.rotation.x = Math.cos(t * .9 + i * 1.3) * .015; }
+    if (this.water) { this.water.material.emissiveIntensity = .35 + Math.sin(t * 1.5) * .08; }
+    if (this.clouds) for (const c of this.clouds) { c.position.x += dt * 1.1; c.position.z += dt * .35; if (c.position.x > 50) { c.position.x = -55; c.position.z = -45 + Math.random() * 60; } }
+    if (this.flies) for (const f of this.flies) {
+      const a = t * .5 + f.ph; f.b.position.set(f.cx + Math.sin(a) * 2.5, 1 + Math.sin(t * 2 + f.ph) * .4, f.cz + Math.sin(a * 1.7) * 1.6);
+      f.b.rotation.y = Math.atan2(Math.cos(a) * 2.5, Math.cos(a * 1.7) * 2.7);
+      const fl = Math.sin(t * 22 + f.ph) * 1.1; f.l.rotation.y = fl; f.r.rotation.y = -fl;
+    }
+  }
   update(dt, onDust) {
+    this.ambience(dt);
     for (let i = this.anims.length - 1; i >= 0; i--) {
       const a = this.anims[i]; a.t += dt;
       if (a.remove) { if (a.t >= 0) { this.scene.remove(a.remove); this.anims.splice(i, 1); } continue; }

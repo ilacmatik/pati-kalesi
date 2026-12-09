@@ -37,8 +37,8 @@ export class Game {
     s.background = new THREE.Color(0xa9d48a); s.fog = new THREE.Fog(0xa9d48a, 50, 105);
     this.camera = new THREE.PerspectiveCamera(32, 1, .5, 220);
     this.camDir = V(1, 1.72, 1).normalize(); this.camTarget = V(0, 0, 0); this.camDist = 24; this.shake = 0;
-    s.add(new THREE.HemisphereLight(0xfff3dc, 0x6f9050, 1.7));
-    const sun = this.sun = new THREE.DirectionalLight(0xffe4b8, 2.5);
+    s.add(new THREE.HemisphereLight(0xfff0d6, 0x5f8a48, 1.55));
+    const sun = this.sun = new THREE.DirectionalLight(0xffd9a0, 2.75);
     sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
     Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 75 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02;
     s.add(sun, sun.target);
