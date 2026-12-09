@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Pati Kalesi</title>
+<meta name="theme-color" content="#2b4fa8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pati Kalesi">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="icon" href="img/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<!-- Oyun arayüzü -->
+<div id="hud" class="hidden">
+  <div class="hud-left">
+    <button id="btn-ses" class="round-btn" aria-label="Ses">🔊</button>
+  </div>
+  <div class="hud-center">
+    <div id="dalga" class="pill"><span id="dalga-txt">Dalga 1/8</span><div class="bar"><i id="dalga-bar"></i></div></div>
+    <div id="boss" class="boss hidden"><span>Fare Kaptan</span><div class="bar red"><i id="boss-bar"></i></div></div>
+  </div>
+  <div class="hud-right">
+    <div class="counter"><img src="img/konserve.png" alt=""><b id="konserve">0</b></div>
+    <div class="counter"><img src="img/kilcik.png" alt=""><b id="kilcik">0</b><small id="kilcik-max">/12</small></div>
+  </div>
+  <div id="ipucu" class="ipucu hidden"></div>
+  <div id="banner" class="banner hidden"></div>
+</div>
+<div id="fx-layer"></div>
+<div id="joy" class="joy hidden"><div class="joy-knob"></div></div>
+<div id="egitim" class="egitim hidden"><img src="img/pati.png" alt=""><span>Sürükle ve yürü</span></div>
+
+<!-- Yükleme -->
+<div id="yukleme" class="screen" style="background-image:url(img/yukleme.jpg)">
+  <div class="load-box"><div class="bar big"><i id="load-bar"></i></div><p id="load-txt">Yükleniyor…</p></div>
+</div>
+
+<!-- Menü -->
+<div id="menu" class="screen hidden" style="background-image:url(img/menu.jpg)">
+  <img class="logo" src="img/logo.png" alt="Pati Kalesi">
+  <div class="menu-bottom">
+    <button id="btn-oyna" class="big-btn">OYNA</button>
+    <p id="rekor" class="rekor"></p>
+  </div>
+</div>
+
+<!-- Bilgi / sonuç penceresi -->
+<div id="modal" class="modal hidden">
+  <div class="panel">
+    <h2 id="modal-baslik"></h2>
+    <img id="modal-img" alt="">
+    <p id="modal-metin"></p>
+    <button id="modal-btn" class="big-btn small">Devam</button>
+  </div>
+</div>
+
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

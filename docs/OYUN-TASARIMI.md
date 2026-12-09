@@ -1,6 +1,6 @@
 # Pati Kalesi — Oyun Tasarım Belgesi
 
-> Durum: **Veri toplama aşaması.** Kod henüz yazılmadı.
+> Durum: **İlk oynanabilir sürüm (v1)** — Bölüm 1 Arka Bahçe, 8 dalga. Gerçek 3D, reklamdaki gibi yukarıdan çapraz kamera; karakterler ve tüm animasyon/efektler kodla. Flow görselleri menü, yükleme, bilgi pencereleri ve ikonlarda.
 
 ## 1. Özet
 Kedi krallığını farelerden ve köpeklerden koruyan, kaynak topla → taşı → alan aç → kuleler savunsun döngüsüne dayalı hybrid-casual savunma oyunu. Web tabanlı, GitHub Pages üzerinden iPhone ve Android tarayıcısında oynanır ("Ana Ekrana Ekle" ile uygulama gibi).

@@ -1,0 +1,306 @@
+// Pati Kalesi — kodla kurulan chibi 3D modeller.
+// Renkler arşivdeki Flow görsellerinden alındı (assets/arsiv/karakterler, dusmanlar).
+import * as THREE from 'three';
+
+export const COL = {
+  orange: 0xf08a2c, orangeD: 0xb9591a, cream: 0xfbe6c8, pink: 0xf3a1a6, blue: 0x2b4fa8, blueD: 0x1d3a80,
+  gold: 0xf2c14e, goldD: 0xc9922a, wood: 0xc08a50, woodD: 0x7a4e2a, eyeG: 0x49b04a, black: 0x1b1717, white: 0xffffff,
+  grey: 0x8e909a, greyL: 0xbfc1c8, greyD: 0x666a73, steel: 0x9298a2, steelD: 0x5f6570, red: 0xb81e2a, redD: 0x861521,
+  leather: 0x7b4a2b, yarn: 0x3c5daa, yarnD: 0x2b4683, bone: 0xf1e6cc,
+};
+
+// ---------- yardımcılar ----------
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _c = new THREE.Color();
+export const S = (r, w = 14, h = 10) => new THREE.SphereGeometry(r, w, h);
+export const C = (rt, rb, h, s = 12, open = false, ts = 0, tl = Math.PI * 2) => new THREE.CylinderGeometry(rt, rb, h, s, 1, open, ts, tl);
+export const B = (x, y, z) => new THREE.BoxGeometry(x, y, z);
+export const K = (r, h, s = 10) => new THREE.ConeGeometry(r, h, s);
+export const Cap = (r, l) => new THREE.CapsuleGeometry(r, l, 3, 8);
+export const T = (r, t, rs = 6, ts = 18, arc = Math.PI * 2) => new THREE.TorusGeometry(r, t, rs, ts, arc);
+export const P = (geo, color, pos = [0, 0, 0], rot = [0, 0, 0], scl = [1, 1, 1]) => ({ geo, color, pos, rot, scl });
+
+// Parçaları renkleri köşe rengi olarak taşıyan tek bir geometride birleştirir (1 çizim çağrısı).
+export function merge(parts) {
+  let total = 0; const gs = [];
+  for (const pt of parts) {
+    const g = pt.geo.index ? pt.geo.toNonIndexed() : pt.geo.clone();
+    pt.geo.dispose();
+    _e.set(pt.rot[0], pt.rot[1], pt.rot[2]); _q.setFromEuler(_e);
+    _m.compose(_p.set(pt.pos[0], pt.pos[1], pt.pos[2]), _q, _s.set(pt.scl[0], pt.scl[1], pt.scl[2]));
+    g.applyMatrix4(_m);
+    gs.push([g, pt.color]); total += g.attributes.position.count;
+  }
+  const pos = new Float32Array(total * 3), nor = new Float32Array(total * 3), col = new Float32Array(total * 3);
+  let o = 0;
+  for (const [g, color] of gs) {
+    const n = g.attributes.position.count;
+    pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3);
+    _c.set(color);
+    for (let i = 0; i < n; i++) { col[(o + i) * 3] = _c.r; col[(o + i) * 3 + 1] = _c.g; col[(o + i) * 3 + 2] = _c.b; }
+    o += n; g.dispose();
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  out.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  out.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  out.computeBoundingSphere();
+  return out;
+}
+
+export const vcMat = (o = {}) => new THREE.MeshLambertMaterial({ vertexColors: true, ...o });
+export function mesh(geo, mat, shadow = true) { const m = new THREE.Mesh(geo, mat); m.castShadow = shadow; return m; }
+function grp(x = 0, y = 0, z = 0) { const g = new THREE.Group(); g.position.set(x, y, z); return g; }
+
+// Yumuşak yuvarlak gölge (karakterlerin altına)
+let _blobTex;
+export function blobShadow(r = 0.38) {
+  if (!_blobTex) {
+    const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+    const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,.42)'); g.addColorStop(.6, 'rgba(0,0,0,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 64, 64); _blobTex = new THREE.CanvasTexture(c);
+  }
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 2), new THREE.MeshBasicMaterial({ map: _blobTex, transparent: true, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.y = 0.02; m.renderOrder = 1; return m;
+}
+
+// =====================================================================
+// KEDİ (kral, yumakçı, işçi, yavrular hep aynı iskelet)
+// =====================================================================
+export function buildCat(o) {
+  const fur = o.fur, furD = o.furD ?? fur, belly = o.belly ?? COL.cream, eye = o.eye ?? COL.eyeG;
+  const mat = vcMat();
+  const root = grp();
+  const body = grp(); root.add(body);
+  const parts = [
+    P(S(.3, 16, 12), fur, [0, .45, 0], [0, 0, 0], [1, 1.02, .92]),
+    P(S(.22), belly, [0, .42, .13], [0, 0, 0], [1, 1.15, .6]),
+    P(S(.36, 18, 14), fur, [0, .98, 0], [0, 0, 0], [1.1, .93, 1]),
+    P(S(.12), belly, [.075, .88, .29], [0, 0, 0], [1, .8, .8]),
+    P(S(.12), belly, [-.075, .88, .29], [0, 0, 0], [1, .8, .8]),
+    P(S(.08), belly, [0, .82, .27]),
+    P(S(.045, 10, 8), COL.pink, [0, .93, .37], [0, 0, 0], [1.3, .8, .8]),
+  ];
+  for (const sx of [1, -1]) {
+    parts.push(
+      P(S(.095), eye, [.14 * sx, 1.0, .305], [0, 0, 0], [.9, 1.05, .55]),
+      P(S(.06, 10, 8), COL.black, [.14 * sx, .99, .335], [0, 0, 0], [.8, 1.1, .4]),
+      P(S(.025, 8, 6), COL.white, [.115 * sx, 1.03, .36]),
+      P(K(.13, .24, 8), fur, [.21 * sx, 1.25, 0], [0, 0, -.38 * sx]),
+      P(K(.08, .15, 8), o.earIn ?? COL.pink, [.205 * sx, 1.23, .05], [0, 0, -.38 * sx]),
+    );
+  }
+  if (o.stripes) {
+    parts.push(P(S(.06, 8, 6), furD, [0, 1.31, -.02], [0, 0, 0], [.45, .25, 1.8]));
+    for (const sx of [1, -1]) parts.push(P(S(.06, 8, 6), furD, [.11 * sx, 1.29, -.02], [0, 0, .35 * sx], [.45, .25, 1.6]));
+    for (const [y, r] of [[.36, .285], [.47, .3], [.58, .27]]) parts.push(P(T(r, .026, 5, 16, Math.PI), furD, [0, y, 0], [-Math.PI / 2, 0, 0], [1, .92, 1]));
+  }
+  for (const pt of o.patches ?? []) parts.push(P(S(pt.r, 10, 8), pt.c, pt.p, [0, 0, 0], pt.s ?? [1, 1, 1]));
+  if (o.vest) parts.push(P(C(.27, .31, .34, 14, true, .3 * Math.PI, 1.4 * Math.PI), o.vest, [0, .5, 0], [0, 0, 0], [1, 1, .95]));
+  if (o.crown) {
+    parts.push(P(C(.17, .15, .11, 10), COL.gold, [0, 1.36, 0]), P(S(.035, 8, 6), 0xd8262e, [0, 1.36, .165]));
+    for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; parts.push(P(K(.045, .11, 6), COL.gold, [Math.sin(a) * .15, 1.46, Math.cos(a) * .15])); }
+  }
+  if (o.hat) parts.push(P(C(.33, .33, .03, 18), 0xe3c27a, [0, 1.3, 0]), P(C(.17, .2, .16, 14), 0xe3c27a, [0, 1.38, 0]), P(C(.205, .205, .045, 14), 0xc4322c, [0, 1.33, 0]));
+  body.add(mesh(merge(parts), mat));
+
+  // bacaklar
+  const legs = [];
+  for (const sx of [1, -1]) {
+    const pv = grp(.13 * sx, .28, 0);
+    pv.add(mesh(merge([P(Cap(.085, .12), fur, [0, -.12, 0]), P(S(.09), belly, [0, -.24, .04], [0, 0, 0], [1, .6, 1.3])]), mat));
+    root.add(pv); legs.push(pv);
+  }
+  // kollar (sağ kolda "el" bağlantı noktası)
+  const arms = [];
+  for (const sx of [1, -1]) {
+    const pv = grp(.27 * sx, .62, 0);
+    pv.add(mesh(merge([P(Cap(.07, .14), fur, [0, -.12, 0]), P(S(.075), belly, [0, -.24, 0])]), mat));
+    const hand = grp(0, -.25, 0); pv.add(hand); pv.userData.hand = hand;
+    pv.rotation.z = .25 * sx; pv.rotation.x = -.2;
+    body.add(pv); arms.push(pv);
+  }
+  // kuyruk
+  const tail = grp(0, .3, -.25);
+  const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, .08, -.18), new THREE.Vector3(.08, .3, -.28), new THREE.Vector3(.18, .48, -.22)]);
+  tail.add(mesh(merge([P(new THREE.TubeGeometry(curve, 12, .06, 6), fur), P(S(.065), furD, [.18, .48, -.22])]), mat));
+  body.add(tail);
+
+  // pelerin (çift taraflı, ayrı sallanır)
+  let cape = null;
+  if (o.cape) {
+    cape = grp(0, .78, 0);
+    const cm = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+    cape.add(mesh(merge([
+      P(C(.2, .46, .66, 22, true, .45 * Math.PI, 1.1 * Math.PI), o.cape, [0, -.33, -.02], [0, 0, 0], [1, 1, .95]),
+      P(C(.455, .465, .06, 22, true, .45 * Math.PI, 1.1 * Math.PI), COL.gold, [0, -.64, -.02], [0, 0, 0], [1, 1, .95]),
+      P(T(.21, .045, 6, 16), COL.gold, [0, 0, 0], [Math.PI / 2, 0, 0]),
+    ]), cm));
+    body.add(cape);
+  }
+  const shadow = blobShadow(.42); root.add(shadow);
+  root.scale.setScalar(o.scale ?? 1);
+  return { root, body, legs, arms, tail, cape, mat, shadow, walk: 0 };
+}
+
+export function buildKing() {
+  const c = buildCat({ fur: COL.orange, furD: COL.orangeD, stripes: true, crown: true, cape: COL.blue });
+  const sword = grp();
+  sword.add(mesh(merge([
+    P(B(.08, .5, .03), COL.wood, [0, -.3, 0]), P(K(.04, .09, 4), COL.wood, [0, -.59, 0], [Math.PI, Math.PI / 4, 0]),
+    P(B(.22, .045, .07), COL.woodD, [0, -.05, 0]), P(C(.028, .028, .13, 6), COL.woodD, [0, .03, 0]), P(S(.04, 8, 6), COL.gold, [0, .1, 0]),
+  ]), c.mat));
+  c.arms[0].userData.hand.add(sword);
+  c.sword = sword;
+  return c;
+}
+
+export function buildYumakci() {
+  const c = buildCat({ fur: 0x9a9ca3, furD: 0x6a6c74, belly: 0xe8e8ea, stripes: true, vest: COL.leather, eye: 0x9ccf4a });
+  const ball = mesh(yarnGeo(.13), vcMat());
+  ball.position.set(0, -.05, .05); c.arms[0].userData.hand.add(ball); c.ball = ball;
+  return c;
+}
+
+export function buildIsci() {
+  return buildCat({
+    fur: 0xf7f2ea, furD: 0xe8912f, belly: 0xffffff, hat: true,
+    patches: [
+      { r: .17, c: 0xe8912f, p: [-.2, 1.08, .05], s: [1, 1, 1.4] }, { r: .15, c: 0x2b2522, p: [.18, 1.12, -.1], s: [1, 1, 1.3] },
+      { r: .2, c: 0x2b2522, p: [.15, .52, -.12], s: [1, 1, .8] }, { r: .18, c: 0xe8912f, p: [-.17, .42, -.1], s: [1, 1, .8] },
+    ],
+  });
+}
+
+const KITTENS = [
+  { fur: 0xf5f3ef, furD: 0xd9d6d0, belly: 0xffffff },
+  { fur: COL.orange, furD: COL.orangeD, stripes: true },
+  { fur: 0x9a9ca3, furD: 0x6a6c74, belly: 0xe8e8ea, stripes: true },
+  { fur: 0x2c2a2e, furD: 0x1c1a1e, belly: 0x45424a, eye: 0xe8c542, earIn: 0x8a5a66 },
+];
+export function buildKitten(i) { const c = buildCat({ ...KITTENS[i % 4], scale: .62 }); return c; }
+
+// =====================================================================
+// FARE (mızrakçı / kılıçlı / kaptan) — geometriler bir kez kurulur, paylaşılır
+// =====================================================================
+const mouseGeoCache = {};
+function mouseGeos(kind) {
+  if (mouseGeoCache[kind]) return mouseGeoCache[kind];
+  const cap = kind === 'kaptan';
+  const parts = [
+    P(S(.24, 14, 10), COL.grey, [0, .32, 0], [0, 0, 0], [1, 1.05, .95]),
+    P(S(.17), COL.greyL, [0, .3, .1], [0, 0, 0], [1, 1.1, .6]),
+    P(S(.25, 16, 12), COL.grey, [0, .7, 0], [0, 0, 0], [1, .95, 1]),
+    P(K(.11, .22, 10), COL.grey, [0, .64, .27], [Math.PI / 2, 0, 0]),
+    P(S(.045, 8, 6), COL.pink, [0, .64, .39]),
+  ];
+  // kask: yarım küre + kenar + burun koruması
+  parts.push(P(new THREE.SphereGeometry(.275, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), COL.steel, [0, .78, 0], [0, 0, 0], [1, .95, 1]),P(T(.27, .035, 5, 18), COL.steelD, [0, .78, 0], [Math.PI / 2, 0, 0]), P(B(.05, .14, .04), COL.steelD, [0, .72, .262]));
+  for (const sx of [1, -1]) {
+    parts.push(
+      P(S(.045, 8, 6), COL.black, [.09 * sx, .7, .215]), P(S(.016, 6, 4), COL.white, [.08 * sx, .72, .255]),
+      P(S(.15, 12, 8), COL.grey, [.27 * sx, .86, -.02], [0, 0, -.3 * sx], [1, 1, .28]),
+      P(S(.11, 12, 8), COL.pink, [.27 * sx, .86, .02], [0, 0, -.3 * sx], [1, 1, .2]),
+    );
+  }
+  if (cap) parts.push(P(S(.05, 8, 6), COL.black, [-.09, .73, .22], [0, 0, 0], [1.2, .9, .5]), P(B(.3, .02, .02), COL.black, [0, .78, .2], [0, 0, -.35]));
+  // kırmızı sorguç (büyük, referanstaki gibi)
+  for (let i = 0; i < 8; i++) {
+    const t = -.45 + i * .3, big = 1 - Math.abs(t - .55) * .35;
+    parts.push(P(S(.085, 8, 6), i % 2 ? COL.redD : COL.red, [0, .8 + .37 * Math.cos(t), -.37 * Math.sin(t)], [-t, 0, 0], [.75 * big, 2.6 * big, 1.3 * big]));
+  }
+  if (cap) parts.push(P(C(.22, .4, .55, 16, true, .4 * Math.PI, 1.2 * Math.PI), 0x9c2a22, [0, .3, -.03]));
+  else parts.push(P(C(.22, .25, .22, 12, true, .2 * Math.PI, 1.6 * Math.PI), COL.leather, [0, .36, 0]));
+  const tc = new THREE.CatmullRomCurve3([new THREE.Vector3(0, .2, -.2), new THREE.Vector3(0, .12, -.45), new THREE.Vector3(.15, .1, -.65), new THREE.Vector3(.25, .2, -.75)]);
+  parts.push(P(new THREE.TubeGeometry(tc, 12, .025, 5), COL.pink));
+  const body = merge(parts);
+  const leg = merge([P(Cap(.05, .06), COL.pink, [0, -.08, 0]), P(S(.06), COL.pink, [0, -.15, .04], [0, 0, 0], [1, .5, 1.5])]);
+  const armL = merge([P(Cap(.045, .1), COL.grey, [0, -.08, 0]), P(S(.05), COL.pink, [0, -.16, 0])]);
+  // silah kolu
+  const a = 1.3, dir = [0, Math.cos(a), Math.sin(a)];
+  const at = (d) => [0, -.16 + dir[1] * d, dir[2] * d];
+  const w = [P(Cap(.045, .1), COL.grey, [0, -.08, 0]), P(S(.05), COL.pink, [0, -.16, 0])];
+  if (kind === 'mizrakci') w.push(P(C(.018, .018, 1.1, 6), COL.woodD, at(.25), [a, 0, 0]), P(K(.045, .16, 6), COL.steel, at(.87), [a, 0, 0]));
+  else if (kind === 'kilicli') w.push(P(B(.055, .42, .02), COL.steel, at(.3), [a, 0, 0]), P(B(.16, .03, .05), COL.woodD, at(.08), [a, 0, 0]));
+  else { // kaptan: dev çatal
+    w.push(P(C(.022, .022, 1.0, 6), 0xc9ccd2, at(.3), [a, 0, 0]), P(B(.16, .03, .02), 0xc9ccd2, at(.8), [a, 0, 0]));
+    for (const dx of [-.065, 0, .065]) { const p = at(.9); p[0] = dx; w.push(P(B(.018, .2, .018), 0xc9ccd2, p, [a, 0, 0])); }
+  }
+  const armR = merge(w);
+  // uçan kask (ölünce)
+  const hp = [P(new THREE.SphereGeometry(.275, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2), COL.steel), P(T(.27, .035, 5, 16), COL.steelD, [0, 0, 0], [Math.PI / 2, 0, 0])];
+  for (let i = 0; i < 8; i++) { const t = -.45 + i * .3; hp.push(P(S(.085, 8, 6), i % 2 ? COL.redD : COL.red, [0, .02 + .37 * Math.cos(t), -.37 * Math.sin(t)], [-t, 0, 0], [.75, 2.6, 1.3])); }
+  const helmet = merge(hp);
+  return (mouseGeoCache[kind] = { body, leg, armL, armR, helmet });
+}
+
+export function buildMouse(kind) {
+  const g = mouseGeos(kind);
+  const mat = vcMat({ emissive: 0xffffff, emissiveIntensity: 0 });
+  const root = grp(); const body = grp(); root.add(body);
+  body.add(mesh(g.body, mat, false));
+  const legs = [];
+  for (const sx of [1, -1]) { const pv = grp(.1 * sx, .18, 0); pv.add(mesh(g.leg, mat, false)); root.add(pv); legs.push(pv); }
+  const armR = grp(.22, .42, .05); armR.add(mesh(g.armR, mat, false)); body.add(armR);
+  const armL = grp(-.22, .42, 0); armL.add(mesh(g.armL, mat, false)); armL.rotation.z = -.3; body.add(armL);
+  const shadow = blobShadow(.36); root.add(shadow);
+  if (kind === 'kaptan') root.scale.setScalar(1.55);
+  return { root, body, legs, armR, armL, mat, shadow };
+}
+export function helmetGeo(kind = 'mizrakci') { return mouseGeos(kind).helmet; }
+
+// =====================================================================
+// EŞYALAR
+// =====================================================================
+export function yarnGeo(r = .12) {
+  return merge([P(S(r, 14, 10), COL.yarn), P(T(r * .98, r * .1, 4, 20), COL.yarnD, [0, 0, 0], [.6, 0, 0]), P(T(r * .98, r * .1, 4, 20), COL.yarnD, [0, 0, 0], [-.5, .9, 0]), P(T(r * .98, r * .1, 4, 20), COL.yarnD, [0, 0, 0], [1.5, .3, 0])]);
+}
+export function kilcikGeo() {
+  const p = [P(B(.38, .035, .035), COL.bone), P(S(.08, 10, 8), COL.bone, [.22, 0, 0], [0, 0, 0], [1.1, .8, .55]), P(K(.075, .11, 3), COL.bone, [-.23, 0, 0], [0, 0, Math.PI / 2]),
+    P(S(.016, 6, 4), COL.black, [.24, .03, .04])];
+  for (let i = 0; i < 5; i++) p.push(P(B(.03, .03, .17 - Math.abs(i - 2) * .02), COL.bone, [-.12 + i * .065, 0, 0], [0, -.25, 0]));
+  return merge(p);
+}
+export function coinGeo() {
+  return merge([P(C(.17, .17, .06, 18), COL.gold), P(C(.115, .115, .065, 18), COL.goldD), P(C(.06, .07, .07, 10), 0xf7d77a, [0, 0, 0], [0, 0, 0], [1.4, 1, .8])]);
+}
+export const coinMat = () => new THREE.MeshStandardMaterial({ vertexColors: true, metalness: .35, roughness: .35, emissive: 0x4a3200, emissiveIntensity: .6 });
+
+// Tırmalama kulesi (okçu kulesi karşılığı)
+export function buildCatTree() {
+  const carpet = 0x8c6bb1, carpetD = 0x6e5391, sisal = 0xd8c49a, sisalD = 0xb39f72;
+  const p = [P(C(.62, .68, .14, 18), carpet, [0, .07, 0]), P(C(.14, .14, 1.9, 12), sisal, [0, 1.05, 0]), P(C(.13, .13, 1.1, 10), sisal, [.32, .7, .15]),
+    P(C(.42, .42, .1, 16), carpet, [.3, 1.2, .1]), P(C(.62, .62, .14, 20), carpet, [0, 2.0, 0]), P(T(.62, .05, 6, 24), carpetD, [0, 2.07, 0], [Math.PI / 2, 0, 0]),
+    P(C(.004, .004, .3, 4), 0xffffff, [-.45, 1.82, 0]), P(S(.08, 10, 8), 0xff7fb0, [-.45, 1.65, 0])];
+  for (let i = 0; i < 7; i++) p.push(P(T(.142, .016, 4, 16), sisalD, [0, .3 + i * .23, 0], [Math.PI / 2, 0, 0]));
+  const m = mesh(merge(p), vcMat()); m.receiveShadow = true; return m;
+}
+
+// Tezgah: tenteli pazar tezgahı
+export function buildTezgah() {
+  const p = [P(B(2.1, .1, .85), 0xa8743f, [0, .78, 0]), P(B(2.1, .5, .06), 0x8d5c2f, [0, .5, .4])];
+  for (const x of [-.95, .95]) for (const z of [-.35, .35]) p.push(P(B(.1, .78, .1), 0x7a5230, [x, .39, z]));
+  for (const x of [-1, 1]) p.push(P(B(.09, 2.2, .09), 0x7a5230, [x, 1.1, -.4]), P(B(.07, 1.7, .07), 0x7a5230, [x, .85, .45]));
+  for (let i = 0; i < 9; i++) p.push(P(B(.26, .05, 1.15), i % 2 ? 0xffffff : 0xd8342c, [-1.04 + i * .26, 2.02, .02], [-.32, 0, 0]));
+  for (let i = 0; i < 9; i++) p.push(P(K(.13, .16, 3), i % 2 ? 0xffffff : 0xd8342c, [-1.04 + i * .26, 1.76, .58], [Math.PI, 0, 0]));
+  const m = mesh(merge(p), vcMat()); m.receiveShadow = true; return m;
+}
+
+// Ağaç / çalı / taş
+export function treeGeo(seed = 0) {
+  const r = (a) => ((Math.sin(seed * 91.7 + a * 13.1) * 43758.5) % 1 + 1) % 1;
+  const p = [P(C(.16, .24, 1.4, 8), 0x7b5233, [0, .7, 0])];
+  for (let i = 0; i < 5; i++) p.push(P(new THREE.IcosahedronGeometry(.75 + r(i) * .35, 1), [0x5d9e3c, 0x6fb245, 0x4f8c34][i % 3], [(r(i + 9) - .5) * 1.1, 1.8 + r(i + 3) * .8, (r(i + 5) - .5) * 1.1]));
+  return merge(p);
+}
+export function bushGeo(seed = 0) {
+  const r = (a) => ((Math.sin(seed * 51.3 + a * 7.7) * 43758.5) % 1 + 1) % 1;
+  const p = [];
+  for (let i = 0; i < 4; i++) p.push(P(new THREE.IcosahedronGeometry(.32 + r(i) * .15, 1), 0x5f9f3a, [(r(i + 1) - .5) * .8, .3, (r(i + 2) - .5) * .6]));
+  const fc = [0xff6f91, 0xffd23c, 0xffffff, 0xb07cff][Math.floor(r(9) * 4)];
+  for (let i = 0; i < 6; i++) p.push(P(S(.06, 6, 4), fc, [(r(i + 11) - .5) * .9, .45 + r(i + 4) * .2, (r(i + 6) - .5) * .7]));
+  return merge(p);
+}
+export function rockGeo(seed = 0) {
+  const r = (a) => ((Math.sin(seed * 31.3 + a * 5.7) * 43758.5) % 1 + 1) % 1;
+  return merge([P(new THREE.DodecahedronGeometry(.4, 0), 0xa9a49a, [0, .2, 0], [r(1), r(2), 0], [1.2, .7, 1]), P(new THREE.DodecahedronGeometry(.22, 0), 0xbab5ab, [.4, .12, .15], [r(3), 0, r(4)])]);
+}
