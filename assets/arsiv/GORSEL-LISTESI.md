@@ -112,7 +112,7 @@ Diğer tüm karakterler kodla canlandırılır: zıplayarak yürüme, sallanma, 
 - [x] Yükleme ekranı, dikey (#40) → `ekranlar/yukleme.jpg` (kare hali: `ekranlar/yukleme-kare.jpg`)
 - [x] Ana menü arka planı, dikey (#41) → `ekranlar/menu-dikey.jpg`
 - [x] Kral portreleri: mutlu, şaşkın, kararlı, üzgün (#42–#45) → `karakterler/portre-*.jpg`
-- [x] Kral Buldok portresi (#46) → `dusmanlar/portre-buldok.jpg` (fazla gerçekçi; istenirse çizgi film haliyle yenilenecek)
+- [x] Kral Buldok portresi (#46) → `dusmanlar/portre-buldok.jpg` (çizgi film hali; gerçekçi olan yedek: `dusmanlar/portre-buldok-gercekci.jpg`)
 - [x] Çevrimdışı kazanç (#47) → `ekranlar/cevrimdisi.jpg`
 - [x] Ahşap pencere çerçevesi (#48) → `ekranlar/panel-ahsap.jpg`
 - [x] Üç yıldız (#49) → `ikonlar/yildizlar.jpg`
