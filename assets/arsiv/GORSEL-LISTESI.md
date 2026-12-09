@@ -132,4 +132,4 @@ Promptlar: [ASAMA-2-PROMPTLAR.md](ASAMA-2-PROMPTLAR.md)
 - [x] #62–#71 ikonlar (havuc, marul, odun, tas, balik, peynir, yogurt, sut-kovasi, tohum, uretim-saati)
 - [x] #72–#80 bina kartları (yapilar/: tarla, pazar-at-arabasi, ahir, suthane, peynir-yogurt-atolyesi, odun-kampi, tas-ocagi, balikci-iskelesi, yardimci-evi)
 - [x] #81–#83 harita ve bölgeler (ekranlar/harita-krallik, sahneler/bolge-gol, sahneler/bolge-dag-maden)
-- [ ] #84–#86 olay ekranları
+- [x] #84–#86 olay ekranları (sahneler/kapi-kirildi, bol-hasat, yardimcilar-isbasinda)
