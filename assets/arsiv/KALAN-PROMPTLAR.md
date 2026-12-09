@@ -175,3 +175,59 @@ Dust slowly settles around the collapsed cardboard keep, a few torn cardboard pi
 ```
 Magical upgrade transformation: golden sparkles swirl around the cardboard keep and it transforms into the wooden keep, short burst of light, static camera, no text
 ```
+
+## H. Arayüz ve açılış görselleri
+
+### Açılış
+**#39 Uygulama ikonu (iPhone ana ekran)** — [Ingredients: karakterler/kral-tekir-ana.jpg]
+```
+Mobile app icon, close-up of the adorable orange tabby cat king face with big green eyes and a small golden crown, happy expression, centered, filling the frame, rich royal blue background with soft radial glow, Pixar-style 3D, square, no text
+```
+**#40 Yükleme ekranı (dikey)** — [Ingredients: karakterler/kral-tekir-ana.jpg]
+```
+Pixar-style 3D animated scene, vertical 9:16, the orange tabby cat king peeking curiously out of a cardboard box at the bottom of the frame, soft warm backyard background with bokeh lights, large empty calm sky area in the upper two thirds, cozy and inviting, no text
+```
+**#41 Ana menü arka planı (dikey)** — [Ingredients: sahneler/menu-arka-bahce.jpg]
+```
+Pixar-style 3D animated scene, vertical 9:16, cozy sunny backyard with a cute cardboard cat castle in the middle distance, small cats with yarn balls on the towers, flowers and wooden fence, soft blue sky with fluffy clouds taking the top third, calm grassy foreground at the bottom third, warm golden hour light, no text
+```
+
+### Rehber konuşmaları (kral portreleri) — hepsinde [Ingredients: karakterler/kral-tekir-ana.jpg]
+**#42 Mutlu**
+```
+Pixar-style 3D portrait, head and shoulders of the orange tabby cat king with golden crown and blue cape, big happy smile, eyes sparkling, facing slightly right, plain white background, no text
+```
+**#43 Şaşkın**
+```
+Pixar-style 3D portrait, head and shoulders of the orange tabby cat king with golden crown and blue cape, surprised expression, wide eyes and open mouth, ears up, facing slightly right, plain white background, no text
+```
+**#44 Kararlı**
+```
+Pixar-style 3D portrait, head and shoulders of the orange tabby cat king with golden crown and blue cape, determined brave expression, small frown, raising wooden sword, facing slightly right, plain white background, no text
+```
+**#45 Üzgün**
+```
+Pixar-style 3D portrait, head and shoulders of the orange tabby cat king with golden crown and blue cape, sad teary eyes, ears down, facing slightly right, plain white background, no text
+```
+**#46 Boss uyarısı: Kral Buldok portresi** — [Ingredients: dusmanlar/buldok-komutan-madalyali.jpg]
+```
+Pixar-style 3D portrait, head and shoulders of the grumpy bulldog general with dented iron helmet, spiked collar and medal, angry growl showing small fangs, facing slightly left, plain white background, no text
+```
+
+### Açılır pencereler
+**#47 Çevrimdışı kazanç** — [Ingredients: karakterler/kral-tekir-ana.jpg]
+```
+Pixar-style 3D illustration, the orange tabby cat king sleeping peacefully curled up in a cardboard box, a big pile of golden fish cans next to him that his worker cats collected, little Z letters floating, soft moonlight, plain white background, no text except Z letters
+```
+**#48 Ahşap pencere çerçevesi**
+```
+Game UI panel, an empty rectangular wooden sign board frame with rounded corners, thick warm wooden border with small golden paw-shaped corner rivets, flat plain cream colored center area, front view, Pixar-style 3D, plain white background, no text
+```
+**#49 Üç yıldız (bölüm puanı)**
+```
+Pixar-style 3D game icon set, three glossy golden stars in a gentle arc, the middle one slightly larger, each star with a tiny paw print embossed, soft sparkle, plain white background, no text
+```
+**#50 Dokun işareti (eğitim)** — [Ingredients: karakterler/kral-tekir-ana.jpg]
+```
+Pixar-style 3D game icon, a cute orange cat paw pointing down with one toe extended like tapping, soft pink paw pads, small motion lines, plain white background, no text
+```
