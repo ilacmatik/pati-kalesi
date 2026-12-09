@@ -53,6 +53,13 @@ $('btn-ses').textContent = sfx.muted ? '🔇' : '🔊';
 $('btn-ses').addEventListener('click', () => { sfx.unlock(); $('btn-ses').textContent = sfx.toggle() ? '🔇' : '🔊'; });
 addEventListener('pointerdown', () => sfx.unlock(), { once: true });
 document.addEventListener('visibilitychange', () => { if (!game) return; if (document.hidden) { game._wasPaused = game.paused; game.paused = true; } else if ($('modal').classList.contains('hidden')) { game.paused = false; game.last = performance.now(); } });
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+export const SURUM = 'v3';
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  const hadCtrl = !!navigator.serviceWorker.controller; let reloaded = false;
+  // yeni sürüm devreye girince sayfayı bir kez yenile (eski kod hafızada kalmasın)
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadCtrl && !reloaded) { reloaded = true; location.reload(); } });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => r.update());
+}
+$('surum').textContent = SURUM;
 
 boot();

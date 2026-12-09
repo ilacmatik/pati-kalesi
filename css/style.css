@@ -97,3 +97,5 @@ canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block;
   .panel { flex-direction: column; max-height: 96vh; padding: 22px 30px 20px; }
   .panel img { max-height: 34vh; }
 }
+
+.surum { position: absolute; right: calc(env(safe-area-inset-right) + 10px); bottom: calc(env(safe-area-inset-bottom) + 8px); font-size: 13px; font-weight: 800; opacity: .75; text-shadow: 0 1px 2px #000; }
