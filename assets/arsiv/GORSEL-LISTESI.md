@@ -57,8 +57,8 @@ Not: Oyun zemini tek büyük yüzey olarak kodla çizilir; seamless doku izometr
 - [ ] Yıkılmış kale (yenilgi ekranı) → `kale/kale-yenilgi.jpg`
 
 ## Adım 4 — Yapılar
-- [ ] Satış tezgahı → `yapilar/tezgah.jpg`
-- [ ] Balık deposu → `yapilar/depo.jpg`
+- [x] Satış tezgahı → `yapilar/tezgah.jpg`
+- [x] Balık deposu → `yapilar/depo.jpg`
 
 ## Adım 5 — İkonlar
 - [x] Konserve (düz) → `ikonlar/konserve-duz.jpg`
