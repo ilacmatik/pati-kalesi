@@ -3,7 +3,7 @@ import { Game, WAVES } from './game.js';
 import { Sfx } from './audio.js';
 import { Save } from './save.js';
 
-export const SURUM = 'v5';
+export const SURUM = 'v6';
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -46,7 +46,7 @@ function showMenu() {
   const u = Save.user;
   $('giris').classList.toggle('hidden', !!u); $('oyuncu').classList.toggle('hidden', !u);
   if (!u) { setMode(Save.hasUsers() ? 'login' : 'register'); return; }
-  $('o-ad').textContent = u.name;
+  $('o-ad').textContent = u.name + (u.uid ? ' ☁️' : '');
   const cp = u.checkpoint;
   $('btn-devam').classList.toggle('hidden', !cp);
   if (cp) $('btn-devam').textContent = `DEVAM · Saldırı ${cp.wave + 1}`;
@@ -66,7 +66,9 @@ function setMode(m) {
 $('g-mod').onclick = () => setMode(mode === 'login' ? 'register' : 'login');
 $('giris').onsubmit = async (e) => {
   e.preventDefault(); sfx.unlock();
+  const btn = $('g-giris'), txt = btn.textContent; btn.disabled = true; btn.textContent = 'Bağlanıyor…';
   const err = mode === 'login' ? await Save.login($('g-ad').value, $('g-sifre').value) : await Save.register($('g-ad').value, $('g-sifre').value);
+  btn.disabled = false; btn.textContent = txt;
   if (err) { $('g-hata').textContent = err; return; }
   $('g-sifre').value = ''; showMenu();
 };

@@ -1,9 +1,12 @@
-// Kayıt: hesaplar ve ilerleme bu cihazda (localStorage) tutulur.
+// Kayıt: hesaplar ve ilerleme telefonda (localStorage) tutulur; Firebase ayarlıysa buluta da yazılır.
 // Her kaydın sürüm numarası (v) vardır; oyun güncellenince migrate() eski kaydı
-// yeni biçime çevirir, hiçbir şey silinmez. İleride Firebase'e aynı yapı taşınacak.
+// yeni biçime çevirir, hiçbir şey silinmez.
+import { cloudEnabled, cloudRegister, cloudLogin, cloudSave, cloudLogout } from './cloud.js';
+
 const KEY = 'pk_db';
 const V = 3;
-const USER_DEF = { name: '', pass: '', created: 0, best: 0, won: false, tutorialDone: false, kills: 0, games: 0, checkpoint: null, lastDaily: '', streak: 0, bonus: 0 };
+const USER_DEF = { name: '', pass: '', uid: '', created: 0, updated: 0, best: 0, won: false, tutorialDone: false, kills: 0, games: 0, checkpoint: null, lastDaily: '', streak: 0, bonus: 0 };
+const SYNC = ['name', 'created', 'updated', 'best', 'won', 'tutorialDone', 'kills', 'games', 'checkpoint', 'lastDaily', 'streak', 'bonus'];
 
 function read() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
 
@@ -30,28 +33,61 @@ async function hash(name, pass) {
   let h = 5381; for (const c of data) h = ((h << 5) + h + c) | 0; return 'd' + (h >>> 0).toString(16); // eski tarayıcı yedeği
 }
 const keyOf = (n) => n.trim().toLocaleLowerCase('tr');
+const pick = (u) => Object.fromEntries(SYNC.map((k) => [k, u[k] ?? null]));
+let syncT = 0;
+function pushCloud(u, now) {
+  if (!u?.uid) return;
+  clearTimeout(syncT);
+  const go = () => cloudSave(u.uid, { v: V, ...pick(u) });
+  if (now) go(); else syncT = setTimeout(go, 1500);
+}
 
 export const Save = {
   get user() { return db.users[db.current] || null; },
+  get cloud() { return cloudEnabled(); },
   hasUsers() { return Object.keys(db.users).length > 0; },
   async register(name, pass) {
     name = name.trim();
     if (name.length < 2) return 'Kullanıcı adı en az 2 harf olmalı';
-    if (pass.length < 3) return 'Şifre en az 3 karakter olmalı';
+    const min = cloudEnabled() ? 6 : 3;
+    if (pass.length < min) return `Şifre en az ${min} karakter olmalı`;
     const k = keyOf(name);
-    if (db.users[k]) return 'Bu isim alınmış, başka bir isim dene';
-    db.users[k] = { ...USER_DEF, name, pass: await hash(name, pass), created: Date.now() };
+    if (db.users[k]) return 'Bu isim bu telefonda zaten var, giriş yap';
+    let uid = '';
+    if (cloudEnabled()) {
+      const r = await cloudRegister(name, pass);
+      if (r.error) return r.error;
+      if (r.offline) return 'Hesap açmak için internet gerekli';
+      uid = r.uid;
+    }
+    db.users[k] = { ...USER_DEF, name, uid, pass: await hash(name, pass), created: Date.now(), updated: Date.now() };
     if (db.legacy) { Object.assign(db.users[k], db.legacy); delete db.legacy; }
-    db.current = k; write(); return null;
+    db.current = k; write(); pushCloud(db.users[k], true); return null;
   },
   async login(name, pass) {
-    const u = db.users[keyOf(name)];
-    if (!u) return 'Böyle bir hesap yok. Yeni hesap açabilirsin';
-    if (u.pass !== await hash(u.name, pass)) return 'Şifre yanlış';
-    db.current = keyOf(name); write(); return null;
+    const k = keyOf(name);
+    let local = db.users[k];
+    if (cloudEnabled()) {
+      const r = await cloudLogin(name, pass);
+      if (r.error) return r.error;
+      if (!r.offline) {
+        // başka telefonda açılmış hesap olabilir: buluttaki kayıt daha yeniyse onu al
+        const base = local || { ...USER_DEF, name: name.trim(), created: Date.now() };
+        const cloudData = r.data || {};
+        const merged = (cloudData.updated || 0) > (base.updated || 0) ? { ...base, ...pick({ ...USER_DEF, ...cloudData }) } : base;
+        db.users[k] = { ...USER_DEF, ...merged, uid: r.uid, pass: await hash(merged.name || name, pass) };
+        db.current = k; write();
+        if ((cloudData.updated || 0) < (db.users[k].updated || 0) || !r.data) pushCloud(db.users[k], true);
+        return null;
+      }
+      // çevrimdışı: telefondaki kayıtla devam
+    }
+    if (!local) return cloudEnabled() ? 'İnternet yok ve bu hesap bu telefonda kayıtlı değil' : 'Böyle bir hesap yok. Yeni hesap açabilirsin';
+    if (local.pass !== await hash(local.name, pass)) return 'Şifre yanlış';
+    db.current = k; write(); return null;
   },
-  logout() { db.current = ''; write(); },
-  update(fn) { const u = this.user; if (!u) return; fn(u); write(); },
+  logout() { pushCloud(this.user, true); db.current = ''; write(); cloudLogout(); },
+  update(fn) { const u = this.user; if (!u) return; fn(u); u.updated = Date.now(); write(); pushCloud(u); },
   // günlük ödül: her yeni günde bir kez, art arda gelince büyür
   daily() {
     const u = this.user; if (!u) return 0;
@@ -60,6 +96,6 @@ export const Save = {
     const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
     u.streak = u.lastDaily === y ? Math.min(u.streak + 1, 7) : 1;
     u.lastDaily = today;
-    const gift = 10 + u.streak * 5; u.bonus += gift; write(); return gift;
+    const gift = 10 + u.streak * 5; u.bonus += gift; u.updated = Date.now(); write(); pushCloud(u); return gift;
   },
 };
