@@ -87,7 +87,7 @@ Not: #4–#6 çim/çitli diorama yerine taş zeminli tek bina olarak çıktı. B
 - [x] Bölüm 1 bitiş: bahçe kurtarıldı → `sahneler/bolum-1-son.jpg`
 - [x] Bölüm 2 girişi: Mahalle Sokağı → `sahneler/bolum-2-sokak.jpg`
 - [x] Bölüm 3 girişi: Balıkçı Limanı → `sahneler/bolum-3-liman.jpg`
-- [ ] Bölüm 4 girişi: Çiftlik (#27) → `sahneler/bolum-4-ciftlik.jpg`
+- [x] Bölüm 4 girişi: Çiftlik (#27) → `sahneler/bolum-4-ciftlik.jpg`
 - [x] Final: Kral Buldok ile yüzleşme → `sahneler/final.jpg`
 - [x] Mutlu son → `sahneler/mutlu-son.jpg`
 
