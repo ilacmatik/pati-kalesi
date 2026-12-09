@@ -116,7 +116,7 @@ Diğer tüm karakterler kodla canlandırılır: zıplayarak yürüme, sallanma, 
 - [x] Çevrimdışı kazanç (#47) → `ekranlar/cevrimdisi.jpg`
 - [x] Ahşap pencere çerçevesi (#48) → `ekranlar/panel-ahsap.jpg`
 - [x] Üç yıldız (#49) → `ikonlar/yildizlar.jpg`
-- [x] Dokun işareti (#50) → `ikonlar/dokun-pati.jpg` (arkasında beyaz kare var)
+- [x] Dokun işareti (#50) → `ikonlar/dokun-pati-2.jpg` (pelerinli), arka planı silinmiş hali: `ikonlar/dokun-pati-kesilmis.png`
 
 Kodla yapılacaklar (görsel gerekmez): butonlar, can/ilerleme barları, sayılar, joystick, yazılar, ayarlar menüsü, ses/müzik düğmeleri, geçiş efektleri.
 
