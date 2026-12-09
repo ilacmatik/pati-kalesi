@@ -74,12 +74,12 @@ Not: #4–#6 çim/çitli diorama yerine taş zeminli tek bina olarak çıktı. B
 
 ## Adım 6 — Ekranlar
 - [x] Menü arka planı → `sahneler/menu-arka-bahce.jpg`
-- [ ] Logo "Pati Kalesi" → `ekranlar/logo.jpg`
-- [ ] Zafer ekranı (dalga kazanıldı) → `ekranlar/zafer.jpg`
-- [ ] Yenilgi ekranı (kale düştü) → `ekranlar/yenilgi.jpg`
-- [ ] Seviye atladı / yeni alan açıldı → `ekranlar/seviye.jpg`
-- [ ] Günlük ödül → `ekranlar/gunluk-odul.jpg`
-- [ ] Bölüm haritası (5 bölge) → `ekranlar/harita.jpg`
+- [x] Logo "Pati Kalesi" → `ekranlar/logo.jpg`
+- [x] Zafer ekranı → `ekranlar/zafer.jpg`
+- [x] Yenilgi ekranı → `ekranlar/yenilgi.jpg`
+- [x] Yeni alan açıldı → `ekranlar/yeni-alan.jpg`
+- [x] Günlük ödül → `ekranlar/gunluk-odul.jpg`
+- [x] Bölüm haritası (3D, ana) → `ekranlar/harita.jpg` / çizim stili yedek → `ekranlar/harita-cizim.jpg`
 
 ## Adım 7 — Hikaye sahneleri
 - [x] Açılış A (ağlayan kral, yazılı) → `sahneler/hikaye-acilis-a.jpg`
