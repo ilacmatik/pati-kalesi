@@ -84,10 +84,12 @@ Not: #4–#6 çim/çitli diorama yerine taş zeminli tek bina olarak çıktı. B
 ## Adım 7 — Hikaye sahneleri
 - [x] Açılış A (ağlayan kral, yazılı) → `sahneler/hikaye-acilis-a.jpg`
 - [x] Açılış B (kılıçlı, yazısız) → `sahneler/hikaye-acilis-b-kilicli.jpg` ⭐ tercih
-- [ ] Bölüm 1 bitiş: bahçe kurtarıldı → `sahneler/bolum-1-son.jpg`
-- [ ] Bölüm 2–4 girişleri (sokak, liman, çiftlik) → `sahneler/bolum-2-giris.jpg` …
-- [ ] Final: Kral Buldok ile yüzleşme → `sahneler/final.jpg`
-- [ ] Mutlu son → `sahneler/mutlu-son.jpg`
+- [x] Bölüm 1 bitiş: bahçe kurtarıldı → `sahneler/bolum-1-son.jpg`
+- [x] Bölüm 2 girişi: Mahalle Sokağı → `sahneler/bolum-2-sokak.jpg`
+- [x] Bölüm 3 girişi: Balıkçı Limanı → `sahneler/bolum-3-liman.jpg`
+- [ ] Bölüm 4 girişi: Çiftlik (#27) → `sahneler/bolum-4-ciftlik.jpg`
+- [x] Final: Kral Buldok ile yüzleşme → `sahneler/final.jpg`
+- [x] Mutlu son → `sahneler/mutlu-son.jpg`
 
 ## Adım 8 — Animasyon videoları (Flow video → kareler → sprite animasyonu)
 Beyaz arka plan, sabit kamera, yandan görünüş, döngülü. Videoları ben karelere bölüp arka planı silerim.
