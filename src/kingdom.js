@@ -215,9 +215,9 @@ export const Kingdom = {
       if (e.type === 'done') { this.syncKingdom(); this.floaters.spawn(`${B[e.b.t].ad} hazır!`, p, 'gain', { life: 1.6, rise: 50 }); this.sfx.play('win'); this.ui.onBuilt?.(e.b); }
       else if (e.type === 'collect') { this.floaters.spawn(`+${e.n} ${RES[e.k].ad.toLowerCase()}`, p, 'gain', { life: 1 }); this.sfx.play('pickup'); }
       else if (e.type === 'full') { if (this.time - this._fullMsgT > 3) { this._fullMsgT = this.time; this.floaters.spawn('Depo dolu! Depoyu yükselt', V(this.king.pos.x, 2.4, this.king.pos.z), 'gain', { life: 1.6 }); this.sfx.play('full'); } }
-      else if (e.type === 'level') { this.ui.banner(`Seviye ${e.lvl}!`, `+${e.bonus} konserve ödül`); this.sfx.play('win'); this.sparks.emit(V(this.king.pos.x, 1.6, this.king.pos.z), { count: 30, color: 0xffe27a, speed: 6, life: 1, size: .25, gravity: 3, up: 2 }); }
+      else if (e.type === 'level') { this.ui.banner(`Seviye ${e.lvl}!`, `+${e.bonus} konserve ödül`, 'img/seviye.png'); this.sfx.play('win'); this.sparks.emit(V(this.king.pos.x, 1.6, this.king.pos.z), { count: 30, color: 0xffe27a, speed: 6, life: 1, size: .25, gravity: 3, up: 2 }); }
       else if (e.type === 'age') this.onAge(e.castle);
-      else if (e.type === 'ageStart') { this.sfx.play('build'); this.ui.banner('Kale yükseliyor!', 'İşçiler çalışıyor…'); }
+      else if (e.type === 'ageStart') { this.sfx.play('build'); this.ui.banner('Kale yükseliyor!', 'İşçiler çalışıyor…', 'img/i-kale.png'); }
       else if (e.type === 'cartGo') { this.sfx.play('happy'); }
       else if (e.type === 'cartBack') { this.floaters.spawn(`+${e.value} konserve`, p, 'gain', { life: 1.6, rise: 60 }); this.sfx.play('coin'); }
       else if (e.type === 'crafted') { /* sessiz */ }
@@ -247,7 +247,7 @@ export const Kingdom = {
         else if (st >= 1) {
           const k = b.bag ? Object.keys(b.bag).find((q) => b.bag[q] >= 1) : d.prod?.res;
           html = `<img src="${RES[k].img}"><b>${st}</b>`; cls = st >= eco.bufCap(b) ? 'hazir dolu' : 'hazir';
-        } else if (d.worker && !(b.w > 0)) { html = '<b>👥 İşçi yok</b>'; cls = 'uyari'; }
+        } else if (d.worker && !(b.w > 0)) { html = '<img src="img/i-isci.png"><b>İşçi yok</b>'; cls = 'uyari'; }
         else if (d.market && b.cart) { html = `<img src="img/r-saat.png"><span>${fmtTime((b.cart.until - now) / 1000)}</span>`; }
         else if (d.market && eco.cartLoad()?.value) { html = '<b>🐴 Gönder</b>'; cls = 'hazir'; }
       }

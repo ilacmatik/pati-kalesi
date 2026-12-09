@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="icon" href="img/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/style.css?v=11">
+<link rel="stylesheet" href="css/style.css?v=12">
 <script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
 </head>
 <body>
@@ -23,7 +23,7 @@
   <div class="hud-left">
     <button id="btn-menu" class="round-btn" aria-label="Menü">⏸</button>
     <div id="seviye" class="seviye" title="Krallık seviyesi"><b id="lvl">1</b><div class="xp"><i id="xp-bar"></i></div></div>
-    <div class="nufus" title="İşçiler (çalışan/toplam)">👥<b id="pop">0/0</b></div>
+    <div class="nufus" title="İşçiler (çalışan/toplam)"><img src="img/i-isci.png" alt=""><b id="pop">0/0</b></div>
   </div>
   <div class="hud-center">
     <div id="dalga" class="pill"><span id="dalga-txt">Hazırlan</span><div class="bar"><i id="dalga-bar"></i></div>
@@ -42,9 +42,9 @@
     <button id="z-kral" class="round-btn" aria-label="Krala dön">👑</button>
   </div>
   <div class="hud-actions">
-    <button id="a-insa" class="act-btn"><span>🔨</span>İnşa</button>
-    <button id="a-kale" class="act-btn"><span>🏰</span>Kale</button>
-    <button id="a-depo" class="act-btn"><span>📦</span>Depo</button>
+    <button id="a-insa" class="act-btn"><img src="img/i-insa.png" alt="">İnşa</button>
+    <button id="a-kale" class="act-btn"><img src="img/i-kale.png" alt="">Kale</button>
+    <button id="a-depo" class="act-btn"><img src="img/i-depo.png" alt="">Depo</button>
   </div>
   <div id="ipucu" class="ipucu hidden"></div>
   <div id="banner" class="banner hidden"></div>
@@ -114,6 +114,6 @@
   </div>
 </div>
 
-<script type="module" src="src/main.js?v=11"></script>
+<script type="module" src="src/main.js?v=12"></script>
 </body>
 </html>

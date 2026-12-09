@@ -227,3 +227,8 @@ canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block;
 .q .qi img { width: 22px; }
 @media (orientation: landscape) and (max-height: 500px) { .sheet { left: auto; width: min(520px, 60vw); max-height: 92vh; } .act-btn { width: 54px; height: 54px; } }
 .sec img.yakinda { width: 100%; max-width: 260px; display: block; margin: 0 auto 6px; border-radius: 14px; filter: saturate(.85); }
+
+.act-btn img { width: 36px; height: 34px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,0,.3)); }
+.nufus { display: flex; align-items: center; } .nufus img { width: 24px; height: 24px; margin: -3px 2px -3px -4px; }
+.sheet img.ic { width: 24px; height: 24px; vertical-align: middle; margin-right: 3px; }
+.banner-img { display: block; width: 150px; margin: 0 auto -6px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); }

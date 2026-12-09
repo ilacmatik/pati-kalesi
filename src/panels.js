@@ -66,7 +66,7 @@ export class Panels {
     }
     if (d.worker) {
       const slots = e.slotsOf(b);
-      h += `<div class="sec"><div class="row"><span>👥 İşçi <b>${b.w || 0}/${slots}</b> <small>(boşta ${e.free})</small></span>
+      h += `<div class="sec"><div class="row"><span><img class="ic" src="img/i-isci.png">İşçi <b>${b.w || 0}/${slots}</b> <small>(boşta ${e.free})</small></span>
         <span><button class="btn kucuk" data-act="isci" data-arg="${id}:-1" ${b.w ? '' : 'disabled'}>−</button>
         <button class="btn kucuk" data-act="isci" data-arg="${id}:1" ${(b.w || 0) < slots && e.free > 0 ? '' : 'disabled'}>+</button></span></div>
         ${e.free <= 0 && (b.w || 0) < slots ? '<small class="why">Boşta işçi yok: Kedi Evi kur ya da yükselt.</small>' : ''}</div>`;
@@ -128,7 +128,7 @@ export class Panels {
       <div class="pbar xp"><i style="width:${Math.min(100, w.xp / xpNeed(w.lvl) * 100)}%"></i></div></div></div>`;
     if (w.castleUp) {
       const k = Math.min(1, (now - w.castleUp.start) / (w.castleUp.until - w.castleUp.start));
-      h += `<div class="sec"><b>${CASTLE[w.castleUp.to].ad} yapılıyor…</b><div class="pbar"><i style="width:${k * 100}%"></i></div><small>${fmtTime((w.castleUp.until - now) / 1000)} kaldı</small></div>`;
+      h += `<div class="sec"><img class="yakinda" src="img/kale-yukseliyor.jpg" alt=""><b>${CASTLE[w.castleUp.to].ad} yapılıyor…</b><div class="pbar"><i style="width:${k * 100}%"></i></div><small>${fmtTime((w.castleUp.until - now) / 1000)} kaldı</small></div>`;
       return ['Kale', h];
     }
     const r = e.ageReq();

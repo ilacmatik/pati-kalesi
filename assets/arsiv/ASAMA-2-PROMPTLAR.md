@@ -149,7 +149,11 @@ Pixar-style 3D illustration, a team of small cute worker cats carrying wicker ba
 - [x] #87 Kedi Evi → yapilar/kedi-evi.jpg
 - [x] #88 Yumakçı Kulesi → yapilar/yumakci-kulesi.jpg
 - [x] #89 Büyük Kale → yapilar/buyuk-kale.jpg
-- [ ] #90 Kale yükseliyor sahnesi
-- [ ] #91 İşçi kedi ikonu
-- [ ] #92 İnşa / Kale / Depo düğme ikonları
-- [ ] #93 Seviye atladın
+
+
+
+
+- [x] #90 Kale yükseliyor → sahneler/kale-yukseliyor.jpg
+- [x] #91 İşçi ikonu → ikonlar/isci.jpg
+- [x] #92 İnşa / Kale / Depo → ikonlar/insa-cekic.jpg, kale-kule.jpg, depo-sandik.jpg
+- [x] #93 Seviye atladın → karakterler/seviye-atladi.jpg
