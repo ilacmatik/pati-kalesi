@@ -18,7 +18,7 @@ Her görsel Flow ile üretilir ve bu klasöre kaydedilir. Adımlar sırayla gide
 - [x] Pençeci kedi (kapı bekçisi, tencere kapağı kalkanlı) → `karakterler/penceci.jpg`
 - [x] İşçi kedi (hasır şapkalı, sırtında konserve) → `karakterler/isci.jpg`
 - [x] Yavru kedi müşteri, beyaz → `karakterler/yavru-1.jpg`
-- [ ] Yavru kedi müşteri, 2–3 farklı renk daha → `karakterler/yavru-2.jpg` …
+- [x] Yavru kedi müşteriler: turuncu, gri (balık cüzdanlı), siyah → `karakterler/yavru-2-turuncu.jpg`, `yavru-3-gri.jpg`, `yavru-4-siyah.jpg`
 
 ## Adım 2 — Düşmanlar
 - [x] Mızraklı fare → `dusmanlar/fare-mizrakci.jpg` (temel düşman)
