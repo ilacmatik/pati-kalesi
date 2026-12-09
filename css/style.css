@@ -135,3 +135,13 @@ canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block;
 .edge-ok b { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(150,10,5,.85); color: #fff; font-size: 13px; font-weight: 900; border-radius: 10px; padding: 1px 6px; white-space: nowrap; border: 2px solid #fff; }
 .edge-ok.vur { animation-duration: .35s; }
 @keyframes okpulse { 50% { opacity: .5; } }
+
+/* oyun içi menü */
+#duraklat .panel { gap: 10px; }
+#duraklat .panel h2 { margin-bottom: 0; }
+#duraklat .panel p { margin: 0; }
+.big-btn.mavi { background: linear-gradient(#9cd4ff, #3d8fd8); box-shadow: 0 5px 0 #24609c, 0 8px 14px rgba(0,0,0,.3); text-shadow: 0 2px 0 #24609c; }
+.big-btn:disabled { filter: grayscale(.6); opacity: .7; }
+.d-durum { min-height: 20px; font-weight: 800; color: #2f8a24; }
+#duraklat .panel { padding: 34px 46px 30px; }
+#duraklat .big-btn { font-size: 21px; padding: 10px 24px; white-space: nowrap; width: 100%; }

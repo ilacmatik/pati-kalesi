@@ -769,7 +769,8 @@ export class Game {
   // ======================================================== kayıt: kaldığın dalgadan devam
   snapshot() {
     return {
-      wave: this.wave, konserve: this.konserve + this.coinPile.length + this.flyingTo('tcoin') + this.stack.length + this.pile.length,
+      // saldırı sürerken kaydedilirse o saldırının başından devam edilir
+      wave: this.waveState === 'wave' ? Math.max(0, this.wave - 1) : this.wave, konserve: this.konserve + this.coinPile.length + this.flyingTo('tcoin') + this.stack.length + this.pile.length,
       done: this.tiles.filter((t) => t.state === 'done').map((t) => t.def.id),
       paid: Object.fromEntries(this.tiles.filter((t) => t.state === 'active' && t.left < t.def.price).map((t) => [t.def.id, t.def.price - t.left])),
     };

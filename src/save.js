@@ -86,6 +86,8 @@ export const Save = {
     if (local.pass !== await hash(local.name, pass)) return 'Şifre yanlış';
     db.current = k; write(); return null;
   },
+  // bekleyen kaydı hemen buluta gönder (çıkmadan önce)
+  async flush() { const u = this.user; clearTimeout(syncT); if (u?.uid) return cloudSave(u.uid, { v: V, ...pick(u) }); return false; },
   logout() { pushCloud(this.user, true); db.current = ''; write(); cloudLogout(); },
   update(fn) { const u = this.user; if (!u) return; fn(u); u.updated = Date.now(); write(); pushCloud(u); },
   // günlük ödül: her yeni günde bir kez, art arda gelince büyür

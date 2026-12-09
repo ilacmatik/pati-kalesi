@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="icon" href="img/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/style.css?v=8">
+<link rel="stylesheet" href="css/style.css?v=9">
 <script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
 </head>
 <body>
@@ -21,7 +21,7 @@
 <!-- Oyun arayüzü -->
 <div id="hud" class="hidden">
   <div class="hud-left">
-    <button id="btn-ses" class="round-btn" aria-label="Ses">🔊</button>
+    <button id="btn-menu" class="round-btn" aria-label="Menü">⏸</button>
   </div>
   <div class="hud-center">
     <div id="dalga" class="pill"><span id="dalga-txt">Saldırı 1/10</span><div class="bar"><i id="dalga-bar"></i></div>
@@ -76,6 +76,18 @@
   <div id="surum" class="surum"></div>
 </div>
 
+<!-- Oyun içi menü (⏸ veya telefonun geri tuşu) -->
+<div id="duraklat" class="modal hidden">
+  <div class="panel">
+    <h2>Oyun durdu</h2>
+    <p id="d-bilgi"></p>
+    <button id="d-devam" class="big-btn small">Devam et</button>
+    <button id="d-kaydet" class="big-btn small mavi">💾 Kaydet ve çık</button>
+    <button id="btn-ses" class="link-btn dark">🔊 Ses açık</button>
+    <p id="d-durum" class="d-durum"></p>
+  </div>
+</div>
+
 <!-- Bilgi / sonuç penceresi -->
 <div id="modal" class="modal hidden">
   <div class="panel">
@@ -87,6 +99,6 @@
   </div>
 </div>
 
-<script type="module" src="src/main.js?v=8"></script>
+<script type="module" src="src/main.js?v=9"></script>
 </body>
 </html>

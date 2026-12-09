@@ -3,7 +3,7 @@ import { Game, WAVES } from './game.js';
 import { Sfx } from './audio.js';
 import { Save } from './save.js';
 
-export const SURUM = 'v8';
+export const SURUM = 'v9';
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -84,6 +84,7 @@ function play(cont) {
   Save.update((x) => { x.games++; });
   $('menu').classList.add('hidden'); $('hud').classList.remove('hidden');
   game.start();
+  history.pushState({ oyun: 1 }, '');
   if (!cont && u && !u.tutorialDone) startTutor(u.name); else if (!moved) $('egitim').classList.remove('hidden');
 }
 $('btn-oyna').onclick = () => play(false);
@@ -150,14 +151,45 @@ async function boot() {
   else showMenu();
 }
 
-$('btn-ses').textContent = sfx.muted ? '🔇' : '🔊';
-$('btn-ses').addEventListener('click', () => { sfx.unlock(); $('btn-ses').textContent = sfx.toggle() ? '🔇' : '🔊'; });
+// ---------------------------------------------------------------- oyun içi menü
+const sesTxt = () => { $('btn-ses').textContent = sfx.muted ? '🔇 Ses kapalı' : '🔊 Ses açık'; };
+sesTxt();
+$('btn-ses').addEventListener('click', () => { sfx.unlock(); sfx.toggle(); sesTxt(); });
+let menuOpen = false;
+function openPause() {
+  if (!game || menuOpen || game.over || $('hud').classList.contains('hidden') || !$('modal').classList.contains('hidden')) return;
+  menuOpen = true; game.paused = true;
+  const cp = game.snapshot();
+  $('d-bilgi').textContent = game.waveState === 'wave'
+    ? `Kalen, kulelerin ve ${cp.konserve} konserven kaydedilir. Bu saldırı (Saldırı ${cp.wave + 1}) baştan başlar.`
+    : `Kalen, kulelerin ve ${cp.konserve} konserven kaydedilir. Saldırı ${cp.wave + 1} ile devam edersin.`;
+  $('d-durum').textContent = ''; $('d-kaydet').disabled = false;
+  $('duraklat').classList.remove('hidden');
+}
+function closePause() {
+  if (!menuOpen) return; menuOpen = false; $('duraklat').classList.add('hidden');
+  const waitingTap = tutor && !$('anl-devam').classList.contains('hidden');
+  if (!waitingTap) { game.paused = false; game.last = performance.now(); }
+}
+$('btn-menu').onclick = openPause;
+$('d-devam').onclick = closePause;
+$('d-kaydet').onclick = async () => {
+  $('d-kaydet').disabled = true; $('d-durum').textContent = 'Kaydediliyor…';
+  ui.checkpoint(game.snapshot());
+  const ok = await Promise.race([Save.flush(), new Promise((r) => setTimeout(() => r('zaman'), 4000))]);
+  $('d-durum').textContent = Save.user?.uid ? (ok === true ? 'Kaydedildi ☁️' : 'Telefona kaydedildi (bulut sonra eşitlenir)') : 'Kaydedildi ✓';
+  setTimeout(() => go('menu'), 700);
+};
+// telefonun geri tuşu: oyundan çıkmak yerine menüyü açar
+addEventListener('popstate', () => {
+  if (game && !$('hud').classList.contains('hidden')) { history.pushState({ oyun: 1 }, ''); menuOpen ? closePause() : openPause(); }
+});
 addEventListener('pointerdown', () => sfx.unlock(), { once: true });
 document.addEventListener('visibilitychange', () => {
   if (!game) return;
   const waitingTap = tutor && !$('anl-devam').classList.contains('hidden');
   if (document.hidden) game.paused = true;
-  else if ($('modal').classList.contains('hidden') && !waitingTap) { game.paused = false; game.last = performance.now(); }
+  else if ($('modal').classList.contains('hidden') && !waitingTap && !menuOpen) { game.paused = false; game.last = performance.now(); }
 });
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   const hadCtrl = !!navigator.serviceWorker.controller; let reloaded = false;
