@@ -192,7 +192,8 @@ export class Game {
     const K = this.king, inp = this.over ? { x: 0, y: 0 } : this.readKeys();
     const mag = Math.min(1, Math.hypot(inp.x, inp.y));
     // ekran yönünden dünya yönüne (kamera +x+z köşesinden bakıyor)
-    const mx = (inp.x - inp.y) * Math.SQRT1_2, mz = (-inp.x - inp.y) * Math.SQRT1_2;
+    // ekran sağı = dünya (1,0,-1), ekran aşağısı = dünya (1,0,1)
+    const mx = (inp.x + inp.y) * Math.SQRT1_2, mz = (-inp.x + inp.y) * Math.SQRT1_2;
     const prev = K.pos.clone();
     K.speed = damp(K.speed, mag * KING_SPEED, 14, dt);
     if (mag > .05) { const l = Math.hypot(mx, mz); K.dirX = mx / l; K.dirZ = mz / l; K.yawMove = Math.atan2(K.dirX, K.dirZ); }
