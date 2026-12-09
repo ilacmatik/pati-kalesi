@@ -66,11 +66,11 @@ Not: #4–#6 çim/çitli diorama yerine taş zeminli tek bina olarak çıktı. B
 - [x] Konserve (düz) → `ikonlar/konserve-duz.jpg`
 - [x] Konserve (gülen balık) → `ikonlar/konserve-gulen-balik.jpg`
 - [x] Yün yumağı → `ikonlar/yumak.jpg` (yünlü, ana) / `ikonlar/yumak-parlak.jpg` (yedek)
-- [ ] Balık kılçığı → `ikonlar/kilcik.jpg`
-- [ ] Süt şişesi → `ikonlar/sut.jpg`
-- [ ] Yükseltme ikonları: hız, taşıma, hasar, can → `ikonlar/yukselt-*.jpg`
-- [ ] Hazine sandığı → `ikonlar/sandik.jpg`
-- [ ] Kilit (kapalı alan) → `ikonlar/kilit.jpg`
+- [x] Balık kılçığı → `ikonlar/kilcik.jpg`
+- [x] Süt şişesi → `ikonlar/sut.jpg`
+- [x] Yükseltme ikonları: hız, taşıma, hasar, can → `ikonlar/yukselt-*.jpg`
+- [x] Hazine sandığı → `ikonlar/sandik.jpg`
+- [x] Kilit (kapalı alan) → `ikonlar/kilit.jpg`
 
 ## Adım 6 — Ekranlar
 - [x] Menü arka planı → `sahneler/menu-arka-bahce.jpg`
