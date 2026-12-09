@@ -50,7 +50,7 @@ Not: Oyun zemini tek büyük yüzey olarak kodla çizilir; seamless doku izometr
 İlk deneme (gerçekçi, alt açı, kullanılmadı): `kale/kale-0-deneme-1-gercekci.jpg` — hikaye sahnesi olarak kullanılabilir.
 - [x] Seviye 0: Yıkık karton kulübe → `kale/kale-0-yikik.jpg` ⭐ referans
 - [x] Seviye 1: Karton kale → `kale/kale-1-karton.jpg`
-- [ ] Seviye 1b: Karton ana kale (yeni seri, #4b) → `kale/kale-1b-karton-ana.jpg`
+- [x] Seviye 1b: Karton ana kale (yeni seri, #4b) → `kale/kale-1b-karton-ana.jpg`
 - [x] Seviye 2: Tahta ana kale → `kale/kale-2-tahta.jpg`
 - [x] Seviye 3: Taş ana kale → `kale/kale-3-tas.jpg`
 - [x] Seviye 4: Altın kuleli büyük kale → `kale/kale-4-tam.jpg`
