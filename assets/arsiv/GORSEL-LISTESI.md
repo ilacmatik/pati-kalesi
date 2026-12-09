@@ -125,3 +125,11 @@ Kodla yapılacaklar (görsel gerekmez): butonlar, can/ilerleme barları, sayıla
 ## Prototip görünüm
 - [x] v1 ekran taslağı (dikey telefon) → `docs/prototip/prototip-v1.jpg`
 - [x] Gerçek parçalarla kurulan sahne (taş kale, doku zemin) → `docs/prototip/sahne-tas-v1.jpg`
+
+## Aşama 2 (yardımcılar, tarla, üretim, işçiler, yeni bölgeler)
+Promptlar: [ASAMA-2-PROMPTLAR.md](ASAMA-2-PROMPTLAR.md)
+- [ ] #54–#61 yeni karakterler
+- [ ] #62–#71 ikonlar
+- [ ] #72–#80 bina kartları
+- [ ] #81–#83 harita ve bölgeler
+- [ ] #84–#86 olay ekranları
