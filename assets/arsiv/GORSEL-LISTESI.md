@@ -128,7 +128,7 @@ Kodla yapılacaklar (görsel gerekmez): butonlar, can/ilerleme barları, sayıla
 
 ## Aşama 2 (yardımcılar, tarla, üretim, işçiler, yeni bölgeler)
 Promptlar: [ASAMA-2-PROMPTLAR.md](ASAMA-2-PROMPTLAR.md)
-- [ ] #54–#61 yeni karakterler (#54 toplayıcı ✓)
+- [ ] #54–#61 yeni karakterler (#54 toplayıcı ✓, #55 çiftçi ✓, #56 oduncu ✓, #57 madenci ✓)
 - [ ] #62–#71 ikonlar
 - [ ] #72–#80 bina kartları
 - [ ] #81–#83 harita ve bölgeler
