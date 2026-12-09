@@ -1,12 +1,13 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
 import { Game } from './game.js';
 import { Panels } from './panels.js';
-import { RAID, CASTLE, ENEMY } from './data.js';
+import { RAID, ENEMY } from './data.js';
+import { castleName } from './levels.js';
 import { fmtTime } from './economy.js';
 import { Sfx } from './audio.js';
 import { Save } from './save.js';
 
-export const SURUM = 'v16';
+export const SURUM = 'v17';
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -70,7 +71,7 @@ function showMenu() {
   const w = u.world;
   $('btn-devam').classList.add('hidden');
   $('btn-oyna').textContent = w ? 'KRALLIĞA GİR' : 'OYNA'; $('btn-oyna').classList.remove('ikincil');
-  $('rekor').textContent = w ? `👑 Seviye ${w.lvl} · ${CASTLE[w.castle]?.ad || ''}` : '';
+  $('rekor').textContent = w ? `👑 Seviye ${w.lvl} · ${castleName(w.castle)}` : '';
   const gift = Save.daily();
   if (gift) setTimeout(() => ui.modal({ title: 'Günlük ödül!', img: 'img/gunluk.jpg', text: `${Save.user.streak}. gün: +${gift} konserve! Oyuna başlayınca cebinde olacak. Yarın yine gel, ödül büyüsün.`, btn: 'Al!' }), 300);
 }
@@ -181,6 +182,7 @@ async function boot() {
   $('z-kral').onclick = () => game.recenter();
   $('gorev').onclick = () => game.questTap();
   $('btn-gunluk').onclick = () => panels.open('gunluk');
+  $('btn-ordu').onclick = () => panels.open('sefer');
   $('yer-x').onclick = () => game.endPlace();
   $('load-bar').style.width = '100%';
   game.renderOnce();

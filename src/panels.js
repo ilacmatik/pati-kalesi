@@ -1,9 +1,10 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { B, RES, CASTLE, STORE_CAP, GOODS, xpNeed, WHAT, REGIONS, WEEKLY } from './data.js';
+import { B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js';
+import { LV, castleName, castleImg } from './levels.js';
 import { fmtTime } from './economy.js';
 
 const $ = (id) => document.getElementById(id);
-const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'ahir', 'suthane', 'yardimci'];
+const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir'];
 
 export class Panels {
   constructor(game, sfx) {
@@ -28,6 +29,7 @@ export class Panels {
     else if (c.kind === 'tezgah') [title, html] = ['Tezgah', '<p class="desc">Farelerden düşen kılçıkları yeşil kareye bırak. Yavru kediler alır, karşılığında konserve öder. Yardımcı Kedi Evi kurarsan kılçıkları onlar da toplar.</p>'];
     else if (c.kind === 'bolge') [title, html] = this.vBolge(c.arg);
     else if (c.kind === 'gunluk') [title, html] = this.vGunluk();
+    else if (c.kind === 'sefer') [title, html] = this.vSefer();
     else if (c.kind === 'bina') { const b = this.eco.byId(+c.arg); if (!b) return this.close(); [title, html] = this.vBina(b.id); }
     $('sh-title').textContent = title;
     if (html !== this._last) { this.body.innerHTML = html; this._last = html; }
@@ -39,7 +41,7 @@ export class Panels {
     const need = new Set((e.ageReq()?.rows || []).filter((x) => !x.ok).map((x) => x.t));
     const cards = ORDER.map((t) => {
       const d = B[t], ok = e.canBuild(t), have = e.list(t).length, lv0 = d.lv[0];
-      const time = t === 'kule' ? d.lv[0].time : lv0.time;
+      const time = lv0.time;
       const locked = d.castle > e.w.castle;
       return `<div class="card ${locked ? 'kilitli' : ''}">
         <img class="card-img" src="${d.img}" alt="">
@@ -50,7 +52,7 @@ export class Panels {
           ${ok.ok ? `<button class="btn" data-act="kur" data-arg="${t}">Kur</button>` : `<small class="why">${locked ? '🔒 ' : ''}${ok.why}</small>`}
         </div></div>`;
     }).join('');
-    return ['İnşa et', `<p class="desc">İşçi: <b>${e.used}/${e.pop}</b> · Aynı anda 2 inşaat · Kale: <b>${CASTLE[e.w.castle].ad}</b></p><div class="cards">${cards}</div>`];
+    return ['İnşa et', `<p class="desc">İşçi: <b>${e.used}/${e.pop}</b> · Aynı anda 2 inşaat · Kale: <b>${castleName(e.w.castle)}</b></p><div class="cards">${cards}</div>`];
   }
 
   // ---------------- Bina paneli
@@ -64,7 +66,7 @@ export class Panels {
     }
     // üretim
     if (d.prod) {
-      const every = d.prod.every[b.lv - 1], st = e.stock(b), cap = e.bufCap(b);
+      const every = +e.every(b).toFixed(1), st = e.stock(b), cap = e.bufCap(b);
       h += `<div class="sec"><div class="row"><img src="${RES[d.prod.res].img}"><span>Her işçi <b>${every} sn</b>'de 1 ${RES[d.prod.res].ad.toLowerCase()}</span></div>
         <div class="row"><span>Birikmiş: <b>${st}/${cap}</b></span><button class="btn" data-act="topla" data-arg="${id}" ${st ? '' : 'disabled'}>Topla</button></div>
         ${st >= cap ? '<small class="why">Bina dolu, üretim durdu! Topla.</small>' : ''}</div>`;
@@ -79,21 +81,21 @@ export class Panels {
     if (d.farm) {
       const ready = e.cropReady(b, now), c = b.crop, ct = c && d.crops[c.k];
       h += `<div class="sec"><b>Ekin</b>${c ? `<div class="row"><img src="${RES[c.k].img}"><span>${RES[c.k].ad}: ${ready ? '<b>hazır!</b>' : fmtTime((c.at + ct.time * 1000 - now) / 1000)}</span>${ready && !(b.w > 0) ? `<button class="btn" data-act="hasat" data-arg="${id}">Hasat</button>` : ''}</div>` : ''}
-        <div class="row">${Object.entries(d.crops).map(([k, v]) => `<button class="btn ${c?.k === k ? 'secili' : 'ikincil'}" data-act="ek" data-arg="${id}:${k}"><img src="${RES[k].img}">${RES[k].ad} · ${fmtTime(v.time)} · ${v.yield[b.lv - 1]} adet</button>`).join('')}</div>
+        <div class="row">${Object.entries(d.crops).map(([k, v]) => `<button class="btn ${c?.k === k ? 'secili' : 'ikincil'}" data-act="ek" data-arg="${id}:${k}"><img src="${RES[k].img}">${RES[k].ad} · ${fmtTime(v.time)} · ${LV.yield(k, b.lv)} adet</button>`).join('')}</div>
         <small>${b.w > 0 ? 'Çiftçi kedi kendisi hasat edip yeniden eker.' : 'Çiftçi yoksa hasadı sen yaparsın.'}</small>
         ${e.stock(b) ? `<div class="row"><span>Ambarda: <b>${e.stock(b)}/${e.bufCap(b)}</b></span><button class="btn" data-act="topla" data-arg="${id}">Topla</button></div>` : ''}</div>`;
     }
     if (d.craft) {
       const q = b.q || [];
-      h += `<div class="sec"><b>Üretim sırası ${q.length}/${d.queue[b.lv - 1]}</b>
-        <div class="row">${Object.entries(d.craft).map(([k, v]) => `<button class="btn ikincil" data-act="yap" data-arg="${id}:${k}" ${e.canAfford(v.in) && q.length < d.queue[b.lv - 1] ? '' : 'disabled'}><img src="${RES[k].img}">${RES[k].ad} · ${Object.entries(v.in).map(([a, n]) => `${n} ${RES[a].ad.toLowerCase()}`).join(', ')} · ${fmtTime(v.time)}</button>`).join('')}</div>
+      h += `<div class="sec"><b>Üretim sırası ${q.length}/${LV.queue(b.lv)}</b>
+        <div class="row">${Object.entries(d.craft).map(([k, v]) => `<button class="btn ikincil" data-act="yap" data-arg="${id}:${k}" ${e.canAfford(v.in) && q.length < LV.queue(b.lv) ? '' : 'disabled'}><img src="${RES[k].img}">${RES[k].ad} · ${Object.entries(v.in).map(([a, n]) => `${n} ${RES[a].ad.toLowerCase()}`).join(', ')} · ${fmtTime(v.time)}</button>`).join('')}</div>
         <div class="row q">${q.map((it, i) => `<span class="qi"><img src="${RES[it.k].img}">${i === 0 ? fmtTime((it.until - now) / 1000) : ''}</span>`).join('')}</div>
         <small>Süt: ${Math.floor(e.res.sut)} · ${b.w > 0 ? 'Sütçü çalışıyor' : 'İşçi yoksa sıra bekler'}</small>
         ${e.stock(b) ? `<div class="row"><span>Hazır: <b>${e.stock(b)}</b></span><button class="btn" data-act="topla" data-arg="${id}">Topla</button></div>` : ''}</div>`;
     }
     if (d.market) {
       const L = e.cartLoad();
-      h += `<div class="sec"><b>At arabası · ${d.cap[b.lv - 1]} ürün taşır · ${fmtTime(d.trip[b.lv - 1])}</b>
+      h += `<div class="sec"><b>At arabası · ${LV.mcap(b.lv)} ürün taşır · ${fmtTime(LV.trip(b.lv))}</b>
         ${b.cart ? `<div class="row"><span>Yolda: <b>${fmtTime((b.cart.until - now) / 1000)}</b> sonra +${b.cart.value} konserve</span></div>`
         : `<div class="row">${Object.entries(L?.load || {}).map(([k, n]) => `<span class="cost"><img src="${RES[k].img}">${n}</span>`).join('') || '<small>Satacak ürün yok: havuç, marul, balık, süt, peynir, yoğurt topla.</small>'}</div>
            <div class="row"><span>Kazanç: <b>${L?.value || 0}</b> konserve</span><button class="btn" data-act="gonder" ${L?.value ? '' : 'disabled'}>🐴 Gönder</button></div>`}
@@ -103,12 +105,15 @@ export class Panels {
       h += `<div class="sec"><b>Depoda (her biri en çok ${e.cap})</b><div class="grid">${['odun', 'tas', ...GOODS].map((k) => `<span class="cost ${e.res[k] >= e.cap ? 'eksik' : ''}"><img src="${RES[k].img}">${Math.floor(e.res[k])}</span>`).join('')}</div>
         <small>Kral sırtında en çok <b>${e.carry}</b> kılçık taşır. Depoyu yükseltince ikisi de artar.</small></div>`;
     }
-    if (b.t === 'kedievi') h += `<div class="sec"><span>Bu evde <b>${d.pop[b.lv - 1]}</b> işçi yaşıyor${b.lv < 3 ? ` · sonraki seviye ${d.pop[b.lv]}` : ''}.</span></div>`;
-    if (b.t === 'yardimci') h += `<div class="sec"><span><b>${d.helpers[b.lv - 1]}</b> yardımcı kedi kılçık topluyor.</span></div>`;
+    if (b.t === 'kedievi') h += `<div class="sec"><span>Bu evde <b>${LV.pop(b.lv)}</b> işçi yaşıyor · sonraki seviye ${LV.pop(b.lv + 1)}.</span></div>`;
+    if (b.t === 'yardimci') h += `<div class="sec"><span><b>${LV.helpers(b.lv)}</b> yardımcı kedi kılçık topluyor.</span></div>`;
+    if (d.army) h += this.vEgitim(b);
+    if (b.t === 'akademi') h += this.vArastirma();
+    if (b.t === 'revir') { const wn = e.armyCount(e.wounded); h += `<div class="sec"><b>Yaralılar: ${wn}/${e.revirCap}</b><div class="row">${Object.entries(e.wounded).filter(([, n]) => n).map(([k, n]) => `<span class="cost"><img src="${UNITS[k].img}">${n}</span>`).join('') || '<small>Revir boş.</small>'}</div><small>Yaralı askerler kendiliğinden iyileşip orduya döner. Revir doluysa yaralananlar kaybolur.</small></div>`; }
     if (b.t === 'kule') h += `<div class="sec"><span>Kuleler kale seviyesiyle sınırlı: <b>${e.list('kule').length}/${e.maxKule}</b></span></div>`;
     // yükselt
     if (b.lv < e.maxLv(b.t)) {
-      const L = d.lv[b.lv], ok = e.canUpgrade(b);
+      const L = LV.info(b.t, b.lv + 1), ok = e.canUpgrade(b);
       h += `<div class="sec up"><b>Seviye ${b.lv + 1}'e yükselt</b><div class="costs">${this.cost(L.cost)}<span class="cost"><img src="img/r-saat.png">${fmtTime(L.time)}</span></div>
         ${this.upNote(b)}
         ${ok.ok ? `<button class="btn buyuk" data-act="yukselt" data-arg="${id}">Yükselt</button>` : `<small class="why">${ok.why}</small>`}</div>`;
@@ -117,13 +122,63 @@ export class Panels {
   }
   upNote(b) {
     const d = B[b.t], n = b.lv;
-    if (b.t === 'depo') return `<small>Depo ${STORE_CAP[n]} → ${STORE_CAP[n + 1]} · Taşıma ${12 + 4 * (n - 1)} → ${12 + 4 * n}</small>`;
-    if (d.prod) return `<small>Hız ${d.prod.every[n - 1]} → ${d.prod.every[n]} sn · İşçi yeri ${d.slots[n - 1]} → ${d.slots[n]}</small>`;
-    if (b.t === 'kedievi') return `<small>İşçi ${d.pop[n - 1]} → ${d.pop[n]}</small>`;
-    if (d.market) return `<small>Taşıma ${d.cap[n - 1]} → ${d.cap[n]} · Yol ${d.trip[n - 1]} → ${d.trip[n]} sn</small>`;
-    if (d.farm) return `<small>Hasat havuç ${d.crops.havuc.yield[n - 1]} → ${d.crops.havuc.yield[n]}</small>`;
-    if (d.helpers) return `<small>Yardımcı ${d.helpers[n - 1]} → ${d.helpers[n]}</small>`;
+    if (b.t === 'depo') return `<small>Depo ${LV.cap(n)} → ${LV.cap(n + 1)} · Taşıma ${LV.carry(n)} → ${LV.carry(n + 1)}</small>`;
+    if (d.prod) return `<small>Hız ${LV.every(b.t, n)} → ${LV.every(b.t, n + 1)} sn · İşçi yeri ${LV.slots(b.t, n)} → ${LV.slots(b.t, n + 1)} · Birikim ${LV.buf(b.t, n)} → ${LV.buf(b.t, n + 1)}</small>`;
+    if (b.t === 'kedievi') return `<small>İşçi ${LV.pop(n)} → ${LV.pop(n + 1)}</small>`;
+    if (d.market) return `<small>Taşıma ${LV.mcap(n)} → ${LV.mcap(n + 1)} · Yol ${LV.trip(n)} → ${LV.trip(n + 1)} sn</small>`;
+    if (d.farm) return `<small>Hasat havuç ${LV.yield('havuc', n)} → ${LV.yield('havuc', n + 1)}</small>`;
+    if (d.helpers) return `<small>Yardımcı ${LV.helpers(n)} → ${LV.helpers(n + 1)}</small>`;
+    if (d.army) return `<small>Askerler %12 güçlenir · ordu kapasitesi +4</small>`;
+    if (b.t === 'akademi') return `<small>Araştırma sınırı ${n * 2} → ${(n + 1) * 2}</small>`;
+    if (b.t === 'revir') return `<small>Revir ${20 + 15 * (n - 1)} → ${20 + 15 * n} yatak, daha hızlı iyileşme</small>`;
     return '';
+  }
+
+  // ---------------- asker eğitimi
+  vEgitim(b) {
+    const e = this.eco, now = Date.now(), q = b.tq || [];
+    let h = `<div class="sec"><b>Ordu: ${e.armyCount()} / ${e.armyCap}</b>${e.trainingCount() ? ` <small>(eğitimde ${e.trainingCount()})</small>` : ''}</div>`;
+    for (const k of B[b.t].army) {
+      const U = UNITS[k], st = e.unitStats(k);
+      h += `<div class="sec birlik"><img src="${U.img}" alt=""><div><b>${U.ad}</b> <small>Elde: ${e.army[k]}</small>
+        <small>Can ${st.hp} · Hasar ${st.dmg} · ${U.range > 2 ? 'Menzil ' + U.range : 'Yakın dövüş'}</small><small>${U.desc}</small>
+        <div class="costs">${this.cost(U.cost)}<span class="cost"><img src="img/r-saat.png">${fmtTime(U.time)}</span></div>
+        <div class="row">${[1, 5, 10].map((n) => { const c = e.canTrain(b, k, n); return `<button class="btn kucuk2" data-act="egit" data-arg="${b.id}:${k}:${n}" ${c.ok ? '' : 'disabled'}>+${n}</button>`; }).join('')}</div></div></div>`;
+    }
+    if (q.length) h += `<div class="sec"><b>Eğitim sırası</b><div class="row q">${q.map((it, i) => `<span class="qi"><img src="${UNITS[it.k].img}">${it.n}${i === 0 ? ' · ' + fmtTime((it.until - now) / 1000) : ''}</span>`).join('')}</div></div>`;
+    return h;
+  }
+  // ---------------- akademi
+  vArastirma() {
+    const e = this.eco, now = Date.now(), R = e.w.research;
+    let h = '';
+    if (R) { const k = Math.min(1, (now - R.start) / (R.until - R.start)); h += `<div class="sec"><b>${RESEARCH[R.id].ico} ${RESEARCH[R.id].ad} ${e.techLv(R.id) + 1}. seviye araştırılıyor</b><div class="pbar"><i style="width:${k * 100}%"></i></div><small>${fmtTime((R.until - now) / 1000)} kaldı</small></div>`; }
+    h += Object.entries(RESEARCH).map(([id, r]) => {
+      const l = e.techLv(id), c = e.researchCost(id), ok = e.canResearch(id);
+      return `<div class="sec arastir"><div class="row"><b>${r.ico} ${r.ad} <small>sv. ${l}</small></b>${ok.ok ? `<button class="btn" data-act="arastir" data-arg="${id}">Araştır</button>` : ''}</div>
+        <small>${r.desc} · şu an +%${Math.round(l * r.per * 100)}</small><div class="costs">${this.cost(c.cost)}<span class="cost"><img src="img/r-saat.png">${fmtTime(c.time)}</span></div>
+        ${!ok.ok && !R ? `<small class="why">${ok.why}</small>` : ''}</div>`;
+    }).join('');
+    return h;
+  }
+  // ---------------- ordu ve sefer
+  vSefer() {
+    const e = this.eco, now = Date.now(), M = e.w.march;
+    let h = `<img class="yakinda genis" src="img/harita-sefer.jpg" alt=""><div class="sec"><b>Ordu: ${e.armyCount()} / ${e.armyCap}</b>
+      <div class="row">${Object.entries(e.army).map(([k, n]) => `<span class="cost"><img src="${UNITS[k].img}">${n}</span>`).join('')}</div>
+      ${e.armyCount(e.wounded) ? `<small>Revirde ${e.armyCount(e.wounded)} yaralı</small>` : ''}<small>Asker eğitmek için Kışla, Okçu Menzili ya da Topçu Atölyesi'ne dokun.</small></div>`;
+    if (M) { const k = Math.min(1, (now - M.at) / (M.until - M.at)); h += `<div class="sec"><b>⚔️ Ordu seferde: ${CAMPS[M.id].ad} ${M.lvl}</b><div class="pbar"><i style="width:${k * 100}%"></i></div><small>${fmtTime((M.until - now) / 1000)} sonra döner</small></div>`; }
+    for (const [id, C] of Object.entries(CAMPS)) {
+      const lvl = e.camps[id], cp = e.campPower(id), ap = e.armyPower(e.army, id), rw = e.campReward(id), locked = C.castle > e.w.castle;
+      const sans = ap >= cp * 1.1 ? '<b class="iyi">Kolay</b>' : (ap >= cp * .9 ? '<b class="orta">Zor</b>' : '<b class="kotu">Çok zor</b>');
+      h += `<div class="sec birlik ${locked ? 'kilitli' : ''}"><img src="${C.img}" alt=""><div><b>${C.ad} — seviye ${lvl}</b>
+        <small>Düşman gücü ${cp} · Senin gücün ${ap} · ${sans}</small>
+        <div class="costs">${Object.entries(rw).map(([k, v]) => `<span class="cost"><img src="${RES[k].img}">${v}</span>`).join('')}</div>
+        ${locked ? `<small class="why">🔒 ${castleName(C.castle)} gerekli</small>` : `<button class="btn" data-act="sefer" data-arg="${id}" ${!M && e.armyCount() ? '' : 'disabled'}>Tüm orduyu gönder · ${fmtTime(60 + 12 * lvl)}</button>`}</div></div>`;
+    }
+    const reps = e.w.reports || [];
+    if (reps.length) h += `<div class="sec"><b>Son seferler</b>${reps.map((r) => `<small>${r.win ? '🏆' : '💀'} ${CAMPS[r.id].ad} ${r.lvl}: ${r.win ? 'kazandın' : 'kaybettin'} · yaralı ${Object.values(r.hurt).reduce((a, b) => a + b, 0)}, kayıp ${Object.values(r.lost).reduce((a, b) => a + b, 0)}</small>`).join('')}</div>`;
+    return ['Ordu ve sefer', h];
   }
 
   // ---------------- uzak bölge
@@ -132,7 +187,7 @@ export class Panels {
     const h = `<img class="yakinda genis" src="${R.img}" alt=""><p class="desc">${R.desc}</p>
       ${open ? '<div class="sec"><b>✅ Bu bölge açık</b></div>' : `<div class="sec up"><b>Bölgeyi aç</b>
       <div class="costs">${this.cost(R.cost)}</div>
-      ${R.castle > e.w.castle ? `<small class="why">🔒 ${CASTLE[R.castle].ad} gerekli</small>` : ''}
+      ${R.castle > e.w.castle ? `<small class="why">🔒 ${castleName(R.castle)} gerekli</small>` : ''}
       ${ok.ok ? `<button class="btn buyuk" data-act="bolgeac" data-arg="${id}">Sisi kaldır, bölgeyi aç</button>` : (R.castle <= e.w.castle ? `<small class="why">${ok.why}</small>` : '')}</div>`}`;
     return [R.ad, h];
   }
@@ -155,19 +210,19 @@ export class Panels {
 
   // ---------------- Kale (çağ atlama)
   vKale() {
-    const e = this.eco, w = e.w, cur = CASTLE[w.castle], now = Date.now();
+    const e = this.eco, w = e.w, cur = { ad: castleName(w.castle), img: castleImg(w.castle) }, now = Date.now();
     let h = `<div class="bhead"><img src="${cur.img}"><div><b>${cur.ad}</b><small>Krallık seviyesi ${w.lvl} · ${w.stats.raids} saldırı püskürtüldü · ${w.stats.kills} fare</small>
       <div class="pbar xp"><i style="width:${Math.min(100, w.xp / xpNeed(w.lvl) * 100)}%"></i></div></div></div>`;
     if (w.castleUp) {
       const k = Math.min(1, (now - w.castleUp.start) / (w.castleUp.until - w.castleUp.start));
-      h += `<div class="sec"><img class="yakinda" src="img/kale-yukseliyor.jpg" alt=""><b>${CASTLE[w.castleUp.to].ad} yapılıyor…</b><div class="pbar"><i style="width:${k * 100}%"></i></div><small>${fmtTime((w.castleUp.until - now) / 1000)} kaldı</small></div>`;
+      h += `<div class="sec"><img class="yakinda" src="img/kale-yukseliyor.jpg" alt=""><b>${castleName(w.castleUp.to)} yapılıyor…</b><div class="pbar"><i style="width:${k * 100}%"></i></div><small>${fmtTime((w.castleUp.until - now) / 1000)} kaldı</small></div>`;
       return ['Kale', h];
     }
     const r = e.ageReq();
-    if (!r) return ['Kale', h + `<div class="sec"><img class="yakinda" src="img/kale-buyuk.jpg" alt=""><b>${CASTLE[w.castle + 1]?.ad || 'Büyük Kale'}</b><p class="desc">Yakında! Yeni bölgeler, yeni düşmanlar ve diğer oyuncularla savaş geliyor.</p></div>`];
+    if (!r) return ['Kale', h + '<div class="sec"><b>En yüksek kale seviyesi!</b></div>'];
     const ok = e.canAgeUp();
     h += `<div class="sec up"><b>Sonraki: ${r.next.ad}</b><p class="desc">Kaleyi büyütmek için önce krallığını kur:</p>
-      <ul class="sart">${r.rows.map((x) => `<li class="${x.ok ? 'tamam' : ''}">${x.ok ? '✅' : '⬜'} ${x.depo ? `Depo seviye ${x.n}` : `${x.ad}${x.n > 1 ? ` ×${x.n}` : ''}`} <small>(${x.have}/${x.n})</small></li>`).join('')}</ul>
+      <ul class="sart">${r.rows.map((x) => `<li class="${x.ok ? 'tamam' : ''}">${x.ok ? '✅' : '⬜'} ${x.depo || x.lv ? `${x.ad} sv. ${x.n}` : `${x.ad}${x.n > 1 ? ` ×${x.n}` : ''}`} <small>(${x.have}/${x.n})</small></li>`).join('')}</ul>
       <div class="costs">${this.cost(r.cost)}<span class="cost"><img src="img/r-saat.png">${fmtTime(r.time)}</span></div>
       ${ok.ok ? '<button class="btn buyuk" data-act="cag">Kaleyi büyüt</button>' : `<small class="why">${ok.why}</small>`}
       <small>Büyüyünce: daha geniş alan, ${r.next.maxKule} kule, yeni binalar, daha güçlü kapı.</small></div>`;
@@ -188,6 +243,9 @@ export class Panels {
     else if (a === 'bolgeac') { const r = e.openRegion(arg); if (r.ok) this.close(); }
     else if (a === 'gunlukal') { const t = e.claimDaily(+arg, now); if (t) { this.sfx.play('levelup'); for (const [k, v] of Object.entries(t.reward)) g.flyIcons(k, g.king.pos.clone().setY(1.5), v); } }
     else if (a === 'sandik') { const got = e.openChest(now); if (got) { this.sfx.play('levelup'); for (const [k, v] of Object.entries(got)) if (v) g.flyIcons(k, g.king.pos.clone().setY(1.5), v); g.ui.modal({ title: 'Haftalık sandık!', img: 'img/sandik-acik.png', text: 'Sandıktan çıkanlar: ' + Object.entries(got).filter(([, v]) => v).map(([k, v]) => `${v} ${RES[k].ad.toLowerCase()}`).join(', ') + '.', btn: 'Harika!' }); } }
+    else if (a === 'egit') { const [id, k, n] = arg.split(':'); const r = e.train(e.byId(+id), k, +n, now); if (r.ok) this.sfx.play('drop'); }
+    else if (a === 'arastir') { const r = e.research(arg, now); if (r.ok) this.sfx.play('build'); }
+    else if (a === 'sefer') { const r = e.sendMarch(arg, { ...e.army }, now); if (r.ok) { this.sfx.play('wave'); g.ui.banner('Ordu yola çıktı!', `${fmtTime(r.time)} sonra döner`); } }
     else if (a === 'cag') { const r = e.ageUp(now); if (r.ok) { this.close(); g.focus(1.2, -1.2); } }
     g.handleEvents(); g.hud(true); this._last = null; this.render();
     g.ui.save?.();

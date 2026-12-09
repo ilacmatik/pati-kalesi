@@ -6,6 +6,7 @@ import { Particles, Slashes, Rings, Floaters } from './fx.js';
 import { ENEMY, RAID, REGIONS } from './data.js';
 import { Kingdom } from './kingdom.js';
 import { Gather } from './gather.js';
+import { Army } from './army.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -54,7 +55,7 @@ export class Game {
 
     this.buildTezgah();
     this.king = this.makeKing();
-    this.initKingdom();
+    this.initKingdom(); this.initArmy();
     this.resetState();
     this.setupInput();
     this.resize(); addEventListener('resize', () => this.resize());
@@ -152,7 +153,7 @@ export class Game {
     this.updateDrops(g); this.updateStack(dt); this.updateFliers(g); this.updateDebris(g);
     this.updateTezgah(g); this.updateKittens(g); this.updateGates(g); this.updateRaids(g); this.updateKingdom(g); this.updateGrowers(dt);
     this.world.update(g, (p) => this.dust(p, 6, .5));
-    this.updateGather(g);
+    this.updateGather(g); this.updateSoldiers(g);
     this.parts.update(dt); this.sparks.update(dt); this.slashes.update(dt); this.rings.update(dt); this.floaters.update(dt);
     this.updateGuide(dt); this.updateAlerts(dt); this.updateOverlays();
   }
@@ -211,7 +212,7 @@ export class Game {
       const dx = m.pos.x - K.pos.x, dz = m.pos.z - K.pos.z, d = Math.hypot(dx, dz) - m.r;
       if (d > 1.85) continue;
       if (Math.abs(wrapA(Math.atan2(dx, dz) - K.swingYaw)) > 1.45 && d > .4) continue;
-      const crit = Math.random() < .18, dmg = Math.round(rnd(10, 14) * (crit ? 2 : 1));
+      const crit = Math.random() < .18, dmg = Math.round(rnd(10, 14) * (crit ? 2 : 1) * (1 + (this.eco ? this.eco.tech('kral') : 0)));
       hits++; if (this.hurt(m, dmg, K.pos, crit, 1)) kills++;
     }
     if (hits) {
@@ -304,7 +305,7 @@ export class Game {
   spawnMouse(kind, side, boss = false) {
     const st = ENEMY[kind], rig = st.dog ? M.buildDog(kind) : M.buildMouse(kind), p0 = this.paths[side][0];
     rig.root.position.set(p0.x + rnd(-.8, .8), 0, p0.z + rnd(-.8, .8)); this.scene.add(rig.root);
-    const hp = Math.round((boss ? 1000 : st.hp) * (1 + Math.min(this.raid?.n || 0, 20) * .04));
+    const hp = Math.round((boss ? 1000 : st.hp) * (1 + Math.min(this.raid?.n || 0, 20) * .04) * (1 + .12 * Math.max(0, (this.eco?.w.castle || 1) - 3)));
     const m = Object.assign(rig, {
       kind, st, side, hp, maxHp: hp, pos: rig.root.position, vel: V(), yaw: 0, pi: 1, state: 'walk', atkT: rnd(0, .8), flash: 0, squash: 0,
       walk: rnd(0, 6), r: st.r || .3, slot: rnd(-1.05, 1.05), poke: 0, dead: false, boss: !!(boss || kind === 'kralbuldok'), hpEl: null, s0: st.scale || 1,
@@ -321,6 +322,7 @@ export class Game {
       const st = m.st, g = this.gate(m.side), pts = this.paths[m.side];
       m.pos.addScaledVector(m.vel, dt); m.vel.multiplyScalar(Math.exp(-9 * dt));
       if (m.thief) { this.thiefMove(m, dt); continue; }
+      if (this.mouseFight(m, dt)) continue;
       let tx, tz;
       if (m.pi < pts.length) { const p = pts[m.pi]; tx = p.x; tz = p.z; if (Math.hypot(tx - m.pos.x, tz - m.pos.z) < 1.0) m.pi++; }
       else { tx = g.cx + g.nx * (.8 + m.r) + g.tx * m.slot; tz = g.cz + g.nz * (.8 + m.r) + g.tz * m.slot; }
@@ -493,7 +495,7 @@ export class Game {
         this.scene.remove(p.mesh); this.projectiles.splice(i, 1);
         this.parts.emit(V(p.to.x, .4, p.to.z), { count: 10, color: 0x4a6cc0, speed: 3.5, life: .45, size: .13, gravity: 7, up: 1 });
         this.rings.spawn(p.to, 0x8fb2ff, 1.0, .25); this.sfx.play('yarn', .06);
-        for (const m of this.mice) { if (m.dead) continue; if (Math.hypot(m.pos.x - p.to.x, m.pos.z - p.to.z) < TOWER.splash + m.r) this.hurt(m, Math.round(rnd(...TOWER.dmg)), p.to, false, .4); }
+        const tk = 1 + (this.eco ? this.eco.tech('kule') : 0); for (const m of this.mice) { if (m.dead) continue; if (Math.hypot(m.pos.x - p.to.x, m.pos.z - p.to.z) < TOWER.splash + m.r) this.hurt(m, Math.round(rnd(...TOWER.dmg) * tk), p.to, false, .4); }
       }
     }
   }
@@ -795,7 +797,7 @@ export class Game {
     const R = this.raid, e = this.eco; if (!e) return;
     let txt, bar;
     if (R.state === 'raid') { const left = this.toSpawn.length + this.mice.length; txt = this.breach ? `⚠ Kapı kırık! ${left}` : `Saldırı ${R.n + 1} · 🐭${left}`; bar = 1 - left / Math.max(1, R.total); }
-    else { const s = Math.max(0, (e.w.raid.next - Date.now()) / 1000); txt = s <= RAID.warn ? `⚠ Fareler geliyor ${Math.ceil(s)}` : `Saldırıya ${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`; bar = 1 - s / (RAID.interval[e.w.castle] || 200); }
+    else { const s = Math.max(0, (e.w.raid.next - Date.now()) / 1000); txt = s <= RAID.warn ? `⚠ Fareler geliyor ${Math.ceil(s)}` : `Saldırıya ${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`; bar = 1 - s / (RAID.interval[Math.min(e.w.castle, 4)] || 200); }
     if (txt !== this._wt) { $('dalga-txt').textContent = txt; this._wt = txt; $('dalga').classList.toggle('tehlike', R.state === 'raid' || txt[0] === '⚠'); }
     $('dalga-bar').style.width = clamp(bar, 0, 1) * 100 + '%';
     if ((this._hudT = (this._hudT || 0) + 1) % 15 === 0) this.hud();
@@ -807,4 +809,4 @@ export class Game {
 
 function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 
-Object.assign(Game.prototype, Kingdom, Gather);
+Object.assign(Game.prototype, Kingdom, Gather, Army);

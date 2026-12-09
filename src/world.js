@@ -153,7 +153,7 @@ export class World {
     this.buildPond(4, 14);
     keep.push([new THREE.Vector3(4, 0, 14), 6.2], [new THREE.Vector3(14, 0, 15), 5.5]);
     // üretim binalarının yerleri ve pazar yolu boş kalsın
-    for (const [t, list] of Object.entries(SLOTS)) for (const [x, z] of list) if (z > 7.5) keep.push([new THREE.Vector3(x, 0, z), t === 'oduncu' ? 3.2 : 3.6]);
+    for (const [t, list] of Object.entries(SLOTS)) for (const [x, z] of list) if (!(x > -13 && x < 13 && z > -12 && z < 7.5)) keep.push([new THREE.Vector3(x, 0, z), t === 'oduncu' ? 3.2 : 3.6]);
     for (let x = 4; x <= 34; x += 2) keep.push([new THREE.Vector3(x, 0, 21.8 + (x - 4) * .05), 1.6]);
     keep.push([new THREE.Vector3(SOUTH_GATE, 0, 9), 2.2]);
     this.buildRoad();

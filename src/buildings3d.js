@@ -25,7 +25,7 @@ function patchTex(kind) {
   for (let i = 0; i < 260; i++) { const a = r() * 6.28, d = r() * 100, px = 128 + Math.cos(a) * d, py = 128 + Math.sin(a) * d; x.fillStyle = `rgba(${col.map((v) => v + (r() < .5 ? -30 : 25))},${.35 * (1 - d / 120)})`; x.beginPath(); x.ellipse(px, py, 2 + r() * 6, 1.5 + r() * 4, r() * 3, 0, 6.28); x.fill(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return (_patch[kind] = t);
 }
-const GROUND = { tarla: 'toprak', oduncu: 'toprak', tasocagi: 'tas', ahir: 'toprak', pazar: 'kum', balikci: 'kum', depo: 'kum', kedievi: 'kum', suthane: 'tas', yardimci: 'kum', kule: 'kum' };
+const GROUND = { demir: 'tas', kisla: 'kum', okcu: 'toprak', topcu: 'toprak', akademi: 'tas', revir: 'kum', tarla: 'toprak', oduncu: 'toprak', tasocagi: 'tas', ahir: 'toprak', pazar: 'kum', balikci: 'kum', depo: 'kum', kedievi: 'kum', suthane: 'tas', yardimci: 'kum', kule: 'kum' };
 let _tuft;
 export function groundPatch(t, size) {
   const g = grp(), s = size * 2.6;
@@ -139,6 +139,47 @@ const BUILD = {
     p.push(P(C(.25, .25, .18, 12), 0xffd25a, [-1.3, .1, .5]), P(C(.2, .2, .14, 12), 0xffe08a, [-1.3, .26, .5]), P(S(.04, 6, 4), 0xe0b040, [-1.25, .3, .6]));
     return M(p);
   },
+  demir(lv) {
+    const p = [];
+    for (let i = 0; i < 6; i++) { const a = i * 1.7; p.push(P(S(.45 + (i % 3) * .12, 7, 5), [0x5f6570, 0x4a4f58, 0x6a707a][i % 3], [Math.cos(a) * .9, .25, Math.sin(a) * .7 - .5], [i, i, 0], [1.2, .8, 1])); }
+    p.push(P(B(1.4, 1.2, .3), 0x5a3a20, [0, .6, -.9]), P(B(1.0, .9, .32), 0x1b1717, [0, .5, -.88]), P(B(1.6, .2, .4), 0x7a4e2a, [0, 1.25, -.85]));
+    p.push(P(B(.7, .35, .5), 0x5f6570, [1.1, .4, .7]), P(C(.15, .15, .08, 10), 0x3a2a1a, [.8, .18, .98], [0, 0, Math.PI / 2]), P(C(.15, .15, .08, 10), 0x3a2a1a, [1.4, .18, .98], [0, 0, Math.PI / 2]));
+    for (let i = 0; i < 3; i++) p.push(P(B(.22, .1, .12), 0x9aa3b0, [.95 + i * .15, .64, .7]));
+    p.push(P(C(.35, .45, 1.0, 8), 0x8a7a6a, [-1.2, .5, .5]), P(S(.18, 6, 4), 0xff8a2c, [-1.2, 1.05, .5]));
+    return M(p);
+  },
+  kisla(lv) {
+    const p = house(2.4, 1.6, 1.1, 0xd8c8a8, 0x3b5fae, { base: 0x8e909a, windows: [-1, 1] });
+    for (let i = 0; i < 2; i++) p.push(P(C(.05, .05, 1, 6), 0x7a4e2a, [1.6 + i * .6, .5, 1.2]), P(S(.18, 8, 6), 0xd9c08a, [1.6 + i * .6, 1.05, 1.2]), P(S(.12, 8, 6), 0xd9c08a, [1.6 + i * .6, 1.3, 1.2]), P(B(.5, .06, .06), 0x7a4e2a, [1.6 + i * .6, .85, 1.2]));
+    p.push(P(B(1.2, .08, .1), 0x7a4e2a, [-1.4, .9, 1.1]), ...[0, 1, 2].map((i) => P(B(.05, .5, .02), 0xd8dce2, [-1.8 + i * .4, .65, 1.15])), P(C(.25, .25, .05, 12), 0x8a5a35, [-1.6, .5, 1.25], [Math.PI / 2, 0, 0]));
+    p.push(...flag(1.4, -.8, 2.4, 0x3b5fae));
+    return M(p);
+  },
+  okcu(lv) {
+    const p = [P(B(1.8, .1, 1.2), 0x8a5a35, [-.6, .9, -.4]), P(B(1.9, .06, 1.3), 0x5f7f3a, [-.6, 1.4, -.4], [.15, 0, 0])];
+    for (const [x, z] of [[-1.4, -.9], [.2, -.9], [-1.4, .1], [.2, .1]]) p.push(P(C(.06, .06, 1.4, 6), 0x7a4e2a, [x, .7, z]));
+    for (let i = 0; i < 2; i++) { const x = 1.2 + i * .9; p.push(P(C(.35, .35, .1, 14), 0xf2e6c8, [x, .7, .4], [Math.PI / 2, 0, 0]), P(C(.22, .22, .11, 14), 0xc4322c, [x, .7, .4], [Math.PI / 2, 0, 0]), P(C(.1, .1, .12, 10), 0xf2e6c8, [x, .7, .4], [Math.PI / 2, 0, 0]), P(B(.08, .7, .08), 0x7a4e2a, [x, .35, .33])); }
+    p.push(P(B(.6, .3, .4), 0xf2d06e, [-1.2, .15, .9]), P(B(.6, .3, .4), 0xe8c060, [-.5, .15, .9]), ...flag(-1.6, .9, 1.6, 0x2f7a3a));
+    return M(p);
+  },
+  topcu(lv) {
+    const p = house(1.8, 1.4, 1.0, 0x9c6a3c, 0x6e4325, { windows: [1], base: 0x7a5a3a });
+    p.push(P(B(1.0, .18, .7), 0x8a5a35, [1.6, .25, .6]), P(C(.14, .14, .8, 8), 0x5a3a20, [1.6, .2, .6], [0, 0, Math.PI / 2]), P(B(.1, .9, .1), 0x7a4e2a, [1.6, .6, .4], [-.7, 0, 0]), P(S(.2, 8, 6), 0x3c5daa, [1.6, .95, .1]));
+    for (let i = 0; i < 4; i++) p.push(P(S(.22, 8, 6), [0x3c5daa, 0x2b4683][i % 2], [-1.3 + (i % 2) * .4, .22 + Math.floor(i / 2) * .36, .9]));
+    return M(p);
+  },
+  akademi(lv) {
+    const p = [P(B(2.2, .18, 2.0), 0x9a9ca3, [0, .09, 0]), P(B(1.9, 1.3, 1.6), 0xe8dcc6, [0, .83, 0]), P(new THREE.SphereGeometry(.85, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), 0x3b6fd0, [0, 1.48, 0])];
+    for (const x of [-.7, -.23, .23, .7]) p.push(P(C(.08, .08, 1.3, 8), 0xffffff, [x, .83, .85]));
+    p.push(P(B(2.0, .12, .3), 0xd8ccb6, [0, 1.52, .85]), P(C(.05, .05, .6, 6), 0x7a4e2a, [.5, 2.2, 0], [0, 0, .5]), P(C(.08, .05, .4, 8), 0xc9922a, [.65, 2.45, 0], [0, 0, .5]));
+    p.push(P(B(.4, .6, .05), 0x6e4325, [0, .5, .81]), P(S(.12, 8, 6), 0xf2c14e, [0, 2.36, 0]));
+    return M(p);
+  },
+  revir(lv) {
+    const p = [P(K(1.5, 1.6, 4), 0xf6f6f2, [0, .8, 0], [0, Math.PI / 4, 0], [1.2, 1, 1]), P(B(.12, .5, .04), 0xd9343c, [0, 1.0, 1.0]), P(B(.5, .12, .04), 0xd9343c, [0, 1.0, 1.0])];
+    p.push(P(B(.9, .25, .45), 0xb8d8ff, [1.5, .2, .6]), P(B(.9, .25, .45), 0xb8d8ff, [1.5, .2, -.1]), P(C(.08, .1, .25, 8), 0x7fcf9a, [-1.3, .12, .8]), P(C(.08, .1, .25, 8), 0xff9ec4, [-1.1, .12, .9]), ...flag(-1.4, -.6, 1.8, 0xd9343c));
+    return M(p);
+  },
   yardimci(lv) {
     const p = house(1.9, 1.5, 1.1, 0xd9e8c8, 0x5aa04a, { base: 0x9a7652 });
     p.push(...flag(1.2, .9, 1.4, 0xff7fb0));
@@ -147,10 +188,10 @@ const BUILD = {
     return M(p);
   },
 };
-export const BUILD_SIZE = { kedievi: 1.1, depo: 1.5, oduncu: 1.3, tasocagi: 1.4, balikci: 1.2, tarla: 1.8, pazar: 1.3, ahir: 1.6, suthane: 1.3, yardimci: 1.2, kule: .8 };
+export const BUILD_SIZE = { kedievi: 1.1, depo: 1.5, oduncu: 1.3, tasocagi: 1.4, balikci: 1.2, tarla: 1.8, pazar: 1.3, ahir: 1.6, suthane: 1.3, yardimci: 1.2, kule: .8, demir: 1.4, kisla: 1.6, okcu: 1.6, topcu: 1.5, akademi: 1.5, revir: 1.3 };
 export const BUILD_ROT = { balikci: Math.PI, tarla: 0, ahir: 0 };
 
-export function buildingMesh(t, lv) { return BUILD[t](Math.max(1, lv)); }
+export function buildingMesh(t, lv) { return BUILD[t](Math.max(1, Math.min(lv, t === 'depo' ? 5 : 3))); }
 
 // inşaat iskelesi (ilerleme ile yükselir)
 export function scaffold(size = 1.2) {
@@ -165,7 +206,7 @@ export function scaffold(size = 1.2) {
 
 // kalenin ortasındaki kale binası (seviyeye göre karton / tahta / taş)
 export function keepMesh(level) {
-  const L = Math.max(1, Math.min(3, level));
+  const big = level, L = Math.max(1, Math.min(3, level));
   const wall = [0xd8b48a, 0xb27a45, 0xb9b4aa][L - 1], top = [0xc49a6c, 0x8a5a35, 0x8e909a][L - 1], rc = [0x3b6fd0, 0x2b4fa8, 0x1d3a80][L - 1];
   const p = [P(C(1.5, 1.6, .2, 16), top, [0, .1, 0]), P(C(1.15, 1.25, 1.8 + L * .35, 14), wall, [0, 1.0 + L * .17, 0])];
   const h = 1.9 + L * .35;
@@ -175,6 +216,10 @@ export function keepMesh(level) {
   for (const s of [-1, 1]) p.push(P(B(.26, .36, .06), 0xffd25a, [s * .55, h - .6, 1.05], [0, s * .4, 0]));
   // ön kapıda pati arması
   p.push(P(C(.24, .24, .04, 14), COL.gold, [0, h - .1, 1.18], [Math.PI / 2, 0, 0]), P(S(.08, 6, 4), COL.red, [0, h - .13, 1.21]));
+  // büyük çağlar: yan kuleler, altın kubbe, taç
+  if (big >= 6) for (const [x, z] of [[1.3, .9], [-1.3, .9], [1.3, -.9], [-1.3, -.9]]) p.push(P(C(.32, .36, h * .75, 10), wall, [x, h * .375, z]), P(K(.42, .7, 10), big >= 10 ? COL.gold : rc, [x, h * .75 + .35, z]));
+  if (big >= 10) p.push(P(S(.5, 12, 8), COL.gold, [0, h + 1.6, 0], [0, 0, 0], [1, .8, 1]));
+  if (big >= 15) { p.push(P(C(.4, .36, .25, 10), COL.gold, [0, h + 2.15, 0])); for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; p.push(P(K(.08, .25, 6), COL.gold, [Math.sin(a) * .36, h + 2.4, Math.cos(a) * .36])); } }
   return M(p);
 }
 

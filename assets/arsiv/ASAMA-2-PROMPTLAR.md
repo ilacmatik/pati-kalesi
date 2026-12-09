@@ -162,3 +162,10 @@ Pixar-style 3D illustration, a team of small cute worker cats carrying wicker ba
 - [x] #96 Haftalık sandık kapalı → ikonlar/sandik-kapali.jpg
 - [x] #97 Haftalık sandık açık → ikonlar/sandik-acik.jpg
 - [x] #98 Kral tamam diyor → karakterler/kral-tamam.jpg
+
+## Aşama 4 (sonsuz ilerleme, ordu, akademi, sefer)
+- [x] #99–#102 Kılıçlı, Okçu, Kalkanlı, Topçu kedi → birlikler/ (topçu için 2 versiyon)
+- [x] #103–#108 Kışla (2 versiyon), Okçu Menzili, Topçu Atölyesi, Akademi, Revir, Demir Madeni → yapilar/
+- [x] #109–#110 Saray, İmparatorluk → kale/
+- [x] #111–#113 Demir, Araştırma, Ordu (2 versiyon) → ikonlar/
+- [x] #114–#115 Fare kampı, Köpek kampı → sahneler/

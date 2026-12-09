@@ -260,3 +260,10 @@ canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block;
 
 .banner-img.rozet { width: 84px; height: 84px; border-radius: 50%; border: 4px solid #ffe066; box-shadow: 0 4px 12px rgba(0,0,0,.35); margin-bottom: 4px; }
 #hud { z-index: 14; }
+
+.birlik { display: flex; gap: 10px; align-items: flex-start; } .birlik > img { width: 70px; height: 70px; object-fit: cover; border-radius: 12px; flex: none; } .birlik > div { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.birlik.kilitli { opacity: .6; }
+.btn.kucuk2 { padding: 6px 12px; font-size: 14px; }
+.iyi { color: #2d7a1c; } .orta { color: #c07a00; } .kotu { color: #b0301a; }
+.arastir small { display: block; }
+.hpbar.dost i { background: linear-gradient(90deg, #6fd0ff, #3b8fe0) !important; }

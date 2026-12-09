@@ -11,6 +11,7 @@ export const RES = {
   sut: { ad: 'Süt', img: 'img/r-sut.png', fiyat: 2 },
   peynir: { ad: 'Peynir', img: 'img/r-peynir.png', fiyat: 18 },
   yogurt: { ad: 'Yoğurt', img: 'img/r-yogurt.png', fiyat: 5 },
+  demir: { ad: 'Demir', img: 'img/r-demir.png' },
 };
 export const GOODS = ['havuc', 'marul', 'balik', 'sut', 'peynir', 'yogurt'];
 // Depo seviyesine göre her kaynaktan sığan adet (konserve sınırsız)
@@ -30,7 +31,6 @@ export const CASTLE = [
     ad: 'Taş Kale', img: 'img/kale-tas.jpg', maxKule: 7,
     req: { tasocagi: 1, pazar: 1, ahir: 1, suthane: 1, yardimci: 1, kedievi: 4, depo: 4, kule: 5 }, cost: { konserve: 1200, odun: 500, tas: 400 }, time: 900,
   },
-  { ad: 'Büyük Kale', img: 'img/kale-buyuk.jpg', yakinda: true },
 ];
 
 // Binalar. lv[i] = (i+1). seviyeye çıkmanın maliyeti/süresi; castle = gereken kale seviyesi
@@ -101,6 +101,37 @@ export const B = {
     desc: 'Yumakçı kedi farelere yün yumağı atar. Kale seviyesi arttıkça daha çok kule kurulur.',
     lv: [{ cost: { konserve: 10, odun: 5 }, time: 15 }],
   },
+  demir: {
+    ad: 'Demir Madeni', img: 'img/b-demir.jpg', castle: 3, worker: 'madenci', region: 'dag',
+    desc: 'Madenci kediler dağdan demir çıkarır. Topçular ve büyük yükseltmeler demir ister.',
+    prod: { res: 'demir', every: [30, 25, 21] }, slots: [1, 2, 2], buf: [30, 60, 120],
+    lv: [{ cost: { konserve: 300, odun: 200, tas: 150 }, time: 180 }, { cost: { konserve: 500, odun: 300, tas: 250 }, time: 400 }, { cost: { konserve: 900, odun: 500, tas: 400 }, time: 900 }],
+  },
+  kisla: {
+    ad: 'Kışla', img: 'img/b-kisla.jpg', castle: 2, army: ['kilicli', 'kalkanli'],
+    desc: 'Kılıçlı ve kalkanlı kedi askerler burada eğitilir. Seviye arttıkça askerler güçlenir.',
+    lv: [{ cost: { konserve: 120, odun: 100 }, time: 120 }, { cost: { konserve: 250, odun: 180, tas: 60 }, time: 300 }, { cost: { konserve: 500, odun: 300, tas: 200 }, time: 600 }],
+  },
+  okcu: {
+    ad: 'Okçu Menzili', img: 'img/b-okcu.jpg', castle: 2, army: ['okcu'],
+    desc: 'Okçu kediler uzaktan ok atar. Farelere karşı çok iyi, zırhlı buldoklara karşı zayıf.',
+    lv: [{ cost: { konserve: 150, odun: 140 }, time: 150 }, { cost: { konserve: 300, odun: 220, tas: 80 }, time: 360 }, { cost: { konserve: 600, odun: 360, tas: 220 }, time: 700 }],
+  },
+  topcu: {
+    ad: 'Topçu Atölyesi', img: 'img/b-topcu.jpg', castle: 3, army: ['topcu'],
+    desc: 'Yumak mancınıkları kalabalığı ve bossları dağıtır. Demir ister.',
+    lv: [{ cost: { konserve: 400, odun: 300, tas: 200 }, time: 300 }, { cost: { konserve: 700, odun: 450, tas: 350, demir: 40 }, time: 700 }, { cost: { konserve: 1200, odun: 700, tas: 500, demir: 100 }, time: 1400 }],
+  },
+  akademi: {
+    ad: 'Akademi', img: 'img/b-akademi.jpg', castle: 3,
+    desc: 'Araştırmalar burada yapılır: daha hızlı üretim, daha güçlü askerler, daha sağlam kale.',
+    lv: [{ cost: { konserve: 400, odun: 300, tas: 300 }, time: 300 }, { cost: { konserve: 700, odun: 500, tas: 450 }, time: 800 }, { cost: { konserve: 1200, odun: 800, tas: 700, demir: 60 }, time: 1600 }],
+  },
+  revir: {
+    ad: 'Revir', img: 'img/b-revir.jpg', castle: 2,
+    desc: 'Yaralanan askerler burada iyileşir. Revir yoksa yaralılar kaybolur.',
+    lv: [{ cost: { konserve: 150, odun: 120, tas: 40 }, time: 150 }, { cost: { konserve: 300, odun: 200, tas: 120 }, time: 400 }, { cost: { konserve: 600, odun: 350, tas: 250 }, time: 800 }],
+  },
 };
 // Kule maliyeti sayıyla artar
 export function towerCost(n) { return { konserve: 10 + 8 * n, odun: 5 + 5 * n }; }
@@ -119,6 +150,12 @@ export const SLOTS = {
   ahir: [[-8.0, 23.0, 2], [-16.5, 28, 2], [7, 31, 2]],
   suthane: [[-3.0, -4.4, 2]],
   yardimci: [[-8.0, -7.0, 2]],
+  kisla: [[-19.5, 3.5, 2]],
+  okcu: [[-20, 10.5, 2]],
+  revir: [[-15.5, 7, 2]],
+  topcu: [[-27, 1.5, 3]],
+  akademi: [[-6, 26.5, 3]],
+  demir: [[34.5, 31, 3, 'dag']],
 };
 // kale içi merkezdeki ana yapı (dokununca Kale paneli)
 export const KEEP = { x: 1.2, z: -1.2 }; // kalenin merkezindeki ana yapı
@@ -141,7 +178,7 @@ export const RAID = {
   first: 75,                                   // ilk saldırıya kalan süre (sn)
   interval: [0, 150, 210, 300, 330],           // kale seviyesine göre bekleme
   warn: 20,                                    // uyarı süresi
-  size: (n, castle) => Math.min(30, 4 + n + castle * 2),
+  size: (n, castle) => Math.min(Math.min(45, 30 + Math.max(0, castle - 3) * 2), 4 + n + castle * 2),
   sides: (n, castle) => (n < 2 ? ['n'] : (n < 5 && castle < 2 ? ['n', 'e'] : ['n', 'e', 'w'])),
   boss: (n) => n > 0 && n % 5 === 4,
   kingBoss: (n, castle) => n % 10 === 9 && castle >= 2,
@@ -153,6 +190,12 @@ export const xpNeed = (lvl) => 50 + lvl * 40;
 // Her binanın kısa "ne işe yarar" açıklaması (İnşa kartlarında)
 export const WHAT = {
   oduncu: 'Odun üretir. Her şeyin temeli.',
+  demir: 'Dağdan demir çıkarır.',
+  kisla: 'Kılıçlı ve kalkanlı asker eğitir.',
+  okcu: 'Okçu asker eğitir.',
+  topcu: 'Yumak mancınığı (topçu) yapar.',
+  akademi: 'Araştırmalarla her şeyi güçlendirir.',
+  revir: 'Yaralı askerleri iyileştirir.',
   kedievi: 'Yeni işçi kediler getirir.',
   kule: 'Farelere yün yumağı atar.',
   tarla: 'Havuç ve marul yetiştirir.',
@@ -213,3 +256,49 @@ export const DAILY = [
   { id: 'kral', t: (n) => `Kral olarak ${n} kaynak topla`, stat: (w) => w.stats.king || 0, need: (c) => 60 + c * 20 },
 ];
 export const WEEKLY = { need: 70, perTask: 10 };
+
+// ---------------- Sonsuz ilerleme: kale çağları ----------------
+export const ERAS = [
+  { from: 1, ad: 'Karton Kale', img: 'img/kale-karton.jpg' },
+  { from: 2, ad: 'Tahta Kale', img: 'img/kale-tahta.jpg' },
+  { from: 3, ad: 'Taş Kale', img: 'img/kale-tas.jpg' },
+  { from: 6, ad: 'Büyük Kale', img: 'img/kale-buyuk.jpg' },
+  { from: 10, ad: 'Saray', img: 'img/kale-saray.jpg' },
+  { from: 15, ad: 'İmparatorluk Kalesi', img: 'img/kale-imparator.jpg' },
+];
+export const MAX_CASTLE = 50, MAX_LV = 30;
+// 4. seviyeden sonra sırayla istenen binalar (Kingshot gibi: kale seviyesi binaları zorlar)
+export const ROTATE_REQ = ['oduncu', 'tasocagi', 'akademi', 'okcu', 'demir', 'revir', 'topcu', 'tarla', 'pazar', 'ahir'];
+
+// ---------------- Ordu ----------------
+export const UNITS = {
+  kilicli: { ad: 'Kılıçlı Kedi', img: 'img/u-kilicli.jpg', hp: 60, dmg: 9, range: 1.1, speed: 2.6, cd: .9, cost: { konserve: 8, odun: 4 }, time: 8,
+    vs: { kopek: 1.5, buldok: .7 }, desc: 'Köpeklere karşı güçlü, zırhlı buldoka karşı zayıf.' },
+  kalkanli: { ad: 'Kalkanlı Kedi', img: 'img/u-kalkanli.jpg', hp: 150, dmg: 5, range: 1.1, speed: 2.0, cd: 1.1, cost: { konserve: 10, odun: 6, tas: 4 }, time: 12,
+    vs: { buldok: 1.3, kilicli: 1.2 }, tank: true, desc: 'Çok dayanıklı, düşmanları üstüne çeker. Buldoklara karşı iyi.' },
+  okcu: { ad: 'Okçu Kedi', img: 'img/u-okcu.jpg', hp: 40, dmg: 7, range: 6, speed: 2.4, cd: 1.2, cost: { konserve: 8, odun: 8 }, time: 10,
+    vs: { mizrakci: 1.4, kilicli: 1.4, kopek: .7, buldok: .5 }, desc: 'Uzaktan vurur. Farelere karşı çok iyi, zırha karşı zayıf.' },
+  topcu: { ad: 'Topçu Kedi', img: 'img/u-topcu.jpg', hp: 50, dmg: 22, range: 8, speed: 1.6, cd: 3, splash: 1.3, cost: { konserve: 25, odun: 15, demir: 4 }, time: 30,
+    vs: { kaptan: 2, kralbuldok: 2, buldok: 1.3, kopek: .6 }, desc: 'Yumak mancınığı: kalabalığa ve bosslara büyük hasar.' },
+};
+
+// ---------------- Akademi araştırmaları ----------------
+export const RESEARCH = {
+  orman: { ad: 'Usta Oduncular', ico: '🪓', desc: 'Oduncu %4 daha hızlı', per: .04 },
+  maden: { ad: 'Kazma Ustalığı', ico: '⛏️', desc: 'Taş ve demir %4 daha hızlı', per: .04 },
+  tarim: { ad: 'Bereketli Toprak', ico: '🥕', desc: 'Hasat, balık ve süt %6 fazla', per: .06 },
+  depo: { ad: 'Geniş Ambarlar', ico: '📦', desc: 'Depo %5 büyük', per: .05 },
+  ticaret: { ad: 'Pazarlık', ico: '🪙', desc: 'Pazar %5 fazla öder', per: .05 },
+  kapi: { ad: 'Sağlam Kapılar', ico: '🚪', desc: 'Kapı canı %8 fazla', per: .08 },
+  kule: { ad: 'Keskin Yumaklar', ico: '🧶', desc: 'Kule hasarı %8 fazla', per: .08 },
+  saldiri: { ad: 'Savaş Talimi', ico: '⚔️', desc: 'Asker hasarı %6 fazla', per: .06 },
+  zirh: { ad: 'Kalın Zırh', ico: '🛡️', desc: 'Asker canı %6 fazla', per: .06 },
+  egitim: { ad: 'Hızlı Eğitim', ico: '⏱️', desc: 'Asker eğitimi %4 kısa', per: .04 },
+  kral: { ad: 'Kralın Gücü', ico: '👑', desc: 'Kral %10 sert vurur, %4 hızlı toplar', per: .1 },
+};
+
+// ---------------- Sefer kampları (sonsuz seviye) ----------------
+export const CAMPS = {
+  fare: { ad: 'Fare Kampı', img: 'img/kamp-fare.jpg', base: 30, w: { okcu: 1.3, kilicli: 1, kalkanli: 1, topcu: 1.2 } },
+  kopek: { ad: 'Köpek Kampı', img: 'img/kamp-kopek.jpg', base: 45, castle: 3, w: { kilicli: 1.3, okcu: .7, kalkanli: 1.1, topcu: 1.1 } },
+};
