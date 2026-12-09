@@ -1,6 +1,6 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { RES, GOODS, STORE_CAP, CASTLE, B, SLOTS, RAID, xpNeed, towerCost, carryCap } from './data.js';
+import { RES, GOODS, STORE_CAP, CASTLE, B, SLOTS, RAID, xpNeed, towerCost, carryCap, QUESTS } from './data.js';
 
 const OFFLINE_MAX = 8 * 3600e3;
 const BUILDERS = 2; // aynı anda kaç inşaat
@@ -48,7 +48,17 @@ export class Economy {
     const room = k === 'konserve' ? Infinity : Math.max(0, this.cap - (this.res[k] || 0));
     const a = Math.min(n, room);
     this.res[k] = (this.res[k] || 0) + a;
+    if (k !== 'konserve' && a > 0) { const g = (this.w.stats.got ??= {}); g[k] = (g[k] || 0) + a; }
     return a;
+  }
+  // ---------- görevler ----------
+  get quest() { const i = this.w.quest || 0; return i < QUESTS.length ? { i, ...QUESTS[i], done: QUESTS[i].ok(this) } : null; }
+  claimQuest() {
+    const q = this.quest; if (!q || !q.done) return null;
+    for (const [k, v] of Object.entries(q.r)) this.add(k, v);
+    this.gainXp(15 + q.i * 3);
+    this.w.quest = q.i + 1;
+    return q;
   }
   missing(cost) { return Object.entries(cost).filter(([k, v]) => (this.res[k] || 0) < v).map(([k, v]) => ({ k, need: v - (this.res[k] || 0) })); }
 
@@ -190,6 +200,7 @@ export class Economy {
     if (!c.value) return { ok: false, why: 'Satacak ürün yok' };
     for (const [k, n] of Object.entries(c.load)) this.res[k] -= n;
     p.cart = { at: now, until: now + B.pazar.trip[p.lv - 1] * 1000, value: c.value, load: c.load };
+    this.w.stats.carts = (this.w.stats.carts || 0) + 1;
     this.emit('cartGo', { b: p });
     return { ok: true, value: c.value };
   }

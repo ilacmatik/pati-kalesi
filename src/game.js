@@ -5,6 +5,7 @@ import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js';
 import { Particles, Slashes, Rings, Floaters } from './fx.js';
 import { ENEMY, RAID } from './data.js';
 import { Kingdom } from './kingdom.js';
+import { Gather } from './gather.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -140,6 +141,7 @@ export class Game {
     this.updateDrops(g); this.updateStack(dt); this.updateFliers(g); this.updateDebris(g);
     this.updateTezgah(g); this.updateKittens(g); this.updateGates(g); this.updateRaids(g); this.updateKingdom(g); this.updateGrowers(dt);
     this.world.update(g, (p) => this.dust(p, 6, .5));
+    this.updateGather(g);
     this.parts.update(dt); this.sparks.update(dt); this.slashes.update(dt); this.rings.update(dt); this.floaters.update(dt);
     this.updateGuide(dt); this.updateAlerts(dt); this.updateOverlays();
   }
@@ -756,6 +758,7 @@ export class Game {
     for (const r of ['odun', 'tas']) { const el = $('r-' + r), v = Math.floor(e.res[r]); if (el.textContent !== String(v)) el.textContent = v; el.parentElement.classList.toggle('full', v >= e.cap); }
     $('lvl').textContent = e.w.lvl; $('xp-bar').style.width = Math.min(100, e.w.xp / (50 + e.w.lvl * 40) * 100) + '%';
     $('pop').textContent = `${e.used}/${e.pop}`;
+    this.questHud();
   }
   raidHud() {
     const R = this.raid, e = this.eco; if (!e) return;
@@ -773,4 +776,4 @@ export class Game {
 
 function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 
-Object.assign(Game.prototype, Kingdom);
+Object.assign(Game.prototype, Kingdom, Gather);

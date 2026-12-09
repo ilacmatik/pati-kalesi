@@ -6,7 +6,7 @@ import { fmtTime } from './economy.js';
 import { Sfx } from './audio.js';
 import { Save } from './save.js';
 
-export const SURUM = 'v13';
+export const SURUM = 'v14';
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -116,9 +116,9 @@ function startTutor(name) {
   const steps = [
     { img: 'mutlu', t: `Merhaba ${name}! Ben Kral Tekir. Burası bizim krallığımız, birlikte büyüteceğiz!`, tap: true },
     { img: 'kararli', t: 'Sol alttaki tuşla yürürüm. Ekranın başka yerini sürükleyip haritayı gezebilir, iki parmakla ya da +/− ile yakınlaştırabilirsin.', until: () => moved || panned, paw: true },
-    { img: 'mutlu', t: 'Önce odun lazım! Sağ alttaki 🔨 İnşa düğmesine bas, Oduncu Kampı kur.', until: () => e().list('oduncu').length > 0, glow: 'a-insa' },
-    { img: 'saskin', t: 'İnşaat sürüyor. Bitince oduncu kedi ağaç keser. Biriken odunun baloncuğuna dokun ya da yanına yürü, toplarım.', until: () => e().res.odun > 15 },
-    { img: 'mutlu', t: 'Şimdi bir Kedi Evi kur. Her ev yeni işçi kedi getirir. Binalar bekledikçe üretir, sen yokken bile!', until: () => e().list('kedievi').length > 0, glow: 'a-insa' },
+    { img: 'mutlu', t: 'Önce odun lazım! Sağ alttaki İnşa düğmesine bas, Oduncu Kampı\'nı seç, sonra yeşil dairelerden birine dokunup yerini seç.', until: () => e().list('oduncu').length > 0, glow: 'a-insa' },
+    { img: 'saskin', t: 'İnşaat sürüyor. Bu arada ağaçlara yürü: ben de keserim! Kayalardan taş, gölden balık da toplarım. Biriken odunu kampın baloncuğundan da alabilirsin.', until: () => e().res.odun > 15 },
+    { img: 'mutlu', t: 'Şimdi bir Kedi Evi kur. Her ev 3 işçi kedi getirir; işçisi olmayan bina çalışmaz. Sol üstteki görev kutusu sıradaki hedefi ve ödülünü gösterir.', until: () => e().list('kedievi').length > 0, glow: 'a-insa' },
     { img: 'kararli', t: 'Fareler ara ara saldırır. Üstteki sayaç ne zaman geleceğini, kırmızı ok yönünü gösterir. İşte ilk saldırı! Yanlarına git, kılıcımı kendim sallarım.', until: () => g.kills >= 1, go: true },
     { img: 'mutlu', t: 'Düşen kılçıkları topla, tezgahın önündeki yeşil kareye bırak. Yavru kediler konserve öder.', until: () => g.delivered >= 1 },
     { img: 'saskin', t: 'Sarı karedeki konserveleri al! Konserve, odun ve taşla her şeyi kurarsın.', until: () => g.coinsTaken >= 1 },
@@ -168,6 +168,8 @@ async function boot() {
   $('z-in').onclick = () => game.setZoom(game.zoom / 1.25);
   $('z-out').onclick = () => game.setZoom(game.zoom * 1.25);
   $('z-kral').onclick = () => game.recenter();
+  $('gorev').onclick = () => game.questTap();
+  $('yer-x').onclick = () => game.endPlace();
   $('load-bar').style.width = '100%';
   game.renderOnce();
   await new Promise((r) => setTimeout(r, 300));

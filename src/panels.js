@@ -1,5 +1,5 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { B, RES, CASTLE, STORE_CAP, GOODS, xpNeed } from './data.js';
+import { B, RES, CASTLE, STORE_CAP, GOODS, xpNeed, WHAT } from './data.js';
 import { fmtTime } from './economy.js';
 
 const $ = (id) => document.getElementById(id);
@@ -34,13 +34,16 @@ export class Panels {
   // ---------------- İnşa menüsü
   vInsa() {
     const e = this.eco;
+    const need = new Set((e.ageReq()?.rows || []).filter((x) => !x.ok).map((x) => x.t));
     const cards = ORDER.map((t) => {
       const d = B[t], ok = e.canBuild(t), have = e.list(t).length, lv0 = d.lv[0];
       const time = t === 'kule' ? d.lv[0].time : lv0.time;
       const locked = d.castle > e.w.castle;
       return `<div class="card ${locked ? 'kilitli' : ''}">
         <img class="card-img" src="${d.img}" alt="">
+        ${need.has(t) ? '<span class="rozet">🏰 Kale için</span>' : ''}
         <div class="card-in"><b>${d.ad}</b>${have ? `<small>×${have}</small>` : ''}
+          <small class="ne">${WHAT[t]}${t === 'kedievi' ? ` (+${d.pop[0]} işçi, şimdi ${e.pop})` : (d.worker ? ' 1 işçi ister.' : '')}</small>
           <div class="costs">${this.cost(e.buildCost(t))}<span class="cost"><img src="img/r-saat.png">${fmtTime(time)}</span></div>
           ${ok.ok ? `<button class="btn" data-act="kur" data-arg="${t}">Kur</button>` : `<small class="why">${locked ? '🔒 ' : ''}${ok.why}</small>`}
         </div></div>`;
@@ -146,10 +149,7 @@ export class Panels {
   act(a, arg) {
     const e = this.eco, g = this.g, now = Date.now();
     this.sfx.unlock();
-    if (a === 'kur') {
-      const r = e.build(arg, now);
-      if (r.ok) { this.sfx.play('build'); g.syncKingdom(); const p = g.slotPos(r.b); g.focus(p.x, p.z); this.close(); g.ui.onBuildStart?.(r.b); }
-    } else if (a === 'topla') { const b = e.byId(+arg); e.collectAny(b); }
+    if (a === 'kur') { this.close(); g.startPlace(arg); return; } else if (a === 'topla') { const b = e.byId(+arg); e.collectAny(b); }
     else if (a === 'isci') { const [id, d] = arg.split(':').map(Number); const b = e.byId(id); e.setWorkers(b, (b.w || 0) + d); this.sfx.play('pop'); }
     else if (a === 'hasat') e.harvest(e.byId(+arg), now);
     else if (a === 'ek') { const [id, k] = arg.split(':'); const b = e.byId(+id); if (!b.crop || e.cropReady(b, now) || confirm('Ekili ürün sökülsün mü?')) { if (b.crop && e.cropReady(b, now)) e.harvest(b, now); e.plant(b, k, now); this.sfx.play('drop'); } }

@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="icon" href="img/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/style.css?v=13">
+<link rel="stylesheet" href="css/style.css?v=14">
 <script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
 </head>
 <body>
@@ -25,6 +25,8 @@
     <div id="seviye" class="seviye" title="Krallık seviyesi"><b id="lvl">1</b><div class="xp"><i id="xp-bar"></i></div></div>
     <div class="nufus" title="İşçiler (çalışan/toplam)"><img src="img/i-isci.png" alt=""><b id="pop">0/0</b></div>
   </div>
+  <button id="gorev" class="gorev hidden"></button>
+  <div id="yer" class="yer hidden"><span id="yer-txt"></span><button id="yer-x">İptal</button></div>
   <div class="hud-center">
     <div id="dalga" class="pill"><span id="dalga-txt">Hazırlan</span><div class="bar"><i id="dalga-bar"></i></div>
       <div class="kale-row">🏰<div class="bar"><i id="kale-bar"></i></div></div></div>
@@ -115,6 +117,6 @@
   </div>
 </div>
 
-<script type="module" src="src/main.js?v=13"></script>
+<script type="module" src="src/main.js?v=14"></script>
 </body>
 </html>

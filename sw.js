@@ -1,9 +1,9 @@
 // Çevrimdışı çalışsın diye oyun dosyalarını önbelleğe alır.
 // Yeni sürüm yayınlanınca SURUM değişir, eski önbellek silinir.
-const SURUM = 'pk-v13';
+const SURUM = 'pk-v14';
 const DOSYALAR = [
   './', 'index.html', 'css/style.css', 'lib/three.module.min.js',
-  'src/main.js', 'src/save.js', 'src/cloud.js', 'src/firebase-config.js', 'src/game.js', 'src/world.js', 'src/models.js', 'src/fx.js', 'src/audio.js', 'src/data.js', 'src/economy.js', 'src/kingdom.js', 'src/buildings3d.js', 'src/panels.js',
+  'src/main.js', 'src/save.js', 'src/cloud.js', 'src/firebase-config.js', 'src/game.js', 'src/world.js', 'src/models.js', 'src/fx.js', 'src/audio.js', 'src/data.js', 'src/economy.js', 'src/kingdom.js', 'src/buildings3d.js', 'src/panels.js', 'src/gather.js',
   'img/cim.jpg', 'img/toprak.jpg', 'img/konserve.png', 'img/kilcik.png', 'img/yumak.png', 'img/logo.png', 'img/menu.jpg', 'img/yukleme.jpg',
   'img/panel.png', 'img/pati.png', 'img/zafer.jpg', 'img/yenilgi.jpg', 'img/kale-karton.jpg', 'img/kale-tahta.jpg', 'img/kale-tas.jpg',
   'img/portre-mutlu.jpg', 'img/portre-saskin.jpg', 'img/portre-kararli.jpg', 'img/portre-uzgun.jpg', 'img/gunluk.jpg', 'img/yeni-alan.jpg',

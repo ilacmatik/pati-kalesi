@@ -110,13 +110,13 @@ export const SLOTS = {
   depo: [[4.2, 4.4, 1]],
   kedievi: [[6.4, 1.4, 1], [-6.2, -4.6, 1], [5.6, -3.6, 1], [-3.6, -7.6, 2], [6.0, -8.0, 2], [-6.0, -9.8, 3], [9.8, -9.8, 3]],
   kule: [[4.5, -5.9, 1], [-0.6, -5.9, 1], [6.6, 4.8, 1], [-6.8, -1.8, 2], [8.8, -6.5, 2], [-10.2, -9.4, 3], [2, -9.8, 3]],
-  // güney: güvenli üretim alanı (fareler buradan gelmez)
-  balikci: [[-.6, 11.2, 1]],
-  tarla: [[-5.6, 17.6, 1]],
-  oduncu: [[-13.5, 19.5, 1]],
-  pazar: [[4.5, 21.8, 1]],
-  tasocagi: [[17.8, 8.6, 1]],
-  ahir: [[-8.0, 23.0, 2]],
+  // güney: güvenli üretim alanı (fareler buradan gelmez). Birden çok yer = oyuncu seçer
+  balikci: [[-.6, 11.2, 1], [8.6, 9.8, 1]],
+  tarla: [[-5.6, 17.6, 1], [-11.5, 25.5, 1], [2.5, 27.5, 1]],
+  oduncu: [[-13.5, 19.5, 1], [-20, 23, 1], [-8.5, 30, 1]],
+  pazar: [[4.5, 21.8, 1], [12.5, 25.8, 1]],
+  tasocagi: [[17.8, 8.6, 1], [24, 15, 1]],
+  ahir: [[-8.0, 23.0, 2], [-16.5, 28, 2], [7, 31, 2]],
   suthane: [[-3.0, -4.4, 2]],
   yardimci: [[-8.0, -7.0, 2]],
 };
@@ -143,3 +143,39 @@ export const RAID = {
   steal: 6,                                    // kapı kırılınca her farenin depodan çaldığı adet
 };
 export const xpNeed = (lvl) => 50 + lvl * 40;
+
+// Her binanın kısa "ne işe yarar" açıklaması (İnşa kartlarında)
+export const WHAT = {
+  oduncu: 'Odun üretir. Her şeyin temeli.',
+  kedievi: 'Yeni işçi kediler getirir.',
+  kule: 'Farelere yün yumağı atar.',
+  tarla: 'Havuç ve marul yetiştirir.',
+  balikci: 'Gölden balık tutar.',
+  tasocagi: 'Taş çıkarır. Taş Kale için şart.',
+  pazar: 'Ürünleri satıp konserve getirir.',
+  ahir: 'İnekler süt verir.',
+  suthane: 'Sütten peynir ve yoğurt yapar.',
+  yardimci: 'Kılçıkları senin yerine toplar.',
+};
+
+// Görevler: oyuncuya sıradaki hedefi ve nedenini gösterir
+export const QUESTS = [
+  { t: 'Oduncu Kampı kur', why: 'Odun olmadan hiçbir şey kurulmaz.', ok: (e) => e.list('oduncu').length > 0, r: { konserve: 15 }, open: 'insa' },
+  { t: '10 odun topla', why: 'Ağaca yürü, kral da keser! Ya da kampın baloncuğuna dokun.', ok: (e) => (e.w.stats.got?.odun || 0) >= 10, r: { konserve: 10 } },
+  { t: 'Kedi Evi kur', why: 'Her ev 3 işçi kedi getirir. İşçisiz bina çalışmaz.', ok: (e) => e.list('kedievi').length > 0, r: { konserve: 20 }, open: 'insa' },
+  { t: '2 işçi çalıştır', why: 'Binaya dokun, ＋ ile işçi ata.', ok: (e) => e.used >= 2, r: { konserve: 15 } },
+  { t: 'Yumakçı Kulesi kur', why: 'Saldırılarda kapıyı korur.', ok: (e) => e.list('kule').length > 0, r: { konserve: 20 }, open: 'insa' },
+  { t: 'Bir saldırıyı püskürt', why: 'Üstteki sayaç saldırının ne zaman geleceğini gösterir.', ok: (e) => e.w.stats.raids >= 1, r: { konserve: 25 } },
+  { t: 'Tarla kur', why: 'Havuç ve marul pazarda satılır.', ok: (e) => e.list('tarla').length > 0, r: { konserve: 20 }, open: 'insa' },
+  { t: 'Depoyu 2. seviyeye çıkar', why: 'Daha çok ürün sığar, kral daha çok kılçık taşır.', ok: (e) => e.depoLv >= 2, r: { konserve: 30 }, open: 'depo' },
+  { t: '2 Kedi Evi olsun', why: 'Tahta Kale için 2 ev gerekli.', ok: (e) => e.done('kedievi').length >= 2, r: { konserve: 25 }, open: 'insa' },
+  { t: '2 kule olsun', why: 'Tahta Kale için 2 kule gerekli.', ok: (e) => e.done('kule').length >= 2, r: { konserve: 25 }, open: 'insa' },
+  { t: 'Tahta Kale yap', why: 'Kale büyür: yeni binalar, daha çok kule.', ok: (e) => e.w.castle >= 2, r: { konserve: 80 }, open: 'kale' },
+  { t: 'Taş Ocağı kur', why: 'Taş Kale için taş lazım.', ok: (e) => e.list('tasocagi').length > 0, r: { konserve: 40 }, open: 'insa' },
+  { t: 'Pazar kur', why: 'Ürünler konserveye dönüşür.', ok: (e) => e.list('pazar').length > 0, r: { konserve: 40 }, open: 'insa' },
+  { t: 'At arabasını pazara gönder', why: 'Pazara dokun, 🐴 Gönder.', ok: (e) => (e.w.stats.carts || 0) >= 1, r: { konserve: 30 } },
+  { t: 'Ahır kur', why: 'Süt, peynir ve yoğurdun başlangıcı.', ok: (e) => e.list('ahir').length > 0, r: { konserve: 50 }, open: 'insa' },
+  { t: 'Süthanede peynir yap', why: 'Peynir pazarda en pahalı ürün.', ok: (e) => (e.w.stats.got?.peynir || 0) >= 1, r: { konserve: 60 }, open: 'insa' },
+  { t: 'Depoyu 3. seviyeye çıkar', why: 'Taş Kale için gerekli.', ok: (e) => e.depoLv >= 3, r: { konserve: 60 }, open: 'depo' },
+  { t: 'Taş Kale yap', why: 'Krallığın en güçlü hali!', ok: (e) => e.w.castle >= 3, r: { konserve: 200 }, open: 'kale' },
+];

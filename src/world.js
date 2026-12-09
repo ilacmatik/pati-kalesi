@@ -169,6 +169,8 @@ export class World {
         if (!ok(x, z, r * sc)) continue;
         const m = new THREE.Mesh(geo(Math.floor(R() * 99)), mat); m.position.set(x, 0, z); m.rotation.y = R() * 6; m.scale.setScalar(sc); m.castShadow = m.receiveShadow = true; s.add(m);
         if (geo === treeGeo) (this.trees ??= []).push(m);
+        if (geo === rockGeo) (this.rocks ??= []).push(m);
+        m.userData.r = r * sc;
         placed.push([x, z, r * sc]); this.colliders.push({ x, z, r: r * sc * .8 }); n--;
       }
     };

@@ -148,7 +148,7 @@ export const Kingdom = {
       }
       while (r.workers.length > want) this.scene.remove(r.workers.pop().root);
       const full = eco.stock(b) >= eco.bufCap(b) - .01 && eco.bufCap(b) > 0;
-      for (const w of r.workers) this.animWorker(w, dt, !full, b.t);
+      for (const w of r.workers) this.workerAI(w, b, r, dt, !full);
       // ahırda inekler
       if (b.t === 'ahir') {
         const cows = b.lv >= 1 && !b.until ? b.lv + 1 : 0;
@@ -181,6 +181,7 @@ export const Kingdom = {
     if (eco.w.castleUp && Math.random() < dt * 3) this.dust(V(KEEP.x + rnd(-1.5, 1.5), rnd(.3, 2.5), KEEP.z + rnd(-1.5, 1.5)), 2, .5);
     this.updateHelpers(dt);
     this.updateBadges();
+    this.updatePlace();
   },
   animWorker(w, dt, busy, t) {
     w.phase += dt * (busy ? 1 : .2);
@@ -301,6 +302,7 @@ export const Kingdom = {
     const v = new THREE.Vector2(x / this.W * 2 - 1, -(y / this.H) * 2 + 1);
     this.ray.setFromCamera(v, this.camera);
     const p = this.ray.ray.intersectPlane(this.groundPlane, V()); if (!p) return;
+    if (this.placing) return this.placeTap(p);
     let best = null, bd = 1e9;
     for (const b of this.eco.w.bld) {
       const r = this.bm.get(b.id); if (!r) continue;
@@ -470,7 +472,7 @@ export const Kingdom = {
   setupInput() {
     this.input = { x: 0, y: 0 }; this.joy = null; this.keys = {}; this.ptrs = new Map(); this.pan = null; this.pinch = null;
     const joyEl = $('joy'), knob = joyEl.firstElementChild, R = 55;
-    const inJoyZone = (x, y) => x < this.W * .5 && y > this.H * .5;
+    const inJoyZone = (x, y) => x < Math.min(this.W * .45, 230) && y > this.H - Math.min(this.H * .36, 290);
     const home = () => { joyEl.style.left = (70 + (window.visualViewport ? 0 : 0)) + 'px'; joyEl.style.top = (this.H - 120) + 'px'; };
     this._joyHome = home;
     const down = (e) => {
