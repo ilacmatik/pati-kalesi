@@ -30,7 +30,7 @@ export const CASTLE = [
     ad: 'Taş Kale', img: 'img/kale-tas.jpg', maxKule: 7,
     req: { tasocagi: 1, pazar: 1, ahir: 1, kedievi: 3, depo: 3, kule: 4 }, cost: { konserve: 250, odun: 150, tas: 120 }, time: 240,
   },
-  { ad: 'Büyük Kale', yakinda: true },
+  { ad: 'Büyük Kale', img: 'img/kale-buyuk.jpg', yakinda: true },
 ];
 
 // Binalar. lv[i] = (i+1). seviyeye çıkmanın maliyeti/süresi; castle = gereken kale seviyesi
@@ -97,7 +97,7 @@ export const B = {
     lv: [{ cost: { konserve: 60, odun: 40 }, time: 45 }, { cost: { konserve: 140, odun: 80, tas: 30 }, time: 120 }, { cost: { konserve: 300, odun: 160, tas: 100 }, time: 260, castle: 3 }],
   },
   kule: {
-    ad: 'Yumakçı Kulesi', img: 'img/yumak.png', multi: true, castle: 1, tower: true,
+    ad: 'Yumakçı Kulesi', img: 'img/b-kule.jpg', multi: true, castle: 1, tower: true,
     desc: 'Yumakçı kedi farelere yün yumağı atar. Kale seviyesi arttıkça daha çok kule kurulur.',
     lv: [{ cost: { konserve: 10, odun: 5 }, time: 15 }],
   },

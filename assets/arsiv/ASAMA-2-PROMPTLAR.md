@@ -144,3 +144,12 @@ Pixar-style 3D illustration, the orange tabby cat king with crown and blue cape 
 ```
 Pixar-style 3D illustration, a team of small cute worker cats carrying wicker baskets of fish bones, logs and stones toward a cardboard castle, the orange tabby cat king with crown and blue cape directing them proudly, sunny backyard, no text
 ```
+
+## Aşama 3 (v10 krallık)
+- [x] #87 Kedi Evi → yapilar/kedi-evi.jpg
+- [x] #88 Yumakçı Kulesi → yapilar/yumakci-kulesi.jpg
+- [x] #89 Büyük Kale → yapilar/buyuk-kale.jpg
+- [ ] #90 Kale yükseliyor sahnesi
+- [ ] #91 İşçi kedi ikonu
+- [ ] #92 İnşa / Kale / Depo düğme ikonları
+- [ ] #93 Seviye atladın

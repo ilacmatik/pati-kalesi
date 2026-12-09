@@ -226,3 +226,4 @@ canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block;
 .q .qi { display: inline-flex; align-items: center; gap: 2px; background: #f3e6cc; border-radius: 10px; padding: 2px 6px; font-size: 12px; font-weight: 900; }
 .q .qi img { width: 22px; }
 @media (orientation: landscape) and (max-height: 500px) { .sheet { left: auto; width: min(520px, 60vw); max-height: 92vh; } .act-btn { width: 54px; height: 54px; } }
+.sec img.yakinda { width: 100%; max-width: 260px; display: block; margin: 0 auto 6px; border-radius: 14px; filter: saturate(.85); }

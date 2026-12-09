@@ -1,6 +1,6 @@
 // Çevrimdışı çalışsın diye oyun dosyalarını önbelleğe alır.
 // Yeni sürüm yayınlanınca SURUM değişir, eski önbellek silinir.
-const SURUM = 'pk-v10';
+const SURUM = 'pk-v11';
 const DOSYALAR = [
   './', 'index.html', 'css/style.css', 'lib/three.module.min.js',
   'src/main.js', 'src/save.js', 'src/cloud.js', 'src/firebase-config.js', 'src/game.js', 'src/world.js', 'src/models.js', 'src/fx.js', 'src/audio.js', 'src/data.js', 'src/economy.js', 'src/kingdom.js', 'src/buildings3d.js', 'src/panels.js',

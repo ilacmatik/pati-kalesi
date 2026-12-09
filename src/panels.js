@@ -132,7 +132,7 @@ export class Panels {
       return ['Kale', h];
     }
     const r = e.ageReq();
-    if (!r) return ['Kale', h + `<div class="sec"><b>${CASTLE[w.castle + 1]?.ad || 'Büyük Kale'}</b><p class="desc">Yakında! Yeni bölgeler, yeni düşmanlar ve diğer oyuncularla savaş geliyor.</p></div>`];
+    if (!r) return ['Kale', h + `<div class="sec"><img class="yakinda" src="img/kale-buyuk.jpg" alt=""><b>${CASTLE[w.castle + 1]?.ad || 'Büyük Kale'}</b><p class="desc">Yakında! Yeni bölgeler, yeni düşmanlar ve diğer oyuncularla savaş geliyor.</p></div>`];
     const ok = e.canAgeUp();
     h += `<div class="sec up"><b>Sonraki: ${r.next.ad}</b><p class="desc">Kaleyi büyütmek için önce krallığını kur:</p>
       <ul class="sart">${r.rows.map((x) => `<li class="${x.ok ? 'tamam' : ''}">${x.ok ? '✅' : '⬜'} ${x.depo ? `Depo seviye ${x.n}` : `${x.ad}${x.n > 1 ? ` ×${x.n}` : ''}`} <small>(${x.have}/${x.n})</small></li>`).join('')}</ul>
