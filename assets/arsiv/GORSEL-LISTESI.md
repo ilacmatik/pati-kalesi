@@ -108,15 +108,15 @@ Beyaz arka plan, sabit kamera, yandan görünüş, döngülü. Videoları ben ka
 Diğer tüm karakterler kodla canlandırılır: zıplayarak yürüme, sallanma, vuruşta büyüme, hasarda beyaz parlama, ölünce toz bulutu.
 
 ## Adım 9 — Arayüz ve açılış (#39–#50)
-- [ ] Uygulama ikonu (#39) → `ekranlar/uygulama-ikonu.jpg`
-- [ ] Yükleme ekranı, dikey (#40) → `ekranlar/yukleme.jpg`
-- [ ] Ana menü arka planı, dikey (#41) → `ekranlar/menu-dikey.jpg`
-- [ ] Kral portreleri: mutlu, şaşkın, kararlı, üzgün (#42–#45) → `karakterler/portre-*.jpg`
-- [ ] Kral Buldok portresi, boss uyarısı (#46) → `dusmanlar/portre-buldok.jpg`
-- [ ] Çevrimdışı kazanç (#47) → `ekranlar/cevrimdisi.jpg`
-- [ ] Ahşap pencere çerçevesi (#48) → `ekranlar/panel-ahsap.jpg`
-- [ ] Üç yıldız (#49) → `ikonlar/yildizlar.jpg`
-- [ ] Dokun işareti (#50) → `ikonlar/dokun-pati.jpg`
+- [x] Uygulama ikonu (#39) → `ekranlar/uygulama-ikonu.jpg` (köşeleri doldurulmuş, iPhone için: `ekranlar/uygulama-ikonu-kare.png`)
+- [x] Yükleme ekranı, dikey (#40) → `ekranlar/yukleme.jpg` (kare hali: `ekranlar/yukleme-kare.jpg`)
+- [x] Ana menü arka planı, dikey (#41) → `ekranlar/menu-dikey.jpg`
+- [x] Kral portreleri: mutlu, şaşkın, kararlı, üzgün (#42–#45) → `karakterler/portre-*.jpg`
+- [x] Kral Buldok portresi (#46) → `dusmanlar/portre-buldok.jpg` (fazla gerçekçi; istenirse çizgi film haliyle yenilenecek)
+- [x] Çevrimdışı kazanç (#47) → `ekranlar/cevrimdisi.jpg`
+- [x] Ahşap pencere çerçevesi (#48) → `ekranlar/panel-ahsap.jpg`
+- [x] Üç yıldız (#49) → `ikonlar/yildizlar.jpg`
+- [x] Dokun işareti (#50) → `ikonlar/dokun-pati.jpg` (arkasında beyaz kare var)
 
 Kodla yapılacaklar (görsel gerekmez): butonlar, can/ilerleme barları, sayılar, joystick, yazılar, ayarlar menüsü, ses/müzik düğmeleri, geçiş efektleri.
 
