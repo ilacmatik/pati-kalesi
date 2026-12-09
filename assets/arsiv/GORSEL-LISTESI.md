@@ -130,6 +130,6 @@ Kodla yapılacaklar (görsel gerekmez): butonlar, can/ilerleme barları, sayıla
 Promptlar: [ASAMA-2-PROMPTLAR.md](ASAMA-2-PROMPTLAR.md)
 - [x] #54–#61 yeni karakterler (toplayici, ciftci, oduncu, madenci, balikci, sutcu, at, inek)
 - [x] #62–#71 ikonlar (havuc, marul, odun, tas, balik, peynir, yogurt, sut-kovasi, tohum, uretim-saati)
-- [ ] #72–#80 bina kartları
+- [x] #72–#80 bina kartları (yapilar/: tarla, pazar-at-arabasi, ahir, suthane, peynir-yogurt-atolyesi, odun-kampi, tas-ocagi, balikci-iskelesi, yardimci-evi)
 - [ ] #81–#83 harita ve bölgeler
 - [ ] #84–#86 olay ekranları
