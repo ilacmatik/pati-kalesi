@@ -36,9 +36,9 @@ Kural: tek parça, 45° izometrik, ortalanmış, düz beyaz arka plan, zemin yok
 
 | Parça | Karton | Tahta | Taş |
 |---|---|---|---|
-| Düz duvar | [x] `parcalar/duvar-karton.jpg` | [x] `parcalar/duvar-tahta.jpg` | [ ] `parcalar/duvar-tas.jpg` |
-| Kule | [x] `parcalar/kule-karton.jpg` | [x] `parcalar/kule-tahta.jpg` | [ ] `parcalar/kule-tas.jpg` |
-| Kapı | [x] `parcalar/kapi-karton.jpg` | [x] `parcalar/kapi-tahta.jpg` | [ ] `parcalar/kapi-tas.jpg` |
+| Düz duvar | [x] `parcalar/duvar-karton.jpg` | [x] `parcalar/duvar-tahta.jpg` | [x] `parcalar/duvar-tas.jpg` |
+| Kule | [x] `parcalar/kule-karton.jpg` | [x] `parcalar/kule-tahta.jpg` | [x] `parcalar/kule-tas.jpg` |
+| Kapı | [x] `parcalar/kapi-karton.jpg` | [x] `parcalar/kapi-tahta.jpg` | [x] `parcalar/kapi-tas.jpg` |
 
 - [ ] Zemin: çim karo → `parcalar/zemin-cim.jpg`
 - [ ] Zemin: toprak yol karo → `parcalar/zemin-yol.jpg`
