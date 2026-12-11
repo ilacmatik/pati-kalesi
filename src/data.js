@@ -348,3 +348,21 @@ export const TRAPS = {
 export const SPEEDUP = { h5: { ad: '5 dk', sec: 300 }, h60: { ad: '1 saat', sec: 3600 } };
 // ---------------- Gezgin tüccar ----------------
 export const CARAVAN = { every: [1200, 2100], stay: 600 }; // 20–35 dk'da bir gelir, 10 dk kalır
+
+// ---------------- Karakterler ve aksesuarlar (Kingshot kahramanları gibi) ----------------
+// Kral Tekir'in kendi aksesuarları; kahramanların ortak 4 yuvası
+export const KING_GEAR = {
+  kilic: { ad: 'Kraliyet Kılıcı', img: 'img/e-kilic.png', per: .04, fx: 'Kral %{v} sert vurur', cost: { konserve: 80, demir: 4 } },
+  pelerin: { ad: 'Kraliyet Pelerini', img: 'img/e-pelerin.png', per: .03, fx: 'Kral %{v} hızlı toplar', cost: { konserve: 70, odun: 60 } },
+  tac: { ad: 'Altın Taç', img: 'img/e-tac.png', per: 1, fx: 'Sırtta +{v} kılçık taşır', flat: true, cost: { konserve: 90, peynir: 3 } },
+  muhur: { ad: 'Kral Mührü', img: 'img/e-muhur.png', per: .02, fx: 'Kuleler %{v} sert vurur', cost: { konserve: 100, tas: 60 } },
+};
+export const HERO_GEAR = {
+  silah: { ad: 'Silah', img: 'img/e-silah.png', cost: { konserve: 80, demir: 4 } },
+  zirh: { ad: 'Zırh', img: 'img/e-zirh.png', cost: { konserve: 80, tas: 60 } },
+  kask: { ad: 'Kask', img: 'img/e-kask.png', cost: { konserve: 70, demir: 3 } },
+  tilsim: { ad: 'Tılsım', img: 'img/e-tilsim.png', cost: { konserve: 100, peynir: 3 } },
+};
+export const GEAR_PER = .025; // kahraman aksesuarı: her seviye kahramanın etkisini %2,5 artırır
+// Seviye aralığına göre çerçeve rengi
+export const TIERS = [{ from: 0, ad: 'Sıradan', c: '#9aa0a8' }, { from: 5, ad: 'İyi', c: '#4caf50' }, { from: 10, ad: 'Nadir', c: '#2f7fe0' }, { from: 15, ad: 'Destansı', c: '#9b4dd6' }, { from: 20, ad: 'Efsanevi', c: '#f2a71e' }];

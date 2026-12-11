@@ -306,3 +306,19 @@ img.mini { width: 22px; height: 22px; object-fit: contain; }
 @keyframes gelis { 0% { opacity: 0; } 8% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes gelisAna { from { transform: translateX(-50%) translateY(40%) scale(.4); } to { transform: translateX(-50%); } }
 @keyframes gelisYan { from { opacity: 0; margin-bottom: -40px; } }
+
+/* karakterler sayfası */
+.karakterler { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.kart { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px 10px; border-radius: 16px; border: 3px solid var(--t); background: linear-gradient(#fffaf0, #f3e3c3); font: inherit; color: #4a2e12; box-shadow: 0 3px 0 rgba(0,0,0,.15); }
+.kart img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+.kart b { font-size: 14px; line-height: 1.1; text-align: center; } .kart small { font-size: 11px; opacity: .8; }
+.kart i { position: absolute; top: 4px; right: 4px; font-style: normal; font-size: 11px; font-weight: 900; background: rgba(60,35,10,.85); color: #ffe066; border-radius: 8px; padding: 1px 6px; }
+.kart.kilitli img { filter: grayscale(.8) brightness(.8); }
+.kart:first-child { grid-column: span 2; flex-direction: row; text-align: left; } .kart:first-child img { width: 40%; }
+.geri { margin-bottom: 6px; }
+.esyalar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.esya { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px; border-radius: 14px; background: rgba(255,255,255,.7); border: 3px solid var(--t); text-align: center; color: #4a2e12; }
+.esya .ikon { position: relative; width: 64px; height: 64px; border-radius: 12px; background: radial-gradient(circle, #fff 30%, var(--t) 140%); display: grid; place-items: center; }
+.esya .ikon img { width: 54px; height: 54px; object-fit: contain; }
+.esya .ikon i { position: absolute; right: -6px; bottom: -6px; min-width: 22px; height: 22px; border-radius: 11px; background: var(--t); color: #fff; font-style: normal; font-weight: 900; font-size: 13px; display: grid; place-items: center; border: 2px solid #fff; }
+.esya b { font-size: 13px; } .esya small { font-size: 11px; line-height: 1.15; }

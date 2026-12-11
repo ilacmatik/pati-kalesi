@@ -1,6 +1,6 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN } from './data.js';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS } from './data.js';
 import { LV, castleName, castleStep, maxKule } from './levels.js';
 
 const OFFLINE_MAX = 8 * 3600e3;
@@ -31,7 +31,7 @@ export class Economy {
   done(t) { return this.list(t).filter((b) => b.lv >= 1); }
   get depoLv() { return Math.max(1, ...this.list('depo').map((b) => b.lv)); }
   get cap() { return Math.round(LV.cap(this.depoLv) * (1 + this.tech('depo'))); }
-  get carry() { return LV.carry(this.depoLv); }
+  get carry() { return LV.carry(this.depoLv) + this.kingGear('tac'); }
   get pop() { return this.done('kedievi').reduce((s, b) => s + LV.pop(b.lv), 0); }
   tech(id) { return ((this.w.tech || {})[id] || 0) * RESEARCH[id].per; }
   lvOf(t) { return Math.max(0, ...this.done(t).map((b) => b.lv)); }
@@ -538,7 +538,7 @@ export class Economy {
 
   // ---------- Kahramanlar ----------
   heroLv(id) { return (this.w.heroes || {})[id] || 0; }
-  hero(id) { return this.heroLv(id) * HEROES[id].per; }
+  hero(id) { return this.heroLv(id) * HEROES[id].per * (1 + GEAR_PER * this.gearSum(id)); }
   heroFor(k) { let b = 0; for (const [id, H] of Object.entries(HEROES)) if (H.units?.includes(k)) b += this.hero(id); return b; }
   get heroCap() { return this.lvOf('salon') * 5; }
   heroCost(id) {
@@ -558,6 +558,30 @@ export class Economy {
     this.pay(c.cost); (this.w.heroes ??= {})[id] = this.heroLv(id) + 1; this.gainXp(10 + this.heroLv(id) * 2);
     return { ok: true, lv: this.heroLv(id) };
   }
+  // ---------- Karakter aksesuarları ----------
+  // cid: 'kral' ya da kahraman id; slot: kilic/pelerin/tac/muhur ya da silah/zirh/kask/tilsim
+  gearLv(cid, slot) { return ((this.w.gear || {})[cid] || {})[slot] || 0; }
+  gearSum(cid) { const g = (this.w.gear || {})[cid] || {}; return Object.values(g).reduce((a, b) => a + b, 0); }
+  // kralın aksesuar etkisi: oran (ya da taç için adet)
+  kingGear(slot) { return this.gearLv('kral', slot) * KING_GEAR[slot].per; }
+  gearCap(cid) { return cid === 'kral' ? Math.max(3, this.w.castle * 3) : this.heroLv(cid) * 2; }
+  gearCost(cid, slot) {
+    const n = this.gearLv(cid, slot), base = (cid === 'kral' ? KING_GEAR : HERO_GEAR)[slot].cost, c = {};
+    for (const [k, v] of Object.entries(base)) c[k] = k === 'konserve' || k === 'odun' || k === 'tas' ? Math.round(v * Math.pow(1.3, n) / 5) * 5 : Math.max(1, Math.round(v * Math.pow(1.27, n)));
+    return c;
+  }
+  canGear(cid, slot) {
+    if (cid !== 'kral' && !this.heroLv(cid)) return { ok: false, why: 'Önce kahramanı Salon\'a kat' };
+    if (this.gearLv(cid, slot) >= this.gearCap(cid)) return { ok: false, why: cid === 'kral' ? 'Kaleyi büyüt' : 'Kahramanın seviyesini yükselt' };
+    const c = this.gearCost(cid, slot); if (!this.canAfford(c)) return { ok: false, why: 'Kaynak yetmiyor', cost: true };
+    return { ok: true, cost: c };
+  }
+  upGear(cid, slot) {
+    const c = this.canGear(cid, slot); if (!c.ok) return c;
+    this.pay(c.cost); const g = ((this.w.gear ??= {})[cid] ??= {}); g[slot] = (g[slot] || 0) + 1; this.gainXp(4 + g[slot]);
+    return { ok: true, lv: g[slot] };
+  }
+  tier(n) { let t = TIERS[0]; for (const x of TIERS) if (n >= x.from) t = x; return t; }
   // ---------- Kapı tuzakları ----------
   trapLv(id) { return (this.w.traps || {})[id] || 0; }
   trapCost(id) { const c = {}, l = this.trapLv(id); for (const [k, v] of Object.entries(TRAPS[id].base)) c[k] = Math.round(v * Math.pow(1.45, l) / 5) * 5; return c; }

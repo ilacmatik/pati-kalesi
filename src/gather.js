@@ -38,7 +38,7 @@ export const Gather = {
     const obj = tree || rock;
     if (obj) {
       const res = tree ? 'odun' : 'tas', a = Math.atan2(obj.position.x - K.pos.x, obj.position.z - K.pos.z);
-      K.atk = 0; K.hitDone = true; K.swingYaw = a; K.yaw = a; K.gT = (tree ? 1.1 : 1.3) * (1 - Math.min(.5, this.eco.techLv('kral') * .04));
+      K.atk = 0; K.hitDone = true; K.swingYaw = a; K.yaw = a; K.gT = (tree ? 1.1 : 1.3) * (1 - Math.min(.6, this.eco.techLv('kral') * .04 + this.eco.kingGear('pelerin')));
       this.slashes.spawn(V(K.pos.x, .6, K.pos.z), a); this.sfx.play('chop', .1);
       obj.userData.shake = 1;
       const hp = V(obj.position.x - Math.sin(a) * .5, .7, obj.position.z - Math.cos(a) * .5);

@@ -7,7 +7,7 @@ import { fmtTime } from './economy.js';
 import { Sfx } from './audio.js';
 import { Save } from './save.js';
 
-export const SURUM = 'v24';
+export const SURUM = 'v25';
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -193,6 +193,7 @@ async function boot() {
   $('btn-gunluk').onclick = () => panels.open('gunluk');
   $('btn-ordu').onclick = () => panels.open('sefer');
   $('btn-tuccar').onclick = () => panels.open('tuccar');
+  $('btn-kahraman').onclick = () => panels.open('karakter', '');
   $('yer-x').onclick = () => game.endPlace();
   $('load-bar').style.width = '100%';
   game.renderOnce();

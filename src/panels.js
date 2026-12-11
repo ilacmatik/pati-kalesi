@@ -1,5 +1,5 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js';
+import { KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js';
 import { LV, castleName, castleImg } from './levels.js';
 import { fmtTime } from './economy.js';
 
@@ -47,6 +47,7 @@ export class Panels {
     else if (c.kind === 'gunluk') [title, html] = this.vGunluk();
     else if (c.kind === 'sefer') [title, html] = this.vSefer();
     else if (c.kind === 'tuccar') [title, html] = this.vTuccar();
+    else if (c.kind === 'karakter') [title, html] = c.arg ? this.vKarakter(c.arg) : this.vKarakterler();
     else if (c.kind === 'bina') { const b = this.eco.byId(+c.arg); if (!b) return this.close(); [title, html] = this.vBina(b.id); }
     $('sh-title').textContent = title;
     if (html !== this._last) {
@@ -285,6 +286,45 @@ export class Panels {
     }
     return h;
   }
+  // ---------------- karakterler (Kingshot kahramanları gibi)
+  karakterInfo(id) {
+    const e = this.eco;
+    if (id === 'kral') return { ad: 'Kral Tekir', img: 'img/h-kral.jpg', lv: e.w.lvl, sub: `Krallık seviyesi ${e.w.lvl}`, gear: KING_GEAR, ok: true };
+    const H = HEROES[id], l = e.heroLv(id);
+    return { ad: H.ad, img: H.img, lv: l, sub: l ? `Seviye ${l}` : 'Henüz katılmadı', gear: HERO_GEAR, ok: l > 0 };
+  }
+  guc(id) { const e = this.eco, i = this.karakterInfo(id); return Math.round(i.lv * 25 + e.gearSum(id) * 12); }
+  vKarakterler() {
+    const e = this.eco, ids = ['kral', ...Object.keys(HEROES)];
+    let h = `<div class="sec"><small>Kahramanlarını aksesuarlarla güçlendir. Aksesuar seviyesi arttıkça çerçeve rengi değişir: gri → yeşil → mavi → mor → altın.</small></div><div class="karakterler">`;
+    for (const id of ids) {
+      const i = this.karakterInfo(id), t = e.tier(Math.floor(e.gearSum(id) / 4));
+      h += `<button class="kart ${i.ok ? '' : 'kilitli'}" data-act="karakter" data-arg="${id}" style="--t:${t.c}"><img src="${i.img}" alt=""><b>${i.ad}</b><small>${i.sub}</small><i>⚔ ${this.guc(id)}</i></button>`;
+    }
+    return ['Karakterler', h + '</div>'];
+  }
+  vKarakter(id) {
+    const e = this.eco, i = this.karakterInfo(id);
+    let h = `<button class="btn kucuk2 ikincil geri" data-act="karakter" data-arg="">← Karakterler</button>
+      <div class="bhead"><img src="${i.img}"><div><b>${i.ad}</b><small>${i.sub} · Güç ${this.guc(id)}</small><p class="desc">${id === 'kral' ? 'Krallığın kralı. Aksesuarları kendini, kuleleri ve toplamayı güçlendirir.' : HEROES[id].desc}</p></div></div>`;
+    if (id !== 'kral') {
+      const H = HEROES[id], c = e.canHero(id), cur = Math.round(e.hero(id) * 100);
+      h += `<div class="sec"><b>Kahraman etkisi: +%${cur}</b><small>Seviye ${i.lv}${e.heroCap ? ' / ' + e.heroCap : ''} · aksesuarlar etkiyi %${Math.round(GEAR_PER * e.gearSum(id) * 100)} artırıyor</small>
+        <div class="costs">${this.cost(e.heroCost(id))}</div>
+        ${c.ok ? `<button class="btn kucuk2" data-act="kahraman" data-arg="${id}">${i.lv ? 'Seviye atlat' : 'Katıl'}</button>` : `<small class="why">${c.why}</small>`}</div>`;
+    } else {
+      h += `<div class="sec"><small>Aksesuar seviyesi en çok ${e.gearCap('kral')} olabilir (kale büyüdükçe artar).</small></div>`;
+    }
+    h += '<div class="esyalar">';
+    for (const [slot, G] of Object.entries(i.gear)) {
+      const l = e.gearLv(id, slot), t = e.tier(l), c = e.canGear(id, slot);
+      const fx = id === 'kral' ? G.fx.replace('{v}', G.flat ? l * G.per : Math.round(l * G.per * 100)) : `Etki +%${(l * GEAR_PER * 100).toFixed(1).replace('.0', '')}`;
+      h += `<div class="esya" style="--t:${t.c}"><div class="ikon"><img src="${G.img}" alt=""><i>${l}</i></div><b>${G.ad}</b><small>${t.ad} · ${fx}</small>
+        <div class="costs">${this.cost(e.gearCost(id, slot))}</div>
+        ${c.ok ? `<button class="btn kucuk2" data-act="esya" data-arg="${id}:${slot}">Yükselt</button>` : `<small class="why">${c.why}</small>`}</div>`;
+    }
+    return [i.ad, h + '</div>'];
+  }
   // ---------------- zindan
   vZindan() {
     const e = this.eco, P = e.w.prison || [];
@@ -345,6 +385,8 @@ export class Panels {
     else if (a === 'sefer') { const r = e.sendMarch(arg, { ...e.army }, now); if (r.ok) { this.sfx.play('wave'); g.ui.banner('Ordu yola çıktı!', `${fmtTime(r.time)} sonra döner`); } }
     else if (a === 'hizlan') { const [k, what, id] = arg.split(':'); const r = e.speedUp(k, what, id, now); if (r.ok) { this.sfx.play('levelup'); e.tick(now); g.syncKingdom(); } }
     else if (a === 'kahraman') { const r = e.upHero(arg); if (r.ok) { this.sfx.play('levelup'); g.ui.banner(HEROES[arg].ad, `Seviye ${r.lv}!`, HEROES[arg].img, true); } }
+    else if (a === 'karakter') { this.cur = { kind: 'karakter', arg }; this.body.scrollTop = 0; }
+    else if (a === 'esya') { const [cid, slot] = arg.split(':'); const r = e.upGear(cid, slot); if (r.ok) { this.sfx.play('levelup'); const t = e.tier(r.lv); if (r.lv === t.from && r.lv > 0) g.ui.banner(`${t.ad}!`, 'Aksesuar yeni renge geçti'); } }
     else if (a === 'tuzak') { const r = e.upTrap(arg); if (r.ok) this.sfx.play('build'); }
     else if (a === 'esir') { const [i, how] = arg.split(':'); const r = e.prisoner(+i, how); if (r.ok) this.sfx.play(how === 'fidye' ? 'coin' : 'levelup'); }
     else if (a === 'kervan') { const r = e.caravanTrade(+arg); if (r.ok) this.sfx.play('coin'); }

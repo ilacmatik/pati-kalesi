@@ -177,3 +177,9 @@ Pixar-style 3D illustration, a team of small cute worker cats carrying wicker ba
 - [x] #125 Gezgin tüccar → karakterler/ (img/tuccar.jpg + i-tuccar.jpg)
 - [x] #126–#128 Kazık, Yağ kazanı, Hızlandırma → ikonlar/ (img/i-kazik.png, i-yag.png, i-hizlan.png)
 Hepsi geldi ve yerleştirildi. Ek: yapilar/kopek-kulubesi.jpg (istenmeden gelen köpek kulübesi, arşivde).
+
+## Aşama 6 (Karakterler sayfası, aksesuarlar) — bekleniyor
+- [ ] #129 Karakterler düğmesi → ikonlar/ (img/i-kahraman.png)
+- [ ] #130–#133 Kraliyet Kılıcı, Pelerini, Altın Taç, Kral Mührü → ikonlar/ (img/e-kilic, e-pelerin, e-tac, e-muhur .png)
+- [ ] #134–#137 Kahraman Silahı, Zırhı, Kaskı, Tılsımı → ikonlar/ (img/e-silah, e-zirh, e-kask, e-tilsim .png)
+Şu an geçici ikonlar var.

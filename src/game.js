@@ -220,7 +220,7 @@ export class Game {
       const dx = m.pos.x - K.pos.x, dz = m.pos.z - K.pos.z, d = Math.hypot(dx, dz) - m.r;
       if (d > 1.85) continue;
       if (Math.abs(wrapA(Math.atan2(dx, dz) - K.swingYaw)) > 1.45 && d > .4) continue;
-      const crit = Math.random() < .18, dmg = Math.round(rnd(10, 14) * (crit ? 2 : 1) * (1 + (this.eco ? this.eco.tech('kral') : 0)));
+      const crit = Math.random() < .18, dmg = Math.round(rnd(10, 14) * (crit ? 2 : 1) * (1 + (this.eco ? this.eco.tech('kral') + this.eco.kingGear('kilic') : 0)));
       hits++; if (this.hurt(m, dmg, K.pos, crit, 1)) kills++;
     }
     if (hits) {
@@ -531,7 +531,7 @@ export class Game {
         this.scene.remove(p.mesh); this.projectiles.splice(i, 1);
         this.parts.emit(V(p.to.x, .4, p.to.z), { count: 10, color: 0x4a6cc0, speed: 3.5, life: .45, size: .13, gravity: 7, up: 1 });
         this.rings.spawn(p.to, 0x8fb2ff, 1.0, .25); this.sfx.play('yarn', .06);
-        const tk = 1 + (this.eco ? this.eco.tech('kule') + this.eco.hero('tarcin') * .5 : 0); for (const m of this.mice) { if (!this.canHit(m, false)) continue; if (Math.hypot(m.pos.x - p.to.x, m.pos.z - p.to.z) < TOWER.splash + m.r) this.hurt(m, Math.round(rnd(...TOWER.dmg) * tk), p.to, false, .4); }
+        const tk = 1 + (this.eco ? this.eco.tech('kule') + this.eco.hero('tarcin') * .5 + this.eco.kingGear('muhur') : 0); for (const m of this.mice) { if (!this.canHit(m, false)) continue; if (Math.hypot(m.pos.x - p.to.x, m.pos.z - p.to.z) < TOWER.splash + m.r) this.hurt(m, Math.round(rnd(...TOWER.dmg) * tk), p.to, false, .4); }
       }
     }
   }
