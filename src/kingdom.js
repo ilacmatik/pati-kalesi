@@ -516,8 +516,9 @@ export const Kingdom = {
     const per = {}; for (const q of list) per[q.side] = (per[q.side] || 0) + 1; this.deploySoldiers(per);
     this.interval = Math.max(.35, 1.1 - n * .05);
     const cnt = {}; for (const q of list) cnt[q.kind] = (cnt[q.kind] || 0) + 1;
-    const chips = `<div class="banner-chips">${Object.entries(cnt).map(([k, v]) => `<span><img src="${ENEMY[k].img}" alt="">×${v}</span>`).join('')}</div>`;
-    this.ui.banner(`Saldırı ${n + 1}`, (wolf ? 'Kurt Kral geliyor!' : RAID.kingBoss(n, this.eco.w.castle) ? 'Kral Buldok geliyor!' : (plan.boss ? 'Fare Kaptan geliyor!' : `${list.length} düşman geliyor!`)) + chips);
+    const RANK = ['kurtkral', 'kralbuldok', 'kaptan', 'buldok', 'kostebek', 'kuzgun', 'kopek', 'kilicli', 'mizrakci'];
+    const kinds = Object.entries(cnt).map(([k, n]) => ({ k, n })).sort((a, b) => RANK.indexOf(a.k) - RANK.indexOf(b.k));
+    this.ui.showcase(`${ENEMY[kinds[0].k].ad} geliyor!`, kinds);
     this.sfx.play('wave');
   },
   endRaid() {

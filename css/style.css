@@ -293,3 +293,16 @@ img.mini { width: 22px; height: 22px; object-fit: contain; }
 .round-btn { display: grid; place-items: center; padding: 0; line-height: 0; -webkit-appearance: none; appearance: none; }
 .round-btn svg { width: 22px; height: 22px; fill: #fff; display: block; }
 #z-kral svg { width: 26px; height: 26px; }
+
+/* saldırı başında gelen düşmanların gerçek resimleri */
+.gelis { position: absolute; left: 0; right: 0; top: 20%; text-align: center; pointer-events: none; z-index: 15; animation: gelis 3.2s ease-out both; }
+.gelis-sahne { position: relative; height: min(34vh, 250px); }
+.gelis-sahne img { position: absolute; bottom: 0; left: 50%; filter: drop-shadow(0 8px 10px rgba(0,0,0,.45)); }
+.gelis-sahne .ana { height: 100%; transform: translateX(-50%); animation: gelisAna .6s cubic-bezier(.3,1.6,.5,1) both; }
+.gelis-sahne .yan { height: 62%; opacity: .95; animation: gelisYan .6s .15s ease-out both; }
+.gelis-sahne .y0 { transform: translateX(-125%); } .gelis-sahne .y1 { transform: translateX(25%); } .gelis-sahne .y2 { transform: translateX(-50%) translateY(-45%) scale(.8); z-index: -1; }
+.gelis b { display: block; font-size: 34px; font-weight: 900; color: #ffe066; text-shadow: 0 3px 0 #b8540b, 0 0 14px rgba(0,0,0,.6); margin-top: 2px; }
+.gelis small { display: block; font-size: 15px; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.8); padding: 0 16px; }
+@keyframes gelis { 0% { opacity: 0; } 8% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes gelisAna { from { transform: translateX(-50%) translateY(40%) scale(.4); } to { transform: translateX(-50%); } }
+@keyframes gelisYan { from { opacity: 0; margin-bottom: -40px; } }

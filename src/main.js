@@ -7,7 +7,7 @@ import { fmtTime } from './economy.js';
 import { Sfx } from './audio.js';
 import { Save } from './save.js';
 
-export const SURUM = 'v22';
+export const SURUM = 'v23';
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -32,6 +32,15 @@ const ui = {
     b2.onclick = () => { close(); o.onBtn2?.(); };
   },
   panned() { panned = true; ui.movedOnce(); },
+  // saldırı başında gelen düşmanlar: Flow'daki gerçek karakter resimleri ekrana çıkar, sonra gider
+  showcase(title, list) {
+    const el = $('gelis'); clearTimeout(ui._gt);
+    const main = list[0], rest = list.slice(1, 4);
+    el.innerHTML = `<div class="gelis-sahne">${rest.map((q, i) => `<img class="yan y${i}" src="img/g-${q.k}.webp" alt="">`).join('')}<img class="ana" src="img/g-${main.k}.webp" alt=""></div>
+      <b>${title}</b><small>${list.map((q) => `${ENEMY[q.k].ad}${q.n > 1 ? ' ×' + q.n : ''}`).join(' · ')}</small>`;
+    el.classList.remove('hidden'); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+    ui._gt = setTimeout(() => el.classList.add('hidden'), 3200);
+  },
   // yeni düşman ilk kez görününce tanıtım
   newEnemy(kind) {
     const w = game?.eco?.w; if (!w) return; w.seen ??= ['mizrakci']; if (w.seen.includes(kind)) return; w.seen.push(kind);
