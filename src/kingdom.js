@@ -16,16 +16,19 @@ const damp = (a, b, l, dt) => a + (b - a) * (1 - Math.exp(-l * dt));
 const elastic = (k) => 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2);
 const $ = (id) => document.getElementById(id);
 const DEPOSIT = V(-2.75, 0, 4.4);
-// seviye rozeti dokuları (seviye başına bir kez çizilir)
-const LVGEO = new THREE.PlaneGeometry(1.35, 1.35), LVMAT = {};
-function lvMat(n) {
-  if (LVMAT[n]) return LVMAT[n];
-  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
-  x.beginPath(); x.arc(64, 64, 56, 0, Math.PI * 2); x.fillStyle = 'rgba(60,35,10,.9)'; x.fill();
-  x.lineWidth = 9; x.strokeStyle = '#f2c14e'; x.stroke();
-  x.fillStyle = '#fff'; x.font = `900 ${n >= 10 ? 58 : 70}px system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(n), 64, 70);
-  const t = new THREE.CanvasTexture(c); t.anisotropy = 4;
-  return (LVMAT[n] = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
+// seviye rozetleri: tek doku atlası + tek birleşik mesh (tek çizim çağrısı)
+let LV_ATLAS = null;
+function lvAtlas() {
+  if (LV_ATLAS) return LV_ATLAS;
+  const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d');
+  for (let n = 1; n <= 64; n++) {
+    const cx = ((n - 1) % 8) * 128 + 64, cy = Math.floor((n - 1) / 8) * 128 + 64;
+    x.beginPath(); x.arc(cx, cy, 56, 0, Math.PI * 2); x.fillStyle = 'rgba(60,35,10,.9)'; x.fill();
+    x.lineWidth = 9; x.strokeStyle = '#f2c14e'; x.stroke();
+    x.fillStyle = '#fff'; x.font = `900 ${n >= 10 ? 58 : 70}px system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(n), cx, cy + 6);
+  }
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; t.colorSpace = THREE.SRGBColorSpace;
+  return (LV_ATLAS = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
 }
 const ELEV = 1.29; // ekranın dikey pikseli zeminde daha uzun (kamera eğimi)
 
@@ -137,6 +140,7 @@ export const Kingdom = {
       if (!instant && !site && !fresh) this.celebrate(r);
     }
     for (const [id, r] of this.bm) if (!seen.has(id)) { this.dropRec(r); this.bm.delete(id); }
+    if (this._lvDirty) this.buildLvTags();
   },
   buildRec(r, b, instant) {
     const { x, z } = this.slotPos(b), t = b.t;
@@ -158,17 +162,30 @@ export const Kingdom = {
       if (!r.col && t !== 'tarla') { r.col = { x, z, r: (BUILD_SIZE[t] || 1) * .95 }; this.world.colliders.push(r.col); }
     }
     if (!instant) { this.dust(V(x, .3, z), 14, .7); this.rings.spawn(V(x, 0, z), 0xffe27a, 2.4, .5); }
-    // binanın önünde, zeminde seviye rozeti
-    if (r.lvTag) { this.scene.remove(r.lvTag); r.lvTag = null; }
-    if (b.lv >= 1 && t !== 'kule') {
-      const s = (BUILD_SIZE[t] || 1.2) * .95, tag = new THREE.Mesh(LVGEO, lvMat(b.lv));
-      tag.rotation.set(-Math.PI / 2, Math.PI / 4, 0, 'YXZ');
-      tag.position.set(x + s, .04, z + s); tag.renderOrder = 3; this.scene.add(tag); r.lvTag = tag;
-    }
+    this._lvDirty = true;
+  },
+  // binaların önünde, zeminde seviye rozetleri
+  buildLvTags() {
+    this._lvDirty = false;
+    if (this.lvTags) { this.scene.remove(this.lvTags); this.lvTags.geometry.dispose(); this.lvTags = null; }
+    const list = [...this.bm.values()].filter((r) => r.lv >= 1 && r.t !== 'kule' && r.pos);
+    if (!list.length) return;
+    const pos = [], uv = [], idx = [], h = .68, ca = Math.cos(Math.PI / 4), sa = Math.sin(Math.PI / 4);
+    list.forEach((r, i) => {
+      const n = Math.min(64, r.lv), s = (BUILD_SIZE[r.t] || 1.2) * .95, cx = r.pos.x + s, cz = r.pos.z + s;
+      const u0 = ((n - 1) % 8) / 8, v1 = 1 - Math.floor((n - 1) / 8) / 8, u1 = u0 + 1 / 8, v0 = v1 - 1 / 8;
+      // yere yatık kare; "yukarısı" kameradan uzağa (-x,-z) bakar
+      for (const [a, b2] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const lx = a * h, lz = b2 * h; pos.push(cx + lx * ca + lz * sa, .04, cz - lx * sa + lz * ca); }
+      uv.push(u0, v1, u1, v1, u1, v0, u0, v0);
+      const o = i * 4; idx.push(o, o + 2, o + 1, o, o + 3, o + 2);
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+    this.lvTags = new THREE.Mesh(g, lvAtlas()); this.lvTags.renderOrder = 3; this.scene.add(this.lvTags);
   },
   dropRec(r) {
     if (r.group) this.scene.remove(r.group);
-    if (r.lvTag) this.scene.remove(r.lvTag);
+    this._lvDirty = true;
     for (const w of r.workers) this.scene.remove(w.root);
     for (const c of r.cows) this.scene.remove(c);
     if (r.cart) this.scene.remove(r.cart);
@@ -674,7 +691,9 @@ export const Kingdom = {
     this._cz = damp(this._cz ?? dist, dist, 10, dt || 1);
     this.camera.position.copy(this.camTarget).addScaledVector(this.camDir, this._cz).add(V(rnd(-s, s), rnd(-s, s), rnd(-s, s)));
     this.camera.lookAt(this.camTarget);
-    this.sun.position.set(this.camTarget.x - 15, 15, this.camTarget.z + 6); this.sun.target.position.copy(this.camTarget);
+    // gölge kamerası 2 birimlik adımlarla kayar: titreme olmaz, gölge haritası her karede yeniden çizilmez
+    const gx = Math.round(this.camTarget.x / 2) * 2, gz = Math.round(this.camTarget.z / 2) * 2;
+    this.sun.position.set(gx - 15, 15, gz + 6); this.sun.target.position.set(gx, 0, gz);
   },
   readKeysAny() { const k = this.keys; return k && (k.KeyA || k.KeyD || k.KeyW || k.KeyS || k.ArrowLeft || k.ArrowRight || k.ArrowUp || k.ArrowDown); },
 

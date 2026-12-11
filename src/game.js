@@ -33,9 +33,11 @@ const KITTEN_SPAWN = V(KITTEN_PATH.at(-1)[0], 0, KITTEN_PATH.at(-1)[1]);
 export class Game {
   constructor(canvas, sfx, ui) {
     this.canvas = canvas; this.sfx = sfx; this.ui = ui;
-    const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    this.pr = Math.min(devicePixelRatio, 1.75); r.setPixelRatio(this.pr); this._ft = [];
-    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+    // yüksek çözünürlüklü telefonlarda (iPhone vb.) kenar yumuşatma gereksiz ve pahalı
+    const hiDpr = devicePixelRatio >= 2;
+    const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !hiDpr, powerPreference: 'high-performance' });
+    this.pr = Math.min(devicePixelRatio, hiDpr ? 1.6 : 1.75); r.setPixelRatio(this.pr); this._ft = []; this.shadowEvery = 2; this._sf = 0;
+    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true;
     r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
     const s = this.scene = new THREE.Scene();
     s.background = new THREE.Color(0xa9d48a); s.fog = new THREE.Fog(0xa9d48a, 50, 105);
@@ -114,7 +116,8 @@ export class Game {
   }
 
   resize() {
-    const w = innerWidth, h = innerHeight; this.W = w; this.H = h;
+    // tuval ekranın tamamını kaplar (iPhone'da alt çubuk dahil)
+    const rc = this.canvas.getBoundingClientRect(), w = Math.round(rc.width) || innerWidth, h = Math.round(rc.height) || innerHeight; this.W = w; this.H = h;
     this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
     const t = Math.tan(THREE.MathUtils.degToRad(16)) * 2;
     this.camDist = Math.max(12.5 / (t * w / h), 21);
@@ -133,17 +136,20 @@ export class Game {
     const f = this._ft; f.push(raw); if (f.length < 90) return;
     const avg = f.reduce((a, b) => a + b, 0) / f.length; f.length = 0;
     if (avg > .026 && this.pr > 1) {
-      this.pr = Math.max(1, this.pr - .25); this.renderer.setPixelRatio(this.pr); this.resize();
+      this.pr = Math.max(1, this.pr - .2); this.renderer.setPixelRatio(this.pr); this.resize();
       if (this.pr <= 1.25 && this.sun.shadow.mapSize.x > 1024) { this.sun.shadow.mapSize.set(1024, 1024); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
-    }
+    } else if (avg > .026 && this.shadowEvery < 4) this.shadowEvery++; // hâlâ zorlanıyorsa gölgeler daha seyrek güncellenir
   }
   start() { this.paused = false; this.last = performance.now(); this.renderer.setAnimationLoop((t) => this.frame(t)); }
-  renderOnce() { this.updateCamera(0); this.renderer.render(this.scene, this.camera); }
+  renderOnce() { this.updateCamera(0); this.renderer.shadowMap.needsUpdate = true; this.renderer.render(this.scene, this.camera); }
   frame(t) {
     const raw = (t - this.last) / 1000, dt = Math.min(.05, raw); this.last = t;
     this.autoQuality(raw);
     if (!this.paused) this.update(dt);
     this.updateCamera(dt);
+    // gölge haritası her karede değil (ışık kayarsa hemen) güncellenir
+    const sp = this.sun.position, moved = sp.x !== this._sx || sp.z !== this._sz;
+    if (moved || ++this._sf >= this.shadowEvery) { this._sf = 0; this._sx = sp.x; this._sz = sp.z; this.renderer.shadowMap.needsUpdate = true; }
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -769,7 +775,7 @@ export class Game {
       if (!el) { el = this.alertEls[side] = document.createElement('div'); el.className = 'edge-ok'; el.innerHTML = '<i></i><img alt=""><b></b>'; this.layer.appendChild(el); }
       const s = this.project(V(g.cx + g.nx * 2, .5, g.cz + g.nz * 2));
       let dx = s.x - this.W / 2, dy = s.y - this.H / 2; if (!s.vis) { dx = -dx; dy = -dy; }
-      const mx = this.W / 2 - 34, my = this.H / 2 - 70, t = Math.min(mx / (Math.abs(dx) || 1e-6), my / (Math.abs(dy) || 1e-6));
+      const mx = this.W / 2 - 80, my = this.H / 2 - 90, t = Math.min(mx / (Math.abs(dx) || 1e-6), my / (Math.abs(dy) || 1e-6));
       const off = !s.vis || t < 1;
       el.style.display = on && off ? '' : 'none';
       if (on && off) {

@@ -7,7 +7,7 @@ import { fmtTime } from './economy.js';
 import { Sfx } from './audio.js';
 import { Save } from './save.js';
 
-export const SURUM = 'v20';
+export const SURUM = 'v21';
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -22,7 +22,7 @@ const ui = {
     if (!t || !moved) { e.classList.add('hidden'); if (!moved) hintTxt = null; return; }
     e.textContent = t; e.classList.remove('hidden');
   },
-  banner(t, sub, img, small) { const b = $('banner'); b.innerHTML = (img ? `<img class="banner-img${small ? ' rozet' : ''}" src="${img}" alt="">` : '') + t + (sub ? `<small>${sub}</small>` : ''); b.classList.remove('hidden'); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; clearTimeout(ui._bt); ui._bt = setTimeout(() => b.classList.add('hidden'), 2200); },
+  banner(t, sub, img, small) { const b = $('banner'); b.innerHTML = (img ? `<img class="banner-img${small ? ' yuvarlak' : ''}" src="${img}" alt="">` : '') + t + (sub ? `<small>${sub}</small>` : ''); b.classList.remove('hidden'); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; clearTimeout(ui._bt); ui._bt = setTimeout(() => b.classList.add('hidden'), 2200); },
   modal(o) {
     $('modal-baslik').textContent = o.title; $('modal-img').src = o.img; $('modal-metin').textContent = o.text; $('modal-btn').textContent = o.btn;
     const b2 = $('modal-btn2'); b2.classList.toggle('hidden', !o.btn2); b2.textContent = o.btn2 || '';

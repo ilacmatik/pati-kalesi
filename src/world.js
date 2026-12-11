@@ -112,8 +112,8 @@ export class World {
   constructor(scene) {
     this.scene = scene;
     const L = new THREE.TextureLoader();
-    const grass = tex(L, 'img/cim.jpg', 36);
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshLambertMaterial({ map: grass, color: 0xe4f2cf }));
+    const grass = tex(L, 'img/cim.jpg', 72);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshLambertMaterial({ map: grass, color: 0xe4f2cf }));
     ground.rotation.x = -Math.PI / 2; ground.position.set(0, 0, -12); ground.receiveShadow = true; scene.add(ground);
     this.yardTex = tex(L, 'img/cim.jpg', 4);
     this.yard = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshLambertMaterial({ map: this.yardTex, color: 0xbff59a }));
