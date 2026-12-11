@@ -44,12 +44,14 @@ export const Visitors = {
     if (!dt || !this.eco) return;
     const w = this.eco.w, v = (w.visit ??= {});
     const busy = this.raid?.state === 'raid' || this.visitBusy || this.placing;
-    v.taxIn ??= rnd(...TAX_EVERY);
+    // ilk ziyaret (eski kayıtlar dahil) birkaç dakika içinde olsun, sonra 45–80 dk'da bir
+    v.taxIn ??= rnd(180, 360);
     if (!busy && w.castle >= 2) { v.taxIn -= dt; if (v.taxIn <= 0) { v.taxIn = rnd(...TAX_EVERY); this.callVisitor('vergi'); } }
     // işçiler hiç dinlenmiyorsa yorgunluk birikir
-    const tired = this.eco.free <= 0 && this.eco.pop >= 4;
+    // dinlenen işçi yok denecek kadar azsa (nüfusun %10'undan az) yorgunluk birikir
+    const tired = w.castle >= 2 && this.eco.pop >= 4 && this.eco.free < Math.max(1, Math.round(this.eco.pop * .1));
     v.work = Math.max(0, (v.work || 0) + (tired ? dt : -dt * 3));
-    if (!busy && v.work > OVERWORK) { v.work = 0; this.callVisitor('polis'); }
+    if (!busy && v.work > (v.polisMet ? OVERWORK : 300)) { v.work = 0; v.polisMet = true; this.callVisitor('polis'); }
     for (const g of this.visitors) this.walkVisitor(g, dt);
     this.visitors = this.visitors.filter((g) => !g.gone);
   },
@@ -99,7 +101,7 @@ export const Visitors = {
         btn2: 'İtiraz et 😼', onBtn2: () => { const p = Math.min(e.res.konserve, Math.round(e.taxAmount() * 1.5)); e.res.konserve -= p; this.sfx.play('lose'); this.ui.banner('İtiraz reddedildi!', `Gecikme cezasıyla ${p} konserve alındı`); this.hud(true); this.visitLeave(g); this.ui.save?.(); } });
     } else {
       const n = e.fineAmount();
-      this.ui.modal({ title: 'Polis uyarısı!', img: VISITOR.polis.sahne, text: `Kral Tekir, işçilerin uzun zamandır hiç dinlenmeden çalışıyor! Bu seferlik uyarı cezası ${n} konserve. İşçilerine mola ver: en az bir işçiyi boşta bırak ya da yeni Kedi Evi kur.`,
+      this.ui.modal({ title: 'Polis uyarısı!', img: VISITOR.polis.sahne, text: `Kral Tekir, işçilerin uzun zamandır hiç dinlenmeden çalışıyor! Bu seferlik uyarı cezası ${n} konserve. İşçilerine mola ver: işçilerin en az %10'u boşta dinlensin (Kedi Evi kur ya da yükselt, bazı binalardan işçi çek).`,
         btn: `Cezayı öde (${n})`, onBtn: () => { const p = e.payFine(); this.sfx.play('pay'); this.floaters.spawn(`-${p} konserve`, V(this.king.pos.x, 1.8, this.king.pos.z), 'crit', { life: 1.4 }); this.hud(true); this.visitLeave(g); this.ui.save?.(); } });
     }
   },

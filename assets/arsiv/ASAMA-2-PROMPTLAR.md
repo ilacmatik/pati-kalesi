@@ -184,9 +184,9 @@ Hepsi geldi ve yerleştirildi. Ek: yapilar/kopek-kulubesi.jpg (istenmeden gelen 
 - [x] #134–#137 Kahraman Silahı, Zırhı, Kaskı, Tılsımı → ikonlar/ (img/e-silah, e-zirh, e-kask, e-tilsim .png)
 Hepsi geldi ve yerleştirildi.
 
-## Aşama 7 (ziyaretçiler: gelir uzmanı, polisler) — bekleniyor
-- [ ] #138 Gelir Uzmanı kız kedi → karakterler/ (img/z-gelir.jpg)
-- [ ] #139 Erkek polis kedi → karakterler/ (img/z-polis.jpg)
-- [ ] #140 Kadın polis kedi → karakterler/ (img/z-polis-k.jpg)
-- [ ] #141 Polis uyarısı sahnesi → sahneler/ (img/z-polis-sahne.jpg)
-- [ ] #142 Vergi zamanı sahnesi → sahneler/ (img/z-vergi-sahne.jpg)
+## Aşama 7 (ziyaretçiler: gelir uzmanı, polisler)
+- [x] #138 Gelir Uzmanı kız kedi → karakterler/ (img/z-gelir.jpg)
+- [x] #139 Erkek polis kedi → karakterler/ (img/z-polis.jpg)
+- [x] #140 Kadın polis kedi → karakterler/ (img/z-polis-k.jpg)
+- [x] #141 Polis uyarısı sahnesi → sahneler/ (img/z-polis-sahne.jpg)
+- [x] #142 Vergi zamanı sahnesi → sahneler/ (img/z-vergi-sahne.jpg)
