@@ -191,10 +191,11 @@ Hepsi geldi ve yerleştirildi.
 - [x] #141 Polis uyarısı sahnesi → sahneler/ (img/z-polis-sahne.jpg)
 - [x] #142 Vergi zamanı sahnesi → sahneler/ (img/z-vergi-sahne.jpg)
 
-## Aşama 8 (giriş takvimi, kahraman sandığı, rütbeler, canavar avı, etkinlikler) — bekleniyor
-- [ ] #143 Takvim ikonu → img/i-takvim.png · #144 Hediye kutusu → i-hediye.png · #145 Büyük sandık → i-buyuk-sandik.png
-- [ ] #146 Kahraman Sandığı → i-sandik.png · #147 Açık sandık → i-sandik-acik.png · #148 Parça → i-parca.png · #149 Anahtar → i-anahtar.png
-- [ ] #150 Şifacı Minnoş → h-minnos.jpg · #151 Casus Gölge → h-golge.jpg · #152 Çağırma sahnesi → sahne-cagirma.jpg
-- [ ] #153 Rütbe nişanları (5'li) → r-rutbe1..5.png
-- [ ] #154 Av haritası → av-harita.jpg · #155 Dev Sıçan → v-sican.jpg · #156 Yaban Domuzu → v-domuz.jpg · #157 Boz Ayı Kral → v-ayi.jpg · #158 Av ikonu → i-av.png
-- [ ] #159 Etkinlik ikonu → i-etkinlik.png · #160–#163 Etkinlik afişleri → ev-toplama, ev-istila, ev-av, ev-insaat .jpg · #164 Sandıklar (3'lü) → i-sandik-bronz/gumus/altin.png
+## Aşama 8 (giriş takvimi, kahraman sandığı, rütbeler, canavar avı, etkinlikler)
+- [x] #143 Takvim ikonu → img/i-takvim.png · #144 Hediye kutusu → i-hediye.png · #145 Büyük sandık → i-buyuk-sandik.png
+- [x] #146 Kahraman Sandığı → i-sandik.png · #147 Açık sandık → i-sandik-acik.png · #148 Parça → i-parca.png · #149 Anahtar → i-anahtar.png
+- [x] #150 Şifacı Minnoş → h-minnos.jpg · #151 Casus Gölge → h-golge.jpg · #152 Çağırma sahnesi → sahne-cagirma.jpg
+- [x] #153 Rütbe nişanları (5'li) → r-rutbe1..5.png
+- [x] #154 Av haritası → av-harita.jpg · #155 Dev Sıçan → v-sican.jpg · #156 Yaban Domuzu → v-domuz.jpg · #157 Boz Ayı Kral → v-ayi.jpg · #158 Av ikonu → i-av.png
+- [x] #159 Etkinlik ikonu → i-etkinlik.png · #160–#163 Etkinlik afişleri → ev-toplama, ev-istila, ev-av, ev-insaat .jpg · #164 Sandıklar (3'lü) → i-sandik-bronz/gumus/altin.png
+- #163–#164 de geldi (ev-insaat.jpg, i-sandik-bronz/gumus/altin.png). Dev Sıçan tacındaki marka logoları bulanıklaştırıldı.

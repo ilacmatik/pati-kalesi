@@ -407,11 +407,11 @@ export const RANK_PER = .3;                            // her rütbe can ve hasa
 // ---------------- Canavar avı (ayrı harita) ----------------
 // x,y: haritadaki yer (%), hp: 1. seviye can, castle: açılan kale seviyesi
 export const HUNT = {
-  sican: { ad: 'Dev Sıçan', img: 'img/v-sican.jpg', hp: 3000, castle: 2, x: 24, y: 38, w: { kilicli: 1.2, okcu: 1.2, kalkanli: 1, topcu: 1 } },
-  domuz: { ad: 'Yaban Domuzu', img: 'img/v-domuz.jpg', hp: 9000, castle: 4, x: 70, y: 30, w: { kalkanli: 1.3, topcu: 1.2, kilicli: 1, okcu: .8 } },
-  ayi: { ad: 'Boz Ayı Kral', img: 'img/v-ayi.jpg', hp: 25000, castle: 7, x: 52, y: 12, w: { topcu: 1.4, kalkanli: 1.2, kilicli: 1, okcu: .8 } },
+  sican: { ad: 'Dev Sıçan', img: 'img/v-sican.jpg', hp: 3000, castle: 2, x: 71, y: 57, w: { kilicli: 1.2, okcu: 1.2, kalkanli: 1, topcu: 1 } },
+  domuz: { ad: 'Yaban Domuzu', img: 'img/v-domuz.jpg', hp: 9000, castle: 4, x: 41, y: 24, w: { kalkanli: 1.3, topcu: 1.2, kilicli: 1, okcu: .8 } },
+  ayi: { ad: 'Boz Ayı Kral', img: 'img/v-ayi.jpg', hp: 25000, castle: 7, x: 75, y: 14, w: { topcu: 1.4, kalkanli: 1.2, kilicli: 1, okcu: .8 } },
 };
-export const HUNT_HOME = { x: 50, y: 88 };
+export const HUNT_HOME = { x: 50, y: 76 };
 // ---------------- Etkinlikler (3 günde bir değişir) ----------------
 export const EVENTS = [
   { id: 'toplama', ad: 'Toplama Festivali', img: 'img/ev-toplama.jpg', desc: 'Topladığın her 10 kaynak 1 puan.', unit: 'kaynak' },

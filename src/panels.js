@@ -322,7 +322,7 @@ export class Panels {
   vAv(sel) {
     const e = this.eco, now = Date.now(), M = e.w.huntMarch;
     let h = '<div class="avharita"><img src="img/av-harita.jpg" alt="">';
-    h += `<span class="kale-ic" style="left:${HUNT_HOME.x}%;top:${HUNT_HOME.y}%">🏰</span>`;
+    h += ``;
     for (const [id, H] of Object.entries(HUNT)) {
       const S = e.huntState(id), lock = H.castle > e.w.castle;
       h += `<button class="boss-ic ${lock ? 'kilitli' : ''} ${sel === id ? 'secili' : ''}" data-act="av-sec" data-arg="${id}" style="left:${H.x}%;top:${H.y}%"><img src="${H.img}" alt=""><i>${lock ? '🔒' : 'sv.' + S.lv}</i></button>`;

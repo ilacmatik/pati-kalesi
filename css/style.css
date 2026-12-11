@@ -333,7 +333,7 @@ img.mini { width: 22px; height: 22px; object-fit: contain; }
 .gun.alindi { opacity: .55; } .gun i { position: absolute; top: 2px; right: 6px; font-style: normal; color: #2d7a1c; font-weight: 900; }
 .genis-btn { width: 100%; justify-content: center; margin-bottom: 6px; }
 /* kahraman sandığı, yıldızlar, rütbe */
-.sec.sandik { display: flex; gap: 8px; align-items: center; background: linear-gradient(#e8f0ff, #cfdcff); }
+.sec.sandik { display: flex; gap: 8px; align-items: center; background: linear-gradient(rgba(10,20,60,.55), rgba(10,20,60,.75)), url(../img/sahne-cagirma.jpg) center/cover; color: #fff; } .sec.sandik small { color: #dfe8ff; }
 .sec.sandik > img { width: 74px; height: 74px; object-fit: contain; }
 .yildiz { color: #f2a71e; letter-spacing: 1px; font-size: 13px; text-shadow: 0 1px 0 #8a5a00; }
 img.yuv { border-radius: 50%; object-fit: cover; }
