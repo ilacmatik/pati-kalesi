@@ -16,7 +16,7 @@ const LOOK = {
   topcu: { fur: 0xf08a2c, furD: 0xb9591a, stripes: true, vest: 0x7a4e2a },
 };
 export function buildSoldier(k) {
-  const c = buildCat({ ...LOOK[k], scale: .78 }), hand = c.arms[0].userData.hand, p = [];
+  const c = buildCat({ ...LOOK[k], scale: .92 }), hand = c.arms[0].userData.hand, p = [];
   if (k === 'kilicli') p.push(P(BX(.06, .5, .025), 0xd8dce2, [0, -.32, 0]), P(BX(.2, .04, .06), 0x7a4e2a, [0, -.06, 0]));
   if (k === 'kalkanli') { const sh = mesh(merge([P(C(.32, .32, .06, 16), 0x8a5a35, [0, 0, 0], [Math.PI / 2, 0, 0]), P(C(.1, .1, .07, 10), 0xf2c14e, [0, 0, .02], [Math.PI / 2, 0, 0])]), MAT); sh.position.set(-.3, .6, .25); c.body.add(sh); p.push(P(BX(.05, .32, .02), 0xd8dce2, [0, -.22, 0])); }
   if (k === 'okcu') { const bow = mesh(merge([P(new THREE.TorusGeometry(.32, .025, 5, 14, Math.PI), 0x8a5a35, [0, 0, 0], [0, Math.PI / 2, Math.PI / 2])]), MAT); bow.position.set(0, -.25, .05); hand.add(bow); c.bow = bow; }

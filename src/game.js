@@ -11,6 +11,8 @@ import { Army } from './army.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const VIS = 1.3; // karakterler yukarıdan da seçilsin diye biraz büyük
+const RANK = ['kurtkral', 'kralbuldok', 'kaptan', 'buldok', 'kostebek', 'kuzgun', 'kopek', 'kilicli', 'mizrakci'];
 const damp = (a, b, l, dt) => a + (b - a) * (1 - Math.exp(-l * dt));
 const wrapA = (a) => ((a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
 const angDamp = (a, b, l, dt) => a + wrapA(b - a) * (1 - Math.exp(-l * dt));
@@ -308,9 +310,8 @@ export class Game {
     const hp = Math.round((boss ? 1000 : st.hp) * (1 + Math.min(this.raid?.n || 0, 20) * .04) * (1 + .12 * Math.max(0, (this.eco?.w.castle || 1) - 3)));
     const m = Object.assign(rig, {
       kind, st, side, hp, maxHp: hp, pos: rig.root.position, vel: V(), yaw: 0, pi: 1, state: 'walk', atkT: rnd(0, .8), flash: 0, squash: 0,
-      walk: rnd(0, 6), r: st.r || .3, slot: rnd(-1.05, 1.05), poke: 0, dead: false, boss: !!(boss || kind === 'kralbuldok' || kind === 'kurtkral'), hpEl: null, s0: st.scale || 1,
+      walk: rnd(0, 6), r: st.r || .3, slot: rnd(-1.05, 1.05), poke: 0, dead: false, boss: !!(boss || kind === 'kralbuldok' || kind === 'kurtkral'), hpEl: null, s0: (st.scale || 1) * VIS,
     });
-    if (kind === 'kurtkral') rig.root.scale.setScalar(st.scale);
     this.mice.push(m);
     if (st.fly || st.dig) this.makeRaider(m);
     if (m.boss) { $('boss').classList.remove('hidden'); $('boss').firstElementChild.textContent = st.ad; this.bossM = m; }
@@ -365,7 +366,7 @@ export class Game {
       const q = m.squash / .18, s0 = m.s0;
       m.root.scale.set(s0 * (1 + q * .25), s0 * (1 - q * .22), s0 * (1 + q * .25));
     }
-    for (let i = this.mice.length - 1; i >= 0; i--) if (this.mice[i].dead) { const m = this.mice[i]; this.scene.remove(m.root); m.mat.dispose(); if (m.hpEl) m.hpEl.remove(); this.mice.splice(i, 1); }
+    for (let i = this.mice.length - 1; i >= 0; i--) if (this.mice[i].dead) { const m = this.mice[i]; this.scene.remove(m.root); m.mat.dispose(); if (m.hpEl) m.hpEl.remove(); if (m.tagEl) m.tagEl.remove(); this.mice.splice(i, 1); }
   }
 
   thiefMove(m, dt) {
@@ -742,10 +743,10 @@ export class Game {
     this.alertEls ??= {}; this.alertMeshes ??= {};
     for (const side of Object.keys(this.paths)) {
       const pts = this.paths[side], g = this.gate(side);
-      let n = 0, hitting = false;
-      for (const m of this.mice) if (!m.dead && m.side === side) { n++; if (m.state === 'atk') hitting = true; }
+      let n = 0, hitting = false, top = 99;
+      for (const m of this.mice) if (!m.dead && m.side === side) { n++; if (m.state === 'atk') hitting = true; top = Math.min(top, RANK.indexOf(m.kind) >>> 0); }
       const raiding = this.raid?.state === 'raid';
-      if (raiding) n += this.toSpawn.filter((s) => s.side === side).length;
+      if (raiding) for (const q of this.toSpawn) if (q.side === side) { n++; top = Math.min(top, RANK.indexOf(q.kind) >>> 0); }
       this.alertFlash[side] = Math.max(0, (this.alertFlash[side] || 0) - dt);
       const on = !this.over && (n > 0 || this.alertFlash[side] > 0) && (raiding || this.alertFlash[side] > 0);
       // yerdeki ok
@@ -765,7 +766,7 @@ export class Game {
       }
       // ekran kenarındaki ok
       let el = this.alertEls[side];
-      if (!el) { el = this.alertEls[side] = document.createElement('div'); el.className = 'edge-ok'; el.innerHTML = '<i></i><b></b>'; this.layer.appendChild(el); }
+      if (!el) { el = this.alertEls[side] = document.createElement('div'); el.className = 'edge-ok'; el.innerHTML = '<i></i><img alt=""><b></b>'; this.layer.appendChild(el); }
       const s = this.project(V(g.cx + g.nx * 2, .5, g.cz + g.nz * 2));
       let dx = s.x - this.W / 2, dy = s.y - this.H / 2; if (!s.vis) { dx = -dx; dy = -dy; }
       const mx = this.W / 2 - 34, my = this.H / 2 - 70, t = Math.min(mx / (Math.abs(dx) || 1e-6), my / (Math.abs(dy) || 1e-6));
@@ -774,7 +775,8 @@ export class Game {
       if (on && off) {
         el.style.transform = `translate3d(${this.W / 2 + dx * Math.min(1, t)}px,${this.H / 2 + 20 + dy * Math.min(1, t)}px,0)`;
         el.firstChild.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`;
-        el.lastChild.textContent = n ? '🐭' + n : '!'; el.classList.toggle('vur', hitting);
+        el.lastChild.textContent = n ? String(n) : '!'; el.classList.toggle('vur', hitting);
+        const im = el.children[1], src = ENEMY[RANK[top]]?.img || ''; if (im.dataset.k !== src) { im.dataset.k = src; im.src = src; im.style.display = src ? '' : 'none'; }
       }
     }
   }
@@ -782,6 +784,12 @@ export class Game {
   // ======================================================== ekran üstü
   updateOverlays() {
     for (const m of this.mice) {
+      // özel düşmanların başında küçük resmi: ne geldiği uzaktan anlaşılsın
+      if (m.st.img && !['mizrakci', 'kilicli'].includes(m.kind) && !m.boss) {
+        if (!m.tagEl) { m.tagEl = document.createElement('img'); m.tagEl.className = 'dtag'; m.tagEl.src = m.st.img; this.layer.appendChild(m.tagEl); }
+        const s = this.project(V(m.pos.x, m.pos.y + 1.55 * m.s0, m.pos.z)); m.tagEl.style.display = m.hidden || !s.vis ? 'none' : '';
+        m.tagEl.style.transform = `translate3d(${s.x}px,${s.y}px,0)`;
+      }
       if (m.hp < m.maxHp && !m.boss) {
         if (!m.hpEl) { m.hpEl = document.createElement('div'); m.hpEl.className = 'hpbar low mini'; m.hpEl.innerHTML = '<i></i>'; this.layer.appendChild(m.hpEl); }
         const s = this.project(V(m.pos.x, 1.35, m.pos.z));

@@ -177,8 +177,8 @@ export const KEEP = { x: 1.2, z: -1.2 }; // kalenin merkezindeki ana yapı
 
 // Düşmanlar (yeni türler buraya eklenir; ileride online savaşta da kullanılacak)
 export const ENEMY = {
-  mizrakci: { ad: 'Mızrakçı Fare', hp: 30, speed: 1.6, dmg: 4, cd: 1.2, drop: 1, kb: 1, from: 0 },
-  kilicli: { ad: 'Kılıçlı Fare', hp: 22, speed: 2.5, dmg: 3, cd: .8, drop: 1, kb: 1.15, from: 2 },
+  mizrakci: { ad: 'Mızrakçı Fare', img: 'img/d-mizrakci.jpg', hp: 30, speed: 1.6, dmg: 4, cd: 1.2, drop: 1, kb: 1, from: 0 },
+  kilicli: { ad: 'Kılıçlı Fare', img: 'img/d-kilicli.jpg', hp: 22, speed: 2.5, dmg: 3, cd: .8, drop: 1, kb: 1.15, from: 2 },
   kaptan: { ad: 'Fare Kaptan', hp: 400, speed: 1.0, dmg: 20, cd: 1.4, drop: 8, kb: .2, boss: true, r: .5, scale: 1.55, img: 'img/d-kaptan.jpg', desc: 'Farelerin komutanı. Dev çatalıyla kapıya çok sert vurur.' },
   kopek: { ad: 'Sokak Köpeği', hp: 45, speed: 3.1, dmg: 5, cd: .8, drop: 2, kb: .9, from: 4, every: 5, r: .34, img: 'img/d-kopek.jpg', dog: true,
     desc: 'Çok hızlı koşar, kapıya herkesten önce varır. Kuleler onu zor tutturur.' },

@@ -281,3 +281,9 @@ img.mini { width: 22px; height: 22px; object-fit: contain; }
 #btn-tuccar { animation: tuccar 1.6s ease-in-out infinite; }
 @keyframes tuccar { 50% { transform: scale(1.08); } }
 .btn img { width: 20px; height: 20px; object-fit: contain; }
+.edge-ok img { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -30px 0 0 -17px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; box-shadow: 0 0 0 2px #ff2a1f; }
+.edge-ok b { top: 78%; }
+.dtag { position: absolute; left: 0; top: 0; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.5); pointer-events: none; }
+.banner-chips { display: flex; gap: 6px; justify-content: center; margin-top: 4px; flex-wrap: wrap; }
+.banner-chips span { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; }
+.banner-chips img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; }

@@ -16,6 +16,17 @@ const damp = (a, b, l, dt) => a + (b - a) * (1 - Math.exp(-l * dt));
 const elastic = (k) => 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2);
 const $ = (id) => document.getElementById(id);
 const DEPOSIT = V(-2.75, 0, 4.4);
+// seviye rozeti dokuları (seviye başına bir kez çizilir)
+const LVGEO = new THREE.PlaneGeometry(1.35, 1.35), LVMAT = {};
+function lvMat(n) {
+  if (LVMAT[n]) return LVMAT[n];
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  x.beginPath(); x.arc(64, 64, 56, 0, Math.PI * 2); x.fillStyle = 'rgba(60,35,10,.9)'; x.fill();
+  x.lineWidth = 9; x.strokeStyle = '#f2c14e'; x.stroke();
+  x.fillStyle = '#fff'; x.font = `900 ${n >= 10 ? 58 : 70}px system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(n), 64, 70);
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4;
+  return (LVMAT[n] = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
+}
 const ELEV = 1.29; // ekranın dikey pikseli zeminde daha uzun (kamera eğimi)
 
 // işçilerin binaya göre duruş yerleri (binanın yerel koordinatı)
@@ -147,9 +158,17 @@ export const Kingdom = {
       if (!r.col && t !== 'tarla') { r.col = { x, z, r: (BUILD_SIZE[t] || 1) * .95 }; this.world.colliders.push(r.col); }
     }
     if (!instant) { this.dust(V(x, .3, z), 14, .7); this.rings.spawn(V(x, 0, z), 0xffe27a, 2.4, .5); }
+    // binanın önünde, zeminde seviye rozeti
+    if (r.lvTag) { this.scene.remove(r.lvTag); r.lvTag = null; }
+    if (b.lv >= 1 && t !== 'kule') {
+      const s = (BUILD_SIZE[t] || 1.2) * .95, tag = new THREE.Mesh(LVGEO, lvMat(b.lv));
+      tag.rotation.set(-Math.PI / 2, Math.PI / 4, 0, 'YXZ');
+      tag.position.set(x + s, .04, z + s); tag.renderOrder = 3; this.scene.add(tag); r.lvTag = tag;
+    }
   },
   dropRec(r) {
     if (r.group) this.scene.remove(r.group);
+    if (r.lvTag) this.scene.remove(r.lvTag);
     for (const w of r.workers) this.scene.remove(w.root);
     for (const c of r.cows) this.scene.remove(c);
     if (r.cart) this.scene.remove(r.cart);
@@ -479,7 +498,9 @@ export const Kingdom = {
     this.toSpawn = list; this.spawnT = 0; R.total = list.length;
     const per = {}; for (const q of list) per[q.side] = (per[q.side] || 0) + 1; this.deploySoldiers(per);
     this.interval = Math.max(.35, 1.1 - n * .05);
-    this.ui.banner(`Saldırı ${n + 1}`, wolf ? 'Kurt Kral geliyor!' : RAID.kingBoss(n, this.eco.w.castle) ? 'Kral Buldok geliyor!' : (plan.boss ? 'Fare Kaptan geliyor!' : `${list.length} düşman geliyor!`));
+    const cnt = {}; for (const q of list) cnt[q.kind] = (cnt[q.kind] || 0) + 1;
+    const chips = `<div class="banner-chips">${Object.entries(cnt).map(([k, v]) => `<span><img src="${ENEMY[k].img}" alt="">×${v}</span>`).join('')}</div>`;
+    this.ui.banner(`Saldırı ${n + 1}`, (wolf ? 'Kurt Kral geliyor!' : RAID.kingBoss(n, this.eco.w.castle) ? 'Kral Buldok geliyor!' : (plan.boss ? 'Fare Kaptan geliyor!' : `${list.length} düşman geliyor!`)) + chips);
     this.sfx.play('wave');
   },
   endRaid() {
