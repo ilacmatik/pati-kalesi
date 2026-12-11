@@ -267,3 +267,12 @@ canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block;
 .iyi { color: #2d7a1c; } .orta { color: #c07a00; } .kotu { color: #b0301a; }
 .arastir small { display: block; }
 .hpbar.dost i { background: linear-gradient(90deg, #6fd0ff, #3b8fe0) !important; }
+
+.takas { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+.tk { display: flex; align-items: center; gap: 6px; background: rgba(0,0,0,.04); border-radius: 10px; padding: 4px 6px; }
+.tk > img { width: 30px; height: 30px; object-fit: contain; flex: none; }
+.tk > span { flex: 1; min-width: 0; line-height: 1.15; }
+.tk > span small { display: block; opacity: .75; }
+.tk i { font-style: normal; margin-left: 3px; }
+.tk .btn { flex: none; min-width: 70px; justify-content: center; }
+img.mini { width: 22px; height: 22px; object-fit: contain; }

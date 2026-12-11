@@ -1,6 +1,6 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js';
 import { LV, castleName, castleStep, maxKule } from './levels.js';
 
 const OFFLINE_MAX = 8 * 3600e3;
@@ -249,11 +249,45 @@ export class Economy {
     let room = LV.mcap(p.lv); const load = {}; let value = 0;
     const order = [...GOODS].sort((a, b) => RES[b].fiyat - RES[a].fiyat);
     for (const k of order) {
-      const n = Math.min(room, Math.floor(this.res[k] || 0)); if (n <= 0) continue;
+      const keep = this.keep(k);
+      const n = Math.min(room, Math.floor((this.res[k] || 0) - keep)); if (n <= 0) continue;
       load[k] = n; room -= n; value += n * RES[k].fiyat;
     }
     value = Math.round(value * (1 + this.tech('ticaret')));
     return { load, value, p };
+  }
+  // ihtiyaç kadar ürün depoda kalsın: arabaya sadece fazlası biner
+  keep(k) {
+    const army = ['kisla', 'okcu', 'topcu'].some((t) => this.done(t).length);
+    if (k === 'havuc' || k === 'marul' || k === 'balik') return army || (k === 'balik' && this.done('revir').length) ? 30 : 0;
+    if (k === 'sut') return this.done('suthane').length ? 20 : 0;
+    if (k === 'peynir') return this.done('akademi').length ? 30 : 0;
+    if (k === 'yogurt') return army ? 20 : 0;
+    return 0;
+  }
+  // ---------- takas (AoE pazarı) ----------
+  mkt(k, now) {
+    const w = this.w; w.mkt ??= {}; w.mktAt ??= now;
+    const min = (now - w.mktAt) / 60000;
+    if (min >= .25) { for (const q in w.mkt) { w.mkt[q] = 1 + (w.mkt[q] - 1) * Math.pow(MKT.back, min); if (Math.abs(w.mkt[q] - 1) < .01) delete w.mkt[q]; } w.mktAt = now; }
+    const m = w.mkt[k] || 1, base = RES[k].fiyat || RES[k].deger;
+    return { sell: Math.max(1, Math.round(base * MKT.lot * m * (1 + this.tech('ticaret')))), buy: Math.max(2, Math.round(base * MKT.lot * m * MKT.buyMul)), m };
+  }
+  trade(k, buy, now) {
+    if (!this.done('pazar').length) return { ok: false, why: 'Önce Pazar kur' };
+    if (!TRADE.includes(k)) return { ok: false, why: 'Satılmaz' };
+    const p = this.mkt(k, now), n = MKT.lot;
+    if (buy) {
+      if (this.res.konserve < p.buy) return { ok: false, why: 'Konserve yetmiyor', cost: true };
+      if (this.res[k] + n > this.cap) return { ok: false, why: 'Depo dolu' };
+      this.res.konserve -= p.buy; this.res[k] += n;
+    } else {
+      if (this.res[k] < n) return { ok: false, why: `${n} ${RES[k].ad.toLowerCase()} yok` };
+      this.res[k] -= n; this.res.konserve += p.sell;
+    }
+    this.w.mkt[k] = Math.max(MKT.min, Math.min(MKT.max, (this.w.mkt[k] || 1) * (buy ? 1 + MKT.step : 1 - MKT.step)));
+    this.w.stats.trades = (this.w.stats.trades || 0) + 1;
+    return { ok: true, n, price: buy ? p.buy : p.sell };
   }
   sendCart(now) {
     const c = this.cartLoad(); if (!c) return { ok: false, why: 'Pazar yok' };
@@ -390,6 +424,7 @@ export class Economy {
   researchCost(id) {
     const l = this.techLv(id), r = (v) => Math.round(v / 5) * 5 || 5;
     const c = { konserve: r(100 * Math.pow(1.35, l)), odun: r(60 * Math.pow(1.3, l)), tas: r(40 * Math.pow(1.3, l)) };
+    if (l >= 1) c.peynir = Math.round(4 * Math.pow(1.3, l - 1));
     if (l >= 3) c.demir = r(10 * Math.pow(1.3, l - 3));
     return { cost: c, time: Math.min(24 * 3600, Math.round(60 * Math.pow(1.35, l) * (id === 'kral' ? 1.2 : 1))) };
   }
@@ -454,12 +489,14 @@ export class Economy {
     const n = this.armyCount(units); if (!n) return { ok: false, why: 'Asker seç' };
     for (const [k, v] of Object.entries(units)) if (v > this.army[k]) return { ok: false, why: 'Yeterli asker yok' };
     for (const [k, v] of Object.entries(units)) this.army[k] -= v;
-    const lvl = this.camps[id], t = 60 + 12 * lvl;
-    this.w.march = { id, lvl, units, at: now, until: now + t * 1000 };
+    const lvl = this.camps[id], t = 60 + 12 * lvl, ez = this.erzak(n), erzak = this.res.yogurt >= ez;
+    if (erzak) this.res.yogurt -= ez;
+    this.w.march = { id, lvl, units, at: now, until: now + t * 1000, erzak };
     return { ok: true, time: t };
   }
+  erzak(n) { return Math.max(1, Math.ceil(n / 5)); }
   resolveMarch(m) {
-    const ap = this.armyPower(m.units, m.id), cp = this.campPower(m.id, m.lvl);
+    const ap = this.armyPower(m.units, m.id) * (m.erzak ? 1.2 : 1), cp = this.campPower(m.id, m.lvl);
     const roll = cp * (0.9 + Math.random() * .2), win = ap >= roll;
     const lossFrac = Math.max(.05, Math.min(.9, (cp / Math.max(1, ap)) * (win ? .35 : .7)));
     const back = {}, lost = {}, hurt = {};
@@ -489,8 +526,8 @@ export class Economy {
     }
     const rl = this.lvOf('revir');
     if (rl && this.armyCount(this.wounded)) {
-      w.healAcc = (w.healAcc || 0) + (now - from) / 1000 / Math.max(4, 20 / rl);
-      while (w.healAcc >= 1 && this.armyCount(this.wounded)) { const k = Object.keys(this.wounded).find((q) => this.wounded[q] > 0); this.wounded[k]--; this.army[k]++; w.healAcc--; }
+      w.healAcc = (w.healAcc || 0) + (now - from) / 1000 / Math.max(4, 20 / rl) * (this.res.balik >= 1 ? 1 : .35);
+      while (w.healAcc >= 1 && this.armyCount(this.wounded)) { const k = Object.keys(this.wounded).find((q) => this.wounded[q] > 0); this.wounded[k]--; this.army[k]++; w.healAcc--; if (this.res.balik >= 1) this.res.balik--; }
       if (!this.armyCount(this.wounded)) w.healAcc = 0;
     }
     if (w.march && w.march.until <= now) { const m = w.march; w.march = null; this.resolveMarch(m); }
@@ -510,7 +547,7 @@ export class Economy {
   }
   steal() {
     // depodan en bol olan kaynağın %5'ini çalar (en az 3)
-    const keys = ['odun', 'tas', ...GOODS].filter((k) => this.res[k] > 0).sort((a, b) => this.res[b] - this.res[a]);
+    const keys = ['odun', 'tas', 'demir', ...GOODS].filter((k) => this.res[k] > 0).sort((a, b) => this.res[b] - this.res[a]);
     const k = keys[0]; if (!k) return null;
     const got = Math.min(Math.max(3, Math.ceil(this.res[k] * .05)), Math.floor(this.res[k])); this.res[k] -= got;
     return { k, n: got };

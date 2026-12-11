@@ -2,18 +2,21 @@
 // Süreler saniye. Maliyetler { kaynak: adet }.
 
 export const RES = {
-  konserve: { ad: 'Konserve', img: 'img/konserve.png' },
-  odun: { ad: 'Odun', img: 'img/r-odun.png' },
-  tas: { ad: 'Taş', img: 'img/r-tas.png' },
-  havuc: { ad: 'Havuç', img: 'img/r-havuc.png', fiyat: 2 },
-  marul: { ad: 'Marul', img: 'img/r-marul.png', fiyat: 3 },
-  balik: { ad: 'Balık', img: 'img/r-balik.png', fiyat: 3 },
-  sut: { ad: 'Süt', img: 'img/r-sut.png', fiyat: 2 },
-  peynir: { ad: 'Peynir', img: 'img/r-peynir.png', fiyat: 18 },
-  yogurt: { ad: 'Yoğurt', img: 'img/r-yogurt.png', fiyat: 5 },
-  demir: { ad: 'Demir', img: 'img/r-demir.png' },
+  konserve: { ad: 'Konserve', img: 'img/konserve.png', use: 'Para: her şey bununla alınır' },
+  odun: { ad: 'Odun', img: 'img/r-odun.png', deger: 2, use: 'İnşaat, yükseltme, asker' },
+  tas: { ad: 'Taş', img: 'img/r-tas.png', deger: 3, use: 'İnşaat, kale, kalkanlı' },
+  havuc: { ad: 'Havuç', img: 'img/r-havuc.png', fiyat: 2, use: 'Kılıçlı ve okçu yemeği' },
+  marul: { ad: 'Marul', img: 'img/r-marul.png', fiyat: 3, use: 'Kalkanlı ve okçu yemeği' },
+  balik: { ad: 'Balık', img: 'img/r-balik.png', fiyat: 3, use: 'Topçu yemeği, Revir iyileştirir' },
+  sut: { ad: 'Süt', img: 'img/r-sut.png', fiyat: 2, use: 'Süthanede peynir ve yoğurt olur' },
+  peynir: { ad: 'Peynir', img: 'img/r-peynir.png', fiyat: 18, use: 'Akademi araştırmaları' },
+  yogurt: { ad: 'Yoğurt', img: 'img/r-yogurt.png', fiyat: 5, use: 'Sefer erzakı: ordu %20 güçlü' },
+  demir: { ad: 'Demir', img: 'img/r-demir.png', deger: 10, use: 'Topçu, yüksek seviye yükseltmeler' },
 };
 export const GOODS = ['havuc', 'marul', 'balik', 'sut', 'peynir', 'yogurt'];
+// Pazar takası: AoE gibi; aldıkça fiyat artar, sattıkça düşer, zamanla normale döner
+export const TRADE = ['odun', 'tas', 'demir', ...GOODS];
+export const MKT = { lot: 10, buyMul: 1.6, step: .04, min: .4, max: 3, back: .97 };
 // Depo seviyesine göre her kaynaktan sığan adet (konserve sınırsız)
 export const STORE_CAP = [0, 80, 200, 400, 800, 1400];
 // Kralın sırtında taşıyabildiği kılçık
@@ -55,7 +58,7 @@ export const B = {
   },
   tarla: {
     ad: 'Tarla', img: 'img/b-tarla.jpg', castle: 1, worker: 'ciftci', farm: true,
-    desc: 'Havuç ve marul ek. Çiftçi kedi varsa kendisi hasat edip yeniden eker.',
+    desc: 'Havuç ve marul ek: askerlerin yemeği, pazarda da satılır. Çiftçi kedi varsa kendisi hasat edip yeniden eker.',
     crops: { havuc: { time: 60, yield: [5, 8, 12] }, marul: { time: 100, yield: [8, 12, 18] } },
     slots: [1, 1, 1], buf: [60, 120, 240],
     lv: [{ cost: { konserve: 20, odun: 10 }, time: 20 }, { cost: { konserve: 60, odun: 40 }, time: 70 }, { cost: { konserve: 160, odun: 90, tas: 40 }, time: 200, castle: 2 }],
@@ -86,7 +89,7 @@ export const B = {
   },
   suthane: {
     ad: 'Süthane', img: 'img/b-suthane.jpg', castle: 2, worker: 'sutcu', needs: 'ahir',
-    desc: 'Sütten peynir ve yoğurt yapılır. Pazarda çok para eder.',
+    desc: 'Sütten peynir (araştırma) ve yoğurt (sefer erzakı) yapılır. Fazlası pazarda iyi para eder.',
     craft: { peynir: { in: { sut: 2 }, time: 50 }, yogurt: { in: { sut: 1 }, time: 30 } }, queue: [3, 5, 8], slots: [1, 1, 1], buf: [20, 40, 80],
     lv: [{ cost: { konserve: 100, odun: 40, tas: 50 }, time: 90 }, { cost: { konserve: 200, odun: 100, tas: 100 }, time: 200 }, { cost: { konserve: 400, odun: 200, tas: 200 }, time: 400, castle: 3 }],
   },
@@ -198,7 +201,7 @@ export const WHAT = {
   revir: 'Yaralı askerleri iyileştirir.',
   kedievi: 'Yeni işçi kediler getirir.',
   kule: 'Farelere yün yumağı atar.',
-  tarla: 'Havuç ve marul yetiştirir.',
+  tarla: 'Havuç ve marul yetiştirir: asker yemeği ve pazar malı.',
   balikci: 'Gölden balık tutar.',
   tasocagi: 'Taş çıkarır. Taş Kale için şart.',
   pazar: 'Ürünleri satıp konserve getirir.',
@@ -215,7 +218,7 @@ export const QUESTS = [
   { t: '2 işçi çalıştır', why: 'Binaya dokun, ＋ ile işçi ata.', ok: (e) => e.used >= 2, r: { konserve: 7 } },
   { t: 'Yumakçı Kulesi kur', why: 'Saldırılarda kapıyı korur.', ok: (e) => e.list('kule').length > 0, r: { konserve: 10 }, open: 'insa' },
   { t: 'Bir saldırıyı püskürt', why: 'Üstteki sayaç saldırının ne zaman geleceğini gösterir.', ok: (e) => e.w.stats.raids >= 1, r: { konserve: 12 } },
-  { t: 'Tarla kur', why: 'Havuç ve marul pazarda satılır.', ok: (e) => e.list('tarla').length > 0, r: { konserve: 10 }, open: 'insa' },
+  { t: 'Tarla kur', why: 'Havuç ve marul askerleri besler, pazarda da satılır.', ok: (e) => e.list('tarla').length > 0, r: { konserve: 10 }, open: 'insa' },
   { t: 'Depoyu 2. seviyeye çıkar', why: 'Daha çok ürün sığar, kral daha çok kılçık taşır.', ok: (e) => e.depoLv >= 2, r: { konserve: 15 }, open: 'depo' },
   { t: '2 Kedi Evi olsun', why: 'Tahta Kale için 2 ev gerekli.', ok: (e) => e.done('kedievi').length >= 2, r: { konserve: 12 }, open: 'insa' },
   { t: '3 kule olsun', why: 'Tahta Kale için 3 kule gerekli.', ok: (e) => e.done('kule').length >= 3, r: { konserve: 12 }, open: 'insa' },
@@ -224,7 +227,7 @@ export const QUESTS = [
   { t: 'Pazar kur', why: 'Ürünler konserveye dönüşür.', ok: (e) => e.list('pazar').length > 0, r: { konserve: 40 }, open: 'insa' },
   { t: 'At arabasını pazara gönder', why: 'Pazara dokun, 🐴 Gönder.', ok: (e) => (e.w.stats.carts || 0) >= 1, r: { konserve: 30 } },
   { t: 'Ahır kur', why: 'Süt, peynir ve yoğurdun başlangıcı.', ok: (e) => e.list('ahir').length > 0, r: { konserve: 50 }, open: 'insa' },
-  { t: 'Süthanede peynir yap', why: 'Peynir pazarda en pahalı ürün.', ok: (e) => (e.w.stats.got?.peynir || 0) >= 1, r: { konserve: 60 }, open: 'insa' },
+  { t: 'Süthanede peynir yap', why: 'Peynir Akademi araştırmalarında kullanılır.', ok: (e) => (e.w.stats.got?.peynir || 0) >= 1, r: { konserve: 60 }, open: 'insa' },
   { t: 'Depoyu 3. seviyeye çıkar', why: 'Daha çok odun ve taş sığar.', ok: (e) => e.depoLv >= 3, r: { konserve: 60 }, open: 'depo' },
   { t: 'Yardımcı Kedi Evi kur', why: 'Kılçıkları senin yerine toplar. Taş Kale için şart.', ok: (e) => e.list('yardimci').length > 0, r: { konserve: 60, tas: 30 }, open: 'insa' },
   { t: '4 Kedi Evi olsun', why: 'Taş Kale için 4 ev gerekli.', ok: (e) => e.done('kedievi').length >= 4, r: { odun: 80 }, open: 'insa' },
@@ -272,13 +275,13 @@ export const ROTATE_REQ = ['oduncu', 'tasocagi', 'akademi', 'okcu', 'demir', 're
 
 // ---------------- Ordu ----------------
 export const UNITS = {
-  kilicli: { ad: 'Kılıçlı Kedi', img: 'img/u-kilicli.jpg', hp: 60, dmg: 9, range: 1.1, speed: 2.6, cd: .9, cost: { konserve: 8, odun: 4 }, time: 8,
+  kilicli: { ad: 'Kılıçlı Kedi', img: 'img/u-kilicli.jpg', hp: 60, dmg: 9, range: 1.1, speed: 2.6, cd: .9, cost: { konserve: 8, odun: 4, havuc: 3 }, time: 8,
     vs: { kopek: 1.5, buldok: .7 }, desc: 'Köpeklere karşı güçlü, zırhlı buldoka karşı zayıf.' },
-  kalkanli: { ad: 'Kalkanlı Kedi', img: 'img/u-kalkanli.jpg', hp: 150, dmg: 5, range: 1.1, speed: 2.0, cd: 1.1, cost: { konserve: 10, odun: 6, tas: 4 }, time: 12,
+  kalkanli: { ad: 'Kalkanlı Kedi', img: 'img/u-kalkanli.jpg', hp: 150, dmg: 5, range: 1.1, speed: 2.0, cd: 1.1, cost: { konserve: 10, odun: 6, tas: 4, marul: 3 }, time: 12,
     vs: { buldok: 1.3, kilicli: 1.2 }, tank: true, desc: 'Çok dayanıklı, düşmanları üstüne çeker. Buldoklara karşı iyi.' },
-  okcu: { ad: 'Okçu Kedi', img: 'img/u-okcu.jpg', hp: 40, dmg: 7, range: 6, speed: 2.4, cd: 1.2, cost: { konserve: 8, odun: 8 }, time: 10,
+  okcu: { ad: 'Okçu Kedi', img: 'img/u-okcu.jpg', hp: 40, dmg: 7, range: 6, speed: 2.4, cd: 1.2, cost: { konserve: 8, odun: 8, havuc: 2, marul: 1 }, time: 10,
     vs: { mizrakci: 1.4, kilicli: 1.4, kopek: .7, buldok: .5 }, desc: 'Uzaktan vurur. Farelere karşı çok iyi, zırha karşı zayıf.' },
-  topcu: { ad: 'Topçu Kedi', img: 'img/u-topcu.jpg', hp: 50, dmg: 22, range: 8, speed: 1.6, cd: 3, splash: 1.3, cost: { konserve: 25, odun: 15, demir: 4 }, time: 30,
+  topcu: { ad: 'Topçu Kedi', img: 'img/u-topcu.jpg', hp: 50, dmg: 22, range: 8, speed: 1.6, cd: 3, splash: 1.3, cost: { konserve: 25, odun: 15, demir: 4, balik: 4 }, time: 30,
     vs: { kaptan: 2, kralbuldok: 2, buldok: 1.3, kopek: .6 }, desc: 'Yumak mancınığı: kalabalığa ve bosslara büyük hasar.' },
 };
 

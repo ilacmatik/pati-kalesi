@@ -301,11 +301,11 @@ export class World {
     const D = REGIONS.dag.box;
     const mp = [];
     for (const [x, z, r, h] of [[40, 44, 6, 9], [33, 46, 5, 7], [44, 36, 4.5, 6.5], [28, 47, 4, 5]]) {
-      mp.push(P(K(r, h, 9), 0x8e8478, [x, h / 2, z]), P(K(r * .38, h * .38, 9), 0xffffff, [x, h - h * .19, z]), P(K(r * .8, h * .5, 9), 0x7f7569, [x + r * .3, h * .25, z - r * .3]));
+      mp.push(P(K(r, h, 9), 0x8e8478, [x, h / 2, z]), P(K(r * .43, h * .4, 9), 0xf4f7fb, [x, h - h * .2 + .12, z]), P(K(r * .8, h * .5, 9), 0x7f7569, [x + r * .3, h * .25, z - r * .3]));
       this.colliders.push({ x, z, r: r * .9 });
     }
     mp.push(P(BX(2.2, 1.8, .4), 0x5a3a20, [30, .9, 39.5]), P(BX(1.5, 1.3, .45), 0x1b1717, [30, .7, 39.55]), P(BX(2.4, .25, .6), 0x7a4e2a, [30, 1.85, 39.6]));
-    const mt = new THREE.Mesh(merge(mp), mat); mt.castShadow = true; mt.receiveShadow = true; s.add(mt);
+    const mt = new THREE.Mesh(merge(mp), mat); mt.castShadow = true; mt.receiveShadow = false; s.add(mt);
     n = 0; tries = 0;
     while (n < 18 && tries++ < 3000) {
       const x = D[0] + 1 + R() * (D[2] - D[0] - 2), z = D[1] + 1 + R() * (D[3] - D[1] - 2);
