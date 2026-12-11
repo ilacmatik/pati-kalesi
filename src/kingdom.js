@@ -424,31 +424,44 @@ export const Kingdom = {
       let dest = null;
       if (h.state === 'idle' || h.state === 'seek') {
         h.seekT = (h.state === 'seek' ? (h.seekT || 0) + dt : 0);
-        if (h.seekT > 15 && h.tgt) { h.tgt.noHelp = true; h.tgt.claim = null; h.tgt = null; h.seekT = 0; }
+        if (h.seekT > 30 && h.tgt) { h.tgt.noHelp = true; h.tgt.claim = null; h.tgt = null; h.seekT = 0; }
         if (!h.tgt || !this.drops.includes(h.tgt) || h.tgt.state !== 'rest') {
           h.tgt = null; let bd = 1e9;
           for (const d of this.drops) { if (d.state !== 'rest' || d.claim || d.noHelp) continue; const dd = Math.hypot(d.mesh.position.x - h.pos.x, d.mesh.position.z - h.pos.z); if (dd < bd) { bd = dd; h.tgt = d; } }
           if (h.tgt) h.tgt.claim = h;
         }
+        // vazgeçilen kılçıklar bir süre sonra yeniden denenir
+        if (!h.tgt && !h.load.length && (this._noHelpT = (this._noHelpT || 0) + dt) > 20) { this._noHelpT = 0; for (const d of this.drops) d.noHelp = false; }
         h.state = h.tgt ? 'seek' : (h.load.length ? 'deliver' : 'idle');
       }
       if (h.state === 'seek') dest = h.tgt.mesh.position;
       else if (h.state === 'deliver') dest = DEPOSIT;
       else dest = h.home;
-      // kale duvarını kapıdan geç
+      // kale duvarını kapıdan geç: kapının önüne gel, sonra kapıdan karşıya kadar hiç durmadan yürü
       const din = inside(dest), hin = inside(h.pos);
       let goal = dest;
-      if (din !== hin) {
+      if (h.cross) {
+        goal = h.cross.p;
+        h.cross.t += dt;
+        if (Math.hypot(goal.x - h.pos.x, goal.z - h.pos.z) < .3 || h.cross.t > 4) h.cross = null;
+      } else if (din !== hin) {
         let bg = null, bgd = 1e9;
         for (const g of this.world.gates) { if (this.breach === g) continue; const d = Math.hypot(g.cx - h.pos.x, g.cz - h.pos.z) + Math.hypot(g.cx - dest.x, g.cz - dest.z); if (d < bgd) { bgd = d; bg = g; } }
-        const side = hin ? -1 : 1; // içerideyse önce iç taraf
-        const a = V(bg.cx + bg.nx * 1.2 * side, 0, bg.cz + bg.nz * 1.2 * side);
-        goal = Math.hypot(a.x - h.pos.x, a.z - h.pos.z) > .5 ? a : V(bg.cx - bg.nx * 1.4 * side, 0, bg.cz - bg.nz * 1.4 * side);
+        if (bg) {
+          const side = hin ? -1 : 1; // önce bulunduğu taraftaki kapı ağzı
+          const a = V(bg.cx + bg.nx * 1.6 * side, 0, bg.cz + bg.nz * 1.6 * side);
+          if (Math.hypot(a.x - h.pos.x, a.z - h.pos.z) > .4) goal = a;
+          else { h.cross = { p: V(bg.cx - bg.nx * 2.0 * side, 0, bg.cz - bg.nz * 2.0 * side), t: 0 }; goal = h.cross.p; }
+        }
       }
-      const dx = goal.x - h.pos.x, dz = goal.z - h.pos.z, d = Math.hypot(dx, dz);
+      const dx = goal.x - h.pos.x, dz = goal.z - h.pos.z, d = Math.hypot(dx, dz), ox = h.pos.x, oz = h.pos.z;
       let sp = 0;
       if (d > .15) { sp = Math.min(3.2, d / dt); h.pos.x += dx / d * sp * dt; h.pos.z += dz / d * sp * dt; h.yaw = Math.atan2(dx, dz); }
-      if (din === hin) this.collide(h.pos, .25);
+      if (!h.cross && din === hin) this.collide(h.pos, .25);
+      // yine de takılırsa (bir yere sıkışıp ilerleyemezse) o kılçıktan vazgeçip başka işe geçer
+      const real = Math.hypot(h.pos.x - ox, h.pos.z - oz) / Math.max(dt, 1e-4);
+      h.stuckT = real < .4 && d > .5 ? (h.stuckT || 0) + dt : 0;
+      if (h.stuckT > 2.5) { h.stuckT = 0; h.cross = null; if (h.tgt) { h.tgt.noHelp = true; h.tgt.claim = null; h.tgt = null; } h.state = h.load.length ? 'deliver' : 'idle'; }
       h.root.rotation.y = h.yaw;
       this.animCat(h, dt, sp / 3.2);
       if (h.state === 'seek' && Math.hypot(dest.x - h.pos.x, dest.z - h.pos.z) < .5) {
