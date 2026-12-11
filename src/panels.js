@@ -305,10 +305,10 @@ export class Panels {
     for (let i = 0; i < 7; i++) {
       const done = i < cur || (i === cur && !ready && L.day > 0 && (L.day - 1) % 7 === i), today = i === cur && ready;
       const st = (i < cur) ? 'alindi' : (today ? 'bugun' : '');
-      h += `<div class="gun ${st} ${i === 6 ? 'buyuk' : ''}"><b>${i + 1}. gün</b><img src="${i === 6 ? 'img/i-buyuk-sandik.png' : 'img/i-hediye.png'}" alt=""><div class="costs">${this.odul(e.loginReward(i))}</div>${i < cur ? '<i>✓</i>' : ''}</div>`;
+      h += `<div class="gun ${st} ${i === 6 ? 'buyuk' : ''}"${today ? ' data-act="giris" role="button"' : ''}><b>${i + 1}. gün</b><img src="${i === 6 ? 'img/i-buyuk-sandik.png' : 'img/i-hediye.png'}" alt=""><div class="costs">${this.odul(e.loginReward(i))}</div>${i < cur ? '<i>✓</i>' : ''}</div>`;
     }
     h += '</div>';
-    h += ready ? `<button class="btn buyuk" data-act="giris">Bugünün ödülünü al</button>` : `<small>Yarın yeni ödül seni bekliyor.</small>`;
+    h += ready ? `<div class="alt-yapis"><button class="btn buyuk" data-act="giris">🎁 Bugünün ödülünü al</button></div>` : `<small>Yarın yeni ödül seni bekliyor.</small>`;
     return ['Günlük giriş', h];
   }
   // ---------------- kahraman sandığı

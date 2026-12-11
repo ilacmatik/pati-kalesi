@@ -8,6 +8,8 @@ import { Kingdom } from './kingdom.js';
 import { Gather } from './gather.js';
 import { Army } from './army.js';
 import { Visitors } from './visitors.js';
+// HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
+const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 1e6) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -827,11 +829,12 @@ export class Game {
   }
   hud(bumpCoin) {
     const k = $('konserve'), c = $('kilcik'), e = this.eco;
-    if (k.textContent !== String(this.konserve)) { k.textContent = this.konserve; if (bumpCoin) { const el = k.parentElement; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } }
+    const kv = kisa(this.konserve);
+    if (k.textContent !== kv) { k.textContent = kv; if (bumpCoin) { const el = k.parentElement; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } }
     c.textContent = this.stack.length; $('kilcik-max').textContent = '/' + this.carry;
     c.parentElement.classList.toggle('full', this.stack.length >= this.carry);
     if (!e) return;
-    for (const r of ['odun', 'tas']) { const el = $('r-' + r), v = Math.floor(e.res[r]); if (el.textContent !== String(v)) el.textContent = v; el.parentElement.classList.toggle('full', v >= e.cap); }
+    for (const r of ['odun', 'tas']) { const el = $('r-' + r), v = Math.floor(e.res[r]), t = kisa(v); if (el.textContent !== t) el.textContent = t; el.parentElement.classList.toggle('full', v >= e.cap); }
     $('lvl').textContent = e.w.lvl; $('xp-bar').style.width = Math.min(100, e.w.xp / (50 + e.w.lvl * 40) * 100) + '%';
     $('pop').textContent = `${e.used}/${e.pop}`;
     this.questHud();
