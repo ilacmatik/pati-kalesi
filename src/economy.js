@@ -41,7 +41,7 @@ export class Economy {
   slotsOf(b) { return B[b.t].slots ? LV.slots(b.t, Math.max(1, b.lv)) : 0; }
   bufCap(b) { return B[b.t].buf ? LV.buf(b.t, Math.max(1, b.lv)) : 0; }
   maxLv(t) { return LV.max(t); }
-  every(b) { const t = b.t, f = t === 'oduncu' ? this.tech('orman') : (t === 'tasocagi' || t === 'demir' ? this.tech('maden') : 0); let e = LV.every(t, b.lv) * (1 - Math.min(.6, f)); if (t === 'balikci' || t === 'ahir') e /= 1 + this.tech('tarim'); return e / (1 + this.hero('pamuk')); }
+  every(b) { const t = b.t, f = t === 'oduncu' ? this.tech('orman') : (t === 'tasocagi' || t === 'demir' ? this.tech('maden') : 0); let e = LV.every(t, b.lv) * (1 - Math.min(.6, f)); if (t === 'balikci' || t === 'ahir') e /= 1 + this.tech('tarim'); return e / (1 + this.hero('pamuk')) / (this.boosted ? 1.1 : 1); }
   byId(id) { return this.w.bld.find((b) => b.id === id); }
   get maxKule() { return maxKule(this.w.castle); }
 
@@ -558,6 +558,12 @@ export class Economy {
     this.pay(c.cost); (this.w.heroes ??= {})[id] = this.heroLv(id) + 1; this.gainXp(10 + this.heroLv(id) * 2);
     return { ok: true, lv: this.heroLv(id) };
   }
+  // ---------- Ziyaretçiler: gelir uzmanı (vergi) ve polisler (işçi yorgunluğu) ----------
+  get boosted() { return (this.w.boost || 0) > (this.w.last || 0); }
+  taxAmount() { return Math.min(400 * this.w.castle, Math.max(10, Math.round(this.res.konserve * .06))); }
+  payTax(now) { const n = Math.min(this.res.konserve, this.taxAmount()); this.res.konserve -= n; this.w.boost = now + 10 * 60 * 1000; this.w.stats.tax = (this.w.stats.tax || 0) + n; this.gainXp(10); return n; }
+  fineAmount() { return Math.min(300 * this.w.castle, Math.max(10, Math.round(this.res.konserve * .04))); }
+  payFine() { const n = Math.min(this.res.konserve, this.fineAmount()); this.res.konserve -= n; this.w.stats.fines = (this.w.stats.fines || 0) + n; return n; }
   // ---------- Karakter aksesuarları ----------
   // cid: 'kral' ya da kahraman id; slot: kilic/pelerin/tac/muhur ya da silah/zirh/kask/tilsim
   gearLv(cid, slot) { return ((this.w.gear || {})[cid] || {})[slot] || 0; }

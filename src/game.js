@@ -7,6 +7,7 @@ import { ENEMY, RAID, REGIONS } from './data.js';
 import { Kingdom } from './kingdom.js';
 import { Gather } from './gather.js';
 import { Army } from './army.js';
+import { Visitors } from './visitors.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -59,7 +60,7 @@ export class Game {
 
     this.buildTezgah();
     this.king = this.makeKing();
-    this.initKingdom(); this.initArmy();
+    this.initKingdom(); this.initArmy(); this.initVisitors();
     this.resetState();
     this.setupInput();
     this.resize(); addEventListener('resize', () => this.resize());
@@ -161,7 +162,7 @@ export class Game {
     this.updateDrops(g); this.updateStack(dt); this.updateFliers(g); this.updateDebris(g);
     this.updateTezgah(g); this.updateKittens(g); this.updateGates(g); this.updateRaids(g); this.updateKingdom(g); this.updateGrowers(dt);
     this.world.update(g, (p) => this.dust(p, 6, .5));
-    this.updateGather(g); this.updateSoldiers(g); this.updateTraps(g);
+    this.updateGather(g); this.updateSoldiers(g); this.updateTraps(g); this.updateVisitors(g);
     this.parts.update(dt); this.sparks.update(dt); this.slashes.update(dt); this.rings.update(dt); this.floaters.update(dt);
     this.updateGuide(dt); this.updateAlerts(dt); this.updateOverlays();
   }
@@ -853,4 +854,4 @@ export class Game {
 
 function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 
-Object.assign(Game.prototype, Kingdom, Gather, Army);
+Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors);
