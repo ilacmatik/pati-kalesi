@@ -2,7 +2,9 @@
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
 import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS } from './data.js';
 import { LV, castleName, castleStep, maxKule } from './levels.js';
+import { Extras } from './extras.js';
 
+const STAR_NEED_1 = 10;
 const OFFLINE_MAX = 8 * 3600e3;
 const BUILDERS = 2; // aynı anda kaç inşaat
 const sec = (ms) => ms / 1000;
@@ -52,7 +54,7 @@ export class Economy {
     const room = k === 'konserve' ? Infinity : Math.max(0, this.cap - (this.res[k] || 0));
     const a = Math.min(n, room);
     this.res[k] = (this.res[k] || 0) + a;
-    if (k !== 'konserve' && a > 0 && !gift) { const g = (this.w.stats.got ??= {}); g[k] = (g[k] || 0) + a; }
+    if (k !== 'konserve' && a > 0 && !gift) { const g = (this.w.stats.got ??= {}); g[k] = (g[k] || 0) + a; this._evAcc = (this._evAcc || 0) + a; if (this._evAcc >= 10) { this.evPts('toplama', Math.floor(this._evAcc / 10)); this._evAcc %= 10; } }
     return a;
   }
   // ---------- görevler ----------
@@ -178,7 +180,7 @@ export class Economy {
     return { ok: true };
   }
   finish(b, now) {
-    b.lv = b.to; b.until = 0; this.w.stats.builds = (this.w.stats.builds || 0) + 1;
+    b.lv = b.to; b.until = 0; this.evPts('insaat', 25 * b.lv); this.w.stats.builds = (this.w.stats.builds || 0) + 1;
     this.gainXp(10 + b.lv * 8);
     if (B[b.t].worker && this.free > 0 && (b.w || 0) < this.slotsOf(b)) b.w = (b.w || 0) + 1;
     if (B[b.t].farm && !b.crop) this.plant(b, 'havuc', now);
@@ -363,7 +365,7 @@ export class Economy {
     for (const b of [...this.w.bld].filter((b) => b.until && b.until <= now).sort((a, c) => a.until - c.until)) this.finish(b, now);
     this.advanceExtra(from, now);
     if (this.w.castleUp && this.w.castleUp.until <= now) {
-      this.w.castle = this.w.castleUp.to; this.w.castleUp = null;
+      this.w.castle = this.w.castleUp.to; this.w.castleUp = null; this.evPts('insaat', 400);
       this.gainXp(60 * this.w.castle);
       this.emit('age', { castle: this.w.castle });
     }
@@ -450,8 +452,8 @@ export class Economy {
   unitHome(k) { return Object.keys(B).find((t) => B[t].army?.includes(k)); }
   unitLv(k) { return this.lvOf(this.unitHome(k)) || 1; }
   unitStats(k) {
-    const U = UNITS[k], m = 1 + .12 * (this.unitLv(k) - 1), h = 1 + this.heroFor(k);
-    return { ...U, hp: Math.round(U.hp * m * h * (1 + this.tech('zirh'))), dmg: +(U.dmg * m * h * (1 + this.tech('saldiri'))).toFixed(1) };
+    const U = UNITS[k], m = (1 + .12 * (this.unitLv(k) - 1)) * this.rankMul(k), h = 1 + this.heroFor(k);
+    return { ...U, hp: Math.round(U.hp * m * h * (1 + this.hero('minnos')) * (1 + this.tech('zirh'))), dmg: +(U.dmg * m * h * (1 + this.tech('saldiri'))).toFixed(1) };
   }
   canTrain(b, k, n) {
     if (b.lv < 1 || b.until) return { ok: false, why: 'Bina hazır değil' };
@@ -508,7 +510,7 @@ export class Economy {
     }
     let got = null;
     if (win) {
-      got = {}; for (const [k, v] of Object.entries(this.campReward(m.id, m.lvl))) got[k] = this.add(k, v, true);
+      got = {}; const gg = 1 + this.hero('golge'); for (const [k, v] of Object.entries(this.campReward(m.id, m.lvl))) got[k] = this.add(k, Math.round(v * gg), true);
       this.camps[m.id] = Math.max(this.camps[m.id], m.lvl + 1); this.gainXp(20 + m.lvl * 5);
       this.w.stats.camps = (this.w.stats.camps || 0) + 1;
       if (Math.random() < .35) { this.addItem('h5', 1); m.card = 1; }
@@ -528,27 +530,29 @@ export class Economy {
     }
     const rl = this.lvOf('revir');
     if (rl && this.armyCount(this.wounded)) {
-      w.healAcc = (w.healAcc || 0) + (now - from) / 1000 / Math.max(4, 20 / rl) * (this.res.balik >= 1 ? 1 : .35);
+      w.healAcc = (w.healAcc || 0) + (now - from) / 1000 / Math.max(4, 20 / rl) * (this.res.balik >= 1 ? 1 : .35) * (1 + 2 * this.hero('minnos'));
       while (w.healAcc >= 1 && this.armyCount(this.wounded)) { const k = Object.keys(this.wounded).find((q) => this.wounded[q] > 0); this.wounded[k]--; this.army[k]++; w.healAcc--; if (this.res.balik >= 1) this.res.balik--; }
       if (!this.armyCount(this.wounded)) w.healAcc = 0;
     }
     if (w.march && w.march.until <= now) { const m = w.march; w.march = null; this.resolveMarch(m); }
     this.caravanTick(now);
+    this.huntTick(now);
   }
 
   // ---------- Kahramanlar ----------
   heroLv(id) { return (this.w.heroes || {})[id] || 0; }
-  hero(id) { return this.heroLv(id) * HEROES[id].per * (1 + GEAR_PER * this.gearSum(id)); }
+  hero(id) { return this.heroLv(id) * HEROES[id].per * (1 + GEAR_PER * this.gearSum(id)) * this.starMul(id); }
   heroFor(k) { let b = 0; for (const [id, H] of Object.entries(HEROES)) if (H.units?.includes(k)) b += this.hero(id); return b; }
   get heroCap() { return this.lvOf('salon') * 5; }
   heroCost(id) {
     const l = this.heroLv(id), H = HEROES[id];
-    if (!l) return H.cost;
+    if (!l) return H.cost || {};
     const r = (v) => Math.round(v / 5) * 5 || 5;
     return { konserve: r(300 * Math.pow(1.35, l)), [H.up]: Math.round((H.up === 'demir' ? 6 : 8) * Math.pow(1.3, l)) };
   }
   canHero(id) {
     if (!this.lvOf('salon')) return { ok: false, why: 'Önce Kahramanlar Salonu kur' };
+    if (!this.heroLv(id) && HEROES[id].shardOnly) return { ok: false, why: `Kahraman Sandığı'ndan ${STAR_NEED_1} parça topla` };
     if (this.heroLv(id) >= this.heroCap) return { ok: false, why: `Salon seviye ${Math.floor(this.heroLv(id) / 5) + 1} gerekli` };
     const c = this.heroCost(id); if (!this.canAfford(c)) return { ok: false, why: 'Kaynak yetmiyor', cost: true };
     return { ok: true, cost: c };
@@ -696,3 +700,4 @@ export function fmtTime(s) {
   const h = Math.floor(m / 60);
   return `${h} sa ${m % 60} dk`;
 }
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Extras));

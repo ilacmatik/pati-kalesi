@@ -7,7 +7,7 @@ import { fmtTime } from './economy.js';
 import { Sfx } from './audio.js';
 import { Save } from './save.js';
 
-export const SURUM = 'v28';
+export const SURUM = 'v29';
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -121,11 +121,14 @@ function play() {
   clearInterval(saveTimer); saveTimer = setInterval(() => { if (!game.paused) saveWorld(); }, 15000);
   if (u && (!u.tutorialDone || fresh)) startTutor(u.name);
   else if (away) showAway(away);
+  else loginPopup();
 }
+// günün ilk girişinde takvim açılır
+function loginPopup() { if (game.eco?.loginReady(Date.now())) setTimeout(() => panels.open('giris'), 600); }
 function showAway(a) {
   const parts = Object.entries(a.gained).filter(([, n]) => n > 0).map(([k, n]) => `+${n} ${k === 'tas' ? 'taş' : k}`);
   const txt = `${fmtTime(a.ms / 1000)} yoktun. Kediler çalışmaya devam etti!` + (parts.length ? ` ${parts.join(', ')}.` : '') + (a.stocked ? ` Binalarda ${a.stocked} ürün toplanmayı bekliyor.` : '');
-  ui.modal({ title: 'Sen yokken…', img: 'img/cevrimdisi.jpg', text: txt, btn: 'Topla!', pause: true });
+  ui.modal({ title: 'Sen yokken…', img: 'img/cevrimdisi.jpg', text: txt, btn: 'Topla!', pause: true, onBtn: loginPopup });
 }
 $('btn-oyna').onclick = () => play();
 $('btn-devam').onclick = () => play();
@@ -194,6 +197,8 @@ async function boot() {
   $('btn-ordu').onclick = () => panels.open('sefer');
   $('btn-tuccar').onclick = () => panels.open('tuccar');
   $('btn-kahraman').onclick = () => panels.open('karakter', '');
+  $('btn-etkinlik').onclick = () => panels.open('etkinlik');
+  $('btn-av').onclick = () => panels.open('av', '');
   $('yer-x').onclick = () => game.endPlace();
   $('load-bar').style.width = '100%';
   game.renderOnce();

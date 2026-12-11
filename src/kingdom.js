@@ -2,7 +2,7 @@
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
 import * as M from './models.js';
-import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS } from './data.js';
+import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS } from './data.js';
 import { LV, castleName, castleImg, era } from './levels.js';
 import { ERAS } from './data.js';
 import { Economy, newWorld, fmtTime } from './economy.js';
@@ -327,6 +327,13 @@ export const Kingdom = {
         if (r.win) for (const [k, v] of Object.entries(r.got || {})) if (v) this.flyIcons(k, V(this.king.pos.x, 1.5, this.king.pos.z), v);
         this.ui.modal({ title: r.win ? 'Sefer kazanıldı!' : 'Sefer kaybedildi', img: CAMPS[r.id].img, text: (r.win ? `${CAMPS[r.id].ad} ${r.lvl} yenildi! Ganimet: ${Object.entries(r.got).filter(([, v]) => v).map(([k, v]) => `${v} ${RES[k].ad.toLowerCase()}`).join(', ')}. Sonraki kamp seviye ${r.lvl + 1}.${r.card ? ' Bonus: 1 hızlandırma kartı!' : ''}` : `Düşman çok güçlüydü (${r.cp} güç, sende ${r.ap}). Daha çok asker eğit ya da Akademi'de ordu araştırması yap.`) + ` Yaralı: ${hurt}, kayıp: ${lost}.`, btn: 'Tamam' });
       }
+      else if (e.type === 'hunt') {
+        const r = e.rep, H = HUNT[r.id], hurt = Object.values(r.hurt).reduce((a, b) => a + b, 0), lost = Object.values(r.lost).reduce((a, b) => a + b, 0);
+        const g = Object.entries(r.got).filter(([, v]) => v).map(([k, v]) => k.startsWith('p:') ? `${v} ${HEROES[k.slice(2)].ad} parçası` : `${v} ${(ITEMS[k] || RES[k]).ad.toLowerCase()}`).join(', ');
+        this.sfx.play(r.kill ? 'win' : 'coin');
+        this.ui.modal({ title: r.kill ? `${H.ad} yenildi!` : `${H.ad} yaralandı`, img: H.img, text: `Askerlerin ${r.dealt} hasar verdi.${r.kill ? ` Seviye ${r.lv + 1} ${H.ad} ortaya çıktı.` : ''} Ganimet: ${g}. Yaralı ${hurt}, kayıp ${lost}. Ordu kaleye dönüyor.`, btn: 'Tamam' });
+      }
+      else if (e.type === 'huntBack') this.ui.banner('Av ordusu döndü', 'Askerler kalede');
       else if (e.type === 'caravan') { this.sfx.play('coin'); this.ui.banner('Gezgin tüccar geldi!', 'Pazar\'da 10 dakika kalacak', 'img/tuccar.jpg', true); this.ui.caravan?.(true); }
       else if (e.type === 'capture') { this.sfx.play('levelup'); }
       else if (e.type === 'region') {

@@ -433,7 +433,7 @@ export class Game {
 
   killMouse(m, from) {
     m.dead = true; this.kills++; if (this.raid) this.raid.killed++;
-    if (this.eco) { this.eco.w.stats.kills++; this.eco.gainXp(m.boss ? 25 : 1); }
+    if (this.eco) { this.eco.w.stats.kills++; this.eco.gainXp(m.boss ? 25 : 1); this.eco.evPts('istila', m.boss ? 60 : 4); }
     if (m.loot) { const got = this.eco.add(m.loot.k, m.loot.n); this.floaters.spawn(`+${got} geri alındı!`, V(m.pos.x, 1.6, m.pos.z), 'gain', { life: 1.4 }); m.loot = null; this.hud(); }
     const p = V(m.pos.x, .4, m.pos.z), big = m.boss ? 2 : (m.s0 > 1.1 ? 1.4 : 1);
     this.dust(p, 14 * big, .55 * big, 0xd9d4cc);

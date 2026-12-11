@@ -338,6 +338,11 @@ export const HEROES = {
     desc: 'Topçuların hasarı ve canı artar; kapı tuzakları güçlenir.' },
   pamuk: { ad: 'Bilge Pamuk', img: 'img/h-pamuk.jpg', per: .03, cost: { konserve: 1200, peynir: 40 }, up: 'peynir',
     desc: 'Tüm üretim hızlanır, araştırmalar kısalır.' },
+  // sadece Kahraman Sandığı'ndan parça toplayarak açılır
+  minnos: { ad: 'Şifacı Minnoş', img: 'img/h-minnos.jpg', per: .04, up: 'peynir', shardOnly: true,
+    desc: 'Tüm askerlerin canı artar, Revir çok daha hızlı iyileştirir.' },
+  golge: { ad: 'Casus Gölge', img: 'img/h-golge.jpg', per: .05, up: 'demir', shardOnly: true,
+    desc: 'Seferlerden ve canavar avından gelen ganimet artar.' },
 };
 // ---------------- Kapı tuzakları (Kale paneli) ----------------
 export const TRAPS = {
@@ -366,3 +371,53 @@ export const HERO_GEAR = {
 export const GEAR_PER = .025; // kahraman aksesuarı: her seviye kahramanın etkisini %2,5 artırır
 // Seviye aralığına göre çerçeve rengi
 export const TIERS = [{ from: 0, ad: 'Sıradan', c: '#9aa0a8' }, { from: 5, ad: 'İyi', c: '#4caf50' }, { from: 10, ad: 'Nadir', c: '#2f7fe0' }, { from: 15, ad: 'Destansı', c: '#9b4dd6' }, { from: 20, ad: 'Efsanevi', c: '#f2a71e' }];
+
+// ---------------- Günlük giriş takvimi (7 gün, sonra baştan) ----------------
+// c: kale seviyesi. 'anahtar' = Kahraman Sandığı anahtarı, 'parca' = rastgele kahraman parçası
+export const LOGIN = [
+  (c) => ({ konserve: 150 * c }),
+  (c) => ({ odun: 200 * c, tas: 150 * c }),
+  (c) => ({ h5: 2, anahtar: 1 }),
+  (c) => ({ peynir: 10 * c, demir: 15 * c }),
+  (c) => ({ anahtar: 2 }),
+  (c) => ({ h60: 1, konserve: 300 * c }),
+  (c) => ({ anahtar: 3, parca: 10, konserve: 500 * c, demir: 40 * c }),
+];
+export const ITEMS = {
+  anahtar: { ad: 'Altın Anahtar', img: 'img/i-anahtar.png' },
+  h5: { ad: '5 dk hızlandırma', img: 'img/i-hizlan.png' },
+  h60: { ad: '1 saat hızlandırma', img: 'img/i-hizlan.png' },
+  parca: { ad: 'Kahraman parçası', img: 'img/i-parca.png' },
+};
+// ---------------- Kahraman Sandığı ----------------
+export const GACHA = {
+  cost: (c) => ({ konserve: 250 * c }),               // anahtar yoksa konserveyle (günde 3 kez)
+  perDay: 3,
+  // [olasılık, parça aralığı, ad]
+  table: [[.68, [2, 4], 'Parça'], [.22, [5, 8], 'Bol parça'], [.08, [10, 10], 'Nadir!'], [.02, [20, 20], 'Efsane!']],
+};
+export const STAR_NEED = [10, 20, 40, 80, 150];       // 1★..5★ için gereken parça
+export const STAR_PER = .25;                           // her yıldız kahraman etkisini %25 artırır
+// ---------------- Asker rütbeleri ----------------
+export const RANKS = [
+  { ad: 'Acemi', lv: 1, img: 'img/r-rutbe1.png' }, { ad: 'Er', lv: 5, img: 'img/r-rutbe2.png' }, { ad: 'Çavuş', lv: 9, img: 'img/r-rutbe3.png' },
+  { ad: 'Usta', lv: 13, img: 'img/r-rutbe4.png' }, { ad: 'Şampiyon', lv: 17, img: 'img/r-rutbe5.png' },
+];
+export const RANK_PER = .3;                            // her rütbe can ve hasarı %30 artırır
+// ---------------- Canavar avı (ayrı harita) ----------------
+// x,y: haritadaki yer (%), hp: 1. seviye can, castle: açılan kale seviyesi
+export const HUNT = {
+  sican: { ad: 'Dev Sıçan', img: 'img/v-sican.jpg', hp: 3000, castle: 2, x: 24, y: 38, w: { kilicli: 1.2, okcu: 1.2, kalkanli: 1, topcu: 1 } },
+  domuz: { ad: 'Yaban Domuzu', img: 'img/v-domuz.jpg', hp: 9000, castle: 4, x: 70, y: 30, w: { kalkanli: 1.3, topcu: 1.2, kilicli: 1, okcu: .8 } },
+  ayi: { ad: 'Boz Ayı Kral', img: 'img/v-ayi.jpg', hp: 25000, castle: 7, x: 52, y: 12, w: { topcu: 1.4, kalkanli: 1.2, kilicli: 1, okcu: .8 } },
+};
+export const HUNT_HOME = { x: 50, y: 88 };
+// ---------------- Etkinlikler (3 günde bir değişir) ----------------
+export const EVENTS = [
+  { id: 'toplama', ad: 'Toplama Festivali', img: 'img/ev-toplama.jpg', desc: 'Topladığın her 10 kaynak 1 puan.', unit: 'kaynak' },
+  { id: 'istila', ad: 'Buldok İstilası', img: 'img/ev-istila.jpg', desc: 'Yendiğin her düşman 4 puan, patronlar 60 puan.', unit: 'düşman' },
+  { id: 'av', ad: 'Avcılar Haftası', img: 'img/ev-av.jpg', desc: 'Canavar avında verdiğin her 50 hasar 1 puan.', unit: 'hasar' },
+  { id: 'insaat', ad: 'Usta İnşaatçı', img: 'img/ev-insaat.jpg', desc: 'Biten her yükseltme seviyesi × 25 puan, kale büyütmek 400 puan.', unit: 'inşaat' },
+];
+export const EVENT_DAYS = 3;
+export const EVENT_TIERS = [120, 350, 800, 1600, 3000];   // kale seviyesiyle büyür
