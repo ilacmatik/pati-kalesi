@@ -6,14 +6,14 @@ const r5 = (v) => (v < 50 ? Math.round(v) : Math.round(v / 5) * 5);
 
 export const LV = {
   max(t) { return t === 'kule' ? 1 : MAX_LV; },
-  every(t, lv) { const a = B[t].prod.every; return lv <= a.length ? a[lv - 1] : Math.max(2, +(a[a.length - 1] * Math.pow(.94, lv - a.length)).toFixed(1)); },
-  slots(t, lv) { const a = B[t].slots; if (!a) return 0; return lv <= a.length ? a[lv - 1] : Math.min(6, a[a.length - 1] + Math.floor((lv - a.length) / 4)); },
+  every(t, lv) { const a = B[t].prod.every; return lv <= a.length ? a[lv - 1] : Math.max(2, +(a[a.length - 1] * Math.pow(.97, lv - a.length)).toFixed(1)); },
+  slots(t, lv) { const a = B[t].slots; if (!a) return 0; return lv <= a.length ? a[lv - 1] : Math.min(5, a[a.length - 1] + Math.floor((lv - a.length) / 6)); },
   buf(t, lv) { const a = B[t].buf; return a ? grow(a, lv - 1, 1.22) : 0; },
   pop(lv) { const a = B.kedievi.pop; return lv <= a.length ? a[lv - 1] : a[a.length - 1] + 2 * (lv - a.length); },
-  cap(depoLv) { return grow(STORE_CAP, depoLv, 1.3); },
+  cap(depoLv) { return grow(STORE_CAP, depoLv, 1.35); },
   carry(depoLv) { return Math.min(60, 12 + 4 * Math.max(0, depoLv - 1)); },
-  mcap(lv) { return grow(B.pazar.cap, lv - 1, 1.2); },
-  trip(lv) { const a = B.pazar.trip; return lv <= a.length ? a[lv - 1] : Math.max(15, a[a.length - 1] - 2 * (lv - a.length)); },
+  mcap(lv) { return grow(B.pazar.cap, lv - 1, 1.06); },
+  trip(lv) { const a = B.pazar.trip; return lv <= a.length ? a[lv - 1] : Math.max(32, a[a.length - 1] - (lv - a.length)); },
   yield(k, lv) { return grow(B.tarla.crops[k].yield, lv - 1, 1.12); },
   queue(lv) { const a = B.suthane.queue; return lv <= a.length ? a[lv - 1] : Math.min(20, a[a.length - 1] + (lv - a.length)); },
   helpers(lv) { const a = B.yardimci.helpers; return lv <= a.length ? a[lv - 1] : Math.min(8, a[a.length - 1] + Math.floor((lv - a.length) / 2)); },
@@ -22,7 +22,7 @@ export const LV = {
     const a = B[t].lv;
     if (n <= a.length) { const L = a[n - 1]; return { cost: L.cost, time: L.time, castle: Math.max(L.castle || 1, n > 3 ? n - 2 : 1) }; }
     const base = a[a.length - 1], k = n - a.length, cost = {};
-    for (const [r, v] of Object.entries(base.cost)) cost[r] = r5(v * Math.pow(1.32, k));
+    for (const [r, v] of Object.entries(base.cost)) cost[r] = r5(v * Math.pow(r === 'konserve' ? 1.4 : 1.36, k));
     if (n >= 5 && !cost.demir && t !== 'demir') cost.demir = r5(8 * Math.pow(1.3, n - 5));
     return { cost, time: Math.min(8 * 3600, Math.round(base.time * Math.pow(1.28, k))), castle: Math.max(base.castle || 1, n - 2) };
   },
@@ -45,7 +45,7 @@ export function castleStep(L) {
   if (L >= 5) lvReq.akademi = Math.max(lvReq.akademi || 0, L - 2);
   return {
     req: { kedievi: 4, kule: 5 }, lvReq,
-    cost: { konserve: r5(1200 * Math.pow(1.35, k)), odun: r5(500 * Math.pow(1.3, k)), tas: r5(400 * Math.pow(1.3, k)), demir: r5(80 * Math.pow(1.3, k - 1)) },
+    cost: { konserve: r5(1200 * Math.pow(1.42, k)), odun: r5(500 * Math.pow(1.36, k)), tas: r5(400 * Math.pow(1.36, k)), demir: r5(80 * Math.pow(1.36, k - 1)) },
     time: Math.min(12 * 3600, Math.round(900 * Math.pow(1.3, k))),
   };
 }

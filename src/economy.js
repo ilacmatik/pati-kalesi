@@ -668,10 +668,10 @@ export class Economy {
   }
   raidDone(now, won) {
     const n = this.w.raid.n;
-    if (won) { const r = RAID.reward(n); this.res.konserve += r; this.gainXp(20 + n * 4); this.w.stats.raids++; }
+    if (won) { const r = RAID.reward(n, this.w.castle); this.res.konserve += r; this.gainXp(20 + Math.min(n, 40) * 3); this.w.stats.raids++; }
     this.w.raid.n++;
     this.w.raid.next = now + RAID.interval[Math.min(this.w.castle, 4)] * 1000;
-    return won ? RAID.reward(n) : 0;
+    return won ? RAID.reward(n, this.w.castle) : 0;
   }
   steal(frac = .05) {
     // depodan en bol olan kaynağın %5'ini çalar (en az 3)

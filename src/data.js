@@ -204,7 +204,7 @@ export const RAID = {
   boss: (n) => n > 0 && n % 5 === 4,
   kingBoss: (n, castle) => n % 10 === 9 && castle >= 2,
   wolfBoss: (n, castle) => n % 25 === 24 && castle >= 5,
-  reward: (n) => 6 + n * 2,
+  reward: (n, castle = 1) => Math.round((10 + 12 * castle) * (1 + Math.min(n, 30) * .03)),
   steal: 6,                                    // kapı kırılınca her farenin depodan çaldığı adet
 };
 export const xpNeed = (lvl) => 50 + lvl * 40;
