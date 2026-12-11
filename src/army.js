@@ -59,6 +59,8 @@ export const Army = {
   },
   soldierHurt(s, dmg) {
     s.hp -= dmg; s.flash = .1;
+    // ağır yaralı asker ölmeden önce kaleye çekilir: ordu tek baskında erimesin
+    if (!s.back && s.hp > 0 && s.hp < s.maxHp * .3) { s.back = true; s.route = [V(s.gate.cx, 0, s.gate.cz), V(1.2, 0, -1.2)]; s.ri = 0; this.floaters.spawn('Geri çekiliyor', V(s.pos.x, 1.4, s.pos.z), '', { life: 1 }); return; }
     if (s.hp <= 0 && !s.dead) {
       s.dead = true; let w = 0, l = 0;
       for (let i = 0; i < s.rep; i++) (this.eco.hurtUnit(s.k) === 'yarali' ? w++ : l++);
@@ -87,7 +89,8 @@ export const Army = {
       if (s.dead) continue;
       const U = UNITS[s.k];
       let target = null, td = 1e9;
-      if (!s.back) for (const m of this.mice) { if (m.dead) continue; const d = Math.hypot(m.pos.x - s.post.x, m.pos.z - s.post.z); const ds = Math.hypot(m.pos.x - s.pos.x, m.pos.z - s.pos.z); if (d < 9 && ds < td) { td = ds; target = m; } }
+      const melee = U.range < 2 || s.k === 'topcu';
+      if (!s.back) for (const m of this.mice) { if (!this.canHit(m, melee)) continue; const d = Math.hypot(m.pos.x - s.post.x, m.pos.z - s.post.z); const ds = Math.hypot(m.pos.x - s.pos.x, m.pos.z - s.pos.z); if (d < 9 && ds < td) { td = ds; target = m; } }
       let goal = null, sp = 0;
       if (s.ri < s.route.length) { goal = s.route[s.ri]; if (Math.hypot(goal.x - s.pos.x, goal.z - s.pos.z) < .4) { s.ri++; if (s.back && s.ri >= s.route.length) { s.dead = true; this.scene.remove(s.root); s.hpEl?.remove(); continue; } } }
       else if (target && td > U.range * .9 + target.r) goal = target.pos;
@@ -143,7 +146,7 @@ export const Army = {
         this.scene.remove(a.mesh); this.arrows.splice(i, 1);
         if (a.splash) {
           this.parts.emit(a.to, { count: 18, color: 0x4a6cc0, speed: 5, life: .5, size: .18, gravity: 7, up: 1.5 }); this.rings.spawn(a.to, 0x8fb2ff, a.splash * 2, .35); this.shake = Math.max(this.shake, .2);
-          for (const m of this.mice) if (!m.dead && Math.hypot(m.pos.x - a.to.x, m.pos.z - a.to.z) < a.splash + m.r) this.hurt(m, Math.round(a.dmg * (UNITS.topcu.vs[m.kind] || 1)), a.to, false, 1);
+          for (const m of this.mice) if (this.canHit(m, true) && Math.hypot(m.pos.x - a.to.x, m.pos.z - a.to.z) < a.splash + m.r) this.hurt(m, Math.round(a.dmg * (UNITS.topcu.vs[m.kind] || 1)), a.to, false, 1);
         } else if (a.target && !a.target.dead) this.hurt(a.target, a.dmg, a.from, false, .3);
       }
     }

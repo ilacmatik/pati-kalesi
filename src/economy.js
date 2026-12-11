@@ -1,6 +1,6 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN } from './data.js';
 import { LV, castleName, castleStep, maxKule } from './levels.js';
 
 const OFFLINE_MAX = 8 * 3600e3;
@@ -41,7 +41,7 @@ export class Economy {
   slotsOf(b) { return B[b.t].slots ? LV.slots(b.t, Math.max(1, b.lv)) : 0; }
   bufCap(b) { return B[b.t].buf ? LV.buf(b.t, Math.max(1, b.lv)) : 0; }
   maxLv(t) { return LV.max(t); }
-  every(b) { const t = b.t, f = t === 'oduncu' ? this.tech('orman') : (t === 'tasocagi' || t === 'demir' ? this.tech('maden') : 0); let e = LV.every(t, b.lv) * (1 - Math.min(.6, f)); if (t === 'balikci' || t === 'ahir') e /= 1 + this.tech('tarim'); return e; }
+  every(b) { const t = b.t, f = t === 'oduncu' ? this.tech('orman') : (t === 'tasocagi' || t === 'demir' ? this.tech('maden') : 0); let e = LV.every(t, b.lv) * (1 - Math.min(.6, f)); if (t === 'balikci' || t === 'ahir') e /= 1 + this.tech('tarim'); return e / (1 + this.hero('pamuk')); }
   byId(id) { return this.w.bld.find((b) => b.id === id); }
   get maxKule() { return maxKule(this.w.castle); }
 
@@ -126,6 +126,7 @@ export class Economy {
     if (W.opened || W.pts < WEEKLY.need) return null;
     W.opened = true; const r = this.chestReward(), got = {};
     for (const [k, v] of Object.entries(r)) got[k] = this.add(k, v, true);
+    this.addItem('h5', 3); this.addItem('h60', 1);
     this.gainXp(50); return got;
   }
   dailyClaimable(now) { return this.dailyTasks(now).filter((t) => t.done && !t.claimed).length + (this.w.weekly.pts >= WEEKLY.need && !this.w.weekly.opened ? 1 : 0); }
@@ -426,7 +427,7 @@ export class Economy {
     const c = { konserve: r(100 * Math.pow(1.35, l)), odun: r(60 * Math.pow(1.3, l)), tas: r(40 * Math.pow(1.3, l)) };
     if (l >= 1) c.peynir = Math.round(4 * Math.pow(1.3, l - 1));
     if (l >= 3) c.demir = r(10 * Math.pow(1.3, l - 3));
-    return { cost: c, time: Math.min(24 * 3600, Math.round(60 * Math.pow(1.35, l) * (id === 'kral' ? 1.2 : 1))) };
+    return { cost: c, time: Math.min(24 * 3600, Math.round(60 * Math.pow(1.35, l) * (id === 'kral' ? 1.2 : 1) * (1 - Math.min(.5, this.hero('pamuk') * 1.3)))) };
   }
   canResearch(id) {
     const a = this.lvOf('akademi'); if (!a) return { ok: false, why: 'Önce Akademi kur' };
@@ -449,8 +450,8 @@ export class Economy {
   unitHome(k) { return Object.keys(B).find((t) => B[t].army?.includes(k)); }
   unitLv(k) { return this.lvOf(this.unitHome(k)) || 1; }
   unitStats(k) {
-    const U = UNITS[k], m = 1 + .12 * (this.unitLv(k) - 1);
-    return { ...U, hp: Math.round(U.hp * m * (1 + this.tech('zirh'))), dmg: +(U.dmg * m * (1 + this.tech('saldiri'))).toFixed(1) };
+    const U = UNITS[k], m = 1 + .12 * (this.unitLv(k) - 1), h = 1 + this.heroFor(k);
+    return { ...U, hp: Math.round(U.hp * m * h * (1 + this.tech('zirh'))), dmg: +(U.dmg * m * h * (1 + this.tech('saldiri'))).toFixed(1) };
   }
   canTrain(b, k, n) {
     if (b.lv < 1 || b.until) return { ok: false, why: 'Bina hazır değil' };
@@ -510,8 +511,9 @@ export class Economy {
       got = {}; for (const [k, v] of Object.entries(this.campReward(m.id, m.lvl))) got[k] = this.add(k, v, true);
       this.camps[m.id] = Math.max(this.camps[m.id], m.lvl + 1); this.gainXp(20 + m.lvl * 5);
       this.w.stats.camps = (this.w.stats.camps || 0) + 1;
+      if (Math.random() < .35) { this.addItem('h5', 1); m.card = 1; }
     }
-    const rep = { id: m.id, lvl: m.lvl, win, ap, cp, back, hurt, lost, got, at: m.until };
+    const rep = { id: m.id, lvl: m.lvl, win, ap, cp, back, hurt, lost, got, card: m.card || 0, at: m.until };
     (this.w.reports ??= []).unshift(rep); this.w.reports.length = Math.min(this.w.reports.length, 6);
     this.emit('march', { rep });
   }
@@ -531,6 +533,108 @@ export class Economy {
       if (!this.armyCount(this.wounded)) w.healAcc = 0;
     }
     if (w.march && w.march.until <= now) { const m = w.march; w.march = null; this.resolveMarch(m); }
+    this.caravanTick(now);
+  }
+
+  // ---------- Kahramanlar ----------
+  heroLv(id) { return (this.w.heroes || {})[id] || 0; }
+  hero(id) { return this.heroLv(id) * HEROES[id].per; }
+  heroFor(k) { let b = 0; for (const [id, H] of Object.entries(HEROES)) if (H.units?.includes(k)) b += this.hero(id); return b; }
+  get heroCap() { return this.lvOf('salon') * 5; }
+  heroCost(id) {
+    const l = this.heroLv(id), H = HEROES[id];
+    if (!l) return H.cost;
+    const r = (v) => Math.round(v / 5) * 5 || 5;
+    return { konserve: r(300 * Math.pow(1.35, l)), [H.up]: Math.round((H.up === 'demir' ? 6 : 8) * Math.pow(1.3, l)) };
+  }
+  canHero(id) {
+    if (!this.lvOf('salon')) return { ok: false, why: 'Önce Kahramanlar Salonu kur' };
+    if (this.heroLv(id) >= this.heroCap) return { ok: false, why: `Salon seviye ${Math.floor(this.heroLv(id) / 5) + 1} gerekli` };
+    const c = this.heroCost(id); if (!this.canAfford(c)) return { ok: false, why: 'Kaynak yetmiyor', cost: true };
+    return { ok: true, cost: c };
+  }
+  upHero(id) {
+    const c = this.canHero(id); if (!c.ok) return c;
+    this.pay(c.cost); (this.w.heroes ??= {})[id] = this.heroLv(id) + 1; this.gainXp(10 + this.heroLv(id) * 2);
+    return { ok: true, lv: this.heroLv(id) };
+  }
+  // ---------- Kapı tuzakları ----------
+  trapLv(id) { return (this.w.traps || {})[id] || 0; }
+  trapCost(id) { const c = {}, l = this.trapLv(id); for (const [k, v] of Object.entries(TRAPS[id].base)) c[k] = Math.round(v * Math.pow(1.45, l) / 5) * 5; return c; }
+  canTrap(id) {
+    if (this.w.castle < 2) return { ok: false, why: 'Tahta Kale gerekli' };
+    if (this.trapLv(id) >= this.w.castle + 1) return { ok: false, why: 'Kale seviyesini yükselt' };
+    const c = this.trapCost(id); if (!this.canAfford(c)) return { ok: false, why: 'Kaynak yetmiyor', cost: true };
+    return { ok: true, cost: c };
+  }
+  upTrap(id) { const c = this.canTrap(id); if (!c.ok) return c; this.pay(c.cost); (this.w.traps ??= {})[id] = this.trapLv(id) + 1; this.gainXp(8); return { ok: true }; }
+  trapPower() {
+    const k = this.trapLv('kazik'), y = this.trapLv('yag'), h = 1 + this.hero('demirpati');
+    return { slow: k ? Math.min(.55, .15 + .04 * k) : 0, dps: k ? (2 + 1.5 * k) * h : 0, oil: y ? Math.round((14 + 9 * y) * h) : 0, oilCd: Math.max(4, 9 - .35 * y) };
+  }
+  // ---------- Hızlandırma kartları ----------
+  item(k) { return (this.w.items || {})[k] || 0; }
+  addItem(k, n) { (this.w.items ??= {})[k] = this.item(k) + n; }
+  // what: 'bld' (inşaat/yükseltme), 'research', 'train'
+  speedUp(k, what, id, now) {
+    if (this.item(k) < 1) return { ok: false, why: 'Kart yok' };
+    const ms = SPEEDUP[k].sec * 1000;
+    if (what === 'bld') { const b = this.byId(+id); if (!b?.until) return { ok: false, why: 'Bekleyen iş yok' }; b.until = Math.max(now, b.until - ms); }
+    else if (what === 'research') { if (!this.w.research) return { ok: false, why: 'Araştırma yok' }; this.w.research.until = Math.max(now, this.w.research.until - ms); }
+    else if (what === 'train') { const b = this.byId(+id); if (!b?.tq?.length) return { ok: false, why: 'Eğitim yok' }; for (const q of b.tq) q.until = Math.max(now, q.until - ms); }
+    this.w.items[k]--; return { ok: true };
+  }
+  // ---------- Gezgin tüccar ----------
+  caravanTick(now) {
+    const w = this.w;
+    if (!this.done('pazar').length) return;
+    if (w.caravan && w.caravan.until <= now) { w.caravan = null; w.caravanNext = now + (CARAVAN.every[0] + Math.random() * (CARAVAN.every[1] - CARAVAN.every[0])) * 1000; }
+    if (!w.caravan) {
+      w.caravanNext ??= now + 300 * 1000;
+      if (now >= w.caravanNext && now - w.caravanNext < CARAVAN.stay * 1000) { w.caravan = { until: w.caravanNext + CARAVAN.stay * 1000, offers: this.caravanOffers() }; this.emit('caravan'); }
+      else if (now >= w.caravanNext) w.caravanNext = now + (CARAVAN.every[0] + Math.random() * (CARAVAN.every[1] - CARAVAN.every[0])) * 1000;
+    }
+  }
+  caravanOffers() {
+    const c = Math.max(1, this.w.castle), R = (v) => Math.max(1, Math.round(v));
+    const pool = [
+      { give: { peynir: R(8 * c) }, get: { demir: R(6 * c) } },
+      { give: { odun: R(120 * c) }, get: { h5: 2 } },
+      { give: { konserve: R(250 * c) }, get: { h60: 1 } },
+      { give: { balik: R(30 * c) }, get: { tas: R(90 * c) } },
+      { give: { tas: R(150 * c) }, get: { peynir: R(10 * c) } },
+      { give: { yogurt: R(15 * c) }, get: { demir: R(7 * c) } },
+      { give: { konserve: R(150 * c) }, get: { demir: R(12 * c) } },
+      { give: { havuc: R(40 * c) }, get: { konserve: R(160 * c) } },
+      { give: { demir: R(5 * c) }, get: { odun: R(200 * c), tas: R(120 * c) } },
+    ];
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    return pool.slice(0, 3).map((o) => ({ ...o, done: false }));
+  }
+  caravanTrade(i) {
+    const C = this.w.caravan, o = C?.offers[i]; if (!o || o.done) return { ok: false, why: 'Teklif yok' };
+    if (!this.canAfford(o.give)) return { ok: false, why: 'Kaynak yetmiyor' };
+    this.pay(o.give);
+    for (const [k, v] of Object.entries(o.get)) { if (SPEEDUP[k]) this.addItem(k, v); else this.add(k, v, true); }
+    o.done = true; this.w.stats.trades = (this.w.stats.trades || 0) + 1; return { ok: true };
+  }
+  // ---------- Zindan ----------
+  get prisonCap() { return this.lvOf('zindan'); }
+  capture(kind) {
+    if (!this.done('zindan').length || !['kaptan', 'kralbuldok', 'kurtkral'].includes(kind)) return false;
+    const P = (this.w.prison ??= []); if (P.length >= this.prisonCap) return false;
+    P.push({ kind }); this.emit('capture', { kind }); return true;
+  }
+  ransom(kind) {
+    const c = this.w.castle;
+    return { kaptan: { konserve: 150 + 60 * c, demir: 10 + 3 * c }, kralbuldok: { konserve: 600 + 200 * c, demir: 40 + 8 * c, peynir: 20 }, kurtkral: { konserve: 1500 + 400 * c, demir: 120 + 15 * c, peynir: 60 } }[kind];
+  }
+  recruits(kind) { return { kaptan: { kilicli: 6 }, kralbuldok: { kalkanli: 12, kilicli: 6 }, kurtkral: { kalkanli: 25, topcu: 6 } }[kind]; }
+  prisoner(i, how) {
+    const P = this.w.prison || [], p = P[i]; if (!p) return { ok: false };
+    if (how === 'fidye') { for (const [k, v] of Object.entries(this.ransom(p.kind))) this.add(k, v, true); if (p.kind === 'kurtkral') this.addItem('h60', 1); }
+    else for (const [k, v] of Object.entries(this.recruits(p.kind))) this.army[k] += v;
+    P.splice(i, 1); this.gainXp(15); return { ok: true };
   }
 
   // ---------- saldırılar ----------
@@ -545,11 +649,11 @@ export class Economy {
     this.w.raid.next = now + RAID.interval[Math.min(this.w.castle, 4)] * 1000;
     return won ? RAID.reward(n) : 0;
   }
-  steal() {
+  steal(frac = .05) {
     // depodan en bol olan kaynağın %5'ini çalar (en az 3)
     const keys = ['odun', 'tas', 'demir', ...GOODS].filter((k) => this.res[k] > 0).sort((a, b) => this.res[b] - this.res[a]);
     const k = keys[0]; if (!k) return null;
-    const got = Math.min(Math.max(3, Math.ceil(this.res[k] * .05)), Math.floor(this.res[k])); this.res[k] -= got;
+    const got = Math.min(Math.max(3, Math.ceil(this.res[k] * frac)), Math.floor(this.res[k])); this.res[k] -= got;
     return { k, n: got };
   }
 }

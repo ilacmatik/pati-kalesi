@@ -169,3 +169,11 @@ Pixar-style 3D illustration, a team of small cute worker cats carrying wicker ba
 - [x] #109–#110 Saray, İmparatorluk → kale/
 - [x] #111–#113 Demir, Araştırma, Ordu (2 versiyon) → ikonlar/
 - [x] #114–#115 Fare kampı, Köpek kampı → sahneler/
+
+## Aşama 5 (kahramanlar, yeni düşmanlar, tüccar, zindan) — bekleniyor
+- [ ] #116–#119 Karabaş, Tarçın, Bilge Pamuk, Demirpati → karakterler/ (oyunda img/h-*.jpg)
+- [ ] #120–#121 Kahramanlar Salonu, Zindan → yapilar/ (img/b-salon.jpg, b-zindan.jpg)
+- [ ] #122–#124 Kuzgun, Köstebek, Kurt Kral → dusmanlar/ (img/d-kuzgun.jpg, d-kostebek.jpg, d-kurtkral.jpg)
+- [ ] #125 Gezgin tüccar → karakterler/ (img/tuccar.jpg + i-tuccar.jpg)
+- [ ] #126–#128 Kazık, Yağ kazanı, Hızlandırma → ikonlar/ (img/i-kazik.png, i-yag.png, i-hizlan.png)
+Şu an bu dosyalarda geçici görseller var.

@@ -153,7 +153,7 @@ export class Game {
     this.updateDrops(g); this.updateStack(dt); this.updateFliers(g); this.updateDebris(g);
     this.updateTezgah(g); this.updateKittens(g); this.updateGates(g); this.updateRaids(g); this.updateKingdom(g); this.updateGrowers(dt);
     this.world.update(g, (p) => this.dust(p, 6, .5));
-    this.updateGather(g); this.updateSoldiers(g);
+    this.updateGather(g); this.updateSoldiers(g); this.updateTraps(g);
     this.parts.update(dt); this.sparks.update(dt); this.slashes.update(dt); this.rings.update(dt); this.floaters.update(dt);
     this.updateGuide(dt); this.updateAlerts(dt); this.updateOverlays();
   }
@@ -174,7 +174,7 @@ export class Game {
     K.cd -= dt;
     if (K.atk < 0 && K.cd <= 0) {
       let best = null, bd = 1.65;
-      for (const m of this.mice) { if (m.dead) continue; const d = Math.hypot(m.pos.x - K.pos.x, m.pos.z - K.pos.z) - m.r; if (d < bd) { bd = d; best = m; } }
+      for (const m of this.mice) { if (!this.canHit(m, true)) continue; const d = Math.hypot(m.pos.x - K.pos.x, m.pos.z - K.pos.z) - m.r; if (d < bd) { bd = d; best = m; } }
       if (best) {
         K.atk = 0; K.hitDone = false; K.swingYaw = Math.atan2(best.pos.x - K.pos.x, best.pos.z - K.pos.z); K.yaw = K.swingYaw;
         this.slashes.spawn(V(K.pos.x, .6, K.pos.z), K.swingYaw); this.sfx.play('swing');
@@ -208,7 +208,7 @@ export class Game {
   kingHit() {
     const K = this.king; let hits = 0, kills = 0;
     for (const m of this.mice) {
-      if (m.dead) continue;
+      if (!this.canHit(m, true)) continue;
       const dx = m.pos.x - K.pos.x, dz = m.pos.z - K.pos.z, d = Math.hypot(dx, dz) - m.r;
       if (d > 1.85) continue;
       if (Math.abs(wrapA(Math.atan2(dx, dz) - K.swingYaw)) > 1.45 && d > .4) continue;
@@ -303,20 +303,26 @@ export class Game {
 
   // ======================================================== fareler
   spawnMouse(kind, side, boss = false) {
-    const st = ENEMY[kind], rig = st.dog ? M.buildDog(kind) : M.buildMouse(kind), p0 = this.paths[side][0];
+    const st = ENEMY[kind], rig = st.fly ? M.buildCrow() : st.dig ? M.buildMole() : st.dog ? M.buildDog(kind) : M.buildMouse(kind), p0 = this.paths[side][0];
     rig.root.position.set(p0.x + rnd(-.8, .8), 0, p0.z + rnd(-.8, .8)); this.scene.add(rig.root);
     const hp = Math.round((boss ? 1000 : st.hp) * (1 + Math.min(this.raid?.n || 0, 20) * .04) * (1 + .12 * Math.max(0, (this.eco?.w.castle || 1) - 3)));
     const m = Object.assign(rig, {
       kind, st, side, hp, maxHp: hp, pos: rig.root.position, vel: V(), yaw: 0, pi: 1, state: 'walk', atkT: rnd(0, .8), flash: 0, squash: 0,
-      walk: rnd(0, 6), r: st.r || .3, slot: rnd(-1.05, 1.05), poke: 0, dead: false, boss: !!(boss || kind === 'kralbuldok'), hpEl: null, s0: st.scale || 1,
+      walk: rnd(0, 6), r: st.r || .3, slot: rnd(-1.05, 1.05), poke: 0, dead: false, boss: !!(boss || kind === 'kralbuldok' || kind === 'kurtkral'), hpEl: null, s0: st.scale || 1,
     });
+    if (kind === 'kurtkral') rig.root.scale.setScalar(st.scale);
     this.mice.push(m);
+    if (st.fly || st.dig) this.makeRaider(m);
     if (m.boss) { $('boss').classList.remove('hidden'); $('boss').firstElementChild.textContent = st.ad; this.bossM = m; }
     this.ui.newEnemy?.(kind);
   }
 
+  // uçan kuzgun havadayken yakın dövüşle vurulamaz, kazan köstebek toprak altındayken hiç vurulamaz
+  canHit(m, melee) { return !m.dead && !m.hidden && !(melee && m.st.fly && m.pos.y > .7); }
+
   updateMice(dt) {
     if (!dt) return;
+    const TP = this.eco?.trapPower();
     for (const m of this.mice) {
       if (m.dead) continue;
       const st = m.st, g = this.gate(m.side), pts = this.paths[m.side];
@@ -332,7 +338,9 @@ export class Game {
       const atGate = !this.over && m.pi >= pts.length && dn < 1.3 + m.r && Math.abs(dtg) < GATE_HALF + .8;
       if (m.state === 'walk' && atGate) { m.state = 'atk'; if (this.breach) { this.makeThief(m); continue; } }
       if (m.state === 'atk' && !atGate) m.state = 'walk';
-      if (m.state === 'walk' && !this.over) { vx = dx / d * st.speed; vz = dz / d * st.speed; if (d < .15) vx = vz = 0; }
+      const nearGate = TP && m.pi >= pts.length - 3 && dn < 4 && Math.abs(dtg) < GATE_HALF + 2.5;
+      if (nearGate && TP.dps) { m.trapAcc = (m.trapAcc || 0) + TP.dps * dt; if (m.trapAcc >= 3) { const d0 = Math.floor(m.trapAcc); m.trapAcc -= d0; if (this.hurt(m, d0, V(g.cx, 0, g.cz), false, .05)) continue; } }
+      if (m.state === 'walk' && !this.over) { const sp0 = st.speed * (nearGate ? 1 - TP.slow : 1); vx = dx / d * sp0; vz = dz / d * sp0; if (d < .15) vx = vz = 0; }
       for (const o of this.mice) {
         if (o === m || o.dead) continue;
         const ox = m.pos.x - o.pos.x, oz = m.pos.z - o.pos.z, od = Math.hypot(ox, oz), mm = m.r + o.r + .08;
@@ -368,7 +376,8 @@ export class Game {
       if (od < mm && od > 1e-4) { const f = (mm - od) / mm * 6; v.vx += ox / od * f; v.vz += oz / od * f; }
     }
     m.pos.x += v.vx * dt; m.pos.z += v.vz * dt;
-    if (!m.inside) this.pushOutside(m.pos, m.r);
+    if (m.raider) this.raiderFx(m, dt);
+    else if (!m.inside) this.pushOutside(m.pos, m.r);
     else for (const c of this.world.colliders) if (!c.box && c.r < 2) this.pushCircle(m.pos, c.x, c.z, c.r, m.r);
     this.pushCircle(m.pos, this.king.pos.x, this.king.pos.z, .3, m.r);
     const sp = Math.hypot(v.vx, v.vz);
@@ -382,8 +391,25 @@ export class Game {
     m.squash = Math.max(0, m.squash - dt);
     const q = m.squash / .18, s0 = m.s0;
     m.root.scale.set(s0 * (1 + q * .25), s0 * (1 - q * .22), s0 * (1 + q * .25));
-    if (Math.random() < dt * 4) this.dust(V(m.pos.x, .1, m.pos.z), 1, .3);
+    if (!m.st.fly && Math.random() < dt * (m.hidden ? 14 : 4)) this.dust(V(m.pos.x, .1, m.pos.z), m.hidden ? 2 : 1, m.hidden ? .45 : .3, m.hidden ? 0x8a6a48 : undefined);
   }
+  // kuzgun: uçuş yüksekliği + kanat; köstebek: toprak altı / yüzey
+  raiderFx(m, dt) {
+    const dp = m.depoPos, dd = dp ? Math.hypot(m.pos.x - dp.x, m.pos.z - dp.z) : 99;
+    if (m.st.fly) {
+      const want = m.thief === 'in' ? (dd < 3.2 ? 0 : 2.2) : (dd < 1.5 ? .3 : 2.4);
+      m.pos.y = damp(m.pos.y, want, 3, dt);
+      const f = Math.sin(this.time * (m.pos.y > .5 ? 18 : 5)) * (m.pos.y > .5 ? .8 : .25);
+      if (m.wings) { m.wings[0].rotation.z = f; m.wings[1].rotation.z = -f; }
+      m.shadow.position.y = -m.pos.y + .02; m.shadow.scale.setScalar(Math.max(.4, 1 - m.pos.y * .2));
+      m.inside = this.insideWalls(m.pos);
+    } else if (m.st.dig) {
+      const hide = m.thief === 'in' ? dd > 2.8 : dd > 6;
+      if (hide !== m.hidden) { m.hidden = hide; m.root.visible = !hide; this.dust(V(m.pos.x, .2, m.pos.z), 14, .7, 0x8a6a48); if (!hide) this.sfx.play('pop'); }
+      m.inside = this.insideWalls(m.pos);
+    }
+  }
+  insideWalls(p) { const F = this.world.F; return p.x > F.x0 && p.x < F.x1 && p.z > F.z0 && p.z < F.z1; }
 
   hurt(m, dmg, from, crit, kbScale) {
     if (m.st.armor && kbScale < 1) dmg = Math.max(1, Math.round(dmg * m.st.armor));
@@ -411,7 +437,10 @@ export class Game {
     const dx = m.pos.x - from.x, dz = m.pos.z - from.z, d = Math.hypot(dx, dz) || 1;
     this.debris.push({ m: h, v: V(dx / d * 3 + rnd(-1, 1), rnd(5, 7), dz / d * 3 + rnd(-1, 1)), spin: V(rnd(-12, 12), rnd(-6, 6), rnd(-12, 12)), t: 0, life: 1.4 });
     for (let i = 0; i < m.st.drop; i++) this.spawnDrop(m.pos, m.inside);
-    if (m.boss) { $('boss').classList.add('hidden'); this.bossM = null; this.shake = .8; this.freeze = .15; }
+    if (m.boss) {
+      $('boss').classList.add('hidden'); this.bossM = null; this.shake = .8; this.freeze = .15;
+      if (this.eco?.capture(m.kind)) this.ui.banner('Esir alındı!', `${m.st.ad} zindana kapatıldı`, m.st.img, true);
+    }
   }
 
   // ======================================================== kapılar ve kale canı
@@ -456,7 +485,7 @@ export class Game {
       t.cat.root.scale.setScalar(Math.max(.001, elastic(k2) * .85)); t.cat.root.position.y = 2.07 * e;
       if (k2 < 1) continue;
       let best = null, bd = TOWER.range;
-      for (const m of this.mice) { if (m.dead) continue; const d = Math.hypot(m.pos.x - t.pos.x, m.pos.z - t.pos.z); if (d < bd) { bd = d; best = m; } }
+      for (const m of this.mice) { if (!this.canHit(m, false)) continue; const d = Math.hypot(m.pos.x - t.pos.x, m.pos.z - t.pos.z); if (d < bd) { bd = d; best = m; } }
       if (best) t.yaw = Math.atan2(best.pos.x - t.pos.x, best.pos.z - t.pos.z);
       else t.yaw += Math.sin(this.time * .7 + t.pos.x) * dt * .3;
       t.cat.root.rotation.y = angDamp(t.cat.root.rotation.y, t.yaw, 10, dt);
@@ -495,7 +524,7 @@ export class Game {
         this.scene.remove(p.mesh); this.projectiles.splice(i, 1);
         this.parts.emit(V(p.to.x, .4, p.to.z), { count: 10, color: 0x4a6cc0, speed: 3.5, life: .45, size: .13, gravity: 7, up: 1 });
         this.rings.spawn(p.to, 0x8fb2ff, 1.0, .25); this.sfx.play('yarn', .06);
-        const tk = 1 + (this.eco ? this.eco.tech('kule') : 0); for (const m of this.mice) { if (m.dead) continue; if (Math.hypot(m.pos.x - p.to.x, m.pos.z - p.to.z) < TOWER.splash + m.r) this.hurt(m, Math.round(rnd(...TOWER.dmg) * tk), p.to, false, .4); }
+        const tk = 1 + (this.eco ? this.eco.tech('kule') + this.eco.hero('tarcin') * .5 : 0); for (const m of this.mice) { if (!this.canHit(m, false)) continue; if (Math.hypot(m.pos.x - p.to.x, m.pos.z - p.to.z) < TOWER.splash + m.r) this.hurt(m, Math.round(rnd(...TOWER.dmg) * tk), p.to, false, .4); }
       }
     }
   }
@@ -792,6 +821,7 @@ export class Game {
     $('pop').textContent = `${e.used}/${e.pop}`;
     this.questHud();
     const dn = e.dailyClaimable(Date.now()), de = $('gunluk-n'); de.textContent = dn; de.classList.toggle('hidden', !dn);
+    const tc = !!(e.w.caravan && e.w.caravan.until > Date.now()), tb = $('btn-tuccar'); if (tb.classList.contains('hidden') === tc) tb.classList.toggle('hidden', !tc);
   }
   raidHud() {
     const R = this.raid, e = this.eco; if (!e) return;

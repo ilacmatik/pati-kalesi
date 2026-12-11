@@ -25,7 +25,7 @@ function patchTex(kind) {
   for (let i = 0; i < 260; i++) { const a = r() * 6.28, d = r() * 100, px = 128 + Math.cos(a) * d, py = 128 + Math.sin(a) * d; x.fillStyle = `rgba(${col.map((v) => v + (r() < .5 ? -30 : 25))},${.35 * (1 - d / 120)})`; x.beginPath(); x.ellipse(px, py, 2 + r() * 6, 1.5 + r() * 4, r() * 3, 0, 6.28); x.fill(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return (_patch[kind] = t);
 }
-const GROUND = { demir: 'tas', kisla: 'kum', okcu: 'toprak', topcu: 'toprak', akademi: 'tas', revir: 'kum', tarla: 'toprak', oduncu: 'toprak', tasocagi: 'tas', ahir: 'toprak', pazar: 'kum', balikci: 'kum', depo: 'kum', kedievi: 'kum', suthane: 'tas', yardimci: 'kum', kule: 'kum' };
+const GROUND = { salon: 'tas', zindan: 'tas', demir: 'tas', kisla: 'kum', okcu: 'toprak', topcu: 'toprak', akademi: 'tas', revir: 'kum', tarla: 'toprak', oduncu: 'toprak', tasocagi: 'tas', ahir: 'toprak', pazar: 'kum', balikci: 'kum', depo: 'kum', kedievi: 'kum', suthane: 'tas', yardimci: 'kum', kule: 'kum' };
 let _tuft;
 export function groundPatch(t, size) {
   const g = grp(), s = size * 2.6;
@@ -180,6 +180,23 @@ const BUILD = {
     p.push(P(B(.9, .25, .45), 0xb8d8ff, [1.5, .2, .6]), P(B(.9, .25, .45), 0xb8d8ff, [1.5, .2, -.1]), P(C(.08, .1, .25, 8), 0x7fcf9a, [-1.3, .12, .8]), P(C(.08, .1, .25, 8), 0xff9ec4, [-1.1, .12, .9]), ...flag(-1.4, -.6, 1.8, 0xd9343c));
     return M(p);
   },
+  salon(lv) {
+    const p = [P(B(2.6, .2, 2.0), 0x9a9ca3, [0, .1, 0]), P(B(2.2, 1.5, 1.5), 0xe8dcc6, [0, .95, -.15]), P(B(2.5, .2, 1.8), 0xc9922a, [0, 1.8, -.15]), P(K(1.6, .8, 4), 0xb81e2a, [0, 2.3, -.15], [0, Math.PI / 4, 0], [1.05, 1, .75])];
+    for (const x of [-.9, -.3, .3, .9]) p.push(P(C(.1, .1, 1.5, 8), 0xffffff, [x, .95, .7]));
+    p.push(P(B(2.4, .15, .3), 0xd8ccb6, [0, 1.75, .7]), P(B(.6, .9, .05), 0x6e4325, [0, .65, .61]));
+    for (const x of [-1.15, 1.15]) p.push(P(B(.05, .8, .35), 0xb81e2a, [x, 1.1, .45]), P(S(.06, 8, 6), 0xf2c14e, [x, 1.1, .64]));
+    p.push(P(B(.35, .3, .35), 0x9a9ca3, [1.5, .35, .9]), P(Cap(.12, .2), 0xbfc1c8, [1.5, .75, .9]), P(S(.12, 10, 8), 0xbfc1c8, [1.5, 1.0, .9]), P(B(.03, .45, .03), 0xd8dce2, [1.66, .9, .95], [.3, 0, 0]));
+    p.push(...flag(-1.3, -.9, 2.6, 0xb81e2a));
+    return M(p);
+  },
+  zindan(lv) {
+    const p = [P(C(.95, 1.05, 2.0, 10), 0x8e8478, [0, 1.0, 0]), P(C(1.1, 1.1, .3, 10), 0x7f7569, [0, 2.1, 0])];
+    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; if (i % 2) p.push(P(B(.32, .3, .3), 0x8e8478, [Math.sin(a) * 1.0, 2.4, Math.cos(a) * 1.0], [0, a, 0])); }
+    p.push(P(B(.55, .85, .08), 0x5a3a20, [0, .45, .98]), P(B(.6, .06, .1), 0x2b2b2b, [0, .3, 1.0]), P(B(.6, .06, .1), 0x2b2b2b, [0, .65, 1.0]), P(B(.12, .14, .06), 0xc9922a, [.18, .45, 1.04]));
+    for (const a of [.9, -.9]) { p.push(P(B(.34, .3, .06), 0x1b1717, [Math.sin(a) * .98, 1.45, Math.cos(a) * .98], [0, a, 0])); for (let i = 0; i < 3; i++) p.push(P(C(.015, .015, .3, 4), 0x9298a2, [Math.sin(a) * 1.0 + Math.cos(a) * (i - 1) * .1, 1.45, Math.cos(a) * 1.0 - Math.sin(a) * (i - 1) * .1])); }
+    p.push(P(C(.03, .03, .3, 5), 0x7a4e2a, [.55, 1.1, .85]), P(S(.08, 6, 4), 0xff8a2c, [.55, 1.3, .85]));
+    return M(p);
+  },
   yardimci(lv) {
     const p = house(1.9, 1.5, 1.1, 0xd9e8c8, 0x5aa04a, { base: 0x9a7652 });
     p.push(...flag(1.2, .9, 1.4, 0xff7fb0));
@@ -188,7 +205,7 @@ const BUILD = {
     return M(p);
   },
 };
-export const BUILD_SIZE = { kedievi: 1.1, depo: 1.5, oduncu: 1.3, tasocagi: 1.4, balikci: 1.2, tarla: 1.8, pazar: 1.3, ahir: 1.6, suthane: 1.3, yardimci: 1.2, kule: .8, demir: 1.4, kisla: 1.6, okcu: 1.6, topcu: 1.5, akademi: 1.5, revir: 1.3 };
+export const BUILD_SIZE = { kedievi: 1.1, depo: 1.5, oduncu: 1.3, tasocagi: 1.4, balikci: 1.2, tarla: 1.8, pazar: 1.3, ahir: 1.6, suthane: 1.3, yardimci: 1.2, kule: .8, demir: 1.4, kisla: 1.6, okcu: 1.6, topcu: 1.5, akademi: 1.5, revir: 1.3, salon: 1.6, zindan: 1.2 };
 export const BUILD_ROT = { balikci: Math.PI, tarla: 0, ahir: 0 };
 
 export function buildingMesh(t, lv) { return BUILD[t](Math.max(1, Math.min(lv, t === 'depo' ? 5 : 3))); }

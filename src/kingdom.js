@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import * as M from './models.js';
 import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS } from './data.js';
-import { LV, castleName, castleImg } from './levels.js';
+import { LV, castleName, castleImg, era } from './levels.js';
+import { ERAS } from './data.js';
 import { Economy, newWorld, fmtTime } from './economy.js';
 import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch } from './buildings3d.js';
 import { LEVELS, GATE_HALF } from './world.js';
@@ -55,9 +56,27 @@ export const Kingdom = {
   // düşman modelleri ve efektler ilk görünüşte takılmasın diye önceden hazırlanır
   warmUp() {
     const tmp = [];
-    for (const k of Object.keys(ENEMY)) { const r = ENEMY[k].dog ? M.buildDog(k) : M.buildMouse(k); r.root.position.set(this.camTarget.x, 0, this.camTarget.z); this.scene.add(r.root); tmp.push(r.root); }
+    for (const k of Object.keys(ENEMY)) { const E = ENEMY[k], r = E.fly ? M.buildCrow() : E.dig ? M.buildMole() : E.dog ? M.buildDog(k) : M.buildMouse(k); r.root.position.set(this.camTarget.x, 0, this.camTarget.z); this.scene.add(r.root); tmp.push(r.root); }
     try { this.renderer.compile(this.scene, this.camera); this.renderer.render(this.scene, this.camera); } catch (e) { /* önemsiz */ }
     for (const o of tmp) this.scene.remove(o);
+  },
+  // çağ süsleri: sur bayrakları, kale meydanı, meşaleler, altın heykeller
+  eraDecor(lv) {
+    const ei = ERAS.indexOf(era(lv));
+    if (this._eraI === ei && this._eraF === this.world.level) return;
+    this._eraI = ei; this._eraF = this.world.level;
+    if (this.decor) this.scene.remove(this.decor);
+    const P = M.P, parts = [], F = this.world.F, col = [0xc49a6c, 0xc4322c, 0x3b5fae, 0x2f7a3a, 0x7b3fb0, 0xf2c14e][ei];
+    if (ei >= 1) {
+      const pts = [[F.x0, F.z0], [F.x1, F.z0], [F.x0, F.z1], [F.x1, F.z1]];
+      if (ei >= 3) for (let x = F.x0 + 4; x < F.x1 - 2; x += 6) { pts.push([x, F.z0]); }
+      for (const [x, z] of pts) parts.push(P(M.C(.05, .05, 2.6, 6), 0x7a4e2a, [x, 2.4, z]), P(M.B(.04, .55, .8), col, [x, 3.3, z + .42]), P(M.S(.08, 6, 4), 0xf2c14e, [x, 3.75, z]));
+    }
+    if (ei >= 3) for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; parts.push(P(M.B(.7, .06, .5), i % 2 ? 0xb9b2a6 : 0xa39c90, [KEEP.x + Math.cos(a) * 2.6, .03, KEEP.z + Math.sin(a) * 2.6], [0, -a, 0])); }
+    if (ei >= 4) for (const [dx, dz] of [[2.2, 2.2], [-2.2, 2.2], [2.2, -2.2], [-2.2, -2.2]]) parts.push(P(M.C(.12, .18, 1.1, 8), 0x5f6570, [KEEP.x + dx, .55, KEEP.z + dz]), P(M.C(.22, .14, .2, 8), 0x3a3a3a, [KEEP.x + dx, 1.2, KEEP.z + dz]), P(M.K(.16, .4, 7), 0xff9a2c, [KEEP.x + dx, 1.45, KEEP.z + dz]));
+    if (ei >= 5) for (const dx of [-3.4, 3.4]) parts.push(P(M.B(.7, .6, .7), 0xe8dcc6, [KEEP.x + dx, .3, KEEP.z + 3]), P(M.Cap(.22, .35), 0xf2c14e, [KEEP.x + dx, 1.05, KEEP.z + 3]), P(M.S(.2, 10, 8), 0xf2c14e, [KEEP.x + dx, 1.5, KEEP.z + 3]), P(M.K(.12, .2, 5), 0xf2c14e, [KEEP.x + dx, 1.75, KEEP.z + 3]));
+    if (!parts.length) { this.decor = null; return; }
+    this.decor = new THREE.Mesh(M.merge(parts), this.mat.vc); this.decor.castShadow = true; this.scene.add(this.decor);
   },
   setCastle(lv, instant) {
     const L = clamp(lv - 1, 0, LEVELS.length - 1);
@@ -65,7 +84,7 @@ export const Kingdom = {
       if (this.world.level !== L) {
         this.world.buildFence(L, !instant);
         // saldırı sürerken kale büyürse kırık kapı ve hırsız yolları yeni kapıya taşınır
-        if (this.breach) { this.breach = null; for (const m of this.mice) { if (!m.thief) continue; m.thief = null; m.state = 'walk'; m.inside = false; m.pi = this.paths[m.side]?.length || 0; } }
+        if (this.breach) { this.breach = null; for (const m of this.mice) { if (!m.thief || m.raider) continue; m.thief = null; m.state = 'walk'; m.inside = false; m.pi = this.paths[m.side]?.length || 0; } }
       }
       this.hpMax = this.gateHpMax(); this.hp = this.hpMax;
       this.refreshPaths(); for (const g of this.world.gates) g.hitT = -9;
@@ -75,11 +94,12 @@ export const Kingdom = {
       this.keep = keepMesh(lv); this.keep.position.set(KEEP.x, 0, KEEP.z); this.keep.rotation.y = Math.PI / 4; this.scene.add(this.keep);
       if (!this.keepGround) { this.keepGround = groundPatch('suthane', 1.7); this.keepGround.position.set(KEEP.x, 0, KEEP.z); this.scene.add(this.keepGround); }
       if (!this._keepCol) { this._keepCol = { x: KEEP.x, z: KEEP.z, r: 1.45 }; this.world.colliders.push(this._keepCol); }
-      this.keepLv = lv;
+      this.keepLv = lv; if (!this.raid || this.raid.state !== 'raid') { this.hpMax = this.gateHpMax(); this.hp = this.hpMax; }
       if (!instant) { this.keep.scale.set(1, .01, 1); this.grow(this.keep, .6); }
+      this.eraDecor(lv);
     }
   },
-  gateHpMax() { const L = this.eco.w.castle, base = LEVELS[Math.min(L, 3) - 1].hp; return Math.round(base * (1 + .12 * Math.max(0, L - 3)) * (1 + this.eco.tech('kapi'))); },
+  gateHpMax() { const L = this.eco.w.castle, base = LEVELS[Math.min(L, 3) - 1].hp; return Math.round(base * (1 + .18 * Math.max(0, L - 3)) * (1 + this.eco.tech('kapi'))); },
   grow(obj, delay = 0, dur = .55) { (this.growers ??= []).push({ obj, t: -delay, dur }); },
   updateGrowers(dt) {
     if (!this.growers) return;
@@ -269,8 +289,10 @@ export const Kingdom = {
         const r = e.rep, hurt = Object.values(r.hurt).reduce((a, b) => a + b, 0), lost = Object.values(r.lost).reduce((a, b) => a + b, 0);
         this.sfx.play(r.win ? 'win' : 'lose');
         if (r.win) for (const [k, v] of Object.entries(r.got || {})) if (v) this.flyIcons(k, V(this.king.pos.x, 1.5, this.king.pos.z), v);
-        this.ui.modal({ title: r.win ? 'Sefer kazanıldı!' : 'Sefer kaybedildi', img: CAMPS[r.id].img, text: (r.win ? `${CAMPS[r.id].ad} ${r.lvl} yenildi! Ganimet: ${Object.entries(r.got).filter(([, v]) => v).map(([k, v]) => `${v} ${RES[k].ad.toLowerCase()}`).join(', ')}. Sonraki kamp seviye ${r.lvl + 1}.` : `Düşman çok güçlüydü (${r.cp} güç, sende ${r.ap}). Daha çok asker eğit ya da Akademi'de ordu araştırması yap.`) + ` Yaralı: ${hurt}, kayıp: ${lost}.`, btn: 'Tamam' });
+        this.ui.modal({ title: r.win ? 'Sefer kazanıldı!' : 'Sefer kaybedildi', img: CAMPS[r.id].img, text: (r.win ? `${CAMPS[r.id].ad} ${r.lvl} yenildi! Ganimet: ${Object.entries(r.got).filter(([, v]) => v).map(([k, v]) => `${v} ${RES[k].ad.toLowerCase()}`).join(', ')}. Sonraki kamp seviye ${r.lvl + 1}.${r.card ? ' Bonus: 1 hızlandırma kartı!' : ''}` : `Düşman çok güçlüydü (${r.cp} güç, sende ${r.ap}). Daha çok asker eğit ya da Akademi'de ordu araştırması yap.`) + ` Yaralı: ${hurt}, kayıp: ${lost}.`, btn: 'Tamam' });
       }
+      else if (e.type === 'caravan') { this.sfx.play('coin'); this.ui.banner('Gezgin tüccar geldi!', 'Pazar\'da 10 dakika kalacak', 'img/tuccar.jpg', true); this.ui.caravan?.(true); }
+      else if (e.type === 'capture') { this.sfx.play('levelup'); }
       else if (e.type === 'region') {
         const R = REGIONS[e.id]; this.world.setRegionOpen(e.id, true); this.sfx.play('levelup'); this.shake = .4;
         this.focus((R.box[0] + R.box[2]) / 2, (R.box[1] + R.box[3]) / 2); this.setZoom(1.8);
@@ -445,15 +467,19 @@ export const Kingdom = {
       if (n >= ENEMY.kilicli.from && i % 3 === 2) kind = 'kilicli';
       if (n >= ENEMY.kopek.from && i % ENEMY.kopek.every === 4) kind = 'kopek';
       if (n >= ENEMY.buldok.from && i % ENEMY.buldok.every === 6) kind = 'buldok';
+      if (n >= ENEMY.kuzgun.from && i % ENEMY.kuzgun.every === 3) kind = 'kuzgun';
+      if (n >= ENEMY.kostebek.from && i % ENEMY.kostebek.every === 5) kind = 'kostebek';
       list.push({ kind, side });
     }
     if (n >= 6 && n % 3 === 0) list.push({ kind: 'kaptan', side: plan.sides[1] || 'n' });
-    if (RAID.kingBoss(n, this.eco.w.castle)) list.push({ kind: 'kralbuldok', side: 'n' });
+    const wolf = RAID.wolfBoss(n, this.eco.w.castle);
+    if (wolf) list.push({ kind: 'kurtkral', side: 'n' });
+    else if (RAID.kingBoss(n, this.eco.w.castle)) list.push({ kind: 'kralbuldok', side: 'n' });
     else if (plan.boss) list.push({ kind: 'kaptan', side: 'n', boss: true });
     this.toSpawn = list; this.spawnT = 0; R.total = list.length;
     const per = {}; for (const q of list) per[q.side] = (per[q.side] || 0) + 1; this.deploySoldiers(per);
     this.interval = Math.max(.35, 1.1 - n * .05);
-    this.ui.banner(`Saldırı ${n + 1}`, RAID.kingBoss(n, this.eco.w.castle) ? 'Kral Buldok geliyor!' : (plan.boss ? 'Fare Kaptan geliyor!' : `${list.length} düşman geliyor!`));
+    this.ui.banner(`Saldırı ${n + 1}`, wolf ? 'Kurt Kral geliyor!' : RAID.kingBoss(n, this.eco.w.castle) ? 'Kral Buldok geliyor!' : (plan.boss ? 'Fare Kaptan geliyor!' : `${list.length} düşman geliyor!`));
     this.sfx.play('wave');
   },
   endRaid() {
@@ -479,6 +505,30 @@ export const Kingdom = {
     this.ui.banner('Kapı kırıldı!', 'Fareler depoya koşuyor, yakala onları!');
     for (const m of this.mice) if (!m.dead) this.makeThief(m);
   },
+  // kuzgun ve köstebek kapıya uğramaz: doğrudan depoya
+  makeRaider(m) {
+    const depo = this.bm.get(this.eco.list('depo')[0]?.id), dp = depo ? depo.pos : V(4.2, 0, 4.4);
+    m.raider = true; m.thief = 'in'; m.state = 'thief'; m.inside = false; m.depoPos = dp;
+    m.home = V(m.pos.x, 0, m.pos.z); m.route = [V(dp.x + rnd(-.8, .8), 0, dp.z + 1.6)]; m.ri = 0;
+    if (m.st.dig) { m.hidden = true; m.root.visible = false; }
+    if (m.st.fly) m.pos.y = 1.5;
+  },
+  // kapı tuzakları: yağ kazanı ara ara kapı önüne döker
+  updateTraps(dt) {
+    if (!dt || !this.eco || this.raid?.state !== 'raid') return;
+    const T = this.eco.trapPower(); if (!T.oil) return;
+    this.oilT = (this.oilT ?? T.oilCd) - dt; if (this.oilT > 0) return;
+    this.oilT = T.oilCd;
+    for (const g of this.world.gates) {
+      if (g.broken) continue;
+      const fx = g.cx + g.nx * 1.6, fz = g.cz + g.nz * 1.6, hits = this.mice.filter((m) => this.canHit(m, false) && !m.thief && Math.hypot(m.pos.x - fx, m.pos.z - fz) < 2.6);
+      if (!hits.length) continue;
+      const p = V(fx, .2, fz);
+      this.sparks.emit(V(g.cx, 2.2, g.cz), { count: 18, color: 0x3a2a10, speed: 3, life: .5, size: .22, gravity: 9, up: .2, dir: { x: g.nx * 1.5, z: g.nz * 1.5, y: 0 } });
+      this.rings.spawn(p, 0xffa63a, 2.6, .35); this.dust(p, 10, .6, 0x6a4a20); this.sfx.play('hit', .2);
+      for (const m of hits) this.hurt(m, T.oil, V(g.cx, 0, g.cz), false, .2);
+    }
+  },
   makeThief(m) {
     if (m.thief) return;
     const g = this.breach, depo = this.bm.get(this.eco.list('depo')[0]?.id);
@@ -497,7 +547,7 @@ export const Kingdom = {
     if (d < .5 || atDepo) {
       m.ri = atDepo ? m.route.length : m.ri + 1;
       if (m.thief === 'in' && m.ri >= m.route.length) {
-        const got = this.eco.steal();
+        const got = this.eco.steal(m.raider ? .02 : .05);
         if (got && got.n) {
           m.loot = got; this.floaters.spawn(`-${got.n} ${RES[got.k].ad.toLowerCase()}`, V(m.pos.x, 1.6, m.pos.z), 'crit', { life: 1.2 });
           const sack = new THREE.Mesh(M.merge([M.P(M.S(.22, 8, 6), 0xd9c08a, [0, 0, 0], [0, 0, 0], [1, .85, 1]), M.P(M.C(.06, .08, .1, 6), 0xd9c08a, [0, .2, 0])]), this.mat.vc);
@@ -505,12 +555,13 @@ export const Kingdom = {
         }
         const g = this.breach || this.gate(m.side), pts = this.paths[m.side];
         m.thief = 'out'; m.ri = 0;
-        m.route = [V(g.cx - g.nx * 1.6, 0, g.cz - g.nz * 1.6), V(g.cx, 0, g.cz), V(g.cx + g.nx * 2, 0, g.cz + g.nz * 2), ...[...pts].reverse().filter((_, i) => i % 3 === 0)];
+        if (m.raider) m.route = [m.home];
+        else m.route = [V(g.cx - g.nx * 1.6, 0, g.cz - g.nz * 1.6), V(g.cx, 0, g.cz), V(g.cx + g.nx * 2, 0, g.cz + g.nz * 2), ...[...pts].reverse().filter((_, i) => i % 3 === 0)];
       } else if (m.thief === 'out') {
         if (m.ri >= m.route.length) { m.dead = true; m.escaped = true; if (m.loot) this.raid.stolen += m.loot.n; }
       }
     }
-    m.inside = m.thief === 'in' ? m.ri >= 1 : m.ri < 3;
+    if (!m.raider) m.inside = m.thief === 'in' ? m.ri >= 1 : m.ri < 3;
     return { vx, vz };
   },
 

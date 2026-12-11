@@ -135,6 +135,16 @@ export const B = {
     desc: 'Yaralanan askerler burada iyileşir. Revir yoksa yaralılar kaybolur.',
     lv: [{ cost: { konserve: 150, odun: 120, tas: 40 }, time: 150 }, { cost: { konserve: 300, odun: 200, tas: 120 }, time: 400 }, { cost: { konserve: 600, odun: 350, tas: 250 }, time: 800 }],
   },
+  salon: {
+    ad: 'Kahramanlar Salonu', img: 'img/b-salon.jpg', castle: 3,
+    desc: 'Kahraman kediler burada toplanır. Salon seviyesi kahramanların ne kadar yükselebileceğini belirler.',
+    lv: [{ cost: { konserve: 600, odun: 400, tas: 400 }, time: 400 }, { cost: { konserve: 1000, odun: 600, tas: 600, demir: 40 }, time: 900 }, { cost: { konserve: 1800, odun: 1000, tas: 900, demir: 100 }, time: 1800 }],
+  },
+  zindan: {
+    ad: 'Zindan', img: 'img/b-zindan.jpg', castle: 3,
+    desc: 'Yenilen patronlar buraya kapatılır. Fidye al ya da onları kendi tarafına kazan.',
+    lv: [{ cost: { konserve: 500, odun: 300, tas: 500 }, time: 400 }, { cost: { konserve: 900, odun: 500, tas: 800, demir: 30 }, time: 900 }, { cost: { konserve: 1500, odun: 800, tas: 1200, demir: 80 }, time: 1800 }],
+  },
 };
 // Kule maliyeti sayıyla artar
 export function towerCost(n) { return { konserve: 10 + 8 * n, odun: 5 + 5 * n }; }
@@ -159,6 +169,8 @@ export const SLOTS = {
   topcu: [[-27, 1.5, 3]],
   akademi: [[-6, 26.5, 3]],
   demir: [[34.5, 31, 3, 'dag']],
+  salon: [[-12, 14, 3]],
+  zindan: [[16, 22, 3]],
 };
 // kale içi merkezdeki ana yapı (dokununca Kale paneli)
 export const KEEP = { x: 1.2, z: -1.2 }; // kalenin merkezindeki ana yapı
@@ -174,6 +186,12 @@ export const ENEMY = {
     desc: 'Zırhlı ve güçlü. Yumaklar ona yarım hasar verir, kılıcınla vur!' },
   kralbuldok: { ad: 'Kral Buldok', hp: 2600, speed: .9, dmg: 30, cd: 1.5, drop: 16, kb: .1, boss: true, r: .62, scale: 1.9, armor: .6, img: 'img/d-kralbuldok.jpg', dog: true,
     desc: 'Köpeklerin kralı! Her 10. saldırıda gelir. Kapıyı tek başına kırabilir.' },
+  kuzgun: { ad: 'Kuzgun Akıncı', hp: 26, speed: 3.2, dmg: 3, cd: 1, drop: 1, kb: 1.2, from: 8, every: 6, r: .32, fly: true, img: 'img/d-kuzgun.jpg',
+    desc: 'Duvarın üstünden uçar, doğrudan depoya dalar! Havadayken sadece kuleler ve okçular vurabilir. Depoya inince sen de vurabilirsin.' },
+  kostebek: { ad: 'Kazıcı Köstebek', hp: 80, speed: 1.5, dmg: 6, cd: 1.1, drop: 2, kb: .7, from: 12, every: 8, r: .38, dig: true, img: 'img/d-kostebek.jpg',
+    desc: 'Toprağın altından kazarak gelir, kapıya hiç uğramaz. Depo yanında çıkınca hemen yakala, yoksa ganimetle kaçar!' },
+  kurtkral: { ad: 'Kurt Kral', hp: 4500, speed: 1.0, dmg: 45, cd: 1.4, drop: 24, kb: .08, boss: true, r: .75, scale: 2.2, armor: .6, img: 'img/d-kurtkral.jpg', dog: true,
+    desc: 'Köpeklerin ve kurtların efendisi! Her 25. saldırıda gelir. Topçular ve kahramanlar olmadan durdurmak çok zor.' },
 };
 
 // Saldırı (baskın) ayarları: ara ara gelir, krallık büyüdükçe büyür
@@ -185,6 +203,7 @@ export const RAID = {
   sides: (n, castle) => (n < 2 ? ['n'] : (n < 5 && castle < 2 ? ['n', 'e'] : ['n', 'e', 'w'])),
   boss: (n) => n > 0 && n % 5 === 4,
   kingBoss: (n, castle) => n % 10 === 9 && castle >= 2,
+  wolfBoss: (n, castle) => n % 25 === 24 && castle >= 5,
   reward: (n) => 6 + n * 2,
   steal: 6,                                    // kapı kırılınca her farenin depodan çaldığı adet
 };
@@ -194,6 +213,8 @@ export const xpNeed = (lvl) => 50 + lvl * 40;
 export const WHAT = {
   oduncu: 'Odun üretir. Her şeyin temeli.',
   demir: 'Dağdan demir çıkarır.',
+  salon: 'Kahraman kedileri toplar ve güçlendirir.',
+  zindan: 'Yenilen patronları hapseder.',
   kisla: 'Kılıçlı ve kalkanlı asker eğitir.',
   okcu: 'Okçu asker eğitir.',
   topcu: 'Yumak mancınığı (topçu) yapar.',
@@ -271,18 +292,18 @@ export const ERAS = [
 ];
 export const MAX_CASTLE = 50, MAX_LV = 30;
 // 4. seviyeden sonra sırayla istenen binalar (Kingshot gibi: kale seviyesi binaları zorlar)
-export const ROTATE_REQ = ['oduncu', 'tasocagi', 'akademi', 'okcu', 'demir', 'revir', 'topcu', 'tarla', 'pazar', 'ahir'];
+export const ROTATE_REQ = ['oduncu', 'tasocagi', 'akademi', 'okcu', 'demir', 'revir', 'topcu', 'salon', 'tarla', 'pazar', 'ahir'];
 
 // ---------------- Ordu ----------------
 export const UNITS = {
   kilicli: { ad: 'Kılıçlı Kedi', img: 'img/u-kilicli.jpg', hp: 60, dmg: 9, range: 1.1, speed: 2.6, cd: .9, cost: { konserve: 8, odun: 4, havuc: 3 }, time: 8,
     vs: { kopek: 1.5, buldok: .7 }, desc: 'Köpeklere karşı güçlü, zırhlı buldoka karşı zayıf.' },
   kalkanli: { ad: 'Kalkanlı Kedi', img: 'img/u-kalkanli.jpg', hp: 150, dmg: 5, range: 1.1, speed: 2.0, cd: 1.1, cost: { konserve: 10, odun: 6, tas: 4, marul: 3 }, time: 12,
-    vs: { buldok: 1.3, kilicli: 1.2 }, tank: true, desc: 'Çok dayanıklı, düşmanları üstüne çeker. Buldoklara karşı iyi.' },
+    vs: { buldok: 1.3, kilicli: 1.2, kostebek: 1.3 }, tank: true, desc: 'Çok dayanıklı, düşmanları üstüne çeker. Buldoklara karşı iyi.' },
   okcu: { ad: 'Okçu Kedi', img: 'img/u-okcu.jpg', hp: 40, dmg: 7, range: 6, speed: 2.4, cd: 1.2, cost: { konserve: 8, odun: 8, havuc: 2, marul: 1 }, time: 10,
-    vs: { mizrakci: 1.4, kilicli: 1.4, kopek: .7, buldok: .5 }, desc: 'Uzaktan vurur. Farelere karşı çok iyi, zırha karşı zayıf.' },
+    vs: { mizrakci: 1.4, kilicli: 1.4, kuzgun: 1.6, kopek: .7, buldok: .5 }, desc: 'Uzaktan vurur. Farelere ve uçan kuzgunlara karşı çok iyi, zırha karşı zayıf.' },
   topcu: { ad: 'Topçu Kedi', img: 'img/u-topcu.jpg', hp: 50, dmg: 22, range: 8, speed: 1.6, cd: 3, splash: 1.3, cost: { konserve: 25, odun: 15, demir: 4, balik: 4 }, time: 30,
-    vs: { kaptan: 2, kralbuldok: 2, buldok: 1.3, kopek: .6 }, desc: 'Yumak mancınığı: kalabalığa ve bosslara büyük hasar.' },
+    vs: { kaptan: 2, kralbuldok: 2, kurtkral: 2, buldok: 1.3, kopek: .6 }, desc: 'Yumak mancınığı: kalabalığa ve bosslara büyük hasar.' },
 };
 
 // ---------------- Akademi araştırmaları ----------------
@@ -305,3 +326,25 @@ export const CAMPS = {
   fare: { ad: 'Fare Kampı', img: 'img/kamp-fare.jpg', base: 30, w: { okcu: 1.3, kilicli: 1, kalkanli: 1, topcu: 1.2 } },
   kopek: { ad: 'Köpek Kampı', img: 'img/kamp-kopek.jpg', base: 45, castle: 3, w: { kilicli: 1.3, okcu: .7, kalkanli: 1.1, topcu: 1.1 } },
 };
+
+// ---------------- Kahramanlar (Kahramanlar Salonu) ----------------
+// per: seviye başına bonus. max seviye = salon seviyesi × 5
+export const HEROES = {
+  karabas: { ad: 'Şövalye Karabaş', img: 'img/h-karabas.jpg', units: ['kilicli', 'kalkanli'], per: .05, cost: { konserve: 800, peynir: 20 }, up: 'peynir',
+    desc: 'Kılıçlı ve kalkanlıların hasarı ve canı artar.' },
+  tarcin: { ad: 'Avcı Tarçın', img: 'img/h-tarcin.jpg', units: ['okcu'], per: .06, cost: { konserve: 900, peynir: 25 }, up: 'peynir',
+    desc: 'Okçuların hasarı ve canı artar; kuleler de keskinleşir.' },
+  demirpati: { ad: 'Usta Demirpati', img: 'img/h-demirpati.jpg', units: ['topcu'], per: .06, cost: { konserve: 1500, demir: 30 }, up: 'demir',
+    desc: 'Topçuların hasarı ve canı artar; kapı tuzakları güçlenir.' },
+  pamuk: { ad: 'Bilge Pamuk', img: 'img/h-pamuk.jpg', per: .03, cost: { konserve: 1200, peynir: 40 }, up: 'peynir',
+    desc: 'Tüm üretim hızlanır, araştırmalar kısalır.' },
+};
+// ---------------- Kapı tuzakları (Kale paneli) ----------------
+export const TRAPS = {
+  kazik: { ad: 'Kazık Tuzağı', img: 'img/i-kazik.png', desc: 'Kapı önündeki düşmanlar yavaşlar ve sürekli hasar alır.', base: { odun: 200, tas: 60 } },
+  yag: { ad: 'Yağ Kazanı', img: 'img/i-yag.png', desc: 'Birkaç saniyede bir kapı önüne kızgın yağ döker: alan hasarı.', base: { odun: 150, tas: 200, demir: 10 } },
+};
+// ---------------- Hızlandırma kartları ----------------
+export const SPEEDUP = { h5: { ad: '5 dk', sec: 300 }, h60: { ad: '1 saat', sec: 3600 } };
+// ---------------- Gezgin tüccar ----------------
+export const CARAVAN = { every: [1200, 2100], stay: 600 }; // 20–35 dk'da bir gelir, 10 dk kalır
