@@ -607,16 +607,18 @@ export const Kingdom = {
   setupInput() {
     this.input = { x: 0, y: 0 }; this.joy = null; this.keys = {}; this.ptrs = new Map(); this.pan = null; this.pinch = null;
     const joyEl = $('joy'), knob = joyEl.firstElementChild, R = 55;
-    const inJoyZone = (x, y) => x < Math.min(this.W * .45, 230) && y > this.H - Math.min(this.H * .36, 290);
-    const home = () => { joyEl.style.left = (70 + (window.visualViewport ? 0 : 0)) + 'px'; joyEl.style.top = (this.H - 120) + 'px'; };
+    const inJoyZone = (x, y) => x < Math.min(innerWidth * .45, 230) && y > innerHeight - Math.min(innerHeight * .36, 290);
+    // joystick sol altta sabit durur, dokununca yerinden oynamaz
+    const home = () => { joyEl.style.left = ''; joyEl.style.top = ''; };
+    const center = () => { const r = joyEl.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
     this._joyHome = home;
     const down = (e) => {
       if (e.target !== this.canvas) return;
       this.sfx.unlock();
       this.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now() });
       if (this.ptrs.size === 1 && !this.joy && inJoyZone(e.clientX, e.clientY)) {
-        this.joy = { id: e.pointerId, bx: e.clientX, by: e.clientY };
-        joyEl.style.left = e.clientX + 'px'; joyEl.style.top = e.clientY + 'px'; joyEl.classList.remove('idle'); knob.style.transform = '';
+        const c = center(); this.joy = { id: e.pointerId, bx: c.x, by: c.y };
+        joyEl.classList.remove('idle'); knob.style.transform = '';
         return;
       }
       const free = [...this.ptrs.keys()].filter((id) => !this.joy || id !== this.joy.id);
@@ -631,7 +633,6 @@ export const Kingdom = {
       const j = this.joy;
       if (j && e.pointerId === j.id) {
         let dx = e.clientX - j.bx, dy = e.clientY - j.by; const l = Math.hypot(dx, dy);
-        if (l > R * 1.5) { const k = (l - R * 1.5) / l; j.bx += dx * k; j.by += dy * k; dx = e.clientX - j.bx; dy = e.clientY - j.by; joyEl.style.left = j.bx + 'px'; joyEl.style.top = j.by + 'px'; }
         const ll = Math.hypot(dx, dy), s = ll > R ? R / ll : 1;
         knob.style.transform = `translate(${dx * s}px,${dy * s}px)`;
         const m = Math.min(1, ll / R); this.input.x = ll > 4 ? dx / ll * m : 0; this.input.y = ll > 4 ? dy / ll * m : 0;

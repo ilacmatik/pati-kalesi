@@ -73,7 +73,7 @@ canvas#c { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; displa
 .bubble:after { content: ""; position: absolute; left: 21px; top: 50px; border: 6px solid transparent; border-top: 10px solid #fff; }
 
 /* ---------- joystick ---------- */
-.joy { position: fixed; width: 130px; height: 130px; margin: -65px 0 0 -65px; border-radius: 50%; border: 3px solid rgba(255,255,255,.55);
+.joy { position: fixed; left: calc(env(safe-area-inset-left) + 16px); bottom: calc(env(safe-area-inset-bottom) + 20px); width: 130px; height: 130px; border-radius: 50%; border: 3px solid rgba(255,255,255,.55);
   background: rgba(255,255,255,.15); z-index: 11; pointer-events: none; }
 .joy-knob { position: absolute; left: 35px; top: 35px; width: 60px; height: 60px; border-radius: 50%; background: rgba(255,255,255,.55); box-shadow: 0 2px 6px rgba(0,0,0,.25); }
 .egitim { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 26vh); z-index: 13; pointer-events: none; text-align: center; transform: translateX(-50%); }
