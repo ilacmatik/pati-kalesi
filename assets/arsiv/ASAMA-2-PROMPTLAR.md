@@ -199,3 +199,10 @@ Hepsi geldi ve yerleştirildi.
 - [x] #154 Av haritası → av-harita.jpg · #155 Dev Sıçan → v-sican.jpg · #156 Yaban Domuzu → v-domuz.jpg · #157 Boz Ayı Kral → v-ayi.jpg · #158 Av ikonu → i-av.png
 - [x] #159 Etkinlik ikonu → i-etkinlik.png · #160–#163 Etkinlik afişleri → ev-toplama, ev-istila, ev-av, ev-insaat .jpg · #164 Sandıklar (3'lü) → i-sandik-bronz/gumus/altin.png
 - #163–#164 de geldi (ev-insaat.jpg, i-sandik-bronz/gumus/altin.png). Dev Sıçan tacındaki marka logoları bulanıklaştırıldı.
+
+## Aşama 9 (sipariş panosu, şans çarkı)
+Müşteriler: [Ingredients: karakterler/yumakci.jpg] · İkonlar: [Ingredients: ikonlar/konserve-gulen-balik.jpg]
+- [ ] #174 Aşçı Mırmır → img/m-asci.png · #175 Pamuk Nine → m-nine.png · #176 Kaptan Bıyık → m-denizci.png
+- [ ] #177 Fırıncı Tarçın → m-firinci.png · #178 Minik Zeytin → m-ogrenci.png · #179 Tüccar Şeker → m-tuccar.png
+- [ ] #180 Sipariş panosu ikonu → i-siparis.png · #181 Şans çarkı ikonu → i-cark.png · #182 Pano sahnesi → sahne-siparis.jpg
+(Şimdilik müşteriler kahraman görselleriyle, ikonlar emoji ile duruyor.)
