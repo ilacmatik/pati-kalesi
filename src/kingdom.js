@@ -402,6 +402,14 @@ export const Kingdom = {
       const s = this.project(V(R.sign[0], 2.4, R.sign[1])), vis = s.vis && s.x > -60 && s.x < this.W + 60 && s.y > -40 && s.y < this.H + 40;
       el.style.display = vis ? '' : 'none'; if (vis) el.style.transform = `translate3d(${s.x}px,${s.y}px,0)`;
     }
+    // görev hedef oku: binanın üstünde zıplayan ok
+    {
+      const H = this._hedef, r = H && this.time < H.until && this.bm.get(H.id);
+      let el = this._hedefEl;
+      if (!el) { el = this._hedefEl = document.createElement('div'); el.className = 'hedef-ok'; el.innerHTML = '<span>▼</span>'; this.layer.appendChild(el); }
+      if (r) { const s = this.project(V(r.pos.x, 3.4, r.pos.z)); el.style.display = s.vis ? '' : 'none'; if (s.vis) el.style.transform = `translate3d(${s.x}px,${s.y}px,0)`; }
+      else if (el.style.display !== 'none') { el.style.display = 'none'; if (H) this._hedef = null; }
+    }
     for (const b of eco.w.bld) {
       const r = this.bm.get(b.id); if (!r) continue;
       let html = null, cls = '';

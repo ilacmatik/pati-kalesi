@@ -179,7 +179,30 @@ export const Gather = {
       this.ui.toast('Görev tamam!', Object.entries(q.r).map(([k, v]) => `+${v} ${RES[k].ad.toLowerCase()}`).join(', '), 'img/kral-tamam.png', true);
       this.sfx.play('levelup'); for (const [k, v] of Object.entries(q.r)) this.flyIcons(k, V(this.king.pos.x, 1.5, this.king.pos.z), v);
       this.handleEvents(); this.hud(true); this.ui.save?.();
-    } else if (q.open) this.ui.panel?.(q.open);
+    } else if (q.go) this.questGo(q);
+    else if (q.open) this.ui.panel?.(q.open);
     else this.ui.toast(q.t, q.why);
+  },
+  // görevin konusuna götür: bina varsa ona, yoksa İnşa listesinde onu göster
+  questGo(q) {
+    const e = this.eco; let t = q.go;
+    const built = e.done(t), any = e.list(t);
+    if (q.act) {
+      if (t === 'oduncu' && q.t.includes('işçi')) { const b = e.done('oduncu').find((x) => (x.w || 0) < e.slotsOf(x)) || e.w.bld.find((x) => x.lv >= 1 && !x.until && B[x.t].worker && (x.w || 0) < e.slotsOf(x)); if (b) return this.pointTo(b, true); }
+      if (built.length) return this.pointTo(built[0], true);
+      if (any.length) { this.pointTo(any[0], false); this.ui.toast(`${B[t].ad} inşa ediliyor`, 'Bitince buradan devam et', B[t].img); return; }
+    } else if (!e.canBuild(t).ok && any.some((x) => x.until)) {
+      // istenen bina zaten yapılıyor
+      return this.pointTo(any.find((x) => x.until), false);
+    }
+    // yok: önce gereken binayı göster (ör. Süthane için Ahır)
+    const need = B[t].needs; if (need && !e.done(need).length) { this.ui.toast(`Önce ${B[need].ad} gerekli`, `${B[t].ad} için ${B[need].ad} kur`, B[need].img); t = need; }
+    this.ui.panel?.('insa', t);
+  },
+  // binayı ekranda ortala, üstünde ok göster; istenirse panelini aç
+  pointTo(b, open) {
+    const q = this.slotPos(b), k = open ? 4.6 : 0; this.focus(q.x + k, q.z + k); // panel açılacaksa bina ekranın üstünde kalsın
+    this._hedef = { id: b.id, until: this.time + 4 };
+    if (open) setTimeout(() => this.ui.panel?.('bina', b.id), 450);
   },
 };

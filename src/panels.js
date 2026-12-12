@@ -40,8 +40,9 @@ export class Panels {
     setInterval(() => { if (this.cur && !this._typing && !this.el.classList.contains('hidden')) this.render(); }, 500);
   }
   get eco() { return this.g.eco; }
-  open(kind, arg) { this.cur = { kind, arg }; this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.render(); this.sfx.play('pop'); }
-  close() { this.cur = null; this.el.classList.add('hidden'); }
+  open(kind, arg) { this.cur = { kind, arg }; document.body.classList.add('panel-acik'); this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.body.scrollTop = 0; this.render(); this.sfx.play('pop');
+    if (kind === 'insa' && arg) setTimeout(() => document.getElementById('ins-' + arg)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 280); }
+  close() { this.cur = null; document.body.classList.remove('panel-acik'); this.el.classList.add('hidden'); }
   cost(c, mult = 1) {
     return Object.entries(c).map(([k, v]) => { const n = Math.ceil(v * mult), ok = (this.eco.res[k] || 0) >= n; return `<span class="cost ${ok ? '' : 'eksik'}"><img src="${RES[k].img}">${n}</span>`; }).join('') || '<span class="cost">Bedava</span>';
   }
@@ -85,7 +86,8 @@ export class Panels {
       const d = B[t], ok = e.canBuild(t), have = e.list(t).length, lv0 = d.lv[0];
       const time = lv0.time;
       const locked = d.castle > e.w.castle;
-      return `<div class="card ${locked ? 'kilitli' : ''}">
+      const hl = this.cur?.arg === t;
+      return `<div class="card ${locked ? 'kilitli' : ''} ${hl ? 'vurgu' : ''}" id="ins-${t}">${hl ? '<span class="hedef-etiket">👇 Görevin bu</span>' : ''}
         <img class="card-img" src="${d.img}" alt="">
         ${need.has(t) ? '<span class="rozet">🏰 Kale için</span>' : ''}
         <div class="card-in"><b>${d.ad}</b>${have ? `<small>×${have}</small>` : ''}
