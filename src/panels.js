@@ -67,6 +67,7 @@ export class Panels {
     else if (c.kind === 'av') [title, html] = this.vAv(c.arg);
     else if (c.kind === 'etkinlik') [title, html] = this.vEtkinlik();
     else if (c.kind === 'siparis') [title, html] = this.vSiparis();
+    else if (c.kind === 'menu') [title, html] = this.vMenu();
     else if (c.kind === 'cark') [title, html] = this.vCark();
     else if (c.kind === 'karakter') [title, html] = c.arg ? this.vKarakter(c.arg) : this.vKarakterler();
     else if (c.kind === 'bina') { const b = this.eco.byId(+c.arg); if (!b) return this.close(); [title, html] = this.vBina(b.id); }
@@ -458,6 +459,23 @@ export class Panels {
     return h;
   }
   // ---------------- gezgin tüccar
+  // ---------------- Menü: bütün özellikler tek yerde
+  vMenu() {
+    const e = this.eco, g = this.g, A = g._att || {}, now = Date.now(), dot = (on, n) => on ? `<i class="nokta">${n ?? '!'}</i>` : '';
+    const T = [
+      ['siparis', 'img/i-siparis.png', 'Siparişler', e.ordersOpen() ? (e.deliverable() ? `${e.deliverable()} hazır` : 'Müşteriler bekliyor') : 'İki çeşit ürün üretince', A['btn-siparis'], e.deliverable(), !e.ordersOpen()],
+      ['cark', 'img/i-cark.png', 'Şans çarkı', e.wheelFree(now) ? 'Bedava hak hazır!' : 'Yarın yine bedava', A['btn-cark']],
+      ['gunluk', 'img/i-gunluk.png', 'Günlük görevler', A['btn-gunluk'] ? 'Ödül hazır' : 'Her gün yenilenir', A['btn-gunluk'], e.dailyClaimable(now)],
+      ['etkinlik', 'img/i-etkinlik.png', 'Etkinlik', `${e.event.ad || 'Haftanın etkinliği'}`, A['btn-etkinlik']],
+      ['av:', 'img/i-av.png', 'Canavar avı', 'Ordunla canavar avla', false],
+      ['karakter:', 'img/i-kahraman.png', 'Karakterler', A['btn-kahraman'] ? 'Yükseltme var ▲' : 'Kahramanlar ve aksesuarlar', A['btn-kahraman']],
+      ['sefer', 'img/i-ordu.png', 'Ordu ve sefer', A['btn-ordu'] ? 'Terfi var ▲' : 'Asker eğit, sefere çık', A['btn-ordu']],
+      ['giris', 'img/i-takvim.png', 'Giriş takvimi', A.giris ? 'Bugünün ödülü hazır' : '7 günlük ödüller', A.giris],
+    ];
+    if (A['btn-tuccar']) T.unshift(['tuccar', 'img/tuccar.jpg', 'Gezgin tüccar', 'Şimdi pazarda!', true]);
+    return ['Menü', `<div class="menu-grid">${T.map(([k, img, ad, sub, on, n, kilit]) => `<button class="menu-tile ${on ? 'dikkat' : ''} ${kilit ? 'kilitli' : ''}" data-act="ac-menu" data-arg="${k}"><img src="${img}" alt="">${dot(on, n || undefined)}<b>${ad}</b><small>${sub}</small></button>`).join('')}</div>
+      <small>Acil bir şey olunca (hazır sipariş, bedava çark…) kısayolu sağ kenarda da belirir.</small>`];
+  }
   // ---------------- Sipariş panosu
   vSiparis() {
     const e = this.eco, now = Date.now(), O = e.w.orders || [];
@@ -523,6 +541,7 @@ export class Panels {
         g.hud(true); g.ui.save?.(); this.render();
       }, 4300);
     }
+    else if (a === 'ac-menu') { const [k, x] = arg.split(':'); this.open(k, x ?? undefined); return; }
     else if (a === 'pazara') { const p = e.done('pazar')[0]; if (p) { this.open('bina', p.id); return; } }
     else if (a === 'mq') { this.mq = +arg; const i = $('mq-in'); if (i) i.value = ''; }
     else if (a === 'yuk' || a === 'yuk-oto' || a === 'yuk-sifir') {

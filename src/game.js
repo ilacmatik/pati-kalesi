@@ -846,7 +846,17 @@ export class Game {
     const G = e.nextGoal(), hd = $('hedef');
     if (hd.classList.contains('hidden') === !!G) hd.classList.toggle('hidden', !G);
     if (G) { const pc = Math.round(G.p * 100) + '%'; if ($('hedef-p').textContent !== pc) { $('hedef-p').textContent = pc; $('hedef-bar').style.width = pc; } const ad = G.up ? `${G.ad} yükseliyor…` : G.ad; if ($('hedef-ad').textContent !== ad) $('hedef-ad').textContent = ad; hd.classList.toggle('tamam', G.p >= .999); }
-    const tc = !!(e.w.caravan && e.w.caravan.until > Date.now()), tb = $('btn-tuccar'); if (tb.classList.contains('hidden') === tc) tb.classList.toggle('hidden', !tc);
+    // ekran sade kalsın: menüdeki özelliklerden en fazla 2 tanesi (en acil olanlar) kısayol olarak görünür
+    const now = Date.now(), up = (id) => $(id).classList.contains('yukselt'), att = this._att = {
+      'btn-tuccar': !!(e.w.caravan && e.w.caravan.until > now), 'btn-siparis': sn > 0, 'btn-cark': e.wheelFree(now),
+      'btn-gunluk': dn > 0, 'btn-etkinlik': e.eventClaimable(), 'btn-kahraman': up('btn-kahraman'), 'btn-ordu': up('btn-ordu'),
+      'btn-av': false, giris: e.loginReady(now) };
+    const order = ['btn-tuccar', 'btn-siparis', 'btn-cark', 'btn-gunluk', 'btn-etkinlik', 'btn-kahraman', 'btn-ordu'];
+    const show = order.filter((id) => att[id]).slice(0, 2);
+    for (const id of order.concat('btn-av')) { const el = $(id), on = show.includes(id); if (el.classList.contains('kisayol') !== on) el.classList.toggle('kisayol', on); }
+    const rest = Object.entries(att).filter(([id, v]) => v && !show.includes(id)).length, mn = $('menu-n');
+    if (mn.textContent !== String(rest)) mn.textContent = rest; mn.classList.toggle('hidden', !rest);
+    const tc = att['btn-tuccar'], tb = $('btn-tuccar'); if (tb.classList.contains('hidden') === tc) tb.classList.toggle('hidden', !tc);
   }
   raidHud() {
     const R = this.raid, e = this.eco; if (!e) return;

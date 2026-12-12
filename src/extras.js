@@ -188,6 +188,7 @@ export const Extras = {
   eventTiers() { const c = Math.max(1, this.w.castle); return EVENT_TIERS.map((v) => Math.round(v * (1 + .35 * (c - 1)) / 10) * 10); },
   eventReward(i) { const c = Math.max(1, this.w.castle); return [{ konserve: 200 * c, h5: 1 }, { odun: 300 * c, tas: 250 * c, anahtar: 1 }, { demir: 30 * c, peynir: 12 * c, h5: 2 }, { konserve: 600 * c, anahtar: 2, parca: 5 }, { anahtar: 4, parca: 15, h60: 2, konserve: 1200 * c }][i]; },
   evPts(id, n) { const E = this.event; if (E.id !== id || !n) return; this.w.event.pts += n; },
+  eventClaimable() { const E = this.event, t = this.eventTiers(); return t.some((v, i) => E.pts >= v && !E.claimed.includes(i)); },
   claimEvent(i) {
     const E = this.event, t = this.eventTiers();
     if (E.pts < t[i] || E.claimed.includes(i)) return null;
