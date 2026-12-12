@@ -12,8 +12,10 @@ export const RES = {
   peynir: { ad: 'Peynir', img: 'img/r-peynir.png', fiyat: 18, use: 'Akademi araştırmaları' },
   yogurt: { ad: 'Yoğurt', img: 'img/r-yogurt.png', fiyat: 5, use: 'Sefer erzakı: ordu %20 güçlü' },
   demir: { ad: 'Demir', img: 'img/r-demir.png', deger: 10, use: 'Topçu, yüksek seviye yükseltmeler' },
+  kek: { ad: 'Havuçlu Kek', img: 'img/r-kek.png', fiyat: 30, use: 'Siparişlerde çok değerli, pazarda iyi satar' },
+  borek: { ad: 'Balıklı Börek', img: 'img/r-borek.png', fiyat: 45, use: 'Siparişlerde çok değerli, pazarda iyi satar' },
 };
-export const GOODS = ['havuc', 'marul', 'balik', 'sut', 'peynir', 'yogurt'];
+export const GOODS = ['havuc', 'marul', 'balik', 'sut', 'peynir', 'yogurt', 'kek', 'borek'];
 // Pazar takası: AoE gibi; aldıkça fiyat artar, sattıkça düşer, zamanla normale döner
 export const TRADE = ['odun', 'tas', 'demir', ...GOODS];
 export const MKT = { lot: 10, buyMul: 1.6, step: .04, min: .4, max: 3, back: .97 };
@@ -125,6 +127,32 @@ export const B = {
     desc: 'Yumak mancınıkları kalabalığı ve bossları dağıtır. Demir ister.',
     lv: [{ cost: { konserve: 400, odun: 300, tas: 200 }, time: 300 }, { cost: { konserve: 700, odun: 450, tas: 350, demir: 40 }, time: 700 }, { cost: { konserve: 1200, odun: 700, tas: 500, demir: 100 }, time: 1400 }],
   },
+  firin: {
+    ad: 'Fırın', img: 'img/b-firin.jpg', castle: 3, worker: 'sutcu', needs: 'suthane',
+    desc: 'Havuçlu kek ve balıklı börek pişirir: siparişlerin ve pazarın en değerli ürünleri.',
+    craft: { kek: { in: { sut: 2, havuc: 3 }, time: 90 }, borek: { in: { balik: 3, peynir: 1 }, time: 140 } }, slots: [1, 1, 1], buf: [10, 20, 40],
+    lv: [{ cost: { konserve: 600, odun: 300, tas: 250 }, time: 400 }, { cost: { konserve: 1000, odun: 500, tas: 400 }, time: 900 }, { cost: { konserve: 1700, odun: 800, tas: 650, demir: 40 }, time: 1800 }],
+  },
+  iksir: {
+    ad: 'İksirhane', img: 'img/b-iksir.jpg', castle: 3,
+    desc: 'Kedi otu iksirleri demler: bereket (üretim ×2), çeviklik (eğitim ×2) ve kalkan (kapı canı +%50). Her biri 30 dakika sürer.',
+    lv: [{ cost: { konserve: 800, odun: 350, tas: 300, demir: 20 }, time: 500 }, { cost: { konserve: 1300, odun: 600, tas: 500, demir: 40 }, time: 1100 }, { cost: { konserve: 2100, odun: 900, tas: 800, demir: 70 }, time: 2000 }],
+  },
+  anit: {
+    ad: 'Kraliyet Anıtı', img: 'img/b-anit.jpg', castle: 3,
+    desc: 'Kral Tekir\'in dev heykeli. Her seviye bütün üretime ve orduya kalıcı +%3 verir. Pahalıdır: biriken konserveyi değerlendir.',
+    lv: [{ cost: { konserve: 3000, tas: 600 }, time: 600 }, { cost: { konserve: 6000, tas: 1000 }, time: 1200 }, { cost: { konserve: 11000, tas: 1600, demir: 80 }, time: 2400 }],
+  },
+  banka: {
+    ad: 'Kedi Bankası', img: 'img/b-banka.jpg', castle: 3,
+    desc: 'Konserveni yatır, saat saat faiz kazansın. Seviye arttıkça faiz ve kasa büyür.',
+    lv: [{ cost: { konserve: 1000, odun: 400, tas: 400 }, time: 500 }, { cost: { konserve: 1800, odun: 700, tas: 650 }, time: 1100 }, { cost: { konserve: 3000, odun: 1100, tas: 1000, demir: 50 }, time: 2200 }],
+  },
+  liman: {
+    ad: 'Liman', img: 'img/b-liman.jpg', castle: 3, region: 'gol',
+    desc: 'Gemini uzak adalara gönder: balık, egzotik mallar, kahraman parçası ve hazine getirir.',
+    lv: [{ cost: { konserve: 1200, odun: 700, tas: 300 }, time: 600 }, { cost: { konserve: 2000, odun: 1100, tas: 500 }, time: 1300 }, { cost: { konserve: 3400, odun: 1700, tas: 800, demir: 60 }, time: 2600 }],
+  },
   akademi: {
     ad: 'Akademi', img: 'img/b-akademi.jpg', castle: 3,
     desc: 'Araştırmalar burada yapılır: daha hızlı üretim, daha güçlü askerler, daha sağlam kale.',
@@ -171,6 +199,11 @@ export const SLOTS = {
   demir: [[34.5, 31, 3, 'dag']],
   salon: [[-12, 14, 3]],
   zindan: [[16, 22, 3]],
+  firin: [[-21.5, 16, 3]],
+  banka: [[18, 28, 3]],
+  anit: [[27, 20, 3]],
+  iksir: [[23.5, 9, 3]],
+  liman: [[1.5, 37.5, 3, 'gol']],
 };
 // kale içi merkezdeki ana yapı (dokununca Kale paneli)
 export const KEEP = { x: 1.2, z: -1.2 }; // kalenin merkezindeki ana yapı
@@ -211,6 +244,11 @@ export const xpNeed = (lvl) => 50 + lvl * 40;
 
 // Her binanın kısa "ne işe yarar" açıklaması (İnşa kartlarında)
 export const WHAT = {
+  firin: 'Kek ve börek pişirir.',
+  iksir: 'Güçlendirme iksirleri demler.',
+  anit: 'Kalıcı bonus veren dev heykel.',
+  banka: 'Konserveye faiz işletir.',
+  liman: 'Adalara gemi seferi.',
   oduncu: 'Odun üretir. Her şeyin temeli.',
   demir: 'Dağdan demir çıkarır.',
   salon: 'Kahraman kedileri toplar ve güçlendirir.',
@@ -384,6 +422,9 @@ export const LOGIN = [
   (c) => ({ anahtar: 3, parca: 10, konserve: 500 * c, demir: 40 * c }),
 ];
 export const ITEMS = {
+  ib: { ad: 'Bereket İksiri', img: 'img/i-iksir-bereket.png' },
+  ic: { ad: 'Çeviklik İksiri', img: 'img/i-iksir-ceviklik.png' },
+  ik: { ad: 'Kalkan İksiri', img: 'img/i-iksir-kalkan.png' },
   anahtar: { ad: 'Altın Anahtar', img: 'img/i-anahtar.png' },
   h5: { ad: '5 dk hızlandırma', img: 'img/i-hizlan.png' },
   h60: { ad: '1 saat hızlandırma', img: 'img/i-hizlan.png' },
@@ -484,4 +525,19 @@ export const PRESTIGE = {
     miras: { ad: 'Miras', ico: '🎁', desc: 'Yeni krallık 800 konserve, 200 odun, 150 taşla başlar (seviye başı)', per: 1, max: 10 },
   },
   cost: (lv) => lv + 1,                              // bir sonraki seviyenin Altın Pati bedeli
+};
+
+// ---------------- İksirler (30 dk) ----------------
+export const POTIONS = {
+  bereket: { ad: 'Bereket İksiri', img: 'img/i-iksir-bereket.png', desc: 'Bütün üretim ×2', in: { marul: 30, peynir: 6 }, time: 300, dur: 1800 },
+  ceviklik: { ad: 'Çeviklik İksiri', img: 'img/i-iksir-ceviklik.png', desc: 'Asker eğitimi ×2 hızlı', in: { havuc: 30, yogurt: 10 }, time: 300, dur: 1800 },
+  kalkan: { ad: 'Kalkan İksiri', img: 'img/i-iksir-kalkan.png', desc: 'Kapı canı +%50', in: { balik: 25, demir: 10 }, time: 300, dur: 1800 },
+};
+// ---------------- Banka ----------------
+export const BANK = { rate: (lv) => .02 + .006 * (lv - 1), maxH: 24, cap: (lv) => Math.round(4000 * Math.pow(1.6, lv - 1)) };
+// ---------------- Liman seferleri ----------------
+export const ISLANDS = {
+  balik: { ad: 'Balık Adası', img: 'img/ada-balik.jpg', time: 3600, cost: { konserve: 150, yogurt: 5 }, rew: (lv) => ({ balik: 80 + 20 * lv, konserve: 250 + 80 * lv }), rare: { anahtar: .15 } },
+  baharat: { ad: 'Baharat Adası', img: 'img/ada-baharat.jpg', time: 3 * 3600, cost: { konserve: 400, yogurt: 10, borek: 2 }, rew: (lv) => ({ konserve: 900 + 250 * lv, demir: 30 + 8 * lv, kek: 4 }), rare: { parca: .5, anahtar: .3 } },
+  hazine: { ad: 'Hazine Adası', img: 'img/ada-hazine.jpg', time: 8 * 3600, cost: { konserve: 1000, yogurt: 20, kek: 4 }, rew: (lv) => ({ konserve: 3000 + 900 * lv, demir: 80 + 20 * lv }), rare: { parca: 1, anahtar: .8, h60: .6 } },
 };

@@ -548,3 +548,18 @@ body.panel-acik #gorev { display: none; } /* panel açıkken harita görünsün 
 .perk .ico { font-size: 24px; text-align: center; } .perk span:nth-child(2) { display: flex; flex-direction: column; min-width: 0; } .perk b small { opacity: .6; font-weight: 700; } .perk small { font-size: 11.5px; opacity: .8; }
 b.iyi { color: #1f7a2a; }
 .yakinda.genis { max-height: 170px; width: 100%; object-fit: cover; }
+/* iksirhane ve liman kartları */
+.ikon32 { width: 32px; height: 32px; object-fit: contain; flex: none; }
+.iksirler, .adalar { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.iksir { display: grid; grid-template-columns: 52px minmax(0,1fr); column-gap: 10px; row-gap: 3px; align-items: center; padding: 8px; border-radius: 14px; background: rgba(0,0,0,.04); border: 2px solid transparent; }
+.iksir.aktif { border-color: #a46cff; background: #f3ecff; }
+.iksir > img { grid-row: 1 / 6; width: 52px; height: 52px; object-fit: contain; }
+.iksir b { font-size: 14px; } .iksir small { font-size: 11.5px; opacity: .8; }
+.iksir .sure { font-size: 12px; font-weight: 900; color: #6b2fd0; }
+.costs { display: flex; flex-wrap: wrap; gap: 4px; }
+.row2 { display: flex; gap: 6px; flex-wrap: wrap; }
+.ada { display: grid; grid-template-columns: 70px minmax(0,1fr); gap: 10px; align-items: start; padding: 8px; border-radius: 14px; background: rgba(0,0,0,.04); }
+.ada > img { width: 70px; height: 70px; border-radius: 12px; object-fit: cover; }
+.ada > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ada small { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; font-size: 11.5px; }
+.ada .btn { align-self: flex-start; }

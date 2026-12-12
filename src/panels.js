@@ -1,8 +1,8 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld } from './economy.js?v=42';
-import { TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=42';
-import { LV, castleName, castleImg } from './levels.js?v=42';
-import { fmtTime } from './economy.js?v=42';
+import { newWorld } from './economy.js?v=43';
+import { POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=43';
+import { LV, castleName, castleImg } from './levels.js?v=43';
+import { fmtTime } from './economy.js?v=43';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan'];
@@ -172,6 +172,30 @@ export class Panels {
             <button class="btn kucuk2 ikincil" data-act="yuk-oto" ${sel ? '' : 'disabled'}>Otomatik</button>
             <button class="btn kucuk2 ikincil" data-act="yuk-sifir">Boşalt</button></div>
           <div class="row"><span>Kazanç: <b>${L?.value || 0}</b> konserve</span><button class="btn" data-act="gonder" ${L?.value ? '' : 'disabled'}>🐴 Gönder</button></div>`}</div>`;
+    }
+    if (b.t === 'iksir' && b.lv > 0 && !b.until) {
+      h += `<div class="sec"><b>🧪 Kazan</b>${b.brew ? `<div class="row"><img class="ikon32" src="${POTIONS[b.brew.id].img}"><span>${POTIONS[b.brew.id].ad} demleniyor: <b>${fmtTime((b.brew.until - now) / 1000)}</b></span></div>` : '<small>Bir iksir seç, kazana koy. İksirler çantana gelir; istediğin an iç.</small>'}
+        <div class="iksirler">${Object.entries(POTIONS).map(([id, P]) => { const it = e.potionItem[id], n = e.item(it), on = e.buff(id, now);
+          return `<div class="iksir ${on ? 'aktif' : ''}"><img src="${P.img}" alt=""><b>${P.ad}</b><small>${P.desc} · 30 dk</small>${on ? `<span class="sure">Etkin · ${fmtTime(e.buffLeft(id, now))}</span>` : ''}
+            <div class="costs">${Object.entries(P.in).map(([k, v]) => `<span class="cost ${e.res[k] >= v ? '' : 'eksik'}"><img src="${RES[k].img}">${v}</span>`).join('')}</div>
+            <div class="row2"><button class="btn kucuk2 ikincil" data-act="demle" data-arg="${b.id}:${id}" ${b.brew || !e.canAfford(P.in) ? 'disabled' : ''}>Demle · ${fmtTime(e.brewTime(b, id))}</button>
+            <button class="btn kucuk2" data-act="ic" data-arg="${id}" ${n ? '' : 'disabled'}>İç (${n})</button></div></div>`; }).join('')}</div></div>`;
+    }
+    if (b.t === 'anit' && b.lv > 0) {
+      h += `<div class="sec"><b>🗿 Anıtın gücü</b><div class="row"><span>Bütün üretim ve ordu</span><b class="iyi">+%${b.lv * 3}</b></div><small>Her yükseltme kalıcı +%3 daha verir. Seviye sınırı yok: krallığın büyüdükçe anıt da büyür.</small></div>`;
+    }
+    if (b.t === 'banka' && b.lv > 0 && !b.until) {
+      const K = e.bank, it = e.bankInterest(now), cap = e.bankCap(), r = BANK.rate(b.lv);
+      h += `<div class="sec"><b>🏦 Kasa</b><div class="row"><span>Yatırılan</span><b>${K.amt} / ${cap}</b></div><div class="row"><span>Biriken faiz (saatte %${(r * 100).toFixed(1)}, en çok ${BANK.maxH} sa)</span><b class="iyi">+${it}</b></div>
+        <div class="row">${[500, 2000].map((n) => `<button class="btn kucuk2 ikincil" data-act="yatir" data-arg="${n}" ${e.res.konserve >= 1 && K.amt < cap ? '' : 'disabled'}>+${n} yatır</button>`).join('')}<button class="btn kucuk2 ikincil" data-act="yatir" data-arg="999999999" ${e.res.konserve >= 1 && K.amt < cap ? '' : 'disabled'}>Hepsini</button></div>
+        <button class="btn" data-act="cek" ${K.amt ? '' : 'disabled'}>💰 Çek · ${K.amt + it} konserve</button><small>Yatırırken biriken faiz kasaya eklenir. Faiz ${BANK.maxH} saatte durur: arada bir uğra.</small></div>`;
+    }
+    if (b.t === 'liman' && b.lv > 0 && !b.until) {
+      const S = e.w.ship;
+      h += `<div class="sec"><b>⛵ Gemi seferleri</b>${S ? `<div class="row"><img class="ikon32" src="${ISLANDS[S.id].img}"><span>${ISLANDS[S.id].ad} yolunda: <b>${fmtTime((S.until - now) / 1000)}</b></span></div>` : '<small>Bir ada seç; gemi dönünce ganimet depoya gelir.</small>'}
+        <div class="adalar">${Object.entries(ISLANDS).map(([id, I]) => `<div class="ada"><img src="${I.img}" alt=""><div><b>${I.ad}</b><small>${fmtTime(Math.round(I.time * Math.max(.5, 1 - .05 * (b.lv - 1))))} · ganimet: ${this.odul(I.rew(b.lv))}${Object.keys(I.rare).map((k) => `<span class="cost bonus"><img src="${(ITEMS[k] || RES[k]).img}">?</span>`).join('')}</small>
+          <div class="costs">${Object.entries(I.cost).map(([k, v]) => `<span class="cost ${e.res[k] >= v ? '' : 'eksik'}"><img src="${RES[k].img}">${v}</span>`).join('')}</div>
+          <button class="btn kucuk2" data-act="gemi" data-arg="${id}" ${S || !e.canAfford(I.cost) ? 'disabled' : ''}>Yola çıkar</button></div></div>`).join('')}</div></div>`;
     }
     if (b.t === 'depo') {
       h += `<div class="sec"><b>Depoda (her biri en çok ${e.cap})</b><div class="grid">${['odun', 'tas', 'demir', ...GOODS].map((k) => `<span class="cost ${e.res[k] >= e.cap ? 'eksik' : ''}"><img src="${RES[k].img}">${Math.floor(e.res[k])}</span>`).join('')}</div>
@@ -589,6 +613,11 @@ export class Panels {
         this.render();
       }, 2200);
     }
+    else if (a === 'demle') { const [id, p] = arg.split(':'); const r = e.brew(e.byId(+id), p, now); if (r.ok) this.sfx.play('drop'); else g.ui.toast(r.why); }
+    else if (a === 'ic') { const r = e.drink(arg, now); if (r.ok) { this.sfx.play('levelup'); g.ui.toast(`${POTIONS[arg].ad} içildi!`, `${POTIONS[arg].desc} · 30 dakika`, POTIONS[arg].img); if (arg === 'kalkan') g.refreshGate?.(); g.ui.save?.(); } else g.ui.toast(r.why); }
+    else if (a === 'yatir') { const r = e.deposit(+arg, now); if (r.ok) { this.sfx.play('coin'); g.hud(true); g.ui.save?.(); } else g.ui.toast(r.why); }
+    else if (a === 'cek') { const r = e.withdraw(now); if (r.ok) { this.sfx.play('win'); g.ui.toast('Bankadan çekildi', `+${r.tot} konserve (${r.it} faiz)`, 'img/konserve.png'); g.hud(true); g.ui.save?.(); } else g.ui.toast(r.why); }
+    else if (a === 'gemi') { const r = e.sendShip(arg, now); if (r.ok) { this.sfx.play('cart'); g.ui.toast('Gemi yola çıktı!', `${ISLANDS[arg].ad} · ${fmtTime(r.t)}`, ISLANDS[arg].img); g.hud(true); g.ui.save?.(); } else g.ui.toast(r.why); }
     else if (a === 'kule-hak') { const r = e.buyTowerTry(now); if (!r.ok) g.ui.toast(r.why); else { this.sfx.play('coin'); g.hud(true); } }
     else if (a === 'perk') { const r = e.buyPerk(arg); if (r.ok) { this.sfx.play('levelup'); g.ui.save?.(); } else g.ui.toast(r.why); }
     else if (a === 'krallik-devret') {

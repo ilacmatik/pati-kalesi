@@ -1,5 +1,5 @@
 // Pati Kalesi — sonsuz seviye formülleri. Tablolardaki ilk seviyeler elle ayarlı, sonrası formülle büyür.
-import { B, STORE_CAP, CASTLE, ERAS, ROTATE_REQ, MAX_LV, MAX_CASTLE } from './data.js?v=42';
+import { B, STORE_CAP, CASTLE, ERAS, ROTATE_REQ, MAX_LV, MAX_CASTLE } from './data.js?v=43';
 
 const grow = (arr, i, mul) => (i < arr.length ? arr[i] : Math.round(arr[arr.length - 1] * Math.pow(mul, i - arr.length + 1)));
 const r5 = (v) => (v < 50 ? Math.round(v) : Math.round(v / 5) * 5);

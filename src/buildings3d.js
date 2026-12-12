@@ -1,6 +1,6 @@
 // Pati Kalesi — krallık binaları, işçi kediler, inek, at arabası (hepsi kodla)
 import * as THREE from 'three';
-import { merge, P, S, C, B, K, Cap, T, vcMat, mesh, buildCat, rockGeo, treeGeo, COL, blobShadow } from './models.js?v=42';
+import { merge, P, S, C, B, K, Cap, T, vcMat, mesh, buildCat, rockGeo, treeGeo, COL, blobShadow } from './models.js?v=43';
 
 const MAT = vcMat();
 const grp = (x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); return g; };
@@ -25,7 +25,7 @@ function patchTex(kind) {
   for (let i = 0; i < 260; i++) { const a = r() * 6.28, d = r() * 100, px = 128 + Math.cos(a) * d, py = 128 + Math.sin(a) * d; x.fillStyle = `rgba(${col.map((v) => v + (r() < .5 ? -30 : 25))},${.35 * (1 - d / 120)})`; x.beginPath(); x.ellipse(px, py, 2 + r() * 6, 1.5 + r() * 4, r() * 3, 0, 6.28); x.fill(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return (_patch[kind] = t);
 }
-const GROUND = { salon: 'tas', zindan: 'tas', demir: 'tas', kisla: 'kum', okcu: 'toprak', topcu: 'toprak', akademi: 'tas', revir: 'kum', tarla: 'toprak', oduncu: 'toprak', tasocagi: 'tas', ahir: 'toprak', pazar: 'kum', balikci: 'kum', depo: 'kum', kedievi: 'kum', suthane: 'tas', yardimci: 'kum', kule: 'kum' };
+const GROUND = { firin: 'tas', iksir: 'toprak', anit: 'tas', banka: 'tas', liman: 'kum', salon: 'tas', zindan: 'tas', demir: 'tas', kisla: 'kum', okcu: 'toprak', topcu: 'toprak', akademi: 'tas', revir: 'kum', tarla: 'toprak', oduncu: 'toprak', tasocagi: 'tas', ahir: 'toprak', pazar: 'kum', balikci: 'kum', depo: 'kum', kedievi: 'kum', suthane: 'tas', yardimci: 'kum', kule: 'kum' };
 let _tuft;
 export function groundPatch(t, size) {
   const g = grp(), s = size * 2.6;
@@ -168,6 +168,56 @@ const BUILD = {
     for (let i = 0; i < 4; i++) p.push(P(S(.22, 8, 6), [0x3c5daa, 0x2b4683][i % 2], [-1.3 + (i % 2) * .4, .22 + Math.floor(i / 2) * .36, .9]));
     return M(p);
   },
+  firin(lv) {
+    const p = [P(B(2.2, .18, 1.9), 0xb5a58c, [0, .09, 0]), P(B(1.8, 1.2, 1.4), 0xf3dcb4, [0, .78, -.15]), P(K(1.45, .9, 4), 0xc0442c, [0, 1.83, -.15], [0, Math.PI / 4, 0], [1.05, 1, .85])];
+    // tuğla fırın kubbesi ve bacası
+    p.push(P(new THREE.SphereGeometry(.55, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), 0xb5532d, [-.55, .18, .75]), P(B(.32, .26, .05), 0x2a1a12, [-.55, .3, 1.27]), P(C(.14, .16, .9, 8), 0x9c4a2a, [.55, 2.1, -.5]));
+    // tezgah, ekmekler, kek
+    p.push(P(B(.9, .45, .45), 0xc08a50, [.55, .4, .75]), P(S(.14, 8, 6), 0xe0a050, [.35, .72, .75], [0, 0, 0], [1.4, .8, 1]), P(S(.14, 8, 6), 0xe0a050, [.7, .72, .7], [0, 0, 0], [1.4, .8, 1]), P(C(.16, .16, .14, 12), 0xf6e2b0, [.75, .7, .92]), P(C(.17, .17, .03, 12), 0xf08a2c, [.75, .78, .92]));
+    p.push(P(B(.45, .65, .05), 0x6e4325, [0, .5, .56]), ...flag(.95, -.9, 1.9, 0xf08a2c));
+    if (lv >= 2) p.push(P(B(.6, .06, .6), 0xd9343c, [-.4, 1.25, .58], [.35, 0, 0]));
+    if (lv >= 3) p.push(P(S(.12, 8, 6), COL.gold, [0, 2.4, -.15]));
+    return M(p);
+  },
+  iksir(lv) {
+    const p = [P(C(1.1, 1.15, .16, 14), 0x8e909a, [0, .08, 0]), P(C(.85, .9, 1.5, 12), 0xb79ad8, [0, .9, -.1]), P(K(1.1, 1.6 + lv * .15, 12), 0x5b2d8a, [0, 2.45 + lv * .07, -.1], [0, 0, .08])];
+    p.push(P(S(.12, 8, 6), 0xffe066, [.08, 3.3 + lv * .15, -.1]), P(B(.4, .6, .05), 0x3e2456, [0, .5, .76]), P(B(.3, .3, .04), 0x8fe3ff, [.5, 1.15, .62], [0, .5, 0]));
+    // kazan + yeşil iksir
+    p.push(P(new THREE.SphereGeometry(.42, 14, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), 0x2a2a2e, [-.75, .45, .85]), P(C(.38, .38, .04, 14), 0x6dff7a, [-.75, .44, .85]));
+    for (const [x, c] of [[.6, 0xff5fa2], [.8, 0x4fc3ff], [1.0, 0xffd23f]]) p.push(P(C(.08, .1, .28, 8), c, [x, .3, .95]), P(C(.03, .03, .08, 6), 0xf6f6f2, [x, .48, .95]));
+    return M(p);
+  },
+  anit(lv) {
+    const s = .8 + lv * .25, p = [P(B(2.4, .25, 2.4), 0xb9b4aa, [0, .12, 0]), P(B(1.8, .35, 1.8), 0xcfcac0, [0, .42, 0]), P(B(1.2, .6, 1.2), 0xe2ddd2, [0, .9, 0])];
+    const g = COL.gold, y = 1.2;
+    // altın kral kedi heykeli
+    p.push(P(S(.42 * s, 12, 10), g, [0, y + .5 * s, 0], [0, 0, 0], [1, 1.15, .9]), P(S(.33 * s, 12, 10), g, [0, y + 1.15 * s, .05]));
+    for (const x of [-1, 1]) p.push(P(K(.11 * s, .24 * s, 6), g, [x * .2 * s, y + 1.43 * s, .02]));
+    for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; p.push(P(K(.05 * s, .16 * s, 6), 0xffe9a3, [Math.sin(a) * .17 * s, y + 1.55 * s, Math.cos(a) * .17 * s])); }
+    p.push(P(C(.2 * s, .2 * s, .05, 12), 0xffe9a3, [0, y + 1.47 * s, 0]), P(C(.04, .04, 1.1 * s, 6), 0xd9d9d9, [.42 * s, y + .7 * s, .1], [0, 0, -.25]), P(C(.13 * s, .02, .3 * s, 8), g, [-.3 * s, y + .3 * s, .3], [1.2, 0, 0]));
+    for (const [x, z] of [[-1.05, 1.05], [1.05, 1.05], [-1.05, -1.05], [1.05, -1.05]]) p.push(P(C(.06, .06, .9, 6), 0x7a4e2a, [x, .5, z]), P(S(.11, 8, 6), 0xffd25a, [x, 1.0, z]));
+    return M(p);
+  },
+  banka(lv) {
+    const p = [P(B(2.4, .22, 1.9), 0xb9b4aa, [0, .11, 0]), P(B(2.2, .14, 1.7), 0xd8d3c8, [0, .29, 0]), P(B(1.9, 1.3, 1.2), 0xf2ece0, [0, 1.0, -.2])];
+    for (const x of [-.8, -.27, .27, .8]) p.push(P(C(.1, .11, 1.3, 10), 0xffffff, [x, 1.0, .6]));
+    p.push(P(B(2.1, .15, 1.5), 0xd8d3c8, [0, 1.72, 0]), P(K(1.25, .55, 3), 0xe8e2d6, [0, 2.06, .1], [0, Math.PI / 2, Math.PI / 2], [1, 1.7, .55]));
+    p.push(P(C(.32, .32, .07, 18), COL.gold, [0, 2.05, .74], [Math.PI / 2, 0, 0]), P(C(.2, .2, .02, 14), 0xf6d77a, [0, 2.05, .78], [Math.PI / 2, 0, 0]), P(B(.45, .8, .05), 0x6e4325, [0, .76, .42]));
+    for (const [x, z] of [[1.25, .85], [-1.25, .85]]) p.push(P(C(.14, .14, .06, 12), COL.gold, [x, .38, z]), P(C(.14, .14, .06, 12), COL.gold, [x, .45, z]));
+    return M(p);
+  },
+  liman(lv) {
+    const p = [];
+    for (let i = 0; i < 6; i++) p.push(P(B(.42, .08, 2.6), i % 2 ? 0xb98a55 : 0xc99a5e, [-1.05 + i * .42, .3, .6]));
+    for (const [x, z] of [[-1.2, -.6], [1.2, -.6], [-1.2, 1.8], [1.2, 1.8], [0, 1.8]]) p.push(P(C(.08, .09, .9, 6), 0x7a4e2a, [x, .1, z]));
+    // küçük deniz feneri
+    p.push(P(C(.3, .4, 1.8, 10), 0xffffff, [-1.0, 1.2, -.5]), P(C(.31, .33, .3, 10), 0xd9343c, [-1.0, 1.3, -.5]), P(C(.22, .22, .3, 10), 0xffe066, [-1.0, 2.25, -.5]), P(K(.32, .35, 10), 0xd9343c, [-1.0, 2.58, -.5]));
+    // yelkenli
+    const bx = .9, bz = 1.4;
+    p.push(P(B(.7, .32, 1.5), 0x8a5a35, [bx, .2, bz]), P(K(.35, .5, 4), 0x8a5a35, [bx, .2, bz + .95], [Math.PI / 2, Math.PI / 4, 0], [1, 1, .65]), P(C(.04, .04, 1.6, 6), 0x7a4e2a, [bx, 1.15, bz]), P(B(.04, .9, .8), 0xfffaf0, [bx + .03, 1.2, bz - .05]), P(B(.3, .18, .02), 0x3b6fd0, [bx, 1.95, bz]));
+    for (const x of [-.4, .1]) p.push(P(C(.18, .2, .3, 10), 0x9c6a3a, [x, .5, -.3]));
+    return M(p);
+  },
   akademi(lv) {
     const p = [P(B(2.2, .18, 2.0), 0x9a9ca3, [0, .09, 0]), P(B(1.9, 1.3, 1.6), 0xe8dcc6, [0, .83, 0]), P(new THREE.SphereGeometry(.85, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), 0x3b6fd0, [0, 1.48, 0])];
     for (const x of [-.7, -.23, .23, .7]) p.push(P(C(.08, .08, 1.3, 8), 0xffffff, [x, .83, .85]));
@@ -205,7 +255,7 @@ const BUILD = {
     return M(p);
   },
 };
-export const BUILD_SIZE = { kedievi: 1.1, depo: 1.5, oduncu: 1.3, tasocagi: 1.4, balikci: 1.2, tarla: 1.8, pazar: 1.3, ahir: 1.6, suthane: 1.3, yardimci: 1.2, kule: .8, demir: 1.4, kisla: 1.6, okcu: 1.6, topcu: 1.5, akademi: 1.5, revir: 1.3, salon: 1.6, zindan: 1.2 };
+export const BUILD_SIZE = { kedievi: 1.1, depo: 1.5, oduncu: 1.3, tasocagi: 1.4, balikci: 1.2, tarla: 1.8, pazar: 1.3, ahir: 1.6, suthane: 1.3, yardimci: 1.2, kule: .8, demir: 1.4, kisla: 1.6, okcu: 1.6, topcu: 1.5, akademi: 1.5, revir: 1.3, salon: 1.6, zindan: 1.2, firin: 1.3, iksir: 1.2, anit: 1.4, banka: 1.4, liman: 1.6 };
 export const BUILD_ROT = { balikci: Math.PI, tarla: 0, ahir: 0 };
 
 // 2.5D: Flow'dan çizilmiş bina görselleri (seviye kademesine göre). Olmayan binalar 3D modelle kalır.

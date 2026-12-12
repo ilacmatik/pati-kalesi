@@ -1,8 +1,8 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS } from './data.js?v=42';
-import { LV, castleName, castleStep, maxKule } from './levels.js?v=42';
-import { Extras } from './extras.js?v=42';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS } from './data.js?v=43';
+import { LV, castleName, castleStep, maxKule } from './levels.js?v=43';
+import { Extras } from './extras.js?v=43';
 
 const STAR_NEED_1 = 10;
 const OFFLINE_MAX = 8 * 3600e3;
@@ -23,6 +23,7 @@ export class Economy {
   constructor(world, now = Date.now()) {
     this.w = world || newWorld(now);
     this.events = []; // { type, ... } — oyun 3D tarafında okur
+    for (const k in RES) this.w.res[k] ??= 0; // yeni eklenen kaynaklar eski kayıtlarda da olsun
     this.away = null;
   }
   emit(type, o = {}) { this.events.push({ type, ...o }); }
@@ -239,7 +240,7 @@ export class Economy {
     const d = B[b.t]; const r = d.craft[item];
     b.q = b.q || [];
     if (b.q.length >= LV.queue(b.lv)) return { ok: false, why: 'Sıra dolu' };
-    if (!this.canAfford(r.in)) return { ok: false, why: 'Süt yetmiyor', cost: true };
+    if (!this.canAfford(r.in)) return { ok: false, why: 'Malzeme yetmiyor', cost: true };
     this.pay(r.in);
     const startAt = b.q.length ? b.q.at(-1).until : now;
     b.q.push({ k: item, until: Math.max(startAt, now) + r.time * 1000 });
@@ -571,7 +572,7 @@ export class Economy {
     }
     if (w.march && w.march.until <= now) { const m = w.march; w.march = null; this.resolveMarch(m); }
     this.caravanTick(now);
-    this.huntTick(now);
+    this.huntTick(now); this.extraTick(now);
   }
 
   // ---------- Kahramanlar ----------
