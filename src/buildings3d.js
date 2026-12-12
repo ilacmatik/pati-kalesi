@@ -211,7 +211,7 @@ export const BUILD_ROT = { balikci: Math.PI, tarla: 0, ahir: 0 };
 // 2.5D: Flow'dan çizilmiş bina görselleri (seviye kademesine göre). Olmayan binalar 3D modelle kalır.
 // w: görselin dünya genişliği, front: binanın ortasından kameraya doğru pano uzaklığı
 export const SPRITES = {
-  kedievi: { imgs: ['img/b3-kedievi-1.png'], w: 3.4, front: 1.0 },
+  // kedievi: { imgs: ['img/b3-kedievi-1.png'], w: 3.4, front: 1.0 }, // şimdilik kapalı (eski 3D model)
 };
 const SPR_TEX = {};
 const CAM_ELEV = Math.atan2(1.72, Math.SQRT2); // oyun kamerasının yükseklik açısı
