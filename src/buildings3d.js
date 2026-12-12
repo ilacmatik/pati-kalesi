@@ -208,6 +208,27 @@ const BUILD = {
 export const BUILD_SIZE = { kedievi: 1.1, depo: 1.5, oduncu: 1.3, tasocagi: 1.4, balikci: 1.2, tarla: 1.8, pazar: 1.3, ahir: 1.6, suthane: 1.3, yardimci: 1.2, kule: .8, demir: 1.4, kisla: 1.6, okcu: 1.6, topcu: 1.5, akademi: 1.5, revir: 1.3, salon: 1.6, zindan: 1.2 };
 export const BUILD_ROT = { balikci: Math.PI, tarla: 0, ahir: 0 };
 
+// 2.5D: Flow'dan çizilmiş bina görselleri (seviye kademesine göre). Olmayan binalar 3D modelle kalır.
+// w: görselin dünya genişliği, front: binanın ortasından kameraya doğru pano uzaklığı
+export const SPRITES = {
+  kedievi: { imgs: ['img/b3-kedievi-1.png'], w: 3.4, front: 1.0 },
+};
+const SPR_TEX = {};
+const CAM_ELEV = Math.atan2(1.72, Math.SQRT2); // oyun kamerasının yükseklik açısı
+export function spriteMesh(t, lv) {
+  const S = SPRITES[t]; if (!S) return null;
+  const src = S.imgs[Math.min(S.imgs.length - 1, Math.floor((Math.max(1, lv) - 1) / 10))];
+  let tex = SPR_TEX[src];
+  if (!tex) { tex = SPR_TEX[src] = new THREE.TextureLoader().load(src, (tx) => { tx.userData.ready = true; for (const f of tx.userData.cb || []) f(); }); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; }
+  const mat = new THREE.MeshBasicMaterial({ map: tex, alphaTest: .5, transparent: false });
+  const geo = new THREE.PlaneGeometry(1, 1); geo.translate(0, .5, 0); // alt kenar yerde
+  const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.userData.sprite = S;
+  const fit = () => { const im = tex.image; if (!im?.width) return; m.scale.set(S.w, S.w * im.height / im.width / Math.cos(CAM_ELEV), 1); };
+  if (tex.image?.width) fit(); else (tex.userData.cb ??= []).push(fit);
+  // kameraya (yatayda) dön: kamera (1, ., 1) yönünde
+  m.rotation.y = Math.PI / 4; m.position.set(S.front * Math.SQRT1_2, 0, S.front * Math.SQRT1_2);
+  const g = new THREE.Group(); g.add(m); return g;
+}
 export function buildingMesh(t, lv) { return BUILD[t](Math.max(1, Math.min(lv, t === 'depo' ? 5 : 3))); }
 
 // inşaat iskelesi (ilerleme ile yükselir)

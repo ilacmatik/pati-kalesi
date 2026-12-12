@@ -6,7 +6,7 @@ import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT
 import { LV, castleName, castleImg, era } from './levels.js';
 import { ERAS } from './data.js';
 import { Economy, newWorld, fmtTime } from './economy.js';
-import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch } from './buildings3d.js';
+import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js';
 import { LEVELS, GATE_HALF } from './world.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -167,14 +167,15 @@ export const Kingdom = {
     r.pos = V(x, 0, z); r.lv = b.lv; r.site = !!b.until;
     if (r.group) this.scene.remove(r.group);
     const g = r.group = new THREE.Group(); g.position.set(x, 0, z); this.scene.add(g);
-    g.add(groundPatch(t, BUILD_SIZE[t] || 1.2));
+    const spr = b.lv >= 1 && SPRITES[t];
+    if (!spr) g.add(groundPatch(t, BUILD_SIZE[t] || 1.2));
     if (t === 'balikci') g.rotation.y = Math.atan2(4 - x, 14 - z);
     if (t === 'kule') {
       if (b.lv >= 1 && !r.tower) { r.tower = this.buildTower([x, z], instant); }
       if (b.lv < 1) { const sc = scaffold(.8); g.add(sc); r.scaf = sc; if (!instant) { sc.scale.set(1, .01, 1); this.grow(sc); } }
     } else {
       if (b.lv >= 1) {
-        const m = buildingMesh(t, b.lv); g.add(m); r.mesh = m;
+        const m = (spr && spriteMesh(t, b.lv)) || buildingMesh(t, b.lv); g.add(m); r.mesh = m;
         if (!instant) { m.scale.set(1, .01, 1); this.grow(m, .05); }
       }
       if (b.until) { const sc = scaffold(BUILD_SIZE[t] || 1.2); g.add(sc); r.scaf = sc; if (!instant) { sc.scale.set(1, .01, 1); this.grow(sc); } }
