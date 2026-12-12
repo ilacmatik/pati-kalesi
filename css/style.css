@@ -491,3 +491,30 @@ body.panel-acik #gorev { display: none; } /* panel açıkken harita görünsün 
 
 .hud-zoom { align-items: flex-start; } /* wrap-reverse olduğu için "start" = sağ kenar */
 .round-btn.menu-btn { width: auto; height: 44px; border-radius: 22px; padding: 0 14px 0 10px; display: flex; align-items: center; gap: 6px; font: inherit; font-weight: 900; font-size: 15px; line-height: 1; }
+
+/* ---------- Üst çubuk: sade ve düzenli (2 satır) ---------- */
+.hud-left { display: grid; grid-template-columns: 38px 38px; gap: 6px 6px; align-items: center; top: calc(env(safe-area-inset-top) + 8px); left: calc(env(safe-area-inset-left) + 8px); }
+.hud-left > #btn-menu { width: 38px; height: 38px; border-width: 2px; }
+.hud-left > #btn-menu svg { width: 18px; height: 18px; }
+.hud-left .seviye { width: 38px; height: 38px; border-width: 2px; }
+.hud-left .seviye b { font-size: 16px; }
+.hud-left .seviye .xp { bottom: -6px; height: 5px; }
+.hud-left .nufus { grid-column: 1 / -1; justify-self: start; margin-top: 4px; font-size: 13px; padding: 1px 8px 1px 4px; }
+.hud-left .nufus img { width: 22px; height: 22px; }
+.hud-left .hedef-cubuk { grid-column: 1 / -1; margin-top: 0; }
+.hud-center { top: calc(env(safe-area-inset-top) + 8px); left: calc(env(safe-area-inset-left) + 98px); width: auto; right: calc(env(safe-area-inset-right) + 132px); }
+.hud-center .pill { font-size: 13px; padding: 3px 8px 5px; border-radius: 12px; }
+.hud-center .pill .bar, .hud-center .kale-row .bar { height: 5px; }
+.hud-center .kale-row { margin-top: 2px; font-size: 11px; }
+.hud-right { top: calc(env(safe-area-inset-top) + 8px); right: calc(env(safe-area-inset-right) + 8px); display: grid; grid-template-columns: repeat(3, auto); gap: 5px 4px; justify-items: end; }
+.hud-right .counter:not(.sm) { grid-column: 1 / -1; height: 38px; min-width: 0; padding: 0 12px 0 2px; }
+.hud-right .counter:not(.sm) img { width: 36px; height: 36px; margin: -2px 4px -2px -2px; }
+.hud-right .counter:not(.sm) b { font-size: 21px; }
+.hud-right .counter.sm { height: 26px; min-width: 0; padding: 0 8px 0 0; border-radius: 13px; }
+.hud-right .counter.sm img { width: 26px; height: 26px; margin: -2px 2px -2px -2px; }
+.hud-right .counter.sm b { font-size: 14px; }
+.hud-right .counter.sm small { font-size: 10px; }
+#hud:has(#hedef:not(.hidden)) .gorev { top: calc(env(safe-area-inset-top) + 132px); }
+.gorev { top: calc(env(safe-area-inset-top) + 100px); }
+.edge-ok { width: 48px; height: 48px; margin: -24px 0 0 -24px; }
+.edge-ok img { width: 28px; height: 28px; margin: -24px 0 0 -14px; }

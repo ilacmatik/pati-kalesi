@@ -1,13 +1,13 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=40';
-import { Panels } from './panels.js?v=40';
-import { RAID, ENEMY } from './data.js?v=40';
-import { castleName } from './levels.js?v=40';
-import { fmtTime } from './economy.js?v=40';
-import { Sfx } from './audio.js?v=40';
-import { Save } from './save.js?v=40';
+import { Game } from './game.js?v=41';
+import { Panels } from './panels.js?v=41';
+import { RAID, ENEMY } from './data.js?v=41';
+import { castleName } from './levels.js?v=41';
+import { fmtTime } from './economy.js?v=41';
+import { Sfx } from './audio.js?v=41';
+import { Save } from './save.js?v=41';
 
-export const SURUM = 'v40';
+export const SURUM = 'v41';
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -220,7 +220,7 @@ async function boot() {
   $('btn-av').onclick = () => panels.open('av', '');
   $('btn-siparis').onclick = () => panels.open('siparis');
   $('btn-cark').onclick = () => panels.open('cark');
-  $('btn-menu').onclick = () => panels.open('menu');
+  $('btn-anamenu').onclick = () => panels.open('menu');
   $('hedef').onclick = () => panels.open('kale');
   $('yer-x').onclick = () => game.endPlace();
   $('load-bar').style.width = '100%';

@@ -1,13 +1,13 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=40';
-import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS } from './data.js?v=40';
-import { LV, castleName, castleImg, era } from './levels.js?v=40';
-import { ERAS } from './data.js?v=40';
-import { Economy, newWorld, fmtTime } from './economy.js?v=40';
-import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=40';
-import { LEVELS, GATE_HALF } from './world.js?v=40';
+import * as M from './models.js?v=41';
+import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS } from './data.js?v=41';
+import { LV, castleName, castleImg, era } from './levels.js?v=41';
+import { ERAS } from './data.js?v=41';
+import { Economy, newWorld, fmtTime } from './economy.js?v=41';
+import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=41';
+import { LEVELS, GATE_HALF } from './world.js?v=41';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -558,7 +558,7 @@ export const Kingdom = {
       const left = (w.raid.next - now) / 1000;
       if (left <= RAID.warn && !R.warned) {
         R.warned = true; const plan = this.eco.raidPlan();
-        for (const s of plan.sides) { this.activateSide(s, true); this.alertFlash[s] = RAID.warn; }
+        for (const s of plan.sides) { this.activateSide(s, true); this.alertFlash[s] = 5; } // yön kısa süre gösterilir, sonra kaybolur
         this.ui.banner(RAID.kingBoss(plan.n, this.eco.w.castle) ? 'Köpekler geliyor!' : 'Düşman geliyor!', RAID.kingBoss(plan.n, this.eco.w.castle) ? 'Kral Buldok da aralarında!' : (plan.boss ? 'Fare Kaptan da aralarında!' : 'Kuleleri hazırla, kapılara koş'));
         this.sfx.play('wave');
       }

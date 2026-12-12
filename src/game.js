@@ -1,13 +1,13 @@
 // Pati Kalesi — oyun döngüsü
 import * as THREE from 'three';
-import * as M from './models.js?v=40';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=40';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=40';
-import { ENEMY, RAID, REGIONS } from './data.js?v=40';
-import { Kingdom } from './kingdom.js?v=40';
-import { Gather } from './gather.js?v=40';
-import { Army } from './army.js?v=40';
-import { Visitors } from './visitors.js?v=40';
+import * as M from './models.js?v=41';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=41';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=41';
+import { ENEMY, RAID, REGIONS } from './data.js?v=41';
+import { Kingdom } from './kingdom.js?v=41';
+import { Gather } from './gather.js?v=41';
+import { Army } from './army.js?v=41';
+import { Visitors } from './visitors.js?v=41';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -780,8 +780,13 @@ export class Game {
       let dx = s.x - this.W / 2, dy = s.y - this.H / 2; if (!s.vis) { dx = -dx; dy = -dy; }
       const mx = this.W / 2 - 80, my = this.H / 2 - 90, t = Math.min(mx / (Math.abs(dx) || 1e-6), my / (Math.abs(dy) || 1e-6));
       const off = !s.vis || t < 1;
-      el.style.display = on && off ? '' : 'none';
-      if (on && off) {
+      // kenar oku sade kalsın: o yönden düşman ilk belirince 6 sn, kapıya vuruluyorsa sürekli
+      this.alertSeen ??= {};
+      if (n > 0 && !this.alertSeen[side]) this.alertSeen[side] = this.time; if (!n && !this.alertFlash[side]) this.alertSeen[side] = 0;
+      const fresh = this.alertFlash[side] > 0 || (this.alertSeen[side] && this.time - this.alertSeen[side] < 6);
+      const show = on && off && (fresh || hitting);
+      el.style.display = show ? '' : 'none';
+      if (show) {
         el.style.transform = `translate3d(${this.W / 2 + dx * Math.min(1, t)}px,${this.H / 2 + 20 + dy * Math.min(1, t)}px,0)`;
         el.firstChild.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`;
         el.lastChild.textContent = n ? String(n) : '!'; el.classList.toggle('vur', hitting);
