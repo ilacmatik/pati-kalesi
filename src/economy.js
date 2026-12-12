@@ -1,8 +1,8 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS } from './data.js?v=45';
-import { LV, castleName, castleStep, maxKule } from './levels.js?v=45';
-import { Extras } from './extras.js?v=45';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS } from './data.js?v=46';
+import { LV, castleName, castleStep, maxKule } from './levels.js?v=46';
+import { Extras } from './extras.js?v=46';
 
 const STAR_NEED_1 = 10;
 const OFFLINE_MAX = 8 * 3600e3;
@@ -422,7 +422,8 @@ export class Economy {
           while (this.cropReady(b, now) && guard++ < 500) {
             const y = Math.round(LV.yield(b.crop.k, b.lv) * (1 + this.tech('tarim')));
             const room = this.bufCap(b) - this.stock(b);
-            if (room <= 0) break; // depo dolu: ürün tarlada bekler
+            // ambar dolu: ekin olgun halde bekler ama arkada hasat BİRİKMEZ (yoksa her toplamada anında yeniden dolar)
+            if (room <= 0) { b.crop.at = Math.max(b.crop.at, now - c.time * 1000); break; }
             b.bag[b.crop.k] = (b.bag[b.crop.k] || 0) + Math.min(y, room);
             b.crop.at += c.time * 1000;
           }
