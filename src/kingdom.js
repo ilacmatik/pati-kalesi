@@ -2,7 +2,7 @@
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
 import * as M from './models.js';
-import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS } from './data.js';
+import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS } from './data.js';
 import { LV, castleName, castleImg, era } from './levels.js';
 import { ERAS } from './data.js';
 import { Economy, newWorld, fmtTime } from './economy.js';
@@ -214,6 +214,10 @@ export const Kingdom = {
     const t = performance.now(); if (t - (this._upBtnT || 0) < 1000) return; this._upBtnT = t;
     const tg = (id, on) => { const el = document.getElementById(id); if (el && el.classList.contains('yukselt') !== on) el.classList.toggle('yukselt', on); };
     tg('a-kale', e.canAgeUp().ok); tg('btn-kahraman', e.anyCharUp()); tg('btn-ordu', e.anyRankUp());
+    // bir mal depoda yeni dolduysa bir kez haber ver
+    const full = new Set(['odun', 'tas', 'demir', ...GOODS].filter((k) => (e.res[k] || 0) >= e.cap));
+    if (this._fullSet) for (const k of full) if (!this._fullSet.has(k)) this.ui.toast(`${RES[k].ad} deposu doldu`, 'Üretim durur · dokun, Pazar\'da sat', RES[k].img, () => this.openSell(k));
+    this._fullSet = full;
   },
   dropRec(r) {
     if (r.group) this.scene.remove(r.group);
@@ -406,10 +410,11 @@ export const Kingdom = {
         html = `<div class="bb-bar"><i style="width:${k * 100}%"></i></div><span>${fmtTime((b.until - now) / 1000)}</span>`; cls = 'insa';
       } else if (b.lv >= 1) {
         const st = eco.stock(b), d = B[b.t];
-        if (d.farm && !(b.w > 0) && eco.cropReady(b, now)) { html = `<img src="${RES[b.crop.k].img}"><b>Hasat</b>`; cls = 'hazir'; }
+        if (d.farm && !(b.w > 0) && eco.cropReady(b, now)) { const full = eco.res[b.crop.k] >= eco.cap; html = `<img src="${RES[b.crop.k].img}"><b>${full ? 'Depo dolu · Sat' : 'Hasat'}</b>`; cls = full ? 'uyari depodolu' : 'hazir'; }
         else if (st >= 1) {
           const k = b.bag ? Object.keys(b.bag).find((q) => b.bag[q] >= 1) : d.prod?.res;
-          html = `<img src="${RES[k].img}"><b>${st}</b>`; cls = st >= eco.bufCap(b) ? 'hazir dolu' : 'hazir';
+          if (eco.res[k] >= eco.cap) { html = `<img src="${RES[k].img}"><b>Depo dolu · Sat</b>`; cls = 'uyari depodolu'; }
+          else { html = `<img src="${RES[k].img}"><b>${st}</b>`; cls = st >= eco.bufCap(b) ? 'hazir dolu' : 'hazir'; }
         } else if (d.worker && !(b.w > 0)) { html = '<img src="img/i-isci.png"><b>İşçi yok</b>'; cls = 'uyari'; }
         else if (d.market && b.cart) { html = `<img src="img/r-saat.png"><span>${fmtTime((b.cart.until - now) / 1000)}</span>`; }
         else if (d.market && eco.cartLoad()?.value) { html = '<b>🐴 Gönder</b>'; cls = 'hazir'; }
@@ -425,12 +430,22 @@ export const Kingdom = {
     }
   },
   // dokunma: baloncuk → hızlı işlem; bina → panel
+  // depo dolu bir mal için: Pazar varsa aç, yoksa Depo
+  openSell(k) {
+    const eco = this.eco, p = eco.done('pazar')[0];
+    if (p) { this.ui.panel?.('bina', p.id); this.ui.toast(`${RES[k].ad} deposu dolu`, 'Fazlasını sat ya da at arabasıyla gönder; Depo\'yu yükseltirsen sınır artar', RES[k].img); }
+    else { const d = eco.done('depo')[0]; if (d) this.ui.panel?.('bina', d.id); this.ui.toast(`${RES[k].ad} deposu dolu`, 'Pazar kurup fazlasını satabilir ya da Depo\'yu yükseltebilirsin', RES[k].img); }
+  },
   tapBuilding(id, quick) {
     const eco = this.eco, b = eco.byId(id), now = Date.now(); if (!b) return;
     this.sfx.unlock();
     if (quick && b.lv >= 1 && !b.until) {
-      if (B[b.t].farm && !(b.w > 0) && eco.cropReady(b, now)) { eco.harvest(b, now); this.handleEvents(); return; }
-      if (eco.stock(b) >= 1) { eco.collectAny(b); this.handleEvents(); return; }
+      if (B[b.t].farm && !(b.w > 0) && eco.cropReady(b, now)) { if (eco.res[b.crop.k] >= eco.cap) { this.openSell(b.crop.k); return; } eco.harvest(b, now); this.handleEvents(); return; }
+      if (eco.stock(b) >= 1) {
+        const k = b.bag ? Object.keys(b.bag).find((q) => b.bag[q] >= 1) : B[b.t].prod?.res;
+        if (k && eco.res[k] >= eco.cap) { this.openSell(k); return; } // depo dolu: toplamak işe yaramaz, satmaya yönlendir
+        eco.collectAny(b); this.handleEvents(); return;
+      }
       if (B[b.t].market && !b.cart && eco.cartLoad()?.value) { eco.sendCart(now); this.handleEvents(); this.ui.toast('Araba yola çıktı!', `${eco.done('pazar')[0].cart.value} konserve getirecek`); return; }
     }
     this.ui.panel?.('bina', id);

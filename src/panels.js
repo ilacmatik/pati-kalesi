@@ -125,6 +125,7 @@ export class Panels {
       h += `<div class="sec"><b>Ekin</b>${c ? `<div class="row"><img src="${RES[c.k].img}"><span>${RES[c.k].ad}: ${ready ? '<b>hazır!</b>' : fmtTime((c.at + ct.time * 1000 - now) / 1000)}</span>${ready && !(b.w > 0) ? `<button class="btn" data-act="hasat" data-arg="${id}">Hasat</button>` : ''}</div>` : ''}
         <div class="row">${Object.entries(d.crops).map(([k, v]) => `<button class="btn ${c?.k === k ? 'secili' : 'ikincil'}" data-act="ek" data-arg="${id}:${k}"><img src="${RES[k].img}">${RES[k].ad} · ${fmtTime(v.time)} · ${LV.yield(k, b.lv)} adet</button>`).join('')}</div>
         <small>${b.w > 0 ? 'Çiftçi kedi kendisi hasat edip yeniden eker.' : 'Çiftçi yoksa hasadı sen yaparsın.'}</small>
+        ${(() => { const full = Object.keys(d.crops).filter((k) => e.res[k] >= e.cap); return full.length ? `<div class="uyari-kutu"><b>⚠ Depoda ${full.map((k) => RES[k].ad.toLowerCase()).join(' ve ')} dolu (${e.cap}/${e.cap})</b><small>Ambar da dolunca tarla durur, ekin olgun halde bekler. Fazlasını Pazar'da sat, at arabasıyla gönder, asker eğitip harca ya da Depo'yu yükselt.</small>${e.done('pazar').length ? `<button class="btn kucuk2" data-act="pazara" data-arg="${full[0]}">Pazar'a git</button>` : ''}</div>` : ''; })()}
         ${e.stock(b) ? `<div class="row"><span>Ambarda: <b>${e.stock(b)}/${e.bufCap(b)}</b></span><button class="btn" data-act="topla" data-arg="${id}">Topla</button></div>` : ''}</div>`;
     }
     if (d.craft) {
@@ -475,6 +476,7 @@ export class Panels {
     else if (a === 'ek') { const [id, k] = arg.split(':'); const b = e.byId(+id); if (!b.crop || e.cropReady(b, now) || confirm('Ekili ürün sökülsün mü?')) { if (b.crop && e.cropReady(b, now)) e.harvest(b, now); e.plant(b, k, now); this.sfx.play('drop'); } }
     else if (a === 'yap') { const [id, k] = arg.split(':'); const r = e.craft(e.byId(+id), k, now); if (r.ok) this.sfx.play('drop'); }
     else if (a === 'al' || a === 'sat') { const [k, n] = arg.split(':'); const r = e.tradeN(k, a === 'al', +n, now); if (r.ok) { this.sfx.play('coin'); g.hud(true); g.ui.toast(`${a === 'al' ? 'Alındı' : 'Satıldı'}: ${r.n} ${RES[k].ad.toLowerCase()}`, `${a === 'al' ? '−' : '+'}${r.money} konserve${r.short ? ' · kalanına yetmedi' : ''}`, RES[k].img); } else g.ui.toast(r.why, '', RES[k].img); }
+    else if (a === 'pazara') { const p = e.done('pazar')[0]; if (p) { this.open('bina', p.id); return; } }
     else if (a === 'mq') { this.mq = +arg; const i = $('mq-in'); if (i) i.value = ''; }
     else if (a === 'yuk' || a === 'yuk-oto' || a === 'yuk-sifir') {
       if (a === 'yuk-oto') this.cartSel = null;
