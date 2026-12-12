@@ -1,6 +1,6 @@
 // Pati Kalesi — Kingshot tarzı eklentiler (Economy'ye karışır):
 // günlük giriş takvimi, kahraman sandığı (parça/yıldız), asker rütbeleri, canavar avı, etkinlikler.
-import { LOGIN, ITEMS, GACHA, STAR_NEED, STAR_PER, RANKS, RANK_PER, HUNT, EVENTS, EVENT_DAYS, EVENT_TIERS, HEROES, UNITS, B, SPEEDUP, KING_GEAR, HERO_GEAR, CUSTOMERS, ORDERS, WHEEL, WHEEL_PAID, RES } from './data.js?v=41';
+import { LOGIN, ITEMS, GACHA, STAR_NEED, STAR_PER, RANKS, RANK_PER, HUNT, EVENTS, EVENT_DAYS, EVENT_TIERS, HEROES, UNITS, B, SPEEDUP, KING_GEAR, HERO_GEAR, CUSTOMERS, ORDERS, WHEEL, WHEEL_PAID, RES, TOWER, PRESTIGE, ENEMY, B as BLD } from './data.js?v=42';
 
 const DAY = 86400e3;
 const dayNo = (now) => { const d = new Date(now); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / DAY); };
@@ -79,6 +79,50 @@ export const Extras = {
     const cs = Object.entries(R.cost), res = cs.length ? cs.reduce((a, [k, v]) => a + Math.min(1, (this.res[k] || 0) / v), 0) / cs.length : 1;
     return { ad: R.next.ad, p: this.w.castleUp ? 1 : req * .7 + res * .3, up: !!this.w.castleUp };
   },
+  // ---------- Sonsuz Kule ----------
+  get tower() { return (this.w.tower ??= { best: 0, day: -1, used: 0, paid: 0 }); },
+  towerDay(now) { const T = this.tower; if (T.day !== dayNo(now)) { T.day = dayNo(now); T.used = 0; T.paid = 0; } return T; },
+  towerTries(now) { const T = this.towerDay(now); return Math.max(0, TOWER.tries + T.paid - T.used); },
+  towerExtraCost(now) { const T = this.towerDay(now); return T.paid >= TOWER.extra.max ? null : TOWER.extra.cost(Math.max(1, this.w.castle), T.paid); },
+  buyTowerTry(now) { const c = this.towerExtraCost(now); if (!c) return { ok: false, why: 'Bugünkü ek haklar bitti' }; if (!this.canAfford(c)) return { ok: false, why: 'Konserve yetmiyor' }; this.pay(c); this.tower.paid++; return { ok: true }; },
+  towerFoe(f) { const boss = f % 10 === 0, L = boss ? TOWER.bosses : TOWER.foes, k = L[(boss ? f / 10 - 1 : f - 1) % L.length]; return { k, boss, ...ENEMY[k] }; },
+  towerMyPower() { return Math.round(Object.entries(this.army).reduce((a, [k, n]) => a + n * this.unitPower(k, 'fare'), 0) * (1 + (this.w.lvl || 1) * .01)); },
+  towerFight(now) {
+    if (this.towerTries(now) < 1) return { ok: false, why: 'Bugünkü deneme hakkın bitti' };
+    if (!this.armyCount(this.army)) return { ok: false, why: 'Orduda asker yok: önce kışlada eğit' };
+    const T = this.tower, f = T.best + 1, ep = TOWER.power(f), mp = this.towerMyPower();
+    T.used++;
+    const roll = ep * (0.88 + Math.random() * .24), win = mp >= roll;
+    let got = null;
+    if (win) { T.best = f; got = this.give(TOWER.reward(f)); this.gainXp(15 + f * 2); this.evPts('av', 20 + f); }
+    this.w.stats.tower = (this.w.stats.tower || 0) + 1;
+    return { ok: true, f, win, ep, mp, got };
+  },
+  // ---------- Yeni Krallık (prestij) ----------
+  get prestige() { return (this.w.prestige ??= { pts: 0, total: 0, n: 0, perks: {} }); },
+  perkLv(id) { return this.prestige.perks[id] || 0; },
+  perkTech(id) { let v = 0; for (const [pid, P] of Object.entries(PRESTIGE.perks)) if (P.tech?.includes(id)) v += this.perkLv(pid) * P.per; return v; },
+  get bspeed() { return Math.max(.4, 1 - this.perkLv('usta') * PRESTIGE.perks.usta.per); },
+  prestigeGain() { return PRESTIGE.points(this.w); },
+  canPrestige() { if (this.w.castle < PRESTIGE.minCastle) return { ok: false, why: `${PRESTIGE.minCastle}. kale (Taş Kale) gerekli` }; if (this.prestigeGain() < 1) return { ok: false, why: 'Henüz Altın Pati kazanmadın' }; return { ok: true }; },
+  buyPerk(id) {
+    const P = PRESTIGE.perks[id], lv = this.perkLv(id); if (!P) return { ok: false };
+    if (lv >= P.max) return { ok: false, why: 'En üst seviye' };
+    const c = PRESTIGE.cost(lv); if (this.prestige.pts < c) return { ok: false, why: `${c} Altın Pati gerekli` };
+    this.prestige.pts -= c; this.prestige.perks[id] = lv + 1; return { ok: true };
+  },
+  // krallığı devret: binalar, kaynaklar, ordu, kale sıfırlanır; kahramanlar, eşyalar, rekorlar ve bonuslar kalır
+  doPrestige(now, fresh) {
+    const c = this.canPrestige(); if (!c.ok) return c;
+    const old = this.w, gain = this.prestigeGain(), P = this.prestige;
+    P.pts += gain; P.total += gain; P.n++;
+    const keep = ['prestige', 'heroes', 'shards', 'stars', 'gear', 'items', 'tower', 'login', 'wheel', 'gacha', 'event', 'rank', 'name', 'uid', 'stats', 'hunt'];
+    const w = fresh(now); for (const k of keep) if (old[k] !== undefined) w[k] = old[k];
+    const m = this.perkLvOf(P, 'miras'); w.res.konserve += 800 * m; w.res.odun += 200 * m; w.res.tas += 150 * m;
+    w.reign = (old.reign || 1) + 1;
+    this.w = w; return { ok: true, gain };
+  },
+  perkLvOf(P, id) { return P.perks[id] || 0; },
   give(r) {
     const got = {};
     for (const [k, v] of Object.entries(r)) {

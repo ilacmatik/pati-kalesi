@@ -1,7 +1,8 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=41';
-import { LV, castleName, castleImg } from './levels.js?v=41';
-import { fmtTime } from './economy.js?v=41';
+import { newWorld } from './economy.js?v=42';
+import { TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=42';
+import { LV, castleName, castleImg } from './levels.js?v=42';
+import { fmtTime } from './economy.js?v=42';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan'];
@@ -68,6 +69,8 @@ export class Panels {
     else if (c.kind === 'etkinlik') [title, html] = this.vEtkinlik();
     else if (c.kind === 'siparis') [title, html] = this.vSiparis();
     else if (c.kind === 'menu') [title, html] = this.vMenu();
+    else if (c.kind === 'kule') [title, html] = this.vKule();
+    else if (c.kind === 'krallik') [title, html] = this.vKrallik();
     else if (c.kind === 'cark') [title, html] = this.vCark();
     else if (c.kind === 'karakter') [title, html] = c.arg ? this.vKarakter(c.arg) : this.vKarakterler();
     else if (c.kind === 'bina') { const b = this.eco.byId(+c.arg); if (!b) return this.close(); [title, html] = this.vBina(b.id); }
@@ -470,11 +473,46 @@ export class Panels {
       ['av:', 'img/i-av.png', 'Canavar avı', 'Ordunla canavar avla', false],
       ['karakter:', 'img/i-kahraman.png', 'Karakterler', A['btn-kahraman'] ? 'Yükseltme var ▲' : 'Kahramanlar ve aksesuarlar', A['btn-kahraman']],
       ['sefer', 'img/i-ordu.png', 'Ordu ve sefer', A['btn-ordu'] ? 'Terfi var ▲' : 'Asker eğit, sefere çık', A['btn-ordu']],
+      ['kule', 'img/i-kule.png', 'Sonsuz Kule', `Rekor: ${e.tower.best}. kat · ${e.towerTries(now)} hak`, e.towerTries(now) > 0 && e.armyCount(e.army) > 0, e.towerTries(now) || undefined],
+      ['krallik', 'img/i-krallik.png', 'Yeni Krallık', e.canPrestige().ok ? `+${e.prestigeGain()} Altın Pati hazır` : `${e.prestige.pts} Altın Pati`, false],
       ['giris', 'img/i-takvim.png', 'Giriş takvimi', A.giris ? 'Bugünün ödülü hazır' : '7 günlük ödüller', A.giris],
     ];
     if (A['btn-tuccar']) T.unshift(['tuccar', 'img/tuccar.jpg', 'Gezgin tüccar', 'Şimdi pazarda!', true]);
     return ['Menü', `<div class="menu-grid">${T.map(([k, img, ad, sub, on, n, kilit]) => `<button class="menu-tile ${on ? 'dikkat' : ''} ${kilit ? 'kilitli' : ''}" data-act="ac-menu" data-arg="${k}"><img src="${img}" alt="">${dot(on, n || undefined)}<b>${ad}</b><small>${sub}</small></button>`).join('')}</div>
       <small>Acil bir şey olunca (hazır sipariş, bedava çark…) kısayolu sağ kenarda da belirir.</small>`];
+  }
+  // ---------------- Sonsuz Kule
+  vKule() {
+    const e = this.eco, now = Date.now(), T = e.tower, f = T.best + 1, foe = e.towerFoe(f), ep = TOWER.power(f), mp = e.towerMyPower();
+    const ratio = mp / ep, zor = ratio >= 1.15 ? ['Kolay', 'iyi'] : ratio >= .97 ? ['Başa baş', 'orta'] : ratio >= .85 ? ['Zor', 'kotu'] : ['Çok zor', 'kotu'];
+    const tries = e.towerTries(now), extra = e.towerExtraCost(now), R = this._kule;
+    const bar = (v, m, cls) => `<div class="kg-bar ${cls}"><i style="width:${Math.min(100, v / m * 100)}%"></i></div>`;
+    let h = `<img class="yakinda genis" src="img/sahne-kule.jpg" alt=""><p class="desc">Kat kat yüksel, her katta düşman güçlenir; 10 katta bir boss! Askerlerin ölmez, sadece deneme hakkı harcanır. Rekorun: <b>${T.best}. kat</b>.</p>`;
+    if (R?.anim) h += `<div class="kule-savas"><div class="ks-taraf"><img src="img/kral-tamam.png" alt=""><b>Ordun</b><div class="kg-bar iyi anim" style="--son:${R.win ? 100 : Math.max(5, Math.round(R.mp / R.ep * 60))}%"><i></i></div></div><span class="vs">VS</span><div class="ks-taraf"><img src="${R.img}" alt=""><b>${R.ad}</b><div class="kg-bar kotu anim" style="--son:${R.win ? Math.max(0, Math.round((1 - R.mp / R.ep) * 50)) : 100}%"><i></i></div></div></div>`;
+    else h += `<div class="kule-kat ${foe.boss ? 'boss' : ''}"><div class="kk-no">${f}<small>. kat</small></div><img src="${foe.img}" alt=""><div class="kk-bilgi"><b>${foe.boss ? '👑 ' : ''}${foe.ad}${foe.boss ? ' (Boss)' : ''}</b>
+      <span>Düşman gücü <b>${ep}</b></span>${bar(ep, Math.max(ep, mp), 'kotu')}<span>Ordunun gücü <b>${mp}</b></span>${bar(mp, Math.max(ep, mp), 'iyi')}<span class="sans ${zor[1]}">${zor[0]}</span></div></div>
+      <div class="row"><span>Bu katın ödülü</span>${this.odul(TOWER.reward(f))}</div>`;
+    const next10 = Math.ceil(f / 10) * 10;
+    if (next10 !== f) h += `<div class="row"><span>${next10}. kat boss ödülü</span>${this.odul(TOWER.reward(next10))}</div>`;
+    h += tries ? `<button class="btn buyuk" data-act="kule-sal" ${R?.anim ? 'disabled' : ''}>⚔️ Saldır · ${tries} hak</button>`
+      : extra ? `<button class="btn buyuk" data-act="kule-hak" ${e.canAfford(extra) ? '' : 'disabled'}>+1 hak · ${extra.konserve} konserve</button>` : `<button class="btn buyuk" disabled>Yarın yeni haklar gelir</button>`;
+    return ['Sonsuz Kule', h + `<small>Her gün ${TOWER.tries} bedava hak. Ordunu güçlendirmek için asker eğit, rütbe atlat, kahramanlarını geliştir.</small>`];
+  }
+  // ---------------- Yeni Krallık (prestij)
+  vKrallik() {
+    const e = this.eco, P = e.prestige, c = e.canPrestige(), gain = e.prestigeGain();
+    let h = `<img class="yakinda genis" src="img/sahne-krallik.jpg" alt=""><div class="altin-pati"><img src="img/i-altinpati.png" alt=""><b>${P.pts}</b><span>Altın Pati</span><small>${P.n ? `${P.n + 1}. hükümdarlık` : 'İlk hükümdarlık'}</small></div>
+      <p class="desc">Krallığını bir kedi prensine devret, Altın Pati kazan. Altın Pati ile alınan bonuslar <b>bütün yeni krallıklarında kalıcıdır</b>; ikinci krallık çok daha hızlı büyür.</p>
+      <div class="sec"><b>Devredince</b><small>✅ Kalır: kahramanlar, parçalar, aksesuarlar, rütbeler, eşyalar, Kule rekoru, canavar avı, Altın Pati bonusları<br>🔄 Sıfırlanır: binalar, kaynaklar, ordu, kale, araştırmalar, bölgeler</small>
+      <div class="row"><span>Şimdi devredersen</span><b class="iyi">+${gain} Altın Pati</b></div>
+      <small>Kale çağı, krallık seviyesi ve Kule rekoru arttıkça daha çok kazanırsın.</small>
+      <button class="btn buyuk ${c.ok ? '' : 'ikincil'}" data-act="krallik-devret" ${c.ok ? '' : 'disabled'}>👑 ${c.ok ? 'Krallığı devret' : c.why}</button></div>
+      <div class="sec"><b>Kalıcı bonuslar</b><div class="perkler">`;
+    for (const [id, Pk] of Object.entries(PRESTIGE.perks)) {
+      const lv = e.perkLv(id), cost = PRESTIGE.cost(lv), max = lv >= Pk.max;
+      h += `<div class="perk"><span class="ico">${Pk.ico}</span><span><b>${Pk.ad} <small>${lv}/${Pk.max}</small></b><small>${Pk.desc}</small></span><button class="btn kucuk2" data-act="perk" data-arg="${id}" ${max || P.pts < cost ? 'disabled' : ''}>${max ? 'Tam' : `${cost} 🐾`}</button></div>`;
+    }
+    return ['Yeni Krallık', h + '</div></div>'];
   }
   // ---------------- Sipariş panosu
   vSiparis() {
@@ -540,6 +578,24 @@ export class Panels {
         g.ui.toast(W.big ? 'BÜYÜK ÖDÜL! 🎉' : 'Çarktan çıktı!', txt, (ITEMS[Object.keys(r.prize)[0]] || RES[Object.keys(r.prize)[0]]).img);
         g.hud(true); g.ui.save?.(); this.render();
       }, 4300);
+    }
+    else if (a === 'kule-sal') {
+      if (this._kule?.anim) return; const r = e.towerFight(now); if (!r.ok) { g.ui.toast(r.why); return; }
+      const foe = e.towerFoe(r.f); this._kule = { anim: true, ...r, img: foe.img, ad: foe.ad }; this.sfx.play('wave');
+      setTimeout(() => {
+        this._kule = null; this.sfx.play(r.win ? 'win' : 'lose');
+        if (r.win) { g.ui.toast(`${r.f}. kat geçildi!`, Object.entries(r.got).map(([k, v]) => k.startsWith('p:') ? `${v} parça` : `${v} ${(ITEMS[k] || RES[k]).ad.toLowerCase()}`).join(', '), foe.img); g.hud(true); g.ui.save?.(); }
+        else g.ui.toast(`${r.f}. katta yenildin`, 'Ordunu güçlendirip tekrar dene', foe.img);
+        this.render();
+      }, 2200);
+    }
+    else if (a === 'kule-hak') { const r = e.buyTowerTry(now); if (!r.ok) g.ui.toast(r.why); else { this.sfx.play('coin'); g.hud(true); } }
+    else if (a === 'perk') { const r = e.buyPerk(arg); if (r.ok) { this.sfx.play('levelup'); g.ui.save?.(); } else g.ui.toast(r.why); }
+    else if (a === 'krallik-devret') {
+      const gain = e.prestigeGain();
+      g.ui.modal({ title: 'Krallığı devret?', img: 'img/sahne-krallik.jpg', text: `+${gain} Altın Pati kazanacaksın. Binalar, kaynaklar, ordu ve kale sıfırlanır; kahramanlar, eşyalar ve bonuslar kalır. Bu geri alınamaz.`, btn: 'Vazgeç', btn2: '👑 Devret',
+        onBtn2: () => { const r = e.doPrestige(Date.now(), newWorld); if (!r.ok) { g.ui.toast(r.why); return; } g.ui.save?.(); g.ui.toast('Yeni krallık kuruluyor…', `+${r.gain} Altın Pati`, 'img/i-altinpati.png'); g.paused = true; setTimeout(() => location.reload(), 1900); } });
+      return;
     }
     else if (a === 'ac-menu') { const [k, x] = arg.split(':'); this.open(k, x ?? undefined); return; }
     else if (a === 'pazara') { const p = e.done('pazar')[0]; if (p) { this.open('bina', p.id); return; } }

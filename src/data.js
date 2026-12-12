@@ -451,3 +451,37 @@ export const WHEEL = [
   { r: { h60: 1 }, w: 3, c: '#a98bff', big: true },
 ];
 export const WHEEL_PAID = { max: 3, cost: (castle, n) => ({ konserve: 150 * castle * (n + 1) }) };
+
+// ---------------- Sonsuz Kule ----------------
+// Her kat bir öncekinden güçlü; 10 katta bir boss. Günde birkaç deneme hakkı, kayıp yok.
+export const TOWER = {
+  tries: 5,                                          // günlük bedava deneme
+  extra: { max: 3, cost: (c, n) => ({ konserve: 200 * c * (n + 1) }) },
+  power: (f) => Math.round(55 * Math.pow(1.12, f - 1) * (f % 10 === 0 ? 1.7 : 1)),
+  // ilk kez geçilen katın ödülü
+  reward: (f) => {
+    const r = { konserve: Math.round(60 * f * Math.pow(1.04, f)) };
+    if (f % 5 === 0) r.anahtar = 1;
+    if (f % 10 === 0) { r.parca = 6 + f / 5; r.h60 = 1; r.anahtar = 2; }
+    if (f % 25 === 0) r.parca += 15;
+    return r;
+  },
+  // kat düşmanları (görsel ve ad); boss katları ayrı
+  foes: ['mizrakci', 'kilicli', 'kopek', 'kuzgun', 'buldok', 'kostebek'],
+  bosses: ['kaptan', 'kralbuldok', 'kurtkral'],
+};
+// ---------------- Yeni Krallık (prestij) ----------------
+// Krallığı devret, Altın Pati kazan; kalıcı bonuslar her yeni krallıkta seninle gelir.
+export const PRESTIGE = {
+  minCastle: 3,
+  points: (w) => Math.max(0, w.castle * 4 + Math.floor((w.lvl || 1) / 2) + Math.floor(((w.tower || {}).best || 0) / 4) - 6),
+  perks: {
+    bereket: { ad: 'Bereket', ico: '🌾', desc: 'Bütün üretim +%5', per: .05, max: 20, tech: ['orman', 'maden', 'tarim'] },
+    ambar: { ad: 'Dev Ambarlar', ico: '📦', desc: 'Depo +%8', per: .08, max: 15, tech: ['depo'] },
+    usta: { ad: 'Usta İnşaatçılar', ico: '🔨', desc: 'İnşaat süresi −%5', per: .05, max: 10 },
+    savas: { ad: 'Kahraman Soyu', ico: '⚔️', desc: 'Asker hasarı ve canı +%5', per: .05, max: 20, tech: ['saldiri', 'zirh'] },
+    ticaret: { ad: 'Tüccar Ruhu', ico: '🪙', desc: 'Pazar ve siparişler +%6', per: .06, max: 10, tech: ['ticaret'] },
+    miras: { ad: 'Miras', ico: '🎁', desc: 'Yeni krallık 800 konserve, 200 odun, 150 taşla başlar (seviye başı)', per: 1, max: 10 },
+  },
+  cost: (lv) => lv + 1,                              // bir sonraki seviyenin Altın Pati bedeli
+};

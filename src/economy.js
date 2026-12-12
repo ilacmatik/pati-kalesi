@@ -1,8 +1,8 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS } from './data.js?v=41';
-import { LV, castleName, castleStep, maxKule } from './levels.js?v=41';
-import { Extras } from './extras.js?v=41';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS } from './data.js?v=42';
+import { LV, castleName, castleStep, maxKule } from './levels.js?v=42';
+import { Extras } from './extras.js?v=42';
 
 const STAR_NEED_1 = 10;
 const OFFLINE_MAX = 8 * 3600e3;
@@ -35,7 +35,7 @@ export class Economy {
   get cap() { return Math.round(LV.cap(this.depoLv) * (1 + this.tech('depo'))); }
   get carry() { return LV.carry(this.depoLv) + this.kingGear('tac'); }
   get pop() { return this.done('kedievi').reduce((s, b) => s + LV.pop(b.lv), 0); }
-  tech(id) { return ((this.w.tech || {})[id] || 0) * RESEARCH[id].per; }
+  tech(id) { return ((this.w.tech || {})[id] || 0) * RESEARCH[id].per + (this.perkTech ? this.perkTech(id) : 0); }
   lvOf(t) { return Math.max(0, ...this.done(t).map((b) => b.lv)); }
   get used() { return this.w.bld.reduce((s, b) => s + (b.w || 0), 0); }
   get free() { return this.pop - this.used; }
@@ -154,7 +154,7 @@ export class Economy {
     const slots = this.freeSlots(t);
     const s = slots.find((x) => x.i === slotIndex) || slots[0];
     this.pay(this.buildCost(t));
-    const time = B[t].lv[0].time;
+    const time = Math.round(B[t].lv[0].time * this.bspeed);
     const b = { id: this.w.nextId++, t, slot: s.i, lv: 0, to: 1, until: now + time * 1000, start: now, w: 0, buf: 0 };
     if (B[t].farm) b.crop = null;
     this.w.bld.push(b);
@@ -175,7 +175,7 @@ export class Economy {
   upgrade(b, now) {
     const c = this.canUpgrade(b); if (!c.ok) return c;
     this.pay(c.cost);
-    b.to = b.lv + 1; b.start = now; b.until = now + c.time * 1000;
+    b.to = b.lv + 1; b.start = now; b.until = now + Math.round(c.time * this.bspeed) * 1000;
     this.emit('build', { b });
     return { ok: true };
   }
