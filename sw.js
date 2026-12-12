@@ -1,6 +1,6 @@
 // Çevrimdışı çalışsın diye oyun dosyalarını önbelleğe alır.
 // Yeni sürüm yayınlanınca SURUM değişir, eski önbellek silinir.
-const SURUM = 'pk-v39';
+const SURUM = 'pk-v40';
 const DOSYALAR = [
   './', 'index.html', 'css/style.css', 'lib/three.module.min.js',
   'src/main.js', 'src/save.js', 'src/cloud.js', 'src/firebase-config.js', 'src/game.js', 'src/world.js', 'src/models.js', 'src/fx.js', 'src/audio.js', 'src/data.js', 'src/economy.js', 'src/kingdom.js', 'src/buildings3d.js', 'src/panels.js', 'src/gather.js', 'src/army.js', 'src/visitors.js', 'src/extras.js', 'src/levels.js',
@@ -14,5 +14,5 @@ self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) =
 // Önce ağdan dene (tarayıcı önbelleğini atlayıp güncel sürümü al), olmazsa önbellekten ver
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return; // Firebase vb. dış adreslere karışma
-  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then((r) => { const c = r.clone(); caches.open(SURUM).then((ca) => ca.put(e.request, c)); return r; }).catch(() => caches.match(e.request)));
+  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then((r) => { const c = r.clone(); caches.open(SURUM).then((ca) => ca.put(e.request, c)); return r; }).catch(() => caches.match(e.request, { ignoreSearch: true })));
 });

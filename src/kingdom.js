@@ -1,13 +1,13 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js';
-import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS } from './data.js';
-import { LV, castleName, castleImg, era } from './levels.js';
-import { ERAS } from './data.js';
-import { Economy, newWorld, fmtTime } from './economy.js';
-import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js';
-import { LEVELS, GATE_HALF } from './world.js';
+import * as M from './models.js?v=40';
+import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS } from './data.js?v=40';
+import { LV, castleName, castleImg, era } from './levels.js?v=40';
+import { ERAS } from './data.js?v=40';
+import { Economy, newWorld, fmtTime } from './economy.js?v=40';
+import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=40';
+import { LEVELS, GATE_HALF } from './world.js?v=40';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);

@@ -488,3 +488,6 @@ body.panel-acik #gorev { display: none; } /* panel açıkken harita görünsün 
 .gorev small { display: none; }
 .gorev.bitti small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #hud:has(#hedef:not(.hidden)) .gorev { top: calc(env(safe-area-inset-top) + 188px); }
+
+.hud-zoom { align-items: flex-start; } /* wrap-reverse olduğu için "start" = sağ kenar */
+.round-btn.menu-btn { width: auto; height: 44px; border-radius: 22px; padding: 0 14px 0 10px; display: flex; align-items: center; gap: 6px; font: inherit; font-weight: 900; font-size: 15px; line-height: 1; }
