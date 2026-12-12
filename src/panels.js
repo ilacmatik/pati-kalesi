@@ -28,7 +28,16 @@ export class Panels {
     this.el = $('sheet'); this.body = $('sh-body');
     $('sh-x').onclick = () => this.close();
     this.body.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) this.act(b.dataset.act, b.dataset.arg); });
-    setInterval(() => { if (this.cur && !this.el.classList.contains('hidden')) this.render(); }, 500);
+    // elle miktar kutuları (pazar ve at arabası)
+    this.body.addEventListener('input', (e) => {
+      const t = e.target;
+      if (t.id === 'mq-in') { const v = Math.floor(+t.value / MKT.lot) * MKT.lot; if (v >= MKT.lot) { this.mq = v; this.render(); } }
+      else if (t.classList.contains('yk-in')) { const cur = { ...(this.eco.cartLoadOf(this.cartSel)?.load || {}) }; cur[t.dataset.k] = Math.max(0, Math.floor(+t.value || 0)); this.cartSel = cur; }
+    });
+    this.body.addEventListener('change', (e) => { if (e.target.classList.contains('yk-in')) this.render(); });
+    this.body.addEventListener('focusin', (e) => { if (e.target.tagName === 'INPUT') this._typing = true; });
+    this.body.addEventListener('focusout', (e) => { if (e.target.tagName === 'INPUT') { this._typing = false; this.render(); } });
+    setInterval(() => { if (this.cur && !this._typing && !this.el.classList.contains('hidden')) this.render(); }, 500);
   }
   get eco() { return this.g.eco; }
   open(kind, arg) { this.cur = { kind, arg }; this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.render(); this.sfx.play('pop'); }
@@ -127,19 +136,33 @@ export class Panels {
         ${e.stock(b) ? `<div class="row"><span>Hazır: <b>${e.stock(b)}</b></span><button class="btn" data-act="topla" data-arg="${id}">Topla</button></div>` : ''}</div>`;
     }
     if (d.market) {
-      const L = e.cartLoad();
-      h += `<div class="sec"><b>⚖️ Takas · ${MKT.lot}'ar adet</b>
-        <small>Al-sat anında olur. Çok satınca fiyat düşer, çok alınca yükselir; birkaç dakikada normale döner.</small>
-        <div class="takas">${TRADE.map((k) => { const p = e.mkt(k, now), ok = !b.until && b.lv > 0;
+      const ok = !b.until && b.lv > 0, q = this.mq ?? MKT.lot;
+      const chip = (v, t) => `<button class="btn kucuk2 ${q === v ? 'secili' : 'ikincil'}" data-act="mq" data-arg="${v}">${t}</button>`;
+      h += `<div class="sec"><b>⚖️ Takas</b>
+        <small>Çok satınca fiyat düşer, çok alınca yükselir; birkaç dakikada normale döner.</small>
+        <div class="miktar"><span>Miktar</span>${chip(10, '10')}${chip(50, '50')}${chip(100, '100')}${chip(-1, 'Hepsi')}
+          <input id="mq-in" type="number" inputmode="numeric" min="10" step="10" placeholder="Yaz" value="${q > 0 && ![10, 50, 100].includes(q) ? q : ''}" aria-label="Elle miktar"></div>
+        <div class="takas">${TRADE.map((k) => { const p = e.mkt(k, now);
           const ok2 = p.m > 1.05 ? '<i class="kotu">▲</i>' : p.m < .95 ? '<i class="iyi">▼</i>' : '';
+          const ns = q < 0 ? e.tradeMax(k, false, now) : Math.min(q, e.tradeMax(k, false, now)), nb = q < 0 ? e.tradeMax(k, true, now) : Math.min(q, e.tradeMax(k, true, now));
+          const qs = e.quote(k, false, ns, now), qb = e.quote(k, true, nb, now);
           return `<div class="tk"><img src="${RES[k].img}"><span><b>${RES[k].ad}</b> ${Math.floor(e.res[k])}${ok2}<small>${RES[k].use}</small></span>
-          <button class="btn kucuk2 ikincil" data-act="sat" data-arg="${k}" ${ok && e.res[k] >= MKT.lot ? '' : 'disabled'}>Sat +${p.sell}</button>
-          <button class="btn kucuk2" data-act="al" data-arg="${k}" ${ok && e.res.konserve >= p.buy && e.res[k] + MKT.lot <= e.cap ? '' : 'disabled'}>Al −${p.buy}</button></div>`; }).join('')}</div></div>`;
-      h += `<div class="sec"><b>🐴 At arabası · ${LV.mcap(b.lv)} ürün · ${fmtTime(LV.trip(b.lv))}</b>
-        <small>Fazla ürünü toptan götürür, fiyatı düşürmez. İhtiyaç kadarı depoda bırakılır.</small>
+          <button class="btn kucuk2 ikincil tk-b" data-act="sat" data-arg="${k}:${qs.n}" ${ok && qs.n ? '' : 'disabled'}>Sat ${qs.n || ''}<small>+${qs.total || p.sell}</small></button>
+          <button class="btn kucuk2 tk-b" data-act="al" data-arg="${k}:${qb.n}" ${ok && qb.n ? '' : 'disabled'}>Al ${qb.n || ''}<small>−${qb.total || p.buy}</small></button></div>`; }).join('')}</div>
+        <small>10'ar adetlik partilerle işlem yapılır. Yetmeyen kısmı en yakın 10'a yuvarlanır.</small></div>`;
+      const cap = LV.mcap(b.lv), sel = this.cartSel, L = e.cartLoadOf(sel), used = Object.values(L?.load || {}).reduce((x, y) => x + y, 0);
+      h += `<div class="sec"><b>🐴 At arabası · en çok ${cap} ürün · ${fmtTime(LV.trip(b.lv))}</b>
+        <small>Toptan götürür, pazar fiyatını düşürmez. ${sel ? 'Miktarları sen seçtin.' : 'Otomatik: ihtiyaç kadarı depoda kalır, fazlası satılır.'}</small>
         ${b.cart ? `<div class="row"><span>Yolda: <b>${fmtTime((b.cart.until - now) / 1000)}</b> sonra +${b.cart.value} konserve</span></div>`
-        : `<div class="row">${Object.entries(L?.load || {}).map(([k, n]) => `<span class="cost"><img src="${RES[k].img}">${n}</span>`).join('') || '<small>Satılacak fazla ürün yok.</small>'}</div>
-           <div class="row"><span>Kazanç: <b>${L?.value || 0}</b> konserve</span><button class="btn" data-act="gonder" ${L?.value ? '' : 'disabled'}>🐴 Gönder</button></div>`}</div>`;
+        : `<div class="yuk">${GOODS.map((k) => { const n = L?.load[k] || 0, have = Math.floor(e.res[k] || 0);
+            return `<div class="yk"><img src="${RES[k].img}" alt=""><span><b>${RES[k].ad}</b><small>Depoda ${have} · tanesi ${RES[k].fiyat}</small></span>
+              <button class="btn kucuk" data-act="yuk" data-arg="${k}:-10" ${n ? '' : 'disabled'} aria-label="${RES[k].ad} azalt">−</button>
+              <input class="yk-in" data-k="${k}" type="number" inputmode="numeric" min="0" value="${n}" aria-label="${RES[k].ad} miktarı">
+              <button class="btn kucuk" data-act="yuk" data-arg="${k}:10" ${n < have && used < cap ? '' : 'disabled'} aria-label="${RES[k].ad} artır">+</button></div>`; }).join('')}</div>
+          <div class="row"><span>Yük <b>${used}/${cap}</b></span>
+            <button class="btn kucuk2 ikincil" data-act="yuk-oto" ${sel ? '' : 'disabled'}>Otomatik</button>
+            <button class="btn kucuk2 ikincil" data-act="yuk-sifir">Boşalt</button></div>
+          <div class="row"><span>Kazanç: <b>${L?.value || 0}</b> konserve</span><button class="btn" data-act="gonder" ${L?.value ? '' : 'disabled'}>🐴 Gönder</button></div>`}</div>`;
     }
     if (b.t === 'depo') {
       h += `<div class="sec"><b>Depoda (her biri en çok ${e.cap})</b><div class="grid">${['odun', 'tas', 'demir', ...GOODS].map((k) => `<span class="cost ${e.res[k] >= e.cap ? 'eksik' : ''}"><img src="${RES[k].img}">${Math.floor(e.res[k])}</span>`).join('')}</div>
@@ -373,7 +396,7 @@ export class Panels {
     let h = this.vSandik() + `<div class="sec"><small>Kahramanlarını aksesuarlarla güçlendir. Aksesuar seviyesi arttıkça çerçeve rengi değişir: gri → yeşil → mavi → mor → altın.</small></div><div class="karakterler">`;
     for (const id of ids) {
       const i = this.karakterInfo(id), t = e.tier(Math.floor(e.gearSum(id) / 4));
-      h += `<button class="kart ${i.ok ? '' : 'kilitli'}" data-act="karakter" data-arg="${id}" style="--t:${t.c}"><img src="${i.img}" alt=""><b>${i.ad}</b><small>${i.sub}</small>${id === 'kral' ? '' : `<span class="yildiz">${'★'.repeat(e.star(id))}<s>${'★'.repeat(5 - e.star(id))}</s></span>`}<i>⚔ ${this.guc(id)}</i></button>`;
+      h += `<button class="kart ${i.ok ? '' : 'kilitli'} ${e.charUp(id) ? 'yukselt' : ''}" data-act="karakter" data-arg="${id}" style="--t:${t.c}"><img src="${i.img}" alt=""><b>${i.ad}</b><small>${i.sub}</small>${id === 'kral' ? '' : `<span class="yildiz">${'★'.repeat(e.star(id))}<s>${'★'.repeat(5 - e.star(id))}</s></span>`}<i>⚔ ${this.guc(id)}</i></button>`;
     }
     return ['Karakterler', h + '</div>'];
   }
@@ -451,30 +474,36 @@ export class Panels {
     else if (a === 'hasat') e.harvest(e.byId(+arg), now);
     else if (a === 'ek') { const [id, k] = arg.split(':'); const b = e.byId(+id); if (!b.crop || e.cropReady(b, now) || confirm('Ekili ürün sökülsün mü?')) { if (b.crop && e.cropReady(b, now)) e.harvest(b, now); e.plant(b, k, now); this.sfx.play('drop'); } }
     else if (a === 'yap') { const [id, k] = arg.split(':'); const r = e.craft(e.byId(+id), k, now); if (r.ok) this.sfx.play('drop'); }
-    else if (a === 'al' || a === 'sat') { const r = e.trade(arg, a === 'al', now); if (r.ok) { this.sfx.play('coin'); g.hud(true); } else g.ui.banner(r.why); }
-    else if (a === 'gonder') { const r = e.sendCart(now); if (r.ok) { g.ui.banner('Araba yola çıktı!', `${r.value} konserve getirecek`); this.close(); const p = e.done('pazar')[0]; const q = g.slotPos(p); g.focus(q.x + 4, q.z); } }
+    else if (a === 'al' || a === 'sat') { const [k, n] = arg.split(':'); const r = e.tradeN(k, a === 'al', +n, now); if (r.ok) { this.sfx.play('coin'); g.hud(true); g.ui.toast(`${a === 'al' ? 'Alındı' : 'Satıldı'}: ${r.n} ${RES[k].ad.toLowerCase()}`, `${a === 'al' ? '−' : '+'}${r.money} konserve${r.short ? ' · kalanına yetmedi' : ''}`, RES[k].img); } else g.ui.toast(r.why, '', RES[k].img); }
+    else if (a === 'mq') { this.mq = +arg; const i = $('mq-in'); if (i) i.value = ''; }
+    else if (a === 'yuk' || a === 'yuk-oto' || a === 'yuk-sifir') {
+      if (a === 'yuk-oto') this.cartSel = null;
+      else if (a === 'yuk-sifir') this.cartSel = {};
+      else { const [k, d] = arg.split(':'); const cur = { ...(e.cartLoadOf(this.cartSel)?.load || {}) }; cur[k] = Math.max(0, (cur[k] || 0) + +d); this.cartSel = cur; }
+    }
+    else if (a === 'gonder') { const r = e.sendCart(now, this.cartSel); if (r.ok) { this.cartSel = null; g.ui.toast('Araba yola çıktı!', `${r.value} konserve getirecek`); this.close(); const p = e.done('pazar')[0]; const q = g.slotPos(p); g.focus(q.x + 4, q.z); } }
     else if (a === 'yukselt') { const r = e.upgrade(e.byId(+arg), now); if (r.ok) { this.sfx.play('build'); g.syncKingdom(); } }
     else if (a === 'bolgeac') { const r = e.openRegion(arg); if (r.ok) this.close(); }
     else if (a === 'gunlukal') { const t = e.claimDaily(+arg, now); if (t) { this.sfx.play('levelup'); for (const [k, v] of Object.entries(t.reward)) g.flyIcons(k, g.king.pos.clone().setY(1.5), v); } }
     else if (a === 'sandik') { const got = e.openChest(now); if (got) { this.sfx.play('levelup'); for (const [k, v] of Object.entries(got)) if (v) g.flyIcons(k, g.king.pos.clone().setY(1.5), v); g.ui.modal({ title: 'Haftalık sandık!', img: 'img/sandik-acik.png', text: 'Sandıktan çıkanlar: ' + Object.entries(got).filter(([, v]) => v).map(([k, v]) => `${v} ${RES[k].ad.toLowerCase()}`).join(', ') + ', 3 tane 5 dk ve 1 tane 1 saat hızlandırma kartı.', btn: 'Harika!' }); } }
     else if (a === 'egit') { const [id, k, n] = arg.split(':'); const r = e.train(e.byId(+id), k, +n, now); if (r.ok) this.sfx.play('drop'); }
     else if (a === 'arastir') { const r = e.research(arg, now); if (r.ok) this.sfx.play('build'); }
-    else if (a === 'sefer') { const r = e.sendMarch(arg, { ...e.army }, now); if (r.ok) { this.sfx.play('wave'); g.ui.banner('Ordu yola çıktı!', `${fmtTime(r.time)} sonra döner`); } }
+    else if (a === 'sefer') { const r = e.sendMarch(arg, { ...e.army }, now); if (r.ok) { this.sfx.play('wave'); g.ui.toast('Ordu yola çıktı!', `${fmtTime(r.time)} sonra döner`); } }
     else if (a === 'hizlan') { const [k, what, id] = arg.split(':'); const r = e.speedUp(k, what, id, now); if (r.ok) { this.sfx.play('levelup'); e.tick(now); g.syncKingdom(); } }
-    else if (a === 'kahraman') { const r = e.upHero(arg); if (r.ok) { this.sfx.play('levelup'); g.ui.banner(HEROES[arg].ad, `Seviye ${r.lv}!`, HEROES[arg].img, true); } }
+    else if (a === 'kahraman') { const r = e.upHero(arg); if (r.ok) { this.sfx.play('levelup'); g.ui.toast(HEROES[arg].ad, `Seviye ${r.lv}!`, HEROES[arg].img, true); } }
     else if (a === 'karakter') { this.cur = { kind: 'karakter', arg }; this.body.scrollTop = 0; }
-    else if (a === 'esya') { const [cid, slot] = arg.split(':'); const r = e.upGear(cid, slot); if (r.ok) { this.sfx.play('levelup'); const t = e.tier(r.lv); if (r.lv === t.from && r.lv > 0) g.ui.banner(`${t.ad}!`, 'Aksesuar yeni renge geçti'); } }
+    else if (a === 'esya') { const [cid, slot] = arg.split(':'); const r = e.upGear(cid, slot); if (r.ok) { this.sfx.play('levelup'); const t = e.tier(r.lv); if (r.lv === t.from && r.lv > 0) g.ui.toast(`${t.ad}!`, 'Aksesuar yeni renge geçti'); } }
     else if (a === 'tuzak') { const r = e.upTrap(arg); if (r.ok) this.sfx.play('build'); }
     else if (a === 'esir') { const [i, how] = arg.split(':'); const r = e.prisoner(+i, how); if (r.ok) this.sfx.play(how === 'fidye' ? 'coin' : 'levelup'); }
     else if (a === 'kervan') { const r = e.caravanTrade(+arg); if (r.ok) this.sfx.play('coin'); }
     else if (a === 'ac') { this.cur = { kind: arg, arg: '' }; this.body.scrollTop = 0; }
-    else if (a === 'giris') { const r = e.claimLogin(now); if (r) { this.sfx.play('levelup'); g.ui.banner(`${r.i + 1}. gün ödülü!`, 'Takvime işlendi', r.i === 6 ? 'img/i-buyuk-sandik.png' : 'img/i-hediye.png', true); } }
+    else if (a === 'giris') { const r = e.claimLogin(now); if (r) { this.sfx.play('levelup'); g.ui.toast(`${r.i + 1}. gün ödülü!`, 'Takvime işlendi', r.i === 6 ? 'img/i-buyuk-sandik.png' : 'img/i-hediye.png', true); } }
     else if (a === 'sandik-ac') { const r = e.openGacha(now, arg === '1'); if (r.ok) { const H = HEROES[r.id]; this.sfx.play(r.rare ? 'levelup' : 'coin'); g.ui.modal({ title: r.tag, img: H.img, text: `${H.ad}: +${r.n} parça (şimdi ${e.shards(r.id)}${e.starNeed(r.id) ? ' / ' + e.starNeed(r.id) : ''}).`, btn: 'Harika!' }); } }
-    else if (a === 'yildiz') { const r = e.upStar(arg); if (r.ok) { this.sfx.play('levelup'); g.ui.banner(HEROES[arg].ad, `${'★'.repeat(r.star)}`, HEROES[arg].img, true); } }
-    else if (a === 'terfi') { const r = e.promote(arg); if (r.ok) { this.sfx.play('levelup'); g.ui.banner('Terfi!', `${RANKS[r.r - 1].ad} ${UNITS[arg].ad}`, RANKS[r.r - 1].img, true); } }
+    else if (a === 'yildiz') { const r = e.upStar(arg); if (r.ok) { this.sfx.play('levelup'); g.ui.toast(HEROES[arg].ad, `${'★'.repeat(r.star)}`, HEROES[arg].img, true); } }
+    else if (a === 'terfi') { const r = e.promote(arg); if (r.ok) { this.sfx.play('levelup'); g.ui.toast('Terfi!', `${RANKS[r.r - 1].ad} ${UNITS[arg].ad}`, RANKS[r.r - 1].img, true); } }
     else if (a === 'av-sec') { this.cur = { kind: 'av', arg }; }
-    else if (a === 'av-git') { const [id, how] = arg.split(':'); const u = how === 'all' ? { ...e.army } : Object.fromEntries(Object.entries(e.army).map(([k, n]) => [k, Math.floor(n / 2)])); const r = e.sendHunt(id, u, now); if (r.ok) { this.sfx.play('wave'); g.ui.banner('Av ordusu yola çıktı!', `${fmtTime(r.time)} sonra saldıracak`); } else g.ui.banner(r.why); }
-    else if (a === 'etk-al') { const got = e.claimEvent(+arg); if (got) { this.sfx.play('levelup'); g.ui.banner('Etkinlik ödülü!', 'Sandık açıldı', 'img/i-sandik-altin.png', true); } }
+    else if (a === 'av-git') { const [id, how] = arg.split(':'); const u = how === 'all' ? { ...e.army } : Object.fromEntries(Object.entries(e.army).map(([k, n]) => [k, Math.floor(n / 2)])); const r = e.sendHunt(id, u, now); if (r.ok) { this.sfx.play('wave'); g.ui.toast('Av ordusu yola çıktı!', `${fmtTime(r.time)} sonra saldıracak`); } else g.ui.toast(r.why); }
+    else if (a === 'etk-al') { const got = e.claimEvent(+arg); if (got) { this.sfx.play('levelup'); g.ui.toast('Etkinlik ödülü!', 'Sandık açıldı', 'img/i-sandik-altin.png', true); } }
     else if (a === 'cag') { const r = e.ageUp(now); if (r.ok) { this.close(); g.focus(1.2, -1.2); } }
     g.handleEvents(); g.hud(true); this._last = null; this.render();
     g.ui.save?.();

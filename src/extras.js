@@ -1,6 +1,6 @@
 // Pati Kalesi — Kingshot tarzı eklentiler (Economy'ye karışır):
 // günlük giriş takvimi, kahraman sandığı (parça/yıldız), asker rütbeleri, canavar avı, etkinlikler.
-import { LOGIN, ITEMS, GACHA, STAR_NEED, STAR_PER, RANKS, RANK_PER, HUNT, EVENTS, EVENT_DAYS, EVENT_TIERS, HEROES, UNITS, B, SPEEDUP } from './data.js';
+import { LOGIN, ITEMS, GACHA, STAR_NEED, STAR_PER, RANKS, RANK_PER, HUNT, EVENTS, EVENT_DAYS, EVENT_TIERS, HEROES, UNITS, B, SPEEDUP, KING_GEAR, HERO_GEAR } from './data.js';
 
 const DAY = 86400e3;
 const dayNo = (now) => { const d = new Date(now); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / DAY); };
@@ -8,6 +8,15 @@ const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 
 export const Extras = {
   // ---------- ödül verme (eşya, parça, kaynak) ----------
+  // 7) şu an yükseltilebilen karakter var mı? (kart ve butonlar yeşil yanar)
+  charUp(id) {
+    const slots = Object.keys(id === 'kral' ? KING_GEAR : HERO_GEAR);
+    if (slots.some((sl) => this.canGear(id, sl).ok)) return true;
+    if (id === 'kral') return false;
+    return this.canStar(id).ok || (this.heroLv(id) > 0 && this.canHero(id).ok);
+  },
+  anyCharUp() { return ['kral', ...Object.keys(HEROES)].some((id) => this.charUp(id)); },
+  anyRankUp() { return Object.keys(this.army || {}).some((k) => this.canRank(k).ok); },
   give(r) {
     const got = {};
     for (const [k, v] of Object.entries(r)) {

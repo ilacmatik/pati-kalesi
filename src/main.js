@@ -7,7 +7,7 @@ import { fmtTime } from './economy.js';
 import { Sfx } from './audio.js';
 import { Save } from './save.js';
 
-export const SURUM = 'v31';
+export const SURUM = 'v32';
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -23,6 +23,25 @@ const ui = {
     e.textContent = t; e.classList.remove('hidden');
   },
   banner(t, sub, img, small) { const b = $('banner'); b.innerHTML = (img ? `<img class="banner-img${small ? ' yuvarlak' : ''}" src="${img}" alt="">` : '') + t + (sub ? `<small>${sub}</small>` : ''); b.classList.remove('hidden'); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; clearTimeout(ui._bt); ui._bt = setTimeout(() => b.classList.add('hidden'), 2200); },
+  // küçük bildirim: üstten kayar, kendiliğinden gider; dokununca detay
+  toast(t, sub, img, onTap) {
+    const q = (ui._tq ??= []);
+    if (q.length && q[q.length - 1].t === t && q[q.length - 1].sub === sub) return; // aynısı arka arkaya gelmesin
+    if (typeof onTap !== 'function') onTap = null;
+    q.push({ t, sub, img, onTap }); if (q.length > 4) q.splice(1, q.length - 4);
+    if (!ui._tOn) ui._tNext();
+  },
+  _tNext() {
+    const q = ui._tq, el = $('toast');
+    if (!q.length) { ui._tOn = false; el.classList.remove('in'); return; }
+    ui._tOn = true; const o = q.shift();
+    el.innerHTML = (o.img ? `<img src="${o.img}" alt="">` : '<i>✔</i>') + `<span><b></b><small></small></span>` + (o.onTap ? '<em>›</em>' : '');
+    el.querySelector('b').textContent = o.t; el.querySelector('small').textContent = o.sub || '';
+    el.classList.toggle('tikla', !!o.onTap); el._o = o;
+    el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
+    clearTimeout(ui._tt); ui._tt = setTimeout(ui._tHide, q.length ? 1800 : 3000);
+  },
+  _tHide() { const el = $('toast'); el.classList.remove('in'); clearTimeout(ui._tt); ui._tt = setTimeout(ui._tNext, 260); },
   modal(o) {
     $('modal-baslik').textContent = o.title; $('modal-img').src = o.img; $('modal-metin').textContent = o.text; $('modal-btn').textContent = o.btn;
     const b2 = $('modal-btn2'); b2.classList.toggle('hidden', !o.btn2); b2.textContent = o.btn2 || '';
@@ -257,3 +276,11 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 $('surum').textContent = SURUM;
 
 boot();
+
+// bildirim kartı: dokun = detay, yukarı kaydır = kapat
+(() => {
+  const el = $('toast'); let y0 = null;
+  el.addEventListener('click', () => { const o = el._o; ui._tHide(); if (o?.onTap) o.onTap(); });
+  el.addEventListener('touchstart', (e) => { y0 = e.touches[0].clientY; }, { passive: true });
+  el.addEventListener('touchmove', (e) => { if (y0 != null && e.touches[0].clientY - y0 < -18) { y0 = null; ui._tHide(); } }, { passive: true });
+})();

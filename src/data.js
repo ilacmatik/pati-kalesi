@@ -161,13 +161,13 @@ export const SLOTS = {
   pazar: [[4.5, 21.8, 1], [12.5, 25.8, 1]],
   tasocagi: [[17.8, 8.6, 1], [24, 15, 1], [33, 33, 2, 'dag']],
   ahir: [[-8.0, 23.0, 2], [-16.5, 28, 2], [7, 31, 2]],
-  suthane: [[-3.0, -4.4, 2]],
+  suthane: [[-1.5, 23, 2]],     // üretim alanının ortası, yol kenarı (eskiden evlerin arasında kayboluyordu)
   yardimci: [[-8.0, -7.0, 2]],
   kisla: [[-19.5, 3.5, 2]],
   okcu: [[-20, 10.5, 2]],
   revir: [[-15.5, 7, 2]],
   topcu: [[-27, 1.5, 3]],
-  akademi: [[-6, 26.5, 3]],
+  akademi: [[-9.5, 8, 3]],     // güney kapısının önü (eskiden ineklerin dibindeydi)
   demir: [[34.5, 31, 3, 'dag']],
   salon: [[-12, 14, 3]],
   zindan: [[16, 22, 3]],

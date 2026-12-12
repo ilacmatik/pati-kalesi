@@ -18,17 +18,36 @@ const $ = (id) => document.getElementById(id);
 const DEPOSIT = V(-2.75, 0, 4.4);
 // seviye rozetleri: tek doku atlası + tek birleşik mesh (tek çizim çağrısı)
 let LV_ATLAS = null;
+// seviye rozetleri: 1–40 normal (altın) + 1–40 yükseltilebilir (yeşil ▲). Keskin olsun diye büyük atlas.
+const LV_MAX = 40, LV_COLS = 10, LV_CELL = 204;
 function lvAtlas() {
   if (LV_ATLAS) return LV_ATLAS;
-  const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d');
-  for (let n = 1; n <= 64; n++) {
-    const cx = ((n - 1) % 8) * 128 + 64, cy = Math.floor((n - 1) / 8) * 128 + 64;
-    x.beginPath(); x.arc(cx, cy, 56, 0, Math.PI * 2); x.fillStyle = 'rgba(60,35,10,.9)'; x.fill();
-    x.lineWidth = 9; x.strokeStyle = '#f2c14e'; x.stroke();
-    x.fillStyle = '#fff'; x.font = `900 ${n >= 10 ? 58 : 70}px system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(n), cx, cy + 6);
+  const c = document.createElement('canvas'); c.width = c.height = 2048; const x = c.getContext('2d');
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
+  for (let v = 0; v < 2; v++) for (let n = 1; n <= LV_MAX; n++) {
+    const i = v * LV_MAX + n - 1, cx = (i % LV_COLS) * LV_CELL + LV_CELL / 2, cy = Math.floor(i / LV_COLS) * LV_CELL + LV_CELL / 2, R = 78;
+    // gölge
+    x.beginPath(); x.arc(cx + 3, cy + 6, R, 0, Math.PI * 2); x.fillStyle = 'rgba(0,0,0,.35)'; x.fill();
+    // gövde
+    const gr = x.createLinearGradient(cx, cy - R, cx, cy + R);
+    if (v) { gr.addColorStop(0, '#5fd35a'); gr.addColorStop(1, '#1f7a2a'); } else { gr.addColorStop(0, '#6b4420'); gr.addColorStop(1, '#3a220c'); }
+    x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.fillStyle = gr; x.fill();
+    x.lineWidth = 13; x.strokeStyle = v ? '#d9ff9a' : '#f5c84c'; x.stroke();
+    x.lineWidth = 3; x.strokeStyle = 'rgba(255,255,255,.35)'; x.beginPath(); x.arc(cx, cy, R - 12, Math.PI * 1.1, Math.PI * 1.9); x.stroke();
+    // rakam
+    x.font = `900 ${n >= 10 ? 84 : 100}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+    x.lineWidth = 14; x.strokeStyle = v ? '#0f4a17' : '#2a1606'; x.strokeText(String(n), cx, cy + 6);
+    x.fillStyle = '#fff'; x.fillText(String(n), cx, cy + 6);
+    // yükseltilebilir: sağ üstte ▲
+    if (v) {
+      const ax = cx + R * .72, ay = cy - R * .72;
+      x.beginPath(); x.arc(ax, ay, 30, 0, Math.PI * 2); x.fillStyle = '#ffd23f'; x.fill(); x.lineWidth = 6; x.strokeStyle = '#fff'; x.stroke();
+      x.beginPath(); x.moveTo(ax, ay - 16); x.lineTo(ax + 15, ay + 10); x.lineTo(ax - 15, ay + 10); x.closePath(); x.fillStyle = '#1f7a2a'; x.fill();
+    }
   }
-  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; t.colorSpace = THREE.SRGBColorSpace;
-  return (LV_ATLAS = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
+  // her zaman önde: binanın arkasında kalmasın
+  return (LV_ATLAS = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false }));
 }
 const ELEV = 1.29; // ekranın dikey pikseli zeminde daha uzun (kamera eğimi)
 
@@ -140,6 +159,7 @@ export const Kingdom = {
       if (!instant && !site && !fresh) this.celebrate(r);
     }
     for (const [id, r] of this.bm) if (!seen.has(id)) { this.dropRec(r); this.bm.delete(id); }
+    this.checkUpgradable();
     if (this._lvDirty) this.buildLvTags();
   },
   buildRec(r, b, instant) {
@@ -165,23 +185,35 @@ export const Kingdom = {
     this._lvDirty = true;
   },
   // binaların önünde, zeminde seviye rozetleri
+  // binanın kameraya bakan köşesinde, kameraya dönük rozet
   buildLvTags() {
     this._lvDirty = false;
     if (this.lvTags) { this.scene.remove(this.lvTags); this.lvTags.geometry.dispose(); this.lvTags = null; }
-    const list = [...this.bm.values()].filter((r) => r.lv >= 1 && r.t !== 'kule' && r.pos);
+    const list = [...this.bm.values()].filter((r) => r.lv >= 1 && r.t !== 'kule' && r.pos && !r.site);
     if (!list.length) return;
-    const pos = [], uv = [], idx = [], h = .68, ca = Math.cos(Math.PI / 4), sa = Math.sin(Math.PI / 4);
+    const f = this.camDir.clone().normalize().negate(), R = f.clone().cross(V(0, 1, 0)).normalize(), U = R.clone().cross(f).normalize(), h = .62;
+    const pos = [], uv = [], idx = [];
     list.forEach((r, i) => {
-      const n = Math.min(64, r.lv), s = (BUILD_SIZE[r.t] || 1.2) * .95, cx = r.pos.x + s, cz = r.pos.z + s;
-      const u0 = ((n - 1) % 8) / 8, v1 = 1 - Math.floor((n - 1) / 8) / 8, u1 = u0 + 1 / 8, v0 = v1 - 1 / 8;
-      // yere yatık kare; "yukarısı" kameradan uzağa (-x,-z) bakar
-      for (const [a, b2] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const lx = a * h, lz = b2 * h; pos.push(cx + lx * ca + lz * sa, .04, cz - lx * sa + lz * ca); }
-      uv.push(u0, v1, u1, v1, u1, v0, u0, v0);
-      const o = i * 4; idx.push(o, o + 2, o + 1, o, o + 3, o + 2);
+      const n = Math.min(LV_MAX, r.lv), up = this._upSet?.has(r.id) ? 1 : 0, k = up * LV_MAX + n - 1;
+      const s = (BUILD_SIZE[r.t] || 1.2) * .78, c = V(r.pos.x + s, h * .8, r.pos.z + s);
+      const u0 = (k % LV_COLS) * LV_CELL / 2048, u1 = u0 + LV_CELL / 2048, v1 = 1 - Math.floor(k / LV_COLS) * LV_CELL / 2048, v0 = v1 - LV_CELL / 2048;
+      for (const [a, b2] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const p = c.clone().addScaledVector(R, a * h).addScaledVector(U, b2 * h); pos.push(p.x, p.y, p.z); }
+      uv.push(u0, v0, u1, v0, u1, v1, u0, v1);
+      const o = i * 4; idx.push(o, o + 1, o + 2, o, o + 2, o + 3);
     });
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
-    this.lvTags = new THREE.Mesh(g, lvAtlas()); this.lvTags.renderOrder = 3; this.scene.add(this.lvTags);
+    this.lvTags = new THREE.Mesh(g, lvAtlas()); this.lvTags.renderOrder = 50; this.lvTags.frustumCulled = false; this.scene.add(this.lvTags);
+  },
+  // hangi binalar şu an yükseltilebilir? değişince rozetler yeniden çizilir
+  checkUpgradable() {
+    const e = this.eco; if (!e) return;
+    const set = new Set(); for (const b of e.w.bld) if (b.lv >= 1 && !b.until && b.t !== 'kule' && e.canUpgrade(b).ok) set.add(b.id);
+    const sig = [...set].join(','); if (sig !== this._upSig) { this._upSig = sig; this._upSet = set; this._lvDirty = true; }
+    // butonlar: saniyede bir
+    const t = performance.now(); if (t - (this._upBtnT || 0) < 1000) return; this._upBtnT = t;
+    const tg = (id, on) => { const el = document.getElementById(id); if (el && el.classList.contains('yukselt') !== on) el.classList.toggle('yukselt', on); };
+    tg('a-kale', e.canAgeUp().ok); tg('btn-kahraman', e.anyCharUp()); tg('btn-ordu', e.anyRankUp());
   },
   dropRec(r) {
     if (r.group) this.scene.remove(r.group);
@@ -310,31 +342,33 @@ export const Kingdom = {
     const ev = this.eco.events; if (!ev.length) return;
     for (const e of ev) {
       const r = e.b && this.bm.get(e.b.id), p = r ? V(r.pos.x, 2.2, r.pos.z) : V(this.king.pos.x, 2.4, this.king.pos.z);
-      if (e.type === 'done') { this.syncKingdom(); this.floaters.spawn(`${B[e.b.t].ad} hazır!`, p, 'gain', { life: 1.6, rise: 50 }); this.sfx.play('win'); this.ui.onBuilt?.(e.b); }
+      if (e.type === 'done') { this.syncKingdom(); this.floaters.spawn(`${B[e.b.t].ad} hazır!`, p, 'gain', { life: 1.6, rise: 50 }); this.sfx.play('win'); this.ui.toast(`${B[e.b.t].ad} ${e.b.lv > 1 ? e.b.lv + '. seviye oldu' : 'kuruldu'}!`, 'İnşaat bitti · dokun, binaya git', B[e.b.t].img, () => { const q = this.slotPos(e.b); this.focus(q.x, q.z); this.ui.panel?.('bina', e.b.id); }); this.ui.onBuilt?.(e.b); }
       else if (e.type === 'collect') { this.floaters.spawn(`+${e.n} ${RES[e.k].ad.toLowerCase()}`, p, 'gain', { life: 1 }); this.sfx.play('collect'); this.flyIcons(e.k, p, e.n); }
       else if (e.type === 'full') { if (this.time - this._fullMsgT > 3) { this._fullMsgT = this.time; this.floaters.spawn('Depo dolu! Depoyu yükselt', V(this.king.pos.x, 2.4, this.king.pos.z), 'gain', { life: 1.6 }); this.sfx.play('full'); } }
       else if (e.type === 'level') { this.ui.banner(`Seviye ${e.lvl}!`, `+${e.bonus} konserve ödül`, 'img/seviye.png'); this.sfx.play('levelup'); this.flyIcons('konserve', V(this.king.pos.x, 1.5, this.king.pos.z), e.bonus); this.sparks.emit(V(this.king.pos.x, 1.6, this.king.pos.z), { count: 30, color: 0xffe27a, speed: 6, life: 1, size: .25, gravity: 3, up: 2 }); }
       else if (e.type === 'age') this.onAge(e.castle);
       else if (e.type === 'ageStart') { this.sfx.play('build'); this.ui.banner('Kale yükseliyor!', 'İşçiler çalışıyor…', 'img/i-kale.png'); }
       else if (e.type === 'cartGo') { this.sfx.play('cart'); }
-      else if (e.type === 'cartBack') { this.floaters.spawn(`+${e.value} konserve`, p, 'gain', { life: 1.6, rise: 60 }); this.sfx.play('cart'); this.flyIcons('konserve', p, e.value); }
+      else if (e.type === 'cartBack') { this.floaters.spawn(`+${e.value} konserve`, p, 'gain', { life: 1.6, rise: 60 }); this.sfx.play('cart'); this.flyIcons('konserve', p, e.value); this.ui.toast('At arabası döndü', `+${e.value} konserve getirdi`, 'img/konserve.png'); }
       else if (e.type === 'crafted') { /* sessiz */ }
-      else if (e.type === 'trained') { this.floaters.spawn(`+${e.n} ${UNITS[e.k].ad}`, p, 'gain', { life: 1.4 }); this.sfx.play('happy'); }
-      else if (e.type === 'tech') { this.ui.banner('Araştırma tamam!', `${RESEARCH[e.id].ad} ${e.lv}. seviye`); this.sfx.play('levelup'); this.hpMax = this.gateHpMax(); }
+      else if (e.type === 'trained') { this.floaters.spawn(`+${e.n} ${UNITS[e.k].ad}`, p, 'gain', { life: 1.4 }); this.sfx.play('happy'); this.ui.toast('Eğitim bitti', `+${e.n} ${UNITS[e.k].ad} orduya katıldı`, UNITS[e.k].img); }
+      else if (e.type === 'tech') { this.ui.toast('Araştırma tamam!', `${RESEARCH[e.id].ad} ${e.lv}. seviye · dokun, Akademi'yi aç`, RESEARCH[e.id].img || 'img/b-akademi.jpg', () => { const a = this.eco.done('akademi')[0]; if (a) this.ui.panel?.('bina', a.id); }); this.sfx.play('levelup'); this.hpMax = this.gateHpMax(); }
       else if (e.type === 'march') {
         const r = e.rep, hurt = Object.values(r.hurt).reduce((a, b) => a + b, 0), lost = Object.values(r.lost).reduce((a, b) => a + b, 0);
         this.sfx.play(r.win ? 'win' : 'lose');
         if (r.win) for (const [k, v] of Object.entries(r.got || {})) if (v) this.flyIcons(k, V(this.king.pos.x, 1.5, this.king.pos.z), v);
-        this.ui.modal({ title: r.win ? 'Sefer kazanıldı!' : 'Sefer kaybedildi', img: CAMPS[r.id].img, text: (r.win ? `${CAMPS[r.id].ad} ${r.lvl} yenildi! Ganimet: ${Object.entries(r.got).filter(([, v]) => v).map(([k, v]) => `${v} ${RES[k].ad.toLowerCase()}`).join(', ')}. Sonraki kamp seviye ${r.lvl + 1}.${r.card ? ' Bonus: 1 hızlandırma kartı!' : ''}` : `Düşman çok güçlüydü (${r.cp} güç, sende ${r.ap}). Daha çok asker eğit ya da Akademi'de ordu araştırması yap.`) + ` Yaralı: ${hurt}, kayıp: ${lost}.`, btn: 'Tamam' });
+        const mo = { title: r.win ? 'Sefer kazanıldı!' : 'Sefer kaybedildi', img: CAMPS[r.id].img, text: (r.win ? `${CAMPS[r.id].ad} ${r.lvl} yenildi! Ganimet: ${Object.entries(r.got).filter(([, v]) => v).map(([k, v]) => `${v} ${RES[k].ad.toLowerCase()}`).join(', ')}. Sonraki kamp seviye ${r.lvl + 1}.${r.card ? ' Bonus: 1 hızlandırma kartı!' : ''}` : `Düşman çok güçlüydü (${r.cp} güç, sende ${r.ap}). Daha çok asker eğit ya da Akademi'de ordu araştırması yap.`) + ` Yaralı: ${hurt}, kayıp: ${lost}.`, btn: 'Tamam' };
+        this.ui.toast(mo.title, r.win ? `${CAMPS[r.id].ad} ${r.lvl} yenildi · dokun, raporu gör` : 'Düşman güçlüydü · dokun, raporu gör', CAMPS[r.id].img, () => this.ui.modal(mo));
       }
       else if (e.type === 'hunt') {
         const r = e.rep, H = HUNT[r.id], hurt = Object.values(r.hurt).reduce((a, b) => a + b, 0), lost = Object.values(r.lost).reduce((a, b) => a + b, 0);
         const g = Object.entries(r.got).filter(([, v]) => v).map(([k, v]) => k.startsWith('p:') ? `${v} ${HEROES[k.slice(2)].ad} parçası` : `${v} ${(ITEMS[k] || RES[k]).ad.toLowerCase()}`).join(', ');
         this.sfx.play(r.kill ? 'win' : 'coin');
-        this.ui.modal({ title: r.kill ? `${H.ad} yenildi!` : `${H.ad} yaralandı`, img: H.img, text: `Askerlerin ${r.dealt} hasar verdi.${r.kill ? ` Seviye ${r.lv + 1} ${H.ad} ortaya çıktı.` : ''} Ganimet: ${g}. Yaralı ${hurt}, kayıp ${lost}. Ordu kaleye dönüyor.`, btn: 'Tamam' });
+        const mo = { title: r.kill ? `${H.ad} yenildi!` : `${H.ad} yaralandı`, img: H.img, text: `Askerlerin ${r.dealt} hasar verdi.${r.kill ? ` Seviye ${r.lv + 1} ${H.ad} ortaya çıktı.` : ''} Ganimet: ${g}. Yaralı ${hurt}, kayıp ${lost}. Ordu kaleye dönüyor.`, btn: 'Tamam' };
+        this.ui.toast(mo.title, `${r.dealt} hasar · ganimet: ${g} · dokun, raporu gör`, H.img, () => this.ui.modal(mo));
       }
-      else if (e.type === 'huntBack') this.ui.banner('Av ordusu döndü', 'Askerler kalede');
-      else if (e.type === 'caravan') { this.sfx.play('coin'); this.ui.banner('Gezgin tüccar geldi!', 'Pazar\'da 10 dakika kalacak', 'img/tuccar.jpg', true); this.ui.caravan?.(true); }
+      else if (e.type === 'huntBack') this.ui.toast('Av ordusu döndü', 'Askerler kalede, yeni ava hazır', 'img/i-av.png');
+      else if (e.type === 'caravan') { this.sfx.play('coin'); this.ui.toast('Gezgin tüccar geldi!', 'Pazar\'da 10 dakika kalacak · dokun, takaslara bak', 'img/tuccar.jpg', () => this.ui.panel?.('tuccar')); this.ui.caravan?.(true); }
       else if (e.type === 'capture') { this.sfx.play('levelup'); }
       else if (e.type === 'region') {
         const R = REGIONS[e.id]; this.world.setRegionOpen(e.id, true); this.sfx.play('levelup'); this.shake = .4;
@@ -397,7 +431,7 @@ export const Kingdom = {
     if (quick && b.lv >= 1 && !b.until) {
       if (B[b.t].farm && !(b.w > 0) && eco.cropReady(b, now)) { eco.harvest(b, now); this.handleEvents(); return; }
       if (eco.stock(b) >= 1) { eco.collectAny(b); this.handleEvents(); return; }
-      if (B[b.t].market && !b.cart && eco.cartLoad()?.value) { eco.sendCart(now); this.handleEvents(); this.ui.banner('Araba yola çıktı!', `${eco.done('pazar')[0].cart.value} konserve getirecek`); return; }
+      if (B[b.t].market && !b.cart && eco.cartLoad()?.value) { eco.sendCart(now); this.handleEvents(); this.ui.toast('Araba yola çıktı!', `${eco.done('pazar')[0].cart.value} konserve getirecek`); return; }
     }
     this.ui.panel?.('bina', id);
   },

@@ -449,7 +449,7 @@ export class Game {
     for (let i = 0; i < m.st.drop; i++) this.spawnDrop(m.pos, m.inside);
     if (m.boss) {
       $('boss').classList.add('hidden'); this.bossM = null; this.shake = .8; this.freeze = .15;
-      if (this.eco?.capture(m.kind)) this.ui.banner('Esir alındı!', `${m.st.ad} zindana kapatıldı`, m.st.img, true);
+      if (this.eco?.capture(m.kind)) this.ui.toast('Esir alındı!', `${m.st.ad} zindana kapatıldı`, m.st.img, true);
     }
   }
 

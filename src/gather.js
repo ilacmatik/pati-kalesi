@@ -152,7 +152,7 @@ export const Gather = {
     const r = this.eco.build(P0.t, Date.now(), best.i);
     this.endPlace();
     if (r.ok) { this.sfx.play('build'); this.syncKingdom(); this.ui.onBuildStart?.(r.b); }
-    else this.ui.banner('Kurulamadı', r.why);
+    else this.ui.toast('Kurulamadı', r.why);
     this.handleEvents(); this.hud(true);
   },
   updatePlace() {
@@ -176,10 +176,10 @@ export const Gather = {
     this.sfx.unlock();
     if (q.done) {
       this.eco.claimQuest();
-      this.ui.banner('Görev tamam!', Object.entries(q.r).map(([k, v]) => `+${v} ${RES[k].ad.toLowerCase()}`).join(', '), 'img/kral-tamam.png', true);
+      this.ui.toast('Görev tamam!', Object.entries(q.r).map(([k, v]) => `+${v} ${RES[k].ad.toLowerCase()}`).join(', '), 'img/kral-tamam.png', true);
       this.sfx.play('levelup'); for (const [k, v] of Object.entries(q.r)) this.flyIcons(k, V(this.king.pos.x, 1.5, this.king.pos.z), v);
       this.handleEvents(); this.hud(true); this.ui.save?.();
     } else if (q.open) this.ui.panel?.(q.open);
-    else this.ui.banner(q.t, q.why);
+    else this.ui.toast(q.t, q.why);
   },
 };

@@ -292,8 +292,43 @@ export class Economy {
     this.w.stats.trades = (this.w.stats.trades || 0) + 1;
     return { ok: true, n, price: buy ? p.buy : p.sell };
   }
-  sendCart(now) {
-    const c = this.cartLoad(); if (!c) return { ok: false, why: 'Pazar yok' };
+  // çok parti al-sat: n adet (10'un katı). Her partide fiyat biraz kayar.
+  quote(k, buy, n, now) {
+    const lots = Math.floor(n / MKT.lot); let m = (this.mkt(k, now), this.w.mkt[k] || 1), tot = 0;
+    const base = RES[k].fiyat || RES[k].deger, tc = 1 + this.tech('ticaret');
+    for (let i = 0; i < lots; i++) {
+      tot += buy ? Math.max(2, Math.round(base * MKT.lot * m * MKT.buyMul)) : Math.max(1, Math.round(base * MKT.lot * m * tc));
+      m = Math.max(MKT.min, Math.min(MKT.max, m * (buy ? 1 + MKT.step : 1 - MKT.step)));
+    }
+    return { n: lots * MKT.lot, total: tot };
+  }
+  // alınabilecek / satılabilecek en çok adet
+  tradeMax(k, buy, now) {
+    if (!buy) return Math.floor((this.res[k] || 0) / MKT.lot) * MKT.lot;
+    let n = Math.floor(Math.max(0, this.cap - (this.res[k] || 0)) / MKT.lot) * MKT.lot;
+    while (n > 0 && this.quote(k, true, n, now).total > this.res.konserve) n -= MKT.lot;
+    return n;
+  }
+  tradeN(k, buy, n, now) {
+    const lots = Math.floor(n / MKT.lot); if (lots < 1) return { ok: false, why: `En az ${MKT.lot} adet` };
+    let done = 0, money = 0, last = null;
+    for (let i = 0; i < lots; i++) { const r = this.trade(k, buy, now); if (!r.ok) { last = r; break; } done += r.n; money += r.price; }
+    if (!done) return last || { ok: false, why: 'Olmadı' };
+    return { ok: true, n: done, money, short: !!last };
+  }
+  // araba yükü: elle seçilen miktarlar (yoksa otomatik)
+  cartLoadOf(sel) {
+    const p = this.done('pazar')[0]; if (!p) return null;
+    if (!sel) return this.cartLoad();
+    let room = LV.mcap(p.lv); const load = {}; let value = 0;
+    for (const k of GOODS) {
+      const n = Math.max(0, Math.min(room, Math.floor(sel[k] || 0), Math.floor(this.res[k] || 0))); if (!n) continue;
+      load[k] = n; room -= n; value += n * RES[k].fiyat;
+    }
+    return { load, value: Math.round(value * (1 + this.tech('ticaret'))), p };
+  }
+  sendCart(now, sel) {
+    const c = sel ? this.cartLoadOf(sel) : this.cartLoad(); if (!c) return { ok: false, why: 'Pazar yok' };
     const p = c.p;
     if (p.cart) return { ok: false, why: 'Araba yolda' };
     if (!c.value) return { ok: false, why: 'Satacak ürün yok' };
