@@ -462,7 +462,7 @@ export class Panels {
   vSiparis() {
     const e = this.eco, now = Date.now(), O = e.w.orders || [];
     if (!e.ordersOpen()) return ['Sipariş panosu', '<div class="sec"><small>Müşteriler, en az iki çeşit ürün üretince gelmeye başlar (ör. Oduncu ve Tarla).</small></div>'];
-    let h = `<p class="desc">Kedi müşterilerin siparişlerini hazırla, konserve ve sürpriz ödüller kazan. Kale büyüdükçe pano genişler (${ORDERS.slots(e.w.castle)} yer).</p><div class="siparisler">`;
+    let h = `<img class="yakinda genis" src="img/sahne-siparis.jpg" alt=""><p class="desc">Kedi müşterilerin siparişlerini hazırla, konserve ve sürpriz ödüller kazan. Kale büyüdükçe pano genişler (${ORDERS.slots(e.w.castle)} yer).</p><div class="siparisler">`;
     O.forEach((o, i) => {
       if (o.wait) { h += `<div class="sip bos"><span class="bekle">🐾</span><small>Yeni müşteri yolda</small><b>${fmtTime(Math.max(0, (o.wait - now) / 1000))}</b></div>`; return; }
       const C = CUSTOMERS.find((c) => c.id === o.c) || CUSTOMERS[0], ok = e.canDeliver(i);

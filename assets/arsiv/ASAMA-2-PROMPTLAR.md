@@ -202,7 +202,7 @@ Hepsi geldi ve yerleştirildi.
 
 ## Aşama 9 (sipariş panosu, şans çarkı)
 Müşteriler: [Ingredients: karakterler/yumakci.jpg] · İkonlar: [Ingredients: ikonlar/konserve-gulen-balik.jpg]
-- [ ] #174 Aşçı Mırmır → img/m-asci.png · #175 Pamuk Nine → m-nine.png · #176 Kaptan Bıyık → m-denizci.png
-- [ ] #177 Fırıncı Tarçın → m-firinci.png · #178 Minik Zeytin → m-ogrenci.png · #179 Tüccar Şeker → m-tuccar.png
-- [ ] #180 Sipariş panosu ikonu → i-siparis.png · #181 Şans çarkı ikonu → i-cark.png · #182 Pano sahnesi → sahne-siparis.jpg
+- [x] #174 Aşçı Mırmır → img/m-asci.png · #175 Pamuk Nine → m-nine.png · #176 Kaptan Bıyık → m-denizci.png
+- [x] #177 Fırıncı Tarçın → m-firinci.png · #178 Minik Zeytin → m-ogrenci.png · #179 Tüccar Şeker → m-tuccar.png
+- [x] #180 Sipariş panosu ikonu → i-siparis.png · #181 Şans çarkı ikonu → i-cark.png · #182 Pano sahnesi → sahne-siparis.jpg
 (Şimdilik müşteriler kahraman görselleriyle, ikonlar emoji ile duruyor.)
