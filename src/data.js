@@ -14,6 +14,7 @@ export const RES = {
   demir: { ad: 'Demir', img: 'img/r-demir.png', deger: 10, use: 'Topçu, yüksek seviye yükseltmeler' },
   kek: { ad: 'Havuçlu Kek', img: 'img/r-kek.png', fiyat: 30, use: 'Siparişlerde çok değerli, pazarda iyi satar' },
   borek: { ad: 'Balıklı Börek', img: 'img/r-borek.png', fiyat: 45, use: 'Siparişlerde çok değerli, pazarda iyi satar' },
+  kristal: { ad: 'Kristal', img: 'img/r-kristal.png', deger: 40, use: 'Saray çağından sonra kale yükseltmeleri' },
 };
 export const GOODS = ['havuc', 'marul', 'balik', 'sut', 'peynir', 'yogurt', 'kek', 'borek'];
 // Pazar takası: AoE gibi; aldıkça fiyat artar, sattıkça düşer, zamanla normale döner
@@ -112,6 +113,12 @@ export const B = {
     prod: { res: 'demir', every: [30, 25, 21] }, slots: [1, 2, 2], buf: [30, 60, 120],
     lv: [{ cost: { konserve: 300, odun: 200, tas: 150 }, time: 180 }, { cost: { konserve: 500, odun: 300, tas: 250 }, time: 400 }, { cost: { konserve: 900, odun: 500, tas: 400 }, time: 900 }],
   },
+  kmaden: {
+    ad: 'Kristal Madeni', img: 'img/b-kmaden.jpg', castle: 10, worker: 'madenci', region: 'kristal',
+    desc: 'Mağaranın derinliklerinden parlak kristal çıkarır. Saray çağından sonra kale yükseltmeleri kristal ister.',
+    prod: { res: 'kristal', every: [60, 50, 42] }, slots: [1, 2, 2], buf: [20, 40, 80],
+    lv: [{ cost: { konserve: 6000, odun: 2500, tas: 2500, demir: 300 }, time: 1800 }, { cost: { konserve: 9000, odun: 3500, tas: 3500, demir: 450 }, time: 3600 }, { cost: { konserve: 14000, odun: 5000, tas: 5000, demir: 650 }, time: 7200 }],
+  },
   kisla: {
     ad: 'Kışla', img: 'img/b-kisla.jpg', castle: 2, army: ['kilicli', 'kalkanli'],
     desc: 'Kılıçlı ve kalkanlı kedi askerler burada eğitilir. Seviye arttıkça askerler güçlenir.',
@@ -204,6 +211,7 @@ export const SLOTS = {
   anit: [[27, 20, 3]],
   iksir: [[23.5, 9, 3]],
   liman: [[1.5, 37.5, 3, 'gol']],
+  kmaden: [[-34, -27, 10, 'kristal']],
 };
 // kale içi merkezdeki ana yapı (dokununca Kale paneli)
 export const KEEP = { x: 1.2, z: -1.2 }; // kalenin merkezindeki ana yapı
@@ -253,6 +261,7 @@ export const xpNeed = (lvl) => 50 + lvl * 40;
 
 // Her binanın kısa "ne işe yarar" açıklaması (İnşa kartlarında)
 export const WHAT = {
+  kmaden: 'Kristal çıkarır.',
   firin: 'Kek ve börek pişirir.',
   iksir: 'Güçlendirme iksirleri demler.',
   anit: 'Kalıcı bonus veren dev heykel.',
@@ -312,6 +321,8 @@ export const REGIONS = {
     desc: 'Kocaman bir göl: bol balık. İkinci Balıkçı İskelesi ve göl kenarına ikinci Tarla kurulabilir.', bonus: { balikci: 1, tarla: 1 } },
   dag: { ad: 'Dağ ve Maden', img: 'img/bolge-dag.jpg', box: [25, 25, 46, 47], sign: [25.5, 28], castle: 2, cost: { konserve: 220, odun: 120, tas: 30 },
     desc: 'Kayalık dağ: kral ve madenciler burada çok taş çıkarır. İkinci Taş Ocağı kurulabilir.', bonus: { tasocagi: 1 } },
+  kristal: { ad: 'Kristal Mağaraları', img: 'img/bolge-kristal.jpg', box: [-46, -40, -24, -16], sign: [-23, -16], castle: 10, cost: { konserve: 20000, odun: 5000, tas: 5000, demir: 800 },
+    desc: 'Kuzeybatının parıldayan mağaraları: Kristal Madeni kurulur. Saray çağından sonra kale kristal ister.', bonus: {} },
 };
 
 // Günlük görev şablonları (her gün 3 tanesi seçilir)
@@ -336,6 +347,7 @@ export const ERAS = [
   { from: 6, ad: 'Büyük Kale', img: 'img/kale-buyuk.jpg' },
   { from: 10, ad: 'Saray', img: 'img/kale-saray.jpg' },
   { from: 15, ad: 'İmparatorluk Kalesi', img: 'img/kale-imparator.jpg' },
+  { from: 20, ad: 'Kristal Kale', img: 'img/kale-kristal.jpg' },
 ];
 export const MAX_CASTLE = 50, MAX_LV = 30;
 // 4. seviyeden sonra sırayla istenen binalar (Kingshot gibi: kale seviyesi binaları zorlar)

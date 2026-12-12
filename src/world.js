@@ -1,8 +1,8 @@
 // Dünya: zemin, fare yolları, seviyeyle büyüyen kale (3 kapı + kedi kapısı), bahçe süsleri
 import * as THREE from 'three';
-import { merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=44';
+import { merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=45';
 const BX = B;
-import { SLOTS, REGIONS } from './data.js?v=44';
+import { SLOTS, REGIONS } from './data.js?v=45';
 
 // Kale seviyeleri: güney duvarı (tezgah tarafı) sabit, diğer kenarlar genişler
 export const LEVELS = [
@@ -61,6 +61,15 @@ function ribbon(points, width, mat, y = .015) {
 // tohumlu rastgele sayı (her açılışta aynı bahçe)
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 
+// ---------- taş duvarların çağa göre renkleri (Taş, Büyük, Saray, İmparatorluk, Kristal) ----------
+const PAL = [
+  { w: [0xaaa69d, 0xb4b0a6, 0x9f9b92], t: 0x8b877f, r: 0x3d5fb0, f: 0xf2c14e, d: 0x6e4529, b: 0x3d3d44 },
+  { w: [0x9c9488, 0xa69e92, 0x948c80], t: 0x6e665c, r: 0xb81e2a, f: 0xb81e2a, d: 0x5a3a20, b: 0x3d3d44 },
+  { w: [0xefe9dc, 0xf5f0e4, 0xe6dfd0], t: 0xd9b24a, r: 0x2f8fa0, f: 0x2f8fa0, d: 0x8a5a35, b: 0xd9b24a },
+  { w: [0x5d5e6c, 0x666776, 0x55566a], t: 0xd9b24a, r: 0x8a1e2a, f: 0xd9b24a, d: 0x3a2412, b: 0xd9b24a },
+  { w: [0xbfe6ff, 0xcdeeff, 0xb2ddf7], t: 0x7fc8f0, r: 0x6a5acd, f: 0x7fe3ff, d: 0x5a7fa8, b: 0x7fc8f0 },
+];
+let ERA = 0; // world.setEra ile değişir
 // ---------- çit parçaları (1 birim, x ekseni boyunca) ----------
 function segGeo(level, v) {
   if (level === 0) {
@@ -76,22 +85,29 @@ function segGeo(level, v) {
     }
     return merge(p);
   }
-  const g = [0xaaa69d, 0xb4b0a6, 0x9f9b92][Math.floor(v * 3) % 3];
-  return merge([P(B(1.0, 1.15, .66), g, [0, .575, 0]), P(B(1.01, .035, .67), 0x8b877f, [0, .4, 0]), P(B(1.01, .035, .67), 0x8b877f, [0, .8, 0]),
-    P(B(.42, .34, .68), g, [-.25, 1.32, 0]), P(B(.035, .4, .67), 0x8b877f, [.2, .2, 0]), P(B(.035, .4, .67), 0x8b877f, [-.15, .6, 0])]);
+  const Q = PAL[ERA], g = Q.w[Math.floor(v * 3) % 3], tr = Q.t;
+  const p = [P(B(1.0, 1.15, .66), g, [0, .575, 0]), P(B(1.01, .035, .67), tr, [0, .4, 0]), P(B(1.01, .035, .67), tr, [0, .8, 0]),
+    P(B(.42, .34, .68), g, [-.25, 1.32, 0]), P(B(.035, .4, .67), tr, [.2, .2, 0]), P(B(.035, .4, .67), tr, [-.15, .6, 0])];
+  if (ERA >= 2) p.push(P(B(.44, .05, .7), tr, [-.25, 1.51, 0]));                  // saray ve sonrası: altın/buz taç kenarı
+  if (ERA === 4 && v > .6) p.push(P(K(.09, .45, 6), 0x9ff0ff, [.25, 1.35, 0]));  // kristal sivri
+  return merge(p);
 }
 function cornerGeo(level) {
   if (level === 0) return merge([P(B(1.1, .9, 1.1), 0xc39159, [0, .45, 0]), P(B(.9, .7, .9), 0xd2a56e, [0, 1.25, 0], [0, .3, 0]), P(B(.2, .7, .92), 0xe6c690, [0, 1.25, 0], [0, .3, 0]),
     P(C(.025, .025, 1.1, 5), 0x7a4e2a, [0, 2.15, 0]), P(B(.45, .28, .02), 0x2b4fa8, [.23, 2.5, 0]), P(S(.05, 6, 4), 0xf2c14e, [0, 2.72, 0])]);
   if (level === 1) return merge([P(C(.3, .34, 1.9, 8), 0x7d5030, [0, .95, 0]), P(K(.36, .5, 8), 0x7d5030, [0, 2.15, 0]),
     P(C(.025, .025, .9, 5), 0x5a3a20, [0, 2.6, 0]), P(B(.45, .28, .02), 0x2b4fa8, [.23, 2.9, 0])]);
-  return merge([P(C(.75, .8, 2.0, 14), 0xa9a59c, [0, 1.0, 0]), P(C(.85, .85, .25, 14), 0x9b978e, [0, 2.1, 0]), P(K(.95, 1.0, 14), 0x3d5fb0, [0, 2.75, 0]),
-    P(C(.025, .025, .8, 5), 0x5a3a20, [0, 3.5, 0]), P(B(.45, .28, .02), 0xf2c14e, [.23, 3.75, 0])]);
+  const Q = PAL[ERA], hh = ERA >= 2 ? 2.6 : 2.0;
+  const p = [P(C(.75, .8, hh, 14), Q.w[0], [0, hh / 2, 0]), P(C(.85, .85, .25, 14), Q.t, [0, hh + .1, 0]), P(K(.95, 1.0 + ERA * .15, 14), Q.r, [0, hh + .75 + ERA * .07, 0]),
+    P(C(.025, .025, .8, 5), 0x5a3a20, [0, hh + 1.5 + ERA * .15, 0]), P(B(.45, .28, .02), Q.f, [.23, hh + 1.75 + ERA * .15, 0])];
+  if (ERA >= 2) p.push(P(S(.12, 8, 6), Q.t, [0, hh + 1.3 + ERA * .15, 0]));
+  return merge(p);
 }
 function pillarGeo(level) {
   if (level === 0) return merge([P(B(.62, 1.4, .7), 0xc39159, [0, .7, 0]), P(B(.64, .14, .72), 0xe6c690, [0, 1.1, 0])]);
   if (level === 1) return merge([P(C(.24, .27, 1.9, 8), 0x7d5030, [0, .95, 0]), P(K(.28, .4, 8), 0x7d5030, [0, 2.1, 0])]);
-  return merge([P(B(.8, 2.1, .85), 0xa9a59c, [0, 1.05, 0]), P(B(.9, .3, .95), 0x9b978e, [0, 2.2, 0]), P(B(.3, .3, .95), 0xa9a59c, [0, 2.5, 0])]);
+  const Q = PAL[ERA];
+  return merge([P(B(.8, 2.1, .85), Q.w[0], [0, 1.05, 0]), P(B(.9, .3, .95), Q.t, [0, 2.2, 0]), P(B(.3, .3, .95), Q.w[1], [0, 2.5, 0]), ...(ERA >= 2 ? [P(S(.13, 8, 6), Q.t, [0, 2.75, 0])] : [])]);
 }
 function leafGeo(level, dir) {
   const o = .575 * dir;
@@ -101,7 +117,8 @@ function leafGeo(level, dir) {
     for (let i = 0; i < 4; i++) p.push(P(B(.27, 1.3, .08), i % 2 ? 0x9b6a40 : 0x8a5a35, [o + (-.43 + i * .287) * dir, .65, 0]));
     return merge(p);
   }
-  return merge([P(B(1.15, 1.6, .12), 0x6e4529, [o, .8, 0]), P(B(1.16, .08, .14), 0x3d3d44, [o, .4, 0]), P(B(1.16, .08, .14), 0x3d3d44, [o, 1.2, 0]), P(S(.06, 6, 4), 0xc9a24a, [o - .4 * dir, .8, .07])]);
+  const Q = PAL[ERA];
+  return merge([P(B(1.15, 1.6, .12), Q.d, [o, .8, 0]), P(B(1.16, .08, .14), Q.b, [o, .4, 0]), P(B(1.16, .08, .14), Q.b, [o, 1.2, 0]), P(S(.06, 6, 4), 0xc9a24a, [o - .4 * dir, .8, .07])]);
 }
 function petDoorGeo() {
   return merge([P(B(.18, 1.0, .7), 0xa77c48, [-.68, .5, 0]), P(B(.18, 1.0, .7), 0xa77c48, [.68, .5, 0]), P(B(1.55, .2, .72), 0xc39159, [0, 1.05, 0]),
@@ -231,6 +248,7 @@ export class World {
     edge(x1, z0 + .6, x1, z1 - .6, [[gate('e').cz, GATE_HALF + .45]]);
     return out;
   }
+  setEra(e) { ERA = Math.max(0, Math.min(PAL.length - 1, e)); this.era = ERA; }
   buildFence(level, animate) {
     const old = this.fence;
     this.level = level;
@@ -312,6 +330,21 @@ export class World {
       if (!free(x, z, 1) || this.colliders.some((c) => !c.box && Math.hypot(c.x - x, c.z - z) < c.r + .9)) continue;
       const m = new THREE.Mesh(rockGeo(n * 7), mat), sc = 1 + R() * .7; m.position.set(x, 0, z); m.scale.setScalar(sc); m.rotation.y = R() * 6; m.castShadow = m.receiveShadow = true; s.add(m);
       m.userData.r = .5 * sc; this.rocks.push(m); this.colliders.push({ x, z, r: .45 * sc }); n++;
+    }
+    // Kristal Mağaraları: mor kayalar ve parlayan kristal kümeleri
+    const KR = REGIONS.kristal?.box;
+    if (KR) {
+      const kp = [];
+      for (const [x, z, r, h] of [[-42, -36, 5, 6], [-36, -38, 4, 5], [-44, -28, 4, 5.5]]) { kp.push(P(K(r, h, 8), 0x4a4f63, [x, h / 2, z]), P(K(r * .5, h * .45, 8), 0x7fe3ff, [x + r * .2, h * .6, z + r * .1])); this.colliders.push({ x, z, r: r * .85 }); }
+      kp.push(P(BX(2.6, 2.0, .5), 0x3a2a4a, [-34, 1, -31.5]), P(BX(1.8, 1.5, .55), 0x0f1020, [-34, .75, -31.45]));
+      for (let i = 0; i < 26; i++) {
+        const x = KR[0] + 2 + R() * (KR[2] - KR[0] - 4), z = KR[1] + 2 + R() * (KR[3] - KR[1] - 4); if (!free(x, z, 1.2) || Math.hypot(x + 34, z + 27) < 3.5) continue;
+        const c = [0x7fe3ff, 0xb59cff, 0x9ff0ff][i % 3];
+        for (let j = 0; j < 3; j++) { const h = .6 + R() * 1.1; kp.push(P(K(.16 + R() * .1, h, 6), c, [x + (j - 1) * .25, h / 2, z + (R() - .5) * .4], [(R() - .5) * .5, R() * 3, (R() - .5) * .5])); }
+        this.colliders.push({ x, z, r: .6 });
+      }
+      const km = new THREE.Mesh(merge(kp), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .25, metalness: .1, emissive: 0x2a3a6a, emissiveIntensity: .35 }));
+      km.castShadow = true; s.add(km);
     }
     // tabelalar ve sis
     const sign = merge([P(C(.08, .1, 1.6, 6), 0x7a4e2a, [0, .8, 0]), P(BX(1.3, .7, .1), 0xc49a6c, [0, 1.45, 0]), P(BX(1.4, .1, .14), 0x8a5a35, [0, 1.82, 0]), P(BX(1.4, .1, .14), 0x8a5a35, [0, 1.08, 0])]);

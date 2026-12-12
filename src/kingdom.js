@@ -1,13 +1,13 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=44';
-import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=44';
-import { LV, castleName, castleImg, era } from './levels.js?v=44';
-import { ERAS } from './data.js?v=44';
-import { Economy, newWorld, fmtTime } from './economy.js?v=44';
-import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=44';
-import { LEVELS, GATE_HALF } from './world.js?v=44';
+import * as M from './models.js?v=45';
+import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=45';
+import { LV, castleName, castleImg, era } from './levels.js?v=45';
+import { ERAS } from './data.js?v=45';
+import { Economy, newWorld, fmtTime } from './economy.js?v=45';
+import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=45';
+import { LEVELS, GATE_HALF } from './world.js?v=45';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -112,9 +112,10 @@ export const Kingdom = {
     this.decor = new THREE.Mesh(M.merge(parts), this.mat.vc); this.decor.castShadow = true; this.scene.add(this.decor);
   },
   setCastle(lv, instant) {
-    const L = clamp(lv - 1, 0, LEVELS.length - 1);
-    if (this.world.level !== L || !this.keep) {
-      if (this.world.level !== L) {
+    const L = clamp(lv - 1, 0, LEVELS.length - 1), era = Math.max(0, ERAS.reduce((a, e, i) => (lv >= e.from ? i : a), 0) - 2);
+    const eraChanged = this.world.era !== era; if (eraChanged) this.world.setEra(era);
+    if (this.world.level !== L || !this.keep || eraChanged) {
+      if (this.world.level !== L || eraChanged) {
         this.world.buildFence(L, !instant);
         // saldırı sürerken kale büyürse kırık kapı ve hırsız yolları yeni kapıya taşınır
         if (this.breach) { this.breach = null; for (const m of this.mice) { if (!m.thief || m.raider) continue; m.thief = null; m.state = 'walk'; m.inside = false; m.pi = this.paths[m.side]?.length || 0; } }

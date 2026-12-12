@@ -1,13 +1,13 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=44';
-import { Panels } from './panels.js?v=44';
-import { RAID, ENEMY } from './data.js?v=44';
-import { castleName } from './levels.js?v=44';
-import { fmtTime } from './economy.js?v=44';
-import { Sfx } from './audio.js?v=44';
-import { Save } from './save.js?v=44';
+import { Game } from './game.js?v=45';
+import { Panels } from './panels.js?v=45';
+import { RAID, ENEMY } from './data.js?v=45';
+import { castleName } from './levels.js?v=45';
+import { fmtTime } from './economy.js?v=45';
+import { Sfx } from './audio.js?v=45';
+import { Save } from './save.js?v=45';
 
-export const SURUM = 'v44';
+export const SURUM = 'v45';
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
