@@ -9,7 +9,7 @@ import { Gather } from './gather.js';
 import { Army } from './army.js';
 import { Visitors } from './visitors.js';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
-const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 1e6) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
+const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -87,7 +87,7 @@ export class Game {
 
   makeKing() {
     const k = M.buildKing();
-    k.root.position.set(1.2, 0, 2.6); this.scene.add(k.root);
+    k.root.position.set(1.2, 0, 2.6); k.root.scale.set(1.16, 1.3, 1.16); this.scene.add(k.root); // kral biraz daha uzun ve heybetli
     k.arms[0].rotation.order = 'YXZ';
     return Object.assign(k, { pos: k.root.position, yaw: Math.PI * .75, speed: 0, atk: -1, cd: 0, hitDone: false, swingYaw: 0, moving: false });
   }
@@ -839,6 +839,13 @@ export class Game {
     $('pop').textContent = `${e.used}/${e.pop}`;
     this.questHud();
     const dn = e.dailyClaimable(Date.now()), de = $('gunluk-n'); de.textContent = dn; de.classList.toggle('hidden', !dn);
+    // sipariş panosu, çark, sıradaki hedef
+    const sb = $('btn-siparis'), so = e.ordersOpen(); if (sb.classList.contains('hidden') === so) sb.classList.toggle('hidden', !so);
+    const sn = so ? e.deliverable() : 0, se = $('siparis-n'); if (se.textContent !== String(sn)) se.textContent = sn; se.classList.toggle('hidden', !sn);
+    $('cark-n').classList.toggle('hidden', !e.wheelFree(Date.now()));
+    const G = e.nextGoal(), hd = $('hedef');
+    if (hd.classList.contains('hidden') === !!G) hd.classList.toggle('hidden', !G);
+    if (G) { const pc = Math.round(G.p * 100) + '%'; if ($('hedef-p').textContent !== pc) { $('hedef-p').textContent = pc; $('hedef-bar').style.width = pc; } const ad = G.up ? `${G.ad} yükseliyor…` : G.ad; if ($('hedef-ad').textContent !== ad) $('hedef-ad').textContent = ad; hd.classList.toggle('tamam', G.p >= .999); }
     const tc = !!(e.w.caravan && e.w.caravan.until > Date.now()), tb = $('btn-tuccar'); if (tb.classList.contains('hidden') === tc) tb.classList.toggle('hidden', !tc);
   }
   raidHud() {

@@ -151,9 +151,9 @@ export function towerCost(n) { return { konserve: 10 + 8 * n, odun: 5 + 5 * n };
 
 // Bina yerleri: [x, z, gereken kale seviyesi]
 export const SLOTS = {
-  depo: [[4.2, 4.4, 1]],
-  kedievi: [[6.4, 1.4, 1], [-6.2, -4.6, 1], [5.6, -3.6, 1], [-3.6, -7.6, 2], [6.0, -8.0, 2], [-6.0, -9.8, 3], [9.8, -9.8, 3]],
-  kule: [[4.5, -5.9, 1], [-0.6, -5.9, 1], [6.6, 4.8, 1], [-6.8, -1.8, 2], [8.8, -6.5, 2], [-10.2, -9.4, 3], [2, -9.8, 3]],
+  depo: [[4.8, 4.4, 1]],
+  kedievi: [[7.5, 1.4, 1], [-7.2, -5.6, 1], [6.5, -4.4, 1], [-4.2, -9.3, 2], [7.0, -9.8, 2], [-7.0, -12.0, 3], [11.4, -12.0, 3]],
+  kule: [[5.2, -7.2, 1], [-0.7, -7.2, 1], [7.7, 4.8, 1], [-7.9, -2.2, 2], [10.3, -8.0, 2], [-11.9, -11.5, 3], [5.6, -12.0, 3]],
   // güney: güvenli üretim alanı (fareler buradan gelmez). Birden çok yer = oyuncu seçer
   balikci: [[-.6, 11.2, 1], [8.6, 9.8, 1], [-6, 38.5, 2, 'gol']],
   tarla: [[-5.6, 17.6, 1], [-11.5, 25.5, 1], [2.5, 27.5, 1], [9, 37, 2, 'gol']],
@@ -162,10 +162,10 @@ export const SLOTS = {
   tasocagi: [[17.8, 8.6, 1], [24, 15, 1], [33, 33, 2, 'dag']],
   ahir: [[-8.0, 23.0, 2], [-16.5, 28, 2], [7, 31, 2]],
   suthane: [[-1.5, 23, 2]],     // üretim alanının ortası, yol kenarı (eskiden evlerin arasında kayboluyordu)
-  yardimci: [[-8.0, -7.0, 2]],
+  yardimci: [[-9.3, -8.6, 2]],
   kisla: [[-19.5, 3.5, 2]],
   okcu: [[-20, 10.5, 2]],
-  revir: [[-15.5, 7, 2]],
+  revir: [[-16.8, 7.6, 2]],
   topcu: [[-27, 1.5, 3]],
   akademi: [[-9.5, 8, 3]],     // güney kapısının önü (eskiden ineklerin dibindeydi)
   demir: [[34.5, 31, 3, 'dag']],
@@ -421,3 +421,33 @@ export const EVENTS = [
 ];
 export const EVENT_DAYS = 3;
 export const EVENT_TIERS = [120, 350, 800, 1600, 3000];   // kale seviyesiyle büyür
+
+// ---------------- Sipariş panosu ----------------
+// Müşteri kediler (görseller Flow'dan gelecek; şimdilik yer tutucu)
+export const CUSTOMERS = [
+  { id: 'asci', ad: 'Aşçı Mırmır', img: 'img/m-asci.png' },
+  { id: 'nine', ad: 'Pamuk Nine', img: 'img/m-nine.png' },
+  { id: 'denizci', ad: 'Kaptan Bıyık', img: 'img/m-denizci.png' },
+  { id: 'firinci', ad: 'Fırıncı Tarçın', img: 'img/m-firinci.png' },
+  { id: 'ogrenci', ad: 'Minik Zeytin', img: 'img/m-ogrenci.png' },
+  { id: 'tuccar', ad: 'Tüccar Şeker', img: 'img/m-tuccar.png' },
+];
+export const ORDERS = {
+  slots: (castle) => Math.min(6, 2 + castle),   // kale büyüdükçe pano büyür
+  refill: [35, 90],                              // teslimden sonra yeni müşteri (sn)
+  trash: 120,                                    // siparişi silince bekleme (sn)
+  bonus: .2,                                     // ek ödül şansı
+};
+// ---------------- Şans çarkı ----------------
+// r: ödül (konserve kale seviyesiyle çarpılır), w: ağırlık
+export const WHEEL = [
+  { r: { konserve: 120 }, w: 24, c: '#ffd35a' },
+  { r: { h5: 2 }, w: 14, c: '#8fd3ff' },
+  { r: { odun: 50, tas: 40 }, w: 16, c: '#b6e07a' },
+  { r: { parca: 3 }, w: 10, c: '#ffb3c7' },
+  { r: { demir: 25 }, w: 12, c: '#c9c9d6' },
+  { r: { anahtar: 1 }, w: 8, c: '#ffe08a' },
+  { r: { konserve: 800 }, w: 4, c: '#ff8a3d', big: true },
+  { r: { h60: 1 }, w: 3, c: '#a98bff', big: true },
+];
+export const WHEEL_PAID = { max: 3, cost: (castle, n) => ({ konserve: 150 * castle * (n + 1) }) };

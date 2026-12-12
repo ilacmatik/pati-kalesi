@@ -1,5 +1,5 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js';
+import { CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js';
 import { LV, castleName, castleImg } from './levels.js';
 import { fmtTime } from './economy.js';
 
@@ -66,6 +66,8 @@ export class Panels {
     else if (c.kind === 'giris') [title, html] = this.vGiris();
     else if (c.kind === 'av') [title, html] = this.vAv(c.arg);
     else if (c.kind === 'etkinlik') [title, html] = this.vEtkinlik();
+    else if (c.kind === 'siparis') [title, html] = this.vSiparis();
+    else if (c.kind === 'cark') [title, html] = this.vCark();
     else if (c.kind === 'karakter') [title, html] = c.arg ? this.vKarakter(c.arg) : this.vKarakterler();
     else if (c.kind === 'bina') { const b = this.eco.byId(+c.arg); if (!b) return this.close(); [title, html] = this.vBina(b.id); }
     $('sh-title').textContent = title;
@@ -456,6 +458,34 @@ export class Panels {
     return h;
   }
   // ---------------- gezgin tüccar
+  // ---------------- Sipariş panosu
+  vSiparis() {
+    const e = this.eco, now = Date.now(), O = e.w.orders || [];
+    if (!e.ordersOpen()) return ['Sipariş panosu', '<div class="sec"><small>Müşteriler, en az iki çeşit ürün üretince gelmeye başlar (ör. Oduncu ve Tarla).</small></div>'];
+    let h = `<p class="desc">Kedi müşterilerin siparişlerini hazırla, konserve ve sürpriz ödüller kazan. Kale büyüdükçe pano genişler (${ORDERS.slots(e.w.castle)} yer).</p><div class="siparisler">`;
+    O.forEach((o, i) => {
+      if (o.wait) { h += `<div class="sip bos"><span class="bekle">🐾</span><small>Yeni müşteri yolda</small><b>${fmtTime(Math.max(0, (o.wait - now) / 1000))}</b></div>`; return; }
+      const C = CUSTOMERS.find((c) => c.id === o.c) || CUSTOMERS[0], ok = e.canDeliver(i);
+      h += `<div class="sip ${ok ? 'hazir' : ''}"><div class="sip-ust"><img class="musteri" src="${C.img}" alt=""><b>${C.ad}</b><button class="sil" data-act="sip-sil" data-arg="${i}" aria-label="Siparişi sil">✕</button></div>
+        <div class="sip-mal">${Object.entries(o.items).map(([k, n]) => { const have = Math.floor(e.res[k] || 0); return `<span class="cost ${have >= n ? 'var' : 'eksik'}"><img src="${RES[k].img}">${Math.min(have, n)}/${n}</span>`; }).join('')}</div>
+        <div class="sip-odul"><span class="cost"><img src="img/konserve.png">${o.r.konserve}</span><span class="cost xp">+${o.xp} XP</span>${o.bonus ? this.odul(o.bonus).replace(/class="cost"/g, 'class="cost bonus"') : ''}</div>
+        <button class="btn kucuk2 ${ok ? '' : 'ikincil'}" data-act="sip-ver" data-arg="${i}" ${ok ? '' : 'disabled'}>${ok ? 'Teslim et' : 'Ürün eksik'}</button></div>`;
+    });
+    return ['Sipariş panosu', h + '</div><small>Eksik ürünü Pazar\'dan alabilirsin. Beğenmediğin siparişi ✕ ile sil: 2 dakika sonra yeni müşteri gelir.</small>'];
+  }
+  // ---------------- Şans çarkı
+  vCark() {
+    const e = this.eco, now = Date.now(), free = e.wheelFree(now), cost = e.wheelCost(now), n = WHEEL.length, seg = 360 / n;
+    const grad = WHEEL.map((w, i) => `${w.c} ${i * seg}deg ${(i + 1) * seg}deg`).join(',');
+    const icon = (r) => { const [k, v] = Object.entries(r)[0]; const I = ITEMS[k] || RES[k]; const val = k === 'konserve' ? v * Math.max(1, e.w.castle) : v; return `<img src="${I.img}" alt=""><b>${val >= 1000 ? (val / 1000).toFixed(1).replace('.0', '') + 'B' : val}</b>`; };
+    const lbl = WHEEL.map((w, i) => `<span class="dilim ${w.big ? 'buyuk' : ''}" style="transform:rotate(${i * seg + seg / 2}deg)"><span>${icon(w.r)}</span></span>`).join('');
+    const btn = this._spin ? '<button class="btn buyuk" disabled>Dönüyor…</button>'
+      : free ? '<button class="btn buyuk" data-act="cevir">🎡 Bedava çevir!</button>'
+      : cost === false ? '<button class="btn buyuk" disabled>Yarın yine gel</button>'
+      : `<button class="btn buyuk" data-act="cevir" ${e.canAfford(cost) ? '' : 'disabled'}>Tekrar çevir · ${cost.konserve} konserve</button>`;
+    return ['Şans çarkı', `<p class="desc">Her gün 1 bedava çevirme! ${free ? 'Bedava hakkın hazır.' : cost === false ? 'Bugünkü hakların bitti.' : `Bugün ${3 - e.wheelState(now).paid} kez daha konserveyle çevirebilirsin.`}</p>
+      <div class="cark-kutu"><div class="cark-ok">▼</div><div class="cark" style="background:conic-gradient(${grad});transform:rotate(${this.wheelRot || 0}deg)">${lbl}<div class="cark-orta">🐾</div></div></div>${btn}`];
+  }
   vTuccar() {
     const e = this.eco, C = e.w.caravan, now = Date.now();
     if (!C || C.until <= now) return ['Gezgin Tüccar', '<div class="sec"><small>Tüccar gitti. Pazar kuruluysa arada bir yeniden gelir.</small></div>'];
@@ -478,6 +508,21 @@ export class Panels {
     else if (a === 'ek') { const [id, k] = arg.split(':'); const b = e.byId(+id); if (!b.crop || e.cropReady(b, now) || confirm('Ekili ürün sökülsün mü?')) { if (b.crop && e.cropReady(b, now)) e.harvest(b, now); e.plant(b, k, now); this.sfx.play('drop'); } }
     else if (a === 'yap') { const [id, k] = arg.split(':'); const r = e.craft(e.byId(+id), k, now); if (r.ok) this.sfx.play('drop'); }
     else if (a === 'al' || a === 'sat') { const [k, n] = arg.split(':'); const r = e.tradeN(k, a === 'al', +n, now); if (r.ok) { this.sfx.play('coin'); g.hud(true); g.ui.toast(`${a === 'al' ? 'Alındı' : 'Satıldı'}: ${r.n} ${RES[k].ad.toLowerCase()}`, `${a === 'al' ? '−' : '+'}${r.money} konserve${r.short ? ' · kalanına yetmedi' : ''}`, RES[k].img); } else g.ui.toast(r.why, '', RES[k].img); }
+    else if (a === 'sip-ver') { const r = e.deliver(+arg, now); if (r.ok) { this.sfx.play('levelup'); const C = CUSTOMERS.find((c) => c.id === r.o.c); g.flyIcons('konserve', g.king.pos.clone().setY(1.5), r.o.r.konserve); g.ui.toast(`${C?.ad || 'Müşteri'} çok mutlu!`, `+${r.o.r.konserve} konserve, +${r.o.xp} XP${r.got ? ' + sürpriz ödül!' : ''}`, C?.img); g.handleEvents(); g.hud(true); g.ui.save?.(); } }
+    else if (a === 'sip-sil') { e.trashOrder(+arg, now); this.sfx.play('drop'); }
+    else if (a === 'cevir') {
+      if (this._spin) return; const r = e.spin(now); if (!r.ok) { g.ui.toast(r.why); return; }
+      const seg = 360 / WHEEL.length, cur = this.wheelRot || 0, target = 360 - (r.i * seg + seg / 2) + (Math.random() - .5) * seg * .6;
+      this.wheelRot = cur + (5 * 360) + (((target - cur) % 360) + 360) % 360; this._spin = true; this.sfx.play('wave');
+      const got = e.give(r.prize); g.hud(true); g.ui.save?.(); // ödül hemen kaydedilir, gösterimi dönüş bitince
+      setTimeout(() => {
+        this._spin = false; const W = WHEEL[r.i]; this.sfx.play(W.big ? 'win' : 'levelup');
+        for (const [k, v] of Object.entries(got)) if (RES[k] && v) g.flyIcons(k, g.king.pos.clone().setY(1.5), v);
+        const txt = Object.entries(got).filter(([, v]) => v).map(([k, v]) => k.startsWith('p:') ? `${v} ${HEROES[k.slice(2)].ad} parçası` : `${v} ${(ITEMS[k] || RES[k]).ad.toLowerCase()}`).join(', ');
+        g.ui.toast(W.big ? 'BÜYÜK ÖDÜL! 🎉' : 'Çarktan çıktı!', txt, (ITEMS[Object.keys(r.prize)[0]] || RES[Object.keys(r.prize)[0]]).img);
+        g.hud(true); g.ui.save?.(); this.render();
+      }, 4300);
+    }
     else if (a === 'pazara') { const p = e.done('pazar')[0]; if (p) { this.open('bina', p.id); return; } }
     else if (a === 'mq') { this.mq = +arg; const i = $('mq-in'); if (i) i.value = ''; }
     else if (a === 'yuk' || a === 'yuk-oto' || a === 'yuk-sifir') {

@@ -240,7 +240,7 @@ export const Kingdom = {
     const eco = this.eco; if (!eco) return;
     const now = Date.now();
     this._ecoT -= dt;
-    if (this._ecoT <= 0) { this._ecoT = .25; eco.tick(now); this.handleEvents(); this.syncKingdom(); }
+    if (this._ecoT <= 0) { this._ecoT = .25; eco.tick(now); eco.ordersTick(now); this.handleEvents(); this.syncKingdom(); }
     const K = this.king;
     for (const b of eco.w.bld) {
       const r = this.bm.get(b.id); if (!r) continue;

@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="icon" href="img/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/style.css?v=36">
+<link rel="stylesheet" href="css/style.css?v=37">
 <script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
 </head>
 <body>
@@ -24,6 +24,7 @@
     <button id="btn-menu" class="round-btn" aria-label="Menü"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button>
     <div id="seviye" class="seviye" title="Krallık seviyesi"><b id="lvl">1</b><div class="xp"><i id="xp-bar"></i></div></div>
     <div class="nufus" title="İşçiler (çalışan/toplam)"><img src="img/i-isci.png" alt=""><b id="pop">0/0</b></div>
+    <button id="hedef" class="hedef-cubuk hidden" aria-label="Sıradaki kale hedefi"><span>🏰</span><div><small id="hedef-ad">Tahta Kale</small><div class="bar"><i id="hedef-bar"></i></div></div><b id="hedef-p">0%</b></button>
   </div>
   <button id="gorev" class="gorev hidden"></button>
   <div id="yer" class="yer hidden"><span id="yer-txt"></span><button id="yer-x">İptal</button></div>
@@ -40,6 +41,8 @@
   </div>
   <div class="hud-zoom">
     <button id="btn-tuccar" class="round-btn gunluk hidden" aria-label="Gezgin tüccar"><img src="img/i-tuccar.jpg" alt=""></button>
+    <button id="btn-siparis" class="round-btn gunluk hidden" aria-label="Sipariş panosu"><span class="emo">📋</span><i id="siparis-n" class="hidden">0</i></button>
+    <button id="btn-cark" class="round-btn gunluk" aria-label="Şans çarkı"><span class="emo">🎡</span><i id="cark-n" class="hidden">1</i></button>
     <button id="btn-etkinlik" class="round-btn gunluk" aria-label="Etkinlik"><img src="img/i-etkinlik.png" alt=""></button>
     <button id="btn-av" class="round-btn gunluk" aria-label="Canavar avı"><img src="img/i-av.png" alt=""></button>
     <button id="btn-kahraman" class="round-btn gunluk" aria-label="Karakterler"><img src="img/i-kahraman.png" alt=""></button>
@@ -125,6 +128,6 @@
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script type="module" src="src/main.js?v=36"></script>
+<script type="module" src="src/main.js?v=37"></script>
 </body>
 </html>

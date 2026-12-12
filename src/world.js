@@ -6,9 +6,9 @@ import { SLOTS, REGIONS } from './data.js';
 
 // Kale seviyeleri: güney duvarı (tezgah tarafı) sabit, diğer kenarlar genişler
 export const LEVELS = [
-  { ad: 'Karton Kale', hp: 200, F: { x0: -8, x1: 8, z0: -7, z1: 7 }, img: 'img/kale-karton.jpg' },
-  { ad: 'Tahta Kale', hp: 520, F: { x0: -10, x1: 10, z0: -9, z1: 7 }, img: 'img/kale-tahta.jpg' },
-  { ad: 'Taş Kale', hp: 700, F: { x0: -12, x1: 12, z0: -11, z1: 7 }, img: 'img/kale-tas.jpg' },
+  { ad: 'Karton Kale', hp: 200, F: { x0: -9.5, x1: 9.5, z0: -8.5, z1: 7 }, img: 'img/kale-karton.jpg' },
+  { ad: 'Tahta Kale', hp: 520, F: { x0: -12, x1: 12, z0: -11, z1: 7 }, img: 'img/kale-tahta.jpg' },
+  { ad: 'Taş Kale', hp: 700, F: { x0: -14, x1: 14, z0: -13.5, z1: 7 }, img: 'img/kale-tas.jpg' },
 ];
 export const GATE_HALF = 1.2;
 export const PET_DOOR = { x: -6, half: .6 };
@@ -153,13 +153,13 @@ export class World {
     this.buildPond(4, 14);
     keep.push([new THREE.Vector3(4, 0, 14), 6.2], [new THREE.Vector3(14, 0, 15), 5.5]);
     // üretim binalarının yerleri ve pazar yolu boş kalsın
-    for (const [t, list] of Object.entries(SLOTS)) for (const [x, z] of list) if (!(x > -13 && x < 13 && z > -12 && z < 7.5)) keep.push([new THREE.Vector3(x, 0, z), t === 'oduncu' ? 3.2 : 3.6]);
+    for (const [t, list] of Object.entries(SLOTS)) for (const [x, z] of list) if (!(x > -15 && x < 15 && z > -14.5 && z < 7.5)) keep.push([new THREE.Vector3(x, 0, z), t === 'oduncu' ? 3.2 : 3.6]);
     for (let x = 4; x <= 34; x += 2) keep.push([new THREE.Vector3(x, 0, 21.8 + (x - 4) * .05), 1.6]);
     keep.push([new THREE.Vector3(SOUTH_GATE, 0, 9), 2.2]);
     this.buildRoad();
     const placed = [];
     const ok = (x, z, r) => {
-      if (x > -14.5 && x < 14.5 && z > -13.5 && z < 9.5) return false;
+      if (x > -16.5 && x < 16.5 && z > -16 && z < 9.5) return false;
       for (const [p, cl] of keep) if (Math.hypot(p.x - x, p.z - z) < cl + r) return false;
       for (const [px, pz, pr] of placed) if (Math.hypot(px - x, pz - z) < pr + r + .4) return false;
       return true;

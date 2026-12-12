@@ -1,6 +1,6 @@
 // Pati Kalesi — Kingshot tarzı eklentiler (Economy'ye karışır):
 // günlük giriş takvimi, kahraman sandığı (parça/yıldız), asker rütbeleri, canavar avı, etkinlikler.
-import { LOGIN, ITEMS, GACHA, STAR_NEED, STAR_PER, RANKS, RANK_PER, HUNT, EVENTS, EVENT_DAYS, EVENT_TIERS, HEROES, UNITS, B, SPEEDUP, KING_GEAR, HERO_GEAR } from './data.js';
+import { LOGIN, ITEMS, GACHA, STAR_NEED, STAR_PER, RANKS, RANK_PER, HUNT, EVENTS, EVENT_DAYS, EVENT_TIERS, HEROES, UNITS, B, SPEEDUP, KING_GEAR, HERO_GEAR, CUSTOMERS, ORDERS, WHEEL, WHEEL_PAID, RES } from './data.js';
 
 const DAY = 86400e3;
 const dayNo = (now) => { const d = new Date(now); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / DAY); };
@@ -17,6 +17,68 @@ export const Extras = {
   },
   anyCharUp() { return ['kral', ...Object.keys(HEROES)].some((id) => this.charUp(id)); },
   anyRankUp() { return Object.keys(this.army || {}).some((k) => this.canRank(k).ok); },
+  // ---------- Sipariş panosu ----------
+  orderPool() {
+    const p = [];
+    if (this.done('oduncu').length) p.push('odun'); if (this.done('tasocagi').length) p.push('tas');
+    if (this.done('tarla').length) p.push('havuc', 'marul'); if (this.done('balikci').length) p.push('balik');
+    if (this.done('ahir').length) p.push('sut'); if (this.done('suthane').length) p.push('peynir', 'yogurt');
+    if (this.done('demir').length) p.push('demir');
+    return p;
+  },
+  ordersOpen() { return this.orderPool().length >= 2; },
+  newOrder() {
+    const pool = this.orderPool(), c = Math.max(1, this.w.castle), kinds = Math.min(pool.length, ri(1, c >= 2 ? 3 : 2));
+    const pick = [...pool].sort(() => Math.random() - .5).slice(0, kinds), items = {};
+    const base = Math.max(4, Math.min(70, this.cap * .1));
+    for (const k of pick) { const raw = (k === 'odun' || k === 'tas' ? 1.5 : k === 'peynir' || k === 'yogurt' || k === 'demir' ? .35 : 1) * base * (.6 + Math.random() * .7); items[k] = Math.max(1, Math.round(raw)); }
+    let val = 0; for (const [k, n] of Object.entries(items)) val += n * (RES[k].fiyat || RES[k].deger || 1);
+    const kon = Math.round((val * 2.2 + 10 * c) / 5) * 5;
+    let bonus = null;
+    if (Math.random() < ORDERS.bonus) { const r = Math.random(); bonus = r < .35 ? { anahtar: 1 } : r < .7 ? { h5: 1 } : { parca: ri(2, 3) }; }
+    return { c: CUSTOMERS[ri(0, CUSTOMERS.length - 1)].id, items, r: { konserve: kon }, xp: Math.ceil(kon / 8), bonus };
+  },
+  ordersTick(now) {
+    if (!this.ordersOpen()) return;
+    const O = (this.w.orders ??= []), n = ORDERS.slots(this.w.castle);
+    while (O.length < n) O.push({ wait: now + O.length * 1500 });
+    for (let i = 0; i < O.length; i++) if (O[i].wait && O[i].wait <= now) O[i] = this.newOrder();
+  },
+  canDeliver(i) { const o = (this.w.orders || [])[i]; if (!o || o.wait) return false; return Object.entries(o.items).every(([k, n]) => (this.res[k] || 0) >= n); },
+  deliverable() { return (this.w.orders || []).filter((_, i) => this.canDeliver(i)).length; },
+  deliver(i, now) {
+    if (!this.canDeliver(i)) return { ok: false, why: 'Ürün eksik' };
+    const o = this.w.orders[i];
+    for (const [k, n] of Object.entries(o.items)) this.res[k] -= n;
+    this.res.konserve += o.r.konserve; this.gainXp(o.xp);
+    const got = o.bonus ? this.give(o.bonus) : null;
+    this.w.stats.orders = (this.w.stats.orders || 0) + 1; this.evPts('toplama', 25);
+    this.w.orders[i] = { wait: now + ri(...ORDERS.refill) * 1000 };
+    return { ok: true, o, got };
+  },
+  trashOrder(i, now) { if (this.w.orders?.[i] && !this.w.orders[i].wait) this.w.orders[i] = { wait: now + ORDERS.trash * 1000 }; },
+  // ---------- Şans çarkı ----------
+  wheelState(now) { const W = (this.w.wheel ??= { day: -1, free: 0, paid: 0 }); if (W.day !== dayNo(now)) { W.day = dayNo(now); W.free = 0; W.paid = 0; } return W; },
+  wheelFree(now) { return this.wheelState(now).free < 1; },
+  wheelCost(now) { const W = this.wheelState(now); if (W.free < 1) return null; if (W.paid >= WHEEL_PAID.max) return false; return WHEEL_PAID.cost(Math.max(1, this.w.castle), W.paid); },
+  spin(now) {
+    const W = this.wheelState(now), cost = this.wheelCost(now);
+    if (cost === false) return { ok: false, why: 'Bugünkü çevirme hakkın bitti' };
+    if (cost && !this.canAfford(cost)) return { ok: false, why: 'Konserve yetmiyor', cost: true };
+    if (cost) { this.pay(cost); W.paid++; } else W.free++;
+    let r = Math.random() * WHEEL.reduce((a, s) => a + s.w, 0), i = 0;
+    for (; i < WHEEL.length - 1; i++) { if (r < WHEEL[i].w) break; r -= WHEEL[i].w; }
+    const prize = {}; for (const [k, v] of Object.entries(WHEEL[i].r)) prize[k] = k === 'konserve' ? v * Math.max(1, this.w.castle) : v;
+    this.w.stats.spins = (this.w.stats.spins || 0) + 1;
+    return { ok: true, i, prize };
+  },
+  // ---------- Sıradaki hedef: bir sonraki kaleye ilerleme (0..1) ----------
+  nextGoal() {
+    const R = this.ageReq(); if (!R) return null;
+    const req = R.rows.length ? R.rows.reduce((a, x) => a + Math.min(1, x.have / x.n), 0) / R.rows.length : 1;
+    const cs = Object.entries(R.cost), res = cs.length ? cs.reduce((a, [k, v]) => a + Math.min(1, (this.res[k] || 0) / v), 0) / cs.length : 1;
+    return { ad: R.next.ad, p: this.w.castleUp ? 1 : req * .7 + res * .3, up: !!this.w.castleUp };
+  },
   give(r) {
     const got = {};
     for (const [k, v] of Object.entries(r)) {
