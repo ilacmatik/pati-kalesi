@@ -1,13 +1,13 @@
 // Pati Kalesi — oyun döngüsü
 import * as THREE from 'three';
-import * as M from './models.js?v=43';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=43';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=43';
-import { ENEMY, RAID, REGIONS } from './data.js?v=43';
-import { Kingdom } from './kingdom.js?v=43';
-import { Gather } from './gather.js?v=43';
-import { Army } from './army.js?v=43';
-import { Visitors } from './visitors.js?v=43';
+import * as M from './models.js?v=44';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=44';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=44';
+import { ENEMY, RAID, REGIONS } from './data.js?v=44';
+import { Kingdom } from './kingdom.js?v=44';
+import { Gather } from './gather.js?v=44';
+import { Army } from './army.js?v=44';
+import { Visitors } from './visitors.js?v=44';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -15,7 +15,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const VIS = 1.3; // karakterler yukarıdan da seçilsin diye biraz büyük
-const RANK = ['kurtkral', 'kralbuldok', 'kaptan', 'buldok', 'kostebek', 'kuzgun', 'kopek', 'kilicli', 'mizrakci'];
+const RANK = ['ejder', 'kurtkral', 'kralbuldok', 'kaptan', 'kartal', 'buldok', 'rakun', 'tilki', 'kostebek', 'kuzgun', 'kopek', 'kilicli', 'mizrakci'];
 const damp = (a, b, l, dt) => a + (b - a) * (1 - Math.exp(-l * dt));
 const wrapA = (a) => ((a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
 const angDamp = (a, b, l, dt) => a + wrapA(b - a) * (1 - Math.exp(-l * dt));
@@ -314,7 +314,7 @@ export class Game {
 
   // ======================================================== fareler
   spawnMouse(kind, side, boss = false) {
-    const st = ENEMY[kind], rig = st.fly ? M.buildCrow() : st.dig ? M.buildMole() : st.dog ? M.buildDog(kind) : M.buildMouse(kind), p0 = this.paths[side][0];
+    const st = ENEMY[kind], rig = st.model ? M.buildDog(kind) : st.fly ? M.buildCrow(kind) : st.dig ? M.buildMole() : st.dog ? M.buildDog(kind) : M.buildMouse(kind), p0 = this.paths[side][0];
     rig.root.position.set(p0.x + rnd(-.8, .8), 0, p0.z + rnd(-.8, .8)); this.scene.add(rig.root);
     const hp = Math.round((boss ? 1000 : st.hp) * (1 + Math.min(this.raid?.n || 0, 20) * .04) * (1 + .12 * Math.max(0, (this.eco?.w.castle || 1) - 3)));
     const m = Object.assign(rig, {
@@ -422,6 +422,7 @@ export class Game {
   insideWalls(p) { const F = this.world.F; return p.x > F.x0 && p.x < F.x1 && p.z > F.z0 && p.z < F.z1; }
 
   hurt(m, dmg, from, crit, kbScale) {
+    if (m.st.dodge && kbScale < 1 && Math.random() < m.st.dodge) { this.floaters.spawn('Iska!', V(m.pos.x, 1.1 * Math.max(1, m.s0 * .9), m.pos.z), ''); return false; } // tilki savuşturur
     if (m.st.armor && kbScale < 1) dmg = Math.max(1, Math.round(dmg * m.st.armor));
     m.hp -= dmg; m.flash = .09; m.squash = .18;
     const dx = m.pos.x - from.x, dz = m.pos.z - from.z, d = Math.hypot(dx, dz) || 1;
@@ -534,7 +535,7 @@ export class Game {
         this.scene.remove(p.mesh); this.projectiles.splice(i, 1);
         this.parts.emit(V(p.to.x, .4, p.to.z), { count: 10, color: 0x4a6cc0, speed: 3.5, life: .45, size: .13, gravity: 7, up: 1 });
         this.rings.spawn(p.to, 0x8fb2ff, 1.0, .25); this.sfx.play('yarn', .06);
-        const tk = 1 + (this.eco ? this.eco.tech('kule') + this.eco.hero('tarcin') * .5 + this.eco.kingGear('muhur') : 0); for (const m of this.mice) { if (!this.canHit(m, false)) continue; if (Math.hypot(m.pos.x - p.to.x, m.pos.z - p.to.z) < TOWER.splash + m.r) this.hurt(m, Math.round(rnd(...TOWER.dmg) * tk), p.to, false, .4); }
+        const tk = 1 + (this.eco ? this.eco.tech('kule') + this.eco.hero('tarcin') * .5 + this.eco.hero('cark') + this.eco.kingGear('muhur') : 0); for (const m of this.mice) { if (!this.canHit(m, false)) continue; if (Math.hypot(m.pos.x - p.to.x, m.pos.z - p.to.z) < TOWER.splash + m.r) this.hurt(m, Math.round(rnd(...TOWER.dmg) * tk), p.to, false, .4); }
       }
     }
   }

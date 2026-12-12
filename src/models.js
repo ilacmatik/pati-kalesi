@@ -246,16 +246,17 @@ export function buildMouse(kind) {
   if (kind === 'kaptan') root.scale.setScalar(1.55);
   return { root, body, legs, armR, armL, mat, shadow };
 }
-export function helmetGeo(kind = 'mizrakci') { if (kind === 'kuzgun') { buildCrow(); return crowGeo.helmet; } if (kind === 'kostebek') { buildMole(); return moleGeo.helmet; } return (DOGS.has(kind) ? dogGeos(kind) : mouseGeos(kind)).helmet; }
+export function helmetGeo(kind = 'mizrakci') { if (kind === 'kuzgun' || kind === 'kartal') { buildCrow(kind); return crowGeos[kind].helmet; } if (kind === 'kostebek') { buildMole(); return moleGeo.helmet; } return (DOGS.has(kind) ? dogGeos(kind) : mouseGeos(kind)).helmet; }
 
 // =====================================================================
 // KÖPEKLER (sokak köpeği / buldok asker / Kral Buldok) — farelerle aynı iskelet
 // =====================================================================
-const DOGS = new Set(['kopek', 'buldok', 'kralbuldok', 'kurtkral']);
+const DOGS = new Set(['kopek', 'buldok', 'kralbuldok', 'kurtkral', 'rakun', 'tilki', 'ejder']);
 const dogGeoCache = {};
 function dogGeos(kind) {
   if (dogGeoCache[kind]) return dogGeoCache[kind];
   if (kind === 'kurtkral') return (dogGeoCache[kind] = wolfGeos());
+  if (kind === 'rakun' || kind === 'tilki' || kind === 'ejder') return (dogGeoCache[kind] = beastGeos(kind));
   const bull = kind !== 'kopek', king = kind === 'kralbuldok';
   const fur = bull ? (king ? 0xc9a27a : 0xb8a48e) : 0xa86a3a, furL = bull ? 0xeadbc8 : 0xe8c79a, dark = bull ? 0x5a4636 : 0x5a3a20;
   const parts = [
@@ -293,6 +294,39 @@ function dogGeos(kind) {
   const top = kind === 'kopek' ? null : merge(hp.map((q) => ({ ...q, geo: q.geo.clone() })));
   return (dogGeoCache[kind] = { body, leg, armL, armR, helmet: merge(hp), top });
 }
+// Rakun (maskeli hırsız, çuval), Tilki (turuncu, gür kuyruk), Kertenkele Ejder (yeşil pullu, kanatçıklı boss)
+function beastGeos(kind) {
+  const R = kind === 'rakun', F = kind === 'tilki', D = kind === 'ejder';
+  const fur = R ? 0x8a8d93 : F ? 0xe0782a : 0x3f8f4a, furL = R ? 0xe2e3e6 : F ? 0xfff3e6 : 0xb9d86a, dark = R ? 0x2a2b30 : F ? 0x2a1a10 : 0x1f5a2e;
+  const parts = [
+    P(S(.27, 14, 10), fur, [0, .34, 0], [0, 0, 0], [1.1, 1.05, D ? 1.2 : 1]), P(S(.19), furL, [0, .31, .11], [0, 0, 0], [1, 1.1, .6]),
+    P(S(.26, 16, 12), fur, [0, .74, .02], [0, 0, 0], F ? [.95, .9, 1.05] : D ? [1.1, .85, 1.25] : [1.05, .95, 1]),
+    P(S(.13, 12, 8), furL, [0, .66, .24], [0, 0, 0], F ? [.8, .7, 1.6] : D ? [1.3, .6, 1.5] : [1, .8, 1]),
+    P(S(.05, 8, 6), 0x1b1717, [0, .7, F ? .44 : D ? .42 : .36]),
+  ];
+  for (const sx of [1, -1]) {
+    parts.push(P(S(.05, 8, 6), D ? 0xffd23f : COL.black, [.11 * sx, .8, .24]), P(S(.018, 6, 4), COL.white, [.1 * sx, .82, .28]));
+    if (R) parts.push(P(S(.1, 10, 8), dark, [.1 * sx, .79, .2], [0, 0, 0], [1.2, .55, .6]), P(K(.07, .14, 6), fur, [.17 * sx, 1.0, 0], [0, 0, -.3 * sx]));
+    if (F) parts.push(P(K(.08, .2, 6), fur, [.15 * sx, 1.04, 0], [0, 0, -.25 * sx]), P(K(.05, .12, 6), dark, [.16 * sx, 1.08, .02], [0, 0, -.25 * sx]));
+    if (D) parts.push(P(K(.06, .22, 6), 0xf2c14e, [.13 * sx, 1.0, -.05], [-.5, 0, -.3 * sx]), P(B(.5, .03, .32), 0x2f7a3a, [.38 * sx, .62, -.12], [0, 0, .5 * sx]));
+  }
+  if (R) parts.push(P(S(.2, 10, 8), 0x9c7a4a, [0, .5, -.27], [0, 0, 0], [1, 1.1, .8]), P(T(.07, .02, 4, 10), 0x6e4325, [0, .68, -.25], [Math.PI / 2, 0, 0]));
+  if (D) for (let i = 0; i < 5; i++) parts.push(P(K(.05, .14, 5), 0xd94a2a, [0, .98 - i * .1, -.05 - i * .07], [-.6, 0, 0]));
+  // kuyruk: rakunda halkalı, tilkide gür ve beyaz uçlu, ejderde uzun
+  const tc = new THREE.CatmullRomCurve3([new THREE.Vector3(0, .25, -.22), new THREE.Vector3(0, .32, -.45), new THREE.Vector3(0, .45, -.6)]);
+  parts.push(P(new THREE.TubeGeometry(tc, 10, R ? .07 : F ? .1 : .09, 6), fur));
+  if (R) for (const t of [.35, .55, .75]) { const q = tc.getPoint(t); parts.push(P(S(.075, 8, 6), dark, [q.x, q.y, q.z])); }
+  if (F) { const q = tc.getPoint(1); parts.push(P(S(.11, 8, 6), 0xffffff, [q.x, q.y, q.z])); }
+  const body = merge(parts);
+  const leg = merge([P(Cap(.065, .06), fur, [0, -.08, 0]), P(S(.075), D ? 0x2f7a3a : furL, [0, -.16, .04], [0, 0, 0], [1, .55, 1.4])]);
+  const armL = merge([P(Cap(.06, .1), fur, [0, -.08, 0]), P(S(.065), furL, [0, -.16, 0])]);
+  const a = 1.3, dir = [0, Math.cos(a), Math.sin(a)], at = (d) => [0, -.16 + dir[1] * d, dir[2] * d];
+  const w = [P(Cap(.06, .1), fur, [0, -.08, 0]), P(S(.065), furL, [0, -.16, 0])];
+  if (R) w.push(P(S(.12, 8, 6), 0x9c7a4a, at(.12)));
+  if (D) for (let i = 0; i < 3; i++) w.push(P(K(.03, .12, 5), 0xf6efe2, [(i - 1) * .05, -.22, .08], [1.2, 0, 0]));
+  const armR = merge(w);
+  return { body, leg, armL, armR, helmet: merge([P(S(.01), fur)]), top: null };
+}
 // Kurt Kral: gri kurt, sivri kulaklar, demir zırh, mor pelerin, dikenli taç, dev topuz
 function wolfGeos() {
   const fur = 0x7d8590, furL = 0xd3d7dd, dark = 0x3f444c, iron = 0x4a4f58;
@@ -324,21 +358,24 @@ function wolfGeos() {
 }
 
 // Kuzgun: uçan hırsız. legs = ayaklar, wings = kanat pivotları
-let crowGeo = null;
-export function buildCrow() {
+
+const crowGeos = {};
+export function buildCrow(kind = 'kuzgun') {
+  let crowGeo = crowGeos[kind];
   if (!crowGeo) {
-    const blk = 0x23232b, blkL = 0x3a3a48;
+    const eagle = kind === 'kartal', blk = eagle ? 0x6b4423 : 0x23232b, blkL = eagle ? 0x8a5a2e : 0x3a3a48;
     const body = merge([
       P(S(.26, 14, 10), blk, [0, .35, 0], [0, 0, 0], [1, .95, 1.25]), P(S(.2, 14, 10), blk, [0, .68, .12]),
       P(K(.07, .22, 8), 0xf2a23c, [0, .64, .36], [Math.PI / 2, 0, 0]),
       P(S(.05, 8, 6), 0xffffff, [.09, .73, .27]), P(S(.05, 8, 6), 0xffffff, [-.09, .73, .27]), P(S(.025, 6, 4), COL.black, [.09, .73, .31]), P(S(.025, 6, 4), COL.black, [-.09, .73, .31]),
-      P(new THREE.SphereGeometry(.21, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), COL.steelD, [0, .78, .1]),
+      P(new THREE.SphereGeometry(.21, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), eagle ? 0xffffff : COL.steelD, [0, .78, .1]),
       P(B(.3, .04, .32), blkL, [0, .34, -.38], [.3, 0, 0]), P(S(.14, 8, 6), 0xd9c08a, [0, .3, -.15], [0, 0, 0], [1, .8, 1]),
+      ...(eagle ? [P(S(.205, 14, 10), 0xf6f2ea, [0, .68, .12]), P(K(.09, .26, 8), 0xf2c14e, [0, .62, .38], [Math.PI / 2 + .3, 0, 0])] : []),
     ]);
     const wing = merge([P(B(.5, .04, .3), blkL, [.25, 0, 0]), P(B(.3, .035, .22), blk, [.55, 0, -.04])]);
     const leg = merge([P(C(.02, .02, .14, 5), 0xf2a23c, [0, -.07, 0]), P(B(.08, .02, .1), 0xf2a23c, [0, -.14, .03])]);
     const helmet = merge([P(new THREE.SphereGeometry(.21, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), COL.steelD)]);
-    crowGeo = { body, wing, leg, helmet };
+    crowGeo = crowGeos[kind] = { body, wing, leg, helmet };
   }
   const g = crowGeo, mat = vcMat({ emissive: 0xffffff, emissiveIntensity: 0 });
   const root = grp(), body = grp(); root.add(body); body.add(mesh(g.body, mat, false));

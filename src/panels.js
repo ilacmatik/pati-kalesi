@@ -1,8 +1,8 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld } from './economy.js?v=43';
-import { POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=43';
-import { LV, castleName, castleImg } from './levels.js?v=43';
-import { fmtTime } from './economy.js?v=43';
+import { newWorld } from './economy.js?v=44';
+import { POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=44';
+import { LV, castleName, castleImg } from './levels.js?v=44';
+import { fmtTime } from './economy.js?v=44';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan'];
@@ -542,7 +542,12 @@ export class Panels {
   vSiparis() {
     const e = this.eco, now = Date.now(), O = e.w.orders || [];
     if (!e.ordersOpen()) return ['Sipariş panosu', '<div class="sec"><small>Müşteriler, en az iki çeşit ürün üretince gelmeye başlar (ör. Oduncu ve Tarla).</small></div>'];
-    let h = `<img class="yakinda genis" src="img/sahne-siparis.jpg" alt=""><p class="desc">Kedi müşterilerin siparişlerini hazırla, konserve ve sürpriz ödüller kazan. Kale büyüdükçe pano genişler (${ORDERS.slots(e.w.castle)} yer).</p><div class="siparisler">`;
+    const L = e.w.mektup && e.w.mektup.until > now ? e.w.mektup : null, lok = L && e.letterOk();
+    let h = (L ? `<div class="mektup ${lok ? 'hazir' : ''}"><div class="sip-ust"><img class="musteri" src="img/z-posta.jpg" alt=""><b>📜 Kraliyet mektubu</b><span class="sure">${fmtTime((L.until - now) / 1000)}</span></div>
+      <div class="sip-mal">${Object.entries(L.items).map(([k, n]) => { const have = Math.floor(e.res[k] || 0); return `<span class="cost ${have >= n ? 'var' : 'eksik'}"><img src="${RES[k].img}">${Math.min(have, n)}/${n}</span>`; }).join('')}</div>
+      <div class="sip-odul"><span class="cost"><img src="img/konserve.png">${L.r.konserve}</span>${this.odul(L.bonus).replace(/class="cost"/g, 'class="cost bonus"')}</div>
+      <button class="btn ${lok ? '' : 'ikincil'}" data-act="mektup" ${lok ? '' : 'disabled'}>${lok ? 'Saraya gönder' : 'Ürün eksik'}</button></div>` : '') +
+      `<img class="yakinda genis" src="img/sahne-siparis.jpg" alt=""><p class="desc">Kedi müşterilerin siparişlerini hazırla, konserve ve sürpriz ödüller kazan. Kale büyüdükçe pano genişler (${ORDERS.slots(e.w.castle)} yer).</p><div class="siparisler">`;
     O.forEach((o, i) => {
       if (o.wait) { h += `<div class="sip bos"><span class="bekle">🐾</span><small>Yeni müşteri yolda</small><b>${fmtTime(Math.max(0, (o.wait - now) / 1000))}</b></div>`; return; }
       const C = CUSTOMERS.find((c) => c.id === o.c) || CUSTOMERS[0], ok = e.canDeliver(i);
@@ -589,6 +594,7 @@ export class Panels {
     else if (a === 'yap') { const [id, k] = arg.split(':'); const r = e.craft(e.byId(+id), k, now); if (r.ok) this.sfx.play('drop'); }
     else if (a === 'al' || a === 'sat') { const [k, n] = arg.split(':'); const r = e.tradeN(k, a === 'al', +n, now); if (r.ok) { this.sfx.play('coin'); g.hud(true); g.ui.toast(`${a === 'al' ? 'Alındı' : 'Satıldı'}: ${r.n} ${RES[k].ad.toLowerCase()}`, `${a === 'al' ? '−' : '+'}${r.money} konserve${r.short ? ' · kalanına yetmedi' : ''}`, RES[k].img); } else g.ui.toast(r.why, '', RES[k].img); }
     else if (a === 'sip-ver') { const r = e.deliver(+arg, now); if (r.ok) { this.sfx.play('levelup'); const C = CUSTOMERS.find((c) => c.id === r.o.c); g.flyIcons('konserve', g.king.pos.clone().setY(1.5), r.o.r.konserve); g.ui.toast(`${C?.ad || 'Müşteri'} çok mutlu!`, `+${r.o.r.konserve} konserve, +${r.o.xp} XP${r.got ? ' + sürpriz ödül!' : ''}`, C?.img); g.handleEvents(); g.hud(true); g.ui.save?.(); } }
+    else if (a === 'mektup') { const r = e.deliverLetter(now); if (r.ok) { this.sfx.play('win'); g.ui.toast('Saray çok memnun!', `+${r.L.r.konserve} konserve, 2 anahtar, 4 parça, 1 sa hızlandırma`, 'img/z-posta.jpg'); g.hud(true); g.ui.save?.(); } else g.ui.toast(r.why); }
     else if (a === 'sip-sil') { e.trashOrder(+arg, now); this.sfx.play('drop'); }
     else if (a === 'cevir') {
       if (this._spin) return; const r = e.spin(now); if (!r.ok) { g.ui.toast(r.why); return; }

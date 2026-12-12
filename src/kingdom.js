@@ -1,13 +1,13 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=43';
-import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=43';
-import { LV, castleName, castleImg, era } from './levels.js?v=43';
-import { ERAS } from './data.js?v=43';
-import { Economy, newWorld, fmtTime } from './economy.js?v=43';
-import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=43';
-import { LEVELS, GATE_HALF } from './world.js?v=43';
+import * as M from './models.js?v=44';
+import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=44';
+import { LV, castleName, castleImg, era } from './levels.js?v=44';
+import { ERAS } from './data.js?v=44';
+import { Economy, newWorld, fmtTime } from './economy.js?v=44';
+import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=44';
+import { LEVELS, GATE_HALF } from './world.js?v=44';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -89,7 +89,7 @@ export const Kingdom = {
   // düşman modelleri ve efektler ilk görünüşte takılmasın diye önceden hazırlanır
   warmUp() {
     const tmp = [];
-    for (const k of Object.keys(ENEMY)) { const E = ENEMY[k], r = E.fly ? M.buildCrow() : E.dig ? M.buildMole() : E.dog ? M.buildDog(k) : M.buildMouse(k); r.root.position.set(this.camTarget.x, 0, this.camTarget.z); this.scene.add(r.root); tmp.push(r.root); }
+    for (const k of Object.keys(ENEMY)) { const E = ENEMY[k], r = E.model ? M.buildDog(k) : E.fly ? M.buildCrow(k) : E.dig ? M.buildMole() : E.dog ? M.buildDog(k) : M.buildMouse(k); r.root.position.set(this.camTarget.x, 0, this.camTarget.z); this.scene.add(r.root); tmp.push(r.root); }
     try { this.renderer.compile(this.scene, this.camera); this.renderer.render(this.scene, this.camera); } catch (e) { /* önemsiz */ }
     for (const o of tmp) this.scene.remove(o);
   },
@@ -133,7 +133,7 @@ export const Kingdom = {
     }
   },
   refreshGate() { const m = this.gateHpMax(), k = this.hp / Math.max(1, this.hpMax || m); this.hpMax = m; this.hp = Math.round(k * m); },
-  gateHpMax() { const L = this.eco.w.castle, base = LEVELS[Math.min(L, 3) - 1].hp; return Math.round(base * (1 + .18 * Math.max(0, L - 3)) * (1 + this.eco.tech('kapi'))); },
+  gateHpMax() { const L = this.eco.w.castle, base = LEVELS[Math.min(L, 3) - 1].hp; return Math.round(base * (1 + .18 * Math.max(0, L - 3)) * (1 + this.eco.tech('kapi') + this.eco.hero('pasa') * .5)); },
   grow(obj, delay = 0, dur = .55) { (this.growers ??= []).push({ obj, t: -delay, dur }); },
   updateGrowers(dt) {
     if (!this.growers) return;
@@ -586,18 +586,22 @@ export const Kingdom = {
       if (n >= ENEMY.buldok.from && i % ENEMY.buldok.every === 6) kind = 'buldok';
       if (n >= ENEMY.kuzgun.from && i % ENEMY.kuzgun.every === 3) kind = 'kuzgun';
       if (n >= ENEMY.kostebek.from && i % ENEMY.kostebek.every === 5) kind = 'kostebek';
+      if (n >= ENEMY.rakun.from && i % ENEMY.rakun.every === 7) kind = 'rakun';
+      if (n >= ENEMY.tilki.from && i % ENEMY.tilki.every === 1) kind = 'tilki';
+      if (n >= ENEMY.kartal.from && i % ENEMY.kartal.every === 2) kind = 'kartal';
       list.push({ kind, side });
     }
     if (n >= 6 && n % 3 === 0) list.push({ kind: 'kaptan', side: plan.sides[1] || 'n' });
     const wolf = RAID.wolfBoss(n, this.eco.w.castle);
-    if (wolf) list.push({ kind: 'kurtkral', side: 'n' });
+    if (RAID.dragonBoss(n, this.eco.w.castle)) list.push({ kind: 'ejder', side: 'n' });
+    else if (wolf) list.push({ kind: 'kurtkral', side: 'n' });
     else if (RAID.kingBoss(n, this.eco.w.castle)) list.push({ kind: 'kralbuldok', side: 'n' });
     else if (plan.boss) list.push({ kind: 'kaptan', side: 'n', boss: true });
     this.toSpawn = list; this.spawnT = 0; R.total = list.length;
     const per = {}; for (const q of list) per[q.side] = (per[q.side] || 0) + 1; this.deploySoldiers(per);
     this.interval = Math.max(.35, 1.1 - n * .05);
     const cnt = {}; for (const q of list) cnt[q.kind] = (cnt[q.kind] || 0) + 1;
-    const RANK = ['kurtkral', 'kralbuldok', 'kaptan', 'buldok', 'kostebek', 'kuzgun', 'kopek', 'kilicli', 'mizrakci'];
+    const RANK = ['ejder', 'kurtkral', 'kralbuldok', 'kaptan', 'kartal', 'buldok', 'rakun', 'tilki', 'kostebek', 'kuzgun', 'kopek', 'kilicli', 'mizrakci'];
     const kinds = Object.entries(cnt).map(([k, n]) => ({ k, n })).sort((a, b) => RANK.indexOf(a.k) - RANK.indexOf(b.k));
     this.ui.showcase(`${ENEMY[kinds[0].k].ad} geliyor!`, kinds);
     this.sfx.play('wave');

@@ -1,8 +1,8 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS } from './data.js?v=43';
-import { LV, castleName, castleStep, maxKule } from './levels.js?v=43';
-import { Extras } from './extras.js?v=43';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS } from './data.js?v=44';
+import { LV, castleName, castleStep, maxKule } from './levels.js?v=44';
+import { Extras } from './extras.js?v=44';
 
 const STAR_NEED_1 = 10;
 const OFFLINE_MAX = 8 * 3600e3;
@@ -639,7 +639,7 @@ export class Economy {
   }
   upTrap(id) { const c = this.canTrap(id); if (!c.ok) return c; this.pay(c.cost); (this.w.traps ??= {})[id] = this.trapLv(id) + 1; this.gainXp(8); return { ok: true }; }
   trapPower() {
-    const k = this.trapLv('kazik'), y = this.trapLv('yag'), h = 1 + this.hero('demirpati');
+    const k = this.trapLv('kazik'), y = this.trapLv('yag'), h = 1 + this.hero('demirpati') + this.hero('cark');
     return { slow: k ? Math.min(.55, .15 + .04 * k) : 0, dps: k ? (2 + 1.5 * k) * h : 0, oil: y ? Math.round((14 + 9 * y) * h) : 0, oilCd: Math.max(4, 9 - .35 * y) };
   }
   // ---------- Hızlandırma kartları ----------

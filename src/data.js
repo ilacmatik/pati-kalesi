@@ -225,6 +225,14 @@ export const ENEMY = {
     desc: 'Toprağın altından kazarak gelir, kapıya hiç uğramaz. Depo yanında çıkınca hemen yakala, yoksa ganimetle kaçar!' },
   kurtkral: { ad: 'Kurt Kral', hp: 4500, speed: 1.0, dmg: 45, cd: 1.4, drop: 24, kb: .08, boss: true, r: .75, scale: 2.2, armor: .6, img: 'img/d-kurtkral.jpg', dog: true,
     desc: 'Köpeklerin ve kurtların efendisi! Her 25. saldırıda gelir. Topçular ve kahramanlar olmadan durdurmak çok zor.' },
+  rakun: { ad: 'Rakun Hırsız', hp: 70, speed: 2.2, dmg: 4, cd: 1, drop: 3, kb: .8, from: 15, every: 9, r: .38, dig: true, model: true, img: 'img/d-rakun.jpg',
+    desc: 'Maskeli hırsız! Çitin altından süzülüp depoya dalar, ganimeti kapıp kaçar. Görür görmez yakala!' },
+  tilki: { ad: 'Kurnaz Tilki', hp: 60, speed: 3.4, dmg: 6, cd: .8, drop: 3, kb: .9, from: 18, every: 7, r: .36, dodge: .4, model: true, img: 'img/d-tilki.jpg',
+    desc: 'Çok çevik: kulelerin ve okların her 10 atışından 4\'ünü savuşturur. Kılıçla vurmak daha kolay.' },
+  kartal: { ad: 'Dağ Kartalı', hp: 110, speed: 2.8, dmg: 9, cd: 1.1, drop: 4, kb: .6, from: 22, every: 8, r: .5, fly: true, scale: 1.5, img: 'img/d-kartal.jpg',
+    desc: 'Kuzgunların büyük ağabeyi: duvarların üstünden süzülüp depoya iner. Havadayken sadece kuleler ve okçular vurabilir.' },
+  ejder: { ad: 'Kertenkele Ejder', hp: 9000, speed: .85, dmg: 70, cd: 1.6, drop: 40, kb: .05, boss: true, r: .9, scale: 2.5, armor: .6, model: true, img: 'img/d-ejder.jpg',
+    desc: 'Dağların ötesinden gelen dev kertenkele! Her 40. saldırıda ve Sonsuz Kule\'nin tepesinde bekler. Bütün ordun ve kahramanların gerekir.' },
 };
 
 // Saldırı (baskın) ayarları: ara ara gelir, krallık büyüdükçe büyür
@@ -236,6 +244,7 @@ export const RAID = {
   sides: (n, castle) => (n < 2 ? ['n'] : (n < 5 && castle < 2 ? ['n', 'e'] : ['n', 'e', 'w'])),
   boss: (n) => n > 0 && n % 5 === 4,
   kingBoss: (n, castle) => n % 10 === 9 && castle >= 2,
+  dragonBoss: (n, castle) => n % 40 === 39 && castle >= 7,
   wolfBoss: (n, castle) => n % 25 === 24 && castle >= 5,
   reward: (n, castle = 1) => Math.round((10 + 12 * castle) * (1 + Math.min(n, 30) * .03)),
   steal: 6,                                    // kapı kırılınca her farenin depodan çaldığı adet
@@ -381,6 +390,14 @@ export const HEROES = {
     desc: 'Tüm askerlerin canı artar, Revir çok daha hızlı iyileştirir.' },
   golge: { ad: 'Casus Gölge', img: 'img/h-golge.jpg', per: .05, up: 'demir', shardOnly: true,
     desc: 'Seferlerden ve canavar avından gelen ganimet artar.' },
+  pirlanta: { ad: 'Büyücü Pırlanta', img: 'img/h-pirlanta.jpg', units: ['kilicli', 'kalkanli', 'okcu', 'topcu'], per: .025, up: 'peynir', shardOnly: true,
+    desc: 'Büyüsü bütün askerlere işler: her türün hasarı ve canı artar.' },
+  cark: { ad: 'Mühendis Çark', img: 'img/h-cark.jpg', per: .07, up: 'demir', shardOnly: true,
+    desc: 'Kuleler ve kapı tuzakları çok daha sert vurur.' },
+  tekboynuz: { ad: 'Korsan Tekboynuz', img: 'img/h-tekboynuz.jpg', per: .08, up: 'demir', shardOnly: true,
+    desc: 'Liman seferleri daha kısa sürer ve daha çok ganimet getirir.' },
+  pasa: { ad: 'Koca Paşa', img: 'img/h-pasa.jpg', units: ['kalkanli'], per: .07, up: 'peynir', shardOnly: true,
+    desc: 'Dev Maine Coon: kalkanlıların canı ve hasarı artar, kale kapısı sağlamlaşır.' },
 };
 // ---------------- Kapı tuzakları (Kale paneli) ----------------
 export const TRAPS = {
@@ -508,8 +525,8 @@ export const TOWER = {
     return r;
   },
   // kat düşmanları (görsel ve ad); boss katları ayrı
-  foes: ['mizrakci', 'kilicli', 'kopek', 'kuzgun', 'buldok', 'kostebek'],
-  bosses: ['kaptan', 'kralbuldok', 'kurtkral'],
+  foes: ['mizrakci', 'kilicli', 'kopek', 'kuzgun', 'buldok', 'kostebek', 'rakun', 'tilki', 'kartal'],
+  bosses: ['kaptan', 'kralbuldok', 'kurtkral', 'ejder'],
 };
 // ---------------- Yeni Krallık (prestij) ----------------
 // Krallığı devret, Altın Pati kazan; kalıcı bonuslar her yeni krallıkta seninle gelir.

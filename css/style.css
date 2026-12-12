@@ -563,3 +563,7 @@ b.iyi { color: #1f7a2a; }
 .ada > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .ada small { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; font-size: 11.5px; }
 .ada .btn { align-self: flex-start; }
+
+.mektup { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 10px; margin-bottom: 10px; border-radius: 16px; background: linear-gradient(#fff6dc, #f3dca0); border: 3px solid #c9922a; box-shadow: 0 3px 0 rgba(0,0,0,.08); }
+.mektup.hazir { border-color: #5fd35a; } .mektup .sure { margin-left: auto; font-weight: 900; color: #b8430f; font-size: 13px; }
+.mektup .btn { width: 100%; justify-content: center; }
