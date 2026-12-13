@@ -1,13 +1,13 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=49';
-import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=49';
-import { LV, castleName, castleImg, era } from './levels.js?v=49';
-import { ERAS } from './data.js?v=49';
-import { Economy, newWorld, fmtTime } from './economy.js?v=49';
-import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=49';
-import { LEVELS, GATE_HALF } from './world.js?v=49';
+import * as M from './models.js?v=50';
+import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=50';
+import { LV, castleName, castleImg, era } from './levels.js?v=50';
+import { ERAS } from './data.js?v=50';
+import { Economy, newWorld, fmtTime } from './economy.js?v=50';
+import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=50';
+import { LEVELS, GATE_HALF } from './world.js?v=50';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -694,7 +694,8 @@ export const Kingdom = {
   setupInput() {
     this.input = { x: 0, y: 0 }; this.joy = null; this.keys = {}; this.ptrs = new Map(); this.pan = null; this.pinch = null;
     const joyEl = $('joy'), knob = joyEl.firstElementChild, R = 55;
-    const inJoyZone = (x, y) => x < Math.min(innerWidth * .45, 230) && y > innerHeight - Math.min(innerHeight * .36, 290);
+    // sadece joystick dairesinin içine (kenar çizgisi dahil) dokununca yönlendirir
+    const inJoyZone = (x, y) => { const r = joyEl.getBoundingClientRect(); return Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) <= r.width / 2 + 4; };
     // joystick sol altta sabit durur, dokununca yerinden oynamaz
     const home = () => { joyEl.style.left = ''; joyEl.style.top = ''; };
     const center = () => { const r = joyEl.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
