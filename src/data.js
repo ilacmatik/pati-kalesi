@@ -12,9 +12,9 @@ export const RES = {
   peynir: { ad: 'Peynir', img: 'img/r-peynir.png', fiyat: 18, use: 'Akademi araştırmaları' },
   yogurt: { ad: 'Yoğurt', img: 'img/r-yogurt.png', fiyat: 5, use: 'Sefer erzakı: ordu %20 güçlü' },
   demir: { ad: 'Demir', img: 'img/r-demir.png', deger: 10, use: 'Topçu, yüksek seviye yükseltmeler' },
-  kek: { ad: 'Havuçlu Kek', img: 'img/r-kek.png', fiyat: 30, use: 'Siparişlerde çok değerli, pazarda iyi satar' },
-  borek: { ad: 'Balıklı Börek', img: 'img/r-borek.png', fiyat: 45, use: 'Siparişlerde çok değerli, pazarda iyi satar' },
-  kristal: { ad: 'Kristal', img: 'img/r-kristal.png', deger: 40, use: 'Saray çağından sonra kale yükseltmeleri' },
+  kek: { ad: 'Havuçlu Kek', img: 'img/r-kek.png', fiyat: 30, from: 'firin', use: 'Fırın\'da pişer (2 süt + 3 havuç). Siparişlerde çok değerli, pazarda iyi satar.' },
+  borek: { ad: 'Balıklı Börek', img: 'img/r-borek.png', fiyat: 45, from: 'firin', use: 'Fırın\'da pişer (3 balık + 1 peynir). Siparişlerde çok değerli, pazarda iyi satar.' },
+  kristal: { ad: 'Kristal', img: 'img/r-kristal.png', deger: 40, from: 'kmaden', use: 'Kristal Madeni\'nde çıkar. Saray çağından sonra kale yükseltmeleri ister.' },
 };
 export const GOODS = ['havuc', 'marul', 'balik', 'sut', 'peynir', 'yogurt', 'kek', 'borek'];
 // Pazar takası: AoE gibi; aldıkça fiyat artar, sattıkça düşer, zamanla normale döner

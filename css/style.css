@@ -567,3 +567,16 @@ b.iyi { color: #1f7a2a; }
 .mektup { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 10px; margin-bottom: 10px; border-radius: 16px; background: linear-gradient(#fff6dc, #f3dca0); border: 3px solid #c9922a; box-shadow: 0 3px 0 rgba(0,0,0,.08); }
 .mektup.hazir { border-color: #5fd35a; } .mektup .sure { margin-left: auto; font-weight: 900; color: #b8430f; font-size: 13px; }
 .mektup .btn { width: 100%; justify-content: center; }
+
+/* İnşa: sekmeler ve yükseltme listesi */
+.sekme { display: flex; gap: 6px; margin: 2px 0 10px; padding: 4px; border-radius: 14px; background: rgba(0,0,0,.06); }
+.sekme button { flex: 1; border: 0; border-radius: 10px; padding: 9px 6px; font: inherit; font-weight: 900; font-size: 14px; background: transparent; color: #6b4a2a; }
+.sekme button.secili { background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.12); color: #3a2410; }
+.sekme button i { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #2f9e44; color: #fff; font-style: normal; font-size: 12px; }
+.up-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.up-row { display: grid; grid-template-columns: 52px minmax(0,1fr) auto; gap: 8px; align-items: center; padding: 7px; border-radius: 14px; background: rgba(0,0,0,.04); border: 2px solid transparent; }
+.up-row.hazir { border-color: #5fd35a; background: #effbe9; }
+.up-row > img { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; }
+.up-row > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.up-row b { font-size: 14px; } .up-row small { font-size: 11.5px; opacity: .8; }
+.up-btns { display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
