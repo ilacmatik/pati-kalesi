@@ -1,6 +1,6 @@
 // Online: aile sıralaması ve günlük hediyeler (Firebase varsa)
-import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox } from './cloud.js?v=48';
-import { castleName } from './levels.js?v=48';
+import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox } from './cloud.js?v=49';
+import { castleName } from './levels.js?v=49';
 
 let G = null, SAVE = null, timer = null;
 const dayNo = (t) => Math.floor((t + 3 * 3600e3) / 86400e3); // Türkiye günü
@@ -9,7 +9,7 @@ export function onlineOn() { return cloudEnabled() && !!SAVE?.user?.uid; }
 
 export function profileOf(game, user) {
   const e = game.eco, w = e.w;
-  return { ad: user.name, kale: w.castle, kaleAd: castleName(w.castle), lvl: w.lvl || 1, guc: e.towerMyPower(), kule: e.tower.best || 0, hukum: (e.prestige.n || 0) + 1, altin: e.prestige.total || 0 };
+  return { ad: user.name, kale: w.castle, kaleAd: castleName(w.castle), lvl: w.lvl || 1, guc: e.towerMyPower(true) || 0, kule: e.tower.best || 0, hukum: (e.prestige.n || 0) + 1, altin: e.prestige.total || 0 };
 }
 async function pushProfile() { if (!onlineOn()) return; await cloudProfile(SAVE.user.uid, profileOf(G, SAVE.user)); }
 async function checkInbox() {

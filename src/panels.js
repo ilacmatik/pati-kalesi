@@ -1,9 +1,9 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld } from './economy.js?v=48';
-import { onlineOn, loadBoard, sendGift, giftSentToday } from './online.js?v=48';
-import { POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=48';
-import { LV, castleName, castleImg } from './levels.js?v=48';
-import { fmtTime } from './economy.js?v=48';
+import { newWorld } from './economy.js?v=49';
+import { onlineOn, loadBoard, sendGift, giftSentToday } from './online.js?v=49';
+import { POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=49';
+import { LV, castleName, castleImg } from './levels.js?v=49';
+import { fmtTime } from './economy.js?v=49';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'iksir', 'banka', 'anit', 'liman', 'kmaden'];
@@ -527,15 +527,17 @@ export class Panels {
     if (!B || B.loading) { if (!B) { this._board = { loading: true }; loadBoard().then((r) => { this._board = r; if (this.cur?.kind === 'siralama') this.render(); }); } return ['Aile sıralaması', '<div class="sec"><small>Krallıklar yükleniyor…</small></div>']; }
     if (B.error) return ['Aile sıralaması', `<div class="sec"><b>Sıralama açılamadı</b><small>${B.error === 'izin' ? 'Firebase güvenlik kuralları henüz güncellenmemiş. Oyunu kuran kişi yeni kuralları Firebase konsoluna yapıştırmalı.' : B.error}</small><button class="btn" data-act="sira-yenile">Tekrar dene</button></div>`];
     const madal = ['🥇', '🥈', '🥉'];
-    let h = '<p class="desc">Ailedeki bütün krallıklar ordu gücüne göre sıralanır. Her gün herkese 1 hediye gönderebilirsin! 🎁</p><div class="sira">';
+    const puan = (p) => ((p.hukum || 1) - 1) * 10000 + (p.kale || 1) * 1000 + (p.lvl || 1) * 100 + (p.kule || 0) * 50 + (p.guc || 0);
+    B.list.forEach((p) => { p.puan = puan(p); }); B.list.sort((a, b) => b.puan - a.puan);
+    let h = '<p class="desc">Krallıklar puana göre sıralanır: hükümdarlık, kale çağı, seviye, Kule katı ve ordu gücü. Her gün herkese 1 hediye gönderebilirsin! 🎁</p><div class="sira">';
     B.list.forEach((p, i) => {
       const me = p.uid === B.me, sent = !me && giftSentToday(p.uid);
       h += `<div class="sira-row ${me ? 'ben' : ''}"><span class="no">${madal[i] || i + 1}</span><div class="sr-in"><b>${p.ad || 'Kedi'}${me ? ' (sen)' : ''}</b>
-        <small>🏰 ${p.kaleAd || ''} · Sv ${p.lvl || 1} · 🗼 ${p.kule || 0}. kat${p.hukum > 1 ? ` · 👑 ${p.hukum}. hükümdarlık` : ''}</small></div>
-        <div class="sr-guc"><b>${(p.guc || 0).toLocaleString('tr-TR')}</b><small>güç</small></div>
+        <small>🏰 ${p.kaleAd || ''} · Sv ${p.lvl || 1} · 🗼 ${p.kule || 0}. kat · ⚔ ${(p.guc || 0).toLocaleString('tr-TR')}${p.hukum > 1 ? ` · 👑 ${p.hukum}. hükümdarlık` : ''}</small></div>
+        <div class="sr-guc"><b>${p.puan.toLocaleString('tr-TR')}</b><small>puan</small></div>
         ${me ? '' : `<button class="btn kucuk2 ${sent ? 'ikincil' : ''}" data-act="hediye" data-arg="${p.uid}" ${sent ? 'disabled' : ''} aria-label="${p.ad} kişisine hediye gönder">${sent ? '✓' : '🎁'}</button>`}</div>`;
     });
-    return ['Aile sıralaması', h + `</div><button class="btn ikincil" data-act="sira-yenile">↻ Yenile</button><small>Güç: ordundaki bütün askerlerin rütbe, kahraman ve bonuslarla toplam gücü.</small>`];
+    return ['Aile sıralaması', h + `</div><button class="btn ikincil" data-act="sira-yenile">↻ Yenile</button><small>Puan: her hükümdarlık 10.000, her kale çağı 1.000, her seviye 100, her Kule katı 50, üstüne ordu gücü (⚔). Bilgiler birkaç dakikada bir güncellenir.</small>`];
   }
   // ---------------- Sonsuz Kule
   vKule() {
