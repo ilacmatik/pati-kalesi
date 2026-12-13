@@ -1,13 +1,14 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=47';
-import { Panels } from './panels.js?v=47';
-import { RAID, ENEMY } from './data.js?v=47';
-import { castleName } from './levels.js?v=47';
-import { fmtTime } from './economy.js?v=47';
-import { Sfx } from './audio.js?v=47';
-import { Save } from './save.js?v=47';
+import { Game } from './game.js?v=48';
+import { Panels } from './panels.js?v=48';
+import { RAID, ENEMY } from './data.js?v=48';
+import { castleName } from './levels.js?v=48';
+import { fmtTime } from './economy.js?v=48';
+import { Sfx } from './audio.js?v=48';
+import { Save } from './save.js?v=48';
+import { startOnline } from './online.js?v=48';
 
-export const SURUM = 'v47';
+export const SURUM = 'v48';
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -136,6 +137,7 @@ function play() {
   saveWorld();
   $('menu').classList.add('hidden'); $('hud').classList.remove('hidden'); $('joy').classList.remove('hidden'); $('vinyet').classList.remove('hidden');
   game.start();
+  startOnline(game, Save);
   history.pushState({ oyun: 1 }, '');
   clearInterval(saveTimer); saveTimer = setInterval(() => { if (!game.paused) saveWorld(); }, 15000);
   if (u && (!u.tutorialDone || fresh)) startTutor(u.name);

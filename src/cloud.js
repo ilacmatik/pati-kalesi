@@ -1,6 +1,6 @@
 // Bulut kayıt (Firebase Authentication + Firestore).
 // firebase-config.js boşsa hiçbir şey yüklenmez; oyun telefondaki kayıtla çalışır.
-import { FIREBASE } from './firebase-config.js?v=47';
+import { FIREBASE } from './firebase-config.js?v=48';
 
 const VER = '11.0.2', BASE = `https://www.gstatic.com/firebasejs/${VER}/`;
 let ready = null;
@@ -54,3 +54,32 @@ export async function cloudSave(uid, data) {
   catch (e) { console.warn('Buluta kaydedilemedi', e); return false; }
 }
 export async function cloudLogout() { const c = await cloud(); if (c) await c.au.signOut(c.auth).catch(() => {}); }
+
+// ---------------- Online: aile sıralaması ve hediyeler ----------------
+// profil/{uid}: herkesin okuyabildiği kısa özet (sıralama için)
+export async function cloudProfile(uid, p) {
+  const c = await cloud(); if (!c || c.auth.currentUser?.uid !== uid) return false;
+  try { await c.fs.setDoc(c.fs.doc(c.db, 'profil', uid), { ...p, at: c.fs.serverTimestamp() }, { merge: true }); return true; }
+  catch (e) { console.warn('Profil yazılamadı', e); return false; }
+}
+export async function cloudBoard() {
+  const c = await cloud(); if (!c || !c.auth.currentUser) return { error: 'Çevrimdışı' };
+  try {
+    const q = await c.fs.getDocs(c.fs.query(c.fs.collection(c.db, 'profil'), c.fs.orderBy('guc', 'desc'), c.fs.limit(50)));
+    return { list: q.docs.map((d) => ({ uid: d.id, ...d.data() })), me: c.auth.currentUser.uid };
+  } catch (e) { console.warn('Sıralama okunamadı', e); return { error: (e.code || '').includes('permission') ? 'izin' : 'Bağlantı sorunu' }; }
+}
+// hediye/{alan}/kutu/{id}: herkes başkasına bırakabilir, sadece sahibi okuyup silebilir
+export async function cloudGift(toUid, gift) {
+  const c = await cloud(); const me = c?.auth.currentUser; if (!me) return false;
+  try { await c.fs.addDoc(c.fs.collection(c.db, 'hediye', toUid, 'kutu'), { ...gift, from: me.uid, at: c.fs.serverTimestamp() }); return true; }
+  catch (e) { console.warn('Hediye gönderilemedi', e); return false; }
+}
+export async function cloudInbox() {
+  const c = await cloud(); const me = c?.auth.currentUser; if (!me) return [];
+  try {
+    const q = await c.fs.getDocs(c.fs.collection(c.db, 'hediye', me.uid, 'kutu')), out = [];
+    for (const d of q.docs) { out.push(d.data()); await c.fs.deleteDoc(d.ref); }
+    return out;
+  } catch (e) { console.warn('Hediyeler okunamadı', e); return []; }
+}

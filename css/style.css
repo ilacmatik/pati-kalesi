@@ -580,3 +580,12 @@ b.iyi { color: #1f7a2a; }
 .up-row > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .up-row b { font-size: 14px; } .up-row small { font-size: 11.5px; opacity: .8; }
 .up-btns { display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
+
+/* aile sıralaması */
+.sira { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 10px; }
+.sira-row { display: grid; grid-template-columns: 34px minmax(0,1fr) auto auto; gap: 8px; align-items: center; padding: 8px; border-radius: 14px; background: rgba(0,0,0,.04); }
+.sira-row.ben { background: #fff3c4; box-shadow: 0 0 0 2px #f2c14e inset; }
+.sira-row .no { font-size: 22px; font-weight: 900; text-align: center; color: #8a6a44; }
+.sr-in { display: flex; flex-direction: column; min-width: 0; } .sr-in b { font-size: 15px; } .sr-in small { font-size: 11.5px; opacity: .8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sr-guc { display: flex; flex-direction: column; align-items: flex-end; } .sr-guc b { font-size: 16px; color: #b8430f; } .sr-guc small { font-size: 10.5px; opacity: .7; }
+.sira-row .btn { min-width: 44px; justify-content: center; font-size: 18px; }
