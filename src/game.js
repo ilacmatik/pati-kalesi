@@ -1,16 +1,16 @@
 // Pati Kalesi — oyun döngüsü
 import * as THREE from 'three';
-import * as M from './models.js?v=85';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=85';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=85';
-import { ENEMY, RAID, REGIONS } from './data.js?v=85';
-import { Kingdom } from './kingdom.js?v=85';
-import { Gather } from './gather.js?v=85';
-import { Army } from './army.js?v=85';
-import { Visitors } from './visitors.js?v=85';
-import { Patrol } from './patrol.js?v=85';
-import { Sahne } from './sahne.js?v=85';
-import { Savas2 } from './savas2.js?v=85';
+import * as M from './models.js?v=86';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=86';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=86';
+import { ENEMY, RAID, REGIONS } from './data.js?v=86';
+import { Kingdom } from './kingdom.js?v=86';
+import { Gather } from './gather.js?v=86';
+import { Army } from './army.js?v=86';
+import { Visitors } from './visitors.js?v=86';
+import { Patrol } from './patrol.js?v=86';
+import { Sahne } from './sahne.js?v=86';
+import { Savas2 } from './savas2.js?v=86';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -186,7 +186,7 @@ export class Game {
   kingHurt(dmg) {
     const K = this.king; if (!K.hpMax || K.down > 0) return;
     K.hp -= dmg; K.flashT = .15;
-    if (K.hp <= 0) { K.hp = 0; K.down = 4; this.floaters.spawn('Kral bayıldı! 😵', V(K.pos.x, 2, K.pos.z), 'crit', { life: 1.6 }); this.shake = .4; this.sfx.play('lose', .2); }
+    if (K.hp <= 0) { K.hp = 0; K.down = 4; if (this.raid?.bil) this.raid.bil.kral++; this.floaters.spawn('Kral bayıldı! 😵', V(K.pos.x, 2, K.pos.z), 'crit', { life: 1.6 }); this.shake = .4; this.sfx.play('lose', .2); }
   }
   kingBar() {
     const K = this.king; let el = this._kbar;
@@ -476,7 +476,7 @@ export class Game {
   killMouse(m, from) {
     m.dead = true; this.kills++; if (this.raid) this.raid.killed++;
     if (this.eco) { this.eco.w.stats.kills++; this.eco.gainXp(m.boss ? 25 : 1); this.eco.evPts('istila', m.boss ? 60 : 4); }
-    if (m.loot) { const got = this.eco.add(m.loot.k, m.loot.n); this.floaters.spawn(`+${got} geri alındı!`, V(m.pos.x, 1.6, m.pos.z), 'gain', { life: 1.4 }); m.loot = null; this.hud(); }
+    if (m.loot) { const got = this.eco.add(m.loot.k, m.loot.n); const Bl = this.raid?.bil; if (Bl) Bl.kurtarilan[m.loot.k] = (Bl.kurtarilan[m.loot.k] || 0) + got; this.floaters.spawn(`+${got} geri alındı!`, V(m.pos.x, 1.6, m.pos.z), 'gain', { life: 1.4 }); m.loot = null; this.hud(); }
     const p = V(m.pos.x, .4, m.pos.z), big = m.boss ? 2 : (m.s0 > 1.1 ? 1.4 : 1);
     this.dust(p, 14 * big, .55 * big, 0xd9d4cc);
     this.sparks.emit(V(p.x, .7, p.z), { count: 12 * big, color: 0xffd84a, speed: 6, life: .4, size: .2, gravity: 4, up: .8 });
@@ -904,7 +904,8 @@ export class Game {
     if (mn.textContent !== String(rest)) mn.textContent = rest; mn.classList.toggle('hidden', !rest);
     const pr = (e.w.prison || []).length, eb = $('btn-esir'); if (eb.classList.contains('hidden') === !!pr) eb.classList.toggle('hidden', !pr);
     if (pr) { const k = e.w.prison[0].kind, im = eb.firstChild; if (im.dataset.k !== k) { im.src = ENEMY[k].img; im.dataset.k = k; } const n = $('esir-n'); if (n.textContent !== String(pr)) n.textContent = pr; }
-    for (const [id, on] of [['btn-tgemi', !!e.tuccarGemi(now)], ['btn-festival', e.festivalHazir(now)], ['btn-depo-uyari', e.depoDurum().uyar]]) { const el = $(id); if (el.classList.contains('hidden') === on) el.classList.toggle('hidden', !on); }
+    for (const [id, on] of [['btn-tgemi', !!e.tuccarGemi(now)], ['btn-festival', e.festivalHazir(now)], ['btn-depo-uyari', e.depoDurum().uyar], ['btn-ordu-fazla', e.armyCount() > e.armyCap]]) {
+      if (id === 'btn-ordu-fazla' && on) { const t = '+' + (e.armyCount() - e.armyCap), n = $('ordu-fazla-n'); if (n.textContent !== t) n.textContent = t; } const el = $(id); if (el.classList.contains('hidden') === on) el.classList.toggle('hidden', !on); }
     const tc = att['btn-tuccar'], tb = $('btn-tuccar'); if (tb.classList.contains('hidden') === tc) tb.classList.toggle('hidden', !tc);
   }
   raidHud() {

@@ -1,7 +1,7 @@
 // Pati Kalesi — savaşçı kediler: saldırıda kapıdan çıkıp kendi kendilerine savaşırlar
 import * as THREE from 'three';
-import { merge, P, C, S, B as BX, K, vcMat, mesh, buildCat } from './models.js?v=85';
-import { UNITS, ENEMY } from './data.js?v=85';
+import { merge, P, C, S, B as BX, K, vcMat, mesh, buildCat } from './models.js?v=86';
+import { UNITS, ENEMY } from './data.js?v=86';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -102,6 +102,7 @@ export const Army = {
     if (s.hp <= 0 && !s.dead) {
       s.dead = true; let w = 0, l = 0;
       let kc = 0; for (let i = 0; i < s.rep; i++) { const r = this.eco.hurtUnit(s.k); if (r === 'yarali') w++; else if (r === 'kacti') kc++; else l++; }
+      const Bl = this.raid?.bil; if (Bl) { if (w) Bl.yarali[s.k] = (Bl.yarali[s.k] || 0) + w; if (l) Bl.kayip[s.k] = (Bl.kayip[s.k] || 0) + l; Bl.kacti += kc; }
       this.floaters.spawn(w ? 'Yaralandı → Revir' : kc ? 'Kaçıp kurtuldu' : 'Asker düştü', V(s.pos.x, 1.4, s.pos.z), w || kc ? 'gain' : 'crit', { life: 1.2 }); if (!w && this.eco.done('revir').length) this._revirDolu = Date.now();
       this.dust(V(s.pos.x, .3, s.pos.z), 10, .6); this.scene.remove(s.root); s.hpEl?.remove(); this.hud();
     }

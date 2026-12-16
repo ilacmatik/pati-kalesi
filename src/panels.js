@@ -1,13 +1,13 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES } from './economy.js?v=85';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=85';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=85';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=85';
-import { YETENEK } from './savas2.js?v=85';
-import { KONULAR, panelKonu } from './kilavuz.js?v=85';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=85';
-import { LV, castleName, castleImg } from './levels.js?v=85';
-import { fmtTime } from './economy.js?v=85';
+import { newWorld, CITY_HEROES } from './economy.js?v=86';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=86';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=86';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=86';
+import { YETENEK } from './savas2.js?v=86';
+import { KONULAR, panelKonu } from './kilavuz.js?v=86';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=86';
+import { LV, castleName, castleImg } from './levels.js?v=86';
+import { fmtTime } from './economy.js?v=86';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag'];
@@ -497,7 +497,7 @@ export class Panels {
   // ---------------- asker eğitimi
   vEgitim(b) {
     const e = this.eco, now = Date.now(), q = b.tq || [];
-    let h = `<div class="ordu-serit"><span>⚔ Ordu</span><div class="pbar"><i style="width:${Math.min(100, e.armyCount() / e.armyCap * 100)}%"></i></div><b>${e.armyCount() > e.armyCap ? `${e.armyCount()} · dolu` : `${e.armyCount()}/${e.armyCap}`}</b>${e.trainingCount() ? `<small>+${e.trainingCount()} eğitimde</small>` : ''}</div>`;
+    let h = `<div class="ordu-serit"><span>⚔ Ordu</span><div class="pbar"><i style="width:${Math.min(100, e.armyCount() / e.armyCap * 100)}%"></i></div><b>${e.armyCount() > e.armyCap ? `${e.armyCount()}/${e.armyCap} ⚠` : `${e.armyCount()}/${e.armyCap}`}</b>${e.trainingCount() ? `<small>+${e.trainingCount()} eğitimde</small>` : ''}</div>`;
     for (const k of B[b.t].army) {
       const U = UNITS[k], st = e.unitStats(k);
       const rk = e.rank(k), R = RANKS[rk - 1], cr = e.canRank(k);

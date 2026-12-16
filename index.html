@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="icon" href="img/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/style.css?v=85">
+<link rel="stylesheet" href="css/style.css?v=86">
 <script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
 </head>
 <body>
@@ -45,6 +45,7 @@
   <div class="hud-zoom">
     <button id="btn-tgemi" class="round-btn gunluk dikkat hidden" aria-label="Tüccar gemisi limanda" data-l="Tüccar"><img src="img/i-gemi-tuccar.png" alt=""></button>
     <button id="btn-festival" class="round-btn gunluk dikkat hidden" aria-label="Festival sandığı" data-l="Festival"><img src="img/i-festival.png" alt=""></button>
+    <button id="btn-ordu-fazla" class="round-btn gunluk dikkat hidden" aria-label="Ordu sınırı aşıldı" data-l="Ordu fazla"><img src="img/i-ordu.png" alt=""><i id="ordu-fazla-n">+1</i></button>
     <button id="btn-depo-uyari" class="round-btn gunluk dikkat hidden" aria-label="Depo dolu" data-l="Depo dolu"><img src="img/i-depo.png" alt=""></button>
     <button id="btn-esir" class="round-btn gunluk dikkat hidden" aria-label="Yakalanan patron: fidye iste" data-l="Fidye iste"><img src="img/d-kurtkral.jpg" alt=""><i id="esir-n">1</i></button>
     <button id="btn-tuccar" class="round-btn gunluk hidden" aria-label="Gezgin tüccar" data-l="Tüccar"><img src="img/i-tuccar.jpg" alt=""></button>
@@ -72,6 +73,7 @@
   <div id="ipucu" class="ipucu hidden"></div>
   <div id="banner" class="banner hidden"></div>
   <div id="gelis" class="gelis hidden"></div>
+  <div id="bilanco" class="bilanco hidden"></div>
   <div id="yetenek" class="yetenek hidden"></div>
   <div id="komut" class="komut hidden"><b id="komut-ad">🎯 Patron geldi!</b><button data-emir="topcu">💣 Topçular saldırsın</button><button data-emir="hepsi">⚔ Herkes saldırsın</button><button data-emir="">🏰 Yerinize</button></div>
 </div>
@@ -177,6 +179,6 @@
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script type="module" src="src/main.js?v=85"></script>
+<script type="module" src="src/main.js?v=86"></script>
 </body>
 </html>

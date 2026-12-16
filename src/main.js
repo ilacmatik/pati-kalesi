@@ -1,14 +1,14 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=85';
-import { Panels, YENILIK } from './panels.js?v=85';
-import { RAID, ENEMY, UNITS } from './data.js?v=85';
-import { castleName } from './levels.js?v=85';
-import { fmtTime } from './economy.js?v=85';
-import { Sfx } from './audio.js?v=85';
-import { Save } from './save.js?v=85';
-import { startOnline } from './online.js?v=85';
+import { Game } from './game.js?v=86';
+import { Panels, YENILIK } from './panels.js?v=86';
+import { RAID, ENEMY, UNITS } from './data.js?v=86';
+import { castleName } from './levels.js?v=86';
+import { fmtTime } from './economy.js?v=86';
+import { Sfx } from './audio.js?v=86';
+import { Save } from './save.js?v=86';
+import { startOnline } from './online.js?v=86';
 
-export const SURUM = 'v85'; window.PK_SURUM = SURUM;
+export const SURUM = 'v86'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -241,6 +241,7 @@ async function boot() {
   $('btn-tgemi').onclick = () => { const b = game.eco.done('liman')[0]; if (b) { const q = game.slotPos(b); game.focus?.(q.x, q.z); } panels.open('tgemi'); };
   $('btn-festival').onclick = () => panels.open('festival');
   $('yetenek').onclick = (ev) => { const b = ev.target.closest('.yet'); if (b) game.yetenekKullan(+b.dataset.i); };
+  $('btn-ordu-fazla').onclick = () => { const e = game.eco, f = e.armyCount() - e.armyCap; ui.modal({ title: `⚔ Ordu sınırı aşıldı (+${f})`, img: 'img/i-ordu.png', text: `Ordun ${e.armyCount()} asker, sınırın ${e.armyCap}. Fazladan ${f} asker (büyüyen yavrular, dönen muhafızlar) saatte ${e.maasSaatlik()} konserve maaş istiyor. Maaş ödenemezse bir asker krallıktan ayrılır. Sınırı büyütmek için Kışla, Okçu Evi ya da Topçu'yu yükselt.`, btn: 'Kışlaya git', btn2: 'Tamam', onBtn: () => { const b = e.done('kisla')[0]; if (b) panels.open('bina', b.id); } }); };
   $('btn-depo-uyari').onclick = () => { const b = game.eco.done('depo')[0]; if (b) panels.open('bina', b.id); };
   $('btn-esir').onclick = () => { const b = game.eco.done('zindan')[0]; if (b) { panels.open('bina', b.id); const q = game.slotPos(b); game.focus?.(q.x, q.z); } };
   $('btn-kahraman').onclick = () => panels.open('karakter', '');

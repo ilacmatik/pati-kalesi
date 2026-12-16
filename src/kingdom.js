@@ -1,14 +1,14 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=85';
-import { B, SLOTS, slotXZ, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=85';
-import { LV, castleName, castleImg, era } from './levels.js?v=85';
-import { ERAS } from './data.js?v=85';
-import { Economy, newWorld, fmtTime } from './economy.js?v=85';
-import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=85';
-import { LEVELS, GATE_HALF } from './world.js?v=85';
-import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=85';
+import * as M from './models.js?v=86';
+import { B, SLOTS, slotXZ, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=86';
+import { LV, castleName, castleImg, era } from './levels.js?v=86';
+import { ERAS } from './data.js?v=86';
+import { Economy, newWorld, fmtTime } from './economy.js?v=86';
+import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=86';
+import { LEVELS, GATE_HALF } from './world.js?v=86';
+import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=86';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -635,7 +635,7 @@ export const Kingdom = {
   },
   startRaid(bonus) {
     const R = this.raid, plan = this.eco.raidPlan(), n = plan.n;
-    R.state = 'raid'; R.n = n; R.stolen = 0; R.killed = 0; R.bossWarned = false; R.bonus = !!bonus; R.hp0 = this.hp;
+    R.state = 'raid'; R.n = n; R.stolen = 0; R.killed = 0; if (!bonus || !R.bil) R.bil = { kayip: {}, yarali: {}, kacti: 0, calinan: {}, kurtarilan: {}, kral: 0, kirik: false }; R.bossWarned = false; R.bonus = !!bonus; R.hp0 = this.hp;
     for (const s of plan.sides) this.activateSide(s, true);
     const P = bonus || this._plan || this.buildRaid(plan); this._plan = null;
     const list = P.list, c0 = this.eco.w.castle;
@@ -649,6 +649,26 @@ export const Kingdom = {
     const kinds = Object.entries(cnt).map(([k, n]) => ({ k, n })).sort((a, b) => RANK.indexOf(a.k) - RANK.indexOf(b.k));
     this.ui.showcase(bonus ? 'Bir dalga daha!' : R.gece ? '🌙 Gece baskını! Ödül +%50' : P.gang ? `${P.gang.ad} geliyor!` : `${ENEMY[kinds[0].k].ad} geliyor!`, kinds, P.tip);
     this.sfx.play('wave');
+  },
+  // savaş sonu bilançosu: kayıp, yaralı, çalınan ya da kurtarılan varsa küçük rapor kartı
+  bilanco(R, reward, extra) {
+    const Bl = R.bil, top = (o) => Object.values(o).reduce((a, b) => a + b, 0), kayip = top(Bl.kayip), yarali = top(Bl.yarali), cal = top(Bl.calinan), kur = top(Bl.kurtarilan);
+    if (!kayip && !yarali && !cal && !Bl.kirik && !Bl.kral) return;
+    const cip = (o, sinif) => Object.entries(o).filter(([, n]) => n > 0).map(([k, n]) => `<span class="bl-cip ${sinif}"><img src="${(UNITS[k] || RES[k])?.img}" alt="">${n}</span>`).join('');
+    const satir = (ikon, ad, deger, ic = '') => `<div class="bl-satir"><span>${ikon}</span><b>${ad}</b><em>${deger}</em>${ic ? `<div class="bl-cipler">${ic}</div>` : ''}</div>`;
+    const el = document.getElementById('bilanco'); if (!el) return;
+    el.innerHTML = `<div class="bl-kart"><div class="bl-bas ${Bl.kirik ? 'kotu' : 'iyi'}">${Bl.kirik ? '🔥 Kapı kırıldı ama saldırı bitti' : '🛡 Saldırı püskürtüldü'}<small>${R.n + 1}. saldırı · ${R.killed} düşman yenildi</small></div>
+      ${satir('🪙', 'Kazanç', `+${reward}${extra?.konserve ? ' +' + extra.konserve : ''} konserve`)}
+      ${kayip ? satir('💀', 'Kayıp asker', kayip, cip(Bl.kayip, 'kotu')) : ''}
+      ${yarali ? satir('🩹', 'Yaralı (Revir\'de)', yarali, cip(Bl.yarali, '')) : ''}
+      ${Bl.kacti ? satir('🏃', 'Revir dolu, kaçıp kurtulan', Bl.kacti) : ''}
+      ${cal ? satir('🐀', 'Çalınan', cal, cip(Bl.calinan, 'kotu')) : ''}
+      ${kur ? satir('✅', 'Geri alınan', kur, cip(Bl.kurtarilan, 'iyi')) : ''}
+      ${Bl.kral ? satir('😵', 'Kral bayıldı', `${Bl.kral} kez`) : ''}
+      <small class="bl-not">${kayip ? 'Kayıpları azaltmak için: Revir\'i yükselt, doğru askerleri eğit, kahraman yeteneklerini kullan.' : yarali ? 'Yaralılar Revir\'de iyileşip orduya döner.' : cal ? 'Hırsızları kaçmadan yakalarsan ürünler geri gelir.' : ''}</small>
+      <button class="btn">Tamam</button></div>`;
+    el.classList.remove('hidden'); clearTimeout(this._blT);
+    const kapat = () => el.classList.add('hidden'); el.querySelector('button').onclick = kapat; this._blT = setTimeout(kapat, 12000);
   },
   endRaid() {
     const R = this.raid, now = Date.now();
@@ -678,11 +698,13 @@ export const Kingdom = {
       this.world.buildFence(this.world.level, true); this.updateWalls();
       this.refreshPaths(); this.ui.banner('Kapı onarıldı', R.stolen ? `Fareler ${R.stolen} ürün kaçırdı` : 'Çalınanlar geri alındı!');
     } else this.ui.banner('Saldırı püskürtüldü!', `+${reward} konserve · sonraki saldırı ${fmtTime((this.eco.w.raid.next - now) / 1000)} sonra${this.eco.w.raid.rest > .15 ? ' (ordun toparlanıyor)' : ''}`);
+    if (R.bil) { R.bil.kirik = R.bil.kirik || !!this._kirikOldu; this.bilanco(R, reward, extra); } this._kirikOldu = false;
     this.hp = this.hpMax; this.sfx.play('win');
     this.ui.save?.();
   },
   // kapı kırıldı: oyun bitmez, fareler depoya koşar
   breachGate(g) {
+    this._kirikOldu = true;
     if (this.breach) return;
     this.breach = g; g.broken = true; this.hp = 0; this.eco.moral.kirik = Date.now();
     g.leaves.forEach((h) => { this.debris.push({ m: h, v: V(rnd(-2, 2) - g.nx * 3, 6, rnd(-2, 2) - g.nz * 3), spin: V(rnd(-6, 6), rnd(-3, 3), rnd(-6, 6)), t: 0, life: 2.5 }); });
@@ -744,7 +766,7 @@ export const Kingdom = {
         if (m.raider) m.route = [m.home];
         else m.route = [V(g.cx - g.nx * 1.6, 0, g.cz - g.nz * 1.6), V(g.cx, 0, g.cz), V(g.cx + g.nx * 2, 0, g.cz + g.nz * 2), ...[...pts].reverse().filter((_, i) => i % 3 === 0)];
       } else if (m.thief === 'out') {
-        if (m.ri >= m.route.length) { m.dead = true; m.escaped = true; if (m.loot) this.raid.stolen += m.loot.n; }
+        if (m.ri >= m.route.length) { m.dead = true; m.escaped = true; if (m.loot) { this.raid.stolen += m.loot.n; const Bl = this.raid.bil; if (Bl) Bl.calinan[m.loot.k] = (Bl.calinan[m.loot.k] || 0) + m.loot.n; } }
       }
     }
     if (!m.raider) m.inside = m.thief === 'in' ? m.ri >= 1 : m.ri < 3;

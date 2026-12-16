@@ -1257,3 +1257,14 @@ details.kl > summary span { font-size: 20px; } .kl-ic { padding: 0 12px 10px; }
 .kl-p { font-size: 13.5px; line-height: 1.45; color: #5a3a1a; margin: 4px 0 8px; }
 .kl-liste { display: grid; gap: 5px; } .kl-row { display: grid; grid-template-columns: 36px 1fr; gap: 8px; align-items: center; }
 .kl-row img { width: 36px; height: 36px; border-radius: 9px; object-fit: cover; background: #fff; } .kl-row b { font-size: 13.5px; color: #4a2e12; } .kl-row b i { font-style: normal; font-size: 10.5px; color: #fff; background: #b48a5c; border-radius: 7px; padding: 0 5px; } .kl-row small { display: block; font-size: 12px; color: #7a5226; line-height: 1.3; }
+
+/* v86: savaş bilançosu, ordu fazla */
+#btn-ordu-fazla i { position: absolute; left: -4px; bottom: 12px; font-style: normal; font-size: 11px; font-weight: 900; color: #fff; background: #c4452a; border: 1.5px solid #fff; border-radius: 9px; padding: 0 5px; }
+.bilanco { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(20,12,4,.35); }
+.bl-kart { width: min(86vw, 340px); padding: 12px; border-radius: 18px; background: linear-gradient(#fffaf0, #f6e7c8); border: 2px solid #d9a95a; box-shadow: 0 12px 30px rgba(0,0,0,.4); display: grid; gap: 6px; animation: dsGir .35s ease-out both; }
+.bl-bas { font-size: 17px; font-weight: 900; text-align: center; padding: 6px; border-radius: 12px; } .bl-bas.iyi { background: #eefbe4; color: #2d7a1f; } .bl-bas.kotu { background: #fff0ea; color: #b3361f; }
+.bl-bas small { display: block; font-size: 12px; font-weight: 700; color: #7a5226; }
+.bl-satir { display: grid; grid-template-columns: 24px 1fr auto; gap: 6px; align-items: center; font-size: 14px; color: #4a2e12; } .bl-satir em { font-style: normal; font-weight: 900; }
+.bl-cipler { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 4px; }
+.bl-cip { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 800; background: #fff; border: 1.5px solid #e6d2a8; border-radius: 9px; padding: 1px 6px 1px 1px; } .bl-cip img { width: 20px; height: 20px; border-radius: 6px; object-fit: cover; }
+.bl-cip.kotu { border-color: #e7a08f; } .bl-cip.iyi { border-color: #9fd68f; } .bl-not { font-size: 12px; color: #7a5226; text-align: center; }
