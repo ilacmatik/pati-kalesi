@@ -1,9 +1,9 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES } from './economy.js?v=59';
-import { onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward } from './online.js?v=59';
-import { FEASTS, CONTRACT, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=59';
-import { LV, castleName, castleImg } from './levels.js?v=59';
-import { fmtTime } from './economy.js?v=59';
+import { newWorld, CITY_HEROES } from './economy.js?v=60';
+import { onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward } from './online.js?v=60';
+import { FEASTS, CONTRACT, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=60';
+import { LV, castleName, castleImg } from './levels.js?v=60';
+import { fmtTime } from './economy.js?v=60';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'iksir', 'banka', 'anit', 'liman', 'kmaden'];
@@ -779,7 +779,7 @@ export class Panels {
     if (!e.ordersOpen()) return ['Sipariş panosu', '<div class="sec"><small>Müşteriler, en az iki çeşit ürün üretince gelmeye başlar (ör. Oduncu ve Tarla).</small></div>'];
     const L = e.w.mektup && e.w.mektup.until > now ? e.w.mektup : null, lok = L && e.letterOk();
     let h = (L ? `<div class="mektup ${lok ? 'hazir' : ''}"><div class="sip-ust"><img class="musteri" src="img/z-posta.jpg" alt=""><b>📜 Kraliyet mektubu</b><span class="sure">${fmtTime((L.until - now) / 1000)}</span></div>
-      <div class="sip-mal">${Object.entries(L.items).map(([k, n]) => { const have = Math.floor(e.res[k] || 0); return `<span class="cost ${have >= n ? 'var' : 'eksik'}"><img src="${RES[k].img}">${Math.min(have, n)}/${n}</span>`; }).join('')}</div>
+      <div class="sip-mal">${Object.entries(L.items).map(([k, n]) => { const have = Math.floor(e.res[k] || 0); return `<span class="cost ${have >= n ? 'var' : 'eksik'}" ${have >= n ? '' : `data-act="kaynak-git" data-arg="${k}" role="button"`}><img src="${RES[k].img}">${Math.min(have, n)}/${n}</span>`; }).join('')}</div>
       <div class="sip-odul"><span class="cost"><img src="img/konserve.png">${L.r.konserve}</span>${this.odul(L.bonus).replace(/class="cost"/g, 'class="cost bonus"')}</div>
       <button class="btn ${lok ? '' : 'ikincil'}" data-act="mektup" ${lok ? '' : 'disabled'}>${lok ? 'Saraya gönder' : 'Ürün eksik'}</button></div>` : '') +
       `<img class="yakinda genis" src="img/sahne-siparis.jpg" alt=""><p class="desc">Kedi müşterilerin siparişlerini hazırla, konserve ve sürpriz ödüller kazan. Kale büyüdükçe pano genişler (${ORDERS.slots(e.w.castle)} yer).</p><div class="siparisler">`;
@@ -787,7 +787,7 @@ export class Panels {
       if (o.wait) { h += `<div class="sip bos"><span class="bekle">🐾</span><small>Yeni müşteri yolda</small><b>${fmtTime(Math.max(0, (o.wait - now) / 1000))}</b></div>`; return; }
       const C = CUSTOMERS.find((c) => c.id === o.c) || CUSTOMERS[0], ok = e.canDeliver(i);
       h += `<div class="sip ${ok ? 'hazir' : ''}"><div class="sip-ust"><img class="musteri" src="${C.img}" alt=""><b>${C.ad}</b><button class="sil" data-act="sip-sil" data-arg="${i}" aria-label="Siparişi sil">✕</button></div>
-        <div class="sip-mal">${Object.entries(o.items).map(([k, n]) => { const have = Math.floor(e.res[k] || 0); return `<span class="cost ${have >= n ? 'var' : 'eksik'}"><img src="${RES[k].img}">${Math.min(have, n)}/${n}</span>`; }).join('')}</div>
+        <div class="sip-mal">${Object.entries(o.items).map(([k, n]) => { const have = Math.floor(e.res[k] || 0); return `<span class="cost ${have >= n ? 'var' : 'eksik'}" ${have >= n ? '' : `data-act="kaynak-git" data-arg="${k}" role="button"`}><img src="${RES[k].img}">${Math.min(have, n)}/${n}</span>`; }).join('')}</div>
         <div class="sip-odul"><span class="cost"><img src="img/konserve.png">${o.r.konserve}</span><span class="cost xp">+${o.xp} XP</span>${o.bonus ? this.odul(o.bonus).replace(/class="cost"/g, 'class="cost bonus"') : ''}</div>
         <button class="btn kucuk2 ${ok ? '' : 'ikincil'}" data-act="sip-ver" data-arg="${i}" ${ok ? '' : 'disabled'}>${ok ? 'Teslim et' : 'Ürün eksik'}</button></div>`;
     });
@@ -888,6 +888,12 @@ export class Panels {
     else if (a === 'beceri') { const [t, x] = arg.split('|'); g.ui.toast(t, x); return; }
     else if (a === 'etk-tab') { this.etkTab = arg; this._etkBoard = null; this.body.scrollTop = 0; }
     else if (a === 'etk-git') { const id = this.eco.event.id; this.close(); if (id === 'insaat') this.open('insa', 'yuksel'); else if (id === 'av') this.open('av', ''); else if (id === 'toplama') this.open('koy'); return; }
+    else if (a === 'kaynak-git') {
+      const KAY = { havuc: 'tarla', marul: 'tarla', bugday: 'tarla', misir: 'tarla', cilek: 'tarla', balik: 'balikci', sut: 'ahir', peynir: 'suthane', yogurt: 'suthane', odun: 'oduncu', tas: 'tasocagi', demir: 'demir', kek: 'firin', borek: 'firin', ekmek: 'firin', pasta: 'firin', et: 'kasap', kristal: 'kmaden', yildiz: 'gozlem' };
+      const t = KAY[arg] || RES[arg]?.from, b = t && e.done(t)[0];
+      if (b) { this.open('bina', b.id); const q = g.slotPos(b); g.focus?.(q.x, q.z); } else if (t) { this.open('insa', t); g.ui.toast(`${RES[arg].ad} için ${B[t].ad} kur`); }
+      return;
+    }
     else if (a === 'koy-tab') { this.koyTab = arg; this.body.scrollTop = 0; }
     else if (a === 'isci-dagit') { e.w.manuelIsci = false; const n = e.autoAssign(); this.sfx.play('pop'); g.ui.toast(`${n} işçi işe gönderildi`, 'Üretim hızlandı', 'img/i-isci.png'); g.hud(true); }
     else if (a === 'insa-tab') { this.insaTab = arg; this.body.scrollTop = 0; }

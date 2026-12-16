@@ -1,7 +1,7 @@
 // Pati Kalesi — savaşçı kediler: saldırıda kapıdan çıkıp kendi kendilerine savaşırlar
 import * as THREE from 'three';
-import { merge, P, C, S, B as BX, K, vcMat, mesh, buildCat } from './models.js?v=59';
-import { UNITS, ENEMY } from './data.js?v=59';
+import { merge, P, C, S, B as BX, K, vcMat, mesh, buildCat } from './models.js?v=60';
+import { UNITS, ENEMY } from './data.js?v=60';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -53,14 +53,22 @@ export const Army = {
     });
     this.ui.banner('Ordu savaşa çıktı!', `${total} asker kapılarda`);
   },
+  homeOf(k) { const b = this.eco.done(this.eco.unitHome(k))[0]; if (!b) return V(1.2, 0, -1.2); const p = this.slotPos(b); return V(p.x + rnd(-.8, .8), 0, p.z + 1.6); },
   recallSoldiers(instant) {
-    for (const s of this.soldiers || []) { if (instant || s.dead) { this.scene.remove(s.root); s.hpEl?.remove(); } else { s.back = true; s.route = [V(s.gate.cx, 0, s.gate.cz), V(1.2, 0, -1.2)]; s.ri = 0; } }
+    for (const s of this.soldiers || []) { if (instant || s.dead) { this.scene.remove(s.root); s.hpEl?.remove(); } else if (!s.back) { s.back = true; s.route = [V(s.gate.cx, 0, s.gate.cz), this.homeOf(s.k)]; s.ri = 0; } }
     if (instant) this.soldiers = [];
+    this.emir = null; this.ui.komut?.(false);
   },
   soldierHurt(s, dmg) {
     s.hp -= dmg; s.flash = .1;
     // ağır yaralı asker ölmeden önce kaleye çekilir: ordu tek baskında erimesin
-    if (!s.back && s.hp > 0 && s.hp < s.maxHp * .3) { s.back = true; s.route = [V(s.gate.cx, 0, s.gate.cz), V(1.2, 0, -1.2)]; s.ri = 0; this.floaters.spawn('Geri çekiliyor', V(s.pos.x, 1.4, s.pos.z), '', { life: 1 }); return; }
+    if (!s.back && s.hp > 0 && s.hp < s.maxHp * .3) {
+      const e = this.eco, rv = e.done('revir')[0], room = rv ? e.revirCap - e.armyCount(e.wounded) : 0;
+      s.back = true; s.ri = 0;
+      if (room >= 1) { const p = this.slotPos(rv); s.route = [V(s.gate.cx, 0, s.gate.cz), V(p.x, 0, p.z + 1.4)]; s.toRevir = true; this.floaters.spawn('Revire gidiyor', V(s.pos.x, 1.4, s.pos.z), '', { life: 1 }); }
+      else { s.route = [V(s.gate.cx, 0, s.gate.cz), this.homeOf(s.k)]; this.floaters.spawn(rv ? 'Revir dolu!' : 'Geri çekiliyor', V(s.pos.x, 1.4, s.pos.z), rv ? 'crit' : '', { life: 1.2 }); if (rv) this._revirDolu = Date.now(); }
+      return;
+    }
     if (s.hp <= 0 && !s.dead) {
       s.dead = true; let w = 0, l = 0;
       for (let i = 0; i < s.rep; i++) (this.eco.hurtUnit(s.k) === 'yarali' ? w++ : l++);
@@ -75,6 +83,7 @@ export const Army = {
     let best = null, bd = 1e9;
     for (const s of this.soldiers) { if (s.dead || s.back) continue; const d = Math.hypot(s.pos.x - m.pos.x, s.pos.z - m.pos.z) - (UNITS[s.k].tank ? -.6 : 0); if (d < bd) { bd = d; best = s; } }
     if (!best || bd > 1.0 + m.r) return false;
+    if (m.boss) { const dx = best.pos.x - m.pos.x, dz = best.pos.z - m.pos.z, d = Math.hypot(dx, dz) || 1; if (d < m.r + .5) { best.pos.x += dx / d * (m.r + .5 - d); best.pos.z += dz / d * (m.r + .5 - d); } }
     m.yaw = angDamp(m.yaw, Math.atan2(best.pos.x - m.pos.x, best.pos.z - m.pos.z), 10, dt); m.root.rotation.y = m.yaw;
     m.atkT -= dt;
     if (m.atkT <= 0) { m.atkT = m.st.cd * rnd(.85, 1.15); m.poke = .25; this.soldierHurt(best, m.st.dmg); this.sfx.play('hit', .12); }
@@ -93,9 +102,11 @@ export const Army = {
       const U = UNITS[s.k];
       let target = null, td = 1e9;
       const melee = U.range < 2 || s.k === 'topcu';
-      if (!s.back) for (const m of this.mice) { if (!this.canHit(m, melee)) continue; const d = Math.hypot(m.pos.x - s.post.x, m.pos.z - s.post.z); const ds = Math.hypot(m.pos.x - s.pos.x, m.pos.z - s.pos.z), sky = m.st.fly && !melee ? ds * .6 : ds; if ((d < 9 || (m.st.fly && !melee && ds < U.range + 8)) && sky < td) { td = sky; target = m; } }
+      const bz = this.bossM && !this.bossM.dead ? this.bossM : null;
+      if (!s.back && bz && (this.emir === 'hepsi' || (this.emir === 'topcu' && s.k === 'topcu'))) { target = bz; td = Math.hypot(bz.pos.x - s.pos.x, bz.pos.z - s.pos.z); }
+      else if (!s.back) for (const m of this.mice) { if (!this.canHit(m, melee)) continue; const d = Math.hypot(m.pos.x - s.post.x, m.pos.z - s.post.z); const ds = Math.hypot(m.pos.x - s.pos.x, m.pos.z - s.pos.z), sky = m.st.fly && !melee ? ds * .6 : ds; if ((d < 9 || (m.st.fly && !melee && ds < U.range + 8)) && sky < td) { td = sky; target = m; } }
       let goal = null, sp = 0;
-      if (s.ri < s.route.length) { goal = s.route[s.ri]; if (Math.hypot(goal.x - s.pos.x, goal.z - s.pos.z) < .4) { s.ri++; if (s.back && s.ri >= s.route.length) { s.dead = true; this.scene.remove(s.root); s.hpEl?.remove(); continue; } } }
+      if (s.ri < s.route.length) { goal = s.route[s.ri]; if (Math.hypot(goal.x - s.pos.x, goal.z - s.pos.z) < .4) { s.ri++; if (s.back && s.ri >= s.route.length) { if (s.toRevir) { let n = 0; for (let i = 0; i < s.rep; i++) if (this.eco.army[s.k] > 0 && this.eco.armyCount(this.eco.wounded) < this.eco.revirCap) { this.eco.army[s.k]--; this.eco.wounded[s.k]++; n++; } if (n < s.rep) this._revirDolu = Date.now(); } s.dead = true; this.scene.remove(s.root); s.hpEl?.remove(); continue; } } }
       else if (target && td > U.range * .9 + target.r) goal = target.pos;
       else if (!target && Math.hypot(s.post.x - s.pos.x, s.post.z - s.pos.z) > .4) goal = s.post;
       if (goal) {

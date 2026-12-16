@@ -1,13 +1,13 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=59';
-import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=59';
-import { LV, castleName, castleImg, era } from './levels.js?v=59';
-import { ERAS } from './data.js?v=59';
-import { Economy, newWorld, fmtTime } from './economy.js?v=59';
-import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=59';
-import { LEVELS, GATE_HALF } from './world.js?v=59';
+import * as M from './models.js?v=60';
+import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=60';
+import { LV, castleName, castleImg, era } from './levels.js?v=60';
+import { ERAS } from './data.js?v=60';
+import { Economy, newWorld, fmtTime } from './economy.js?v=60';
+import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=60';
+import { LEVELS, GATE_HALF } from './world.js?v=60';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -423,7 +423,8 @@ export const Kingdom = {
         html = `<div class="bb-bar"><i style="width:${k * 100}%"></i></div><span>${fmtTime((b.until - now) / 1000)}</span>`; cls = 'insa';
       } else if (b.lv >= 1) {
         const st = eco.stock(b), d = B[b.t];
-        if (d.farm && !(b.w > 0) && eco.cropReady(b, now)) { const full = eco.res[b.crop.k] >= eco.capOf(b.crop.k); html = `<img src="${RES[b.crop.k].img}"><b>${full ? 'Depo dolu · Sat' : 'Hasat'}</b>`; cls = full ? 'uyari depodolu' : 'hazir'; }
+        if (b.t === 'revir' && eco.revirCap && eco.armyCount(eco.wounded) >= eco.revirCap) { html = '<b>🩹 Revir dolu</b>'; cls = 'uyari depodolu'; }
+        else if (d.farm && !(b.w > 0) && eco.cropReady(b, now)) { const full = eco.res[b.crop.k] >= eco.capOf(b.crop.k); html = `<img src="${RES[b.crop.k].img}"><b>${full ? 'Depo dolu · Sat' : 'Hasat'}</b>`; cls = full ? 'uyari depodolu' : 'hazir'; }
         else if (st >= 1) {
           const k = b.bag ? Object.keys(b.bag).find((q) => b.bag[q] >= 1) : d.prod?.res;
           if (eco.res[k] >= eco.capOf(k)) { html = `<img src="${RES[k].img}"><b>Depo dolu · Sat</b>`; cls = 'uyari depodolu'; }

@@ -974,3 +974,13 @@ details.nasil summary::after { content: ' ▾'; color: #a8692f; } details.nasil[
 /* beyaz zeminli resimler krem zemine otursun */
 .bhead img, .isci-row > img, .asker-satir > img, .tk > img { background: #f1e2c4; mix-blend-mode: multiply; }
 .bhead img { border-color: #ecdcc0; }
+
+/* v60: kral canı, patron komutu, sipariş ve sandık çipleri */
+.hpbar.kral { width: 46px; height: 6px; } .hpbar.kral i { background: linear-gradient(90deg, #ffd24a, #f09a1a); } .hpbar.kral.bayildi i { background: #888; }
+.komut { position: absolute; right: calc(env(safe-area-inset-right) + 6px); bottom: calc(env(safe-area-inset-bottom) + 96px); display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: 14px; background: rgba(40,22,10,.85); border: 2px solid #f2c14e; pointer-events: auto; width: 150px; z-index: 5; }
+.komut b { color: #ffe27a; font-size: 12px; text-align: center; }
+.komut button { font: inherit; font-size: 12px; font-weight: 900; padding: 6px 8px; border-radius: 9px; border: 0; background: #f3e6cc; color: #5a3200; text-align: left; }
+.komut button.secili { background: linear-gradient(#7fd35a, #3f9a2c); color: #fff; }
+.sec.sandik .cost { background: rgba(255,255,255,.16); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
+.sip-mal .cost.eksik { cursor: pointer; box-shadow: inset 0 0 0 1.5px #e8a090; } .sip-mal .cost.eksik::after { content: '➜'; font-size: 10px; margin-left: 2px; opacity: .7; }
+.komut { width: 128px; padding: 5px; gap: 3px; } .komut button { font-size: 11px; padding: 4px 7px; white-space: nowrap; } .komut b { font-size: 11px; }

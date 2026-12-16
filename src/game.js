@@ -1,13 +1,13 @@
 // Pati Kalesi — oyun döngüsü
 import * as THREE from 'three';
-import * as M from './models.js?v=59';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=59';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=59';
-import { ENEMY, RAID, REGIONS } from './data.js?v=59';
-import { Kingdom } from './kingdom.js?v=59';
-import { Gather } from './gather.js?v=59';
-import { Army } from './army.js?v=59';
-import { Visitors } from './visitors.js?v=59';
+import * as M from './models.js?v=60';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=60';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=60';
+import { ENEMY, RAID, REGIONS } from './data.js?v=60';
+import { Kingdom } from './kingdom.js?v=60';
+import { Gather } from './gather.js?v=60';
+import { Army } from './army.js?v=60';
+import { Visitors } from './visitors.js?v=60';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -176,9 +176,26 @@ export class Game {
   }
 
   // ======================================================== kral
+  kingHurt(dmg) {
+    const K = this.king; if (!K.hpMax || K.down > 0) return;
+    K.hp -= dmg; K.flashT = .15;
+    if (K.hp <= 0) { K.hp = 0; K.down = 4; this.floaters.spawn('Kral bayıldı! 😵', V(K.pos.x, 2, K.pos.z), 'crit', { life: 1.6 }); this.shake = .4; this.sfx.play('lose', .2); }
+  }
+  kingBar() {
+    const K = this.king; let el = this._kbar;
+    if (!el) { el = this._kbar = document.createElement('div'); el.className = 'hpbar kral'; el.innerHTML = '<i></i>'; this.layer.appendChild(el); }
+    const show = K.hp < K.hpMax - 1 || K.down > 0; el.style.display = show ? '' : 'none'; if (!show) return;
+    const p = this.project(V(K.pos.x, 2.3, K.pos.z)); el.style.transform = `translate3d(${p.x}px,${p.y}px,0)`; el.firstChild.style.width = Math.max(0, K.hp / K.hpMax * 100) + '%'; el.classList.toggle('bayildi', K.down > 0);
+  }
   updateKing(dt) {
     if (!dt) return;
-    const K = this.king, inp = this.over ? { x: 0, y: 0 } : this.readKeys();
+    const K = this.king;
+    // kral canı: düşman yanındayken azalır, ölmez; sıfırlanınca kısa süre bayılır
+    K.hpMax = 120 + (this.eco?.w.lvl || 1) * 8; K.hp ??= K.hpMax;
+    if (K.down > 0) { K.down -= dt; if (K.down <= 0) { K.hp = K.hpMax * .5; this.floaters.spawn('Kral ayağa kalktı!', V(K.pos.x, 2, K.pos.z), 'gain', { life: 1.2 }); } }
+    else K.hp = Math.min(K.hpMax, K.hp + K.hpMax * (this.raid?.state === 'raid' ? .01 : .06) * dt);
+    this.kingBar();
+    const inp = this.over || K.down > 0 ? { x: 0, y: 0 } : this.readKeys();
     const mag = Math.min(1, Math.hypot(inp.x, inp.y));
     // ekran sağı = dünya (1,0,-1), ekran aşağısı = dünya (1,0,1)
     const mx = (inp.x + inp.y) * Math.SQRT1_2, mz = (-inp.x + inp.y) * Math.SQRT1_2;
@@ -189,7 +206,7 @@ export class Game {
     K.moving = K.speed > .4;
 
     K.cd -= dt;
-    if (K.atk < 0 && K.cd <= 0) {
+    if (K.atk < 0 && K.cd <= 0 && !(K.down > 0)) {
       let best = null, bd = 1.65;
       for (const m of this.mice) { if (!this.canHit(m, true)) continue; const d = Math.hypot(m.pos.x - K.pos.x, m.pos.z - K.pos.z) - m.r; if (d < bd) { bd = d; best = m; } }
       if (best) {
@@ -329,7 +346,7 @@ export class Game {
     });
     this.mice.push(m);
     if (st.fly || st.dig) this.makeRaider(m);
-    if (m.boss) { $('boss').classList.remove('hidden'); $('boss').firstElementChild.textContent = st.ad; this.bossM = m; }
+    if (m.boss) { $('boss').classList.remove('hidden'); $('boss').firstElementChild.textContent = st.ad; this.bossM = m; if (this.soldiers?.length) this.ui.komut?.(true, st.ad); }
     this.ui.newEnemy?.(kind);
   }
 
@@ -366,7 +383,10 @@ export class Game {
       }
       m.pos.x += vx * dt; m.pos.z += vz * dt;
       this.pushOutside(m.pos, m.r);
-      this.pushCircle(m.pos, this.king.pos.x, this.king.pos.z, .3, m.r);
+      const kd = Math.hypot(m.pos.x - this.king.pos.x, m.pos.z - this.king.pos.z);
+      if (m.boss && kd < m.r + .45) { const ux = (this.king.pos.x - m.pos.x) / (kd || 1), uz = (this.king.pos.z - m.pos.z) / (kd || 1); this.king.pos.x += ux * (m.r + .45 - kd); this.king.pos.z += uz * (m.r + .45 - kd); } // patron kralı iter
+      else this.pushCircle(m.pos, this.king.pos.x, this.king.pos.z, .3, m.r);
+      if (kd < m.r + .75 && !this.over) { m.kAtk = (m.kAtk ?? rnd(0, .5)) - dt; if (m.kAtk <= 0) { m.kAtk = st.cd * rnd(.9, 1.2); m.poke = .25; this.kingHurt(st.dmg); } }
       const sp = Math.hypot(vx, vz);
       const want = m.state === 'atk' ? Math.atan2(-g.nx, -g.nz) : (sp > .2 ? Math.atan2(vx, vz) : m.yaw);
       m.yaw = angDamp(m.yaw, want, 10, dt); m.root.rotation.y = m.yaw;
@@ -458,7 +478,7 @@ export class Game {
     this.debris.push({ m: h, v: V(dx / d * 3 + rnd(-1, 1), rnd(5, 7), dz / d * 3 + rnd(-1, 1)), spin: V(rnd(-12, 12), rnd(-6, 6), rnd(-12, 12)), t: 0, life: 1.4 });
     for (let i = 0; i < m.st.drop; i++) this.spawnDrop(m.pos, m.inside);
     if (m.boss) {
-      $('boss').classList.add('hidden'); this.bossM = null; this.shake = .8; this.freeze = .15;
+      $('boss').classList.add('hidden'); this.bossM = null; this.emir = null; this.ui.komut?.(false); this.shake = .8; this.freeze = .15;
       if (this.eco?.capture(m.kind)) this.ui.toast('Esir alındı!', `${m.st.ad} zindana kapatıldı`, m.st.img, true);
     }
   }

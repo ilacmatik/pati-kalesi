@@ -1,14 +1,14 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=59';
-import { Panels } from './panels.js?v=59';
-import { RAID, ENEMY, UNITS } from './data.js?v=59';
-import { castleName } from './levels.js?v=59';
-import { fmtTime } from './economy.js?v=59';
-import { Sfx } from './audio.js?v=59';
-import { Save } from './save.js?v=59';
-import { startOnline } from './online.js?v=59';
+import { Game } from './game.js?v=60';
+import { Panels } from './panels.js?v=60';
+import { RAID, ENEMY, UNITS } from './data.js?v=60';
+import { castleName } from './levels.js?v=60';
+import { fmtTime } from './economy.js?v=60';
+import { Sfx } from './audio.js?v=60';
+import { Save } from './save.js?v=60';
+import { startOnline } from './online.js?v=60';
 
-export const SURUM = 'v59'; window.PK_SURUM = SURUM;
+export const SURUM = 'v60'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -68,6 +68,8 @@ const ui = {
     enemyQ.push(E); if (enemyQ.length === 1) setTimeout(nextEnemy, 400);
   },
   panel(kind, arg) { panels?.open(kind, arg); },
+  // patron gelince ordu komutu: topçular ya da herkes patrona
+  komut(on, ad) { const el = $('komut'); el.classList.toggle('hidden', !on); if (on) { $('komut-ad').textContent = `🎯 ${ad} geldi!`; el.querySelectorAll('button').forEach((b) => b.classList.toggle('secili', (b.dataset.emir || '') === (game.emir || ''))); } },
   // krallık kaydı (telefona + buluta). Oyun hiç baştan başlamaz.
   save() { saveWorld(); },
 };
@@ -214,6 +216,7 @@ async function boot() {
   $('z-out').onclick = () => game.setZoom(game.zoom * 1.25);
   $('z-kral').onclick = () => game.recenter();
   $('btn-aile').onclick = () => panels.open('aile');
+  $('komut').onclick = (ev) => { const b = ev.target.closest('button'); if (!b) return; game.emir = b.dataset.emir || null; $('komut').querySelectorAll('button').forEach((x) => x.classList.toggle('secili', x === b)); sfx.play('pop'); };
   $('seviye').onclick = () => panels.open('karakter', 'kral');
   $('gorev').onclick = () => game.questTap();
   $('btn-gunluk').onclick = () => panels.open('gunluk');
