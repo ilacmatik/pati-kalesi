@@ -5,3 +5,15 @@
         Arıcı + Üzüm Bağı, günlük pazar fiyatları, kale terasları (kale 10+, kule menzili +%15, 2 kedi evi yeri), 20 unvan
 Sıradaki fikirler (henüz seçilmedi): aile kalesi savunması, sohbet panosu, ticaret, kahraman aktif yetenekleri, bildirimler, fotoğraf modu, patron kampı baskını, bataklık / kar dağları bölgeleri
 Not: her yeni pakette panels.js'deki YENILIK id/list güncellenir (oyuncuya 2 kez gösterilir).
+
+## Sıradaki iş paketi (kullanıcı onayladı, "sonra yaparız")
+1. Konserve enflasyonu (dikkatli, başka oyunlardan uyarlanmış):
+   - Konserve de depo sınırına bağlansın (Clash of Clans/WOS gibi): fazlası birikmez; Hazine/Banka kapasiteyi artırır
+   - Mevcut dev stoklar: tek seferlik "Kraliyet Hazinesi" dönüşümü (fazla konserve → kalıcı bonus/yıldız tozu), kimse kaybettiğini hissetmesin
+   - Kalıcı harcama yerleri: araştırma/kahraman/kale yüksek seviyede konserve ister, bağış → kalıcı bonus
+   - Gelir tarafı: saldırı/sipariş ödülleri kale seviyesine göre ölçülü, azalan getiri
+2. Depo sınırı: depo kale seviyesinin gerisindeyse uyarı ve yönlendirme; ürünler doluysa net bildirim
+3. Lokum, pekmez, bal siparişlerde ve ziyafetlerde istensin
+4. Fazla asker (sınır üstü) günlük konserve maaşı istesin
+11. Eğitim: ana ekranda düşman uyarısı gibi küçük "Bunu biliyor muydun?" ipuçları, arada bir
+(5 şikayet gelirse; 6 sorun yok)
