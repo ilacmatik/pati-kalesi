@@ -18,3 +18,10 @@ Not: her yeni pakette panels.js'deki YENILIK id/list güncellenir (oyuncuya 2 ke
 4. Fazla asker (sınır üstü) günlük konserve maaşı istesin
 11. Eğitim: ana ekranda düşman uyarısı gibi küçük "Bunu biliyor muydun?" ipuçları, arada bir
 (5 şikayet gelirse; 6 sorun yok)
+
+## Sıradaki (onaylandı, henüz yapılmadı)
+- 3 Kayıt güvenliği: iki cihaz çakışması sorusu + günlük otomatik yedek
+- 7 Sezon kartı (aylık 30 basamak ödül yolu)
+- 8 Hikâye bölümleri (20 bölümlük sefer haritası)
+- 9 Kale dekorasyonu (süs yerleştirme, ziyarette görünür)
+(4 ağaç birleştirme: kullanıcı hareket zayıflar mı diye sordu — ağaçlar sabit, hareket etkilenmez)
