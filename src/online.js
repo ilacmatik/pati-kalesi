@@ -1,7 +1,7 @@
 // Online: aile sıralaması ve günlük hediyeler (Firebase varsa)
-import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox, cloudBoss, cloudBossHit } from './cloud.js?v=63';
-import { B } from './data.js?v=63';
-import { castleName } from './levels.js?v=63';
+import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox, cloudBoss, cloudBossHit } from './cloud.js?v=64';
+import { B, UNITS, HEROES } from './data.js?v=64';
+import { castleName } from './levels.js?v=64';
 
 let G = null, SAVE = null, timer = null;
 const dayNo = (t) => Math.floor((t + 3 * 3600e3) / 86400e3); // Türkiye günü
@@ -12,6 +12,11 @@ export function profileOf(game, user) {
   const e = game.eco, w = e.w;
   return { ad: user.name, kale: w.castle, kaleAd: castleName(w.castle), lvl: w.lvl || 1, guc: e.towerMyPower(true) || 0, kule: e.tower.best || 0, hukum: (e.prestige.n || 0) + 1, altin: e.prestige.total || 0,
     etk: { key: w.event?.key, pts: w.event?.pts || 0 }, etkPrev: w.etkPrev || null,
+    // ziyaret ve dostluk düellosu için: ordu, birim güçleri, takım, binalar
+    ordu: Object.fromEntries(Object.entries(e.army).filter(([, n]) => n > 0)), bp: Object.fromEntries(Object.keys(UNITS).map((k) => [k, Math.round(e.unitPower(k, 'fare') * 10) / 10])),
+    takim: e.team.sav.map((id) => ({ id, lv: e.heroLv(id), st: e.star(id) })), vali: e.team.vali ? { id: e.team.vali, lv: e.heroLv(e.team.vali) } : null,
+    binalar: Object.entries(w.bld.reduce((o, b) => { if (b.lv >= 1) { const x = (o[b.t] ??= [0, 0]); x[0] = Math.max(x[0], b.lv); x[1]++; } return o; }, {})).map(([t, [lv, n]]) => [t, lv, n]),
+    duel: duelHafta(w).pts, duelW: duelHafta(w).week,
     insa: w.bld.filter((b) => b.until && b.until > Date.now()).sort((a, b) => b.until - a.until).slice(0, 2).map((b) => ({ ad: B[b.t].ad, lv: b.lv + 1, until: b.until })) };
 }
 async function pushProfile() { if (!onlineOn()) return; await cloudProfile(SAVE.user.uid, profileOf(G, SAVE.user)); }
@@ -19,6 +24,12 @@ async function checkInbox() {
   if (!onlineOn()) return;
   const list = await cloudInbox(); if (!list.length) return;
   for (const g of list) {
+    if (g.duello) { // biri bizimle dostluk düellosu yaptı
+      const sav = g.duello.kazanan === 'sen', c = Math.max(1, G.eco.w.castle);
+      if (sav) { G.eco.give({ konserve: 60 * c }); duelHafta(G.eco.w).pts += 5; }
+      G.ui.toast(`${g.ad || 'Bir kedi'} seninle dostluk düellosu yaptı! 🤝`, sav ? `Kalen dayandı: +${60 * c} konserve. Dostluk kazandı!` : 'Bu sefer o kazandı. Dostluk kazandı! Rövanş için dokun', 'img/i-siralama.png', () => G.ui.panel('siralama', 'duello'));
+      continue;
+    }
     if (g.yardim) { // aileden inşaat yardımı: en uzun inşaat kısalır
       const e = G.eco, now = Date.now(), b = e.w.bld.filter((x) => x.until && x.until > now).sort((a, c) => c.until - a.until)[0];
       if (b) { const cut = Math.max(300e3, (b.until - now) * .08); b.until = Math.max(now + 1000, b.until - cut); G.ui.toast(`${g.ad || 'Bir kedi'} inşaata yardım etti! 🤝`, `${B[b.t].ad}: ${Math.round(cut / 60000)} dk kısaldı`, 'img/i-yardim.png'); }
@@ -110,4 +121,40 @@ async function aileKontrol() {
   if (G._aileIlk && yeni.length) G.ui.toast(`${boss.names?.[yeni[0]] || 'Ailen'} aile canavarına saldırdı! ⚔`, odul ? 'Canavar yenildi, ödülünü al!' : 'Sen de saldır, birlikte yenelim', 'img/z-aile-canavar.jpg', () => G.ui.panel('aile'));
   else if (!G._aileIlk && odul) G.ui.toast('Aile canavarı yenildi! 🎉', 'Ödülünü almak için dokun', 'img/z-aile-canavar.jpg', () => G.ui.panel('aile'));
   G._aileIlk = true; G._aileHits = { ...(boss?.hits || {}) };
+}
+
+// ---------------- Dostluk düellosu: yağma yok, kimse kaybetmez, sonuç hep "Dostluk kazandı!" ----------------
+// kedi askerleri arasında taş-kâğıt-makas: satır saldıran, sütun savunan
+const DUEL_VS = {
+  kilicli: { okcu: 1.3, avci: 1.3, topcu: 1.2 }, kalkanli: { kilicli: 1.25, kazmaci: 1.2 }, okcu: { kalkanli: 1.2, mizrakli: 1.25 },
+  topcu: { kalkanli: 1.3, mizrakli: 1.2 }, kazmaci: { topcu: 1.25, okcu: 1.1 }, mizrakli: { kilicli: 1.25, kalkanli: 1.15 }, avci: { topcu: 1.3, okcu: 1.15 },
+};
+function duelHafta(w) { const wk = weekNo(); if (!w.duello || w.duello.week !== wk) w.duello = { week: wk, pts: 0, gun: -1, n: 0, rakip: [] }; return w.duello; }
+// bir ordunun karşı orduya göre etkin gücü
+function etkin(ordu, bp, karsi) {
+  const tk = Object.values(karsi).reduce((a, b) => a + b, 0) || 1;
+  return Object.entries(ordu).reduce((s, [k, n]) => { let f = 0; for (const [d, m] of Object.entries(karsi)) f += (DUEL_VS[k]?.[d] || 1) * m / tk; return s + n * (bp[k] || 0) * (f || 1); }, 0);
+}
+export function duelHakki(uid) {
+  const D = duelHafta(G.eco.w), gun = dayNo(Date.now());
+  if (D.gun !== gun) { D.gun = gun; D.n = 0; D.rakip = []; }
+  if (D.n >= 3) return { ok: false, why: 'Bugünkü 3 düello hakkın bitti' };
+  if (D.rakip.includes(uid)) return { ok: false, why: 'Bugün onunla zaten düello yaptın' };
+  if (!G.eco.armyCount(G.eco.army)) return { ok: false, why: 'Orduda asker yok: önce kışlada eğit' };
+  return { ok: true, kalan: 3 - D.n };
+}
+export function duelOnizle(p) {
+  const e = G.eco, my = Object.fromEntries(Object.entries(e.army).filter(([, n]) => n > 0)), bp = Object.fromEntries(Object.keys(UNITS).map((k) => [k, e.unitPower(k, 'fare')]));
+  const A = Math.round(etkin(my, bp, p.ordu || {})), D = Math.round(etkin(p.ordu || {}, p.bp || {}, my) * (1 + .02 * (p.kale || 1)));
+  return { A, D, my };
+}
+export async function duello(p) {
+  const h = duelHakki(p.uid); if (!h.ok) return h;
+  const { A, D } = duelOnizle(p), ra = A * (.85 + Math.random() * .3), rd = D * (.85 + Math.random() * .3), win = ra >= rd;
+  const e = G.eco, c = Math.max(1, e.w.castle), Dw = duelHafta(e.w);
+  const odul = win ? { konserve: 120 * c, parca: 1 } : { konserve: 40 * c };
+  e.give(odul); Dw.pts += win ? 10 : 3; Dw.n++; Dw.rakip.push(p.uid); e.gainXp(win ? 25 : 10);
+  await cloudGift(p.uid, { ad: SAVE.user.name, duello: { kazanan: win ? 'o' : 'sen', A: Math.round(ra), D: Math.round(rd) } });
+  G.ui.save?.(); pushProfile();
+  return { ok: true, win, A: Math.round(ra), D: Math.round(rd), odul, pts: Dw.pts };
 }

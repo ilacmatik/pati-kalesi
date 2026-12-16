@@ -1,9 +1,9 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES } from './economy.js?v=63';
-import { onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward } from './online.js?v=63';
-import { FEASTS, CONTRACT, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=63';
-import { LV, castleName, castleImg } from './levels.js?v=63';
-import { fmtTime } from './economy.js?v=63';
+import { newWorld, CITY_HEROES } from './economy.js?v=64';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward } from './online.js?v=64';
+import { FEASTS, CONTRACT, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=64';
+import { LV, castleName, castleImg } from './levels.js?v=64';
+import { fmtTime } from './economy.js?v=64';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'iksir', 'banka', 'anit', 'liman', 'kmaden'];
@@ -47,7 +47,7 @@ export class Panels {
     setInterval(() => { if (this.cur && !this._typing && !this.el.classList.contains('hidden')) this.render(); }, 500);
   }
   get eco() { return this.g.eco; }
-  open(kind, arg, back) { if (kind === 'aile') this._aile = null; if (!back) { if (this.cur && this.cur.kind !== kind) (this.stack ??= []).push(this.cur); else if (!this.cur) this.stack = []; } if (kind === 'siralama') this._board = null; if (kind === 'insa') this.insaTab = arg === 'yuksel' ? 'yuksel' : 'yeni'; this.cur = { kind, arg }; document.body.classList.add('panel-acik'); this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.body.scrollTop = 0; this.render(); this.sfx.play('pop');
+  open(kind, arg, back) { if (kind === 'aile') this._aile = null; if (kind === 'siralama' && arg) this.siraTab = arg; if (kind === 'duello') this._duelSonuc = null; if (!back) { if (this.cur && this.cur.kind !== kind) (this.stack ??= []).push(this.cur); else if (!this.cur) this.stack = []; } if (kind === 'siralama' && !back) this._board = null; if (kind === 'insa') this.insaTab = arg === 'yuksel' ? 'yuksel' : 'yeni'; this.cur = { kind, arg }; document.body.classList.add('panel-acik'); this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.body.scrollTop = 0; this.render(); this.sfx.play('pop');
     if (kind === 'insa' && arg) setTimeout(() => document.getElementById('ins-' + arg)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 280); }
   back() { const p = this.stack?.pop(); if (p) this.open(p.kind, p.arg, true); else this.close(); }
   close() { this.cur = null; this.stack = []; document.body.classList.remove('panel-acik'); this.el.classList.add('hidden'); }
@@ -83,6 +83,8 @@ export class Panels {
     else if (c.kind === 'cark') [title, html] = this.vCark();
     else if (c.kind === 'ziyafet') [title, html] = this.vZiyafet();
     else if (c.kind === 'koy') [title, html] = this.vKoy();
+    else if (c.kind === 'ziyaret') [title, html] = this.vZiyaret(c.arg);
+    else if (c.kind === 'duello') [title, html] = this.vDuello(c.arg);
     else if (c.kind === 'canta') [title, html] = this.vCanta();
     else if (c.kind === 'ayarlar') [title, html] = this.vAyarlar();
     else if (c.kind === 'aile') [title, html] = this.vAile();
@@ -668,6 +670,31 @@ export class Panels {
     }
     return ['Köy durumu', tabs + h];
   }
+  // ---------------- Ailenin krallığını ziyaret
+  vZiyaret(uid) {
+    const p = this._board?.list?.find((x) => x.uid === uid); if (!p) return ['Ziyaret', '<div class="sec"><small>Bilgi yok, sıralamayı yenile.</small></div>'];
+    const ordu = Object.entries(p.ordu || {}), bin = (p.binalar || []).filter(([t]) => B[t]).sort((a, c) => c[1] - a[1]);
+    let h = `<div class="ziyaret-ust"><span class="sira-av buyuk">🏰</span><div><b>${p.ad}</b><small>${p.kaleAd || ''} · Krallık Sv ${p.lvl || 1}${p.hukum > 1 ? ` · 👑 ${p.hukum}. hükümdarlık` : ''}</small>
+      <div class="zy-cip"><span>⚔ ${(p.guc || 0).toLocaleString('tr-TR')}</span><span>🗼 ${p.kule || 0}. kat</span><span>🏆 ${(p.altin || 0)} Altın Pati</span></div></div></div>`;
+    h += `<div class="sec"><b>⚔ Kahraman takımı</b><div class="zy-takim">${(p.takim || []).map((x) => HEROES[x.id] ? `<div class="ek-k"><img src="${HEROES[x.id].img}" alt=""><i>Sv ${x.lv}</i></div>` : '').join('') || '<small>Takım yok</small>'}${p.vali && HEROES[p.vali.id] ? `<div class="ek-k vali"><img src="${HEROES[p.vali.id].img}" alt=""><i>🏛 ${p.vali.lv}</i></div>` : ''}</div></div>`;
+    h += `<div class="sec"><b>🛡 Ordu</b><div class="costs">${ordu.map(([k, n]) => UNITS[k] ? `<span class="cost"><img src="${UNITS[k].img}" style="border-radius:50%">${n}</span>` : '').join('') || '<small>Ordu yok</small>'}</div></div>`;
+    h += `<div class="sec"><b>🏘 Binalar (${bin.reduce((a, x) => a + x[2], 0)})</b><div class="zy-binalar">${bin.map(([t, lv, n]) => `<div><img src="${B[t].img}" alt=""><b>Sv ${lv}</b><small>${B[t].ad}${n > 1 ? ' ×' + n : ''}</small></div>`).join('')}</div></div>`;
+    h += `<div class="row"><button class="btn kirmizi" data-act="duello-ac" data-arg="${uid}">⚔ Dostluk düellosu</button><button class="btn" data-act="hediye" data-arg="${uid}" ${giftSentToday(uid) ? 'disabled' : ''}>🎁 Hediye</button></div>`;
+    return [`${p.ad} krallığı`, h];
+  }
+  // ---------------- Dostluk düellosu
+  vDuello(uid) {
+    const p = this._board?.list?.find((x) => x.uid === uid); if (!p) return ['Düello', '<div class="sec"><small>Bilgi yok, sıralamayı yenile.</small></div>'];
+    const e = this.eco, o = duelOnizle(p), h0 = duelHakki(uid), S = this._duelSonuc, me = this.g.ui;
+    const sans = o.A >= o.D * 1.15 ? ['iyi', 'Avantaj sende'] : o.A >= o.D * .87 ? ['orta', 'Başa baş'] : ['kotu', 'O daha güçlü'];
+    const yan = (ad, img, guc, ordu, cls) => `<div class="dv-yan ${cls}"><img src="${img}" alt=""><b>${ad}</b><span>⚔ ${guc.toLocaleString('tr-TR')}</span><div class="dv-ordu">${Object.entries(ordu).filter(([k, n]) => n > 0 && UNITS[k]).map(([k, n]) => `<i><img src="${UNITS[k].img}">${n}</i>`).join('')}</div></div>`;
+    let h = `<div class="duel-sahne ${S ? 'bitti' : ''}">${yan('Sen', 'img/h-kral.jpg', S ? S.A : o.A, o.my, 'sol')}<div class="dv-vs">VS</div>${yan(p.ad, 'img/h-kral.jpg', S ? S.D : o.D, p.ordu || {}, 'sag')}</div>`;
+    if (!S) h += `<div class="vs-bar"><i style="width:${o.A / (o.A + o.D || 1) * 100}%"></i></div><div class="row"><small class="${sans[0]}">${sans[1]} · Kale savunması +%${2 * (p.kale || 1)}</small></div>
+      ${h0.ok ? `<button class="btn buyuk kirmizi" data-act="duello-git" data-arg="${uid}">⚔ Düelloya başla</button><small>Bugün ${h0.kalan} düello hakkın var. Kimse asker ya da kaynak kaybetmez 🤝</small>` : `<small class="why">${h0.why}</small>`}`;
+    else h += `<div class="duel-sonuc"><div class="dostluk">🤝 Dostluk kazandı!</div><b>${S.win ? '🏆 Bu sefer sen önde çıktın' : `😺 Bu sefer ${p.ad} önde çıktı`}</b><small>${S.win ? 'Ordun çok iyi dövüştü!' : 'Askerlerini güçlendir, rövanşı al!'} · Düello puanın: ${S.pts}</small><div class="costs">${this.cost(S.odul).replace(/eksik/g, '')}</div>
+      <button class="btn" data-act="geri-sira">🏆 Sıralamaya dön</button></div>`;
+    return ['Dostluk düellosu', h];
+  }
   // ---------------- Ziyafet
   vZiyafet() {
     const e = this.eco, now = Date.now();
@@ -727,18 +754,22 @@ export class Panels {
     const B = this._board;
     if (!B || B.loading) { if (!B) { this._board = { loading: true }; loadBoard().then((r) => { this._board = r; if (this.cur?.kind === 'siralama') this.render(); }); } return ['Aile sıralaması', '<div class="sec"><small>Krallıklar yükleniyor…</small></div>']; }
     if (B.error) return ['Aile sıralaması', `<div class="sec"><b>Sıralama açılamadı</b><small>${B.error === 'izin' ? 'Firebase güvenlik kuralları henüz güncellenmemiş. Oyunu kuran kişi yeni kuralları Firebase konsoluna yapıştırmalı.' : B.error}</small><button class="btn" data-act="sira-yenile">Tekrar dene</button></div>`];
-    const madal = ['🥇', '🥈', '🥉'];
+    const madal = ['🥇', '🥈', '🥉'], tab = this.siraTab === 'duello' ? 'duello' : 'krallik', wk = Math.floor((Date.now() + 3 * 3600e3 - 4 * 86400e3) / (7 * 86400e3));
     const puan = (p) => ((p.hukum || 1) - 1) * 10000 + (p.kale || 1) * 1000 + (p.lvl || 1) * 100 + (p.kule || 0) * 50 + (p.guc || 0);
-    B.list.forEach((p) => { p.puan = puan(p); }); B.list.sort((a, b) => b.puan - a.puan);
-    let h = '<p class="desc">Krallıklar puana göre sıralanır: hükümdarlık, kale çağı, seviye, Kule katı ve ordu gücü. Her gün herkese 1 hediye gönderebilirsin! 🎁</p><div class="sira">';
-    B.list.forEach((p, i) => {
+    B.list.forEach((p) => { p.puan = puan(p); p.dp = p.duelW === wk ? p.duel || 0 : 0; });
+    const L = [...B.list].sort((a, b) => tab === 'duello' ? b.dp - a.dp || b.puan - a.puan : b.puan - a.puan);
+    let h = `<div class="sekme">${[['krallik', '🏆 Krallıklar'], ['duello', '⚔ Dostluk düellosu']].map(([k, t]) => `<button class="${tab === k ? 'secili' : ''}" data-act="sira-tab" data-arg="${k}">${t}</button>`).join('')}</div>`;
+    h += tab === 'duello' ? '<p class="desc">Ailene meydan oku! Ordun onun ordusuyla tatlı tatlı çarpışır; kimse bir şey kaybetmez, <b>dostluk kazanır</b> 🤝 Kazanan 10, kaybeden 3 puan alır. Günde 3 düello.</p>'
+      : '<p class="desc">İsme dokun, krallığını ziyaret et. 🎁 hediye, ⚔ dostluk düellosu.</p>';
+    h += '<div class="sira">';
+    L.forEach((p, i) => {
       const me = p.uid === B.me, sent = !me && giftSentToday(p.uid);
-      h += `<div class="sira-row ${me ? 'ben' : ''} ${i < 3 ? 'r' + (i + 1) : ''}"><span class="no">${madal[i] || i + 1}</span><span class="sira-av">${['🦁', '🐯', '🐱', '😺', '🐈', '😸'][i % 6]}</span><div class="sr-in"><b>${p.ad || 'Kedi'}${me ? ' (sen)' : ''}</b>
-        <small>🏰 ${p.kaleAd || ''} · Sv ${p.lvl || 1} · 🗼 ${p.kule || 0}. kat · ⚔ ${(p.guc || 0).toLocaleString('tr-TR')}${p.hukum > 1 ? ` · 👑 ${p.hukum}. hükümdarlık` : ''}</small></div>
-        <div class="sr-guc"><b>${p.puan.toLocaleString('tr-TR')}</b><small>puan</small></div>
-        ${me ? '' : `<button class="btn kucuk2 ${sent ? 'ikincil' : ''}" data-act="hediye" data-arg="${p.uid}" ${sent ? 'disabled' : ''} aria-label="${p.ad} kişisine hediye gönder">${sent ? '✓' : '🎁'}</button>`}</div>`;
+      h += `<div class="sira-row ${me ? 'ben' : ''} ${i < 3 ? 'r' + (i + 1) : ''}"><span class="no">${madal[i] || i + 1}</span><span class="sira-av">${['🦁', '🐯', '🐱', '😺', '🐈', '😸'][i % 6]}</span><div class="sr-in" ${me ? '' : `data-act="ziyaret" data-arg="${p.uid}" role="button"`}><b>${p.ad || 'Kedi'}${me ? ' (sen)' : ' 👁'}</b>
+        <small>🏰 ${p.kaleAd || ''} · Sv ${p.lvl || 1} · ⚔ ${(p.guc || 0).toLocaleString('tr-TR')}${p.hukum > 1 ? ` · 👑 ${p.hukum}` : ''}</small></div>
+        <div class="sr-guc"><b>${(tab === 'duello' ? p.dp : p.puan).toLocaleString('tr-TR')}</b><small>${tab === 'duello' ? 'düello' : 'puan'}</small></div>
+        ${me ? '<span></span>' : `<div class="sr-tus"><button class="btn kucuk2 kirmizi" data-act="duello-ac" data-arg="${p.uid}" aria-label="${p.ad} ile düello">⚔</button><button class="btn kucuk2 ${sent ? 'ikincil' : ''}" data-act="hediye" data-arg="${p.uid}" ${sent ? 'disabled' : ''} aria-label="${p.ad} kişisine hediye gönder">${sent ? '✓' : '🎁'}</button></div>`}</div>`;
     });
-    return ['Aile sıralaması', h + `</div><button class="btn ikincil" data-act="sira-yenile">↻ Yenile</button><small>Puan: her hükümdarlık 10.000, her kale çağı 1.000, her seviye 100, her Kule katı 50, üstüne ordu gücü (⚔). Bilgiler birkaç dakikada bir güncellenir.</small>`];
+    return ['Aile sıralaması', h + `</div><button class="btn ikincil" data-act="sira-yenile">↻ Yenile</button><small>${tab === 'duello' ? 'Düello puanları her pazartesi sıfırlanır.' : 'Puan: hükümdarlık 10.000, kale çağı 1.000, seviye 100, Kule katı 50 + ordu gücü.'}</small>`];
   }
   // ---------------- Sonsuz Kule
   vKule() {
@@ -860,6 +891,11 @@ export class Panels {
     else if (a === 'cek') { const r = e.withdraw(now); if (r.ok) { this.sfx.play('win'); g.ui.toast('Bankadan çekildi', `+${r.tot} konserve (${r.it} faiz)`, 'img/konserve.png'); g.hud(true); g.ui.save?.(); } else g.ui.toast(r.why); }
     else if (a === 'gemi') { const r = e.sendShip(arg, now); if (r.ok) { this.sfx.play('cart'); g.ui.toast('Gemi yola çıktı!', `${ISLANDS[arg].ad} · ${fmtTime(r.t)}`, ISLANDS[arg].img); g.hud(true); g.ui.save?.(); } else g.ui.toast(r.why); }
     else if (a === 'sira-yenile') { this._board = null; }
+    else if (a === 'sira-tab') { this.siraTab = arg; }
+    else if (a === 'ziyaret') { this.open('ziyaret', arg); return; }
+    else if (a === 'duello-ac') { this.open('duello', arg); return; }
+    else if (a === 'geri-sira') { this.back(); return; }
+    else if (a === 'duello-git') { const p = this._board?.list?.find((x) => x.uid === arg); if (!p || this._duelBusy) return; this._duelBusy = true; duello(p).then((r) => { this._duelBusy = false; if (!r.ok) return g.ui.toast(r.why); this._duelSonuc = r; this.sfx.play(r.win ? 'win' : 'levelup'); g.hud(true); this.render(); }); return; }
     else if (a === 'hediye') { sendGift(arg).then((r) => { if (r.ok) { this.sfx.play('coin'); g.ui.toast('Hediye gönderildi! 🎁', 'Oyuna girince alacak', 'img/i-hediye.png'); } else g.ui.toast(r.why); this.render(); }); return; }
     else if (a === 'kule-hak') { const r = e.buyTowerTry(now); if (!r.ok) g.ui.toast(r.why); else { this.sfx.play('coin'); g.hud(true); } }
     else if (a === 'perk') { const r = e.buyPerk(arg); if (r.ok) { this.sfx.play('levelup'); g.ui.save?.(); } else g.ui.toast(r.why); }
