@@ -1,6 +1,6 @@
 // Pati Kalesi — v90 yeni binaların etkileri, bir seferlik seviye eşitleme, terzi ve postane. Economy'ye karışır.
-import { B, RES, MAX_LV, UNITS } from './data.js?v=96';
-import { KOSTUM, gunNo } from './yenilik.js?v=96';
+import { B, RES, MAX_LV, UNITS } from './data.js?v=97';
+import { KOSTUM, gunNo } from './yenilik.js?v=97';
 
 export const YENI_BINA = Object.keys(B).filter((t) => B[t].yeni);
 const lvx = (e, t) => e.lvOf(t) || 0;
@@ -49,6 +49,17 @@ export const Binalar2 = {
   },
   // terhis düğmesi için: sınırı aşan asker sayısı
   orduFazlasi() { return Math.max(0, this.armyCount() - this.armyCap); },
+  // ---------- oynama süresi (yönetici paneli için) ----------
+  oyunSay(sn) {
+    const O = (this.w.oyun ??= { top: 0, gun: {}, giris: 0 }), g = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+    O.top += sn; O.gun[g] = (O.gun[g] || 0) + sn;
+    const k = Object.keys(O.gun).sort(); while (k.length > 14) delete O.gun[k.shift()];
+  },
+  oyunOzet() {
+    const O = this.w.oyun || { top: 0, gun: {}, giris: 0 }, g7 = [];
+    for (let i = 6; i >= 0; i--) { const g = new Date(Date.now() + 3 * 3600e3 - i * 864e5).toISOString().slice(0, 10); g7.push(Math.round((O.gun[g] || 0) / 60)); }
+    return { top: Math.round(O.top / 60), bugun: g7[6], hafta: g7.reduce((a, b) => a + b, 0), g7, giris: O.giris || 0 };
+  },
   // ---------- terzi ----------
   dikMaliyet(i) { const c = Math.max(1, this.w.castle); return { konserve: 1500 * c * (1 + i * .3), kristal: 5 + i * 2, kalas: 10 + i * 5 }; },
   kostumDik(id) {

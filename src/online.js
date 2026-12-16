@@ -1,7 +1,7 @@
 // Online: aile sıralaması ve günlük hediyeler (Firebase varsa)
-import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox, cloudBoss, cloudBossHit, cloudPazar, cloudPazarYaz } from './cloud.js?v=96';
-import { B, UNITS, HEROES, RES } from './data.js?v=96';
-import { castleName } from './levels.js?v=96';
+import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox, cloudBoss, cloudBossHit, cloudPazar, cloudPazarYaz } from './cloud.js?v=97';
+import { B, UNITS, HEROES, RES } from './data.js?v=97';
+import { castleName } from './levels.js?v=97';
 
 let G = null, SAVE = null, timer = null;
 const dayNo = (t) => Math.floor((t + 3 * 3600e3) / 86400e3); // Türkiye günü
@@ -18,7 +18,7 @@ export function profileOf(game, user) {
     ordu: tumOrdu(e), bp: Object.fromEntries(Object.keys(UNITS).map((k) => [k, Math.round(e.unitPower(k, 'fare') * 10) / 10])),
     takim: e.team.sav.map((id) => ({ id, lv: e.heroLv(id), st: e.star(id) })), vali: e.team.vali ? { id: e.team.vali, lv: e.heroLv(e.team.vali) } : null,
     binalar: Object.entries(w.bld.reduce((o, b) => { if (b.lv >= 1) { const x = (o[b.t] ??= [0, 0]); x[0] = Math.max(x[0], b.lv); x[1]++; } return o; }, {})).map(([t, [lv, n]]) => `${t}:${lv}:${n}`), // Firestore iç içe dizi kabul etmez
-    duel: duelHafta(w).pts, duelW: duelHafta(w).week, unvan: e.unvan().ad, rozet: e.rozetler(), sus: Object.values(w.sus || {}), hikaye: (w.hikaye?.yildiz || []).reduce((a, b) => a + b, 0), hikayeB: (w.hikaye?.yildiz || []).length, kostum: w.kostum || 'klasik',
+    duel: duelHafta(w).pts, duelW: duelHafta(w).week, unvan: e.unvan().ad, rozet: e.rozetler(), sus: Object.values(w.sus || {}), hikaye: (w.hikaye?.yildiz || []).reduce((a, b) => a + b, 0), hikayeB: (w.hikaye?.yildiz || []).length, kostum: w.kostum || 'klasik', oyun: e.oyunOzet(), cihazTur: /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Bilgisayar',
     insa: w.bld.filter((b) => b.until && b.until > Date.now()).sort((a, b) => b.until - a.until).slice(0, 2).map((b) => ({ ad: B[b.t].ad, lv: b.lv + 1, until: b.until })) };
 }
 async function pushProfile() { if (!onlineOn()) return; await cloudProfile(SAVE.user.uid, profileOf(G, SAVE.user)); }

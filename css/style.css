@@ -1313,3 +1313,13 @@ body.buyuk-yazi .bb, body.buyuk-yazi .toast, body.buyuk-yazi .banner { zoom: 1.1
 .ins-bar b { display: inline-block; font-size: 11.5px; font-weight: 900; color: #fff; background: rgba(46,26,12,.82); border: 1.5px solid #e8b84a; border-radius: 9px; padding: 1px 7px; margin-bottom: 3px; white-space: nowrap; }
 .ins-bar div { height: 9px; border-radius: 6px; background: rgba(0,0,0,.55); border: 1.5px solid #fff; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
 .ins-bar i { display: block; height: 100%; width: 0; background: linear-gradient(#8fe36a, #3fae3a); transition: width .25s linear; }
+/* v97: yönetici paneli */
+.adm-liste { display: flex; flex-direction: column; gap: 8px; }
+.adm { padding: 9px 10px; border-radius: 14px; background: #f6ead2; border: 1px solid #e2cfa6; }
+.adm.on { border-color: #5fae4a; box-shadow: 0 0 0 2px #bfe8aa inset; } .adm.eski { opacity: .7; }
+.adm-ust { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; } .adm-ust b { font-size: 16px; color: #4a2e12; } .adm-ust small { color: #6a4a2c; white-space: nowrap; }
+.adm-cip { display: flex; flex-wrap: wrap; gap: 4px; margin: 5px 0; } .adm-cip span { font-size: 12px; background: #fff; border: 1px solid #e6d2a8; border-radius: 9px; padding: 2px 7px; color: #6a4a2c; } .adm-cip b { color: #3a2a1a; }
+.adm-graf { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; height: 56px; align-items: end; margin: 4px 0; }
+.adm-graf div { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.adm-graf i { width: 70%; min-height: 2px; border-radius: 4px 4px 0 0; background: linear-gradient(#f6d77a, #e0a02a); } .adm-graf small { font-size: 10px; color: #7a5226; }
+.adm-alt, .adm-yok, .adm-not { display: block; font-size: 11.5px; color: #7a5226; margin-top: 3px; }

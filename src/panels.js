@@ -1,15 +1,15 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES } from './economy.js?v=96';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=96';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER } from './sezon.js?v=96';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=96';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=96';
-import { YETENEK } from './savas2.js?v=96';
-import { KONULAR, panelKonu } from './kilavuz.js?v=96';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=96';
-import { Save } from './save.js?v=96';
-import { LV, castleName, castleImg } from './levels.js?v=96';
-import { fmtTime } from './economy.js?v=96';
+import { newWorld, CITY_HEROES } from './economy.js?v=97';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=97';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER } from './sezon.js?v=97';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=97';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=97';
+import { YETENEK } from './savas2.js?v=97';
+import { KONULAR, panelKonu } from './kilavuz.js?v=97';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=97';
+import { Save } from './save.js?v=97';
+import { LV, castleName, castleImg } from './levels.js?v=97';
+import { fmtTime } from './economy.js?v=97';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
@@ -63,6 +63,8 @@ export const YENILIK = { id: 'v96', list: [
   ['📈', 'Günlük pazar fiyatları', 'Fiyatlar her gün değişir: ▲ pahalıyken sat, ▼ ucuzken al.', 'bina:pazar'],
   ['🛡', 'Devriye ve zindan', 'Kedi devriyeleri geziyor; yakalanan patron 10 askerle zindana götürülür.', 'bina:zindan'],
 ] };
+// yönetici: sürüm yazısına 7 kez dokunarak açılır (sadece o telefonda)
+const yoneticiMi = () => { try { return localStorage.getItem('pk_admin') === '1'; } catch { return false; } };
 const kisaS = (v) => { v = Math.floor(v || 0); return v >= 1e6 ? (v / 1e6).toFixed(1).replace('.0', '') + 'M' : v >= 1e4 ? Math.round(v / 1000) + 'B' : String(v); };
 const KATLAR = [
   { id: 'hammadde', ad: 'Hammadde', ikon: '🪵', alt: 'Odun, taş, demir, kristal', img: 'img/b-oduncu.jpg', renk: '#7a9a3a', list: ['oduncu', 'tasocagi', 'demir', 'kereste', 'tugla', 'demirci', 'kmaden', 'gozlem'] },
@@ -155,6 +157,7 @@ export class Panels {
     else if (c.kind === 'tgemi') [title, html] = this.vTgemi();
     else if (c.kind === 'hazine') [title, html] = this.vHazine();
     else if (c.kind === 'sezon') [title, html] = this.vSezon();
+    else if (c.kind === 'admin') [title, html] = this.vAdmin();
     else if (c.kind === 'terhis') [title, html] = this.vTerhis();
     else if (c.kind === 'hikaye') [title, html] = this.vHikaye();
     else if (c.kind === 'sus') [title, html] = this.vSus(c.arg);
@@ -610,6 +613,25 @@ export class Panels {
     return ['Çanta', h];
   }
   // ---------------- Ayarlar
+  vAdmin() {
+    if (!yoneticiMi()) return ['Yönetici', '<p class="desc">Yetkin yok.</p>'];
+    const A = this._admin;
+    if (!A || A.loading) { if (!A) { this._admin = { loading: true }; loadBoard().then((r) => { this._admin = r; if (this.cur?.kind === 'admin') this.render(); }); } return ['📊 Yönetici paneli', '<div class="sec"><small>Yükleniyor…</small></div>']; }
+    if (A.error) return ['📊 Yönetici paneli', `<div class="sec"><small>Okunamadı: ${A.error}</small><button class="btn kucuk2" data-act="admin-yenile">Tekrar dene</button></div>`];
+    const now = Date.now(), dk = (m) => m >= 60 ? `${Math.floor(m / 60)} sa ${m % 60} dk` : `${m} dk`;
+    const son = (p) => { const t = p.at?.seconds ? p.at.seconds * 1000 : 0; if (!t) return ['bilinmiyor', '']; const f = (now - t) / 60000; return f < 3 ? ['🟢 şu an oyunda', 'on'] : f < 60 ? [`${Math.round(f)} dk önce`, ''] : f < 1440 ? [`${Math.round(f / 60)} saat önce`, ''] : [`${Math.round(f / 1440)} gün önce`, 'eski']; };
+    const L = [...A.list].sort((a, b) => (b.oyun?.hafta || 0) - (a.oyun?.hafta || 0) || (b.at?.seconds || 0) - (a.at?.seconds || 0));
+    const top = L.reduce((s, p) => s + (p.oyun?.hafta || 0), 0), online = L.filter((p) => son(p)[1] === 'on').length;
+    const gunAd = Array.from({ length: 7 }, (_, i) => new Date(now - (6 - i) * 864e5).toLocaleDateString('tr-TR', { weekday: 'short' }).slice(0, 2));
+    let h = `<div class="sz-bar ince"><span>👥 ${L.length} oyuncu · 🟢 ${online} şu an oyunda · Ailenin bu haftası: <b>${dk(top)}</b></span></div>
+      <button class="btn kucuk2 ikincil" data-act="admin-yenile" style="margin:4px 0 8px">🔄 Yenile</button><div class="adm-liste">`;
+    for (const p of L) { const O = p.oyun || {}, [s, cls] = son(p), mx = Math.max(30, ...(O.g7 || [0]));
+      h += `<div class="adm ${cls}"><div class="adm-ust"><b>${p.ad || '?'}</b><small>${s}</small></div>
+        <div class="adm-cip"><span>Bugün <b>${dk(O.bugun || 0)}</b></span><span>7 gün <b>${dk(O.hafta || 0)}</b></span><span>Toplam <b>${dk(O.top || 0)}</b></span><span>Giriş <b>${O.giris || 0}</b></span></div>
+        ${O.g7 ? `<div class="adm-graf">${O.g7.map((m, i) => `<div title="${m} dk"><i style="height:${Math.round(m / mx * 100)}%"></i><small>${gunAd[i]}</small></div>`).join('')}</div>` : '<small class="adm-yok">Süre bilgisi yok (eski sürümde oynuyor)</small>'}
+        <small class="adm-alt">🏰 ${p.kaleAd || ''} · Sv ${p.lvl || 1} · ⚔ ${(p.guc || 0).toLocaleString('tr-TR')} · 📱 ${p.cihazTur || '?'} · sürüm ${p.surum || '?'}${p.surum && p.surum !== window.PK_SURUM ? ' ⚠' : ''}</small></div>`; }
+    return ['📊 Yönetici paneli', h + '</div><small class="adm-not">Süre yalnızca oyun ekranı açıkken sayılır. Bilgiler en geç 1,5 dakikada bir güncellenir. Süre sayımı v97 ile başladı.</small>'];
+  }
   vTerhis() {
     const e = this.eco, f = e.orduFazlasi(), ks = Object.keys(UNITS).filter((k) => (e.army[k] || 0) > 0);
     let h = `<p class="desc">Fazla askerleri terhis et: evlerine dönerler, <b>eğitim masraflarının yarısı</b> geri gelir. Sınırı aşan her asker saatlik maaş istiyor.</p>
@@ -680,7 +702,7 @@ export class Panels {
       <div class="sec ayar"><b>⚔ Saldırı sıklığı</b><div class="sekme">${sec('sik', 'normal', localStorage.getItem('pk_sik') !== 'az', 'Normal')}${sec('sik', 'az', localStorage.getItem('pk_sik') === 'az', 'Az')}</div><small>Az: saldırılar daha seyrek gelir, rahat oynarsın (bir sonraki saldırıdan itibaren).</small></div>
       <div class="sec ayar"><b>📳 Ekran sarsıntısı</b><div class="sekme">${sec('sars', '1', sars, 'Açık')}${sec('sars', '0', !sars, 'Kapalı')}</div></div>
       <div class="sec ayar"><b>💾 Yedekler</b>${this.yedekHtml()}</div>
-      <div class="sec ayar"><b>ℹ️ Oyun</b><small>Pati Kalesi · sürüm ${window.PK_SURUM || ''}</small></div>`];
+      <div class="sec ayar"><b>ℹ️ Oyun</b><small data-act="surum-tik">Pati Kalesi · sürüm ${window.PK_SURUM || ''}</small></div>`];
   }
 
 
@@ -965,6 +987,7 @@ export class Panels {
       ['ustalik', 'img/i-basarim.png', 'Ürün ustalığı', 'Çok üret, ustalaş', false],
       ['oyunlar', 'img/i-oyun.png', 'Mini oyunlar', e.miniHazir('balik', now) || e.miniHazir('yumak', now) ? 'Oynamaya hazır!' : 'Yakında tekrar', e.miniHazir('balik', now) && e.miniHazir('yumak', now)],
       ['plan', 'img/i-ordu.png', 'Savunma planı', ({ oto: '🤖 Otomatik', n: '⬆ Kuzey kapı', e: '➡ Doğu kapı', w: '⬅ Batı kapı' })[e.w.plan || 'oto'], false],
+      ...(yoneticiMi() ? [['admin', 'img/i-ayarlar.png', 'Yönetici paneli', 'Kim ne kadar oynadı', false]] : []),
       ['terhis', 'img/i-ordu.png', 'Terhis', e.orduFazlasi() ? `${e.orduFazlasi()} fazla asker` : 'Asker çıkar, yarısı geri', e.orduFazlasi() > 0],
       ['kgunluk', 'img/i-gunluk.png', 'Kralın günlüğü', 'Krallığın hikâyesi', false],
       ['basarim', 'img/i-basarim.png', 'Başarımlar', e.basarimHazir() ? `${e.basarimHazir()} rozet hazır!` : 'Rozet topla', e.basarimHazir() > 0, e.basarimHazir()],
@@ -1281,6 +1304,8 @@ export class Panels {
     else if (a === 'canta-tab') { this.cantaTab = arg; this.body.scrollTop = 0; }
     else if (a === 'ses-ac') { this.sfx.toggle(); if (!this.sfx.muted) this.sfx.setVol(this.sfx.vol); }
     else if (a === 'kalite') { g.setQuality(arg); }
+    else if (a === 'admin-yenile') { this._admin = null; }
+    else if (a === 'surum-tik') { this._tik = (this._tik || 0) + 1; if (this._tik >= 7) { this._tik = 0; const ac = !yoneticiMi(); try { localStorage.setItem('pk_admin', ac ? '1' : '0'); } catch {} g.ui.toast(ac ? '📊 Yönetici paneli açıldı' : 'Yönetici paneli kapandı', ac ? 'Menü › Yönetici paneli' : '', 'img/i-ayarlar.png'); } return; }
     else if (a === 'terhis') { const [k, n] = arg.split(':'); const r = e.terhis(k, +n); if (!r.ok) { g.ui.toast(r.why); return; } g.sfx?.play?.('coin'); g.ui.toast(`🎖 ${r.n} ${UNITS[k].ad} terhis edildi`, `Geri gelen: ${this.odulYazi(r.r) || 'yok'}`, UNITS[k].img); g.syncSoldiers?.(); g.ui.save?.(); g.hud?.(true); }
     else if (a === 'posta') { const r = e.postaAc(now); if (!r.ok) return; g.sfx?.play?.('coin'); g.ui.toast('✉️ Krallığa mektup var!', this.odulYazi(r.r), 'img/i-buyuk-sandik.png'); g.ui.save?.(); g.hud?.(true); }
     else if (a === 'dik') { const r = e.kostumDik(arg); if (!r.ok) { g.ui.toast(r.why || 'Olmadı'); return; } g.sfx?.play?.('build'); g.ui.toast(`🧵 ${r.K.ad} dikildi!`, 'Kral dolabından giyebilirsin', 'img/i-kostum.png'); g.ui.save?.(); }

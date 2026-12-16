@@ -1,14 +1,14 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=96';
-import { Panels, YENILIK } from './panels.js?v=96';
-import { RAID, ENEMY, UNITS } from './data.js?v=96';
-import { castleName } from './levels.js?v=96';
-import { fmtTime } from './economy.js?v=96';
-import { Sfx } from './audio.js?v=96';
-import { Save } from './save.js?v=96';
-import { startOnline } from './online.js?v=96';
+import { Game } from './game.js?v=97';
+import { Panels, YENILIK } from './panels.js?v=97';
+import { RAID, ENEMY, UNITS } from './data.js?v=97';
+import { castleName } from './levels.js?v=97';
+import { fmtTime } from './economy.js?v=97';
+import { Sfx } from './audio.js?v=97';
+import { Save } from './save.js?v=97';
+import { startOnline } from './online.js?v=97';
 
-export const SURUM = 'v96'; window.PK_SURUM = SURUM;
+export const SURUM = 'v97'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -127,6 +127,8 @@ $('giris').onsubmit = async (e) => {
 $('btn-cikis').onclick = () => { Save.logout(); showMenu(); };
 
 // ---------------------------------------------------------------- oyun başlatma
+// oynama süresi: ekran açıkken ve oyun ekranındayken 5 sn'de bir sayılır
+setInterval(() => { if (document.visibilityState === 'visible' && game?.eco && !$('hud').classList.contains('hidden')) game.eco.oyunSay(5); }, 5000);
 async function play(kontrolEdildi) {
   // başka telefonda daha yeni kayıt varsa sor (yanlışlıkla eski kaydın üstüne yazılmasın)
   if (!kontrolEdildi && Save.user?.uid) {
@@ -138,7 +140,7 @@ async function play(kontrolEdildi) {
       return;
     }
   }
-  acilis.t = Date.now(); acilis.n = 0;
+  acilis.t = Date.now(); acilis.n = 0; setTimeout(() => { if (game?.eco) { const O = (game.eco.w.oyun ??= { top: 0, gun: {}, giris: 0 }); O.giris++; } }, 3000);
   sfx.unlock();
   const u = Save.user, fresh = !u?.world;
   let data = u?.world || null;
