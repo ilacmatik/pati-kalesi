@@ -1,10 +1,10 @@
 // Pati Kalesi — görsel yenilikler (Game'e karışır): mevsim ve hava (kar, yağmur, yaprak, sis), gece baskını ışığı,
 // festival bayrakları, tüccar gemisi, hazine X'i ve kazı, yavru kediler, kale terasları, kral kostümü.
 import * as THREE from 'three';
-import * as M from './models.js?v=78';
-import { merge, P, S, C, B as BX, K, mesh, vcMat, buildCat } from './models.js?v=78';
-import { SLOTS, RES } from './data.js?v=78';
-import { MEVSIM, HAVA } from './yenilik.js?v=78';
+import * as M from './models.js?v=79';
+import { merge, P, S, C, B as BX, K, mesh, vcMat, buildCat } from './models.js?v=79';
+import { SLOTS, RES } from './data.js?v=79';
+import { MEVSIM, HAVA } from './yenilik.js?v=79';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -63,8 +63,8 @@ export const Sahne = {
     if (this.hemi) this.hemi.intensity = I.hemi * (1 - .62 * gk);
     this.sun.intensity = I.sun * (1 - .7 * gk) * (hava === 'yagmur' || hava === 'firtina' ? .8 : 1);
     this.scene.background.copy(I.bg).lerp(new THREE.Color(0x1a2440), gk * .85);
-    this.scene.fog.color.copy(I.fog).lerp(new THREE.Color(0x1a2440), gk * .85).lerp(new THREE.Color(0xd8dde2), sis * .5 * (1 - gk));
-    this.scene.fog.near = I.near * (sis ? .55 : 1); this.scene.fog.far = I.far * (sis ? .7 : 1);
+    this.scene.fog.color.copy(I.fog).lerp(new THREE.Color(0x1a2440), gk * .85).lerp(new THREE.Color(0xd8dde2), sis * .3 * (1 - gk));
+    const z = this.zoom || 1; this.scene.fog.near = 50 * z * (sis ? .75 : 1); this.scene.fog.far = 105 * z * (sis ? .85 : 1); // yakınlaştırmaya göre
     // zemin örtüsü: kışın kar lekeleri, yağmurda ıslak koyuluk
     const karOp = mev === 'kis' ? (hava === 'kar' ? .5 : .34) : 0, isOp = mev !== 'kis' && (hava === 'yagmur' || hava === 'firtina') ? .13 : 0;
     const om = this.ortu.material, im = this.islak.material, k = Math.min(1, dt * .5);
