@@ -1,22 +1,22 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES } from './economy.js?v=93';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=93';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER } from './sezon.js?v=93';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=93';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=93';
-import { YETENEK } from './savas2.js?v=93';
-import { KONULAR, panelKonu } from './kilavuz.js?v=93';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=93';
-import { Save } from './save.js?v=93';
-import { LV, castleName, castleImg } from './levels.js?v=93';
-import { fmtTime } from './economy.js?v=93';
+import { newWorld, CITY_HEROES } from './economy.js?v=94';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=94';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER } from './sezon.js?v=94';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=94';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=94';
+import { YETENEK } from './savas2.js?v=94';
+import { KONULAR, panelKonu } from './kilavuz.js?v=94';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=94';
+import { Save } from './save.js?v=94';
+import { LV, castleName, castleImg } from './levels.js?v=94';
+import { fmtTime } from './economy.js?v=94';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
 export const YENILIK = { id: 'v93', list: [
   ['🐢', 'Daha sakin tempo', 'Oyuncuların isteğiyle üretim yavaşladı (en hızlılar daha çok), saldırılar daha seyrek ve düşmanlar biraz yavaş. At arabası pazara daha uzun yolda gider.', ''],
-  ['🏠', '5 yeni kedi evi yeri', 'Yeni binalar işçi istediği için kale dışında 5 kedi evi yeri açıldı (kale 5–9).', 'bina:kedievi'],
+  ['🏠', '5 yeni kedi evi yeri', 'Yeni binalar işçi istediği için kale içinde 5 kedi evi yeri açıldı (kale 5–9).', 'bina:kedievi'],
   ['👆', 'Malzemeye dokun', 'Yükseltme ve tariflerde istenen malzemenin simgesine dokun: ne işe yaradığını, nerede üretildiğini söyler ve seni oraya götürür.', ''],
   ['🎁', 'Bir seferlik hediye', 'Bütün binaların kalenin istediği seviyeye çıkarıldı. Yeni binaları kurunca onlar da doğrudan o seviyede açılır.', ''],
   ['🏗', '16 yeni bina', 'Kereste Atölyesi, Demirci, Tuğla Ocağı, Değirmen, Kümes, Çay Bahçesi, Meyve Bahçesi, Sur Ustası, Talimhane, Gözcü Kulesi, Kuşatma Atölyesi, Vergi Dairesi, Hamam, Kervansaray, Terzi, Postane. İnşa menüsünde kategorilerinde.', 'yer:insa'],
