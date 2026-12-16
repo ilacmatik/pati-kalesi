@@ -319,7 +319,8 @@ export function towerCost(n) { return { konserve: 10 + 8 * n, odun: 5 + 5 * n };
 // Bina yerleri: [x, z, gereken kale seviyesi]
 export const SLOTS = {
   depo: [[4.8, 4.4, 1]],
-  kedievi: [[7.5, 1.4, 1], [-7.2, -5.6, 1], [6.5, -4.4, 1], [-4.2, -9.3, 2], [7.0, -9.8, 2], [-7.0, -12.0, 3], [11.4, -12.0, 3], [15.2, -6, 4], [-3, -15.3, 4], [15.2, 1.5, 6], [13, -16.2, 10], [-10.5, -16.2, 10]],
+  // v93: yeni binalar işçi istediği için kale dışında 5 kedi evi yeri daha
+  kedievi: [[7.5, 1.4, 1], [-7.2, -5.6, 1], [6.5, -4.4, 1], [-4.2, -9.3, 2], [7.0, -9.8, 2], [-7.0, -12.0, 3], [11.4, -12.0, 3], [15.2, -6, 4], [-3, -15.3, 4], [15.2, 1.5, 6], [13, -16.2, 10], [-10.5, -16.2, 10], [-22, -20, 5], [-4, -31, 6], [30, -14, 7], [28, -30, 8], [30, -22, 9]],
   kule: [[5.2, -7.2, 1], [-0.7, -7.2, 1], [7.7, 4.8, 1], [-7.9, -2.2, 2], [10.3, -8.0, 2], [-11.9, -11.5, 3], [5.6, -12.0, 3]],
   // güney: güvenli üretim alanı (fareler buradan gelmez). Birden çok yer = oyuncu seçer
   balikci: [[-.6, 11.2, 1], [8.6, 9.8, 1], [-6, 38.5, 2, 'gol']],
@@ -409,7 +410,7 @@ export const ENEMY = {
 // Saldırı (baskın) ayarları: ara ara gelir, krallık büyüdükçe büyür
 export const RAID = {
   first: 75,                                   // ilk saldırıya kalan süre (sn)
-  interval: [0, 150, 210, 300, 330],           // kale seviyesine göre bekleme
+  interval: [0, 180, 280, 420, 480],           // kale seviyesine göre bekleme (v93: daha seyrek)
   warn: 20,                                    // uyarı süresi
   size: (n, castle) => Math.min(Math.min(45, 30 + Math.max(0, castle - 3) * 2), 4 + n + castle * 2),
   sides: (n, castle) => (n < 2 ? ['n'] : (n < 5 && castle < 2 ? ['n', 'e'] : ['n', 'e', 'w'])),

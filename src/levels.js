@@ -1,19 +1,20 @@
 // Pati Kalesi — sonsuz seviye formülleri. Tablolardaki ilk seviyeler elle ayarlı, sonrası formülle büyür.
-import { B, STORE_CAP, CASTLE, ERAS, ROTATE_REQ, MAX_LV, MAX_CASTLE } from './data.js?v=92';
+import { B, STORE_CAP, CASTLE, ERAS, ROTATE_REQ, MAX_LV, MAX_CASTLE } from './data.js?v=93';
 
 const grow = (arr, i, mul) => (i < arr.length ? arr[i] : Math.round(arr[arr.length - 1] * Math.pow(mul, i - arr.length + 1)));
 const r5 = (v) => (v < 50 ? Math.round(v) : Math.round(v / 5) * 5);
 
 export const LV = {
   max(t) { return t === 'kule' ? 1 : MAX_LV; },
-  every(t, lv) { const a = B[t].prod.every; return lv <= a.length ? a[lv - 1] : Math.max(2, +(a[a.length - 1] * Math.pow(.97, lv - a.length)).toFixed(1)); },
+  // v93: oyuncular yoruluyordu → üretim yavaşladı; hızlı olanlar daha çok (en hızlı binalar en az 6 sn'de bir)
+  every(t, lv) { const a = B[t].prod.every, v = lv <= a.length ? a[lv - 1] : Math.max(2, +(a[a.length - 1] * Math.pow(.97, lv - a.length)).toFixed(1)); return +Math.max(6, v * (v < 8 ? 1.6 : v < 15 ? 1.45 : 1.3)).toFixed(1); },
   slots(t, lv) { const a = B[t].slots; if (!a) return 0; return Math.min(8, a[Math.min(lv, a.length) - 1] + Math.floor(lv / 2)); },
   buf(t, lv) { const a = B[t].buf; return a ? grow(a, lv - 1, 1.22) : 0; },
   pop(lv) { const a = B.kedievi.pop; return lv <= a.length ? a[lv - 1] : a[a.length - 1] + 2 * (lv - a.length); },
   cap(depoLv) { return grow(STORE_CAP, depoLv, 1.35); },
   carry(depoLv) { return Math.min(60, 12 + 4 * Math.max(0, depoLv - 1)); },
   mcap(lv) { return grow(B.pazar.cap, lv - 1, 1.06); },
-  trip(lv) { const a = B.pazar.trip; return lv <= a.length ? a[lv - 1] : Math.max(32, a[a.length - 1] - (lv - a.length)); },
+  trip(lv) { const a = B.pazar.trip, v = lv <= a.length ? a[lv - 1] : Math.max(32, a[a.length - 1] - (lv - a.length)); return Math.round(v * 2); }, // v93: at arabası iki kat uzun yolda
   yield(k, lv) { return grow(B.tarla.crops[k].yield, lv - 1, 1.12); },
   queue(lv) { const a = B.suthane.queue; return lv <= a.length ? a[lv - 1] : Math.min(20, a[a.length - 1] + (lv - a.length)); },
   helpers(lv) { const a = B.yardimci.helpers; return lv <= a.length ? a[lv - 1] : Math.min(8, a[a.length - 1] + Math.floor((lv - a.length) / 2)); },

@@ -1,12 +1,12 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=92';
-import { LV, castleName, castleStep, maxKule } from './levels.js?v=92';
-import { Extras } from './extras.js?v=92';
-import { Yenilik } from './yenilik.js?v=92';
-import { Ekonomi2 } from './ekonomi2.js?v=92';
-import { Sezon } from './sezon.js?v=92';
-import { Binalar2 } from './binalar2.js?v=92';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=93';
+import { LV, castleName, castleStep, maxKule } from './levels.js?v=93';
+import { Extras } from './extras.js?v=93';
+import { Yenilik } from './yenilik.js?v=93';
+import { Ekonomi2 } from './ekonomi2.js?v=93';
+import { Sezon } from './sezon.js?v=93';
+import { Binalar2 } from './binalar2.js?v=93';
 
 const STAR_NEED_1 = 10;
 const OFFLINE_MAX = 8 * 3600e3;
@@ -256,7 +256,7 @@ export class Economy {
   cropYield(b) { return Math.round(LV.yield(b.crop.k, b.lv) * (1 + this.tech('tarim'))); }
   // fazladan her işçi işi %30 hızlandırır (tarla, süthane, fırın)
   workMul(b) { return (1 + .3 * Math.max(0, (b.w || 0) - 1)) * this.uretimCarpan(b); }
-  cropTime(b) { return B.tarla.crops[b.crop.k].time / this.workMul(b) / this.tarlaHiz() / this.uuHiz(b.crop.k); }
+  cropTime(b) { return 1.3 * B.tarla.crops[b.crop.k].time / this.workMul(b) / this.tarlaHiz() / this.uuHiz(b.crop.k); }
   cropReady(b, now) { return b.crop && now >= b.crop.at + this.cropTime(b) * 1000; }
   cropProgress(b, now) { return b.crop ? Math.min(1, (now - b.crop.at) / (this.cropTime(b) * 1000)) : 0; }
 
@@ -268,7 +268,7 @@ export class Economy {
     if (!this.canAfford(r.in)) return { ok: false, why: 'Malzeme yetmiyor', cost: true };
     this.pay(r.in);
     const startAt = b.q.length ? b.q.at(-1).until : now;
-    b.q.push({ k: item, until: Math.max(startAt, now) + r.time / this.workMul(b) / this.uuHiz(item) * 1000 });
+    b.q.push({ k: item, until: Math.max(startAt, now) + 1.3 * r.time / this.workMul(b) / this.uuHiz(item) * 1000 });
     return { ok: true };
   }
 

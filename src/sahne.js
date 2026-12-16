@@ -1,11 +1,11 @@
 // Pati Kalesi — görsel yenilikler (Game'e karışır): mevsim ve hava (kar, yağmur, yaprak, sis), gece baskını ışığı,
 // festival bayrakları, tüccar gemisi, hazine X'i ve kazı, yavru kediler, kale terasları, kral kostümü.
 import * as THREE from 'three';
-import * as M from './models.js?v=92';
-import { merge, P, S, C, B as BX, K, mesh, vcMat, buildCat } from './models.js?v=92';
-import { SLOTS, RES } from './data.js?v=92';
-import { MEVSIM, HAVA } from './yenilik.js?v=92';
-import { SUS_YER } from './sezon.js?v=92';
+import * as M from './models.js?v=93';
+import { merge, P, S, C, B as BX, K, mesh, vcMat, buildCat } from './models.js?v=93';
+import { SLOTS, RES } from './data.js?v=93';
+import { MEVSIM, HAVA } from './yenilik.js?v=93';
+import { SUS_YER } from './sezon.js?v=93';
 
 // süs modelleri (birleştirilmiş tek mesh)
 function susModel(t) {
@@ -82,7 +82,7 @@ export const Sahne = {
   updateSahne(dt) {
     const e = this.eco; if (!e || !dt) return;
     const now = Date.now(), mev = e.mevsim(now).id, hava = e.hava(now);
-    this._dh = e.dusmanHiz(now);
+    this._dh = e.dusmanHiz(now) * .9; // v93: düşmanlar biraz yavaş
     // gece baskını ışığı
     const gece = this.raid?.gece && this.raid.state === 'raid' ? 1 : 0;
     this._gece += (gece - this._gece) * Math.min(1, dt * 1.2);
