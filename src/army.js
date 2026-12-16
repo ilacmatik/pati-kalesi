@@ -1,7 +1,7 @@
 // Pati Kalesi — savaşçı kediler: saldırıda kapıdan çıkıp kendi kendilerine savaşırlar
 import * as THREE from 'three';
-import { merge, P, C, S, B as BX, K, vcMat, mesh, buildCat } from './models.js?v=64';
-import { UNITS, ENEMY } from './data.js?v=64';
+import { merge, P, C, S, B as BX, K, vcMat, mesh, buildCat } from './models.js?v=65';
+import { UNITS, ENEMY } from './data.js?v=65';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -54,13 +54,38 @@ export const Army = {
       const post = ranged ? V(g.cx - g.nx * 1.2 + g.tx * off, 0, g.cz - g.nz * 1.2 + g.tz * off) : V(g.cx + g.nx * 4.6 + g.tx * off * 1.3, 0, g.cz + g.nz * 4.6 + g.tz * off * 1.3);
       rig.root.position.set(1.2 + rnd(-1, 1), 0, -1.2 + rnd(-1, 1)); this.scene.add(rig.root);
       const rp = Math.max(1, Math.round(rep));
-      this.soldiers.push(Object.assign(rig, { k, st, rep: rp, hp: st.hp * rp, maxHp: st.hp * rp, pos: rig.root.position, post, gate: g, route: [V(g.cx - g.nx * 1.5, 0, g.cz - g.nz * 1.5), V(g.cx, 0, g.cz), post], ri: 0, cd: rnd(0, .5), yaw: 0, atk: 0, dead: false, hpEl: null }));
+      this.soldiers.push(Object.assign(rig, { k, st, rep: rp, hp: st.hp * rp, maxHp: st.hp * rp, pos: rig.root.position, post, gate: g, route: [V(g.cx - g.nx * 1.5 + g.tx * off * .8, 0, g.cz - g.nz * 1.5 + g.tz * off * .8), V(g.cx + g.tx * off * .5, 0, g.cz + g.tz * off * .5), post], ri: 0, cd: rnd(0, .5), yaw: 0, atk: 0, dead: false, hpEl: null }));
     });
     this.ui.banner('Ordu savaşa çıktı!', `${total} asker kapılarda`);
   },
+  // duvarın içinden geçmesinler: kapıdan geç ya da surun köşesinden dolan
+  segHitsBox(a, b, F) {
+    let t0 = 0, t1 = 1; const dx = b.x - a.x, dz = b.z - a.z;
+    for (const [p, q] of [[-dx, a.x - F.x0], [dx, F.x1 - a.x], [-dz, a.z - F.z0], [dz, F.z1 - a.z]]) {
+      if (Math.abs(p) < 1e-9) { if (q < 0) return false; continue; }
+      const r = q / p; if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; }
+    }
+    return t0 < t1;
+  },
+  routeTo(from, to, g) {
+    const F0 = this.world.F, F = { x0: F0.x0 + .3, x1: F0.x1 - .3, z0: F0.z0 + .3, z1: F0.z1 - .3 }, m = 1.8;
+    const inside = (p) => p.x > F0.x0 && p.x < F0.x1 && p.z > F0.z0 && p.z < F0.z1, lat = () => rnd(-.9, .9);
+    const gIn = V(g.cx - g.nx * 1.6 + g.tx * lat(), 0, g.cz - g.nz * 1.6 + g.tz * lat()), gC = V(g.cx + g.tx * lat() * .6, 0, g.cz + g.tz * lat() * .6), gOut = V(g.cx + g.nx * 2.2 + g.tx * lat(), 0, g.cz + g.nz * 2.2 + g.tz * lat());
+    if (inside(from) && inside(to)) return [to];
+    if (inside(from)) return [gIn, gC, gOut, ...this.routeTo(gOut, to, g)];
+    if (inside(to)) return [...this.routeTo(from, gOut, g), gC, gIn, to];
+    // ikisi de dışarıda: gerekirse surun köşelerinden dolan
+    if (!this.segHitsBox(from, to, F)) return [to];
+    const C = [[F0.x0 - m, F0.z0 - m], [F0.x1 + m, F0.z0 - m], [F0.x1 + m, F0.z1 + m], [F0.x0 - m, F0.z1 + m]].map(([x, z]) => V(x, 0, z));
+    let best = null, bl = 1e9; const len = (P) => P.reduce((s, p, i) => s + (i ? Math.hypot(p.x - P[i - 1].x, p.z - P[i - 1].z) : 0), 0);
+    for (const c of C) if (!this.segHitsBox(from, c, F) && !this.segHitsBox(c, to, F)) { const L = len([from, c, to]); if (L < bl) { bl = L; best = [c, to]; } }
+    if (!best) for (let i = 0; i < 4; i++) { const c1 = C[i], c2 = C[(i + 1) % 4], c3 = C[(i + 3) % 4];
+      for (const c of [c2, c3]) if (!this.segHitsBox(from, c1, F) && !this.segHitsBox(c, to, F)) { const L = len([from, c1, c, to]); if (L < bl) { bl = L; best = [c1, c, to]; } } }
+    return best || [to];
+  },
   homeOf(k) { const b = this.eco.done(this.eco.unitHome(k))[0]; if (!b) return V(1.2, 0, -1.2); const p = this.slotPos(b); return V(p.x + rnd(-.8, .8), 0, p.z + 1.6); },
   recallSoldiers(instant) {
-    for (const s of this.soldiers || []) { if (instant || s.dead) { this.scene.remove(s.root); s.hpEl?.remove(); } else if (!s.back) { s.back = true; s.route = [V(s.gate.cx, 0, s.gate.cz), this.homeOf(s.k)]; s.ri = 0; } }
+    for (const s of this.soldiers || []) { if (instant || s.dead) { this.scene.remove(s.root); s.hpEl?.remove(); } else if (!s.back) { s.back = true; s.route = this.routeTo(s.pos, this.homeOf(s.k), s.gate); s.ri = 0; } }
     if (instant) this.soldiers = [];
     this.emir = null; this.ui.komut?.(false);
   },
@@ -70,8 +95,8 @@ export const Army = {
     if (!s.back && s.hp > 0 && s.hp < s.maxHp * .3) {
       const e = this.eco, rv = e.done('revir')[0], room = rv ? e.revirCap - e.armyCount(e.wounded) : 0;
       s.back = true; s.ri = 0;
-      if (room >= 1) { const p = this.slotPos(rv); s.route = [V(s.gate.cx, 0, s.gate.cz), V(p.x, 0, p.z + 1.4)]; s.toRevir = true; this.floaters.spawn('Revire gidiyor', V(s.pos.x, 1.4, s.pos.z), '', { life: 1 }); }
-      else { s.route = [V(s.gate.cx, 0, s.gate.cz), this.homeOf(s.k)]; this.floaters.spawn(rv ? 'Revir dolu!' : 'Geri çekiliyor', V(s.pos.x, 1.4, s.pos.z), rv ? 'crit' : '', { life: 1.2 }); if (rv) this._revirDolu = Date.now(); }
+      if (room >= 1) { const p = this.slotPos(rv); s.route = this.routeTo(s.pos, V(p.x, 0, p.z + 1.4), s.gate); s.toRevir = true; this.floaters.spawn('Revire gidiyor', V(s.pos.x, 1.4, s.pos.z), '', { life: 1 }); }
+      else { s.route = this.routeTo(s.pos, this.homeOf(s.k), s.gate); this.floaters.spawn(rv ? 'Revir dolu!' : 'Geri çekiliyor', V(s.pos.x, 1.4, s.pos.z), rv ? 'crit' : '', { life: 1.2 }); if (rv) this._revirDolu = Date.now(); }
       return;
     }
     if (s.hp <= 0 && !s.dead) {

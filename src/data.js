@@ -206,7 +206,7 @@ export function towerCost(n) { return { konserve: 10 + 8 * n, odun: 5 + 5 * n };
 // Bina yerleri: [x, z, gereken kale seviyesi]
 export const SLOTS = {
   depo: [[4.8, 4.4, 1]],
-  kedievi: [[7.5, 1.4, 1], [-7.2, -5.6, 1], [6.5, -4.4, 1], [-4.2, -9.3, 2], [7.0, -9.8, 2], [-7.0, -12.0, 3], [11.4, -12.0, 3]],
+  kedievi: [[7.5, 1.4, 1], [-7.2, -5.6, 1], [6.5, -4.4, 1], [-4.2, -9.3, 2], [7.0, -9.8, 2], [-7.0, -12.0, 3], [11.4, -12.0, 3], [15.2, -6, 4], [-3, -15.3, 4], [15.2, 1.5, 6]],
   kule: [[5.2, -7.2, 1], [-0.7, -7.2, 1], [7.7, 4.8, 1], [-7.9, -2.2, 2], [10.3, -8.0, 2], [-11.9, -11.5, 3], [5.6, -12.0, 3]],
   // güney: güvenli üretim alanı (fareler buradan gelmez). Birden çok yer = oyuncu seçer
   balikci: [[-.6, 11.2, 1], [8.6, 9.8, 1], [-6, 38.5, 2, 'gol']],
@@ -473,7 +473,7 @@ export const HEROES = {
 // ---------------- Kapı tuzakları (Kale paneli) ----------------
 export const TRAPS = {
   kazik: { ad: 'Kazık Tuzağı', img: 'img/i-kazik.png', desc: 'Kapı önündeki düşmanlar yavaşlar ve sürekli hasar alır.', base: { odun: 200, tas: 60 } },
-  yag: { ad: 'Yağ Kazanı', img: 'img/i-yag.png', desc: 'Birkaç saniyede bir kapı önüne kızgın yağ döker: alan hasarı.', base: { odun: 150, tas: 200, demir: 10 } },
+  yag: { ad: 'Yağ Kazanı', img: 'img/i-yag-kazani.png', desc: 'Birkaç saniyede bir kapı önüne kızgın yağ döker: alan hasarı.', base: { odun: 150, tas: 200, demir: 10 } },
 };
 // ---------------- Hızlandırma kartları ----------------
 export const SPEEDUP = { h5: { ad: '5 dk', sec: 300 }, h60: { ad: '1 saat', sec: 3600 } };

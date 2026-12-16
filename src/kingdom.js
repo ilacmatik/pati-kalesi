@@ -1,13 +1,13 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=64';
-import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=64';
-import { LV, castleName, castleImg, era } from './levels.js?v=64';
-import { ERAS } from './data.js?v=64';
-import { Economy, newWorld, fmtTime } from './economy.js?v=64';
-import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=64';
-import { LEVELS, GATE_HALF } from './world.js?v=64';
+import * as M from './models.js?v=65';
+import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=65';
+import { LV, castleName, castleImg, era } from './levels.js?v=65';
+import { ERAS } from './data.js?v=65';
+import { Economy, newWorld, fmtTime } from './economy.js?v=65';
+import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=65';
+import { LEVELS, GATE_HALF } from './world.js?v=65';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -424,10 +424,10 @@ export const Kingdom = {
       } else if (b.lv >= 1) {
         const st = eco.stock(b), d = B[b.t];
         if (b.t === 'revir' && eco.revirCap && eco.armyCount(eco.wounded) >= eco.revirCap) { html = '<b>🩹 Revir dolu</b>'; cls = 'uyari depodolu'; }
-        else if (d.farm && !(b.w > 0) && eco.cropReady(b, now)) { const full = eco.res[b.crop.k] >= eco.capOf(b.crop.k); html = `<img src="${RES[b.crop.k].img}"><b>${full ? 'Depo dolu · Sat' : 'Hasat'}</b>`; cls = full ? 'uyari depodolu' : 'hazir'; }
+        else if (d.farm && !(b.w > 0) && eco.cropReady(b, now)) { const full = eco.res[b.crop.k] >= eco.capOf(b.crop.k); html = `<img src="${RES[b.crop.k].img}"><b>${full ? 'Dolu' : 'Hasat'}</b>`; cls = full ? 'uyari depodolu' : 'hazir'; }
         else if (st >= 1) {
           const k = b.bag ? Object.keys(b.bag).find((q) => b.bag[q] >= 1) : d.prod?.res;
-          if (eco.res[k] >= eco.capOf(k)) { html = `<img src="${RES[k].img}"><b>Depo dolu · Sat</b>`; cls = 'uyari depodolu'; }
+          if (eco.res[k] >= eco.capOf(k)) { html = `<img src="${RES[k].img}"><b>Dolu</b>`; cls = 'uyari depodolu'; }
           else { html = `<img src="${RES[k].img}"><b>${st}</b>`; cls = st >= eco.bufCap(b) ? 'hazir dolu' : 'hazir'; }
         } else if (d.worker && !(b.w > 0)) { html = '<img src="img/i-isci.png"><b>İşçi yok</b>'; cls = 'uyari'; }
         else if (d.market && b.cart) { html = `<img src="img/r-saat.png"><span>${fmtTime((b.cart.until - now) / 1000)}</span>`; }
@@ -568,6 +568,12 @@ export const Kingdom = {
         this.ui.banner(this._plan.gang ? `${this._plan.gang.ad} geliyor!` : RAID.kingBoss(plan.n, this.eco.w.castle) ? 'Köpekler geliyor!' : 'Düşman geliyor!', this._plan.gang ? tipTxt : RAID.kingBoss(plan.n, this.eco.w.castle) ? 'Kral Buldok da aralarında!' : (plan.boss ? 'Fare Kaptan da aralarında!' : tipTxt));
         this.sfx.play('wave');
       }
+      // patron varsa saldırıdan 5 sn önce: kim, neye karşı iyi
+      if (left <= 5 && R.warned && !R.bossWarned && this._plan) {
+        R.bossWarned = true; const bk = this._plan.list.find((q) => ['ejder', 'kurtkral', 'kralbuldok', 'ayi', 'kaptan'].includes(q.kind))?.kind;
+        if (bk) { const c = RAID.counter[bk], u = [c, 'topcu', 'mizrakli'].filter((x, i, a) => x && UNITS[x] && a.indexOf(x) === i).slice(0, 2).map((x) => UNITS[x].ad).join(' ve ');
+          this.ui.banner(`${ENEMY[bk].ad} geliyor!`, `${u} gönder · gelince sağ alttan 🎯 komut ver`, ENEMY[bk].img, true); this.sfx.play('wave'); }
+      }
       if (left <= 0) this.startRaid();
       if (this.hp < this.hpMax) this.hp = Math.min(this.hpMax, this.hp + this.hpMax * .02 * dt);
     } else if (R.state === 'raid') {
@@ -611,7 +617,7 @@ export const Kingdom = {
   },
   startRaid(bonus) {
     const R = this.raid, plan = this.eco.raidPlan(), n = plan.n;
-    R.state = 'raid'; R.n = n; R.stolen = 0; R.killed = 0; R.bonus = !!bonus; R.hp0 = this.hp;
+    R.state = 'raid'; R.n = n; R.stolen = 0; R.killed = 0; R.bossWarned = false; R.bonus = !!bonus; R.hp0 = this.hp;
     for (const s of plan.sides) this.activateSide(s, true);
     const P = bonus || this._plan || this.buildRaid(plan); this._plan = null;
     const list = P.list;
@@ -732,7 +738,9 @@ export const Kingdom = {
     const center = () => { const r = joyEl.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
     this._joyHome = home;
     const down = (e) => {
-      if (e.target !== this.canvas) return;
+      const onJoy = joyEl.contains(e.target);
+      if (e.target !== this.canvas && !onJoy) return;
+      if (onJoy) e.preventDefault();
       this.sfx.unlock();
       this.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now() });
       if (this.ptrs.size === 1 && !this.joy && inJoyZone(e.clientX, e.clientY)) {
@@ -778,7 +786,7 @@ export const Kingdom = {
       }
     };
     addEventListener('pointerdown', down); addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
-    addEventListener('touchmove', (e) => { if (e.target === this.canvas) e.preventDefault(); }, { passive: false });
+    addEventListener('touchmove', (e) => { if (e.target === this.canvas || joyEl.contains(e.target)) e.preventDefault(); }, { passive: false });
     this.canvas.addEventListener('wheel', (e) => { e.preventDefault(); this.setZoom(this.zoom * Math.exp(e.deltaY * .0012)); }, { passive: false });
     addEventListener('keydown', (e) => { this.keys[e.code] = true; if (e.key === '+') this.setZoom(this.zoom / 1.2); if (e.key === '-') this.setZoom(this.zoom * 1.2); });
     addEventListener('keyup', (e) => { this.keys[e.code] = false; });

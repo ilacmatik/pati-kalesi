@@ -1,13 +1,13 @@
 // Pati Kalesi — oyun döngüsü
 import * as THREE from 'three';
-import * as M from './models.js?v=64';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=64';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=64';
-import { ENEMY, RAID, REGIONS } from './data.js?v=64';
-import { Kingdom } from './kingdom.js?v=64';
-import { Gather } from './gather.js?v=64';
-import { Army } from './army.js?v=64';
-import { Visitors } from './visitors.js?v=64';
+import * as M from './models.js?v=65';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=65';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=65';
+import { ENEMY, RAID, REGIONS } from './data.js?v=65';
+import { Kingdom } from './kingdom.js?v=65';
+import { Gather } from './gather.js?v=65';
+import { Army } from './army.js?v=65';
+import { Visitors } from './visitors.js?v=65';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -489,7 +489,7 @@ export class Game {
   gateHit(dmg, m, g) {
     if (this.over || this.breach) return;
     this.hp -= dmg; g.shake = .2; g.hitT = this.time; this.sfx.play('gate', .1);
-    const col = [0xd2a56e, 0x8a5a35, 0xa9a59c][this.world.level];
+    const col = [0xd2a56e, 0x8a5a35, 0xa9a59c][Math.min(2, this.world.level)];
     this.parts.emit(V(g.cx + g.nx * .3 + (m.pos.x - g.cx) * .3, .6, g.cz + g.nz * .3 + (m.pos.z - g.cz) * .3), { count: 3, color: col, speed: 3, life: .5, size: .14, gravity: 9, up: .9 });
     if (this.hp <= 0) { this.hp = 0; this.breachGate(g); }
   }
@@ -850,7 +850,7 @@ export class Game {
       if (!el) { el = this.gateEls[g.side] = document.createElement('div'); el.className = 'hpbar'; el.innerHTML = '<i></i>'; this.layer.appendChild(el); }
       const vis = !!this.paths[g.side] && !g.cats;
       el.style.display = vis ? '' : 'none'; if (!vis) continue;
-      const s = this.project(V(g.cx, [1.9, 2.5, 3.0][this.world.level], g.cz));
+      const s = this.project(V(g.cx, [1.9, 2.5, 3.0][Math.min(2, this.world.level)], g.cz));
       el.style.transform = `translate3d(${s.x}px,${s.y}px,0)`; el.firstChild.style.width = f * 100 + '%';
       el.classList.toggle('low', f < .35); el.classList.toggle('hit', this.time - (g.hitT ?? -9) < .25);
     }

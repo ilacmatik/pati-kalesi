@@ -1015,3 +1015,14 @@ details.nasil summary::after { content: ' ▾'; color: #a8692f; } details.nasil[
 .duel-sonuc { text-align: center; margin-top: 8px; padding: 12px; border-radius: 16px; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.1); animation: pop .45s cubic-bezier(.2,1.6,.4,1) both; }
 .duel-sonuc .dostluk { font-size: 22px; font-weight: 900; color: #2f8a2a; margin-bottom: 4px; }
 .duel-sonuc b { display: block; font-size: 14px; } .duel-sonuc .costs { justify-content: center; margin: 6px 0; }
+/* v65: bina balonları küçük ve sade */
+.bb { padding: 2px 7px 2px 3px; gap: 3px; margin-left: -22px; font-size: 12px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,.25); }
+.bb b { font-size: 12.5px; } .bb img { width: 20px; height: 20px; }
+.bb:after { left: 16px; bottom: -6px; border-width: 5px; border-top-width: 6px; }
+.bb.depodolu { background: #e0473a; animation: none; padding: 2px 7px 2px 3px; } .bb.depodolu b { font-size: 11px; }
+.bb.insa { min-width: 54px; padding: 3px 6px; font-size: 10.5px; } .bb-bar { width: 46px; height: 6px; }
+.bb.bolge { font-size: 11px; opacity: .9; }
+.bubble { transform: scale(.78); transform-origin: 50% 100%; }
+/* joystick her şeyin üstünde: altındaki balonlara yanlışlıkla basılmasın */
+.joy { z-index: 40 !important; pointer-events: auto !important; touch-action: none; }
+body.panel-acik .joy, .joy.hidden { display: none !important; }
