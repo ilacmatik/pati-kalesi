@@ -601,3 +601,24 @@ b.iyi { color: #1f7a2a; }
 .gelis-liste i::after { content: '×'; margin: 0 2px 0 1px; }
 .nufus { pointer-events: auto; cursor: pointer; }
 .depo-grid .cost small { opacity: .6; font-size: 11px; margin-left: 1px; }
+
+/* v52 */
+.gelis-ipucu { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; background: #2f7a3a; color: #fff; font-style: normal; font-weight: 800; font-size: 14px; padding: 3px 12px 3px 3px; border-radius: 20px; border: 2px solid #b8f08a; }
+.gelis-ipucu img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+.takim-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; }
+.takim-slot { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border-radius: 14px; border: 2px dashed #d9c9a8; background: rgba(0,0,0,.03); font: inherit; color: inherit; min-height: 96px; justify-content: center; }
+.takim-slot.dolu { border: 2px solid #f2c14e; background: #fff8e0; }
+.takim-slot img { width: 54px; height: 54px; border-radius: 12px; object-fit: cover; }
+.takim-slot span { font-size: 26px; color: #c9b48a; }
+.takim-slot small { font-size: 11px; color: #8a6a3a; } .takim-slot b { font-size: 13px; }
+.takim-durum { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.takim-durum.takimda { background: #eaf8e0; box-shadow: 0 0 0 2px #7cc55a inset; }
+.ziyafet.aktif { background: #fff3c4; box-shadow: 0 0 0 2px #f2c14e inset; }
+.pazar-gunu { background: #fff0d6; box-shadow: 0 0 0 2px #f2a23c inset; }
+.sozlesme { background: #f3ecff; box-shadow: 0 0 0 2px #9b7fe0 inset; }
+.aile-canavar { display: flex; gap: 10px; align-items: center; }
+.aile-canavar img { width: 84px; height: 84px; border-radius: 16px; object-fit: cover; flex: none; }
+.aile-canavar > div { flex: 1; min-width: 0; }
+.aile-canavar.olu img { filter: grayscale(1); }
+.pbar.kirmizi i { background: linear-gradient(90deg, #ff6b5a, #c4322c); }
+.ekinler .btn[disabled] { opacity: .55; }

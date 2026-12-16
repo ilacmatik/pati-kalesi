@@ -1,13 +1,13 @@
 // Pati Kalesi — oyun döngüsü
 import * as THREE from 'three';
-import * as M from './models.js?v=51';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=51';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=51';
-import { ENEMY, RAID, REGIONS } from './data.js?v=51';
-import { Kingdom } from './kingdom.js?v=51';
-import { Gather } from './gather.js?v=51';
-import { Army } from './army.js?v=51';
-import { Visitors } from './visitors.js?v=51';
+import * as M from './models.js?v=52';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=52';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=52';
+import { ENEMY, RAID, REGIONS } from './data.js?v=52';
+import { Kingdom } from './kingdom.js?v=52';
+import { Gather } from './gather.js?v=52';
+import { Army } from './army.js?v=52';
+import { Visitors } from './visitors.js?v=52';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -316,10 +316,10 @@ export class Game {
   spawnMouse(kind, side, boss = false) {
     const st = ENEMY[kind], rig = st.model ? M.buildDog(kind) : st.fly ? M.buildCrow(kind) : st.dig ? M.buildMole() : st.dog ? M.buildDog(kind) : M.buildMouse(kind), p0 = this.paths[side][0];
     rig.root.position.set(p0.x + rnd(-.8, .8), 0, p0.z + rnd(-.8, .8)); this.scene.add(rig.root);
-    const hp = Math.round((boss ? 1000 : st.hp) * (1 + Math.min(this.raid?.n || 0, 20) * .04) * (1 + .12 * Math.max(0, (this.eco?.w.castle || 1) - 3)));
+    const hp = Math.round((boss ? 1000 : st.hp) * (1 + Math.min(this.raid?.n || 0, 20) * .04) * (1 + .12 * Math.max(0, (this.eco?.w.castle || 1) - 3)) * (this.eco?.zor || 1));
     const m = Object.assign(rig, {
       kind, st, side, hp, maxHp: hp, pos: rig.root.position, vel: V(), yaw: 0, pi: 1, state: 'walk', atkT: rnd(0, .8), flash: 0, squash: 0,
-      walk: rnd(0, 6), r: st.r || .3, slot: rnd(-1.05, 1.05), poke: 0, dead: false, boss: !!(boss || kind === 'kralbuldok' || kind === 'kurtkral'), hpEl: null, s0: (st.scale || 1) * VIS,
+      walk: rnd(0, 6), r: st.r || .3, slot: rnd(-1.05, 1.05), poke: 0, dead: false, boss: !!(boss || kind === 'kralbuldok' || kind === 'kurtkral' || kind === 'ejder' || kind === 'ayi'), hpEl: null, s0: (st.scale || 1) * VIS,
     });
     this.mice.push(m);
     if (st.fly || st.dig) this.makeRaider(m);
@@ -333,8 +333,10 @@ export class Game {
   updateMice(dt) {
     if (!dt) return;
     const TP = this.eco?.trapPower();
+    const drums = this.mice.filter((d) => !d.dead && d.st.aura);
     for (const m of this.mice) {
       if (m.dead) continue;
+      m.drum = 1; for (const d of drums) if (d !== m && Math.hypot(d.pos.x - m.pos.x, d.pos.z - m.pos.z) < 3.8) { m.drum = 1 + d.st.aura; break; }
       const st = m.st, g = this.gate(m.side), pts = this.paths[m.side];
       m.pos.addScaledVector(m.vel, dt); m.vel.multiplyScalar(Math.exp(-9 * dt));
       if (m.thief) { this.thiefMove(m, dt); continue; }
@@ -345,12 +347,12 @@ export class Game {
       const dx = tx - m.pos.x, dz = tz - m.pos.z, d = Math.hypot(dx, dz) || 1;
       let vx = 0, vz = 0;
       const rx = m.pos.x - g.cx, rz = m.pos.z - g.cz, dn = rx * g.nx + rz * g.nz, dtg = rx * g.tx + rz * g.tz;
-      const atGate = !this.over && m.pi >= pts.length && dn < 1.3 + m.r && Math.abs(dtg) < GATE_HALF + .8;
+      const reach = st.reach || 1.3, atGate = !this.over && m.pi >= pts.length - (st.reach ? 2 : 0) && dn < reach + m.r && Math.abs(dtg) < GATE_HALF + (st.reach ? 3 : .8);
       if (m.state === 'walk' && atGate) { m.state = 'atk'; if (this.breach) { this.makeThief(m); continue; } }
       if (m.state === 'atk' && !atGate) m.state = 'walk';
       const nearGate = TP && m.pi >= pts.length - 3 && dn < 4 && Math.abs(dtg) < GATE_HALF + 2.5;
       if (nearGate && TP.dps) { m.trapAcc = (m.trapAcc || 0) + TP.dps * dt; if (m.trapAcc >= 3) { const d0 = Math.floor(m.trapAcc); m.trapAcc -= d0; if (this.hurt(m, d0, V(g.cx, 0, g.cz), false, .05)) continue; } }
-      if (m.state === 'walk' && !this.over) { const sp0 = st.speed * (nearGate ? 1 - TP.slow : 1) * (m.slowF || 1); vx = dx / d * sp0; vz = dz / d * sp0; if (d < .15) vx = vz = 0; }
+      if (m.state === 'walk' && !this.over) { const sp0 = st.speed * (nearGate ? 1 - TP.slow : 1) * (m.slowF || 1) * (m.drum || 1); vx = dx / d * sp0; vz = dz / d * sp0; if (d < .15) vx = vz = 0; }
       for (const o of this.mice) {
         if (o === m || o.dead) continue;
         const ox = m.pos.x - o.pos.x, oz = m.pos.z - o.pos.z, od = Math.hypot(ox, oz), mm = m.r + o.r + .08;
@@ -424,6 +426,7 @@ export class Game {
   hurt(m, dmg, from, crit, kbScale) {
     if (m.st.dodge && kbScale < 1 && Math.random() < m.st.dodge) { this.floaters.spawn('Iska!', V(m.pos.x, 1.1 * Math.max(1, m.s0 * .9), m.pos.z), ''); return false; } // tilki savuşturur
     if (m.st.armor && kbScale < 1) dmg = Math.max(1, Math.round(dmg * m.st.armor));
+    if (m.st.rArmor && kbScale < 1) dmg = Math.max(1, Math.round(dmg * m.st.rArmor));
     m.hp -= dmg; m.flash = .09; m.squash = .18;
     const dx = m.pos.x - from.x, dz = m.pos.z - from.z, d = Math.hypot(dx, dz) || 1;
     const kb = (crit ? 6.5 : 4.6) * kbScale * m.st.kb * (m.boss ? .12 : 1); m.vel.x += dx / d * kb; m.vel.z += dz / d * kb;

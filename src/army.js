@@ -1,7 +1,7 @@
 // Pati Kalesi — savaşçı kediler: saldırıda kapıdan çıkıp kendi kendilerine savaşırlar
 import * as THREE from 'three';
-import { merge, P, C, S, B as BX, K, vcMat, mesh, buildCat } from './models.js?v=51';
-import { UNITS, ENEMY } from './data.js?v=51';
+import { merge, P, C, S, B as BX, K, vcMat, mesh, buildCat } from './models.js?v=52';
+import { UNITS, ENEMY } from './data.js?v=52';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -110,7 +110,7 @@ export const Army = {
         if (s.cd <= 0) {
           s.cd = U.cd * rnd(.9, 1.1); s.atk = .3;
           const dmg = Math.max(1, Math.round(s.st.dmg * (U.vs[target.kind] || 1) * Math.sqrt(s.rep)));
-          if (U.range > 2) this.shoot(s, target, dmg); else { this.hurt(target, dmg, s.pos, Math.random() < .12, 1); this.sfx.play('hit', .1); }
+          if (U.range > 2) this.shoot(s, target, dmg); else { this.hurt(target, dmg, s.pos, Math.random() < .12, 1); this.sfx.play('hit', .1); if (target.st.thorns) this.soldierHurt(s, target.st.thorns); }
         }
       }
       s.atk = Math.max(0, s.atk - dt);

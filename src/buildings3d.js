@@ -1,6 +1,6 @@
 // Pati Kalesi — krallık binaları, işçi kediler, inek, at arabası (hepsi kodla)
 import * as THREE from 'three';
-import { merge, P, S, C, B, K, Cap, T, vcMat, mesh, buildCat, rockGeo, treeGeo, COL, blobShadow } from './models.js?v=51';
+import { merge, P, S, C, B, K, Cap, T, vcMat, mesh, buildCat, rockGeo, treeGeo, COL, blobShadow } from './models.js?v=52';
 
 const MAT = vcMat();
 const grp = (x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); return g; };
@@ -25,7 +25,7 @@ function patchTex(kind) {
   for (let i = 0; i < 260; i++) { const a = r() * 6.28, d = r() * 100, px = 128 + Math.cos(a) * d, py = 128 + Math.sin(a) * d; x.fillStyle = `rgba(${col.map((v) => v + (r() < .5 ? -30 : 25))},${.35 * (1 - d / 120)})`; x.beginPath(); x.ellipse(px, py, 2 + r() * 6, 1.5 + r() * 4, r() * 3, 0, 6.28); x.fill(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return (_patch[kind] = t);
 }
-const GROUND = { kmaden: 'tas', firin: 'tas', iksir: 'toprak', anit: 'tas', banka: 'tas', liman: 'kum', salon: 'tas', zindan: 'tas', demir: 'tas', kisla: 'kum', okcu: 'toprak', topcu: 'toprak', akademi: 'tas', revir: 'kum', tarla: 'toprak', oduncu: 'toprak', tasocagi: 'tas', ahir: 'toprak', pazar: 'kum', balikci: 'kum', depo: 'kum', kedievi: 'kum', suthane: 'tas', yardimci: 'kum', kule: 'kum' };
+const GROUND = { kasap: 'tas', gozlem: 'tas', kmaden: 'tas', firin: 'tas', iksir: 'toprak', anit: 'tas', banka: 'tas', liman: 'kum', salon: 'tas', zindan: 'tas', demir: 'tas', kisla: 'kum', okcu: 'toprak', topcu: 'toprak', akademi: 'tas', revir: 'kum', tarla: 'toprak', oduncu: 'toprak', tasocagi: 'tas', ahir: 'toprak', pazar: 'kum', balikci: 'kum', depo: 'kum', kedievi: 'kum', suthane: 'tas', yardimci: 'kum', kule: 'kum' };
 let _tuft;
 export function groundPatch(t, size) {
   const g = grp(), s = size * 2.6;
@@ -124,6 +124,26 @@ const BUILD = {
     p.push(P(S(.12, 6, 4), 0xf08a2c, [-.6, .85, .1]), P(S(.12, 6, 4), 0xf08a2c, [-.4, .85, .2]), P(S(.14, 8, 6), 0x6fbf4a, [0, .86, .1]), P(S(.14, 8, 6), 0x7fcf5a, [.2, .86, .25]), P(C(.15, .15, .14, 10), 0xffe08a, [.7, .86, .1]));
     p.push(...crate(1.5, .6), ...crate(-1.5, .6), ...flag(-1.4, -.6, 2.2, 0xf2c14e));
     if (lv > 1) p.push(...barrel(1.5, -.3), ...sack(-1.5, -.1));
+    return M(p);
+  },
+  kasap(lv) {
+    const p = house(1.9, 1.5, 1.15, 0xf3dcb4, 0xb8342a, { windows: [-1], base: 0x9a9088 });
+    // kırmızı-beyaz tente, çengelde etler, kütük tezgah
+    for (let i = 0; i < 6; i++) p.push(P(B(.32, .05, .6), i % 2 ? 0xffffff : 0xd9343c, [-.8 + i * .32, 1.15, 1.0], [.45, 0, 0]));
+    p.push(P(B(1.9, .05, .05), 0x6e4325, [0, 1.0, 1.25]));
+    for (const x of [-.55, -.1, .35]) p.push(P(C(.01, .01, .18, 4), 0x9298a2, [x, .9, 1.25]), P(Cap(.09, .16), 0xd9636a, [x, .7, 1.25]), P(S(.05, 6, 4), 0xf6efe2, [x, .58, 1.25]));
+    p.push(P(C(.32, .36, .5, 10), 0x8a5a35, [1.25, .25, .95]), P(C(.33, .33, .02, 10), 0xe8c79a, [1.25, .51, .95]), P(B(.3, .02, .12), 0xc9ccd2, [1.25, .54, .95], [0, .5, 0]));
+    if (lv >= 2) p.push(...flag(-1.1, -.8, 1.9, 0xd9343c));
+    if (lv >= 3) p.push(P(S(.12, 8, 6), COL.gold, [0, 2.15, 0]));
+    return M(p);
+  },
+  gozlem(lv) {
+    const p = [P(C(1.2, 1.3, .2, 16), 0x8e909a, [0, .1, 0]), P(C(.85, .95, 1.8, 14), 0x3a3f6a, [0, 1.1, 0]), P(T(.9, .05, 6, 20), COL.gold, [0, 2.0, 0], [Math.PI / 2, 0, 0])];
+    p.push(P(new THREE.SphereGeometry(.92, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), 0xe8ecf6, [0, 2.0, 0]), P(B(.25, .9, .05), 0x1b1f45, [0, 2.35, .8], [-.6, 0, 0]));
+    p.push(P(C(.13, .18, 1.3, 10), 0xc9a24a, [0, 2.8, .45], [-.9, 0, 0]), P(C(.2, .2, .08, 10), 0x7fe3ff, [0, 3.25, .98], [-.9, 0, 0]));
+    p.push(P(B(.45, .7, .05), 0x1b1f45, [0, .55, .9]));
+    for (let i = 0; i < 5; i++) { const a = i * 1.26; p.push(P(K(.06, .16, 5), 0xffe27a, [Math.cos(a) * 1.1, .4 + (i % 2) * .2, Math.sin(a) * 1.1])); }
+    if (lv >= 3) p.push(P(S(.12, 8, 6), COL.gold, [0, 2.95, 0]));
     return M(p);
   },
   ahir(lv) {
@@ -263,7 +283,7 @@ const BUILD = {
     return M(p);
   },
 };
-export const BUILD_SIZE = { kedievi: 1.1, depo: 1.5, oduncu: 1.3, tasocagi: 1.4, balikci: 1.2, tarla: 1.8, pazar: 1.3, ahir: 1.6, suthane: 1.3, yardimci: 1.2, kule: .8, demir: 1.4, kisla: 1.6, okcu: 1.6, topcu: 1.5, akademi: 1.5, revir: 1.3, salon: 1.6, zindan: 1.2, firin: 1.3, iksir: 1.2, anit: 1.4, banka: 1.4, liman: 1.6, kmaden: 1.4 };
+export const BUILD_SIZE = { kasap: 1.3, gozlem: 1.3, kedievi: 1.1, depo: 1.5, oduncu: 1.3, tasocagi: 1.4, balikci: 1.2, tarla: 1.8, pazar: 1.3, ahir: 1.6, suthane: 1.3, yardimci: 1.2, kule: .8, demir: 1.4, kisla: 1.6, okcu: 1.6, topcu: 1.5, akademi: 1.5, revir: 1.3, salon: 1.6, zindan: 1.2, firin: 1.3, iksir: 1.2, anit: 1.4, banka: 1.4, liman: 1.6, kmaden: 1.4 };
 export const BUILD_ROT = { balikci: Math.PI, tarla: 0, ahir: 0 };
 
 // 2.5D: Flow'dan çizilmiş bina görselleri (seviye kademesine göre). Olmayan binalar 3D modelle kalır.
@@ -323,6 +343,9 @@ export function keepMesh(level) {
 const CROP = {
   havuc: () => merge([P(K(.07, .28, 6), 0xf08a2c, [0, .05, 0], [Math.PI, 0, 0]), P(K(.06, .2, 5), 0x5fae3a, [0, .28, 0]), P(K(.05, .18, 5), 0x6fbe4a, [.05, .26, 0], [0, 0, -.4])]),
   marul: () => merge([P(S(.17, 8, 6), 0x6fbf4a, [0, .14, 0], [0, 0, 0], [1, .75, 1]), P(S(.12, 8, 6), 0x9fdf6a, [0, .2, 0], [0, 0, 0], [1, .7, 1])]),
+  bugday: () => merge([-.06, 0, .06].flatMap((x, i) => [P(C(.012, .015, .42, 4), 0xd9b24a, [x, .21, i * .03 - .03], [0, 0, x]), P(Cap(.03, .1), 0xe8c55a, [x * 1.5, .46, i * .03 - .03], [0, 0, x])])),
+  misir: () => merge([P(C(.025, .03, .6, 5), 0x5fae3a, [0, .3, 0]), P(K(.07, .35, 5), 0x6fbe4a, [.08, .35, 0], [0, 0, -.6]), P(K(.07, .35, 5), 0x6fbe4a, [-.08, .4, 0], [0, 0, .6]), P(Cap(.05, .14), 0xf2c14e, [.07, .42, .03], [0, 0, -.3])]),
+  cilek: () => merge([P(S(.15, 8, 6), 0x4f9e3a, [0, .1, 0], [0, 0, 0], [1, .55, 1]), P(S(.045, 6, 4), 0xe0303a, [.09, .08, .05]), P(S(.045, 6, 4), 0xe0303a, [-.07, .07, -.06]), P(S(.04, 6, 4), 0xe0303a, [.02, .09, -.1])]),
 };
 const _cropGeo = {};
 export function cropField(kind, lv) {

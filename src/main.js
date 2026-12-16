@@ -1,14 +1,14 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=51';
-import { Panels } from './panels.js?v=51';
-import { RAID, ENEMY } from './data.js?v=51';
-import { castleName } from './levels.js?v=51';
-import { fmtTime } from './economy.js?v=51';
-import { Sfx } from './audio.js?v=51';
-import { Save } from './save.js?v=51';
-import { startOnline } from './online.js?v=51';
+import { Game } from './game.js?v=52';
+import { Panels } from './panels.js?v=52';
+import { RAID, ENEMY, UNITS } from './data.js?v=52';
+import { castleName } from './levels.js?v=52';
+import { fmtTime } from './economy.js?v=52';
+import { Sfx } from './audio.js?v=52';
+import { Save } from './save.js?v=52';
+import { startOnline } from './online.js?v=52';
 
-export const SURUM = 'v51';
+export const SURUM = 'v52';
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -53,11 +53,11 @@ const ui = {
   },
   panned() { panned = true; ui.movedOnce(); },
   // saldırı başında gelen düşmanlar: Flow'daki gerçek karakter resimleri ekrana çıkar, sonra gider
-  showcase(title, list) {
+  showcase(title, list, tip) {
     const el = $('gelis'); clearTimeout(ui._gt);
     const main = list[0], rest = list.slice(1, 4);
     el.innerHTML = `<div class="gelis-sahne">${rest.map((q, i) => `<img class="yan y${i}" src="img/g-${q.k}.webp" alt="">`).join('')}<img class="ana" src="img/g-${main.k}.webp" alt=""></div>
-      <b>${title}</b><div class="gelis-liste">${list.map((q) => `<span><img src="${ENEMY[q.k].img || `img/g-${q.k}.webp`}" alt=""><i>${q.n}</i>${ENEMY[q.k].ad}</span>`).join('')}</div>`;
+      <b>${title}</b><div class="gelis-liste">${list.slice(0, 6).map((q) => `<span><img src="${ENEMY[q.k].img || `img/g-${q.k}.webp`}" alt=""><i>${q.n}</i>${ENEMY[q.k].ad}</span>`).join('')}${list.length > 6 ? `<span>+${list.length - 6} çeşit daha</span>` : ''}</div>${tip ? `<em class="gelis-ipucu"><img src="${UNITS[tip].img}" alt="">İpucu: ${UNITS[tip].ad} iyi gelir</em>` : ''}`;
     el.classList.remove('hidden'); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
     ui._gt = setTimeout(() => el.classList.add('hidden'), 3200);
   },

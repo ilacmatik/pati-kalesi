@@ -14,9 +14,16 @@ export const RES = {
   demir: { ad: 'Demir', img: 'img/r-demir.png', deger: 10, use: 'Topçu, yüksek seviye yükseltmeler' },
   kek: { ad: 'Havuçlu Kek', img: 'img/r-kek.png', fiyat: 30, from: 'firin', use: 'Fırın\'da pişer (2 süt + 3 havuç). Siparişlerde çok değerli, pazarda iyi satar.' },
   borek: { ad: 'Balıklı Börek', img: 'img/r-borek.png', fiyat: 45, from: 'firin', use: 'Fırın\'da pişer (3 balık + 1 peynir). Siparişlerde çok değerli, pazarda iyi satar.' },
+  et: { ad: 'Et', img: 'img/r-et.png', fiyat: 8, from: 'kasap', use: 'Kasap\'ta hazırlanır. Ziyafetlerin ve kahraman yemeklerinin başı.' },
+  bugday: { ad: 'Buğday', img: 'img/r-bugday.png', fiyat: 3, from: 'tarla', use: 'Tarlada yetişir (kale 4. seviyede açılır). Fırında ekmek ve pasta olur.' },
+  misir: { ad: 'Mısır', img: 'img/r-misir.png', fiyat: 4, from: 'tarla', use: 'Tarlada yetişir. Kedi Sofrası\'nın vazgeçilmezi, pazarda iyi gider.' },
+  cilek: { ad: 'Çilek', img: 'img/r-cilek.png', fiyat: 7, from: 'tarla', use: 'Tarlada yavaş yetişir. Çilekli pastanın sırrı.' },
+  ekmek: { ad: 'Köy Ekmeği', img: 'img/r-ekmek.png', fiyat: 16, from: 'firin', use: 'Fırında pişer (4 buğday). Ziyafetlerde ve siparişlerde.' },
+  pasta: { ad: 'Çilekli Pasta', img: 'img/r-pasta.png', fiyat: 70, from: 'firin', use: 'Fırında pişer (3 çilek + 2 süt + 2 buğday). En değerli ürün: Büyük Şölen ister.' },
+  yildiz: { ad: 'Yıldız Tozu', img: 'img/r-yildiz.png', deger: 120, from: 'gozlem', use: 'Gözlemevi\'nde toplanır. Yıldız Kalesi çağından sonra kale ve en üst seviye yükseltmeleri ister.' },
   kristal: { ad: 'Kristal', img: 'img/r-kristal.png', deger: 40, from: 'kmaden', use: 'Kristal Madeni\'nde çıkar. Saray çağından sonra kale yükseltmeleri ister.' },
 };
-export const GOODS = ['havuc', 'marul', 'balik', 'sut', 'peynir', 'yogurt', 'kek', 'borek'];
+export const GOODS = ['havuc', 'marul', 'balik', 'sut', 'peynir', 'yogurt', 'kek', 'borek', 'et', 'bugday', 'misir', 'cilek', 'ekmek', 'pasta'];
 // Pazar takası: AoE gibi; aldıkça fiyat artar, sattıkça düşer, zamanla normale döner
 export const TRADE = ['odun', 'tas', 'demir', ...GOODS];
 export const MKT = { lot: 10, buyMul: 1.6, step: .04, min: .4, max: 3, back: .97 };
@@ -60,9 +67,9 @@ export const B = {
     lv: [{ cost: { konserve: 10 }, time: 12 }, { cost: { konserve: 50, odun: 30 }, time: 60 }, { cost: { konserve: 150, odun: 80, tas: 40 }, time: 180, castle: 2 }],
   },
   tarla: {
-    ad: 'Tarla', img: 'img/b-tarla.jpg', castle: 1, worker: 'ciftci', farm: true,
-    desc: 'Havuç ve marul ek: askerlerin yemeği, pazarda da satılır. Çiftçi kedi varsa kendisi hasat edip yeniden eker.',
-    crops: { havuc: { time: 60, yield: [5, 8, 12] }, marul: { time: 100, yield: [8, 12, 18] } },
+    ad: 'Tarla', img: 'img/b-tarla.jpg', castle: 1, worker: 'ciftci', farm: true, extra: { 4: 1, 6: 1, 8: 1 },
+    desc: 'Havuç ve marul ek; kale büyüdükçe buğday, mısır ve çilek de açılır. Kale 4, 6 ve 8. seviyelerde birer tarla hakkı daha gelir. Çiftçi kedi varsa kendisi hasat edip yeniden eker.',
+    crops: { havuc: { time: 60, yield: [5, 8, 12] }, marul: { time: 100, yield: [8, 12, 18] }, bugday: { time: 120, yield: [10, 15, 22], castle: 4 }, misir: { time: 150, yield: [8, 12, 18], castle: 6 }, cilek: { time: 220, yield: [5, 8, 12], castle: 8 } },
     slots: [1, 1, 1], buf: [60, 120, 240],
     lv: [{ cost: { konserve: 20, odun: 10 }, time: 20 }, { cost: { konserve: 60, odun: 40 }, time: 70 }, { cost: { konserve: 160, odun: 90, tas: 40 }, time: 200, castle: 2 }],
   },
@@ -113,6 +120,18 @@ export const B = {
     prod: { res: 'demir', every: [30, 25, 21] }, slots: [1, 2, 2], buf: [30, 60, 120],
     lv: [{ cost: { konserve: 300, odun: 200, tas: 150 }, time: 180 }, { cost: { konserve: 500, odun: 300, tas: 250 }, time: 400 }, { cost: { konserve: 900, odun: 500, tas: 400 }, time: 900 }],
   },
+  kasap: {
+    ad: 'Kasap', img: 'img/b-kasap.jpg', castle: 4, worker: 'sutcu', needs: 'ahir',
+    desc: 'Ahırdaki besi danalarından et hazırlar. Et; ziyafetlerin, kahraman yemeklerinin ve siparişlerin başıdır.',
+    prod: { res: 'et', every: [40, 32, 26] }, slots: [1, 2, 2], buf: [20, 40, 80],
+    lv: [{ cost: { konserve: 900, odun: 400, tas: 300 }, time: 600 }, { cost: { konserve: 1500, odun: 650, tas: 500 }, time: 1200 }, { cost: { konserve: 2400, odun: 1000, tas: 800, demir: 60 }, time: 2400 }],
+  },
+  gozlem: {
+    ad: 'Gözlemevi', img: 'img/b-gozlem.jpg', castle: 25, worker: 'madenci',
+    desc: 'Gece gökyüzünden düşen yıldız tozunu toplar. Yıldız Kalesi çağından sonra kale yükseltmeleri yıldız tozu ister.',
+    prod: { res: 'yildiz', every: [90, 75, 62] }, slots: [1, 2, 2], buf: [10, 20, 40],
+    lv: [{ cost: { konserve: 4e6, odun: 8e5, tas: 8e5, demir: 6e4, kristal: 3000 }, time: 4 * 3600 }, { cost: { konserve: 6e6, odun: 1.2e6, tas: 1.2e6, demir: 9e4, kristal: 4500 }, time: 6 * 3600 }, { cost: { konserve: 9e6, odun: 1.8e6, tas: 1.8e6, demir: 1.3e5, kristal: 6500 }, time: 8 * 3600 }],
+  },
   kmaden: {
     ad: 'Kristal Madeni', img: 'img/b-kmaden.jpg', castle: 10, worker: 'madenci', region: 'kristal',
     desc: 'Mağaranın derinliklerinden parlak kristal çıkarır. Saray çağından sonra kale yükseltmeleri kristal ister.',
@@ -137,7 +156,7 @@ export const B = {
   firin: {
     ad: 'Fırın', img: 'img/b-firin.jpg', castle: 3, worker: 'sutcu', needs: 'suthane',
     desc: 'Havuçlu kek ve balıklı börek pişirir: siparişlerin ve pazarın en değerli ürünleri.',
-    craft: { kek: { in: { sut: 2, havuc: 3 }, time: 90 }, borek: { in: { balik: 3, peynir: 1 }, time: 140 } }, slots: [1, 1, 1], buf: [10, 20, 40],
+    craft: { kek: { in: { sut: 2, havuc: 3 }, time: 90 }, borek: { in: { balik: 3, peynir: 1 }, time: 140 }, ekmek: { in: { bugday: 4 }, time: 70 }, pasta: { in: { cilek: 3, sut: 2, bugday: 2 }, time: 200 } }, slots: [1, 1, 1], buf: [10, 20, 40],
     lv: [{ cost: { konserve: 600, odun: 300, tas: 250 }, time: 400 }, { cost: { konserve: 1000, odun: 500, tas: 400 }, time: 900 }, { cost: { konserve: 1700, odun: 800, tas: 650, demir: 40 }, time: 1800 }],
   },
   iksir: {
@@ -191,7 +210,7 @@ export const SLOTS = {
   kule: [[5.2, -7.2, 1], [-0.7, -7.2, 1], [7.7, 4.8, 1], [-7.9, -2.2, 2], [10.3, -8.0, 2], [-11.9, -11.5, 3], [5.6, -12.0, 3]],
   // güney: güvenli üretim alanı (fareler buradan gelmez). Birden çok yer = oyuncu seçer
   balikci: [[-.6, 11.2, 1], [8.6, 9.8, 1], [-6, 38.5, 2, 'gol']],
-  tarla: [[-5.6, 17.6, 1], [-11.5, 25.5, 1], [2.5, 27.5, 1], [9, 37, 2, 'gol']],
+  tarla: [[-5.6, 17.6, 1], [-11.5, 25.5, 1], [2.5, 27.5, 1], [9, 37, 2, 'gol'], [-3, 31.5, 4], [12, 32, 6], [21, 33, 8]],
   oduncu: [[-13.5, 19.5, 1], [-20, 23, 1], [-8.5, 30, 1], [-33, 21, 1, 'orman']],
   pazar: [[4.5, 21.8, 1], [12.5, 25.8, 1]],
   tasocagi: [[17.8, 8.6, 1], [24, 15, 1], [33, 33, 2, 'dag']],
@@ -212,6 +231,8 @@ export const SLOTS = {
   iksir: [[23.5, 9, 3]],
   liman: [[1.5, 37.5, 3, 'gol']],
   kmaden: [[-34, -27, 10, 'kristal']],
+  kasap: [[-22, 30.5, 4]],
+  gozlem: [[5.5, 15.5, 25]],
 };
 // kale içi merkezdeki ana yapı (dokununca Kale paneli)
 export const KEEP = { x: 1.2, z: -1.2 }; // kalenin merkezindeki ana yapı
@@ -239,6 +260,14 @@ export const ENEMY = {
     desc: 'Çok çevik: kulelerin ve okların her 10 atışından 4\'ünü savuşturur. Kılıçla vurmak daha kolay.' },
   kartal: { ad: 'Dağ Kartalı', hp: 110, speed: 2.8, dmg: 9, cd: 1.1, drop: 4, kb: .6, from: 22, every: 8, r: .5, fly: true, scale: 1.5, img: 'img/d-kartal.jpg',
     desc: 'Kuzgunların büyük ağabeyi: duvarların üstünden süzülüp depoya iner. Havadayken sadece kuleler ve okçular vurabilir.' },
+  sapanci: { ad: 'Sapancı Fare', hp: 28, speed: 1.7, dmg: 5, cd: 1.7, drop: 1, kb: 1, from: 10, every: 6, reach: 4.2, img: 'img/d-sapanci.jpg',
+    desc: 'Uzaktan taş atar: kapıya yaklaşmadan durup sapanla vurur. Kılıçlılar ve kral koşup yakalamalı.' },
+  davulcu: { ad: 'Davulcu Fare', hp: 55, speed: 1.5, dmg: 2, cd: 1.4, drop: 2, kb: .9, from: 14, every: 11, aura: .35, img: 'img/d-davulcu.jpg',
+    desc: 'Davulunu çaldıkça yanındaki düşmanlar %35 hızlanır. Önce onu düşür, çete dağılsın!' },
+  kirpi: { ad: 'Kirpi Kalkancı', hp: 120, speed: 1.3, dmg: 7, cd: 1.2, drop: 3, kb: .5, from: 20, every: 10, r: .42, model: true, rArmor: .3, thorns: 3, img: 'img/d-kirpi.jpg',
+    desc: 'Oklar ve kule yumakları dikenlerine takılır (sadece %30 hasar). Kılıçla ve kralla vur ama dikenleri biraz acıtır.' },
+  ayi: { ad: 'Boz Ayı Reis', hp: 1400, speed: 1.1, dmg: 28, cd: 1.5, drop: 12, kb: .15, r: .62, scale: 1.9, armor: .7, model: true, from: 26, img: 'img/d-ayi.jpg',
+    desc: 'Çetelerin reisi! Zırhlı ve çok dayanıklı, arkasından bütün bir çete getirir. Topçular ve kahramanlar şart.' },
   ejder: { ad: 'Kertenkele Ejder', hp: 9000, speed: .85, dmg: 70, cd: 1.6, drop: 40, kb: .05, boss: true, r: .9, scale: 2.5, armor: .6, model: true, img: 'img/d-ejder.jpg',
     desc: 'Dağların ötesinden gelen dev kertenkele! Her 40. saldırıda ve Sonsuz Kule\'nin tepesinde bekler. Bütün ordun ve kahramanların gerekir.' },
 };
@@ -256,13 +285,27 @@ export const RAID = {
   wolfBoss: (n, castle) => n % 25 === 24 && castle >= 5,
   reward: (n, castle = 1) => Math.round((10 + 12 * castle) * (1 + Math.min(n, 30) * .03)),
   steal: 6,                                    // kapı kırılınca her farenin depodan çaldığı adet
+  // çeteler: kale büyüdükçe beklenmedik gruplar; zorluk arttıkça kalabalıklaşır
+  gangs: {
+    kazici: { ad: 'Kazıcılar Çetesi', castle: 4, list: { kostebek: 4, rakun: 2 }, tip: 'kalkanli' },
+    hirsiz: { ad: 'Hırsız Çetesi', castle: 5, list: { rakun: 3, tilki: 3, davulcu: 1 }, tip: 'kilicli' },
+    hava: { ad: 'Hava Akını', castle: 6, list: { kuzgun: 6, kartal: 2 }, tip: 'okcu' },
+    zirh: { ad: 'Zırhlı Kol', castle: 7, list: { buldok: 3, kirpi: 3, sapanci: 4, davulcu: 1 }, tip: 'kilicli' },
+    reis: { ad: 'Ayı Reis Çetesi', castle: 9, list: { ayi: 1, kopek: 6, sapanci: 3, davulcu: 2 }, tip: 'topcu' },
+  },
+  // hangi düşmana hangi asker iyi gelir (uyarıda gösterilir)
+  counter: { kartal: 'okcu', kuzgun: 'okcu', davulcu: 'okcu', mizrakci: 'okcu', kirpi: 'kilicli', tilki: 'kilicli', sapanci: 'kilicli', kopek: 'kilicli', buldok: 'kalkanli', rakun: 'kalkanli', kostebek: 'kalkanli', ayi: 'topcu', kaptan: 'topcu', kralbuldok: 'topcu', kurtkral: 'topcu', ejder: 'topcu' },
+  // akıllı zorluk: kolay kazanırsan artar, kapı kırılırsa azalır
+  zor: { min: .7, max: 6, up: 1.07, upBig: 1.12, down: .86 },
 };
 export const xpNeed = (lvl) => 50 + lvl * 40;
 
 // Her binanın kısa "ne işe yarar" açıklaması (İnşa kartlarında)
 export const WHAT = {
   kmaden: 'Kristal çıkarır.',
-  firin: 'Kek ve börek pişirir.',
+  firin: 'Kek, börek, ekmek ve pasta pişirir.',
+  kasap: 'Et hazırlar: ziyafetlerin başı.',
+  gozlem: 'Yıldız tozu toplar.',
   iksir: 'Güçlendirme iksirleri demler.',
   anit: 'Kalıcı bonus veren dev heykel.',
   banka: 'Konserveye faiz işletir.',
@@ -348,21 +391,25 @@ export const ERAS = [
   { from: 10, ad: 'Saray', img: 'img/kale-saray.jpg' },
   { from: 15, ad: 'İmparatorluk Kalesi', img: 'img/kale-imparator.jpg' },
   { from: 20, ad: 'Kristal Kale', img: 'img/kale-kristal.jpg' },
+  { from: 30, ad: 'Yıldız Kalesi', img: 'img/kale-kristal.jpg' },
+  { from: 40, ad: 'Gök Sarayı', img: 'img/kale-kristal.jpg' },
+  { from: 55, ad: 'Efsane Kale', img: 'img/kale-kristal.jpg' },
+  { from: 70, ad: 'Ebedi Taht', img: 'img/kale-kristal.jpg' },
 ];
-export const MAX_CASTLE = 50, MAX_LV = 30;
+export const MAX_CASTLE = 100, MAX_LV = 60;
 // 4. seviyeden sonra sırayla istenen binalar (Kingshot gibi: kale seviyesi binaları zorlar)
 export const ROTATE_REQ = ['oduncu', 'tasocagi', 'akademi', 'okcu', 'demir', 'revir', 'topcu', 'salon', 'tarla', 'pazar', 'ahir'];
 
 // ---------------- Ordu ----------------
 export const UNITS = {
   kilicli: { ad: 'Kılıçlı Kedi', img: 'img/u-kilicli.jpg', hp: 60, dmg: 9, range: 1.1, speed: 2.6, cd: .9, cost: { konserve: 8, odun: 4, havuc: 3 }, time: 8,
-    vs: { kopek: 1.5, buldok: .7 }, desc: 'Köpeklere karşı güçlü, zırhlı buldoka karşı zayıf.' },
+    vs: { kopek: 1.5, buldok: .7, kirpi: 1.6, sapanci: 1.5, tilki: 1.4, davulcu: 1.3 }, desc: 'Köpeklere, kirpilere, sapancılara ve tilkilere karşı güçlü; zırhlı buldoka karşı zayıf.' },
   kalkanli: { ad: 'Kalkanlı Kedi', img: 'img/u-kalkanli.jpg', hp: 150, dmg: 5, range: 1.1, speed: 2.0, cd: 1.1, cost: { konserve: 10, odun: 6, tas: 4, marul: 3 }, time: 12,
-    vs: { buldok: 1.3, kilicli: 1.2, kostebek: 1.3 }, tank: true, desc: 'Çok dayanıklı, düşmanları üstüne çeker. Buldoklara karşı iyi.' },
+    vs: { buldok: 1.3, kilicli: 1.2, kostebek: 1.3, rakun: 1.3, ayi: 1.2 }, tank: true, desc: 'Çok dayanıklı, düşmanları üstüne çeker. Buldok, rakun ve köstebeğe karşı iyi.' },
   okcu: { ad: 'Okçu Kedi', img: 'img/u-okcu.jpg', hp: 40, dmg: 7, range: 6, speed: 2.4, cd: 1.2, cost: { konserve: 8, odun: 8, havuc: 2, marul: 1 }, time: 10,
-    vs: { mizrakci: 1.4, kilicli: 1.4, kuzgun: 1.6, kopek: .7, buldok: .5 }, desc: 'Uzaktan vurur. Farelere ve uçan kuzgunlara karşı çok iyi, zırha karşı zayıf.' },
+    vs: { mizrakci: 1.4, kilicli: 1.4, kuzgun: 1.6, kartal: 1.6, sapanci: 1.3, davulcu: 1.4, kopek: .7, buldok: .5 }, desc: 'Uzaktan vurur. Farelere, davulculara ve uçan kuzgun ile kartallara karşı çok iyi; zırha ve kirpiye karşı zayıf.' },
   topcu: { ad: 'Topçu Kedi', img: 'img/u-topcu.jpg', hp: 50, dmg: 22, range: 8, speed: 1.6, cd: 3, splash: 1.3, cost: { konserve: 25, odun: 15, demir: 4, balik: 4 }, time: 30,
-    vs: { kaptan: 2, kralbuldok: 2, kurtkral: 2, buldok: 1.3, kopek: .6 }, desc: 'Yumak mancınığı: kalabalığa ve bosslara büyük hasar.' },
+    vs: { kaptan: 2, kralbuldok: 2, kurtkral: 2, ayi: 2, ejder: 2, buldok: 1.3, kirpi: 1.3, kopek: .6 }, desc: 'Yumak mancınığı: kalabalığa, ayı reise ve bosslara büyük hasar.' },
 };
 
 // ---------------- Akademi araştırmaları ----------------
@@ -557,6 +604,13 @@ export const PRESTIGE = {
 };
 
 // ---------------- İksirler (30 dk) ----------------
+// Ziyafet: işlenmiş ürünler yenir, kediler coşar (Whiteout'taki ısı/moral gibi)
+export const FEASTS = {
+  sofra: { ad: 'Kedi Sofrası', img: 'img/i-ziyafet.png', castle: 4, cost: { et: 8, ekmek: 4, misir: 6 }, dur: 3600, prod: .25, desc: '1 saat bütün üretim +%25' },
+  solen: { ad: 'Büyük Şölen', img: 'img/i-ziyafet.png', castle: 8, cost: { et: 20, pasta: 4, borek: 4, kek: 4 }, dur: 7200, prod: .4, army: .15, desc: '2 saat üretim +%40, askerler +%15 güçlü' },
+};
+// Pazar sözleşmesi: toptancı belli bir ürünü toplu ister, iyi öder
+export const CONTRACT = { mul: 2.2, hours: 6, wait: 1800, share: .35 };
 export const POTIONS = {
   bereket: { ad: 'Bereket İksiri', img: 'img/i-iksir-bereket.png', desc: 'Bütün üretim ×2', in: { marul: 30, peynir: 6 }, time: 300, dur: 1800 },
   ceviklik: { ad: 'Çeviklik İksiri', img: 'img/i-iksir-ceviklik.png', desc: 'Asker eğitimi ×2 hızlı', in: { havuc: 30, yogurt: 10 }, time: 300, dur: 1800 },

@@ -1,8 +1,8 @@
 // Dünya: zemin, fare yolları, seviyeyle büyüyen kale (3 kapı + kedi kapısı), bahçe süsleri
 import * as THREE from 'three';
-import { merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=51';
+import { merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=52';
 const BX = B;
-import { SLOTS, REGIONS } from './data.js?v=51';
+import { SLOTS, REGIONS } from './data.js?v=52';
 
 // Kale seviyeleri: güney duvarı (tezgah tarafı) sabit, diğer kenarlar genişler
 export const LEVELS = [
@@ -68,6 +68,10 @@ const PAL = [
   { w: [0xefe9dc, 0xf5f0e4, 0xe6dfd0], t: 0xd9b24a, r: 0x2f8fa0, f: 0x2f8fa0, d: 0x8a5a35, b: 0xd9b24a },
   { w: [0x5d5e6c, 0x666776, 0x55566a], t: 0xd9b24a, r: 0x8a1e2a, f: 0xd9b24a, d: 0x3a2412, b: 0xd9b24a },
   { w: [0xbfe6ff, 0xcdeeff, 0xb2ddf7], t: 0x7fc8f0, r: 0x6a5acd, f: 0x7fe3ff, d: 0x5a7fa8, b: 0x7fc8f0 },
+  { w: [0x2c3264, 0x353c74, 0x272c58], t: 0xf2c14e, r: 0x1b1f45, f: 0xffe27a, d: 0x2a2140, b: 0xf2c14e }, // Yıldız Kalesi
+  { w: [0xf7f8fc, 0xffffff, 0xeef0f6], t: 0x8fd0ff, r: 0x3b7fd6, f: 0xffffff, d: 0x9fb4cc, b: 0xf2c14e }, // Gök Sarayı
+  { w: [0x2a2226, 0x342a2e, 0x221b1e], t: 0xd94a2a, r: 0x8a1e2a, f: 0xf2a23c, d: 0x1a1214, b: 0xf2c14e }, // Efsane Kale
+  { w: [0xe8c45a, 0xf2d06e, 0xd9b24a], t: 0xfff3c2, r: 0xb81e2a, f: 0xffffff, d: 0x8a5a35, b: 0xfff3c2 }, // Ebedi Taht
 ];
 let ERA = 0; // world.setEra ile değişir
 // ---------- çit parçaları (1 birim, x ekseni boyunca) ----------

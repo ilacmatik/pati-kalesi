@@ -1,6 +1,6 @@
 // Pati Kalesi — Kingshot tarzı eklentiler (Economy'ye karışır):
 // günlük giriş takvimi, kahraman sandığı (parça/yıldız), asker rütbeleri, canavar avı, etkinlikler.
-import { LOGIN, ITEMS, GACHA, STAR_NEED, STAR_PER, RANKS, RANK_PER, HUNT, EVENTS, EVENT_DAYS, EVENT_TIERS, HEROES, UNITS, B, SPEEDUP, KING_GEAR, HERO_GEAR, CUSTOMERS, ORDERS, WHEEL, WHEEL_PAID, RES, TOWER, PRESTIGE, ENEMY, B as BLD, POTIONS, BANK, ISLANDS } from './data.js?v=51';
+import { LOGIN, ITEMS, GACHA, STAR_NEED, STAR_PER, RANKS, RANK_PER, HUNT, EVENTS, EVENT_DAYS, EVENT_TIERS, HEROES, UNITS, B, SPEEDUP, KING_GEAR, HERO_GEAR, CUSTOMERS, ORDERS, WHEEL, WHEEL_PAID, RES, TOWER, PRESTIGE, ENEMY, B as BLD, POTIONS, BANK, ISLANDS, FEASTS, CONTRACT, GOODS } from './data.js?v=52';
 
 const DAY = 86400e3;
 const dayNo = (now) => { const d = new Date(now); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / DAY); };
@@ -25,6 +25,9 @@ export const Extras = {
     if (this.done('ahir').length) p.push('sut'); if (this.done('suthane').length) p.push('peynir', 'yogurt');
     if (this.done('demir').length) p.push('demir');
     if (this.done('firin').length) p.push('kek', 'borek');
+    if (this.done('kasap').length) p.push('et');
+    for (const k of ['bugday', 'misir', 'cilek']) if (this.done('tarla').length && this.w.castle >= BLD.tarla.crops[k].castle) p.push(k);
+    if (this.done('firin').length && this.w.castle >= 4) p.push('ekmek'); if (this.done('firin').length && this.w.castle >= 8) p.push('pasta');
     return p;
   },
   ordersOpen() { return this.orderPool().length >= 2; },
@@ -32,7 +35,7 @@ export const Extras = {
     const pool = this.orderPool(), c = Math.max(1, this.w.castle), kinds = Math.min(pool.length, ri(1, c >= 2 ? 3 : 2));
     const pick = [...pool].sort(() => Math.random() - .5).slice(0, kinds), items = {};
     const base = Math.max(4, Math.min(70, this.cap * .1));
-    for (const k of pick) { const raw = (k === 'odun' || k === 'tas' ? 1.5 : k === 'peynir' || k === 'yogurt' || k === 'demir' ? .35 : k === 'kek' || k === 'borek' ? .1 : 1) * base * (.6 + Math.random() * .7); items[k] = Math.max(1, Math.round(raw)); }
+    for (const k of pick) { const raw = (k === 'odun' || k === 'tas' ? 1.5 : k === 'peynir' || k === 'yogurt' || k === 'demir' ? .35 : k === 'kek' || k === 'borek' || k === 'pasta' ? .1 : k === 'et' || k === 'ekmek' || k === 'cilek' ? .3 : 1) * base * (.6 + Math.random() * .7); items[k] = Math.max(1, Math.round(raw)); }
     let val = 0; for (const [k, n] of Object.entries(items)) val += n * (RES[k].fiyat || RES[k].deger || 1);
     const kon = Math.round((val * 2.2 + 10 * c) / 5) * 5;
     let bonus = null;
@@ -112,6 +115,8 @@ export const Extras = {
     if (this.buff('ceviklik', now) && id === 'egitim') v += .5;
     if (this.buff('kalkan', now) && id === 'kapi') v += .5;
     if (this.buff('ozan', now) && ['orman', 'maden', 'tarim'].includes(id)) v += .25;
+    if (['orman', 'maden', 'tarim'].includes(id)) v += this.feastProd(now);
+    if (['saldiri', 'zirh'].includes(id)) v += this.feastArmy(now);
     return v;
   },
   get bspeed() { return Math.max(.4, 1 - this.perkLv('usta') * PRESTIGE.perks.usta.per); },
@@ -154,7 +159,7 @@ export const Extras = {
   newLetter(now) {
     const pool = this.orderPool().filter((k) => k !== 'odun' && k !== 'tas'), c = Math.max(1, this.w.castle);
     const pick = [...pool].sort(() => Math.random() - .5).slice(0, Math.min(3, pool.length)), items = {};
-    for (const k of pick) items[k] = Math.max(2, Math.round(Math.max(6, this.cap * .18) * (k === 'kek' || k === 'borek' ? .15 : k === 'peynir' || k === 'yogurt' || k === 'demir' ? .45 : 1)));
+    for (const k of pick) items[k] = Math.max(2, Math.round(Math.max(6, this.cap * .18) * (k === 'kek' || k === 'borek' || k === 'pasta' ? .15 : k === 'et' || k === 'ekmek' || k === 'cilek' ? .35 : k === 'peynir' || k === 'yogurt' || k === 'demir' ? .45 : 1)));
     let val = 0; for (const [k, n] of Object.entries(items)) val += n * (RES[k].fiyat || RES[k].deger || 1);
     return { items, r: { konserve: Math.round((val * 4 + 60 * c) / 10) * 10 }, bonus: { anahtar: 2, h60: 1, parca: 4 }, until: now + 2 * 3600e3 };
   },
@@ -316,5 +321,38 @@ export const Extras = {
     const E = this.event, t = this.eventTiers();
     if (E.pts < t[i] || E.claimed.includes(i)) return null;
     this.w.event.claimed.push(i); return this.give(this.eventReward(i));
+  },
+  // ---------- Ziyafet (kedi morali) ----------
+  feast(id, now) {
+    const F = FEASTS[id]; if (this.w.castle < F.castle) return { ok: false, why: `Kale ${F.castle}. seviyede açılır` };
+    if (!this.canAfford(F.cost)) return { ok: false, why: 'Malzeme yetmiyor', cost: true };
+    this.pay(F.cost); (this.w.buffs ??= {})[id] = Math.max(now, this.w.buffs[id] || 0) + F.dur * 1000;
+    this.w.stats.feasts = (this.w.stats.feasts || 0) + 1; this.gainXp(30 + this.w.castle * 2); this.evPts('toplama', 60);
+    return { ok: true };
+  },
+  feastProd(now) { let v = 0; for (const [id, F] of Object.entries(FEASTS)) if (this.buff(id, now)) v += F.prod; return v; },
+  feastArmy(now) { let v = 0; for (const [id, F] of Object.entries(FEASTS)) if (F.army && this.buff(id, now)) v += F.army; return v; },
+  // ---------- Pazar günü + toptancı sözleşmesi ----------
+  // üretebildiğin ürünler (binası olanlar)
+  goodsKnown() { return GOODS.filter((k) => (this.res[k] || 0) > 0 || (BLD.tarla.crops[k] && (BLD.tarla.crops[k].castle || 1) > this.w.castle ? false : RES[k].from ? this.done(RES[k].from).length : ['havuc', 'marul'].includes(k) ? this.done('tarla').length : k === 'balik' ? this.done('balikci').length : k === 'sut' ? this.done('ahir').length : (k === 'peynir' || k === 'yogurt') ? this.done('suthane').length : false)); },
+  featured(now) { const L = this.goodsKnown().filter((k) => !['havuc', 'marul'].includes(k) || this.goodsKnown().length < 4); return L.length ? L[dayNo(now) % L.length] : null; },
+  get contract() { return this.w.contract || null; },
+  contractTick(now) {
+    const C = this.w.contract;
+    if (C && !C.wait && now > C.until) { this.w.contract = { wait: now + CONTRACT.wait * 1000 }; return; }
+    if (C && !(C.wait && now >= C.wait)) return;
+    if (!this.done('pazar').length) return;
+    const L = this.goodsKnown(); if (!L.length) return;
+    const k = L[Math.floor(Math.random() * L.length)], n = Math.max(10, Math.round(this.capOf(k) * CONTRACT.share / 5) * 5);
+    const pay = Math.round(n * (RES[k].fiyat || 3) * CONTRACT.mul * (1 + this.tech('ticaret')) / 10) * 10;
+    this.w.contract = { k, n, pay, until: now + CONTRACT.hours * 3600e3, bonus: Math.random() < .5 ? { parca: 2 } : { anahtar: 1 } };
+  },
+  deliverContract(now) {
+    const C = this.w.contract; if (!C || C.wait) return { ok: false, why: 'Sözleşme yok' };
+    if (now > C.until) return { ok: false, why: 'Süresi doldu' };
+    if ((this.res[C.k] || 0) < C.n) return { ok: false, why: `${C.n} ${RES[C.k].ad.toLowerCase()} lazım` };
+    this.res[C.k] -= C.n; this.res.konserve += C.pay; this.gainXp(40 + this.w.castle * 3); const got = this.give(C.bonus);
+    this.w.stats.contracts = (this.w.stats.contracts || 0) + 1; this.w.contract = { wait: now + CONTRACT.wait * 1000 };
+    return { ok: true, C, got };
   },
 };

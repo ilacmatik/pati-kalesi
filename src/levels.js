@@ -1,5 +1,5 @@
 // Pati Kalesi — sonsuz seviye formülleri. Tablolardaki ilk seviyeler elle ayarlı, sonrası formülle büyür.
-import { B, STORE_CAP, CASTLE, ERAS, ROTATE_REQ, MAX_LV, MAX_CASTLE } from './data.js?v=51';
+import { B, STORE_CAP, CASTLE, ERAS, ROTATE_REQ, MAX_LV, MAX_CASTLE } from './data.js?v=52';
 
 const grow = (arr, i, mul) => (i < arr.length ? arr[i] : Math.round(arr[arr.length - 1] * Math.pow(mul, i - arr.length + 1)));
 const r5 = (v) => (v < 50 ? Math.round(v) : Math.round(v / 5) * 5);
@@ -21,10 +21,12 @@ export const LV = {
   info(t, n) {
     const a = B[t].lv;
     if (n <= a.length) { const L = a[n - 1]; return { cost: L.cost, time: L.time, castle: Math.max(L.castle || 1, n > 3 ? n - 2 : 1) }; }
-    const base = a[a.length - 1], k = n - a.length, cost = {};
+    // 30. seviyeden sonra maliyet daha yavaş büyür (üretim yetişebilsin diye)
+    const base = a[a.length - 1], k0 = n - a.length, k = n <= 30 ? k0 : (30 - a.length) + (n - 30) * .4, cost = {};
     for (const [r, v] of Object.entries(base.cost)) cost[r] = r5(v * Math.pow(r === 'konserve' ? 1.4 : 1.36, k));
     if (n >= 5 && !cost.demir && t !== 'demir') cost.demir = r5(8 * Math.pow(1.3, n - 5));
-    return { cost, time: Math.min(8 * 3600, Math.round(base.time * Math.pow(1.28, k))), castle: Math.max(base.castle || 1, n - 2) };
+    if (n >= 36 && t !== 'gozlem') cost.yildiz = r5(5 * Math.pow(1.15, n - 36));
+    return { cost, time: Math.min(8 * 3600, Math.round(base.time * Math.pow(1.28, k0))), castle: Math.max(base.castle || 1, n - 2) };
   },
 };
 
@@ -40,13 +42,14 @@ export function fenceTier(L) { return Math.min(3, L) - 1; }
 export function castleStep(L) {
   if (L > MAX_CASTLE) return null;
   if (CASTLE[L]?.req) return { req: CASTLE[L].req, lvReq: {}, cost: CASTLE[L].cost, time: CASTLE[L].time };
-  const k = L - 3, lvReq = { depo: L, kisla: L - 1 };
-  lvReq[ROTATE_REQ[(L - 4) % ROTATE_REQ.length]] = L - 1;
-  if (L >= 5) lvReq.akademi = Math.max(lvReq.akademi || 0, L - 2);
-  if (L >= 11) lvReq.kmaden = Math.min(30, L - 10); // Saray çağından sonra kristal madeni şart
+  const k0 = L - 3, k = k0 <= 27 ? k0 : 27 + (k0 - 27) * .4, cap = (v) => Math.min(MAX_LV, v), lvReq = { depo: cap(L), kisla: cap(L - 1) };
+  lvReq[ROTATE_REQ[(L - 4) % ROTATE_REQ.length]] = cap(L - 1);
+  if (L >= 5) lvReq.akademi = cap(Math.max(lvReq.akademi || 0, L - 2));
+  if (L >= 31) lvReq.gozlem = cap(L - 29); // Yıldız Kalesi çağı: gözlemevi şart
+  if (L >= 11) lvReq.kmaden = cap(L - 10); // Saray çağından sonra kristal madeni şart
   return {
     req: { kedievi: 4, kule: 5 }, lvReq,
-    cost: { konserve: r5(1200 * Math.pow(1.42, k)), odun: r5(500 * Math.pow(1.36, k)), tas: r5(400 * Math.pow(1.36, k)), demir: r5(80 * Math.pow(1.36, k - 1)), ...(L >= 11 ? { kristal: r5(25 * Math.pow(1.3, L - 11)) } : {}) },
-    time: Math.min(12 * 3600, Math.round(900 * Math.pow(1.3, k))),
+    cost: { konserve: r5(1200 * Math.pow(1.42, k)), odun: r5(500 * Math.pow(1.36, k)), tas: r5(400 * Math.pow(1.36, k)), demir: r5(80 * Math.pow(1.36, k - 1)), ...(L >= 11 ? { kristal: r5(25 * Math.pow(1.3, Math.min(L, 40) - 11) * (1 + Math.max(0, L - 40) * .15)) } : {}), ...(L >= 30 ? { yildiz: r5(20 * Math.pow(1.18, L - 30)) } : {}) },
+    time: Math.min(12 * 3600, Math.round(900 * Math.pow(1.3, k0))),
   };
 }

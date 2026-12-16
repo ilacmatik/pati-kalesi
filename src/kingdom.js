@@ -1,13 +1,13 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=51';
-import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=51';
-import { LV, castleName, castleImg, era } from './levels.js?v=51';
-import { ERAS } from './data.js?v=51';
-import { Economy, newWorld, fmtTime } from './economy.js?v=51';
-import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=51';
-import { LEVELS, GATE_HALF } from './world.js?v=51';
+import * as M from './models.js?v=52';
+import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=52';
+import { LV, castleName, castleImg, era } from './levels.js?v=52';
+import { ERAS } from './data.js?v=52';
+import { Economy, newWorld, fmtTime } from './economy.js?v=52';
+import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=52';
+import { LEVELS, GATE_HALF } from './world.js?v=52';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -99,7 +99,7 @@ export const Kingdom = {
     if (this._eraI === ei && this._eraF === this.world.level) return;
     this._eraI = ei; this._eraF = this.world.level;
     if (this.decor) this.scene.remove(this.decor);
-    const P = M.P, parts = [], F = this.world.F, col = [0xc49a6c, 0xc4322c, 0x3b5fae, 0x2f7a3a, 0x7b3fb0, 0xf2c14e][ei];
+    const P = M.P, parts = [], F = this.world.F, col = [0xc49a6c, 0xc4322c, 0x3b5fae, 0x2f7a3a, 0x7b3fb0, 0xf2c14e, 0x7fe3ff, 0xffe27a, 0x8fd0ff, 0xd94a2a, 0xfff3c2][ei] ?? 0xf2c14e;
     if (ei >= 1) {
       const pts = [[F.x0, F.z0], [F.x1, F.z0], [F.x0, F.z1], [F.x1, F.z1]];
       if (ei >= 3) for (let x = F.x0 + 4; x < F.x1 - 2; x += 6) { pts.push([x, F.z0]); }
@@ -242,7 +242,7 @@ export const Kingdom = {
     const eco = this.eco; if (!eco) return;
     const now = Date.now();
     this._ecoT -= dt;
-    if (this._ecoT <= 0) { this._ecoT = .25; eco.tick(now); eco.ordersTick(now); this.handleEvents(); this.syncKingdom(); }
+    if (this._ecoT <= 0) { this._ecoT = .25; eco.tick(now); eco.ordersTick(now); eco.contractTick(now); this.handleEvents(); this.syncKingdom(); }
     const K = this.king;
     for (const b of eco.w.bld) {
       const r = this.bm.get(b.id); if (!r) continue;
@@ -561,9 +561,10 @@ export const Kingdom = {
       if (this.holdRaids && w.raid.next - now < (RAID.warn + 8) * 1000) w.raid.next = now + (RAID.warn + 8) * 1000;
       const left = (w.raid.next - now) / 1000;
       if (left <= RAID.warn && !R.warned) {
-        R.warned = true; const plan = this.eco.raidPlan();
+        R.warned = true; const plan = this.eco.raidPlan(); this._plan = this.buildRaid(plan);
         for (const s of plan.sides) { this.activateSide(s, true); this.alertFlash[s] = 5; } // yön kısa süre gösterilir, sonra kaybolur
-        this.ui.banner(RAID.kingBoss(plan.n, this.eco.w.castle) ? 'Köpekler geliyor!' : 'Düşman geliyor!', RAID.kingBoss(plan.n, this.eco.w.castle) ? 'Kral Buldok da aralarında!' : (plan.boss ? 'Fare Kaptan da aralarında!' : 'Kuleleri hazırla, kapılara koş'));
+        const tipTxt = `İpucu: ${UNITS[this._plan.tip].ad} iyi gelir`;
+        this.ui.banner(this._plan.gang ? `${this._plan.gang.ad} geliyor!` : RAID.kingBoss(plan.n, this.eco.w.castle) ? 'Köpekler geliyor!' : 'Düşman geliyor!', this._plan.gang ? tipTxt : RAID.kingBoss(plan.n, this.eco.w.castle) ? 'Kral Buldok da aralarında!' : (plan.boss ? 'Fare Kaptan da aralarında!' : tipTxt));
         this.sfx.play('wave');
       }
       if (left <= 0) this.startRaid();
@@ -574,43 +575,71 @@ export const Kingdom = {
       if (!this.toSpawn.length && !this.mice.length) this.endRaid();
     }
   },
-  startRaid() {
-    const R = this.raid, plan = this.eco.raidPlan(), n = plan.n;
-    R.state = 'raid'; R.n = n; R.stolen = 0; R.killed = 0;
-    for (const s of plan.sides) this.activateSide(s, true);
-    const list = [];
-    for (let i = 0; i < plan.size; i++) {
+  // saldırı listesi: normal karışım + yeni düşmanlar + ara sıra çete. Uyarıda hesaplanır, saldırıda aynısı gelir.
+  buildRaid(plan) {
+    const n = plan.n, c = this.eco.w.castle, list = [], zor = this.eco.zor;
+    const size = Math.round(plan.size * Math.min(1.8, .85 + zor * .15));
+    for (let i = 0; i < size; i++) {
       const side = plan.sides[i % plan.sides.length];
       let kind = 'mizrakci';
       if (n >= ENEMY.kilicli.from && i % 3 === 2) kind = 'kilicli';
-      if (n >= ENEMY.kopek.from && i % ENEMY.kopek.every === 4) kind = 'kopek';
-      if (n >= ENEMY.buldok.from && i % ENEMY.buldok.every === 6) kind = 'buldok';
-      if (n >= ENEMY.kuzgun.from && i % ENEMY.kuzgun.every === 3) kind = 'kuzgun';
-      if (n >= ENEMY.kostebek.from && i % ENEMY.kostebek.every === 5) kind = 'kostebek';
-      if (n >= ENEMY.rakun.from && i % ENEMY.rakun.every === 7) kind = 'rakun';
-      if (n >= ENEMY.tilki.from && i % ENEMY.tilki.every === 1) kind = 'tilki';
-      if (n >= ENEMY.kartal.from && i % ENEMY.kartal.every === 2) kind = 'kartal';
+      for (const [k, off] of [['kopek', 4], ['buldok', 6], ['kuzgun', 3], ['kostebek', 5], ['sapanci', 1], ['rakun', 7], ['tilki', 1], ['davulcu', 8], ['kartal', 2], ['kirpi', 9]])
+        if (n >= ENEMY[k].from && c >= (k === 'kirpi' || k === 'sapanci' || k === 'davulcu' ? 3 : 1) && i % ENEMY[k].every === off % ENEMY[k].every) kind = k;
       list.push({ kind, side });
     }
+    let gang = null;
+    const G = Object.entries(RAID.gangs).filter(([, g]) => c >= g.castle);
+    if (G.length && n % 3 === 1) {
+      const [gid, g] = G[(n + Math.floor(n / 3)) % G.length]; gang = { id: gid, ...g };
+      const mul = Math.min(2.5, Math.sqrt(zor)), side = plan.sides[n % plan.sides.length];
+      for (const [k, cnt] of Object.entries(g.list)) for (let j = 0; j < Math.max(1, Math.round(cnt * (k === 'ayi' ? 1 : mul))); j++) list.push({ kind: k, side, boss: false });
+    }
     if (n >= 6 && n % 3 === 0) list.push({ kind: 'kaptan', side: plan.sides[1] || 'n' });
-    const wolf = RAID.wolfBoss(n, this.eco.w.castle);
-    if (RAID.dragonBoss(n, this.eco.w.castle)) list.push({ kind: 'ejder', side: 'n' });
-    else if (wolf) list.push({ kind: 'kurtkral', side: 'n' });
-    else if (RAID.kingBoss(n, this.eco.w.castle)) list.push({ kind: 'kralbuldok', side: 'n' });
+    if (RAID.dragonBoss(n, c)) list.push({ kind: 'ejder', side: 'n' });
+    else if (RAID.wolfBoss(n, c)) list.push({ kind: 'kurtkral', side: 'n' });
+    else if (RAID.kingBoss(n, c)) list.push({ kind: 'kralbuldok', side: 'n' });
     else if (plan.boss) list.push({ kind: 'kaptan', side: 'n', boss: true });
+    return { list, gang, tip: this.raidTip(list, gang) };
+  },
+  // en çok işe yarayacak asker: düşmanların can toplamına göre
+  raidTip(list, gang) {
+    if (gang) return gang.tip;
+    const w = {}; for (const q of list) { const t = RAID.counter[q.kind]; if (t) w[t] = (w[t] || 0) + ENEMY[q.kind].hp; }
+    return Object.entries(w).sort((a, b) => b[1] - a[1])[0]?.[0] || 'kilicli';
+  },
+  startRaid(bonus) {
+    const R = this.raid, plan = this.eco.raidPlan(), n = plan.n;
+    R.state = 'raid'; R.n = n; R.stolen = 0; R.killed = 0; R.bonus = !!bonus; R.hp0 = this.hp;
+    for (const s of plan.sides) this.activateSide(s, true);
+    const P = bonus || this._plan || this.buildRaid(plan); this._plan = null;
+    const list = P.list;
     this.toSpawn = list; this.spawnT = 0; R.total = list.length;
-    const per = {}; for (const q of list) per[q.side] = (per[q.side] || 0) + 1; this.deploySoldiers(per);
+    const per = {}; for (const q of list) per[q.side] = (per[q.side] || 0) + 1; if (!bonus) this.deploySoldiers(per);
     this.interval = Math.max(.35, 1.1 - n * .05);
     const cnt = {}; for (const q of list) cnt[q.kind] = (cnt[q.kind] || 0) + 1;
-    const RANK = ['ejder', 'kurtkral', 'kralbuldok', 'kaptan', 'kartal', 'buldok', 'rakun', 'tilki', 'kostebek', 'kuzgun', 'kopek', 'kilicli', 'mizrakci'];
+    const RANK = ['ejder', 'kurtkral', 'kralbuldok', 'ayi', 'kaptan', 'kartal', 'kirpi', 'buldok', 'rakun', 'tilki', 'davulcu', 'kostebek', 'sapanci', 'kuzgun', 'kopek', 'kilicli', 'mizrakci'];
     const kinds = Object.entries(cnt).map(([k, n]) => ({ k, n })).sort((a, b) => RANK.indexOf(a.k) - RANK.indexOf(b.k));
-    this.ui.showcase(`${ENEMY[kinds[0].k].ad} geliyor!`, kinds);
+    this.ui.showcase(bonus ? 'Bir dalga daha!' : P.gang ? `${P.gang.ad} geliyor!` : `${ENEMY[kinds[0].k].ad} geliyor!`, kinds, P.tip);
     this.sfx.play('wave');
   },
   endRaid() {
     const R = this.raid, now = Date.now();
+    // kolay kazandıysan bir dalga daha gelir (zorluk 1.15'ten sonra, %55 ihtimal)
+    const hpR = this.hp / this.hpMax, c = this.eco.w.castle;
+    if (!R.bonus && !this.breach && hpR > .75 && this.eco.zor >= 1.15 && c >= 4 && Math.random() < .55) {
+      const G = Object.values(RAID.gangs).filter((g) => c >= g.castle), g = G[Math.floor(Math.random() * G.length)];
+      if (g) {
+        const plan = this.eco.raidPlan(), list = [], mul = Math.min(2.5, Math.sqrt(this.eco.zor));
+        for (const [k, cnt] of Object.entries(g.list)) for (let j = 0; j < Math.max(1, Math.round(cnt * (k === 'ayi' ? 1 : mul))); j++) list.push({ kind: k, side: plan.sides[j % plan.sides.length] });
+        this.eco.zorAfter(hpR, false, false); R.bonusWon = true;
+        this.startRaid({ list, gang: g, tip: g.tip }); return;
+      }
+    }
     R.state = 'calm'; R.warned = false; this.recallSoldiers(false);
+    if (!R.bonusWon || R.bonus) this.eco.zorAfter(hpR, !!this.breach, R.bonus);
+    const extra = R.bonus ? this.eco.bonusLoot() : null; R.bonusWon = false;
     const reward = this.eco.raidDone(now, true);
+    if (extra) setTimeout(() => this.ui.toast('Ek dalga da püskürtüldü! 🏆', 'Ödül: ' + Object.entries(extra).map(([k, v]) => `${v} ${(ITEMS[k] || RES[k])?.ad?.toLowerCase() || k}`).join(', '), 'img/i-buyuk-sandik.png'), 1600);
     this.handleEvents();
     if (this.breach) {
       this.breach = null;

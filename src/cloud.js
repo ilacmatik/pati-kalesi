@@ -1,6 +1,6 @@
 // Bulut kayıt (Firebase Authentication + Firestore).
 // firebase-config.js boşsa hiçbir şey yüklenmez; oyun telefondaki kayıtla çalışır.
-import { FIREBASE } from './firebase-config.js?v=51';
+import { FIREBASE } from './firebase-config.js?v=52';
 
 const VER = '11.0.2', BASE = `https://www.gstatic.com/firebasejs/${VER}/`;
 let ready = null;
@@ -82,4 +82,23 @@ export async function cloudInbox() {
     for (const d of q.docs) { out.push(d.data()); await c.fs.deleteDoc(d.ref); }
     return out;
   } catch (e) { console.warn('Hediyeler okunamadı', e); return []; }
+}
+// ---------------- Aile canavarı: herkes aynı canavara vurur (aile/canavar) ----------------
+export async function cloudBoss() {
+  const c = await cloud(); if (!c?.auth.currentUser) return { error: 'Çevrimdışı' };
+  try { const d = await c.fs.getDoc(c.fs.doc(c.db, 'aile', 'canavar')); return { boss: d.exists() ? d.data() : null, me: c.auth.currentUser.uid }; }
+  catch (e) { console.warn('Canavar okunamadı', e); return { error: (e.code || '').includes('permission') ? 'izin' : 'Bağlantı sorunu' }; }
+}
+export async function cloudBossHit(week, max, dmg, name) {
+  const c = await cloud(); const me = c?.auth.currentUser; if (!me) return false;
+  const ref = c.fs.doc(c.db, 'aile', 'canavar');
+  try {
+    await c.fs.runTransaction(c.db, async (tx) => {
+      const d = await tx.get(ref), b = d.exists() ? d.data() : null;
+      // yeni hafta: geçen hafta yenildiyse canavar %30 güçlenir
+      if (!b || b.week !== week) { const kills = (b?.kills || 0) + (b && b.hp <= 0 ? 1 : 0), mx = Math.round(max * Math.pow(1.3, kills)); tx.set(ref, { week, kills, max: mx, hp: Math.max(0, mx - dmg), hits: { [me.uid]: dmg }, names: { [me.uid]: name } }); }
+      else tx.update(ref, { hp: Math.max(0, (b.hp || 0) - dmg), [`hits.${me.uid}`]: (b.hits?.[me.uid] || 0) + dmg, [`names.${me.uid}`]: name });
+    });
+    return true;
+  } catch (e) { console.warn('Canavara vurulamadı', e); return false; }
 }
