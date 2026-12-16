@@ -1,13 +1,13 @@
 // Pati Kalesi — oyun döngüsü
 import * as THREE from 'three';
-import * as M from './models.js?v=68';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=68';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=68';
-import { ENEMY, RAID, REGIONS } from './data.js?v=68';
-import { Kingdom } from './kingdom.js?v=68';
-import { Gather } from './gather.js?v=68';
-import { Army } from './army.js?v=68';
-import { Visitors } from './visitors.js?v=68';
+import * as M from './models.js?v=69';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=69';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=69';
+import { ENEMY, RAID, REGIONS } from './data.js?v=69';
+import { Kingdom } from './kingdom.js?v=69';
+import { Gather } from './gather.js?v=69';
+import { Army } from './army.js?v=69';
+import { Visitors } from './visitors.js?v=69';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -38,10 +38,10 @@ export class Game {
     this.canvas = canvas; this.sfx = sfx; this.ui = ui;
     // yüksek çözünürlüklü telefonlarda (iPhone vb.) kenar yumuşatma gereksiz ve pahalı
     const hiDpr = devicePixelRatio >= 2;
-    const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !hiDpr, powerPreference: 'high-performance' });
     const Q = localStorage.getItem('pk_kalite') || 'orta'; this.kalite = Q;
+    const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !hiDpr && Q !== 'dusuk', powerPreference: Q === 'dusuk' ? 'low-power' : 'high-performance' });
     this.pr = Math.min(devicePixelRatio, Q === 'dusuk' ? 1 : Q === 'yuksek' ? 2 : (hiDpr ? 1.6 : 1.75)); r.setPixelRatio(this.pr); this._ft = []; this.shadowEvery = 2; this._sf = 0;
-    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true;
+    r.shadowMap.enabled = Q !== 'dusuk'; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true;
     r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
     const s = this.scene = new THREE.Scene();
     s.background = new THREE.Color(0xa9d48a); s.fog = new THREE.Fog(0xa9d48a, 50, 105);

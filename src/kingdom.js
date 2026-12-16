@@ -1,13 +1,13 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=68';
-import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=68';
-import { LV, castleName, castleImg, era } from './levels.js?v=68';
-import { ERAS } from './data.js?v=68';
-import { Economy, newWorld, fmtTime } from './economy.js?v=68';
-import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=68';
-import { LEVELS, GATE_HALF } from './world.js?v=68';
+import * as M from './models.js?v=69';
+import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=69';
+import { LV, castleName, castleImg, era } from './levels.js?v=69';
+import { ERAS } from './data.js?v=69';
+import { Economy, newWorld, fmtTime } from './economy.js?v=69';
+import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=69';
+import { LEVELS, GATE_HALF } from './world.js?v=69';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);

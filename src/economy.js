@@ -1,8 +1,8 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS } from './data.js?v=68';
-import { LV, castleName, castleStep, maxKule } from './levels.js?v=68';
-import { Extras } from './extras.js?v=68';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV } from './data.js?v=69';
+import { LV, castleName, castleStep, maxKule } from './levels.js?v=69';
+import { Extras } from './extras.js?v=69';
 
 const STAR_NEED_1 = 10;
 const OFFLINE_MAX = 8 * 3600e3;
@@ -217,6 +217,12 @@ export class Economy {
     const L = this.w.castle + 1, st = castleStep(L); if (!st) return null;
     const rows = Object.entries(st.req).map(([t, n]) => { const have = t === 'depo' ? this.depoLv : this.done(t).length; return { t, n, have, ok: have >= n, ad: B[t].ad, depo: t === 'depo' }; });
     for (const [t, n] of Object.entries(st.lvReq)) { const have = t === 'depo' ? this.depoLv : this.lvOf(t); rows.push({ t, n, have, ok: have >= n, ad: B[t].ad, lv: true }); }
+    // Kale 5'ten sonra: kurulu bütün binalar en az (hedef kale - 3) seviyesinde olmalı (kendi sınırına kadar)
+    if (L >= 5) {
+      const hedef = Math.min(MAX_LV, L - 3), B1 = this.w.bld.filter((b) => b.lv >= 1 && this.maxLv(b.t) > 1);
+      const eksik = B1.filter((b) => b.lv < Math.min(hedef, this.maxLv(b.t)));
+      rows.push({ t: 'hepsi', n: B1.length, have: B1.length - eksik.length, ok: !eksik.length, ad: `Bütün binalar en az sv. ${hedef}`, hepsi: true, hedef, eksik: eksik.sort((a, b) => a.lv - b.lv).map((b) => b.id) });
+    }
     return { next: { ad: castleName(L), L, maxKule: maxKule(L) }, rows, cost: st.cost, time: st.time };
   }
   canAgeUp() {
@@ -512,8 +518,8 @@ export class Economy {
     return { ok: true };
   }
   // ---------- Ordu ----------
-  get army() { const a = (this.w.army ??= {}); for (const k in UNITS) a[k] ??= 0; return a; }
-  get wounded() { const a = (this.w.wounded ??= {}); for (const k in UNITS) a[k] ??= 0; return a; }
+  get army() { const a = (this.w.army ??= {}); for (const k in UNITS) if (!Number.isFinite(a[k]) || a[k] < 0) a[k] = Math.max(0, +a[k] || 0); return a; }
+  get wounded() { const a = (this.w.wounded ??= {}); for (const k in UNITS) if (!Number.isFinite(a[k]) || a[k] < 0) a[k] = Math.max(0, +a[k] || 0); return a; }
   armyCount(o = this.army) { return Object.values(o).reduce((a, b) => a + b, 0); }
   get armyCap() { return 10 + this.w.castle * 6 + ['kisla', 'okcu', 'topcu'].reduce((a, t) => a + this.lvOf(t) * 4, 0); }
   trainingCount() { let n = 0; for (const b of this.w.bld) for (const q of b.tq || []) n += q.n; return n; }

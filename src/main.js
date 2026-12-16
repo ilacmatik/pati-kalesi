@@ -1,14 +1,14 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=68';
-import { Panels } from './panels.js?v=68';
-import { RAID, ENEMY, UNITS } from './data.js?v=68';
-import { castleName } from './levels.js?v=68';
-import { fmtTime } from './economy.js?v=68';
-import { Sfx } from './audio.js?v=68';
-import { Save } from './save.js?v=68';
-import { startOnline } from './online.js?v=68';
+import { Game } from './game.js?v=69';
+import { Panels } from './panels.js?v=69';
+import { RAID, ENEMY, UNITS } from './data.js?v=69';
+import { castleName } from './levels.js?v=69';
+import { fmtTime } from './economy.js?v=69';
+import { Sfx } from './audio.js?v=69';
+import { Save } from './save.js?v=69';
+import { startOnline } from './online.js?v=69';
 
-export const SURUM = 'v68'; window.PK_SURUM = SURUM;
+export const SURUM = 'v69'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -294,6 +294,19 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => r.update());
 }
 $('surum').textContent = SURUM;
+// yeni sürüm yayınlanınca: oyundaysa düğme çıkar, uygulamaya geri dönünce ya da menüdeyse kendiliğinden yenile
+let yeniSurum = null, gizliAt = 0;
+async function surumBak() {
+  try { const v = (await (await fetch('surum.txt?t=' + Date.now(), { cache: 'no-store' })).text()).trim(); if (/^v\d+$/.test(v) && +v.slice(1) > +SURUM.slice(1)) yeniSurum = v; } catch { return; }
+  if (!yeniSurum) return;
+  if (!$('menu').classList.contains('hidden') || !game?.eco) { location.reload(); return; }
+  if (!$('yeni-surum')) { const b = document.createElement('button'); b.id = 'yeni-surum'; b.className = 'yeni-surum'; b.textContent = `🔄 Yeni sürüm (${yeniSurum}) hazır · dokun, yenile`; b.onclick = () => { try { saveWorld(); } catch {} location.reload(); }; document.body.appendChild(b); }
+}
+setInterval(surumBak, 180000); setTimeout(surumBak, 20000);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { gizliAt = Date.now(); return; }
+  if (yeniSurum && Date.now() - gizliAt > 30000 && game?.eco) { try { saveWorld(); } catch {} location.reload(); } else surumBak();
+});
 
 boot();
 

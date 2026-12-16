@@ -1,7 +1,7 @@
 // Online: aile sıralaması ve günlük hediyeler (Firebase varsa)
-import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox, cloudBoss, cloudBossHit } from './cloud.js?v=68';
-import { B, UNITS, HEROES } from './data.js?v=68';
-import { castleName } from './levels.js?v=68';
+import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox, cloudBoss, cloudBossHit } from './cloud.js?v=69';
+import { B, UNITS, HEROES } from './data.js?v=69';
+import { castleName } from './levels.js?v=69';
 
 let G = null, SAVE = null, timer = null;
 const dayNo = (t) => Math.floor((t + 3 * 3600e3) / 86400e3); // Türkiye günü
@@ -9,8 +9,8 @@ const dayNo = (t) => Math.floor((t + 3 * 3600e3) / 86400e3); // Türkiye günü
 export function onlineOn() { return cloudEnabled() && !!SAVE?.user?.uid; }
 
 export function profileOf(game, user) {
-  const e = game.eco, w = e.w;
-  return { ad: user.name, kale: w.castle, kaleAd: castleName(w.castle), lvl: w.lvl || 1, guc: e.towerMyPower(true) || 0, kule: e.tower.best || 0, hukum: (e.prestige.n || 0) + 1, altin: e.prestige.total || 0,
+  const e = game.eco, w = e.w, guc = e.towerMyPower(true) || 0; w.gucRekor = Math.max(w.gucRekor || 0, guc);
+  return { ad: user.name, surum: window.PK_SURUM, gucR: w.gucRekor, kale: w.castle, kaleAd: castleName(w.castle), lvl: w.lvl || 1, guc, kule: e.tower.best || 0, hukum: (e.prestige.n || 0) + 1, altin: e.prestige.total || 0,
     etk: { key: w.event?.key, pts: w.event?.pts || 0 }, etkPrev: w.etkPrev || null,
     // ziyaret ve dostluk düellosu için: ordu, birim güçleri, takım, binalar
     ordu: Object.fromEntries(Object.entries(e.army).filter(([, n]) => n > 0)), bp: Object.fromEntries(Object.keys(UNITS).map((k) => [k, Math.round(e.unitPower(k, 'fare') * 10) / 10])),
@@ -145,16 +145,17 @@ export function duelHakki(uid) {
 }
 export function duelOnizle(p) {
   const e = G.eco, my = Object.fromEntries(Object.entries(e.army).filter(([, n]) => n > 0)), bp = Object.fromEntries(Object.keys(UNITS).map((k) => [k, e.unitPower(k, 'fare')]));
-  const A = Math.round(etkin(my, bp, p.ordu || {})), D = Math.round(etkin(p.ordu || {}, p.bp || {}, my) * (1 + .02 * (p.kale || 1)));
-  return { A, D, my };
+  const eski = !p.ordu || !p.bp; // eski sürümdeki rakibin ordu ayrıntısı yok: toplam gücünü kullan
+  const A = Math.round(etkin(my, bp, p.ordu || {})), D = Math.round((eski ? (p.guc || 0) : etkin(p.ordu, p.bp, my)) * (1 + .02 * (p.kale || 1)));
+  return { A, D, my, eski };
 }
 export async function duello(p) {
   const h = duelHakki(p.uid); if (!h.ok) return h;
   const { A, D } = duelOnizle(p), ra = A * (.85 + Math.random() * .3), rd = D * (.85 + Math.random() * .3), win = ra >= rd;
   const e = G.eco, c = Math.max(1, e.w.castle), Dw = duelHafta(e.w);
   const odul = win ? { konserve: 120 * c, parca: 1 } : { konserve: 40 * c };
-  e.give(odul); Dw.pts += win ? 10 : 3; Dw.n++; Dw.rakip.push(p.uid); e.gainXp(win ? 25 : 10);
+  const got = e.give(odul), puan = win ? 10 : 3, xp = win ? 25 : 10; Dw.pts += puan; Dw.n++; Dw.rakip.push(p.uid); e.gainXp(xp);
   await cloudGift(p.uid, { ad: SAVE.user.name, duello: { kazanan: win ? 'o' : 'sen', A: Math.round(ra), D: Math.round(rd) } });
   G.ui.save?.(); pushProfile();
-  return { ok: true, win, A: Math.round(ra), D: Math.round(rd), odul, pts: Dw.pts };
+  return { ok: true, win, A: Math.round(ra), D: Math.round(rd), odul, got, puan, xp, pts: Dw.pts, kalan: 3 - Dw.n, toplamN: (Dw.top = (Dw.top || 0) + 1) };
 }

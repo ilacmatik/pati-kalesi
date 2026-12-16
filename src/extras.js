@@ -1,6 +1,6 @@
 // Pati Kalesi — Kingshot tarzı eklentiler (Economy'ye karışır):
 // günlük giriş takvimi, kahraman sandığı (parça/yıldız), asker rütbeleri, canavar avı, etkinlikler.
-import { LOGIN, ITEMS, GACHA, STAR_NEED, STAR_PER, RANKS, RANK_PER, HUNT, EVENTS, EVENT_DAYS, EVENT_TIERS, HEROES, UNITS, B, SPEEDUP, KING_GEAR, HERO_GEAR, CUSTOMERS, ORDERS, WHEEL, WHEEL_PAID, RES, TOWER, PRESTIGE, ENEMY, B as BLD, POTIONS, BANK, ISLANDS, FEASTS, CONTRACT, GOODS, HAMAL } from './data.js?v=68';
+import { LOGIN, ITEMS, GACHA, STAR_NEED, STAR_PER, RANKS, RANK_PER, HUNT, EVENTS, EVENT_DAYS, EVENT_TIERS, HEROES, UNITS, B, SPEEDUP, KING_GEAR, HERO_GEAR, CUSTOMERS, ORDERS, WHEEL, WHEEL_PAID, RES, TOWER, PRESTIGE, ENEMY, B as BLD, POTIONS, BANK, ISLANDS, FEASTS, CONTRACT, GOODS, HAMAL } from './data.js?v=69';
 
 const DAY = 86400e3;
 const dayNo = (now) => { const d = new Date(now); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / DAY); };
@@ -90,7 +90,13 @@ export const Extras = {
   towerExtraCost(now) { const T = this.towerDay(now); return T.paid >= TOWER.extra.max ? null : TOWER.extra.cost(Math.max(1, this.w.castle), T.paid); },
   buyTowerTry(now) { const c = this.towerExtraCost(now); if (!c) return { ok: false, why: 'Bugünkü ek haklar bitti' }; if (!this.canAfford(c)) return { ok: false, why: 'Konserve yetmiyor' }; this.pay(c); this.tower.paid++; return { ok: true }; },
   towerFoe(f) { const boss = f % 10 === 0, L = boss ? TOWER.bosses : TOWER.foes, k = L[(boss ? f / 10 - 1 : f - 1) % L.length]; return { k, boss, ...ENEMY[k] }; },
-  towerMyPower(all) { const u = { ...this.army }; if (all) for (const [k, n] of Object.entries(this.wounded)) u[k] = (u[k] || 0) + n; return Math.round(Object.entries(u).reduce((a, [k, n]) => a + n * this.unitPower(k, 'fare'), 0) * (1 + (this.w.lvl || 1) * .01)); },
+  towerMyPower(all) {
+    const u = { ...this.army }, ekle = (o) => { for (const [k, n] of Object.entries(o || {})) u[k] = (u[k] || 0) + (+n || 0); };
+    // all: yaralılar, seferdekiler ve hamal muhafızları da sayılır (sıralama gücü inip çıkmasın)
+    if (all) { ekle(this.wounded); ekle(this.w.march?.units); if (this.hamalAktif?.()) ekle(this.w.hamal.escort); }
+    const t = Object.entries(u).reduce((a, [k, n]) => { if (!UNITS[k]) return a; const v = (+n || 0) * this.unitPower(k, 'fare'); return a + (Number.isFinite(v) ? v : 0); }, 0);
+    return Math.round(t * (1 + (this.w.lvl || 1) * .01));
+  },
   towerFight(now) {
     if (this.towerTries(now) < 1) return { ok: false, why: 'Bugünkü deneme hakkın bitti' };
     if (!this.armyCount(this.army)) return { ok: false, why: 'Orduda asker yok: önce kışlada eğit' };

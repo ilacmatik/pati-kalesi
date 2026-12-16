@@ -1107,3 +1107,25 @@ body.panel-acik .joy, .joy.hidden { display: none !important; }
 .hamal-esc { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
 .hamal-esc span { display: flex; align-items: center; gap: 5px; background: #fff; border: 1.5px solid #e6d2a8; border-radius: 12px; padding: 3px 9px 3px 3px; font-size: 13px; font-weight: 800; color: #4a2e12; }
 .hamal-esc img { width: 26px; height: 26px; border-radius: 8px; object-fit: cover; }
+
+/* v69: düello sonucu, sürüm uyarısı, kale şartı */
+.duel-sonuc .ds-baslik { font-size: 26px; font-weight: 900; letter-spacing: 1px; margin: 2px 0; }
+.duel-sonuc.kazandi .ds-baslik { color: #d98608; text-shadow: 0 2px 0 #fff3c4; } .duel-sonuc.kaybetti .ds-baslik { color: #7a5226; }
+.ds-skor { display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; color: #6b4a24; margin-bottom: 8px; }
+.ds-skor span { background: #fff; border: 1.5px solid #e6d2a8; border-radius: 10px; padding: 3px 9px; } .ds-skor span.iyi { border-color: #5fb84a; background: #eefbe4; color: #2d7a1f; }
+.ds-alt { display: block; font-size: 13px; color: #8a5a22; margin: 4px 0; }
+.ds-odul { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 10px; }
+.ds-chip { display: flex; align-items: center; gap: 5px; background: linear-gradient(#fffaf0, #f6e7c8); border: 1.5px solid #d9a95a; border-radius: 12px; padding: 3px 10px 3px 3px; font-size: 13px; font-weight: 800; color: #4a2e12; }
+.ds-chip img { width: 26px; height: 26px; border-radius: 8px; object-fit: cover; }
+.ds-ozet { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.ds-ozet div { background: #fff; border: 1.5px solid #e6d2a8; border-radius: 12px; padding: 6px; }
+.ds-ozet b { display: block; font-size: 22px; color: #c4600e; line-height: 1.1; } .ds-ozet small { font-size: 11.5px; color: #7a5226; }
+.eski-surum { display: block; font-style: normal; font-size: 11px; font-weight: 800; color: #b3361f; margin-top: 2px; }
+.uyari-surum { background: #fff3e6; border: 1.5px solid #f0b37a; color: #7a3d12; font-size: 13px; }
+.geri-bina { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 5px; margin: 6px 0 2px; }
+.geri-bina button { display: grid; grid-template-columns: 30px 1fr; grid-template-rows: auto auto; column-gap: 6px; align-items: center; text-align: left; padding: 4px 6px; border-radius: 10px; border: 1.5px solid #e7a08f; background: #fff3f0; font: inherit; color: #4a2e12; }
+.geri-bina img { grid-row: 1 / 3; width: 30px; height: 30px; border-radius: 7px; object-fit: cover; }
+.geri-bina b { font-size: 12px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .geri-bina small { font-size: 11px; color: #b3361f; }
+.kale-rozet { font-style: normal; font-size: 10.5px; font-weight: 900; color: #fff; background: #c4600e; border-radius: 8px; padding: 1px 6px; vertical-align: 1px; }
+.yeni-surum { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 84px); z-index: 90; background: linear-gradient(#ffe08a, #f2b437); color: #3b2208; font: inherit; font-weight: 900; font-size: 15px; border: 2px solid #fff; border-radius: 16px; padding: 8px 16px; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+.sart li.hepsi-li { grid-column: 1 / -1; } .geri-bina { grid-template-columns: repeat(3, minmax(0,1fr)); }
