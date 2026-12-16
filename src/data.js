@@ -70,7 +70,7 @@ export const B = {
     ad: 'Tarla', img: 'img/b-tarla.jpg', castle: 1, worker: 'ciftci', farm: true, extra: { 4: 1, 6: 1, 8: 1 },
     desc: 'Havuç ve marul ek; kale büyüdükçe buğday, mısır ve çilek de açılır. Kale 4, 6 ve 8. seviyelerde birer tarla hakkı daha gelir. Çiftçi kedi varsa kendisi hasat edip yeniden eker.',
     crops: { havuc: { time: 60, yield: [5, 8, 12] }, marul: { time: 100, yield: [8, 12, 18] }, bugday: { time: 120, yield: [10, 15, 22], castle: 4 }, misir: { time: 150, yield: [8, 12, 18], castle: 6 }, cilek: { time: 220, yield: [5, 8, 12], castle: 8 } },
-    slots: [1, 1, 1], buf: [60, 120, 240],
+    slots: [1, 2, 2], buf: [60, 120, 240],
     lv: [{ cost: { konserve: 20, odun: 10 }, time: 20 }, { cost: { konserve: 60, odun: 40 }, time: 70 }, { cost: { konserve: 160, odun: 90, tas: 40 }, time: 200, castle: 2 }],
   },
   balikci: {
@@ -100,7 +100,7 @@ export const B = {
   suthane: {
     ad: 'Süthane', img: 'img/b-suthane.jpg', castle: 2, worker: 'sutcu', needs: 'ahir',
     desc: 'Sütten peynir (araştırma) ve yoğurt (sefer erzakı) yapılır. Fazlası pazarda iyi para eder.',
-    craft: { peynir: { in: { sut: 2 }, time: 50 }, yogurt: { in: { sut: 1 }, time: 30 } }, queue: [3, 5, 8], slots: [1, 1, 1], buf: [20, 40, 80],
+    craft: { peynir: { in: { sut: 2 }, time: 50 }, yogurt: { in: { sut: 1 }, time: 30 } }, queue: [3, 5, 8], slots: [1, 2, 2], buf: [20, 40, 80],
     lv: [{ cost: { konserve: 100, odun: 40, tas: 50 }, time: 90 }, { cost: { konserve: 200, odun: 100, tas: 100 }, time: 200 }, { cost: { konserve: 400, odun: 200, tas: 200 }, time: 400, castle: 3 }],
   },
   yardimci: {
@@ -156,7 +156,7 @@ export const B = {
   firin: {
     ad: 'Fırın', img: 'img/b-firin.jpg', castle: 3, worker: 'sutcu', needs: 'suthane',
     desc: 'Havuçlu kek ve balıklı börek pişirir: siparişlerin ve pazarın en değerli ürünleri.',
-    craft: { kek: { in: { sut: 2, havuc: 3 }, time: 90 }, borek: { in: { balik: 3, peynir: 1 }, time: 140 }, ekmek: { in: { bugday: 4 }, time: 70 }, pasta: { in: { cilek: 3, sut: 2, bugday: 2 }, time: 200 } }, slots: [1, 1, 1], buf: [10, 20, 40],
+    craft: { kek: { in: { sut: 2, havuc: 3 }, time: 90 }, borek: { in: { balik: 3, peynir: 1 }, time: 140 }, ekmek: { in: { bugday: 4 }, time: 70 }, pasta: { in: { cilek: 3, sut: 2, bugday: 2 }, time: 200 } }, slots: [1, 2, 2], buf: [10, 20, 40],
     lv: [{ cost: { konserve: 600, odun: 300, tas: 250 }, time: 400 }, { cost: { konserve: 1000, odun: 500, tas: 400 }, time: 900 }, { cost: { konserve: 1700, odun: 800, tas: 650, demir: 40 }, time: 1800 }],
   },
   iksir: {

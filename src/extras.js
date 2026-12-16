@@ -1,6 +1,6 @@
 // Pati Kalesi — Kingshot tarzı eklentiler (Economy'ye karışır):
 // günlük giriş takvimi, kahraman sandığı (parça/yıldız), asker rütbeleri, canavar avı, etkinlikler.
-import { LOGIN, ITEMS, GACHA, STAR_NEED, STAR_PER, RANKS, RANK_PER, HUNT, EVENTS, EVENT_DAYS, EVENT_TIERS, HEROES, UNITS, B, SPEEDUP, KING_GEAR, HERO_GEAR, CUSTOMERS, ORDERS, WHEEL, WHEEL_PAID, RES, TOWER, PRESTIGE, ENEMY, B as BLD, POTIONS, BANK, ISLANDS, FEASTS, CONTRACT, GOODS } from './data.js?v=57';
+import { LOGIN, ITEMS, GACHA, STAR_NEED, STAR_PER, RANKS, RANK_PER, HUNT, EVENTS, EVENT_DAYS, EVENT_TIERS, HEROES, UNITS, B, SPEEDUP, KING_GEAR, HERO_GEAR, CUSTOMERS, ORDERS, WHEEL, WHEEL_PAID, RES, TOWER, PRESTIGE, ENEMY, B as BLD, POTIONS, BANK, ISLANDS, FEASTS, CONTRACT, GOODS } from './data.js?v=58';
 
 const DAY = 86400e3;
 const dayNo = (now) => { const d = new Date(now); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / DAY); };
@@ -354,7 +354,7 @@ export const Extras = {
     const o = {};
     for (const b of this.w.bld) { const d = BLD[b.t]; if (b.lv < 1 || b.until) continue;
       if (d.prod && b.w > 0) o[d.prod.res] = (o[d.prod.res] || 0) + 60 * b.w / this.every(b);
-      if (d.farm && b.crop && b.w > 0) { const c = d.crops[b.crop.k]; o[b.crop.k] = (o[b.crop.k] || 0) + 60 * this.cropYield(b) / c.time; } }
+      if (d.farm && b.crop && b.w > 0) { const c = d.crops[b.crop.k]; o[b.crop.k] = (o[b.crop.k] || 0) + 60 * this.cropYield(b) / this.cropTime(b); } }
     return o;
   },
   // ---------- Ziyafet (kedi morali) ----------

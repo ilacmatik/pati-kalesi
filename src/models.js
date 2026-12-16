@@ -453,11 +453,19 @@ export const coinMat = () => new THREE.MeshStandardMaterial({ vertexColors: true
 
 // Tırmalama kulesi (okçu kulesi karşılığı)
 export function buildCatTree() {
-  const carpet = 0x8c6bb1, carpetD = 0x6e5391, sisal = 0xd8c49a, sisalD = 0xb39f72;
-  const p = [P(C(.62, .68, .14, 18), carpet, [0, .07, 0]), P(C(.14, .14, 1.9, 12), sisal, [0, 1.05, 0]), P(C(.13, .13, 1.1, 10), sisal, [.32, .7, .15]),
-    P(C(.42, .42, .1, 16), carpet, [.3, 1.2, .1]), P(C(.62, .62, .14, 20), carpet, [0, 2.0, 0]), P(T(.62, .05, 6, 24), carpetD, [0, 2.07, 0], [Math.PI / 2, 0, 0]),
-    P(C(.004, .004, .3, 4), 0xffffff, [-.45, 1.82, 0]), P(S(.08, 10, 8), 0xff7fb0, [-.45, 1.65, 0])];
-  for (let i = 0; i < 7; i++) p.push(P(T(.142, .016, 4, 16), sisalD, [0, .3 + i * .23, 0], [Math.PI / 2, 0, 0]));
+  // Yumakçı kulesi: taş kaide, ahşap ayaklar, korkuluklu seyir platformu, yumak sepeti ve bayrak
+  const wood = 0x9c6a3c, woodD = 0x6e4325, stone = 0xa9a59c, stoneD = 0x8a867e, red = 0xc4322c;
+  const p = [P(C(.66, .74, .42, 10), stone, [0, .21, 0]), P(T(.7, .05, 5, 20), stoneD, [0, .42, 0], [Math.PI / 2, 0, 0])];
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; p.push(P(B(.22, .14, .16), i % 2 ? stoneD : 0xb8b4ab, [Math.cos(a) * .66, .12, Math.sin(a) * .66], [0, -a, 0])); }
+  for (const [x, z] of [[-.36, -.36], [.36, -.36], [-.36, .36], [.36, .36]]) p.push(P(B(.12, 1.6, .12), wood, [x, 1.2, z]));
+  for (const y of [.9, 1.5]) { p.push(P(B(.82, .07, .07), woodD, [0, y, .36]), P(B(.82, .07, .07), woodD, [0, y, -.36]), P(B(.07, .07, .82), woodD, [.36, y, 0]), P(B(.07, .07, .82), woodD, [-.36, y, 0])); }
+  p.push(P(B(1.3, .12, 1.3), wood, [0, 2.0, 0]), P(B(1.36, .05, 1.36), woodD, [0, 1.93, 0]));
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; for (const t of [-.5, 0, .5]) { const cx = Math.cos(a) * .6 - Math.sin(a) * t, cz = Math.sin(a) * .6 + Math.cos(a) * t; p.push(P(B(.07, .26, .07), woodD, [cx, 2.19, cz])); } }
+  p.push(P(B(1.28, .06, .06), wood, [0, 2.32, .6]), P(B(1.28, .06, .06), wood, [0, 2.32, -.6]), P(B(.06, .06, 1.28), wood, [.6, 2.32, 0]), P(B(.06, .06, 1.28), wood, [-.6, 2.32, 0]));
+  // köşede yumak sepeti
+  p.push(P(C(.17, .13, .2, 10), 0xc99a5e, [.42, 2.16, .42]), P(S(.08, 8, 6), 0xff7fb0, [.38, 2.3, .4]), P(S(.07, 8, 6), 0x7fb0ff, [.47, 2.29, .46]), P(S(.065, 8, 6), 0xffd23f, [.44, 2.33, .36]));
+  // bayrak
+  p.push(P(C(.025, .025, 1.0, 5), woodD, [-.55, 2.55, -.55]), P(B(.34, .22, .02), red, [-.38, 2.92, -.55]), P(K(.05, .1, 5), COL.gold || 0xf2c14e, [-.55, 3.1, -.55]));
   const m = mesh(merge(p), vcMat()); m.receiveShadow = true; return m;
 }
 

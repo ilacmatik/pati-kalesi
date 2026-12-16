@@ -1,8 +1,8 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS } from './data.js?v=57';
-import { LV, castleName, castleStep, maxKule } from './levels.js?v=57';
-import { Extras } from './extras.js?v=57';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS } from './data.js?v=58';
+import { LV, castleName, castleStep, maxKule } from './levels.js?v=58';
+import { Extras } from './extras.js?v=58';
 
 const STAR_NEED_1 = 10;
 const OFFLINE_MAX = 8 * 3600e3;
@@ -198,7 +198,7 @@ export class Economy {
   autoAssign() {
     const L = this.w.bld.filter((b) => B[b.t].worker && b.lv >= 1 && !b.until);
     for (const b of L) if (this.free > 0 && !(b.w > 0) && this.slotsOf(b) > 0) b.w = 1;
-    const P = L.filter((b) => B[b.t].prod); let moved = 0, go = true;
+    const P = L.filter((b) => B[b.t].prod || B[b.t].farm || B[b.t].craft); let moved = 0, go = true;
     while (this.free > 0 && go) { go = false; for (const b of P) if (this.free > 0 && (b.w || 0) < this.slotsOf(b)) { b.w++; moved++; go = true; } }
     if (moved) for (const b of P) this.emit('workers', { b });
     return moved;
@@ -243,8 +243,11 @@ export class Economy {
     return true;
   }
   cropYield(b) { return Math.round(LV.yield(b.crop.k, b.lv) * (1 + this.tech('tarim'))); }
-  cropReady(b, now) { return b.crop && now >= b.crop.at + B.tarla.crops[b.crop.k].time * 1000; }
-  cropProgress(b, now) { return b.crop ? Math.min(1, (now - b.crop.at) / (B.tarla.crops[b.crop.k].time * 1000)) : 0; }
+  // fazladan her işçi işi %30 hızlandırır (tarla, süthane, fırın)
+  workMul(b) { return 1 + .3 * Math.max(0, (b.w || 0) - 1); }
+  cropTime(b) { return B.tarla.crops[b.crop.k].time / this.workMul(b); }
+  cropReady(b, now) { return b.crop && now >= b.crop.at + this.cropTime(b) * 1000; }
+  cropProgress(b, now) { return b.crop ? Math.min(1, (now - b.crop.at) / (this.cropTime(b) * 1000)) : 0; }
 
   // ---------- süthane ----------
   craft(b, item, now) {
@@ -254,7 +257,7 @@ export class Economy {
     if (!this.canAfford(r.in)) return { ok: false, why: 'Malzeme yetmiyor', cost: true };
     this.pay(r.in);
     const startAt = b.q.length ? b.q.at(-1).until : now;
-    b.q.push({ k: item, until: Math.max(startAt, now) + r.time * 1000 });
+    b.q.push({ k: item, until: Math.max(startAt, now) + r.time / this.workMul(b) * 1000 });
     return { ok: true };
   }
 
@@ -404,6 +407,7 @@ export class Economy {
     const bagBefore = offline ? this.w.bld.map((b) => this.stock(b)) : null;
     this.advance(from, now);
     this.moraleTick?.(from, now);
+    if (!this.w.manuelIsci && this.free > 0) this.autoAssign(); // boşta kedi kalmasın
     this.w.last = now;
     if (offline && now - from > 60e3) {
       const prev = JSON.parse(before); const gained = {};
@@ -440,9 +444,9 @@ export class Economy {
             const y = Math.round(LV.yield(b.crop.k, b.lv) * (1 + this.tech('tarim')));
             const room = this.bufCap(b) - this.stock(b);
             // ambar dolu: ekin olgun halde bekler ama arkada hasat BİRİKMEZ (yoksa her toplamada anında yeniden dolar)
-            if (room <= 0) { b.crop.at = Math.max(b.crop.at, now - c.time * 1000); break; }
+            if (room <= 0) { b.crop.at = Math.max(b.crop.at, now - this.cropTime(b) * 1000); break; }
             b.bag[b.crop.k] = (b.bag[b.crop.k] || 0) + Math.min(y, room);
-            b.crop.at += c.time * 1000;
+            b.crop.at += this.cropTime(b) * 1000;
           }
         }
       }
