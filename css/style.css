@@ -1304,3 +1304,7 @@ body.buyuk-yazi .bb, body.buyuk-yazi .toast, body.buyuk-yazi .banner { zoom: 1.1
 /* v89: HUD içindeki pencereler dokunulabilir olsun */
 .bilanco, .yetenek, #hava { pointer-events: auto; }
 .bilanco { z-index: 55; }
+/* v92: maliyet çiplerine dokununca kaynağın nereden geldiği */
+.cost[data-act] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cost[data-act]:active { transform: scale(.92); filter: brightness(1.08); }
+.cost.eksik[data-act] { box-shadow: 0 0 0 1.5px #e7a08f inset; }

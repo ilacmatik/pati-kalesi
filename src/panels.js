@@ -1,20 +1,21 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES } from './economy.js?v=91';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=91';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER } from './sezon.js?v=91';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=91';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=91';
-import { YETENEK } from './savas2.js?v=91';
-import { KONULAR, panelKonu } from './kilavuz.js?v=91';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=91';
-import { Save } from './save.js?v=91';
-import { LV, castleName, castleImg } from './levels.js?v=91';
-import { fmtTime } from './economy.js?v=91';
+import { newWorld, CITY_HEROES } from './economy.js?v=92';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=92';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER } from './sezon.js?v=92';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=92';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=92';
+import { YETENEK } from './savas2.js?v=92';
+import { KONULAR, panelKonu } from './kilavuz.js?v=92';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=92';
+import { Save } from './save.js?v=92';
+import { LV, castleName, castleImg } from './levels.js?v=92';
+import { fmtTime } from './economy.js?v=92';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
-export const YENILIK = { id: 'v90', list: [
+export const YENILIK = { id: 'v92', list: [
+  ['👆', 'Malzemeye dokun', 'Yükseltme ve tariflerde istenen malzemenin simgesine dokun: ne işe yaradığını, nerede üretildiğini söyler ve seni oraya götürür.', ''],
   ['🎁', 'Bir seferlik hediye', 'Bütün binaların kalenin istediği seviyeye çıkarıldı. Yeni binaları kurunca onlar da doğrudan o seviyede açılır.', ''],
   ['🏗', '16 yeni bina', 'Kereste Atölyesi, Demirci, Tuğla Ocağı, Değirmen, Kümes, Çay Bahçesi, Meyve Bahçesi, Sur Ustası, Talimhane, Gözcü Kulesi, Kuşatma Atölyesi, Vergi Dairesi, Hamam, Kervansaray, Terzi, Postane. İnşa menüsünde kategorilerinde.', 'yer:insa'],
   ['🧱', 'Kalas, tuğla, çelik', 'Kale 6\'dan sonra kale yükseltmeleri kalas, 7\'den sonra tuğla, 9\'dan sonra çelik ister.', 'bina:kereste'],
@@ -90,7 +91,7 @@ export class Panels {
     this.el = $('sheet'); this.body = $('sh-body');
     $('sh-x').onclick = () => this.close(); $('sh-back').onclick = () => this.back();
     $('sh-info').onclick = () => { const c = this.cur; if (!c || c.kind === 'kilavuz') return; this.open('kilavuz', panelKonu(c.kind, c.kind === 'bina' ? this.eco.byId(+c.arg) : null), true); };
-    this.body.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) this.act(b.dataset.act, b.dataset.arg); });
+    this.body.addEventListener('click', (e) => { let b = e.target.closest('[data-act]'); const dis = b?.parentElement?.closest('button[data-act]'); if (b?.dataset.act === 'kaynak' && dis) b = dis; if (b && !b.disabled) this.act(b.dataset.act, b.dataset.arg); });
     // elle miktar kutuları (pazar ve at arabası)
     this.body.addEventListener('input', (e) => {
       const t = e.target;
@@ -111,7 +112,7 @@ export class Panels {
   back() { const p = this.stack?.pop(); if (p) this.open(p.kind, p.arg, true); else this.close(); }
   close() { this.cur = null; this.stack = []; document.body.classList.remove('panel-acik'); this.el.classList.add('hidden'); }
   cost(c, mult = 1) {
-    return Object.entries(c).map(([k, v]) => { const n = Math.ceil(v * mult), ok = (this.eco.res[k] || 0) >= n; return `<span class="cost ${ok ? '' : 'eksik'}"><img src="${RES[k].img}">${n}</span>`; }).join('') || '<span class="cost">Bedava</span>';
+    return Object.entries(c).map(([k, v]) => { const n = Math.ceil(v * mult), ok = (this.eco.res[k] || 0) >= n; return `<span class="cost ${ok ? '' : 'eksik'}" data-act="kaynak" data-arg="${k}" role="button"><img src="${RES[k].img}">${n}</span>`; }).join('') || '<span class="cost">Bedava</span>';
   }
   odulYazi(r) { return Object.entries(r || {}).filter(([, v]) => v).map(([k, v]) => k === 'anahtar' ? `${v} 🗝 anahtar (Karakterler'de sandık açar)` : k === 'parca' ? `${v} kahraman parçası` : `${v} ${(ITEMS[k] || RES[k])?.ad?.toLowerCase() || k}`).join(', '); }
   odul(r) {
@@ -1309,6 +1310,19 @@ export class Panels {
     else if (a === 'apz-al') { pazarAl(arg).then((r) => { if (r.ok) { this.sfx.play('coin'); g.ui.toast('🏪 Satın aldın!', `${r.x.n} ${RES[r.x.k]?.ad}`, RES[r.x.k]?.img); } else g.ui.toast(r.why); this._apz = null; this.render(); }); return; }
     else if (a === 'apz-iptal') { pazarIptal(arg).then((r) => { g.ui.toast(r.ok ? 'İlan geri alındı, mal depoda' : r.why); this._apz = null; this.render(); }); return; }
     else if (a === 'bina-goster') { const b = e.byId(+arg); if (b) { this.close(); g.pointTo(b, false); } return; }
+    else if (a === 'kaynak') {
+      const k = arg, R0 = RES[k]; if (!R0) return;
+      const t = R0.from || Object.keys(B).find((x) => B[x].prod?.res === k || B[x].craft?.[k] || B[x].crops?.[k]), sahip = e.res[k] || 0;
+      if (k === 'konserve') { g.ui.toast('🥫 Konserve: krallığın parası', 'Pazarda ürün sat, sipariş teslim et, kervan gönder. Pazara götürüyorum.', R0.img); const b = e.done('pazar')[0]; if (b) setTimeout(() => this.open('bina', b.id), 600); return; }
+      if (!t || !B[t]) { g.ui.toast(R0.ad, `${R0.use || ''} · Depoda ${kisaS(sahip)}`, R0.img); return; }
+      const b = e.done(t)[0] || e.list(t)[0];
+      g.ui.toast(`${R0.ad} · depoda ${kisaS(sahip)}`, `${R0.use || ''} Üretildiği yer: ${B[t].ad}${b ? '' : ' (henüz yok, İnşa\'da)'} →`, R0.img);
+      setTimeout(() => {
+        if (b) { this.open('bina', b.id); const q = g.slotPos(b); g.focus?.(q.x + 4.6, q.z + 4.6); }
+        else { this.insaKat = katOf(t); this.insaTab = 'yeni'; this.open('insa', t); }
+      }, 700);
+      return;
+    }
     else if (a === 'yen-git') {
       const [tur, t] = arg.split(':');
       if (tur === 'bina') { const b = e.done(t)[0]; if (b) { this.open('bina', b.id); const q = g.slotPos(b); g.focus?.(q.x, q.z); } else this.open('insa', t); return; }
