@@ -43,20 +43,43 @@ export function groundPatch(t, size) {
 
 // ---- ortak parçalar ----
 // kedi kulaklı çatı (iki yanında üçgen kulak)
-function roof(w, d, h, col, y, ears = true) {
-  const p = [P(K(1, 1, 4), col, [0, y + h / 2, 0], [0, Math.PI / 4, 0], [w * .76, h, d * .76])];
-  if (ears) for (const s of [-1, 1]) p.push(P(K(.22, .42, 4), col, [s * w * .26, y + h * .78, 0], [0, Math.PI / 4, s * -.35]), P(K(.12, .24, 4), COL.pink, [s * w * .26, y + h * .76, .06], [0, Math.PI / 4, s * -.35]));
+// v100: beşik çatı (kiremit sıraları, mahya, kalkan duvarları) — eskiden tek piramitti
+function roof(w, d, h, col, y, ears = true, kalkan = 0xf3e3c3) {
+  const hd = d / 2 + .12, L = Math.hypot(hd, h) + .1, a = Math.atan2(h, hd), W = w + .26, p = [];
+  const koyu = new THREE.Color(col).multiplyScalar(.8).getHex(), acik = new THREE.Color(col).lerp(new THREE.Color(0xffffff), .15).getHex();
+  for (const sg of [1, -1]) {
+    const th = sg * a, cz = sg * hd / 2, cy = y + h / 2;
+    p.push(P(B(W, .09, L), col, [0, cy, cz], [th, 0, 0]));
+    const n = Math.max(3, Math.round(L / .2));
+    for (let i = 0; i < n; i++) { const t = -L / 2 + (i + .5) * L / n, oy = .06; // kiremit sırası
+      p.push(P(B(W + .02, .05, .07), i % 2 ? koyu : acik, [0, cy + oy * Math.cos(th) - t * Math.sin(th) * sg * sg, cz + oy * Math.sin(th) + t * Math.cos(th)], [th, 0, 0])); }
+    p.push(P(B(W + .04, .07, .1), 0x6e4325, [0, y - .02, sg * (hd + .02)]));
+  }
+  const tri = new THREE.Shape(); tri.moveTo(-hd + .12, 0); tri.lineTo(hd - .12, 0); tri.lineTo(0, h - .06);
+  for (const sx of [-1, 1]) p.push(P(new THREE.ExtrudeGeometry(tri, { depth: .08, bevelEnabled: false }), kalkan, [sx * (w / 2 - .02) - (sx > 0 ? .08 : 0) + .04, y, 0], [0, Math.PI / 2, 0]));
+  p.push(P(B(W + .1, .11, .16), koyu, [0, y + h + .02, 0]));
+  if (ears) for (const sx of [-1, 1]) p.push(P(K(.2, .38, 4), col, [sx * w * .28, y + h + .2, 0], [0, Math.PI / 4, sx * -.3]), P(K(.11, .22, 4), COL.pink, [sx * w * .28, y + h + .18, .05], [0, Math.PI / 4, sx * -.3]));
   return p;
 }
+function pencere(x, y, z, w = .34, h = .3) {
+  return [P(B(w + .1, h + .1, .05), 0xffffff, [x, y, z]), P(B(w, h, .06), 0x8fd0ff, [x, y, z + .01]), P(B(.03, h, .07), 0xffffff, [x, y, z + .02]), P(B(w, .03, .07), 0xffffff, [x, y, z + .02]),
+    P(B(.12, h + .06, .04), 0x5f8a3a, [x - w / 2 - .1, y, z + .01]), P(B(.12, h + .06, .04), 0x5f8a3a, [x + w / 2 + .1, y, z + .01]),
+    P(B(w + .12, .1, .12), 0x8a5a35, [x, y - h / 2 - .1, z + .05]), P(S(.05, 6, 4), 0xff7fb0, [x - .1, y - h / 2 - .03, z + .06]), P(S(.05, 6, 4), 0xffd84a, [x + .08, y - h / 2 - .03, z + .06])];
+}
 function house(w, d, h, wall, roofCol, o = {}) {
-  const p = [
-    P(B(w + .2, .18, d + .2), o.base ?? 0xa9a39a, [0, .09, 0]),
-    P(B(w, h, d), wall, [0, .18 + h / 2, 0]),
-    P(B(.5, .78, .06), 0x7a4e2a, [o.doorX ?? 0, .18 + .39, d / 2 + .02]),
-    P(S(.04, 6, 4), COL.gold, [(o.doorX ?? 0) + .15, .55, d / 2 + .06]),
+  const y0 = .18, dx = o.doorX ?? 0, p = [
+    P(B(w + .24, .18, d + .24), o.base ?? 0xa9a39a, [0, .09, 0]),
+    P(B(w, h, d), wall, [0, y0 + h / 2, 0]),
   ];
-  for (const s of o.windows ?? [-1, 1]) p.push(P(B(.34, .3, .05), 0x9fd6ff, [s * w * .3, .18 + h * .62, d / 2 + .02]), P(B(.42, .06, .07), 0xffffff, [s * w * .3, .18 + h * .62 - .18, d / 2 + .03]));
-  p.push(...roof(w + .3, d + .3, o.roofH ?? .9, roofCol, .18 + h, o.ears !== false));
+  // ahşap iskelet: köşe dikmeleri ve kuşak
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) p.push(P(B(.11, h, .11), 0x7a4e2a, [sx * (w / 2 - .02), y0 + h / 2, sz * (d / 2 - .02)]));
+  p.push(P(B(w + .04, .08, .06), 0x7a4e2a, [0, y0 + h * .55, d / 2 + .01]), P(B(w + .04, .08, .06), 0x7a4e2a, [0, y0 + h - .04, d / 2 + .01]));
+  // kapı: kasa, kemer, basamak, tokmak
+  p.push(P(B(.62, .86, .05), 0x5a3a20, [dx, y0 + .43, d / 2 + .01]), P(B(.5, .78, .06), 0x8a5a35, [dx, y0 + .39, d / 2 + .02]), P(C(.25, .25, .06, 12, 1, false, 0, Math.PI), 0x8a5a35, [dx, y0 + .78, d / 2 + .02], [Math.PI / 2, 0, Math.PI / 2]),
+    P(B(.04, .7, .07), 0x6e4325, [dx - .1, y0 + .38, d / 2 + .03]), P(B(.04, .7, .07), 0x6e4325, [dx + .1, y0 + .38, d / 2 + .03]), P(S(.04, 6, 4), COL.gold, [dx + .16, y0 + .4, d / 2 + .07]), P(B(.7, .08, .22), 0x9a9088, [dx, .2, d / 2 + .15]));
+  for (const sx of o.windows ?? [-1, 1]) p.push(...pencere(sx * w * .3, y0 + h * .62, d / 2 + .02));
+  if (o.chimney !== false) p.push(P(B(.24, .5, .24), 0xb5553a, [w * .3, y0 + h + (o.roofH ?? .9) * .55, -d * .15]), P(B(.3, .07, .3), 0x8a3a2a, [w * .3, y0 + h + (o.roofH ?? .9) * .55 + .27, -d * .15]));
+  p.push(...roof(w + .3, d + .3, o.roofH ?? .9, roofCol, y0 + h, o.ears !== false, new THREE.Color(wall).multiplyScalar(.95).getHex()));
   return p;
 }
 function barrel(x, z, col = 0x9c6a3c) { return [P(C(.2, .18, .4, 10), col, [x, .2, z]), P(T(.19, .02, 4, 12), 0x555555, [x, .3, z], [Math.PI / 2, 0, 0]), P(T(.19, .02, 4, 12), 0x555555, [x, .1, z], [Math.PI / 2, 0, 0])]; }

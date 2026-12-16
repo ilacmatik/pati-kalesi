@@ -1,6 +1,6 @@
 // Pati Kalesi — savaşçı kediler: saldırıda kapıdan çıkıp kendi kendilerine savaşırlar
 import * as THREE from 'three';
-import { merge, P, C, S, B as BX, K, vcMat, mesh, buildCat } from './models.js?v=99';
+import { merge, P, C, S, B as BX, K, T, vcMat, mesh, buildCat } from './models.js?v=99';
 import { UNITS, ENEMY } from './data.js?v=99';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -29,6 +29,12 @@ export function buildSoldier(k) {
   if (p.length) hand.add(mesh(merge(p), MAT));
   // asker başlığı
   c.body.add(mesh(merge([P(new THREE.SphereGeometry(.3, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), k === 'okcu' ? 0x2f7a3a : k === 'avci' ? 0x5a3a1a : k === 'kazmaci' ? 0xd9a62a : k === 'mizrakli' ? 0xb8862a : 0x9298a2, [0, 1.18, 0], [0, 0, 0], [1.1, .8, 1.1])]), MAT));
+  // v100: zırh: omuzluklar, kemer ve tokası, göğüste pati arması
+  const zr = k === 'okcu' ? 0x3f8a4a : k === 'avci' ? 0x6a4a2a : 0xa8adb6, zp = [];
+  for (const sx of [1, -1]) zp.push(P(new THREE.SphereGeometry(.13, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), zr, [.26 * sx, .7, 0], [0, 0, -.5 * sx], [1, .7, 1.1]), P(T(.13, .015, 4, 12), 0xf2c14e, [.26 * sx, .7, 0], [Math.PI / 2, -.5 * sx, 0]));
+  zp.push(P(T(.29, .035, 6, 20), 0x6e4325, [0, .4, 0], [Math.PI / 2, 0, 0], [1, .92, 1]), P(BX(.1, .08, .04), 0xf2c14e, [0, .4, .28]));
+  zp.push(P(C(.075, .075, .02, 12), 0xf2c14e, [0, .58, .27], [Math.PI / 2 - .2, 0, 0]), P(S(.022, 6, 4), 0xd8262e, [0, .585, .285]));
+  c.body.add(mesh(merge(zp), MAT));
   c.arms[0].rotation.order = 'YXZ';
   return c;
 }

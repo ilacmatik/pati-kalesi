@@ -79,14 +79,26 @@ export function buildCat(o) {
     P(S(.12), belly, [-.075, .88, .29], [0, 0, 0], [1, .8, .8]),
     P(S(.08), belly, [0, .82, .27]),
     P(S(.045, 10, 8), COL.pink, [0, .93, .37], [0, 0, 0], [1.3, .8, .8]),
+    // ağız (küçük "w") ve göğüs tüyü
+    P(T(.025, .007, 4, 8, Math.PI), 0x6a3a2a, [-.024, .875, .345], [0, 0, Math.PI]), P(T(.025, .007, 4, 8, Math.PI), 0x6a3a2a, [.024, .875, .345], [0, 0, Math.PI]),
+    P(K(.045, .1, 5), belly, [-.05, .62, .255], [.35, 0, Math.PI]), P(K(.05, .12, 5), belly, [0, .6, .265], [.35, 0, Math.PI]), P(K(.045, .1, 5), belly, [.05, .62, .255], [.35, 0, Math.PI]),
   ];
   for (const sx of [1, -1]) {
     parts.push(
-      P(S(.095), eye, [.14 * sx, 1.0, .305], [0, 0, 0], [.9, 1.05, .55]),
-      P(S(.06, 10, 8), COL.black, [.14 * sx, .99, .335], [0, 0, 0], [.8, 1.1, .4]),
-      P(S(.025, 8, 6), COL.white, [.115 * sx, 1.03, .36]),
+      // v100: iri, parlak anime gözler (beyaz zemin, renkli iris, dikey göz bebeği, iki parıltı, üst kirpik)
+      P(S(.112, 14, 10), 0xffffff, [.14 * sx, 1.0, .292], [0, 0, 0], [.92, 1.12, .5]),
+      P(S(.098, 14, 10), eye, [.142 * sx, .992, .318], [0, 0, 0], [.86, 1.06, .42]),
+      P(S(.055, 10, 8), COL.black, [.143 * sx, .99, .343], [0, 0, 0], [.55, 1.15, .3]),
+      P(S(.03, 8, 6), COL.white, [.118 * sx, 1.035, .362]), P(S(.014, 6, 4), COL.white, [.165 * sx, .955, .358]),
+      P(T(.1, .016, 4, 12, Math.PI * .9), 0x2a1a14, [.142 * sx, 1.0, .342], [0, 0, Math.PI * .05], [.95, 1.1, 1]),
+      P(B(.05, .012, .01), 0x2a1a14, [.235 * sx, 1.08, .3], [0, 0, .5 * sx]),
+      // yanak allığı ve bıyıklar
+      P(S(.055, 8, 6), 0xff9fb0, [.2 * sx, .9, .27], [0, 0, 0], [1.2, .6, .4]),
+      ...[-.04, 0, .04].map((dy) => P(C(.005, .005, .26, 3), 0xffffff, [.24 * sx, .88 + dy, .25], [0, 0, Math.PI / 2 + dy * 2.2 * sx])),
+      // kulak: dış, iç ve tüy püskülü
       P(K(.13, .24, 8), fur, [.21 * sx, 1.25, 0], [0, 0, -.38 * sx]),
       P(K(.08, .15, 8), o.earIn ?? COL.pink, [.205 * sx, 1.23, .05], [0, 0, -.38 * sx]),
+      P(K(.03, .09, 5), belly, [.2 * sx, 1.24, .08], [.2, 0, -.2 * sx]),
     );
   }
   if (o.stripes) {
@@ -134,6 +146,9 @@ export function buildCat(o) {
       P(C(.2, .46, .66, 22, true, .45 * Math.PI, 1.1 * Math.PI), o.cape, [0, -.33, -.02], [0, 0, 0], [1, 1, .95]),
       P(C(.455, .465, .06, 22, true, .45 * Math.PI, 1.1 * Math.PI), COL.gold, [0, -.64, -.02], [0, 0, 0], [1, 1, .95]),
       P(T(.21, .045, 6, 16), COL.gold, [0, 0, 0], [Math.PI / 2, 0, 0]),
+      // kürklü yaka (ak kürk, kara benekli) ve altın zincir
+      ...Array.from({ length: 9 }, (_, i) => { const a = (.2 + i / 8 * .6) * Math.PI * 2 - Math.PI / 2 + Math.PI; return P(S(.075, 8, 6), i % 3 === 1 ? 0x2a2420 : 0xfaf7f0, [Math.cos(a) * .22, .02, Math.sin(a) * .22]); }),
+      P(T(.16, .012, 4, 16, Math.PI), COL.gold, [0, -.08, .12], [Math.PI * .35, 0, Math.PI]), P(S(.04, 8, 6), 0xd8262e, [0, -.24, .2]),
     ]), cm));
     body.add(cape);
   }
