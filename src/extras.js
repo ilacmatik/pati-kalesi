@@ -1,6 +1,6 @@
 // Pati Kalesi — Kingshot tarzı eklentiler (Economy'ye karışır):
 // günlük giriş takvimi, kahraman sandığı (parça/yıldız), asker rütbeleri, canavar avı, etkinlikler.
-import { LOGIN, ITEMS, GACHA, STAR_NEED, STAR_PER, RANKS, RANK_PER, HUNT, EVENTS, EVENT_DAYS, EVENT_TIERS, HEROES, UNITS, B, SPEEDUP, KING_GEAR, HERO_GEAR, CUSTOMERS, ORDERS, WHEEL, WHEEL_PAID, RES, TOWER, PRESTIGE, ENEMY, B as BLD, POTIONS, BANK, ISLANDS, FEASTS, CONTRACT, GOODS } from './data.js?v=54';
+import { LOGIN, ITEMS, GACHA, STAR_NEED, STAR_PER, RANKS, RANK_PER, HUNT, EVENTS, EVENT_DAYS, EVENT_TIERS, HEROES, UNITS, B, SPEEDUP, KING_GEAR, HERO_GEAR, CUSTOMERS, ORDERS, WHEEL, WHEEL_PAID, RES, TOWER, PRESTIGE, ENEMY, B as BLD, POTIONS, BANK, ISLANDS, FEASTS, CONTRACT, GOODS } from './data.js?v=55';
 
 const DAY = 86400e3;
 const dayNo = (now) => { const d = new Date(now); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / DAY); };
@@ -309,10 +309,13 @@ export const Extras = {
   get event() {
     const now = this.w.last || Date.now(), d = dayNo(now), idx = Math.floor(d / EVENT_DAYS) % EVENTS.length, key = Math.floor(d / EVENT_DAYS);
     const E = (this.w.event ??= {});
-    if (E.key !== key) { E.key = key; E.id = EVENTS[idx].id; E.pts = 0; E.claimed = []; }
+    if (E.key !== key) { if (E.key != null && E.pts > 0) this.w.etkPrev = { key: E.key, pts: E.pts }; E.key = key; E.id = EVENTS[idx].id; E.pts = 0; E.claimed = []; }
     const nd = new Date((key + 1) * EVENT_DAYS * DAY), ends = new Date(nd.getUTCFullYear(), nd.getUTCMonth(), nd.getUTCDate()).getTime();
     return { ...EVENTS[idx], pts: E.pts, claimed: E.claimed, ends };
   },
+  // takvim için: t anındaki etkinlik
+  eventAt(t) { const d = dayNo(t), key = Math.floor(d / EVENT_DAYS), idx = key % EVENTS.length; const st = new Date(key * EVENT_DAYS * DAY), nd = new Date((key + 1) * EVENT_DAYS * DAY); return { ...EVENTS[idx], key, start: new Date(st.getUTCFullYear(), st.getUTCMonth(), st.getUTCDate()).getTime(), ends: new Date(nd.getUTCFullYear(), nd.getUTCMonth(), nd.getUTCDate()).getTime() }; },
+  rankReward(r) { const c = Math.max(1, this.w.castle); return [{ konserve: 1500 * c, anahtar: 3, h60: 2, parca: 10 }, { konserve: 1000 * c, anahtar: 2, h60: 1, parca: 6 }, { konserve: 600 * c, anahtar: 1, h5: 3, parca: 3 }][r - 1]; },
   eventTiers() { const c = Math.max(1, this.w.castle); return EVENT_TIERS.map((v) => Math.round(v * (1 + .35 * (c - 1)) / 10) * 10); },
   eventReward(i) { const c = Math.max(1, this.w.castle); return [{ konserve: 200 * c, h5: 1 }, { odun: 300 * c, tas: 250 * c, anahtar: 1 }, { demir: 30 * c, peynir: 12 * c, h5: 2 }, { konserve: 600 * c, anahtar: 2, parca: 5 }, { anahtar: 4, parca: 15, h60: 2, konserve: 1200 * c }][i]; },
   evPts(id, n) { const E = this.event; if (E.id !== id || !n) return; this.w.event.pts += n; },

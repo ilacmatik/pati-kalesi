@@ -1,7 +1,7 @@
 // Online: aile sıralaması ve günlük hediyeler (Firebase varsa)
-import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox, cloudBoss, cloudBossHit } from './cloud.js?v=54';
-import { B } from './data.js?v=54';
-import { castleName } from './levels.js?v=54';
+import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox, cloudBoss, cloudBossHit } from './cloud.js?v=55';
+import { B } from './data.js?v=55';
+import { castleName } from './levels.js?v=55';
 
 let G = null, SAVE = null, timer = null;
 const dayNo = (t) => Math.floor((t + 3 * 3600e3) / 86400e3); // Türkiye günü
@@ -11,6 +11,7 @@ export function onlineOn() { return cloudEnabled() && !!SAVE?.user?.uid; }
 export function profileOf(game, user) {
   const e = game.eco, w = e.w;
   return { ad: user.name, kale: w.castle, kaleAd: castleName(w.castle), lvl: w.lvl || 1, guc: e.towerMyPower(true) || 0, kule: e.tower.best || 0, hukum: (e.prestige.n || 0) + 1, altin: e.prestige.total || 0,
+    etk: { key: w.event?.key, pts: w.event?.pts || 0 }, etkPrev: w.etkPrev || null,
     insa: w.bld.filter((b) => b.until && b.until > Date.now()).sort((a, b) => b.until - a.until).slice(0, 2).map((b) => ({ ad: B[b.t].ad, lv: b.lv + 1, until: b.until })) };
 }
 async function pushProfile() { if (!onlineOn()) return; await cloudProfile(SAVE.user.uid, profileOf(G, SAVE.user)); }
@@ -36,6 +37,7 @@ export function startOnline(game, save) {
   if (!cloudEnabled()) return;
   clearInterval(timer);
   setTimeout(() => { pushProfile(); checkInbox(); }, 4000);
+  setTimeout(claimEventRank, 9000);
   timer = setInterval(() => { if (!game.paused) { pushProfile(); checkInbox(); } }, 120000);
 }
 export async function loadBoard() { await pushProfile(); return cloudBoard(); }
@@ -82,4 +84,14 @@ export function claimBoss(boss, me) {
   const my = boss.hits?.[me] || 0, tot = Object.values(boss.hits || {}).reduce((a, b) => a + b, 0) || 1;
   if (!my) return { ok: false, why: 'Bu canavara hiç vurmadın' };
   const r = bossReward(my / tot); G.eco.give(r); w.aileOdul = wk; G.ui.save?.(); return { ok: true, r };
+}
+
+// biten etkinliğin aile sıralaması ödülü (ilk 3)
+async function claimEventRank() {
+  if (!onlineOn()) return; const w = G.eco.w, P = w.etkPrev; if (!P || w.etkOdul === P.key) return;
+  const r = await cloudBoard(); if (r.error) return;
+  const L = r.list.map((p) => (p.uid === r.me ? P.pts : p.etkPrev?.key === P.key ? p.etkPrev.pts : p.etk?.key === P.key ? p.etk.pts : 0)).sort((a, b) => b - a);
+  const rank = L.indexOf(P.pts) + 1; w.etkOdul = P.key;
+  if (rank >= 1 && rank <= 3 && L.length > 1) { const got = G.eco.give(G.eco.rankReward(rank)); G.ui.toast(`Etkinlikte ailede ${rank}. oldun! ${['🥇', '🥈', '🥉'][rank - 1]}`, 'Sıralama ödülü depoya eklendi', 'img/i-siralama.png'); G.sfx?.play?.('win'); }
+  G.ui.save?.();
 }
