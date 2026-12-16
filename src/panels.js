@@ -1,9 +1,9 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES } from './economy.js?v=53';
-import { onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward } from './online.js?v=53';
-import { FEASTS, CONTRACT, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=53';
-import { LV, castleName, castleImg } from './levels.js?v=53';
-import { fmtTime } from './economy.js?v=53';
+import { newWorld, CITY_HEROES } from './economy.js?v=54';
+import { onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward } from './online.js?v=54';
+import { FEASTS, CONTRACT, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=54';
+import { LV, castleName, castleImg } from './levels.js?v=54';
+import { fmtTime } from './economy.js?v=54';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'iksir', 'banka', 'anit', 'liman', 'kmaden'];
@@ -79,6 +79,7 @@ export class Panels {
     else if (c.kind === 'krallik') [title, html] = this.vKrallik();
     else if (c.kind === 'cark') [title, html] = this.vCark();
     else if (c.kind === 'ziyafet') [title, html] = this.vZiyafet();
+    else if (c.kind === 'koy') [title, html] = this.vKoy();
     else if (c.kind === 'aile') [title, html] = this.vAile();
     else if (c.kind === 'karakter') [title, html] = c.arg ? this.vKarakter(c.arg) : this.vKarakterler();
     else if (c.kind === 'bina') { const b = this.eco.byId(+c.arg); if (!b) return this.close(); [title, html] = this.vBina(b.id); }
@@ -526,6 +527,7 @@ export class Panels {
       ['karakter:', 'img/i-kahraman.png', 'Karakterler', e.item('anahtar') ? `🗝 ${e.item('anahtar')} anahtar: sandık aç!` : A['btn-kahraman'] ? 'Yükseltme var ▲' : 'Kahramanlar ve aksesuarlar', A['btn-kahraman'] || e.item('anahtar') > 0, e.item('anahtar') || undefined],
       ['sefer', 'img/i-ordu.png', 'Ordu ve sefer', A['btn-ordu'] ? 'Terfi var ▲' : 'Asker eğit, sefere çık', A['btn-ordu']],
       ['siralama', 'img/i-siralama.png', 'Aile sıralaması', 'Kim en güçlü krallık? Hediye gönder', false],
+      ['koy', 'img/i-isci.png', 'Köy durumu', e.free ? `💤 ${e.free} kedi boşta` : e.moral.tok < 40 ? '😿 Kediler aç' : 'İşçiler, üretim, moral', e.free > 0 || e.moral.tok < 40],
       ['aile', 'img/i-aile.png', 'Aile ittifakı', 'Yardımlaş, aile canavarını yen', false],
       ['ziyafet', 'img/i-ziyafet.png', 'Ziyafet', Object.keys(FEASTS).some((id) => e.buff(id, now)) ? '🎉 Kediler coşkulu!' : e.w.castle >= 4 ? 'Kedileri doyur, üretim coşsun' : 'Kale 4. seviyede açılır', false, undefined, e.w.castle < 4],
       ['kule', 'img/i-kule.png', 'Sonsuz Kule', `Rekor: ${e.tower.best}. kat · ${e.towerTries(now)} hak`, e.towerTries(now) > 0 && e.armyCount(e.army) > 0, e.towerTries(now) || undefined],
@@ -535,6 +537,35 @@ export class Panels {
     if (A['btn-tuccar']) T.unshift(['tuccar', 'img/tuccar.jpg', 'Gezgin tüccar', 'Şimdi pazarda!', true]);
     return ['Menü', `<div class="menu-grid">${T.map(([k, img, ad, sub, on, n, kilit]) => `<button class="menu-tile ${on ? 'dikkat' : ''} ${kilit ? 'kilitli' : ''}" data-act="ac-menu" data-arg="${k}"><img src="${img}" alt="">${dot(on, n || undefined)}<b>${ad}</b><small>${sub}</small></button>`).join('')}</div>
       <small>Acil bir şey olunca (hazır sipariş, bedava çark…) kısayolu sağ kenarda da belirir.</small>`];
+  }
+  // ---------------- Köy durumu: İşçiler · Üretim · Moral (Whiteout'taki Survivor Status / Resource Production)
+  vKoy() {
+    const e = this.eco, now = Date.now(), tab = this.koyTab || 'isci', M = e.moral;
+    const tabs = `<div class="sekme alt-sekme">${[['isci', '👷 İşçiler'], ['uretim', '📊 Üretim'], ['moral', '❤️ Moral']].map(([k, t]) => `<button class="${tab === k ? 'secili' : ''}" data-act="koy-tab" data-arg="${k}">${t}</button>`).join('')}</div>`;
+    let h = '';
+    if (tab === 'isci') {
+      const L = e.w.bld.filter((b) => B[b.t].worker && b.lv >= 1).sort((a, c) => (B[c.t].prod ? 1 : 0) - (B[a.t].prod ? 1 : 0));
+      h += `<div class="sec ozet3"><div><b class="iyi">${e.used}</b><small>👷 Çalışıyor</small></div><div><b class="${e.free ? 'kotu' : ''}">${e.free}</b><small>💤 Boşta</small></div><div><b>${e.pop}</b><small>🏠 Toplam</small></div></div>
+        ${e.free ? `<button class="btn" data-act="isci-dagit">👷 Boştakileri işe gönder (${e.free})</button>` : ''}
+        <small>Oduncu, taş ocağı, balıkçı, ahır, kasap ve madenlerde her işçi üretimi hızlandırır. Diğer binalar 1 işçiyle çalışır. Daha çok işçi için Kedi Evi kur ya da yükselt.</small>`;
+      h += L.map((b) => { const d = B[b.t], s = e.slotsOf(b), w = b.w || 0, rate = d.prod && w ? `${(60 * w / e.every(b)).toFixed(1).replace('.', ',')}/dk` : d.prod ? 'durdu' : (w ? 'çalışıyor' : 'durdu');
+        return `<div class="isci-row ${w ? '' : 'bos'}"><img src="${d.img}" alt=""><div><b>${d.ad}</b><small>Sv ${b.lv} · ${d.prod ? `<img class="mini" src="${RES[d.prod.res].img}">` : ''}${rate}</small><span class="kisiler">${'<i class="dolu">●</i>'.repeat(w)}${'<i>○</i>'.repeat(Math.max(0, s - w))}</span></div>
+          <div class="arti-eksi"><button class="btn kucuk" data-act="isci" data-arg="${b.id}:-1" ${w ? '' : 'disabled'} aria-label="${d.ad} işçi azalt">−</button><b>${w}/${s}</b><button class="btn kucuk" data-act="isci" data-arg="${b.id}:1" ${w < s && e.free ? '' : 'disabled'} aria-label="${d.ad} işçi artır">+</button></div></div>`; }).join('');
+    } else if (tab === 'uretim') {
+      const o = e.outputPerMin(), eat = e.pop * .4;
+      const K = ['odun', 'tas', 'demir', ...GOODS, 'kristal', 'yildiz'].filter((k) => o[k] || (e.res[k] || 0) > 0);
+      h += `<div class="uretim-tablo"><div class="ut-bas"><span>Ürün</span><span>Üretim</span><span>Depoda</span></div>${K.map((k) => { const v = o[k] || 0, cap = e.capOf(k), has = Math.floor(e.res[k] || 0), full = has >= cap;
+        return `<div class="ut-row ${full ? 'dolu' : ''}"><span><img src="${RES[k].img}" alt="">${RES[k].ad}</span><span>${v ? `+${v < 10 ? v.toFixed(1).replace('.', ',') : Math.round(v)}/dk` : '—'}</span><span><b>${has.toLocaleString('tr-TR')}</b><small>/${cap.toLocaleString('tr-TR')}</small><small class="kasa">🛡 ${Math.min(has, e.safe(k)).toLocaleString('tr-TR')}</small></span></div>`; }).join('')}</div>
+        <small>🛡 Kasadaki miktar: hırsızlar bunu çalamaz. Depo dolunca o ürünün üretimi durur: sat, harca ya da Depo'yu yükselt.</small>
+        <div class="sec"><b>🍽 Kediler yer</b><small>${e.pop} kedi saatte yaklaşık <b>${Math.round(eat)}</b> yemek yer: önce havuç ve marul, onlar bitince balık ve et. Kek, börek, peynir gibi işlenmiş ürünlere dokunmazlar.</small></div>`;
+    } else {
+      const parts = e.mutParts(now), bon = Math.round(e.moralBonus() * 100);
+      const bar = (v, cls) => `<div class="pbar ${cls}"><i style="width:${Math.round(v)}%"></i></div>`;
+      h += `<div class="sec"><b>🍖 Tokluk: ${Math.round(M.tok)}</b>${bar(M.tok, 'kirmizi')}<small>${M.tok < 30 ? '😿 Kediler aç! Üretim %12 yavaş. Tarlada havuç ve marul ek.' : M.tok < 60 ? '😐 Biraz aç: üretim %5 yavaş.' : '😺 Karınlar tok.'} Ziyafet verince tokluk hemen 100 olur.</small></div>
+        <div class="sec"><b>😺 Mutluluk: ${Math.round(M.mut)}</b>${bar(M.mut, 'turuncu')}<div class="mut-liste">${parts.map(([t, v]) => `<span class="${v > 0 ? 'iyi' : v < 0 ? 'kotu' : ''}">${t} <b>${v > 0 ? '+' : ''}${v}</b></span>`).join('')}</div><small>Mutluluk yavaş yavaş bu hedefe doğru gider.</small></div>
+        <div class="sec ${bon >= 0 ? 'iyi-kutu' : 'uyari-kutu'}"><b>Üretime etkisi: ${bon >= 0 ? '+' : ''}%${bon}</b><small>Aç kediler yavaş, mutlu kediler hızlı çalışır. Ziyafet ver, boştaki kedilere iş bul, kale kapısını koru.</small>${e.w.castle >= 4 ? '<button class="btn kucuk2" data-act="ac-menu" data-arg="ziyafet">🍗 Ziyafete git</button>' : ''}</div>`;
+    }
+    return ['Köy durumu', tabs + h];
   }
   // ---------------- Ziyafet
   vZiyafet() {
@@ -746,6 +777,8 @@ export class Panels {
     }
     else if (a === 'gonder') { const r = e.sendCart(now, this.cartSel); if (r.ok) { this.cartSel = null; g.ui.toast('Araba yola çıktı!', `${r.value} konserve getirecek`); this.close(); const p = e.done('pazar')[0]; const q = g.slotPos(p); g.focus(q.x + 4, q.z); } }
     else if (a === 'yukselt') { const r = e.upgrade(e.byId(+arg), now); if (r.ok) { this.sfx.play('build'); g.syncKingdom(); if (this.cur?.kind === 'insa') g.ui.toast(`${B[e.byId(+arg).t].ad} yükseliyor`, 'İnşaat başladı', B[e.byId(+arg).t].img); } else g.ui.toast(r.why); }
+    else if (a === 'koy-tab') { this.koyTab = arg; this.body.scrollTop = 0; }
+    else if (a === 'isci-dagit') { const n = e.autoAssign(); this.sfx.play('pop'); g.ui.toast(`${n} işçi işe gönderildi`, 'Üretim hızlandı', 'img/i-isci.png'); g.hud(true); }
     else if (a === 'insa-tab') { this.insaTab = arg; this.body.scrollTop = 0; }
     else if (a === 'git-bina') { const b = e.byId(+arg); if (b) { g.pointTo(b, true); } return; }
     else if (a === 'bolgeac') { const r = e.openRegion(arg); if (r.ok) this.close(); }

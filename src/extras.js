@@ -1,6 +1,6 @@
 // Pati Kalesi — Kingshot tarzı eklentiler (Economy'ye karışır):
 // günlük giriş takvimi, kahraman sandığı (parça/yıldız), asker rütbeleri, canavar avı, etkinlikler.
-import { LOGIN, ITEMS, GACHA, STAR_NEED, STAR_PER, RANKS, RANK_PER, HUNT, EVENTS, EVENT_DAYS, EVENT_TIERS, HEROES, UNITS, B, SPEEDUP, KING_GEAR, HERO_GEAR, CUSTOMERS, ORDERS, WHEEL, WHEEL_PAID, RES, TOWER, PRESTIGE, ENEMY, B as BLD, POTIONS, BANK, ISLANDS, FEASTS, CONTRACT, GOODS } from './data.js?v=53';
+import { LOGIN, ITEMS, GACHA, STAR_NEED, STAR_PER, RANKS, RANK_PER, HUNT, EVENTS, EVENT_DAYS, EVENT_TIERS, HEROES, UNITS, B, SPEEDUP, KING_GEAR, HERO_GEAR, CUSTOMERS, ORDERS, WHEEL, WHEEL_PAID, RES, TOWER, PRESTIGE, ENEMY, B as BLD, POTIONS, BANK, ISLANDS, FEASTS, CONTRACT, GOODS } from './data.js?v=54';
 
 const DAY = 86400e3;
 const dayNo = (now) => { const d = new Date(now); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / DAY); };
@@ -115,7 +115,7 @@ export const Extras = {
     if (this.buff('ceviklik', now) && id === 'egitim') v += .5;
     if (this.buff('kalkan', now) && id === 'kapi') v += .5;
     if (this.buff('ozan', now) && ['orman', 'maden', 'tarim'].includes(id)) v += .25;
-    if (['orman', 'maden', 'tarim'].includes(id)) v += this.feastProd(now);
+    if (['orman', 'maden', 'tarim'].includes(id)) v += this.feastProd(now) + this.moralBonus();
     if (['saldiri', 'zirh'].includes(id)) v += this.feastArmy(now);
     return v;
   },
@@ -321,6 +321,38 @@ export const Extras = {
     const E = this.event, t = this.eventTiers();
     if (E.pts < t[i] || E.claimed.includes(i)) return null;
     this.w.event.claimed.push(i); return this.give(this.eventReward(i));
+  },
+  // ---------- Kedi morali: tokluk + mutluluk (Whiteout'taki sağlık/mutluluk gibi) ----------
+  get moral() { return (this.w.moral ??= { tok: 80, mut: 60, acc: 0, ok: true, yedi: {} }); },
+  moraleTick(from, now) {
+    const M = this.moral, h = Math.min(8, (now - from) / 3600e3), pop = this.pop; if (h <= 0 || !pop) return;
+    // her kedi saatte 0,4 yemek yer: önce havuç ve marul, yoksa balık ve et (kek, peynir gibi işlenmiş ürünlere dokunmaz)
+    M.acc += pop * .4 * h;
+    if (M.acc >= 1) {
+      let left = Math.floor(M.acc); M.acc -= left; const n = left;
+      for (const k of ['havuc', 'marul', 'balik', 'et']) { const t = Math.min(left, Math.floor(this.res[k] || 0)); if (t > 0) { this.res[k] -= t; left -= t; M.yedi[k] = (M.yedi[k] || 0) + t; } if (!left) break; }
+      M.ok = left < n * .5;
+    }
+    const feast = Object.keys(FEASTS).some((id) => this.buff(id, now));
+    M.tok = feast ? 100 : Math.max(0, Math.min(100, M.tok + (M.ok ? 25 : -30) * h));
+    const target = this.mutHedef(now, feast);
+    M.mut += Math.sign(target - M.mut) * Math.min(Math.abs(target - M.mut), 30 * h);
+  },
+  // mutluluğun nereden geldiği (sayfada tek tek gösterilir)
+  mutParts(now, feast = Object.keys(FEASTS).some((id) => this.buff(id, now))) {
+    const M = this.moral, pop = this.pop || 1, idle = this.free / pop;
+    return [['Temel', 50], ['Ziyafet', feast ? 25 : 0], ['Ozan', this.buff('ozan', now) ? 10 : 0], ['Tokluk', M.tok > 70 ? 10 : M.tok < 30 ? -20 : 0], ['İşsiz kediler', idle > .2 ? -Math.round(Math.min(15, idle * 25)) : 5], ['Kale kapısı', M.kirik && now - M.kirik < 3600e3 ? -15 : 0]];
+  },
+  mutHedef(now, feast) { return Math.max(0, Math.min(100, this.mutParts(now, feast).reduce((a, p) => a + p[1], 0))); },
+  // üretime etkisi: aç kediler yavaş, mutlu kediler hızlı çalışır (−%22 … +%10)
+  moralBonus() { const M = this.moral; return (M.tok < 30 ? -.12 : M.tok < 60 ? -.05 : 0) + (M.mut - 50) / 50 * .1; },
+  // kaynak başına dakikalık üretim (işçili üretim binaları)
+  outputPerMin() {
+    const o = {};
+    for (const b of this.w.bld) { const d = BLD[b.t]; if (b.lv < 1 || b.until) continue;
+      if (d.prod && b.w > 0) o[d.prod.res] = (o[d.prod.res] || 0) + 60 * b.w / this.every(b);
+      if (d.farm && b.crop && b.w > 0) { const c = d.crops[b.crop.k]; o[b.crop.k] = (o[b.crop.k] || 0) + 60 * this.cropYield(b) / c.time; } }
+    return o;
   },
   // ---------- Ziyafet (kedi morali) ----------
   feast(id, now) {

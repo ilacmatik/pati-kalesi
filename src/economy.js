@@ -1,8 +1,8 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS } from './data.js?v=53';
-import { LV, castleName, castleStep, maxKule } from './levels.js?v=53';
-import { Extras } from './extras.js?v=53';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS } from './data.js?v=54';
+import { LV, castleName, castleStep, maxKule } from './levels.js?v=54';
+import { Extras } from './extras.js?v=54';
 
 const STAR_NEED_1 = 10;
 const OFFLINE_MAX = 8 * 3600e3;
@@ -242,6 +242,7 @@ export class Economy {
     this.emit('plant', { b });
     return true;
   }
+  cropYield(b) { return Math.round(LV.yield(b.crop.k, b.lv) * (1 + this.tech('tarim'))); }
   cropReady(b, now) { return b.crop && now >= b.crop.at + B.tarla.crops[b.crop.k].time * 1000; }
   cropProgress(b, now) { return b.crop ? Math.min(1, (now - b.crop.at) / (B.tarla.crops[b.crop.k].time * 1000)) : 0; }
 
@@ -402,6 +403,7 @@ export class Economy {
     const before = offline ? JSON.stringify(this.res) : null;
     const bagBefore = offline ? this.w.bld.map((b) => this.stock(b)) : null;
     this.advance(from, now);
+    this.moraleTick?.(from, now);
     this.w.last = now;
     if (offline && now - from > 60e3) {
       const prev = JSON.parse(before); const gained = {};

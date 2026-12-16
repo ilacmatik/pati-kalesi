@@ -1,13 +1,13 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=53';
-import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=53';
-import { LV, castleName, castleImg, era } from './levels.js?v=53';
-import { ERAS } from './data.js?v=53';
-import { Economy, newWorld, fmtTime } from './economy.js?v=53';
-import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=53';
-import { LEVELS, GATE_HALF } from './world.js?v=53';
+import * as M from './models.js?v=54';
+import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=54';
+import { LV, castleName, castleImg, era } from './levels.js?v=54';
+import { ERAS } from './data.js?v=54';
+import { Economy, newWorld, fmtTime } from './economy.js?v=54';
+import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=54';
+import { LEVELS, GATE_HALF } from './world.js?v=54';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -652,7 +652,7 @@ export const Kingdom = {
   // kapı kırıldı: oyun bitmez, fareler depoya koşar
   breachGate(g) {
     if (this.breach) return;
-    this.breach = g; g.broken = true; this.hp = 0;
+    this.breach = g; g.broken = true; this.hp = 0; this.eco.moral.kirik = Date.now();
     g.leaves.forEach((h) => { this.debris.push({ m: h, v: V(rnd(-2, 2) - g.nx * 3, 6, rnd(-2, 2) - g.nz * 3), spin: V(rnd(-6, 6), rnd(-3, 3), rnd(-6, 6)), t: 0, life: 2.5 }); });
     this.dust(V(g.cx, .5, g.cz), 30, 1, 0xcbb89a); this.shake = .9; this.freeze = .12;
     this.sfx.play('lose');

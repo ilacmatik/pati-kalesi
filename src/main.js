@@ -1,14 +1,14 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=53';
-import { Panels } from './panels.js?v=53';
-import { RAID, ENEMY, UNITS } from './data.js?v=53';
-import { castleName } from './levels.js?v=53';
-import { fmtTime } from './economy.js?v=53';
-import { Sfx } from './audio.js?v=53';
-import { Save } from './save.js?v=53';
-import { startOnline } from './online.js?v=53';
+import { Game } from './game.js?v=54';
+import { Panels } from './panels.js?v=54';
+import { RAID, ENEMY, UNITS } from './data.js?v=54';
+import { castleName } from './levels.js?v=54';
+import { fmtTime } from './economy.js?v=54';
+import { Sfx } from './audio.js?v=54';
+import { Save } from './save.js?v=54';
+import { startOnline } from './online.js?v=54';
 
-export const SURUM = 'v53';
+export const SURUM = 'v54';
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -225,7 +225,7 @@ async function boot() {
   $('btn-siparis').onclick = () => panels.open('siparis');
   $('btn-cark').onclick = () => panels.open('cark');
   $('btn-anamenu').onclick = () => panels.open('menu');
-  $('nufus').onclick = () => { const e = game.eco, n = e.autoAssign(); game.hud(true); ui.toast(n ? `${n} boştaki işçi işe gönderildi` : `${e.used} işçi çalışıyor, ${e.free} boşta`, n ? 'Oduncu, taş ocağı, balıkçı gibi binalarda her işçi üretimi hızlandırır' : (e.free ? 'Bütün binalar dolu: binaları yükselt ya da yeni bina kur, yeni iş yeri açılsın' : 'Daha çok işçi için Kedi Evi kur ya da yükselt'), 'img/i-isci.png'); };
+  $('nufus').onclick = () => panels.open('koy'); const _eski = () => { const e = game.eco, n = e.autoAssign(); game.hud(true); ui.toast(n ? `${n} boştaki işçi işe gönderildi` : `${e.used} işçi çalışıyor, ${e.free} boşta`, n ? 'Oduncu, taş ocağı, balıkçı gibi binalarda her işçi üretimi hızlandırır' : (e.free ? 'Bütün binalar dolu: binaları yükselt ya da yeni bina kur, yeni iş yeri açılsın' : 'Daha çok işçi için Kedi Evi kur ya da yükselt'), 'img/i-isci.png'); };
   $('hedef').onclick = () => panels.open('kale');
   $('yer-x').onclick = () => game.endPlace();
   $('load-bar').style.width = '100%';

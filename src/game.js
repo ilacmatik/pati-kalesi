@@ -1,13 +1,13 @@
 // Pati Kalesi — oyun döngüsü
 import * as THREE from 'three';
-import * as M from './models.js?v=53';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=53';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=53';
-import { ENEMY, RAID, REGIONS } from './data.js?v=53';
-import { Kingdom } from './kingdom.js?v=53';
-import { Gather } from './gather.js?v=53';
-import { Army } from './army.js?v=53';
-import { Visitors } from './visitors.js?v=53';
+import * as M from './models.js?v=54';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=54';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=54';
+import { ENEMY, RAID, REGIONS } from './data.js?v=54';
+import { Kingdom } from './kingdom.js?v=54';
+import { Gather } from './gather.js?v=54';
+import { Army } from './army.js?v=54';
+import { Visitors } from './visitors.js?v=54';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
