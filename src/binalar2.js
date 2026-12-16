@@ -1,0 +1,62 @@
+// Pati Kalesi — v90 yeni binaların etkileri, bir seferlik seviye eşitleme, terzi ve postane. Economy'ye karışır.
+import { B, RES, MAX_LV } from './data.js?v=90';
+import { KOSTUM, gunNo } from './yenilik.js?v=90';
+
+export const YENI_BINA = Object.keys(B).filter((t) => B[t].yeni);
+const lvx = (e, t) => e.lvOf(t) || 0;
+// terzide dikilen kostüm şartsız açık
+for (const K of KOSTUM) { const s = K.sart; K.sart = (e) => !!e.w.dikildi?.[K.id] || s(e); }
+
+export const Binalar2 = {
+  // kale seviyesinin istediği bina seviyesi (bir sonraki kale yükseltmesi için)
+  hedefLv() { return Math.max(1, Math.min(MAX_LV, (this.w.castle || 1) - 2)); },
+  // bir seferlik: kurulu bütün binalar kale seviyesinin istediği seviyeye çıkar
+  esitleBir() {
+    if (this.w.esitle90) return 0; this.w.esitle90 = 1;
+    const h = this.hedefLv(); let n = 0; if (h <= 1) return 0;
+    for (const b of this.w.bld) {
+      const m = Math.min(h, this.maxLv(b.t)); if (m <= 1) continue;
+      if (b.until && (b.to || 0) <= m) { b.until = 0; b.lv = b.to; }
+      if (!b.until && b.lv >= 1 && b.lv < m) { b.lv = m; n++; }
+    }
+    if (n) { this.autoAssign?.(); this.emit('esitlendi', { n, h }); }
+    return n;
+  },
+  // yeni binalar ilk kurulunca doğrudan kalenin istediği seviyeye gelir
+  yeniBinaBitti(b) { if (B[b.t].yeni && b.lv === 1) { const m = Math.min(this.hedefLv(), this.maxLv(b.t)); if (m > 1) { b.lv = m; this.emit('yeniSeviye', { b, m }); } } },
+
+  // ---------- etkiler ----------
+  surBonus() { return Math.min(.8, .05 * lvx(this, 'surlar')); },
+  talimBonus() { return Math.min(.4, .025 * lvx(this, 'talimhane')); },
+  gozcuBonus() { return Math.min(.3, .02 * lvx(this, 'gozcu')); },
+  kusatmaVar() { return lvx(this, 'kusatma') > 0; },
+  kusatmaBonus() { return Math.min(.5, .02 * lvx(this, 'kusatma')); },
+  vergiDaireGelir() { return Math.min(.3, .02 * lvx(this, 'vergid')); },
+  hamamMoral() { const l = lvx(this, 'hamam'); return l ? Math.min(10, 2 + Math.floor(l / 2)) : 0; },
+  hamamSifa() { return Math.min(1, .05 * lvx(this, 'hamam')); },
+  kervanBonus() { return Math.min(.5, .04 * lvx(this, 'kervansaray')); },
+  kervanRiskAz() { return Math.min(.5, .03 * lvx(this, 'kervansaray')); },
+  // Gelir Uzmanına çay ikramı: vergi %10 indirim (3 çay)
+  cayIkram() { return (this.res.cay || 0) >= 3; },
+
+  // ---------- terzi ----------
+  dikMaliyet(i) { const c = Math.max(1, this.w.castle); return { konserve: 1500 * c * (1 + i * .3), kristal: 5 + i * 2, kalas: 10 + i * 5 }; },
+  kostumDik(id) {
+    if (!lvx(this, 'terzi')) return { ok: false, why: 'Önce Terzi kur' };
+    const i = KOSTUM.findIndex((k) => k.id === id), K = KOSTUM[i]; if (!K || K.sart(this)) return { ok: false };
+    const c = this.dikMaliyet(i); if (!this.canAfford(c)) return { ok: false, why: 'Kaynak yetmiyor' };
+    this.pay(c); (this.w.dikildi ??= {})[id] = 1; return { ok: true, K };
+  },
+
+  // ---------- postane ----------
+  postaHazir(now = Date.now()) { return lvx(this, 'postane') > 0 && this.w.posta !== gunNo(now); },
+  postaAc(now = Date.now()) {
+    if (!this.postaHazir(now)) return { ok: false };
+    this.w.posta = gunNo(now);
+    const l = lvx(this, 'postane'), c = Math.max(1, this.w.castle), r = { konserve: Math.round(80 * c * Math.sqrt(l)) };
+    const mallar = ['peynir', 'kek', 'borek', 'yumurta', 'cay', 'bal', 'et'].filter((k) => RES[k]), k = mallar[Math.floor(Math.random() * mallar.length)];
+    r[k] = 3 + Math.floor(l / 2);
+    if (Math.random() < Math.min(.5, .1 + .02 * l)) r.anahtar = 1; else if (Math.random() < .5) r.parca = 1 + Math.floor(l / 8);
+    this.give(r); return { ok: true, r };
+  },
+};

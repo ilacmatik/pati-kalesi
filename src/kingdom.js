@@ -1,14 +1,14 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=89';
-import { B, SLOTS, slotXZ, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=89';
-import { LV, castleName, castleImg, era } from './levels.js?v=89';
-import { ERAS } from './data.js?v=89';
-import { Economy, newWorld, fmtTime } from './economy.js?v=89';
-import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=89';
-import { LEVELS, GATE_HALF } from './world.js?v=89';
-import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=89';
+import * as M from './models.js?v=90';
+import { B, SLOTS, slotXZ, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=90';
+import { LV, castleName, castleImg, era } from './levels.js?v=90';
+import { ERAS } from './data.js?v=90';
+import { Economy, newWorld, fmtTime } from './economy.js?v=90';
+import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=90';
+import { LEVELS, GATE_HALF } from './world.js?v=90';
+import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=90';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -136,7 +136,7 @@ export const Kingdom = {
     }
   },
   refreshGate() { const m = this.gateHpMax(), k = this.hp / Math.max(1, this.hpMax || m); this.hpMax = m; this.hp = Math.round(k * m); },
-  gateHpMax() { const L = this.eco.w.castle, base = LEVELS[Math.min(L, 3) - 1].hp; return Math.round(base * (1 + .18 * Math.max(0, L - 3)) * (1 + this.eco.tech('kapi') + this.eco.hero('pasa') * .5)); },
+  gateHpMax() { const L = this.eco.w.castle, base = LEVELS[Math.min(L, 3) - 1].hp; return Math.round(base * (1 + .18 * Math.max(0, L - 3)) * (1 + this.eco.tech('kapi') + this.eco.hero('pasa') * .5 + (this.eco.surBonus?.() || 0))); },
   grow(obj, delay = 0, dur = .55) { (this.growers ??= []).push({ obj, t: -delay, dur }); },
   updateGrowers(dt) {
     if (!this.growers) return;
@@ -383,6 +383,8 @@ export const Kingdom = {
       else if (e.type === 'caravan') { this.sfx.play('coin'); this.ui.toast('Gezgin tüccar geldi!', 'Pazar\'da 10 dakika kalacak · dokun, takaslara bak', 'img/tuccar.jpg', () => this.ui.panel?.('tuccar')); this.ui.caravan?.(true); }
       else if (e.type === 'capture') { this.sfx.play('levelup'); this.eco.gunlukYaz('🔒', `${ENEMY[e.kind]?.ad} yakalandı, zindana atıldı`); }
       else if (e.type === 'ilk') { const I = ILK[e.k], d = I?.[0] || RES[e.k]?.use; if (d) this.ui.toast(`✨ Yeni: ${ilkAd(e.k)}!`, d, ilkImg(e.k), I?.[1] ? () => this.ui.panel?.(I[1]) : () => this.ui.panel?.('kilavuz', 'kaynak')); }
+      else if (e.type === 'esitlendi') { this.syncKingdom(true); setTimeout(() => this.ui.modal({ title: '🎁 Krallığa hediye!', img: 'img/i-buyuk-sandik.png', text: `Yeni binalar geldiği için bir seferlik hediye: ${e.n} binan kalenin istediği seviyeye (sv. ${e.h}) çıkarıldı. Yeni binaları kurunca onlar da doğrudan bu seviyede açılacak.`, btn: 'Harika!' }), 2500); }
+      else if (e.type === 'yeniSeviye') { this.syncKingdom(true); this.ui.toast(`${B[e.b.t].ad} hazır`, `Doğrudan ${e.m}. seviyede açıldı 🎁`, B[e.b.t].img); }
       else if (e.type === 'hazineKuruldu') { this.ui.modal({ title: '💰 Kraliyet Hazinesi kuruldu!', img: 'img/i-hazine.png', text: `Konserve artık kasaya sığdığı kadar birikiyor (kasan: ${kisa(this.eco.konserveCap())}). Fazlası olan ${kisa(e.n)} konserve kaybolmadı: Kraliyet Hazinesi'ne aktarıldı ve hazinen ${e.lv}. seviyeye çıktı. Bu kalıcı olarak üretimini ve ordunu %${(e.lv * .5).toFixed(1)} güçlendiriyor. Kasa, kalen ve Banka büyüdükçe genişler.`, btn: 'Harika!' }); this.eco.gunlukYaz('💰', `Kraliyet Hazinesi kuruldu: ${e.lv}. seviye`); }
       else if (e.type === 'hazineSeviye') { this.ui.toast(`💰 Hazine ${e.lv}. seviye!`, `Kasaya sığmayan konserve hazineye aktı · kalıcı +%${(e.lv * .5).toFixed(1)} güç`, 'img/i-hazine.png', () => this.ui.panel?.('hazine')); this.eco.gunlukYaz('💰', `Kraliyet Hazinesi ${e.lv}. seviyeye çıktı`); }
       else if (e.type === 'maas') this.ui.toast('😿 Bir asker ayrıldı', 'Ordu sınırın üstünde ve maaş ödenemedi. Kışlayı yükselt ya da konserve biriktir', UNITS[e.k]?.img);
@@ -586,6 +588,7 @@ export const Kingdom = {
       if (left <= RAID.warn && !R.warned) {
         R.warned = true; const plan = this.eco.raidPlan(); this._plan = this.buildRaid(plan);
         R.sides = plan.sides; if (this.eco.w.plan && this.eco.w.plan !== 'oto') setTimeout(() => this.ui.toast('🛡 Savunma planın: ' + ({ n: 'Kuzey', e: 'Doğu', w: 'Batı' })[this.eco.w.plan] + ' kapı', `Düşman ${plan.sides.map((q) => ({ n: 'kuzeyden', e: 'doğudan', w: 'batıdan' })[q]).join(', ')} geliyor · değiştirmek için dokun`, 'img/i-ordu.png', () => this.ui.panel?.('plan')), 2600);
+        if (this.eco.lvOf('gozcu')) { const say = {}; for (const q of this._plan.list) say[q.kind] = (say[q.kind] || 0) + 1; setTimeout(() => this.ui.toast(`🔭 Gözcü: ${this._plan.list.length} düşman geliyor`, Object.entries(say).sort((x, y) => y[1] - x[1]).slice(0, 4).map(([k, n]) => `${n} ${ENEMY[k]?.ad || k}`).join(', '), 'img/b-gozcu.jpg'), 5200); }
         for (const s of plan.sides) { this.activateSide(s, true); this.alertFlash[s] = 5; } // yön kısa süre gösterilir, sonra kaybolur
         const tipTxt = `İpucu: ${UNITS[this._plan.tip].ad} iyi gelir`;
         this.ui.banner(this._plan.gang ? `${this._plan.gang.ad} geliyor!` : RAID.kingBoss(plan.n, this.eco.w.castle) ? 'Köpekler geliyor!' : 'Düşman geliyor!', this._plan.gang ? tipTxt : RAID.kingBoss(plan.n, this.eco.w.castle) ? 'Kral Buldok da aralarında!' : (plan.boss ? 'Fare Kaptan da aralarında!' : tipTxt));

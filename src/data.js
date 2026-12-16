@@ -27,8 +27,17 @@ export const RES = {
   sofra: { ad: 'Kral Sofrası', img: 'img/r-sofra.png', fiyat: 240, from: 'firin', use: 'Fırında hazırlanır (2 peynir + 2 ekmek + 2 et). Kahramanlara ikram edince 1 saat güçleri %20 artar; pazarda servet eder.' },
   yildiz: { ad: 'Yıldız Tozu', img: 'img/r-yildiz.png', deger: 120, from: 'gozlem', use: 'Gözlemevi\'nde toplanır. Yıldız Kalesi çağından sonra kale ve en üst seviye yükseltmeleri ister.' },
   kristal: { ad: 'Kristal', img: 'img/r-kristal.png', deger: 40, from: 'kmaden', use: 'Kristal Madeni\'nde çıkar. Saray çağından sonra kale yükseltmeleri ister.' },
+  kalas: { ad: 'Kalas', img: 'img/r-kalas.png', fiyat: 12, from: 'kereste', use: 'Kereste Atölyesi\'nde odundan biçilir. Kale 6\'dan sonra kale yükseltmeleri ister.' },
+  tugla: { ad: 'Tuğla', img: 'img/r-tugla.png', fiyat: 15, from: 'tugla', use: 'Tuğla Ocağı\'nda pişer. Kale 7\'den sonra kale yükseltmeleri ister.' },
+  celik: { ad: 'Çelik', img: 'img/r-celik.png', fiyat: 45, from: 'demirci', use: 'Demirci\'de dövülür. Kale 9\'dan sonra kale yükseltmeleri ister.' },
+  un: { ad: 'Un', img: 'img/r-un.png', fiyat: 11, from: 'degirmen', use: 'Değirmende buğdaydan öğütülür. Fırında simit olur.' },
+  yumurta: { ad: 'Yumurta', img: 'img/r-yumurta.png', fiyat: 4, from: 'kumes', use: 'Kümeste toplanır. Simit ve kahvaltı için.' },
+  cay: { ad: 'Çay', img: 'img/r-cay.png', fiyat: 5, from: 'cay', use: 'Çay Bahçesi\'nde yetişir. Ziyaretçilere ikram edilir, kahvaltıya girer.' },
+  elma: { ad: 'Elma', img: 'img/r-elma.png', fiyat: 5, from: 'meyve', use: 'Meyve Bahçesi\'nde yetişir. Fırında reçel olur.' },
+  recel: { ad: 'Elma Reçeli', img: 'img/r-recel.png', fiyat: 32, from: 'firin', use: 'Fırında kaynar. Kahvaltının tatlısı.' },
+  simit: { ad: 'Simit', img: 'img/r-simit.png', fiyat: 34, from: 'firin', use: 'Fırında pişer (un ve yumurta). Kahvaltının başı.' },
 };
-export const GOODS = ['havuc', 'marul', 'balik', 'sut', 'peynir', 'yogurt', 'kek', 'borek', 'et', 'bugday', 'misir', 'cilek', 'ekmek', 'pasta', 'bal', 'uzum', 'pekmez', 'lokum', 'sofra'];
+export const GOODS = ['havuc', 'marul', 'balik', 'sut', 'peynir', 'yogurt', 'kek', 'borek', 'et', 'bugday', 'misir', 'cilek', 'ekmek', 'pasta', 'bal', 'uzum', 'pekmez', 'lokum', 'sofra', 'un', 'yumurta', 'cay', 'elma', 'recel', 'simit', 'kalas', 'tugla', 'celik'];
 // Pazar takası: AoE gibi; aldıkça fiyat artar, sattıkça düşer, zamanla normale döner
 export const TRADE = ['odun', 'tas', 'demir', ...GOODS];
 export const MKT = { lot: 10, buyMul: 1.6, step: .04, min: .4, max: 3, back: .97 };
@@ -173,7 +182,7 @@ export const B = {
   firin: {
     ad: 'Fırın', img: 'img/b-firin.jpg', castle: 3, worker: 'sutcu', needs: 'suthane',
     desc: 'Havuçlu kek ve balıklı börek pişirir: siparişlerin ve pazarın en değerli ürünleri.',
-    craft: { kek: { in: { sut: 2, havuc: 3 }, time: 90 }, borek: { in: { balik: 3, peynir: 1 }, time: 140 }, ekmek: { in: { bugday: 4 }, time: 70 }, pasta: { in: { cilek: 3, sut: 2, bugday: 2 }, time: 200 }, pekmez: { in: { uzum: 5 }, time: 120 }, sofra: { in: { peynir: 2, ekmek: 2, et: 2 }, time: 300 } }, slots: [1, 2, 2], buf: [10, 20, 40],
+    craft: { kek: { in: { sut: 2, havuc: 3 }, time: 90 }, borek: { in: { balik: 3, peynir: 1 }, time: 140 }, ekmek: { in: { bugday: 4 }, time: 70 }, pasta: { in: { cilek: 3, sut: 2, bugday: 2 }, time: 200 }, pekmez: { in: { uzum: 5 }, time: 120 }, simit: { in: { un: 2, yumurta: 1 }, time: 60 }, recel: { in: { elma: 4 }, time: 80 }, sofra: { in: { peynir: 2, ekmek: 2, et: 2 }, time: 300 } }, slots: [1, 2, 2], buf: [10, 20, 40],
     lv: [{ cost: { konserve: 600, odun: 300, tas: 250 }, time: 400 }, { cost: { konserve: 1000, odun: 500, tas: 400 }, time: 900 }, { cost: { konserve: 1700, odun: 800, tas: 650, demir: 40 }, time: 1800 }],
   },
   iksir: {
@@ -210,6 +219,93 @@ export const B = {
     ad: 'Kahramanlar Salonu', img: 'img/b-salon.jpg', castle: 3,
     desc: 'Kahraman kediler burada toplanır. Salon seviyesi kahramanların ne kadar yükselebileceğini belirler.',
     lv: [{ cost: { konserve: 600, odun: 400, tas: 400 }, time: 400 }, { cost: { konserve: 1000, odun: 600, tas: 600, demir: 40 }, time: 900 }, { cost: { konserve: 1800, odun: 1000, tas: 900, demir: 100 }, time: 1800 }],
+  },
+  kereste: {
+    ad: 'Kereste Atölyesi', img: 'img/b-kereste.jpg', castle: 3, yeni: true, worker: 'oduncu',
+    craft: { kalas: { in: { odun: 4 }, time: 40 } }, queue: [3, 5, 8], slots: [1, 2, 2], buf: [20, 40, 80],
+    desc: 'Odunu biçip kalasa çevirir. Kalas, Taş Kale çağından sonraki kale yükseltmelerinde istenir.',
+    lv: [{ cost: { konserve: 700, odun: 300, tas: 200 }, time: 400 }, { cost: { konserve: 1190, odun: 510, tas: 340 }, time: 800 }, { cost: { konserve: 1960, odun: 840, tas: 560, demir: 30 }, time: 1600 }],
+  },
+  demirci: {
+    ad: 'Demirci', img: 'img/b-demirci.jpg', castle: 4, yeni: true, worker: 'madenci', needs: 'demir',
+    craft: { celik: { in: { demir: 3, odun: 2 }, time: 90 } }, queue: [3, 5, 8], slots: [1, 2, 2], buf: [20, 40, 80],
+    desc: 'Demiri ateşte döverek çelik yapar. Çelik büyük kale yükseltmelerinde ve kuşatma atölyesinde lazım.',
+    lv: [{ cost: { konserve: 1100, odun: 400, tas: 400 }, time: 600 }, { cost: { konserve: 1870, odun: 680, tas: 680 }, time: 1200 }, { cost: { konserve: 3080, odun: 1120, tas: 1120, demir: 30 }, time: 2400 }],
+  },
+  tugla: {
+    ad: 'Tuğla Ocağı', img: 'img/b-tugla.jpg', castle: 5, yeni: true, worker: 'madenci',
+    craft: { tugla: { in: { tas: 3, odun: 1 }, time: 50 } }, queue: [3, 5, 8], slots: [1, 2, 2], buf: [20, 40, 80],
+    desc: 'Taş ve odunla tuğla pişirir. Tuğla, kale yükseltmelerinde istenir.',
+    lv: [{ cost: { konserve: 1300, odun: 500, tas: 400 }, time: 700 }, { cost: { konserve: 2210, odun: 850, tas: 680 }, time: 1400 }, { cost: { konserve: 3640, odun: 1400, tas: 1120, demir: 32 }, time: 2800 }],
+  },
+  degirmen: {
+    ad: 'Yel Değirmeni', img: 'img/b-degirmen.jpg', castle: 4, yeni: true, worker: 'ciftci',
+    craft: { un: { in: { bugday: 3 }, time: 45 } }, queue: [3, 5, 8], slots: [1, 2, 2], buf: [20, 40, 80],
+    desc: 'Buğdayı una çevirir. Un fırında simit olur; simit kahvaltının başıdır.',
+    lv: [{ cost: { konserve: 900, odun: 400, tas: 250 }, time: 500 }, { cost: { konserve: 1530, odun: 680, tas: 425 }, time: 1000 }, { cost: { konserve: 2520, odun: 1120, tas: 700, demir: 30 }, time: 2000 }],
+  },
+  kumes: {
+    ad: 'Kümes', img: 'img/b-kumes.jpg', castle: 3, yeni: true, worker: 'ciftci',
+    prod: { res: 'yumurta', every: [26, 21, 17] }, slots: [1, 2, 2], buf: [30, 60, 120],
+    desc: 'Tavuklar yumurtlar. Yumurta simitte, kahvaltıda ve siparişlerde istenir.',
+    lv: [{ cost: { konserve: 500, odun: 250, tas: 100 }, time: 300 }, { cost: { konserve: 850, odun: 425, tas: 170 }, time: 600 }, { cost: { konserve: 1400, odun: 700, tas: 280, demir: 30 }, time: 1200 }],
+  },
+  cay: {
+    ad: 'Çay Bahçesi', img: 'img/b-cay.jpg', castle: 5, yeni: true, worker: 'ciftci',
+    prod: { res: 'cay', every: [28, 23, 18] }, slots: [1, 2, 2], buf: [30, 60, 120],
+    desc: 'Yamaçta çay yetişir. Çay misafirlere ikram edilir (ziyaretçiler daha çok bahşiş bırakır) ve kahvaltıya girer.',
+    lv: [{ cost: { konserve: 1200, odun: 500, tas: 300 }, time: 600 }, { cost: { konserve: 2040, odun: 850, tas: 510 }, time: 1200 }, { cost: { konserve: 3360, odun: 1400, tas: 840, demir: 30 }, time: 2400 }],
+  },
+  meyve: {
+    ad: 'Meyve Bahçesi', img: 'img/b-meyve.jpg', castle: 6, yeni: true, worker: 'ciftci',
+    prod: { res: 'elma', every: [30, 24, 19] }, slots: [1, 2, 2], buf: [30, 60, 120],
+    desc: 'Elma ağaçları meyve verir. Elmadan fırında reçel yapılır.',
+    lv: [{ cost: { konserve: 1500, odun: 600, tas: 300 }, time: 700 }, { cost: { konserve: 2550, odun: 1020, tas: 510 }, time: 1400 }, { cost: { konserve: 4200, odun: 1680, tas: 840, demir: 38 }, time: 2800 }],
+  },
+  surlar: {
+    ad: 'Sur Ustası', img: 'img/b-surlar.jpg', castle: 3, yeni: true,
+    desc: 'Duvar ustaları kapıları ve surları sağlamlaştırır. Her seviye kapı canını %5 artırır (en çok %80).',
+    lv: [{ cost: { konserve: 800, odun: 300, tas: 500 }, time: 500 }, { cost: { konserve: 1360, odun: 510, tas: 850 }, time: 1000 }, { cost: { konserve: 2240, odun: 840, tas: 1400, demir: 30 }, time: 2000 }],
+  },
+  talimhane: {
+    ad: 'Talimhane', img: 'img/b-talimhane.jpg', castle: 4, yeni: true,
+    desc: 'Askerler burada talim yapar. Her seviye asker eğitimini %2,5 hızlandırır (en çok %40).',
+    lv: [{ cost: { konserve: 1000, odun: 500, tas: 300 }, time: 600 }, { cost: { konserve: 1700, odun: 850, tas: 510 }, time: 1200 }, { cost: { konserve: 2800, odun: 1400, tas: 840, demir: 30 }, time: 2400 }],
+  },
+  gozcu: {
+    ad: 'Gözcü Kulesi', img: 'img/b-gozcu.jpg', castle: 5, yeni: true,
+    desc: 'Gözcüler düşmanı uzaktan görür. Saldırı uyarısında kaç düşman geldiğini söyler; savunma planı doğruysa her seviye +%2 güç daha verir.',
+    lv: [{ cost: { konserve: 1200, odun: 600, tas: 400 }, time: 600 }, { cost: { konserve: 2040, odun: 1020, tas: 680 }, time: 1200 }, { cost: { konserve: 3360, odun: 1680, tas: 1120, demir: 30 }, time: 2400 }],
+  },
+  kusatma: {
+    ad: 'Kuşatma Atölyesi', img: 'img/b-kusatma.jpg', castle: 6, yeni: true,
+    desc: 'Kulelere ağır yumak yapar: kuleler koçbaşı ve mancınığa da vurabilir. Her seviye kule hasarını %2 artırır.',
+    lv: [{ cost: { konserve: 1800, odun: 800, tas: 600 }, time: 800 }, { cost: { konserve: 3060, odun: 1360, tas: 1020 }, time: 1600 }, { cost: { konserve: 5040, odun: 2240, tas: 1680, demir: 45 }, time: 3200 }],
+  },
+  vergid: {
+    ad: 'Vergi Dairesi', img: 'img/b-vergid.jpg', castle: 3, yeni: true,
+    desc: 'Maliyeci kedi vergiyi düzenler. Her seviye satış gelirini %2 artırır (en çok %30) ve yüksek vergide kedilerin huysuzluğunu azaltır.',
+    lv: [{ cost: { konserve: 900, odun: 300, tas: 400 }, time: 500 }, { cost: { konserve: 1530, odun: 510, tas: 680 }, time: 1000 }, { cost: { konserve: 2520, odun: 840, tas: 1120, demir: 30 }, time: 2000 }],
+  },
+  hamam: {
+    ad: 'Hamam', img: 'img/b-hamam.jpg', castle: 4, yeni: true,
+    desc: 'Kediler burada keyif yapar. Moral verir, yaralı askerler daha hızlı iyileşir.',
+    lv: [{ cost: { konserve: 1000, odun: 400, tas: 500 }, time: 600 }, { cost: { konserve: 1700, odun: 680, tas: 850 }, time: 1200 }, { cost: { konserve: 2800, odun: 1120, tas: 1400, demir: 30 }, time: 2400 }],
+  },
+  kervansaray: {
+    ad: 'Kervansaray', img: 'img/b-kervansaray.jpg', castle: 5, yeni: true,
+    desc: 'Kervanların konakladığı han. Her seviye kervan kazancını %4 artırır (en çok %50) ve haydut riskini azaltır.',
+    lv: [{ cost: { konserve: 1400, odun: 600, tas: 500 }, time: 700 }, { cost: { konserve: 2380, odun: 1020, tas: 850 }, time: 1400 }, { cost: { konserve: 3920, odun: 1680, tas: 1400, demir: 35 }, time: 2800 }],
+  },
+  terzi: {
+    ad: 'Terzi', img: 'img/b-terzi.jpg', castle: 6, yeni: true,
+    desc: 'Kral kostümleri burada dikilir: kilitli kostümleri şartı beklemeden diktirebilirsin.',
+    lv: [{ cost: { konserve: 1500, odun: 500, tas: 300 }, time: 700 }, { cost: { konserve: 2550, odun: 850, tas: 510 }, time: 1400 }, { cost: { konserve: 4200, odun: 1400, tas: 840, demir: 38 }, time: 2800 }],
+  },
+  postane: {
+    ad: 'Postane', img: 'img/b-postane.jpg', castle: 2, yeni: true,
+    desc: 'Her gün krallığa mektup gelir: içinden konserve ve hediyeler çıkar. Seviye arttıkça hediye büyür.',
+    lv: [{ cost: { konserve: 300, odun: 200, tas: 100 }, time: 200 }, { cost: { konserve: 510, odun: 340, tas: 170 }, time: 400 }, { cost: { konserve: 840, odun: 560, tas: 280, demir: 30 }, time: 800 }],
   },
   zindan: {
     ad: 'Zindan', img: 'img/b-zindan.jpg', castle: 3,
@@ -252,6 +348,11 @@ export const SLOTS = {
   kmaden: [[-34, -27, 10, 'kristal']],
   kasap: [[4.5, 30, 4]],
   gozlem: [[5.5, 15.5, 25]],
+  // v90 yeni binalar
+  kereste: [[-30, 13, 3, 'orman']], demirci: [[29, 26, 4]], tugla: [[36.5, 21.5, 5]],
+  degirmen: [[-19, 21.5, 4]], kumes: [[35, -9, 3]], cay: [[38, -20, 5]], meyve: [[27, 39, 6, 'dag']],
+  surlar: [[-17, -24, 3]], talimhane: [[21, -15, 4]], gozcu: [[24, -24, 5]], kusatma: [[-10, -26, 6]],
+  vergid: [[14, -22, 3]], hamam: [[-4, -24, 4]], kervansaray: [[38, 13, 5]], terzi: [[20, -32, 6]], postane: [[-13, -34, 2]],
 };
 // kale içi merkezdeki ana yapı (dokununca Kale paneli)
 // Büyük Kale'de (kale 4+) kuleler kapılara ve duvarlara yaklaşır; çakışan kedi evleri kayar
@@ -651,6 +752,7 @@ export const PRESTIGE = {
 // Ziyafet: işlenmiş ürünler yenir, kediler coşar (Whiteout'taki ısı/moral gibi)
 export const FEASTS = {
   sofra: { ad: 'Kedi Sofrası', img: 'img/i-ziyafet.png', castle: 4, cost: { et: 8, ekmek: 4, misir: 6 }, dur: 3600, prod: .25, desc: '1 saat bütün üretim +%25' },
+  kahvalti: { ad: 'Serpme Kahvaltı', img: 'img/i-kahvalti.png', castle: 4, cost: { simit: 4, cay: 6, yumurta: 4, peynir: 3, recel: 2 }, dur: 7200, prod: .2, army: .1, desc: '2 saat üretim +%20, askerler +%10 güçlü' },
   kraliyet: { ad: 'Kraliyet Ziyafeti', img: 'img/i-ziyafet.png', castle: 6, cost: { sofra: 2, lokum: 4, pekmez: 4, bal: 20 }, dur: 10800, prod: .5, army: .25, desc: '3 saat üretim +%50, askerler +%25 güçlü' },
   solen: { ad: 'Büyük Şölen', img: 'img/i-ziyafet.png', castle: 8, cost: { et: 20, pasta: 4, borek: 4, kek: 4 }, dur: 7200, prod: .4, army: .15, desc: '2 saat üretim +%40, askerler +%15 güçlü' },
 };

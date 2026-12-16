@@ -1,16 +1,16 @@
 // Pati Kalesi — oyun döngüsü
 import * as THREE from 'three';
-import * as M from './models.js?v=89';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=89';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=89';
-import { ENEMY, RAID, REGIONS } from './data.js?v=89';
-import { Kingdom } from './kingdom.js?v=89';
-import { Gather } from './gather.js?v=89';
-import { Army } from './army.js?v=89';
-import { Visitors } from './visitors.js?v=89';
-import { Patrol } from './patrol.js?v=89';
-import { Sahne } from './sahne.js?v=89';
-import { Savas2 } from './savas2.js?v=89';
+import * as M from './models.js?v=90';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=90';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=90';
+import { ENEMY, RAID, REGIONS } from './data.js?v=90';
+import { Kingdom } from './kingdom.js?v=90';
+import { Gather } from './gather.js?v=90';
+import { Army } from './army.js?v=90';
+import { Visitors } from './visitors.js?v=90';
+import { Patrol } from './patrol.js?v=90';
+import { Sahne } from './sahne.js?v=90';
+import { Savas2 } from './savas2.js?v=90';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -359,7 +359,7 @@ export class Game {
 
   // uçan kuzgun havadayken yakın dövüşle vurulamaz, kazan köstebek toprak altındayken hiç vurulamaz
   // yer altındakini sadece kral ve kazmacı vurur; havadakini yakın dövüş vuramaz (kral da)
-  canHit(m, melee, who) { return !m.dead && !(who === 'kule' && m.st.siege) && !(m.hidden && who !== 'kral' && who !== 'kazmaci') && !(melee && m.st.fly && m.pos.y > .7); }
+  canHit(m, melee, who) { return !m.dead && !(who === 'kule' && m.st.siege && !this.eco?.kusatmaVar?.()) && !(m.hidden && who !== 'kral' && who !== 'kazmaci') && !(melee && m.st.fly && m.pos.y > .7); }
 
   updateMice(dt) {
     if (!dt) return;
@@ -574,7 +574,7 @@ export class Game {
         this.scene.remove(p.mesh); this.projectiles.splice(i, 1);
         this.parts.emit(V(p.to.x, .4, p.to.z), { count: 10, color: 0x4a6cc0, speed: 3.5, life: .45, size: .13, gravity: 7, up: 1 });
         this.rings.spawn(p.to, 0x8fb2ff, 1.0, .25); this.sfx.play('yarn', .06);
-        const tk = 1 + (this.eco ? this.eco.tech('kule') + this.eco.hero('tarcin') * .5 + this.eco.hero('cark') + this.eco.kingGear('muhur') : 0); for (const m of this.mice) { if (!this.canHit(m, false)) continue; if (Math.hypot(m.pos.x - p.to.x, m.pos.z - p.to.z) < TOWER.splash + m.r) this.hurt(m, Math.round(rnd(...TOWER.dmg) * tk), p.to, false, .4); }
+        const tk = 1 + (this.eco ? this.eco.tech('kule') + (this.eco.kusatmaBonus?.() || 0) + this.eco.hero('tarcin') * .5 + this.eco.hero('cark') + this.eco.kingGear('muhur') : 0); for (const m of this.mice) { if (!this.canHit(m, false)) continue; if (Math.hypot(m.pos.x - p.to.x, m.pos.z - p.to.z) < TOWER.splash + m.r) this.hurt(m, Math.round(rnd(...TOWER.dmg) * tk), p.to, false, .4); }
       }
     }
   }

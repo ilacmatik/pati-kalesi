@@ -1,8 +1,8 @@
 // Pati Kalesi — ekonomi dengesi (Economy'ye karışır): konserve kasası ve Kraliyet Hazinesi, vergi ve bütçe,
 // fazla asker maaşı, depo uyarısı, ürün ustalığı, kervan seferleri, mini oyun ödülleri, kralın günlüğü.
-import { RES, B, UNITS, GOODS, MAX_CASTLE, MAX_LV } from './data.js?v=89';
-import { castleStep, LV } from './levels.js?v=89';
-import { gunNo } from './yenilik.js?v=89';
+import { RES, B, UNITS, GOODS, MAX_CASTLE, MAX_LV } from './data.js?v=90';
+import { castleStep, LV } from './levels.js?v=90';
+import { gunNo } from './yenilik.js?v=90';
 
 const SAAT = 3600e3;
 // Kraliyet Hazinesi: kasaya sığmayan konserve buraya akar; her seviye kalıcı +%0,5 üretim ve ordu gücü
@@ -50,7 +50,7 @@ export const Ekonomi2 = {
     else if (up) this.emit('hazineSeviye', { lv: this.hzn.lv });
   },
   // ---------- vergi ve bütçe ----------
-  vergi() { return VERGI[this.w.vergi] || VERGI.orta; },
+  vergi() { const v = VERGI[this.w.vergi] || VERGI.orta, l = this.lvOf?.('vergid') || 0; return l ? { ...v, gelir: v.gelir * (1 + this.vergiDaireGelir()), moral: v.moral < 0 ? Math.min(0, v.moral + l) : v.moral } : v; },
   get butce() {
     const hf = Math.floor(gunNo(Date.now()) / 7), B0 = (this.w.butce ??= { hf, gelir: 0, gider: 0, hazine: 0, son: this.res.konserve || 0 });
     if (B0.hf !== hf) { this.w.butceOnce = { gelir: B0.gelir, gider: B0.gider, hazine: B0.hazine }; Object.assign(B0, { hf, gelir: 0, gider: 0, hazine: 0 }); }
@@ -94,7 +94,7 @@ export const Ekonomi2 = {
     if (eskort > this.armyCount()) return { ok: false, why: 'Yeterli asker yok' };
     for (const [k, n] of mallar) this.res[k] -= n;
     const esc = {}; for (let i = 0; i < eskort; i++) { const u = Object.keys(this.army).sort((a, b) => this.army[b] - this.army[a])[0]; this.army[u]--; esc[u] = (esc[u] || 0) + 1; }
-    const deg = Math.round(mallar.reduce((s, [k, n]) => s + deger(k) * n, 0) * K.carpan * this.vergi().gelir), risk = Math.max(.02, K.risk * (1 - .12 * eskort));
+    const deg = Math.round(mallar.reduce((s, [k, n]) => s + deger(k) * n, 0) * K.carpan * this.vergi().gelir * (1 + (this.kervanBonus?.() || 0))), risk = Math.max(.02, K.risk * (1 - .12 * eskort) * (1 - (this.kervanRiskAz?.() || 0)));
     this.w.kervan = { id, yuk: Object.fromEntries(mallar), deg, risk, esc, at: now, until: now + K.saat * SAAT };
     return { ok: true, deg, risk };
   },

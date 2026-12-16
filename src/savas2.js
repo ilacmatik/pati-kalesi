@@ -1,9 +1,9 @@
 // Pati Kalesi — savaş ve ana ekran yenilikleri (Game'e karışır): kahraman aktif yetenekleri, kuşatma makineleri,
 // savunma planı, "Bunu biliyor muydun?" ipuçları, kralın günlüğü kayıtları, mini oyunlar.
 import * as THREE from 'three';
-import { merge, P, S, C, B as BX, mesh, vcMat } from './models.js?v=89';
-import { HEROES, RES, ENEMY } from './data.js?v=89';
-import { fmtTime } from './economy.js?v=89';
+import { merge, P, S, C, B as BX, mesh, vcMat } from './models.js?v=90';
+import { HEROES, RES, ENEMY } from './data.js?v=90';
+import { fmtTime } from './economy.js?v=90';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const MAT = vcMat();
@@ -76,7 +76,7 @@ export const Savas2 = {
   planUygula(per) {
     const p = this.eco.w.plan; this.planBonus = 1; if (!p || p === 'oto' || !per) return per;
     const top = Object.values(per).reduce((a, b) => a + b, 0), cok = Object.entries(per).sort((a, b) => b[1] - a[1])[0]?.[0];
-    if (p === cok && per[p] >= top * .5) { this.planBonus = 1.2; setTimeout(() => this.ui.toast('🛡 Doğru kapı!', 'Askerler hazırlıklı: +%20 güç', 'img/i-ordu.png'), 1500); }
+    if (p === cok && per[p] >= top * .5) { const gb = this.eco.gozcuBonus?.() || 0; this.planBonus = 1.2 + gb; setTimeout(() => this.ui.toast('🛡 Doğru kapı!', `Askerler hazırlıklı: +%${Math.round((.2 + gb) * 100)} güç`, 'img/i-ordu.png'), 1500); }
     else setTimeout(() => this.ui.toast('⚠ Düşman başka kapıdan da geliyor!', 'Askerler koşacak; planı Ordu sayfasından değiştir', 'img/i-ordu.png'), 1500);
     return { [p]: 1 };
   },

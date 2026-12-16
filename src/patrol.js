@@ -1,10 +1,10 @@
 // Pati Kalesi — devriye kedileri (görsel), esir patronun zindana götürülmesi ve zindan nöbetçileri.
 // Game sınıfına karıştırılır. Ekonomiye etkisi yok; amaç haritada hareket.
 import * as THREE from 'three';
-import { merge, P, S, C, mesh, vcMat } from './models.js?v=89';
-import { buildSoldier } from './army.js?v=89';
-import { ENEMY, SLOTS } from './data.js?v=89';
-import * as M from './models.js?v=89';
+import { merge, P, S, C, mesh, vcMat } from './models.js?v=90';
+import { buildSoldier } from './army.js?v=90';
+import { ENEMY, SLOTS } from './data.js?v=90';
+import * as M from './models.js?v=90';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);

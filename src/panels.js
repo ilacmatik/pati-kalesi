@@ -1,20 +1,25 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES } from './economy.js?v=89';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=89';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER } from './sezon.js?v=89';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=89';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=89';
-import { YETENEK } from './savas2.js?v=89';
-import { KONULAR, panelKonu } from './kilavuz.js?v=89';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=89';
-import { Save } from './save.js?v=89';
-import { LV, castleName, castleImg } from './levels.js?v=89';
-import { fmtTime } from './economy.js?v=89';
+import { newWorld, CITY_HEROES } from './economy.js?v=90';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=90';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER } from './sezon.js?v=90';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=90';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=90';
+import { YETENEK } from './savas2.js?v=90';
+import { KONULAR, panelKonu } from './kilavuz.js?v=90';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=90';
+import { Save } from './save.js?v=90';
+import { LV, castleName, castleImg } from './levels.js?v=90';
+import { fmtTime } from './economy.js?v=90';
 
 const $ = (id) => document.getElementById(id);
-const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag'];
+const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
-export const YENILIK = { id: 'v88', list: [
+export const YENILIK = { id: 'v90', list: [
+  ['🎁', 'Bir seferlik hediye', 'Bütün binaların kalenin istediği seviyeye çıkarıldı. Yeni binaları kurunca onlar da doğrudan o seviyede açılır.', ''],
+  ['🏗', '16 yeni bina', 'Kereste Atölyesi, Demirci, Tuğla Ocağı, Değirmen, Kümes, Çay Bahçesi, Meyve Bahçesi, Sur Ustası, Talimhane, Gözcü Kulesi, Kuşatma Atölyesi, Vergi Dairesi, Hamam, Kervansaray, Terzi, Postane. İnşa menüsünde kategorilerinde.', 'yer:insa'],
+  ['🧱', 'Kalas, tuğla, çelik', 'Kale 6\'dan sonra kale yükseltmeleri kalas, 7\'den sonra tuğla, 9\'dan sonra çelik ister.', 'bina:kereste'],
+  ['🍳', 'Serpme kahvaltı', 'Simit, çay, yumurta, peynir ve reçelle 2 saat üretim +%20, ordu +%10. Ziyafet menüsünde.', 'yer:ziyafet'],
+  ['🧾', 'Vergi Dairesi ve çay ikramı', 'Satış geliri artar. Depoda 3 çay varsa Gelir Uzmanına çay ikram edilir, vergi %10 azalır.', 'bina:vergid'],
   ['🎟', 'Sezon kartı', 'Her ay 30 basamaklı ödül yolu. Oynadıkça dolar; sonunda Şampiyon kostümü ve anıtı!', 'yer:sezon'],
   ['📖', 'Hikâye: Kayıp Yumak', 'Kral Tekir\'in yumağını bul! 20 bölüm, her bölümde 1-3 yıldız ve ödül.', 'yer:hikaye'],
   ['🌷', 'Kale süsleri', 'Kalenin önüne çiçek, çeşme, heykel koy. Bazıları küçük bonus verir, ailen ziyarette görür.', 'yer:sus'],
@@ -54,10 +59,10 @@ export const YENILIK = { id: 'v88', list: [
 ] };
 const kisaS = (v) => { v = Math.floor(v || 0); return v >= 1e6 ? (v / 1e6).toFixed(1).replace('.0', '') + 'M' : v >= 1e4 ? Math.round(v / 1000) + 'B' : String(v); };
 const KATLAR = [
-  { id: 'hammadde', ad: 'Hammadde', ikon: '🪵', alt: 'Odun, taş, demir, kristal', img: 'img/b-oduncu.jpg', renk: '#7a9a3a', list: ['oduncu', 'tasocagi', 'demir', 'kmaden', 'gozlem'] },
-  { id: 'gida', ad: 'Gıda & Mutfak', ikon: '🥕', alt: 'Tarla, ahır, fırın, süthane', img: 'img/b-tarla.jpg', renk: '#d8862a', list: ['tarla', 'balikci', 'ahir', 'kasap', 'arici', 'bag', 'suthane', 'firin'] },
-  { id: 'savas', ad: 'Savaş', ikon: '⚔️', alt: 'Kule, kışla, okçu, topçu', img: 'img/b-kisla.jpg', renk: '#c2412b', list: ['kule', 'kisla', 'okcu', 'topcu', 'revir', 'salon', 'zindan'] },
-  { id: 'koy', ad: 'Köy & Ticaret', ikon: '🏘️', alt: 'Kedi evi, pazar, banka, liman', img: 'img/b-kedievi.jpg', renk: '#3d8fd8', list: ['kedievi', 'yardimci', 'pazar', 'banka', 'liman', 'akademi', 'iksir', 'anit'] },
+  { id: 'hammadde', ad: 'Hammadde', ikon: '🪵', alt: 'Odun, taş, demir, kristal', img: 'img/b-oduncu.jpg', renk: '#7a9a3a', list: ['oduncu', 'tasocagi', 'demir', 'kereste', 'tugla', 'demirci', 'kmaden', 'gozlem'] },
+  { id: 'gida', ad: 'Gıda & Mutfak', ikon: '🥕', alt: 'Tarla, ahır, fırın, süthane', img: 'img/b-tarla.jpg', renk: '#d8862a', list: ['tarla', 'balikci', 'ahir', 'kumes', 'kasap', 'arici', 'bag', 'cay', 'meyve', 'degirmen', 'suthane', 'firin'] },
+  { id: 'savas', ad: 'Savaş', ikon: '⚔️', alt: 'Kule, kışla, okçu, topçu', img: 'img/b-kisla.jpg', renk: '#c2412b', list: ['kule', 'kisla', 'okcu', 'topcu', 'revir', 'surlar', 'talimhane', 'gozcu', 'kusatma', 'salon', 'zindan'] },
+  { id: 'koy', ad: 'Köy & Ticaret', ikon: '🏘️', alt: 'Kedi evi, pazar, banka, liman', img: 'img/b-kedievi.jpg', renk: '#3d8fd8', list: ['kedievi', 'yardimci', 'pazar', 'postane', 'vergid', 'hamam', 'banka', 'kervansaray', 'liman', 'akademi', 'iksir', 'terzi', 'anit'] },
 ];
 const katOf = (t) => KATLAR.find((k) => k.list.includes(t))?.id;
 // listede unutulan bina olmasın: B'de olup burada olmayanlar sona eklenir
@@ -248,7 +253,7 @@ export class Panels {
     if (K) { const T = KERVAN.find((x) => x.id === K.id); return ['🐫 Kervan seferi', `<div class="hamal-kart on"><img src="img/i-kervan.png" alt=""><div><b>${T.ikon} ${T.ad} yolunda</b><small><b>${fmtTime((K.until - now) / 1000)}</b> sonra döner · beklenen ${kisaS(K.deg)} konserve · haydut riski %${Math.round(K.risk * 100)}</small></div></div><div class="costs">${Object.entries(K.yuk).map(([k, n]) => `<span class="cost"><img src="${RES[k].img}">${n}</span>`).join('')}</div>`]; }
     const sec = this.kvSec || 'koy', yuk = (this.kvYuk ??= {}), esk = this.kvEsk ?? 2, T = KERVAN.find((x) => x.id === sec);
     const mallar = GOODS.filter((k) => (e.res[k] || 0) >= 1);
-    const deg = Math.round(Object.entries(yuk).reduce((s, [k, n]) => s + (RES[k].fiyat || 1) * n, 0) * T.carpan * e.vergi().gelir), risk = Math.max(.02, T.risk * (1 - .12 * esk));
+    const deg = Math.round(Object.entries(yuk).reduce((s, [k, n]) => s + (RES[k].fiyat || 1) * n, 0) * T.carpan * e.vergi().gelir * (1 + e.kervanBonus())), risk = Math.max(.02, T.risk * (1 - .12 * esk) * (1 - e.kervanRiskAz()));
     let h = `<p class="desc">Fazla ürünü uzak şehirlere sat: pazardan çok daha iyi fiyat! Yolda haydut riski var; muhafız asker verirsen risk düşer.</p>
       <div class="kv-sehir">${KERVAN.map((x) => `<button class="${sec === x.id ? 'secili' : ''}" data-act="kv-sec" data-arg="${x.id}"><span>${x.ikon}</span><b>${x.ad}</b><small>${x.saat} sa · ×${x.carpan} · risk %${Math.round(x.risk * 100)}</small></button>`).join('')}</div>
       <div class="sec"><b>Yük</b>${mallar.length ? mallar.map((k) => `<div class="kv-row"><img src="${RES[k].img}" alt=""><span>${RES[k].ad} <small>(${Math.floor(e.res[k])})</small></span><button class="btn kucuk2 ikincil" data-act="kv-yuk" data-arg="${k}:-10">−10</button><b>${yuk[k] || 0}</b><button class="btn kucuk2 ikincil" data-act="kv-yuk" data-arg="${k}:10">+10</button><button class="btn kucuk2 ikincil" data-act="kv-yuk" data-arg="${k}:all">Hepsi</button></div>`).join('') : '<small>Depoda ürün yok.</small>'}</div>
@@ -452,6 +457,16 @@ export class Panels {
             <div class="costs">${Object.entries(P.in).map(([k, v]) => `<span class="cost ${e.res[k] >= v ? '' : 'eksik'}"><img src="${RES[k].img}">${v}</span>`).join('')}</div>
             <div class="row2"><button class="btn kucuk2 ikincil" data-act="demle" data-arg="${b.id}:${id}" ${b.brew || !e.canAfford(P.in) ? 'disabled' : ''}>Demle · ${fmtTime(e.brewTime(b, id))}</button>
             <button class="btn kucuk2" data-act="ic" data-arg="${id}" ${n ? '' : 'disabled'}>İç (${n})</button></div></div>`; }).join('')}</div></div>`;
+    }
+    const ETKI = { surlar: () => [['Kapı canı', `+%${Math.round(e.surBonus() * 100)}`]], talimhane: () => [['Eğitim hızı', `+%${Math.round(e.talimBonus() * 100)}`]],
+      gozcu: () => [['Doğru plan gücü', `+%${Math.round((.2 + e.gozcuBonus()) * 100)}`], ['Saldırı uyarısı', 'Düşman sayısını söyler']], kusatma: () => [['Kuleler', 'Koçbaşı ve mancınığa vurur'], ['Kule hasarı', `+%${Math.round(e.kusatmaBonus() * 100)}`]],
+      vergid: () => [['Satış geliri', `+%${Math.round(e.vergiDaireGelir() * 100)}`], ['Yüksek vergi huysuzluğu', `−${Math.min(12, b.lv)} az`], ['Çay ikramı', e.cayIkram() ? 'Var: vergi %10 az' : '3 çay olunca vergi %10 az']],
+      hamam: () => [['Moral', `+${e.hamamMoral()}`], ['Yaralı iyileşme', `+%${Math.round(e.hamamSifa() * 100)}`]], kervansaray: () => [['Kervan kazancı', `+%${Math.round(e.kervanBonus() * 100)}`], ['Haydut riski', `−%${Math.round(e.kervanRiskAz() * 100)}`]] };
+    if (ETKI[b.t] && b.lv > 0) h += `<div class="sec"><b>✨ Etkisi</b>${ETKI[b.t]().map(([a, v]) => `<div class="row"><span>${a}</span><b class="iyi">${v}</b></div>`).join('')}<small>Yükselttikçe güçlenir.</small></div>`;
+    if (b.t === 'postane' && b.lv > 0 && !b.until) h += `<div class="sec"><b>✉️ Günün mektubu</b>${e.postaHazir() ? '<button class="btn buyuk" data-act="posta">✉️ Mektubu aç</button>' : '<small>Bugünün mektubunu açtın. Yarın yenisi gelir.</small>'}<small>Konserve ve sürpriz hediyeler; seviye arttıkça büyür.</small></div>`;
+    if (b.t === 'terzi' && b.lv > 0 && !b.until) {
+      const kil = KOSTUM.map((K, i) => [K, i]).filter(([K]) => !K.sart(e) && K.id !== 'sampiyon');
+      h += `<div class="sec"><b>🧵 Kostüm dik</b><small>Kilitli kostümleri şartı beklemeden diktir. Diktiğin kostümü Kral dolabından giy.</small></div>${kil.length ? kil.map(([K, i]) => { const c = e.dikMaliyet(i); return `<div class="sus-k"><span class="sus-i">👘</span><div><b>${K.ad}</b><small>${K.yazi}</small><div class="costs">${this.cost(c)}</div></div><button class="btn kucuk2" data-act="dik" data-arg="${K.id}" ${e.canAfford(c) ? '' : 'disabled'}>Dik</button></div>`; }).join('') : '<div class="sec"><small>Bütün kostümler açık! 🎉</small></div>'}`;
     }
     if (b.t === 'anit' && b.lv > 0) {
       h += `<div class="sec"><b>🗿 Anıtın gücü</b><div class="row"><span>Bütün üretim ve ordu</span><b class="iyi">+%${b.lv * 3}</b></div><small>Her yükseltme kalıcı +%3 daha verir. Seviye sınırı yok: krallığın büyüdükçe anıt da büyür.</small></div>`;
@@ -1248,6 +1263,8 @@ export class Panels {
     else if (a === 'canta-tab') { this.cantaTab = arg; this.body.scrollTop = 0; }
     else if (a === 'ses-ac') { this.sfx.toggle(); if (!this.sfx.muted) this.sfx.setVol(this.sfx.vol); }
     else if (a === 'kalite') { g.setQuality(arg); }
+    else if (a === 'posta') { const r = e.postaAc(now); if (!r.ok) return; g.sfx?.play?.('coin'); g.ui.toast('✉️ Krallığa mektup var!', this.odulYazi(r.r), 'img/i-buyuk-sandik.png'); g.ui.save?.(); g.hud?.(true); }
+    else if (a === 'dik') { const r = e.kostumDik(arg); if (!r.ok) { g.ui.toast(r.why || 'Olmadı'); return; } g.sfx?.play?.('build'); g.ui.toast(`🧵 ${r.K.ad} dikildi!`, 'Kral dolabından giyebilirsin', 'img/i-kostum.png'); g.ui.save?.(); }
     else if (a === 'sezon-al') { const r = e.sezonAl(+arg); if (!r.ok) return; g.sfx?.play?.('coin'); g.ui.toast('🎟 Sezon ödülü', [r.got.kostum ? 'Şampiyon kostümü açıldı!' : '', r.got.sus ? 'Şampiyon anıtı: Kale süsleri\'nden koy' : '', this.odulYazi(Object.fromEntries(Object.entries(r.got).filter(([k]) => k !== 'kostum' && k !== 'sus')))].filter(Boolean).join(' · '), 'img/i-festival.png'); g.ui.save?.(); g.hud?.(true); }
     else if (a === 'hikaye') { const r = e.hikayeSavas(+arg, now); if (!r.ok) { g.ui.toast(r.why); return; } const [ad, , ikon] = HIKAYE[+arg];
       g.sfx?.play?.(r.kazandi ? 'win' : 'lose'); g.ui.save?.(); g.hud?.(true);

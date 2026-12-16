@@ -1,11 +1,12 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=89';
-import { LV, castleName, castleStep, maxKule } from './levels.js?v=89';
-import { Extras } from './extras.js?v=89';
-import { Yenilik } from './yenilik.js?v=89';
-import { Ekonomi2 } from './ekonomi2.js?v=89';
-import { Sezon } from './sezon.js?v=89';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=90';
+import { LV, castleName, castleStep, maxKule } from './levels.js?v=90';
+import { Extras } from './extras.js?v=90';
+import { Yenilik } from './yenilik.js?v=90';
+import { Ekonomi2 } from './ekonomi2.js?v=90';
+import { Sezon } from './sezon.js?v=90';
+import { Binalar2 } from './binalar2.js?v=90';
 
 const STAR_NEED_1 = 10;
 const OFFLINE_MAX = 8 * 3600e3;
@@ -23,7 +24,7 @@ export function newWorld(now) {
 }
 
 export const CITY_HEROES = ['pamuk', 'golge', 'tekboynuz'];
-export const CAPM = { bal: .6, uzum: .8, pekmez: .3, lokum: .25, sofra: .15, odun: 1.5, tas: 1.5, demir: .6, havuc: 1, marul: 1, balik: 1, sut: .8, peynir: .5, yogurt: .5, kek: .3, borek: .3, kristal: .3, et: .8, bugday: 1, misir: 1, cilek: .8, ekmek: .5, pasta: .25, yildiz: .2 };
+export const CAPM = { bal: .6, uzum: .8, pekmez: .3, lokum: .25, sofra: .15, odun: 1.5, tas: 1.5, demir: .6, havuc: 1, marul: 1, balik: 1, sut: .8, peynir: .5, yogurt: .5, kek: .3, borek: .3, kristal: .3, et: .8, bugday: 1, misir: 1, cilek: .8, ekmek: .5, pasta: .25, yildiz: .2, un: .8, yumurta: 1, cay: 1, elma: 1, recel: .3, simit: .3, kalas: 1, tugla: 1, celik: .4 };
 export class Economy {
   constructor(world, now = Date.now()) {
     this.w = world || newWorld(now);
@@ -191,7 +192,7 @@ export class Economy {
     return { ok: true };
   }
   finish(b, now) {
-    b.lv = b.to; b.until = 0; this.evPts('insaat', 25 * b.lv); this.w.stats.builds = (this.w.stats.builds || 0) + 1;
+    b.lv = b.to; b.until = 0; this.yeniBinaBitti?.(b); this.evPts('insaat', 25 * b.lv); this.w.stats.builds = (this.w.stats.builds || 0) + 1;
     this.gainXp(10 + b.lv * 8);
     if (B[b.t].worker && this.free > 0 && (b.w || 0) < this.slotsOf(b)) b.w = (b.w || 0) + 1;
     if (B[b.t].farm && !b.crop) this.plant(b, 'havuc', now);
@@ -426,7 +427,7 @@ export class Economy {
     } else this.advance(from, now);
     const hamalGot = (h?.n || 0) - n0;
     this.hamalBitir?.(now);
-    this.yenilikTick(now); this.ekonomi2Tick(from, now);
+    this.esitleBir?.(); this.yenilikTick(now); this.ekonomi2Tick(from, now);
     this.moraleTick?.(from, now);
     if (!this.w.manuelIsci && this.free > 0) this.autoAssign(); // boşta kedi kalmasın
     // iş yeri kalmayan kediler ayak işi yapar: kedi başı dakikada 0,5 konserve
@@ -544,7 +545,7 @@ export class Economy {
     if (this.armyCount() + this.trainingCount() + n > this.armyCap) return { ok: false, why: `Ordu dolu (${this.armyCap})` };
     const U = UNITS[k], c = {}; for (const [r, v] of Object.entries(U.cost)) c[r] = v * n;
     if (!this.canAfford(c)) return { ok: false, why: 'Kaynak yetmiyor', cost: true };
-    return { ok: true, cost: c, time: U.time * n * (1 - Math.min(.6, this.tech('egitim'))) };
+    return { ok: true, cost: c, time: U.time * n * (1 - Math.min(.7, this.tech('egitim') + (this.talimBonus?.() || 0))) };
   }
   train(b, k, n, now) {
     const c = this.canTrain(b, k, n); if (!c.ok) return c;
@@ -616,7 +617,7 @@ export class Economy {
     }
     const rl = this.lvOf('revir');
     if (rl && this.armyCount(this.wounded)) {
-      w.healAcc = (w.healAcc || 0) + (now - from) / 1000 / Math.max(1.5, 8 / rl) * (this.res.balik >= 1 ? 1 : .35) * (1 + 2 * this.hero('minnos'));
+      w.healAcc = (w.healAcc || 0) + (now - from) / 1000 / Math.max(1.5, 8 / rl) * (this.res.balik >= 1 ? 1 : .35) * (1 + 2 * this.hero('minnos') + (this.hamamSifa?.() || 0));
       while (w.healAcc >= 1 && this.armyCount(this.wounded)) { const k = Object.keys(this.wounded).find((q) => this.wounded[q] > 0); this.wounded[k]--; this.army[k]++; w.healAcc--; if (this.res.balik >= 1) this.res.balik--; }
       if (!this.armyCount(this.wounded)) w.healAcc = 0;
     }
@@ -668,8 +669,8 @@ export class Economy {
   }
   // ---------- Ziyaretçiler: gelir uzmanı (vergi) ve polisler (işçi yorgunluğu) ----------
   get boosted() { return (this.w.boost || 0) > (this.w.last || 0); }
-  taxAmount() { return Math.min(400 * this.w.castle, Math.max(10, Math.round(this.res.konserve * .06))); }
-  payTax(now) { const n = Math.min(this.res.konserve, this.taxAmount()); this.res.konserve -= n; this.w.boost = now + 10 * 60 * 1000; this.w.stats.tax = (this.w.stats.tax || 0) + n; this.gainXp(10); return n; }
+  taxAmount() { return Math.round(Math.min(400 * this.w.castle, Math.max(10, Math.round(this.res.konserve * .06))) * (this.cayIkram?.() ? .9 : 1)); }
+  payTax(now) { const n = Math.min(this.res.konserve, this.taxAmount()); if (this.cayIkram?.()) this.res.cay -= 3; this.res.konserve -= n; this.w.boost = now + 10 * 60 * 1000; this.w.stats.tax = (this.w.stats.tax || 0) + n; this.gainXp(10); return n; }
   fineAmount() { return Math.min(300 * this.w.castle, Math.max(10, Math.round(this.res.konserve * .04))); }
   payFine() { const n = Math.min(this.res.konserve, this.fineAmount()); this.res.konserve -= n; this.w.stats.fines = (this.w.stats.fines || 0) + n; return n; }
   // ---------- Karakter aksesuarları ----------
@@ -834,3 +835,4 @@ Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Extr
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Yenilik));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Ekonomi2));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Sezon));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Binalar2));

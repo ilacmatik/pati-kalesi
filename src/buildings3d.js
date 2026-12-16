@@ -1,6 +1,6 @@
 // Pati Kalesi — krallık binaları, işçi kediler, inek, at arabası (hepsi kodla)
 import * as THREE from 'three';
-import { merge, P, S, C, B, K, Cap, T, vcMat, mesh, buildCat, rockGeo, treeGeo, COL, blobShadow } from './models.js?v=89';
+import { merge, P, S, C, B, K, Cap, T, vcMat, mesh, buildCat, rockGeo, treeGeo, COL, blobShadow } from './models.js?v=90';
 
 const MAT = vcMat();
 const grp = (x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); return g; };
@@ -301,8 +301,134 @@ const BUILD = {
     p.push(...sack(-1.25, .6, 0xc9b98a));
     return M(p);
   },
+  // ---------- v90 yeni binalar ----------
+  kereste(lv) {
+    const p = [P(B(2.4, .14, 1.8), 0x8a6a48, [0, .07, 0]), P(B(2.2, .08, 1.6), 0x6e4325, [0, 1.6, 0]), ...roof(2.6, 2.0, .7, 0x5f7f3a, 1.6, false)];
+    for (const [x, z] of [[-1, -.7], [1, -.7], [-1, .7], [1, .7]]) p.push(P(C(.07, .08, 1.5, 6), 0x7a4e2a, [x, .82, z]));
+    p.push(P(B(1.4, .35, .5), 0x9c6a3c, [0, .4, 0]), P(C(.35, .35, .04, 16), 0xc9ccd2, [0, .7, 0], [Math.PI / 2, 0, 0]));
+    for (let i = 0; i < 3 + lv; i++) p.push(P(B(1.3, .08, .22), 0xe2b77a, [1.55, .08 + Math.floor(i / 2) * .09, -.4 + (i % 2) * .26]));
+    p.push(...log(-1.6, .14, .5, 1, Math.PI / 2), ...log(-1.6, .14, .1, 1, Math.PI / 2));
+    return M(p);
+  },
+  demirci(lv) {
+    const p = house(1.6, 1.3, 1.0, 0x8e8478, 0x4a4a52, { windows: [1], base: 0x6a645c, ears: true });
+    p.push(P(B(.5, 1.6, .5), 0x7f7569, [-.5, 1.5, -.3]), P(B(.6, .1, .6), 0x6a645c, [-.5, 2.3, -.3]));
+    p.push(P(B(.55, .4, .3), 0x3a3a40, [1.25, .2, .9]), P(B(.7, .1, .32), 0x3a3a40, [1.25, .45, .9]), P(S(.12, 6, 4), 0xff7a2a, [-1.1, .3, .9]), P(C(.25, .3, .25, 10), 0x5a5a60, [-1.1, .13, .9]));
+    if (lv >= 2) p.push(P(B(.06, .5, .06), 0x7a4e2a, [1.5, .7, .9], [0, 0, .5]), P(B(.2, .12, .12), 0x9298a2, [1.65, .92, .9]));
+    return M(p);
+  },
+  tugla(lv) {
+    const p = [P(C(.95, 1.15, 1.6, 12), 0xb5553a, [0, .8, 0]), P(C(.5, .7, .8, 12), 0x9a4632, [0, 2.0, 0]), P(B(.5, .55, .1), 0x2a1a14, [0, .4, 1.0]), P(S(.18, 6, 4), 0xff8a3a, [0, .35, .98])];
+    for (let i = 0; i < 4 + lv * 2; i++) p.push(P(B(.32, .14, .16), [0xc4643e, 0xb5553a][i % 2], [1.3 + (i % 3) * .34, .07 + Math.floor(i / 6) * .15, .5 + Math.floor(i / 3) % 2 * .2]));
+    return M(p);
+  },
+  degirmen(lv) {
+    const p = [P(C(.7, .95, 2.2, 10), 0xf1e6d0, [0, 1.1, 0]), P(K(.85, .8, 10), 0xb8342a, [0, 2.6, 0]), P(B(.4, .7, .06), 0x7a4e2a, [0, .45, .88]), P(B(.3, .3, .05), 0x9fd6ff, [0, 1.6, .8])];
+    p.push(P(C(.1, .1, .3, 8), 0x6e4325, [0, 2.1, .82], [Math.PI / 2, 0, 0]));
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .4; p.push(P(B(.22, 1.3, .03), 0xf6efe2, [Math.sin(a) * .7, 2.1 + Math.cos(a) * .7, 1.0], [0, 0, -a])); }
+    p.push(...sack(1.1, .7), ...sack(1.35, .95, 0xd9c08a));
+    return M(p);
+  },
+  kumes(lv) {
+    const p = house(1.3, 1.0, .7, 0xe8c48a, 0xd9343c, { windows: [], base: 0x9a7652, roofH: .6 });
+    p.push(P(B(.06, .5, .06), 0x7a4e2a, [.4, .4, .65], [.5, 0, 0]));
+    for (let i = 0; i < 8; i++) { const x = -1.3 + (i % 4) * .35, z = .9 + Math.floor(i / 4) * .35; p.push(P(B(.04, .4, .04), 0xc9a06a, [x, .2, z])); }
+    for (let i = 0; i < 2 + lv; i++) { const x = 1.1 + (i % 2) * .4, z = .5 + Math.floor(i / 2) * .4; p.push(P(S(.14, 8, 6), 0xffffff, [x, .16, z], [0, 0, 0], [1.2, 1, 1]), P(S(.08, 6, 4), 0xffffff, [x + .14, .3, z]), P(B(.05, .07, .03), 0xd9343c, [x + .15, .4, z]), P(K(.03, .06, 4), 0xf2a21e, [x + .23, .3, z], [0, 0, -Math.PI / 2])); }
+    return M(p);
+  },
+  cay(lv) {
+    const p = [];
+    for (let r = 0; r < 3; r++) { p.push(P(B(3, .3, .9), 0x8a6a48, [0, .15 + r * .3, -1 + r * .9])); for (let i = 0; i < 5; i++) p.push(P(S(.3, 7, 5), [0x3f8a3a, 0x4f9a40][(i + r) % 2], [-1.2 + i * .6, .45 + r * .3, -1 + r * .9], [0, 0, 0], [1, .7, 1])); }
+    p.push(P(C(.18, .14, .3, 10), 0xd9343c, [1.6, .15, 1.4]), P(C(.1, .14, .2, 10), 0xd9343c, [1.6, .4, 1.4]), P(T(.08, .02, 4, 8), 0xd9343c, [1.75, .2, 1.4]));
+    p.push(P(B(.06, .9, .06), 0x7a4e2a, [-1.6, .45, 1.3]), P(K(.4, .5, 8), 0xf3c33a, [-1.6, 1.1, 1.3]));
+    return M(p);
+  },
+  meyve(lv) {
+    const p = [];
+    for (let i = 0; i < 4 + Math.min(lv, 3); i++) { const x = -1.2 + (i % 3) * 1.2, z = -.9 + Math.floor(i / 3) * 1.1;
+      p.push(P(C(.08, .11, .7, 6), 0x6e4325, [x, .35, z]), P(S(.5, 8, 6), 0x4f8a3a, [x, .95, z]));
+      for (let j = 0; j < 4; j++) p.push(P(S(.08, 6, 4), 0xd9343c, [x + Math.cos(j * 1.6 + i) * .4, .85 + (j % 2) * .2, z + Math.sin(j * 1.6 + i) * .4])); }
+    p.push(P(B(.5, .3, .4), 0x9c6a3c, [1.4, .15, 1.4]));
+    for (let j = 0; j < 5; j++) p.push(P(S(.08, 6, 4), 0xd9343c, [1.25 + (j % 3) * .12, .33, 1.35 + Math.floor(j / 3) * .12]));
+    return M(p);
+  },
+  surlar(lv) {
+    const p = [P(B(2.4, .9, .6), 0x9a9088, [0, .45, -.6]), P(B(.6, 1.4, .7), 0x8e8478, [-1.1, .7, -.6]), P(B(.6, 1.4, .7), 0x8e8478, [1.1, .7, -.6])];
+    for (let i = 0; i < 5; i++) p.push(P(B(.3, .25, .6), 0x9a9088, [-.9 + i * .45, 1.0, -.6]));
+    p.push(P(B(.06, 1.8, .06), 0x7a4e2a, [-.3, .9, .5]), P(B(.06, 1.8, .06), 0x7a4e2a, [.6, .9, .5]), P(B(1.1, .06, .06), 0x7a4e2a, [.15, 1.4, .5]), P(B(1.1, .06, .06), 0x7a4e2a, [.15, .8, .5]));
+    for (let i = 0; i < 3 + lv; i++) p.push(P(B(.3, .2, .22), 0xb0b2b8, [-1.3 + (i % 4) * .32, .1 + Math.floor(i / 4) * .2, 1.0]));
+    p.push(...flag(1.4, .8, 1.8, 0x3b6fd0));
+    return M(p);
+  },
+  talimhane(lv) {
+    const p = [P(C(1.6, 1.6, .08, 20), 0xd8b98a, [0, .04, 0])];
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; p.push(P(B(.06, .5, .06), 0x7a4e2a, [Math.cos(a) * 1.6, .25, Math.sin(a) * 1.6])); }
+    for (const x of [-.7, .7]) p.push(P(C(.05, .05, 1.1, 6), 0x7a4e2a, [x, .55, -.3]), P(C(.22, .22, .7, 8), 0xe3c47a, [x, 1.0, -.3]), P(S(.18, 8, 6), 0xe3c47a, [x, 1.45, -.3]), P(B(.6, .06, .06), 0x7a4e2a, [x, 1.1, -.3]));
+    p.push(P(C(.3, .3, .05, 12), 0xffffff, [0, .9, .9], [Math.PI / 2, 0, 0]), P(C(.2, .2, .06, 12), 0xd9343c, [0, .9, .9], [Math.PI / 2, 0, 0]), P(C(.08, .08, .07, 12), 0xffffff, [0, .9, .9], [Math.PI / 2, 0, 0]), P(B(.06, .9, .06), 0x7a4e2a, [0, .45, .85]));
+    p.push(...flag(-1.3, .8, 1.8, 0xd9343c));
+    return M(p);
+  },
+  gozcu(lv) {
+    const p = [];
+    for (const [x, z] of [[-.5, -.5], [.5, -.5], [-.5, .5], [.5, .5]]) p.push(P(C(.07, .09, 3.2, 6), 0x7a4e2a, [x * (1 - 0) , 1.6, z], [z * .08, 0, -x * .08]));
+    p.push(P(B(1.3, .1, 1.3), 0x9c6a3c, [0, 3.2, 0]), P(B(1.3, .4, .06), 0x8a5a35, [0, 3.45, .62]), P(B(1.3, .4, .06), 0x8a5a35, [0, 3.45, -.62]), P(B(.06, .4, 1.3), 0x8a5a35, [.62, 3.45, 0]), P(B(.06, .4, 1.3), 0x8a5a35, [-.62, 3.45, 0]));
+    p.push(P(K(1.0, .7, 4), 0x5f7f3a, [0, 4.2, 0], [0, Math.PI / 4, 0]), P(C(.03, .03, 1.6, 4), 0x7a4e2a, [0, 4.9, 0]), P(B(.4, .25, .02), 0xd9343c, [.2, 5.5, 0]));
+    p.push(P(C(.05, .07, .4, 8), 0xc9922a, [.3, 3.6, .3], [0, 0, 1.2]));
+    for (let i = 0; i < 6; i++) p.push(P(B(.7, .05, .1), 0x8a5a35, [0, .5 + i * .45, .55]));
+    return M(p);
+  },
+  kusatma(lv) {
+    const p = [P(B(2.6, .14, 2), 0x8a6a48, [0, .07, 0]), P(B(2.4, .08, 1.8), 0x6e4325, [0, 1.8, 0]), ...roof(2.8, 2.2, .6, 0x4a4a52, 1.8, false)];
+    for (const [x, z] of [[-1.1, -.8], [1.1, -.8], [-1.1, .8], [1.1, .8]]) p.push(P(C(.08, .09, 1.7, 6), 0x7a4e2a, [x, .9, z]));
+    p.push(P(B(1.2, .14, .5), 0x8a5a35, [0, .35, 0]));
+    for (const x of [-.5, .5]) for (const z of [-.3, .3]) p.push(P(C(.2, .2, .08, 10), 0x5a3a20, [x, .2, z], [0, 0, Math.PI / 2]));
+    p.push(P(B(.12, 1.3, .12), 0x8a5a35, [-.2, .9, 0], [0, 0, -.6]), P(C(.2, .14, .15, 8), 0x6e4325, [-.6, 1.45, 0]), P(S(.17, 8, 6), 0xe8c79a, [-.6, 1.6, 0]));
+    p.push(P(C(.2, .2, 1.2, 8), 0x8a5a35, [1.6, .25, .9], [0, 0, Math.PI / 2]), P(S(.22, 8, 6), 0x9298a2, [2.2, .25, .9]));
+    return M(p);
+  },
+  vergid(lv) {
+    const p = [P(B(2.2, .2, 1.8), 0xb0aaa0, [0, .1, 0]), P(B(1.9, 1.3, 1.4), 0xf1e6d0, [0, .85, -.1]), P(K(1.5, .6, 4), 0x3b6fd0, [0, 1.8, -.1], [0, Math.PI / 4, 0], [1, 1, .75])];
+    for (const x of [-.6, -.2, .2, .6]) p.push(P(C(.07, .07, 1.2, 8), 0xffffff, [x, .8, .7]));
+    p.push(P(B(1.8, .12, .25), 0xe8dcc6, [0, 1.46, .7]), P(B(.45, .75, .05), 0x6e4325, [0, .55, .61]));
+    p.push(P(C(.22, .22, .05, 16), COL.gold, [0, 1.3, .85], [Math.PI / 2, 0, 0]), P(B(.1, .14, .02), 0x6e4325, [0, 1.3, .88]));
+    for (let i = 0; i < 3; i++) p.push(P(B(.3, .06, .4), 0xf6f1e6, [1.3, .25 + i * .07, .7], [0, i * .3, 0]));
+    p.push(...barrel(-1.3, .8, 0xc9922a));
+    return M(p);
+  },
+  hamam(lv) {
+    const p = [P(B(2.2, .2, 2.0), 0xc9c2b4, [0, .1, 0]), P(B(1.9, 1.1, 1.7), 0xf1ece0, [0, .75, 0]), P(new THREE.SphereGeometry(.85, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), 0xe6e1d8, [0, 1.3, 0])];
+    for (const [x, z] of [[-.7, -.6], [.7, -.6], [-.7, .6], [.7, .6]]) p.push(P(new THREE.SphereGeometry(.3, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0xe6e1d8, [x, 1.3, z]));
+    p.push(P(S(.1, 8, 6), COL.gold, [0, 2.2, 0]), P(B(.5, .75, .05), 0x6e4325, [0, .55, .86]));
+    for (let i = 0; i < 3; i++) p.push(P(S(.18, 8, 6), 0xffffff, [-.3 + i * .3, 2.1 + i * .25, .2], [0, 0, 0], [1, .7, 1]));
+    p.push(P(C(.4, .45, .2, 14), 0xc9c2b4, [1.4, .1, 1.1]), P(C(.36, .36, .03, 14), 0x7cc8f0, [1.4, .21, 1.1]));
+    return M(p);
+  },
+  kervansaray(lv) {
+    const p = [P(B(2.8, .2, 2.4), 0xb0a080, [0, .1, 0])];
+    for (const [x, z, w, d] of [[0, -1, 2.6, .4], [-1.1, 0, .4, 2.4], [1.1, 0, .4, 2.4]]) p.push(P(B(w, 1.2, d), 0xe3c99a, [x, .8, z]));
+    p.push(P(B(.4, 1.2, .3), 0xe3c99a, [-.85, .8, 1.05]), P(B(.4, 1.2, .3), 0xe3c99a, [.85, .8, 1.05]), P(B(2.2, .4, .3), 0xe3c99a, [0, 1.2, 1.05]), P(T(.42, .08, 6, 12, Math.PI), 0xc9a06a, [0, .95, 1.06]));
+    p.push(P(B(2.8, .1, 2.4), 0xb8342a, [0, 1.45, 0]));
+    p.push(P(S(.3, 8, 6), 0xc9a06a, [.2, .5, 0], [0, 0, 0], [1.5, 1, .8]), P(S(.16, 8, 6), 0xc9a06a, [.7, .8, 0]), P(S(.18, 8, 6), 0xb08a5a, [.05, .78, 0]));
+    for (const x of [-.1, .5]) for (const z of [-.12, .12]) p.push(P(C(.04, .04, .45, 6), 0xc9a06a, [x, .22, z]));
+    p.push(...sack(-.5, .2, 0xd9343c), ...sack(-.4, -.3, 0x3b6fd0));
+    return M(p);
+  },
+  terzi(lv) {
+    const p = house(1.6, 1.3, 1.1, 0xf6d6e8, 0xa46ad6, { base: 0x9a7652 });
+    p.push(P(B(1.6, .05, .5), 0xff7fb0, [0, 1.25, .85], [.4, 0, 0]));
+    p.push(P(C(.04, .04, .8, 6), 0x7a4e2a, [1.3, .4, .9]), P(C(.2, .14, .5, 10), 0x3b6fd0, [1.3, .95, .9]), P(S(.1, 8, 6), 0xe8c79a, [1.3, 1.25, .9]));
+    for (let i = 0; i < 3; i++) p.push(P(C(.12, .12, .25, 10), [0xd9343c, 0xf3c33a, 0x3f8a3a][i], [-1.3 + i * .28, .12, .95], [0, 0, Math.PI / 2]));
+    return M(p);
+  },
+  postane(lv) {
+    const p = house(1.5, 1.2, 1.0, 0xfff1c8, 0xf2a21e, { base: 0x9a7652 });
+    p.push(P(B(.5, .3, .05), 0xffffff, [0, 1.3, .66]), P(B(.4, .02, .06), 0xd9343c, [0, 1.3, .69], [0, 0, .5]), P(B(.4, .02, .06), 0xd9343c, [0, 1.3, .69], [0, 0, -.5]));
+    p.push(P(C(.18, .18, .7, 10), 0xd9343c, [1.2, .35, .9]), P(S(.18, 10, 6), 0xd9343c, [1.2, .7, .9]), P(B(.2, .03, .05), 0x2a1a14, [1.2, .6, 1.07]));
+    p.push(...crate(-1.2, .9, .35), ...crate(-1.2, .9, .3, .35));
+    return M(p);
+  },
 };
-export const BUILD_SIZE = { arici: 1.3, bag: 1.6, kasap: 1.3, gozlem: 1.3, kedievi: 1.1, depo: 1.5, oduncu: 1.3, tasocagi: 1.4, balikci: 1.2, tarla: 1.8, pazar: 1.3, ahir: 1.6, suthane: 1.3, yardimci: 1.2, kule: .8, demir: 1.4, kisla: 1.6, okcu: 1.6, topcu: 1.5, akademi: 1.5, revir: 1.3, salon: 1.6, zindan: 1.2, firin: 1.3, iksir: 1.2, anit: 1.4, banka: 1.4, liman: 1.6, kmaden: 1.4 };
+export const BUILD_SIZE = { kereste: 1.3, demirci: 1.3, tugla: 1.2, degirmen: 1.2, kumes: 1.2, cay: 1.4, meyve: 1.4, surlar: 1.3, talimhane: 1.3, gozcu: 1.1, kusatma: 1.3, vergid: 1.3, hamam: 1.3, kervansaray: 1.4, terzi: 1.2, postane: 1.2, arici: 1.3, bag: 1.6, kasap: 1.3, gozlem: 1.3, kedievi: 1.1, depo: 1.5, oduncu: 1.3, tasocagi: 1.4, balikci: 1.2, tarla: 1.8, pazar: 1.3, ahir: 1.6, suthane: 1.3, yardimci: 1.2, kule: .8, demir: 1.4, kisla: 1.6, okcu: 1.6, topcu: 1.5, akademi: 1.5, revir: 1.3, salon: 1.6, zindan: 1.2, firin: 1.3, iksir: 1.2, anit: 1.4, banka: 1.4, liman: 1.6, kmaden: 1.4 };
 export const BUILD_ROT = { balikci: Math.PI, tarla: 0, ahir: 0 };
 
 // 2.5D: Flow'dan çizilmiş bina görselleri (seviye kademesine göre). Olmayan binalar 3D modelle kalır.

@@ -1,5 +1,5 @@
 // Pati Kalesi — sonsuz seviye formülleri. Tablolardaki ilk seviyeler elle ayarlı, sonrası formülle büyür.
-import { B, STORE_CAP, CASTLE, ERAS, ROTATE_REQ, MAX_LV, MAX_CASTLE } from './data.js?v=89';
+import { B, STORE_CAP, CASTLE, ERAS, ROTATE_REQ, MAX_LV, MAX_CASTLE } from './data.js?v=90';
 
 const grow = (arr, i, mul) => (i < arr.length ? arr[i] : Math.round(arr[arr.length - 1] * Math.pow(mul, i - arr.length + 1)));
 const r5 = (v) => (v < 50 ? Math.round(v) : Math.round(v / 5) * 5);
@@ -49,7 +49,7 @@ export function castleStep(L) {
   if (L >= 11) lvReq.kmaden = cap(L - 10); // Saray çağından sonra kristal madeni şart
   return {
     req: { kedievi: 4, kule: 5 }, lvReq,
-    cost: { konserve: r5(1200 * Math.pow(1.42, k)), odun: r5(500 * Math.pow(1.36, k)), tas: r5(400 * Math.pow(1.36, k)), demir: r5(80 * Math.pow(1.36, k - 1)), ...(L >= 11 ? { kristal: r5(25 * Math.pow(1.3, Math.min(L, 40) - 11) * (1 + Math.max(0, L - 40) * .15)) } : {}), ...(L >= 30 ? { yildiz: r5(20 * Math.pow(1.18, L - 30)) } : {}) },
+    cost: { konserve: r5(1200 * Math.pow(1.42, k)), odun: r5(500 * Math.pow(1.36, k)), tas: r5(400 * Math.pow(1.36, k)), demir: r5(80 * Math.pow(1.36, k - 1)), ...(L >= 6 ? { kalas: r5(30 * Math.pow(1.3, L - 6)) } : {}), ...(L >= 7 ? { tugla: r5(25 * Math.pow(1.3, L - 7)) } : {}), ...(L >= 9 ? { celik: r5(12 * Math.pow(1.3, L - 9)) } : {}), ...(L >= 11 ? { kristal: r5(25 * Math.pow(1.3, Math.min(L, 40) - 11) * (1 + Math.max(0, L - 40) * .15)) } : {}), ...(L >= 30 ? { yildiz: r5(20 * Math.pow(1.18, L - 30)) } : {}) },
     time: Math.min(12 * 3600, Math.round(900 * Math.pow(1.3, k0))),
   };
 }
