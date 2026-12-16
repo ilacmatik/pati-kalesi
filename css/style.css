@@ -1157,3 +1157,4 @@ body.panel-acik .joy, .joy.hidden { display: none !important; }
 .qs.aktif i { position: absolute; bottom: -7px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 10.5px; font-weight: 900; color: #fff; background: #3f9a2e; border-radius: 8px; padding: 0 6px; white-space: nowrap; }
 .hazir-serit { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 6px 8px; border-radius: 12px; background: #eefbe4; border: 1.5px solid #9fd68f; }
 .hazir-serit span { display: flex; gap: 5px; align-items: center; font-weight: 800; font-size: 13px; color: #2d7a1f; }
+.hpbar:not(.mini):not(.kral) { animation: barAc .35s ease-out; } @keyframes barAc { from { opacity: 0; } to { opacity: 1; } }
