@@ -1,14 +1,14 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=52';
-import { Panels } from './panels.js?v=52';
-import { RAID, ENEMY, UNITS } from './data.js?v=52';
-import { castleName } from './levels.js?v=52';
-import { fmtTime } from './economy.js?v=52';
-import { Sfx } from './audio.js?v=52';
-import { Save } from './save.js?v=52';
-import { startOnline } from './online.js?v=52';
+import { Game } from './game.js?v=53';
+import { Panels } from './panels.js?v=53';
+import { RAID, ENEMY, UNITS } from './data.js?v=53';
+import { castleName } from './levels.js?v=53';
+import { fmtTime } from './economy.js?v=53';
+import { Sfx } from './audio.js?v=53';
+import { Save } from './save.js?v=53';
+import { startOnline } from './online.js?v=53';
 
-export const SURUM = 'v52';
+export const SURUM = 'v53';
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -161,9 +161,9 @@ function startTutor(name) {
   const steps = [
     { img: 'mutlu', t: `Merhaba ${name}! Ben Kral Tekir. Burası bizim krallığımız, birlikte büyüteceğiz!`, tap: true },
     { img: 'kararli', t: 'Sol alttaki tuşla yürürüm. Ekranın başka yerini sürükleyip haritayı gezebilir, iki parmakla ya da +/− ile yakınlaştırabilirsin.', until: () => moved || panned, paw: true },
-    { img: 'mutlu', t: 'Önce odun lazım! Sağ alttaki İnşa düğmesine bas, Oduncu Kampı\'nı seç, sonra yeşil dairelerden birine dokunup yerini seç.', until: () => e().list('oduncu').length > 0, glow: 'a-insa' },
+    { img: 'mutlu', t: 'Önce odun lazım! Alttaki çubuğun ortasındaki İnşa düğmesine bas, Oduncu Kampı\'nı seç, sonra yeşil dairelerden birine dokunup yerini seç.', until: () => e().list('oduncu').length > 0, glow: 'a-insa' },
     { img: 'saskin', t: 'İnşaat sürüyor. Bu arada ağaçlara yürü: ben de keserim! Kayalardan taş, gölden balık da toplarım. Biriken odunu kampın baloncuğundan da alabilirsin.', until: () => e().res.odun > 15 },
-    { img: 'mutlu', t: 'Şimdi bir Kedi Evi kur. Her ev 3 işçi kedi getirir; işçisi olmayan bina çalışmaz. Sol üstteki görev kutusu sıradaki hedefi ve ödülünü gösterir.', until: () => e().list('kedievi').length > 0, glow: 'a-insa' },
+    { img: 'mutlu', t: 'Şimdi bir Kedi Evi kur. Her ev 3 işçi kedi getirir; işçisi olmayan bina çalışmaz. Alttaki görev şeridi sıradaki hedefi ve ödülünü gösterir.', until: () => e().list('kedievi').length > 0, glow: 'a-insa' },
     { img: 'kararli', t: 'Fareler ara ara saldırır. Üstteki sayaç ne zaman geleceğini, kırmızı ok yönünü gösterir. İşte ilk saldırı! Yanlarına git, kılıcımı kendim sallarım.', until: () => g.kills >= 1, go: true },
     { img: 'mutlu', t: 'Düşen kılçıkları topla, tezgahın önündeki yeşil kareye bırak. Yavru kediler konserve öder.', until: () => g.delivered >= 1 },
     { img: 'saskin', t: 'Sarı karedeki konserveleri al! Konserve, odun ve taşla her şeyi kurarsın.', until: () => g.coinsTaken >= 1 },
@@ -178,12 +178,12 @@ function startTutor(name) {
     $('anl-img').src = `img/portre-${s.img}.jpg`; $('anl-txt').textContent = s.t; $('anl-devam').classList.toggle('hidden', !s.tap);
     box.classList.remove('hidden'); box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
     g.paused = !!s.tap && !s.last; waitTap = !!s.tap;
-    document.querySelectorAll('.act-btn').forEach((b) => b.classList.toggle('parla', b.id === s.glow));
+    document.querySelectorAll('.act-btn, .tab').forEach((b) => b.classList.toggle('parla', b.id === s.glow));
     if (s.go) { g.holdRaids = false; g.eco.w.raid.next = Date.now() + (RAID.warn + 2) * 1000; }
     if (s.paw) $('egitim').classList.remove('hidden');
     sfx.play('happy');
   };
-  const end = () => { tutor = null; clearInterval(timer); box.classList.add('hidden'); $('egitim').classList.add('hidden'); g.holdRaids = false; document.querySelectorAll('.act-btn').forEach((b) => b.classList.remove('parla')); g.paused = false; g.last = performance.now(); Save.update((u) => { u.tutorialDone = true; }); };
+  const end = () => { tutor = null; clearInterval(timer); box.classList.add('hidden'); $('egitim').classList.add('hidden'); g.holdRaids = false; document.querySelectorAll('.act-btn, .tab').forEach((b) => b.classList.remove('parla')); g.paused = false; g.last = performance.now(); Save.update((u) => { u.tutorialDone = true; }); };
   box.onclick = (e) => { if (e.target.id === 'anl-gec') return end(); if (waitTap) { g.paused = false; g.last = performance.now(); show(); } };
   const timer = setInterval(() => { const s = steps[i]; if (s && s.until && s.until()) show(); }, 250);
   tutor = { end };
@@ -213,6 +213,8 @@ async function boot() {
   $('z-in').onclick = () => game.setZoom(game.zoom / 1.25);
   $('z-out').onclick = () => game.setZoom(game.zoom * 1.25);
   $('z-kral').onclick = () => game.recenter();
+  $('btn-aile').onclick = () => panels.open('aile');
+  $('seviye').onclick = () => panels.open('karakter', 'kral');
   $('gorev').onclick = () => game.questTap();
   $('btn-gunluk').onclick = () => panels.open('gunluk');
   $('btn-ordu').onclick = () => panels.open('sefer');

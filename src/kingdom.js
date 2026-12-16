@@ -1,13 +1,13 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=52';
-import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=52';
-import { LV, castleName, castleImg, era } from './levels.js?v=52';
-import { ERAS } from './data.js?v=52';
-import { Economy, newWorld, fmtTime } from './economy.js?v=52';
-import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=52';
-import { LEVELS, GATE_HALF } from './world.js?v=52';
+import * as M from './models.js?v=53';
+import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=53';
+import { LV, castleName, castleImg, era } from './levels.js?v=53';
+import { ERAS } from './data.js?v=53';
+import { Economy, newWorld, fmtTime } from './economy.js?v=53';
+import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=53';
+import { LEVELS, GATE_HALF } from './world.js?v=53';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -339,7 +339,7 @@ export const Kingdom = {
       setTimeout(() => {
         el.style.transition = 'transform .55s cubic-bezier(.5,-0.3,.7,1), opacity .55s';
         el.style.transform = `translate3d(${tx}px,${ty}px,0) scale(.9)`;
-        setTimeout(() => { el.remove(); const c = tgt.closest('.counter, .act-btn'); if (c) { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); } this.sfx.play('coin', .06); }, 560);
+        setTimeout(() => { el.remove(); const c = tgt.closest('.counter, .act-btn, .tab'); if (c) { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); } this.sfx.play('coin', .06); }, 560);
       }, 30 + i * 70);
     }
   },

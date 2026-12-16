@@ -1,13 +1,13 @@
 // Pati Kalesi — oyun döngüsü
 import * as THREE from 'three';
-import * as M from './models.js?v=52';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=52';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=52';
-import { ENEMY, RAID, REGIONS } from './data.js?v=52';
-import { Kingdom } from './kingdom.js?v=52';
-import { Gather } from './gather.js?v=52';
-import { Army } from './army.js?v=52';
-import { Visitors } from './visitors.js?v=52';
+import * as M from './models.js?v=53';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=53';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=53';
+import { ENEMY, RAID, REGIONS } from './data.js?v=53';
+import { Kingdom } from './kingdom.js?v=53';
+import { Gather } from './gather.js?v=53';
+import { Army } from './army.js?v=53';
+import { Visitors } from './visitors.js?v=53';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -847,6 +847,7 @@ export class Game {
     for (const r of ['odun', 'tas']) { const el = $('r-' + r), v = Math.floor(e.res[r]), t = kisa(v); if (el.textContent !== t) el.textContent = t; el.parentElement.classList.toggle('full', v >= e.capOf(r)); }
     $('lvl').textContent = e.w.lvl; $('xp-bar').style.width = Math.min(100, e.w.xp / (50 + e.w.lvl * 40) * 100) + '%';
     $('pop').textContent = `${e.used}/${e.pop}`;
+    const gv = kisa(e.towerMyPower(true)); if ($('guc').textContent !== gv) $('guc').textContent = gv;
     this.questHud();
     const dn = e.dailyClaimable(Date.now()), de = $('gunluk-n'); de.textContent = dn; de.classList.toggle('hidden', !dn);
     // sipariş panosu, çark, sıradaki hedef
@@ -861,10 +862,9 @@ export class Game {
       'btn-tuccar': !!(e.w.caravan && e.w.caravan.until > now), 'btn-siparis': sn > 0, 'btn-cark': e.wheelFree(now),
       'btn-gunluk': dn > 0, 'btn-etkinlik': e.eventClaimable(), 'btn-kahraman': up('btn-kahraman'), 'btn-ordu': up('btn-ordu'),
       'btn-av': false, giris: e.loginReady(now) };
-    const order = ['btn-tuccar', 'btn-siparis', 'btn-cark', 'btn-gunluk', 'btn-etkinlik', 'btn-kahraman', 'btn-ordu'];
-    const show = order.filter((id) => att[id]).slice(0, 2);
-    for (const id of order.concat('btn-av')) { const el = $(id), on = show.includes(id); if (el.classList.contains('kisayol') !== on) el.classList.toggle('kisayol', on); }
-    const rest = Object.entries(att).filter(([id, v]) => v && !show.includes(id)).length, mn = $('menu-n');
+    // sağ sütun (Whiteout gibi): etkinlik kısayolları hep görünür, hazır olanın üstünde kırmızı nokta
+    for (const id of ['btn-siparis', 'btn-cark', 'btn-gunluk', 'btn-etkinlik']) { const el = $(id); if (el.classList.contains('dikkat') !== !!att[id]) el.classList.toggle('dikkat', !!att[id]); }
+    const rest = (att.giris ? 1 : 0) + (e.item('anahtar') > 0 ? 1 : 0), mn = $('menu-n');
     if (mn.textContent !== String(rest)) mn.textContent = rest; mn.classList.toggle('hidden', !rest);
     const tc = att['btn-tuccar'], tb = $('btn-tuccar'); if (tb.classList.contains('hidden') === tc) tb.classList.toggle('hidden', !tc);
   }
