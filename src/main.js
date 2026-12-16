@@ -1,14 +1,14 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=65';
-import { Panels } from './panels.js?v=65';
-import { RAID, ENEMY, UNITS } from './data.js?v=65';
-import { castleName } from './levels.js?v=65';
-import { fmtTime } from './economy.js?v=65';
-import { Sfx } from './audio.js?v=65';
-import { Save } from './save.js?v=65';
-import { startOnline } from './online.js?v=65';
+import { Game } from './game.js?v=66';
+import { Panels } from './panels.js?v=66';
+import { RAID, ENEMY, UNITS } from './data.js?v=66';
+import { castleName } from './levels.js?v=66';
+import { fmtTime } from './economy.js?v=66';
+import { Sfx } from './audio.js?v=66';
+import { Save } from './save.js?v=66';
+import { startOnline } from './online.js?v=66';
 
-export const SURUM = 'v65'; window.PK_SURUM = SURUM;
+export const SURUM = 'v66'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -98,11 +98,11 @@ function showMenu() {
   const u = Save.user;
   $('giris').classList.toggle('hidden', !!u); $('oyuncu').classList.toggle('hidden', !u);
   if (!u) { setMode(Save.hasUsers() ? 'login' : 'register'); return; }
-  $('o-ad').textContent = u.name + (u.uid ? ' ☁️' : '');
+  $('o-ad').innerHTML = u.name.replace(/[<>&]/g, '') + (u.uid ? ' <i class="kim-bulut" title="Bulutta kayıtlı">☁</i>' : '');
   const w = u.world;
   $('btn-devam').classList.add('hidden');
   $('btn-oyna').textContent = w ? 'KRALLIĞA GİR' : 'OYNA'; $('btn-oyna').classList.remove('ikincil');
-  $('rekor').textContent = w ? `👑 Seviye ${w.lvl} · ${castleName(w.castle)}` : '';
+  $('rekor').innerHTML = w ? `<span>👑 Sv ${w.lvl}</span><span>🏰 ${castleName(w.castle)}</span>` : '<span>Yeni krallık seni bekliyor</span>';
   const gift = Save.daily();
   if (gift) setTimeout(() => ui.modal({ title: 'Günlük ödül!', img: 'img/gunluk.jpg', text: `${Save.user.streak}. gün: +${gift} konserve! Oyuna başlayınca cebinde olacak. Yarın yine gel, ödül büyüsün.`, btn: 'Al!' }), 300);
 }
@@ -234,7 +234,7 @@ async function boot() {
   $('load-bar').style.width = '100%';
   game.renderOnce();
   await new Promise((r) => setTimeout(r, 300));
-  $('yukleme').classList.add('hidden');
+  $('yukleme').classList.add('hidden'); clearInterval(window.__dosya); clearInterval(window.__loadTxt);
   const h = location.hash; history.replaceState(null, '', location.pathname);
   if ((h === '#devam' || h === '#oyna') && Save.user) play();
   else showMenu();

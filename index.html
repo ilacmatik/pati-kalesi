@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="icon" href="img/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/style.css?v=65">
+<link rel="stylesheet" href="css/style.css?v=66">
 <script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
 </head>
 <body>
@@ -85,8 +85,40 @@
 
 <!-- Yükleme -->
 <div id="yukleme" class="screen" style="background-image:url(img/yukleme.jpg)">
-  <div class="load-box"><div class="bar big"><i id="load-bar"></i></div><p id="load-txt">Yükleniyor…</p></div>
+  <img class="load-logo" src="img/logo.png" alt="Pati Kalesi">
+  <div id="dosya" class="dosya">
+    <div class="dosya-bas">⚠️ DÜŞMAN DOSYASI</div>
+    <div class="dosya-ic"><img id="ds-img" src="img/d-kopek.jpg" alt=""><div><b id="ds-ad">Sokak Köpeği</b><small id="ds-tip"></small><span id="ds-karsi" class="ds-karsi"></span></div></div>
+    <div id="ds-nokta" class="ds-nokta"></div>
+  </div>
+  <div class="load-box"><div class="load-bar"><i id="load-bar"></i></div><p><span id="load-txt">Kale kapıları açılıyor…</span><b id="load-yuzde">0%</b></p></div>
 </div>
+<script>
+(function(){
+  var L=[['kopek','Sokak Köpeği','Kalabalık gelir, kapıya yüklenir.','⚔️ Kılıçlı Kedi'],
+  ['buldok','Buldok','Zırhlı ve inatçı, yavaş ama sağlam.','🛡️ Kalkanlı Kedi'],
+  ['kartal','Kartal','Uçar, duvarları umursamaz.','🏹 Avcı Kedi'],
+  ['kostebek','Köstebek','Yerin altından sinsice gelir.','⛏️ Kazmacı Kedi'],
+  ['rakun','Rakun','Kazar, depoları yağmalar.','⛏️ Kazmacı Kedi'],
+  ['tilki','Tilki','Hızlı ve kurnaz, arkadan dolanır.','⚔️ Kılıçlı Kedi'],
+  ['kirpi','Kirpi','Dikenleri vuranı yaralar.','⚔️ Kılıçlı Kedi'],
+  ['davulcu','Davulcu Fare','Davuluyla çeteyi coşturur.','🏹 Okçu Kedi'],
+  ['ayi','Ayı','Dev pençeleri askerleri savurur.','🔱 Mızraklı Kedi'],
+  ['yarasa','Yarasa','Gece sürüyle havadan gelir.','🏹 Avcı Kedi'],
+  ['kaplumbaga','Kaplumbağa','Kabuğu oklara geçit vermez.','🔱 Mızraklı Kedi'],
+  ['kurtkral','Kurt Kral','Patron! Önüne geçeni iter.','💣 Topçu Kedi'],
+  ['ejder','Ejder','Ateş saçan son patron.','💣 Topçu Kedi']];
+  var i=Math.floor(Math.random()*L.length),$=function(x){return document.getElementById(x)},nok=$('ds-nokta');
+  for(var k=0;k<L.length;k++)nok.appendChild(document.createElement('i'));
+  function goster(){var e=L[i%L.length],c=$('dosya');c.classList.remove('gir');void c.offsetWidth;c.classList.add('gir');
+    $('ds-img').src='img/d-'+e[0]+'.jpg';$('ds-ad').textContent=e[1];$('ds-tip').textContent=e[2];$('ds-karsi').textContent='Karşı koy: '+e[3];
+    [].forEach.call(nok.children,function(n,j){n.className=j===i%L.length?'on':''});i++;}
+  goster();window.__dosya=setInterval(goster,2600);
+  var M=['Kale kapıları açılıyor…','Yumaklar sarılıyor…','Askerler içtima ediyor…','Fırın ısınıyor…','Gözcüler ufku tarıyor…'],m=0;
+  window.__loadTxt=setInterval(function(){$('load-txt').textContent=M[++m%M.length]},1400);
+  var bar=$('load-bar');new MutationObserver(function(){$('load-yuzde').textContent=Math.round(parseFloat(bar.style.width)||0)+'%'}).observe(bar,{attributes:true});
+})();
+</script>
 
 <!-- Menü -->
 <div id="menu" class="screen hidden" style="background-image:url(img/menu.jpg)">
@@ -103,10 +135,13 @@
     </form>
     <!-- oyuncu -->
     <div id="oyuncu" class="oyuncu hidden">
-      <p class="selam">Merhaba, <b id="o-ad"></b>! <button id="btn-cikis" class="link-btn">Çıkış</button></p>
+      <div class="kimlik">
+        <img class="kim-av" src="img/portre-mutlu.jpg" alt="">
+        <div class="kim-yazi"><small>Hoş geldin, Kralım</small><b id="o-ad"></b><p id="rekor" class="rekor"></p></div>
+        <button id="btn-cikis" class="kim-cikis" title="Çıkış yap">🚪<small>Çıkış</small></button>
+      </div>
       <button id="btn-devam" class="big-btn hidden">DEVAM</button>
-      <button id="btn-oyna" class="big-btn">OYNA</button>
-      <p id="rekor" class="rekor"></p>
+      <button id="btn-oyna" class="big-btn giris-btn">OYNA</button>
       <button id="btn-yukle" class="install-btn hidden">📲 Ana ekrana ekle</button>
     </div>
   </div>
@@ -137,6 +172,6 @@
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script type="module" src="src/main.js?v=65"></script>
+<script type="module" src="src/main.js?v=66"></script>
 </body>
 </html>

@@ -1026,3 +1026,51 @@ details.nasil summary::after { content: ' ▾'; color: #a8692f; } details.nasil[
 /* joystick her şeyin üstünde: altındaki balonlara yanlışlıkla basılmasın */
 .joy { z-index: 40 !important; pointer-events: auto !important; touch-action: none; }
 body.panel-acik .joy, .joy.hidden { display: none !important; }
+
+/* ---------- v66: giriş & yükleme ---------- */
+.load-logo { width: min(52vw, 260px); margin-top: calc(env(safe-area-inset-top) + 3.5vh); filter: drop-shadow(0 6px 12px rgba(0,0,0,.45)); animation: logoIn .8s cubic-bezier(.2,1.6,.4,1) both; }
+.dosya { width: min(84vw, 360px); margin-top: 3vh; border-radius: 18px; background: linear-gradient(rgba(58,32,14,.88), rgba(36,20,9,.9)); border: 2px solid #d9a95a;
+  box-shadow: 0 10px 26px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,220,150,.35); padding: 8px 12px 10px; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.dosya-bas { font-size: 11px; font-weight: 900; letter-spacing: 2px; color: #ffcf6a; text-align: center; padding-bottom: 6px; margin-bottom: 8px; border-bottom: 1px solid rgba(217,169,90,.35); }
+.dosya-ic { display: grid; grid-template-columns: 74px 1fr; gap: 12px; align-items: center; min-height: 78px; }
+.dosya-ic img { width: 74px; height: 74px; border-radius: 50%; object-fit: cover; border: 3px solid #e0301e; box-shadow: 0 0 0 3px rgba(224,48,30,.25), 0 4px 10px rgba(0,0,0,.5); background: #2a1a0c; }
+.dosya-ic b { display: block; font-size: 19px; line-height: 1.1; color: #fff; }
+.dosya-ic small { display: block; font-size: 13px; line-height: 1.25; color: #f3dcb6; margin: 3px 0 5px; }
+.ds-karsi { display: inline-block; font-size: 12px; font-weight: 800; color: #3b2208; background: linear-gradient(#ffe08a, #f2b437); border-radius: 10px; padding: 2px 9px; }
+.dosya.gir .dosya-ic { animation: dsGir .45s cubic-bezier(.2,1.2,.4,1) both; }
+@keyframes dsGir { from { opacity: 0; transform: translateX(26px) } to { opacity: 1; transform: none } }
+.ds-nokta { display: flex; gap: 5px; justify-content: center; margin-top: 8px; }
+.ds-nokta i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255,220,150,.3); transition: all .3s; }
+.ds-nokta i.on { width: 16px; background: #ffcf6a; }
+#yukleme .load-box { margin-bottom: calc(env(safe-area-inset-bottom) + 2.5vh); width: min(86vw, 380px); padding: 10px 14px 8px; border-radius: 16px;
+  background: rgba(30,16,6,.72); border: 1.5px solid rgba(255,207,106,.5); box-shadow: 0 8px 20px rgba(0,0,0,.4); }
+.load-bar { height: 14px; border-radius: 8px; background: rgba(0,0,0,.55); box-shadow: inset 0 2px 4px rgba(0,0,0,.6); overflow: hidden; }
+.load-bar i { display: block; height: 100%; width: 0; border-radius: 8px; transition: width .25s; position: relative; overflow: hidden;
+  background: linear-gradient(#ffe08a, #f2a516 60%, #d98608); box-shadow: 0 0 10px rgba(255,190,60,.7); }
+.load-bar i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%); animation: parla 1.3s linear infinite; }
+@keyframes parla { from { transform: translateX(-100%) } to { transform: translateX(100%) } }
+#yukleme .load-box p { display: flex; justify-content: space-between; margin: 6px 2px 0; font-size: 13.5px; color: #f3dcb6; text-shadow: none; }
+#yukleme .load-box p b { color: #ffcf6a; }
+
+#menu .menu-bottom { margin-bottom: calc(env(safe-area-inset-bottom) + 4vh); }
+.oyuncu { width: min(88vw, 380px); gap: 12px; }
+.kimlik { width: 100%; display: grid; grid-template-columns: 58px 1fr auto; gap: 10px; align-items: center; padding: 9px 10px; border-radius: 18px;
+  background: linear-gradient(rgba(58,32,14,.86), rgba(36,20,9,.9)); border: 2px solid #d9a95a; box-shadow: 0 8px 22px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,220,150,.3);
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); text-align: left; }
+.kim-av { width: 58px; height: 58px; border-radius: 14px; object-fit: cover; border: 2.5px solid #ffcf6a; box-shadow: 0 3px 8px rgba(0,0,0,.5); }
+.kim-yazi { min-width: 0; }
+.kim-yazi small { display: block; font-size: 11px; font-weight: 800; letter-spacing: 1px; color: #e9b866; text-transform: uppercase; }
+.kim-yazi b { display: block; font-size: 21px; line-height: 1.1; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kim-bulut { font-style: normal; font-size: 14px; color: #9fd6ff; vertical-align: 2px; }
+.oyuncu .rekor { display: flex; flex-wrap: wrap; gap: 5px; margin: 5px 0 0; font-size: 12px; text-shadow: none; }
+.oyuncu .rekor span { background: rgba(255,207,106,.16); border: 1px solid rgba(255,207,106,.45); color: #ffe3a6; border-radius: 9px; padding: 1px 8px; font-weight: 800; }
+.kim-cikis { display: grid; place-items: center; width: 44px; height: 50px; border-radius: 12px; border: 1.5px solid rgba(255,207,106,.4); background: rgba(0,0,0,.25);
+  color: #f3dcb6; font: inherit; font-size: 18px; line-height: 1; padding: 4px 0; }
+.kim-cikis small { font-size: 10px; font-weight: 800; }
+.giris-btn { width: 100%; font-size: 28px !important; padding: 14px 0 !important; border-radius: 18px; position: relative; overflow: hidden;
+  border: 2px solid #fff3c4; animation: girisNefes 2.2s ease-in-out infinite; }
+.giris-btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 35%, rgba(255,255,255,.5) 50%, transparent 65%); animation: parla 2.6s ease-in-out infinite; }
+@keyframes girisNefes { 50% { box-shadow: 0 6px 0 #b86f07, 0 10px 26px rgba(255,180,40,.65) } }
+.oyuncu .install-btn { margin-top: 0; font-size: 14px; background: rgba(30,16,6,.6); border: 1.5px solid rgba(255,255,255,.7); padding: 6px 16px; }
+#menu .surum { opacity: .7; font-size: 12px; }
+.giris { background: linear-gradient(#fffaf0, #f6e7c8); border: 2px solid #d9a95a; box-shadow: 0 10px 26px rgba(0,0,0,.4); }
