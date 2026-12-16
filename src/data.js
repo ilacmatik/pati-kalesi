@@ -139,12 +139,12 @@ export const B = {
     lv: [{ cost: { konserve: 6000, odun: 2500, tas: 2500, demir: 300 }, time: 1800 }, { cost: { konserve: 9000, odun: 3500, tas: 3500, demir: 450 }, time: 3600 }, { cost: { konserve: 14000, odun: 5000, tas: 5000, demir: 650 }, time: 7200 }],
   },
   kisla: {
-    ad: 'Kışla', img: 'img/b-kisla.jpg', castle: 2, army: ['kilicli', 'kalkanli'],
+    ad: 'Kışla', img: 'img/b-kisla.jpg', castle: 2, army: ['kilicli', 'kalkanli', 'kazmaci', 'mizrakli'],
     desc: 'Kılıçlı ve kalkanlı kedi askerler burada eğitilir. Seviye arttıkça askerler güçlenir.',
     lv: [{ cost: { konserve: 120, odun: 100 }, time: 120 }, { cost: { konserve: 250, odun: 180, tas: 60 }, time: 300 }, { cost: { konserve: 500, odun: 300, tas: 200 }, time: 600 }],
   },
   okcu: {
-    ad: 'Okçu Menzili', img: 'img/b-okcu.jpg', castle: 2, army: ['okcu'],
+    ad: 'Okçu Menzili', img: 'img/b-okcu.jpg', castle: 2, army: ['okcu', 'avci'],
     desc: 'Okçu kediler uzaktan ok atar. Farelere karşı çok iyi, zırhlı buldoklara karşı zayıf.',
     lv: [{ cost: { konserve: 150, odun: 140 }, time: 150 }, { cost: { konserve: 300, odun: 220, tas: 80 }, time: 360 }, { cost: { konserve: 600, odun: 360, tas: 220 }, time: 700 }],
   },
@@ -251,11 +251,11 @@ export const ENEMY = {
   kuzgun: { ad: 'Kuzgun Akıncı', hp: 26, speed: 3.2, dmg: 3, cd: 1, drop: 1, kb: 1.2, from: 8, every: 6, r: .32, fly: true, img: 'img/d-kuzgun.jpg',
     desc: 'Duvarın üstünden uçar, doğrudan depoya dalar! Havadayken sadece kuleler ve okçular vurabilir. Depoya inince sen de vurabilirsin.' },
   kostebek: { ad: 'Kazıcı Köstebek', hp: 80, speed: 1.5, dmg: 6, cd: 1.1, drop: 2, kb: .7, from: 12, every: 8, r: .38, dig: true, img: 'img/d-kostebek.jpg',
-    desc: 'Toprağın altından kazarak gelir, kapıya hiç uğramaz. Depo yanında çıkınca hemen yakala, yoksa ganimetle kaçar!' },
+    desc: 'Toprağın altından kazarak gelir, kapıya uğramaz. Yer altındayken sadece kral ve Kazmacı Kedi vurabilir; duvarı geçince yüzeye çıkar, o zaman herkes vurur. Ganimetle kaçmasına izin verme!' },
   kurtkral: { ad: 'Kurt Kral', hp: 4500, speed: 1.0, dmg: 45, cd: 1.4, drop: 24, kb: .08, boss: true, r: .75, scale: 2.2, armor: .6, img: 'img/d-kurtkral.jpg', dog: true,
     desc: 'Köpeklerin ve kurtların efendisi! Her 25. saldırıda gelir. Topçular ve kahramanlar olmadan durdurmak çok zor.' },
   rakun: { ad: 'Rakun Hırsız', hp: 70, speed: 2.2, dmg: 4, cd: 1, drop: 3, kb: .8, from: 15, every: 9, r: .38, dig: true, model: true, img: 'img/d-rakun.jpg',
-    desc: 'Maskeli hırsız! Çitin altından süzülüp depoya dalar, ganimeti kapıp kaçar. Görür görmez yakala!' },
+    desc: 'Maskeli hırsız! Çitin altından süzülür: yer altındayken sadece kral ve Kazmacı Kedi vurabilir. Duvarın içine girince herkes vurur.' },
   tilki: { ad: 'Kurnaz Tilki', hp: 60, speed: 3.4, dmg: 6, cd: .8, drop: 3, kb: .9, from: 18, every: 7, r: .36, dodge: .4, model: true, img: 'img/d-tilki.jpg',
     desc: 'Çok çevik: kulelerin ve okların her 10 atışından 4\'ünü savuşturur. Kılıçla vurmak daha kolay.' },
   kartal: { ad: 'Dağ Kartalı', hp: 110, speed: 2.8, dmg: 9, cd: 1.1, drop: 4, kb: .6, from: 22, every: 8, r: .5, fly: true, scale: 1.5, img: 'img/d-kartal.jpg',
@@ -268,6 +268,10 @@ export const ENEMY = {
     desc: 'Oklar ve kule yumakları dikenlerine takılır (sadece %30 hasar). Kılıçla ve kralla vur ama dikenleri biraz acıtır.' },
   ayi: { ad: 'Boz Ayı Reis', hp: 1400, speed: 1.1, dmg: 28, cd: 1.5, drop: 12, kb: .15, r: .62, scale: 1.9, armor: .7, model: true, from: 26, img: 'img/d-ayi.jpg',
     desc: 'Çetelerin reisi! Zırhlı ve çok dayanıklı, arkasından bütün bir çete getirir. Topçular ve kahramanlar şart.' },
+  yarasa: { ad: 'Vampir Yarasa', hp: 40, speed: 3.6, dmg: 4, cd: .8, drop: 2, kb: 1, from: 28, every: 7, r: .34, fly: true, img: 'img/d-yarasa.jpg',
+    desc: 'Gece sürüyle gelir, duvarları aşıp depoya dalar. Çok hızlı: okçular, avcılar ve kuleler vurabilir.' },
+  kaplumbaga: { ad: 'Zırhlı Kaplumbağa', hp: 380, speed: .9, dmg: 14, cd: 1.5, drop: 6, kb: .2, from: 32, every: 12, r: .5, scale: 1.4, armor: .3, model: true, img: 'img/d-kaplumbaga.jpg',
+    desc: 'Kabuğu okları ve yumakları sektirir. Mızraklılar ve topçular olmadan kapıya kadar gelir.' },
   ejder: { ad: 'Kertenkele Ejder', hp: 9000, speed: .85, dmg: 70, cd: 1.6, drop: 40, kb: .05, boss: true, r: .9, scale: 2.5, armor: .6, model: true, img: 'img/d-ejder.jpg',
     desc: 'Dağların ötesinden gelen dev kertenkele! Her 40. saldırıda ve Sonsuz Kule\'nin tepesinde bekler. Bütün ordun ve kahramanların gerekir.' },
 };
@@ -291,10 +295,12 @@ export const RAID = {
     hirsiz: { ad: 'Hırsız Çetesi', castle: 5, list: { rakun: 3, tilki: 3, davulcu: 1 }, tip: 'kilicli' },
     hava: { ad: 'Hava Akını', castle: 6, list: { kuzgun: 6, kartal: 2 }, tip: 'okcu' },
     zirh: { ad: 'Zırhlı Kol', castle: 7, list: { buldok: 3, kirpi: 3, sapanci: 4, davulcu: 1 }, tip: 'kilicli' },
+    gece: { ad: 'Gece Akını', castle: 7, list: { yarasa: 6, kuzgun: 3 }, tip: 'avci' },
+    kabuk: { ad: 'Kabuk Ordusu', castle: 8, list: { kaplumbaga: 3, kirpi: 2, davulcu: 1 }, tip: 'mizrakli' },
     reis: { ad: 'Ayı Reis Çetesi', castle: 9, list: { ayi: 1, kopek: 6, sapanci: 3, davulcu: 2 }, tip: 'topcu' },
   },
   // hangi düşmana hangi asker iyi gelir (uyarıda gösterilir)
-  counter: { kartal: 'okcu', kuzgun: 'okcu', davulcu: 'okcu', mizrakci: 'okcu', kirpi: 'kilicli', tilki: 'kilicli', sapanci: 'kilicli', kopek: 'kilicli', buldok: 'kalkanli', rakun: 'kalkanli', kostebek: 'kalkanli', ayi: 'topcu', kaptan: 'topcu', kralbuldok: 'topcu', kurtkral: 'topcu', ejder: 'topcu' },
+  counter: { yarasa: 'avci', kaplumbaga: 'mizrakli', kartal: 'avci', kuzgun: 'okcu', davulcu: 'okcu', mizrakci: 'okcu', kirpi: 'kilicli', tilki: 'kilicli', sapanci: 'kilicli', kopek: 'kilicli', buldok: 'kalkanli', rakun: 'kazmaci', kostebek: 'kazmaci', ayi: 'mizrakli', kaptan: 'topcu', kralbuldok: 'topcu', kurtkral: 'topcu', ejder: 'topcu' },
   // akıllı zorluk: kolay kazanırsan artar, kapı kırılırsa azalır
   zor: { min: .7, max: 6, up: 1.07, upBig: 1.12, down: .86 },
 };
@@ -408,8 +414,14 @@ export const UNITS = {
     vs: { buldok: 1.3, kilicli: 1.2, kostebek: 1.3, rakun: 1.3, ayi: 1.2 }, tank: true, desc: 'Çok dayanıklı, düşmanları üstüne çeker. Buldok, rakun ve köstebeğe karşı iyi.' },
   okcu: { ad: 'Okçu Kedi', img: 'img/u-okcu.jpg', hp: 40, dmg: 7, range: 6, speed: 2.4, cd: 1.2, cost: { konserve: 8, odun: 8, havuc: 2, marul: 1 }, time: 10,
     vs: { mizrakci: 1.4, kilicli: 1.4, kuzgun: 1.6, kartal: 1.6, sapanci: 1.3, davulcu: 1.4, kopek: .7, buldok: .5 }, desc: 'Uzaktan vurur. Farelere, davulculara ve uçan kuzgun ile kartallara karşı çok iyi; zırha ve kirpiye karşı zayıf.' },
+  kazmaci: { ad: 'Kazmacı Kedi', img: 'img/u-kazmaci.jpg', hp: 70, dmg: 10, range: 1.2, speed: 2.5, cd: 1, castle: 4, digger: true, cost: { konserve: 12, odun: 6, tas: 4, havuc: 3 }, time: 12,
+    vs: { kostebek: 2.2, rakun: 2, kirpi: 1.2 }, desc: 'Toprağın altını dinler: yer altındaki köstebek ve rakunları kazıp vurabilen tek asker (kral hariç).' },
+  mizrakli: { ad: 'Mızraklı Kedi', img: 'img/u-mizrakli.jpg', hp: 90, dmg: 12, range: 1.8, speed: 2.2, cd: 1.1, castle: 5, cost: { konserve: 18, odun: 10, demir: 2, marul: 3 }, time: 18,
+    vs: { ayi: 1.8, buldok: 1.6, kurtkral: 1.7, kralbuldok: 1.7, kaplumbaga: 1.8, kopek: 1.2 }, desc: 'Uzun mızrağıyla iri düşmanları durdurur: ayı reis, buldok, kaplumbağa ve patronlara karşı çok güçlü.' },
+  avci: { ad: 'Avcı Kedi', img: 'img/u-avci.jpg', hp: 45, dmg: 9, range: 8, speed: 2.4, cd: 1.1, castle: 6, cost: { konserve: 14, odun: 10, havuc: 2, et: 1 }, time: 14,
+    vs: { kartal: 2.2, kuzgun: 2.2, yarasa: 2.4, davulcu: 1.4, sapanci: 1.4, buldok: .5, kaplumbaga: .3 }, desc: 'Gökyüzünün korkusu: kartal, kuzgun ve yarasaları uzaktan düşürür. Zırha karşı zayıf.' },
   topcu: { ad: 'Topçu Kedi', img: 'img/u-topcu.jpg', hp: 50, dmg: 22, range: 8, speed: 1.6, cd: 3, splash: 1.3, cost: { konserve: 25, odun: 15, demir: 4, balik: 4 }, time: 30,
-    vs: { kaptan: 2, kralbuldok: 2, kurtkral: 2, ayi: 2, ejder: 2, buldok: 1.3, kirpi: 1.3, kopek: .6 }, desc: 'Yumak mancınığı: kalabalığa, ayı reise ve bosslara büyük hasar.' },
+    vs: { kaptan: 2, kralbuldok: 2, kurtkral: 2, ayi: 2, ejder: 2, buldok: 1.3, kirpi: 1.3, kaplumbaga: 1.6, kopek: .6 }, desc: 'Yumak mancınığı: kalabalığa, ayı reise ve bosslara büyük hasar.' },
 };
 
 // ---------------- Akademi araştırmaları ----------------
@@ -436,9 +448,9 @@ export const CAMPS = {
 // ---------------- Kahramanlar (Kahramanlar Salonu) ----------------
 // per: seviye başına bonus. max seviye = salon seviyesi × 5
 export const HEROES = {
-  karabas: { ad: 'Şövalye Karabaş', img: 'img/h-karabas.jpg', units: ['kilicli', 'kalkanli'], per: .05, cost: { konserve: 800, peynir: 20 }, up: 'peynir',
+  karabas: { ad: 'Şövalye Karabaş', img: 'img/h-karabas.jpg', units: ['kilicli', 'kalkanli', 'kazmaci', 'mizrakli'], per: .05, cost: { konserve: 800, peynir: 20 }, up: 'peynir',
     desc: 'Kılıçlı ve kalkanlıların hasarı ve canı artar.' },
-  tarcin: { ad: 'Avcı Tarçın', img: 'img/h-tarcin.jpg', units: ['okcu'], per: .06, cost: { konserve: 900, peynir: 25 }, up: 'peynir',
+  tarcin: { ad: 'Avcı Tarçın', img: 'img/h-tarcin.jpg', units: ['okcu', 'avci'], per: .06, cost: { konserve: 900, peynir: 25 }, up: 'peynir',
     desc: 'Okçuların hasarı ve canı artar; kuleler de keskinleşir.' },
   demirpati: { ad: 'Usta Demirpati', img: 'img/h-demirpati.jpg', units: ['topcu'], per: .06, cost: { konserve: 1500, demir: 30 }, up: 'demir',
     desc: 'Topçuların hasarı ve canı artar; kapı tuzakları güçlenir.' },
@@ -449,7 +461,7 @@ export const HEROES = {
     desc: 'Tüm askerlerin canı artar, Revir çok daha hızlı iyileştirir.' },
   golge: { ad: 'Casus Gölge', img: 'img/h-golge.jpg', per: .05, up: 'demir', shardOnly: true,
     desc: 'Seferlerden ve canavar avından gelen ganimet artar.' },
-  pirlanta: { ad: 'Büyücü Pırlanta', img: 'img/h-pirlanta.jpg', units: ['kilicli', 'kalkanli', 'okcu', 'topcu'], per: .025, up: 'peynir', shardOnly: true,
+  pirlanta: { ad: 'Büyücü Pırlanta', img: 'img/h-pirlanta.jpg', units: ['kilicli', 'kalkanli', 'okcu', 'topcu', 'kazmaci', 'mizrakli', 'avci'], per: .025, up: 'peynir', shardOnly: true,
     desc: 'Büyüsü bütün askerlere işler: her türün hasarı ve canı artar.' },
   cark: { ad: 'Mühendis Çark', img: 'img/h-cark.jpg', per: .07, up: 'demir', shardOnly: true,
     desc: 'Kuleler ve kapı tuzakları çok daha sert vurur.' },

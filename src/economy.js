@@ -1,8 +1,8 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS } from './data.js?v=61';
-import { LV, castleName, castleStep, maxKule } from './levels.js?v=61';
-import { Extras } from './extras.js?v=61';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS } from './data.js?v=62';
+import { LV, castleName, castleStep, maxKule } from './levels.js?v=62';
+import { Extras } from './extras.js?v=62';
 
 const STAR_NEED_1 = 10;
 const OFFLINE_MAX = 8 * 3600e3;
@@ -504,8 +504,8 @@ export class Economy {
     return { ok: true };
   }
   // ---------- Ordu ----------
-  get army() { return (this.w.army ??= { kilicli: 0, kalkanli: 0, okcu: 0, topcu: 0 }); }
-  get wounded() { return (this.w.wounded ??= { kilicli: 0, kalkanli: 0, okcu: 0, topcu: 0 }); }
+  get army() { const a = (this.w.army ??= {}); for (const k in UNITS) a[k] ??= 0; return a; }
+  get wounded() { const a = (this.w.wounded ??= {}); for (const k in UNITS) a[k] ??= 0; return a; }
   armyCount(o = this.army) { return Object.values(o).reduce((a, b) => a + b, 0); }
   get armyCap() { return 10 + this.w.castle * 6 + ['kisla', 'okcu', 'topcu'].reduce((a, t) => a + this.lvOf(t) * 4, 0); }
   trainingCount() { let n = 0; for (const b of this.w.bld) for (const q of b.tq || []) n += q.n; return n; }
@@ -517,6 +517,7 @@ export class Economy {
   }
   canTrain(b, k, n) {
     if (b.lv < 1 || b.until) return { ok: false, why: 'Bina hazır değil' };
+    if ((UNITS[k].castle || 1) > this.w.castle) return { ok: false, why: `Kale ${UNITS[k].castle}. seviyede açılır` };
     if (this.armyCount() + this.trainingCount() + n > this.armyCap) return { ok: false, why: `Ordu dolu (${this.armyCap})` };
     const U = UNITS[k], c = {}; for (const [r, v] of Object.entries(U.cost)) c[r] = v * n;
     if (!this.canAfford(c)) return { ok: false, why: 'Kaynak yetmiyor', cost: true };

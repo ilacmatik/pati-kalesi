@@ -1,7 +1,7 @@
 // Pati Kalesi — savaşçı kediler: saldırıda kapıdan çıkıp kendi kendilerine savaşırlar
 import * as THREE from 'three';
-import { merge, P, C, S, B as BX, K, vcMat, mesh, buildCat } from './models.js?v=61';
-import { UNITS, ENEMY } from './data.js?v=61';
+import { merge, P, C, S, B as BX, K, vcMat, mesh, buildCat } from './models.js?v=62';
+import { UNITS, ENEMY } from './data.js?v=62';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -14,16 +14,21 @@ const LOOK = {
   kalkanli: { fur: 0x2c2a2e, furD: 0x1c1a1e, belly: 0xffffff, eye: 0xe8c542, vest: 0x8e909a },
   okcu: { fur: 0x9a9ca3, furD: 0x6a6c74, belly: 0xe8e8ea, stripes: true, vest: 0x2f7a3a },
   topcu: { fur: 0xf08a2c, furD: 0xb9591a, stripes: true, vest: 0x7a4e2a },
+  kazmaci: { fur: 0x8a6a48, furD: 0x5a4028, stripes: true, vest: 0xb8862a },
+  mizrakli: { fur: 0xd9d4cc, furD: 0x9a948a, belly: 0xffffff, vest: 0x8a1e2a },
+  avci: { fur: 0x6b4a2a, furD: 0x3a2a1a, stripes: true, vest: 0x4a6a2a },
 };
 export function buildSoldier(k) {
   const c = buildCat({ ...LOOK[k], scale: .92 }), hand = c.arms[0].userData.hand, p = [];
   if (k === 'kilicli') p.push(P(BX(.06, .5, .025), 0xd8dce2, [0, -.32, 0]), P(BX(.2, .04, .06), 0x7a4e2a, [0, -.06, 0]));
   if (k === 'kalkanli') { const sh = mesh(merge([P(C(.32, .32, .06, 16), 0x8a5a35, [0, 0, 0], [Math.PI / 2, 0, 0]), P(C(.1, .1, .07, 10), 0xf2c14e, [0, 0, .02], [Math.PI / 2, 0, 0])]), MAT); sh.position.set(-.3, .6, .25); c.body.add(sh); p.push(P(BX(.05, .32, .02), 0xd8dce2, [0, -.22, 0])); }
-  if (k === 'okcu') { const bow = mesh(merge([P(new THREE.TorusGeometry(.32, .025, 5, 14, Math.PI), 0x8a5a35, [0, 0, 0], [0, Math.PI / 2, Math.PI / 2])]), MAT); bow.position.set(0, -.25, .05); hand.add(bow); c.bow = bow; }
+  if (k === 'kazmaci') p.push(P(BX(.04, .5, .04), 0x7a4e2a, [0, -.25, 0]), P(BX(.28, .06, .06), 0x9298a2, [0, -.5, 0]), P(K(.04, .1, 4), 0x9298a2, [.15, -.5, 0], [0, 0, -Math.PI / 2]));
+  if (k === 'mizrakli') p.push(P(C(.022, .022, 1.3, 6), 0x7a4e2a, [0, -.3, 0]), P(K(.05, .2, 6), 0xd8dce2, [0, -1.0, 0], [Math.PI, 0, 0]));
+  if (k === 'okcu' || k === 'avci') { const bow = mesh(merge([P(new THREE.TorusGeometry(.32, .025, 5, 14, Math.PI), 0x8a5a35, [0, 0, 0], [0, Math.PI / 2, Math.PI / 2])]), MAT); bow.position.set(0, -.25, .05); hand.add(bow); c.bow = bow; }
   if (k === 'topcu') { const cat = mesh(merge([P(BX(.6, .12, .4), 0x8a5a35, [0, .12, 0]), P(C(.09, .09, .45, 8), 0x5a3a20, [0, .1, .2], [0, 0, Math.PI / 2]), P(BX(.06, .5, .06), 0x7a4e2a, [0, .35, -.1], [-.6, 0, 0]), P(S(.13, 8, 6), 0x3c5daa, [0, .58, -.28])]), MAT); cat.position.set(.55, 0, .1); c.root.add(cat); c.cat = cat; }
   if (p.length) hand.add(mesh(merge(p), MAT));
   // asker başlığı
-  c.body.add(mesh(merge([P(new THREE.SphereGeometry(.3, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), k === 'okcu' ? 0x2f7a3a : 0x9298a2, [0, 1.18, 0], [0, 0, 0], [1.1, .8, 1.1])]), MAT));
+  c.body.add(mesh(merge([P(new THREE.SphereGeometry(.3, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), k === 'okcu' ? 0x2f7a3a : k === 'avci' ? 0x5a3a1a : k === 'kazmaci' ? 0xd9a62a : k === 'mizrakli' ? 0xb8862a : 0x9298a2, [0, 1.18, 0], [0, 0, 0], [1.1, .8, 1.1])]), MAT));
   c.arms[0].rotation.order = 'YXZ';
   return c;
 }
@@ -104,7 +109,7 @@ export const Army = {
       const melee = U.range < 2 || s.k === 'topcu';
       const bz = this.bossM && !this.bossM.dead ? this.bossM : null;
       if (!s.back && bz && (this.emir === 'hepsi' || (this.emir === 'topcu' && s.k === 'topcu'))) { target = bz; td = Math.hypot(bz.pos.x - s.pos.x, bz.pos.z - s.pos.z); }
-      else if (!s.back) for (const m of this.mice) { if (!this.canHit(m, melee)) continue; const d = Math.hypot(m.pos.x - s.post.x, m.pos.z - s.post.z); const ds = Math.hypot(m.pos.x - s.pos.x, m.pos.z - s.pos.z), sky = m.st.fly && !melee ? ds * .6 : ds; if ((d < 9 || (m.st.fly && !melee && ds < U.range + 8)) && sky < td) { td = sky; target = m; } }
+      else if (!s.back) for (const m of this.mice) { if (!this.canHit(m, melee, U.digger ? 'kazmaci' : '')) continue; const d = Math.hypot(m.pos.x - s.post.x, m.pos.z - s.post.z); const ds = Math.hypot(m.pos.x - s.pos.x, m.pos.z - s.pos.z), sky = m.st.fly && !melee ? ds * .6 : ds; if ((d < 9 || (m.st.fly && !melee && ds < U.range + 8)) && sky < td) { td = sky; target = m; } }
       let goal = null, sp = 0;
       if (s.ri < s.route.length) { goal = s.route[s.ri]; if (Math.hypot(goal.x - s.pos.x, goal.z - s.pos.z) < .4) { s.ri++; if (s.back && s.ri >= s.route.length) { if (s.toRevir) { let n = 0; for (let i = 0; i < s.rep; i++) if (this.eco.army[s.k] > 0 && this.eco.armyCount(this.eco.wounded) < this.eco.revirCap) { this.eco.army[s.k]--; this.eco.wounded[s.k]++; n++; } if (n < s.rep) this._revirDolu = Date.now(); } s.dead = true; this.scene.remove(s.root); s.hpEl?.remove(); continue; } } }
       else if (target && td > U.range * .9 + target.r) goal = target.pos;

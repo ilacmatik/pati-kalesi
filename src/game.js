@@ -1,13 +1,13 @@
 // Pati Kalesi — oyun döngüsü
 import * as THREE from 'three';
-import * as M from './models.js?v=61';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=61';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=61';
-import { ENEMY, RAID, REGIONS } from './data.js?v=61';
-import { Kingdom } from './kingdom.js?v=61';
-import { Gather } from './gather.js?v=61';
-import { Army } from './army.js?v=61';
-import { Visitors } from './visitors.js?v=61';
+import * as M from './models.js?v=62';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=62';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=62';
+import { ENEMY, RAID, REGIONS } from './data.js?v=62';
+import { Kingdom } from './kingdom.js?v=62';
+import { Gather } from './gather.js?v=62';
+import { Army } from './army.js?v=62';
+import { Visitors } from './visitors.js?v=62';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -208,7 +208,7 @@ export class Game {
     K.cd -= dt;
     if (K.atk < 0 && K.cd <= 0 && !(K.down > 0)) {
       let best = null, bd = 1.65;
-      for (const m of this.mice) { if (!this.canHit(m, true)) continue; const d = Math.hypot(m.pos.x - K.pos.x, m.pos.z - K.pos.z) - m.r; if (d < bd) { bd = d; best = m; } }
+      for (const m of this.mice) { if (!this.canHit(m, true, 'kral')) continue; const d = Math.hypot(m.pos.x - K.pos.x, m.pos.z - K.pos.z) - m.r; if (d < bd) { bd = d; best = m; } }
       if (best) {
         K.atk = 0; K.hitDone = false; K.swingYaw = Math.atan2(best.pos.x - K.pos.x, best.pos.z - K.pos.z); K.yaw = K.swingYaw;
         this.slashes.spawn(V(K.pos.x, .6, K.pos.z), K.swingYaw); this.sfx.play('swing');
@@ -242,7 +242,7 @@ export class Game {
   kingHit() {
     const K = this.king; let hits = 0, kills = 0;
     for (const m of this.mice) {
-      if (!this.canHit(m, true)) continue;
+      if (!this.canHit(m, true, 'kral')) continue;
       const dx = m.pos.x - K.pos.x, dz = m.pos.z - K.pos.z, d = Math.hypot(dx, dz) - m.r;
       if (d > 1.85) continue;
       if (Math.abs(wrapA(Math.atan2(dx, dz) - K.swingYaw)) > 1.45 && d > .4) continue;
@@ -351,7 +351,8 @@ export class Game {
   }
 
   // uçan kuzgun havadayken yakın dövüşle vurulamaz, kazan köstebek toprak altındayken hiç vurulamaz
-  canHit(m, melee) { return !m.dead && !m.hidden && !(melee && m.st.fly && m.pos.y > .7); }
+  // yer altındakini sadece kral ve kazmacı vurur; havadakini yakın dövüş vuramaz (kral da)
+  canHit(m, melee, who) { return !m.dead && !(m.hidden && who !== 'kral' && who !== 'kazmaci') && !(melee && m.st.fly && m.pos.y > .7); }
 
   updateMice(dt) {
     if (!dt) return;
@@ -442,9 +443,10 @@ export class Game {
       m.shadow.position.y = -m.pos.y + .02; m.shadow.scale.setScalar(Math.max(.4, 1 - m.pos.y * .2));
       m.inside = this.insideWalls(m.pos);
     } else if (m.st.dig) {
-      const hide = m.thief === 'in' ? dd > 2.8 : dd > 6;
-      if (hide !== m.hidden) { m.hidden = hide; m.root.visible = !hide; this.dust(V(m.pos.x, .2, m.pos.z), 14, .7, 0x8a6a48); if (!hide) this.sfx.play('pop'); }
       m.inside = this.insideWalls(m.pos);
+      const hide = !m.inside && (m.thief === 'in' ? dd > 2.8 : dd > 6);
+      if (hide !== m.hidden) { m.hidden = hide; this.dust(V(m.pos.x, .2, m.pos.z), 14, .7, 0x8a6a48); if (!hide) this.sfx.play('pop'); }
+      m.root.visible = true; m.pos.y = damp(m.pos.y, hide ? -.5 * m.s0 : 0, 8, dt); // yer altında sadece başı görünür
     }
   }
   insideWalls(p) { const F = this.world.F; return p.x > F.x0 && p.x < F.x1 && p.z > F.z0 && p.z < F.z1; }

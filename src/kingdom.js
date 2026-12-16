@@ -1,13 +1,13 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=61';
-import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=61';
-import { LV, castleName, castleImg, era } from './levels.js?v=61';
-import { ERAS } from './data.js?v=61';
-import { Economy, newWorld, fmtTime } from './economy.js?v=61';
-import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=61';
-import { LEVELS, GATE_HALF } from './world.js?v=61';
+import * as M from './models.js?v=62';
+import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=62';
+import { LV, castleName, castleImg, era } from './levels.js?v=62';
+import { ERAS } from './data.js?v=62';
+import { Economy, newWorld, fmtTime } from './economy.js?v=62';
+import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=62';
+import { LEVELS, GATE_HALF } from './world.js?v=62';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -585,8 +585,8 @@ export const Kingdom = {
       const side = plan.sides[i % plan.sides.length];
       let kind = 'mizrakci';
       if (n >= ENEMY.kilicli.from && i % 3 === 2) kind = 'kilicli';
-      for (const [k, off] of [['kopek', 4], ['buldok', 6], ['kuzgun', 3], ['kostebek', 5], ['sapanci', 1], ['rakun', 7], ['tilki', 1], ['davulcu', 8], ['kartal', 2], ['kirpi', 9]])
-        if (n >= ENEMY[k].from && c >= (k === 'kirpi' || k === 'sapanci' || k === 'davulcu' ? 3 : 1) && i % ENEMY[k].every === off % ENEMY[k].every) kind = k;
+      for (const [k, off] of [['kopek', 4], ['buldok', 6], ['kuzgun', 3], ['kostebek', 5], ['sapanci', 1], ['rakun', 7], ['tilki', 1], ['davulcu', 8], ['kartal', 2], ['kirpi', 9], ['yarasa', 5], ['kaplumbaga', 10]])
+        if (n >= ENEMY[k].from && c >= (k === 'kirpi' || k === 'sapanci' || k === 'davulcu' ? 3 : k === 'yarasa' || k === 'kaplumbaga' ? 6 : 1) && i % ENEMY[k].every === off % ENEMY[k].every) kind = k;
       list.push({ kind, side });
     }
     let gang = null;
@@ -619,7 +619,7 @@ export const Kingdom = {
     const per = {}; for (const q of list) per[q.side] = (per[q.side] || 0) + 1; if (!bonus) this.deploySoldiers(per);
     this.interval = Math.max(.35, 1.1 - n * .05);
     const cnt = {}; for (const q of list) cnt[q.kind] = (cnt[q.kind] || 0) + 1;
-    const RANK = ['ejder', 'kurtkral', 'kralbuldok', 'ayi', 'kaptan', 'kartal', 'kirpi', 'buldok', 'rakun', 'tilki', 'davulcu', 'kostebek', 'sapanci', 'kuzgun', 'kopek', 'kilicli', 'mizrakci'];
+    const RANK = ['ejder', 'kurtkral', 'kralbuldok', 'ayi', 'kaptan', 'kaplumbaga', 'kartal', 'yarasa', 'kirpi', 'buldok', 'rakun', 'tilki', 'davulcu', 'kostebek', 'sapanci', 'kuzgun', 'kopek', 'kilicli', 'mizrakci'];
     const kinds = Object.entries(cnt).map(([k, n]) => ({ k, n })).sort((a, b) => RANK.indexOf(a.k) - RANK.indexOf(b.k));
     this.ui.showcase(bonus ? 'Bir dalga daha!' : P.gang ? `${P.gang.ad} geliyor!` : `${ENEMY[kinds[0].k].ad} geliyor!`, kinds, P.tip);
     this.sfx.play('wave');
@@ -666,7 +666,7 @@ export const Kingdom = {
     const depo = this.bm.get(this.eco.list('depo')[0]?.id), dp = depo ? depo.pos : V(4.2, 0, 4.4);
     m.raider = true; m.thief = 'in'; m.state = 'thief'; m.inside = false; m.depoPos = dp;
     m.home = V(m.pos.x, 0, m.pos.z); m.route = [V(dp.x + rnd(-.8, .8), 0, dp.z + 1.6)]; m.ri = 0;
-    if (m.st.dig) { m.hidden = true; m.root.visible = false; }
+    if (m.st.dig) { m.hidden = true; m.pos.y = -.5 * m.s0; }
     if (m.st.fly) m.pos.y = 1.5;
   },
   // kapı tuzakları: yağ kazanı ara ara kapı önüne döker
