@@ -1,6 +1,6 @@
 // Bulut kayıt (Firebase Authentication + Firestore).
 // firebase-config.js boşsa hiçbir şey yüklenmez; oyun telefondaki kayıtla çalışır.
-import { FIREBASE } from './firebase-config.js?v=72';
+import { FIREBASE } from './firebase-config.js?v=73';
 
 const VER = '11.0.2', BASE = `https://www.gstatic.com/firebasejs/${VER}/`;
 let ready = null;
@@ -59,7 +59,7 @@ export async function cloudLogout() { const c = await cloud(); if (c) await c.au
 // profil/{uid}: herkesin okuyabildiği kısa özet (sıralama için)
 export async function cloudProfile(uid, p) {
   const c = await cloud(); if (!c || c.auth.currentUser?.uid !== uid) return false;
-  try { await c.fs.setDoc(c.fs.doc(c.db, 'profil', uid), { ...p, at: c.fs.serverTimestamp() }, { merge: true }); return true; }
+  try { const temiz = JSON.parse(JSON.stringify(p, (k, v) => (typeof v === 'number' && !Number.isFinite(v) ? 0 : v))); await c.fs.setDoc(c.fs.doc(c.db, 'profil', uid), { ...temiz, at: c.fs.serverTimestamp() }); return true; }
   catch (e) { console.warn('Profil yazılamadı', e); return false; }
 }
 export async function cloudBoard() {

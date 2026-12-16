@@ -1,9 +1,9 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES } from './economy.js?v=72';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward } from './online.js?v=72';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=72';
-import { LV, castleName, castleImg } from './levels.js?v=72';
-import { fmtTime } from './economy.js?v=72';
+import { newWorld, CITY_HEROES } from './economy.js?v=73';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward } from './online.js?v=73';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=73';
+import { LV, castleName, castleImg } from './levels.js?v=73';
+import { fmtTime } from './economy.js?v=73';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem'];
@@ -724,7 +724,7 @@ export class Panels {
   // ---------------- Ailenin krallığını ziyaret
   vZiyaret(uid) {
     const p = this._board?.list?.find((x) => x.uid === uid); if (!p) return ['Ziyaret', '<div class="sec"><small>Bilgi yok, sıralamayı yenile.</small></div>'];
-    const ordu = Object.entries(p.ordu || {}), bin = (p.binalar || []).filter(([t]) => B[t]).sort((a, c) => c[1] - a[1]);
+    const ordu = Object.entries(p.ordu || {}), bin = (p.binalar || []).map((x) => typeof x === 'string' ? x.split(':').map((v, i) => (i ? +v : v)) : x).filter(([t]) => B[t]).sort((a, c) => c[1] - a[1]);
     let h = `<div class="ziyaret-ust"><span class="sira-av buyuk">🏰</span><div><b>${p.ad}</b><small>${p.kaleAd || ''} · Krallık Sv ${p.lvl || 1}${p.hukum > 1 ? ` · 👑 ${p.hukum}. hükümdarlık` : ''}</small>
       <div class="zy-cip"><span>⚔ ${(p.guc || 0).toLocaleString('tr-TR')}</span><span>🗼 ${p.kule || 0}. kat</span><span>🏆 ${(p.altin || 0)} Altın Pati</span></div></div></div>`;
     if (p.surum !== window.PK_SURUM) h += `<div class="sec uyari-surum">⚠ ${p.ad} oyunu <b>${p.surum || 'eski bir sürümle'}</b> açıyor. Ordusu ve binaları burada görünmüyorsa sayfayı yenilemesi (ya da oyunu kapatıp açması) yeterli.</div>`;
