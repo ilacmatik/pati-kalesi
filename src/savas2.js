@@ -1,9 +1,9 @@
 // Pati Kalesi — savaş ve ana ekran yenilikleri (Game'e karışır): kahraman aktif yetenekleri, kuşatma makineleri,
 // savunma planı, "Bunu biliyor muydun?" ipuçları, kralın günlüğü kayıtları, mini oyunlar.
 import * as THREE from 'three';
-import { merge, P, S, C, B as BX, mesh, vcMat } from './models.js?v=86';
-import { HEROES, RES, ENEMY } from './data.js?v=86';
-import { fmtTime } from './economy.js?v=86';
+import { merge, P, S, C, B as BX, mesh, vcMat } from './models.js?v=87';
+import { HEROES, RES, ENEMY } from './data.js?v=87';
+import { fmtTime } from './economy.js?v=87';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const MAT = vcMat();
@@ -95,5 +95,17 @@ export const Savas2 = {
       : [P(BX(.9, .3, 1.4), 0x7a4e2a, [0, .4, 0]), P(BX(.1, 1.1, .1), 0x5a3a1e, [-.35, .95, 0]), P(BX(.1, 1.1, .1), 0x5a3a1e, [.35, .95, 0]), P(BX(.1, .1, 1.8), 0x6e4325, [0, 1.5, .2], [-.6, 0, 0]), P(S(.22, 8, 6), 0x8a867e, [0, 1.9, -.5]), P(C(.25, .25, .1, 10), 0x3a2a1a, [-.5, .25, -.4], [0, 0, Math.PI / 2]), P(C(.25, .25, .1, 10), 0x3a2a1a, [.5, .25, -.4], [0, 0, Math.PI / 2])];
     const ek = mesh(merge(p), MAT); ek.castShadow = true; ek.position.z = .6; ek.scale.setScalar(1 / (m.s0 || 1)); m.root.add(ek);
   },
-  savas2Tick(dt) { this.ipucuTick(dt); this.yetenekCiz(false); },
+  // sağ sütun: en çok 4 bildirim simgesi, fazlası "+N" düğmesinde
+  sagSutun() {
+    const D = $('btn-daha'); if (!D) return; const col = D.parentElement;
+    const L = [...col.querySelectorAll('.round-btn.gunluk')].filter((b) => b !== D && !b.classList.contains('hidden'));
+    L.forEach((b) => b.classList.remove('tasan')); const acik = getComputedStyle; const gor = L.filter((b) => acik(b).display !== 'none');
+    const fazla = this._sagAcik ? 0 : Math.max(0, gor.length - 4);
+    gor.slice(4).forEach((b) => fazla && b.classList.add('tasan'));
+    D.classList.toggle('hidden', !fazla && !this._sagAcik); $('daha-n').textContent = this._sagAcik ? '−' : '+' + fazla;
+  },
+  savas2Tick(dt) { this.ipucuTick(dt); this.yetenekCiz(false); this._sagT = (this._sagT || 0) - dt; if (this._sagT <= 0) { this._sagT = 1; this.sagSutun(); }
+    // tamamlanan görev 20 sn alınmazsa kendiliğinden alınır
+    const q = this.eco?.quest; if (q?.done) { this._gorevT = (this._gorevT || 0) + dt; if (this._gorevT > 20) { this._gorevT = 0; const r = this.eco.claimQuest(); if (r) { this.ui.toast('✅ Görev tamamlandı', `${r.ad || r.t || 'Görev'} · ödül depoya eklendi`, 'img/i-gunluk.png'); this.hud(true); } } } else this._gorevT = 0;
+  },
 };

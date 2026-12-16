@@ -1,8 +1,8 @@
 // Dünya: zemin, fare yolları, seviyeyle büyüyen kale (3 kapı + kedi kapısı), bahçe süsleri
 import * as THREE from 'three';
-import { merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=86';
+import { merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=87';
 const BX = B;
-import { SLOTS, REGIONS } from './data.js?v=86';
+import { SLOTS, REGIONS } from './data.js?v=87';
 
 // Kale seviyeleri: güney duvarı (tezgah tarafı) sabit, diğer kenarlar genişler
 export const LEVELS = [
@@ -196,6 +196,7 @@ export class World {
         const m = new THREE.Mesh(geo(Math.floor(R() * 99)), mat); m.position.set(x, 0, z); m.rotation.y = R() * 6; m.scale.setScalar(sc); m.castShadow = m.receiveShadow = true; s.add(m);
         if (geo === treeGeo) (this.trees ??= []).push(m);
         if (geo === rockGeo) (this.rocks ??= []).push(m);
+        if (geo === bushGeo) (this._calilar ??= []).push(m);
         m.userData.r = r * sc;
         placed.push([x, z, r * sc]); this.colliders.push({ x, z, r: r * sc * .8 }); n--;
       }
@@ -207,9 +208,14 @@ export class World {
     const disari = (x, z, r) => { const L = this.lakeC || { x: 1, z: 43.5, rx: 12.5, rz: 7.6 }; if (((x - L.x) / (L.rx + 2.5)) ** 2 + ((z - L.z) / (L.rz + 2.5)) ** 2 < 1) return false; if (z > 49) return false; if (x > 23 && z > 23) return false; return ok(x, z, r); };
     const put2 = (geo, r, n, sc0, scv) => { let tries = 0; while (n > 0 && tries++ < 4000) { const x = -46 + R() * 92, z = -54 + R() * 100, sc = sc0 + R() * scv; if (x > -34 && x < 30 && z > -44 && z < 20) continue; if (!disari(x, z, r * sc)) continue;
       const m = new THREE.Mesh(geo(Math.floor(R() * 99)), mat); m.position.set(x, 0, z); m.rotation.y = R() * 6; m.scale.setScalar(sc); m.castShadow = m.receiveShadow = true; s.add(m);
-      if (geo === treeGeo) (this.trees ??= []).push(m); if (geo === rockGeo) (this.rocks ??= []).push(m); m.userData.r = r * sc; placed.push([x, z, r * sc]); this.colliders.push({ x, z, r: r * sc * .8 }); n--; } };
+      if (geo === treeGeo) (this.trees ??= []).push(m); if (geo === rockGeo) (this.rocks ??= []).push(m); if (geo === bushGeo) (this._calilar ??= []).push(m); m.userData.r = r * sc; placed.push([x, z, r * sc]); this.colliders.push({ x, z, r: r * sc * .8 }); n--; } };
     put2(treeGeo, .9, 70, .9, .6); put2(bushGeo, .5, 45, .9, .4); put2(rockGeo, .5, 30, .7, .8);
     this.buildSinir();
+    // çalılar sabit: tek parça çizilir (daha az çizim çağrısı); ağaçlar rüzgârda sallandığı için ayrı kalır
+    if (this._calilar?.length) { const gs = this._calilar.map((m) => { m.updateMatrix(); const g = m.geometry.clone(); g.applyMatrix4(m.matrix); s.remove(m); return g; }); const birlestir = (L) => { const A = L.map((g) => (g.index ? g.toNonIndexed() : g)); const n = A.reduce((t, g) => t + g.attributes.position.count, 0), out = new THREE.BufferGeometry();
+      for (const ad of ['position', 'normal', 'color']) { if (!A.every((g) => g.attributes[ad])) continue; const arr = new Float32Array(n * 3); let o = 0; for (const g of A) { arr.set(g.attributes[ad].array, o); o += g.attributes[ad].count * 3; } out.setAttribute(ad, new THREE.BufferAttribute(arr, 3)); }
+      return out; };
+      const tek = new THREE.Mesh(birlestir(gs), mat); tek.receiveShadow = true; s.add(tek); this._calilar = null; }
   }
 
   // bir binanın çevresindeki ağaç ve kayaları kaldırır (bina görünsün, yol tıkanmasın)

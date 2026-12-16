@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="icon" href="img/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/style.css?v=86">
+<link rel="stylesheet" href="css/style.css?v=87">
 <script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
 </head>
 <body>
@@ -43,6 +43,7 @@
     <div id="boss" class="boss hidden"><span>Fare Kaptan</span><div class="bar red"><i id="boss-bar"></i></div></div>
   </div>
   <div class="hud-zoom">
+    <button id="btn-daha" class="round-btn gunluk dikkat hidden" aria-label="Diğer bildirimler" data-l="Diğer"><span id="daha-n">+2</span></button>
     <button id="btn-tgemi" class="round-btn gunluk dikkat hidden" aria-label="Tüccar gemisi limanda" data-l="Tüccar"><img src="img/i-gemi-tuccar.png" alt=""></button>
     <button id="btn-festival" class="round-btn gunluk dikkat hidden" aria-label="Festival sandığı" data-l="Festival"><img src="img/i-festival.png" alt=""></button>
     <button id="btn-ordu-fazla" class="round-btn gunluk dikkat hidden" aria-label="Ordu sınırı aşıldı" data-l="Ordu fazla"><img src="img/i-ordu.png" alt=""><i id="ordu-fazla-n">+1</i></button>
@@ -179,6 +180,6 @@
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script type="module" src="src/main.js?v=86"></script>
+<script type="module" src="src/main.js?v=87"></script>
 </body>
 </html>

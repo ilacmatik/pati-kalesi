@@ -1,10 +1,10 @@
 // Pati Kalesi — görsel yenilikler (Game'e karışır): mevsim ve hava (kar, yağmur, yaprak, sis), gece baskını ışığı,
 // festival bayrakları, tüccar gemisi, hazine X'i ve kazı, yavru kediler, kale terasları, kral kostümü.
 import * as THREE from 'three';
-import * as M from './models.js?v=86';
-import { merge, P, S, C, B as BX, K, mesh, vcMat, buildCat } from './models.js?v=86';
-import { SLOTS, RES } from './data.js?v=86';
-import { MEVSIM, HAVA } from './yenilik.js?v=86';
+import * as M from './models.js?v=87';
+import { merge, P, S, C, B as BX, K, mesh, vcMat, buildCat } from './models.js?v=87';
+import { SLOTS, RES } from './data.js?v=87';
+import { MEVSIM, HAVA } from './yenilik.js?v=87';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);

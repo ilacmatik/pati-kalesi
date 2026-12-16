@@ -1,10 +1,10 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=86';
-import { LV, castleName, castleStep, maxKule } from './levels.js?v=86';
-import { Extras } from './extras.js?v=86';
-import { Yenilik } from './yenilik.js?v=86';
-import { Ekonomi2 } from './ekonomi2.js?v=86';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=87';
+import { LV, castleName, castleStep, maxKule } from './levels.js?v=87';
+import { Extras } from './extras.js?v=87';
+import { Yenilik } from './yenilik.js?v=87';
+import { Ekonomi2 } from './ekonomi2.js?v=87';
 
 const STAR_NEED_1 = 10;
 const OFFLINE_MAX = 8 * 3600e3;
@@ -807,7 +807,7 @@ export class Economy {
     // ordu yaralıysa ya da azaldıysa düşman toparlanmana fırsat verir (en çok 2 katı süre)
     const cap = Math.max(1, this.armyCap), yara = this.armyCount(this.wounded) / cap, az = this.armyCount() < cap * .3 && (this.done('kisla').length) ? .5 : 0;
     this.w.raid.rest = Math.min(1, yara + az);
-    this.w.raid.next = now + RAID.interval[Math.min(this.w.castle, 4)] * 1000 * (1 + this.w.raid.rest) * (huzur ? 2 : 1);
+    this.w.raid.next = now + (localStorage.getItem('pk_sik') === 'az' ? 1.6 : 1) * RAID.interval[Math.min(this.w.castle, 4)] * 1000 * (1 + this.w.raid.rest) * (huzur ? 2 : 1);
     return won ? Math.round(RAID.reward(n, this.w.castle) * (.6 + .4 * this.zor)) : 0;
   }
   steal(frac = .05) {

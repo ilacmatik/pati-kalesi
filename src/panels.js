@@ -1,18 +1,22 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES } from './economy.js?v=86';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=86';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=86';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=86';
-import { YETENEK } from './savas2.js?v=86';
-import { KONULAR, panelKonu } from './kilavuz.js?v=86';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=86';
-import { LV, castleName, castleImg } from './levels.js?v=86';
-import { fmtTime } from './economy.js?v=86';
+import { newWorld, CITY_HEROES } from './economy.js?v=87';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=87';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=87';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=87';
+import { YETENEK } from './savas2.js?v=87';
+import { KONULAR, panelKonu } from './kilavuz.js?v=87';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=87';
+import { LV, castleName, castleImg } from './levels.js?v=87';
+import { fmtTime } from './economy.js?v=87';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
-export const YENILIK = { id: 'v84', list: [
+export const YENILIK = { id: 'v87', list: [
+  ['🌾', 'Çiftlik ve mutfak düzeni', 'Tarlalar yan yana, ahırlar yanlarında; fırın, süthane ve kasap bir arada. Oduncular orman kenarına, arıcı ve bağ pazarın arkasına taşındı.', ''],
+  ['📍', 'Binayı haritada göster', 'Bina sayfasındaki 📍 düğmesi ve İnşa › Yükselt\'teki resimler kamerayı binaya götürür.', ''],
+  ['⚙', 'Yeni ayarlar', 'Büyük yazı ve saldırı sıklığı (Az/Normal) Ayarlar\'da.', 'yer:ayarlar'],
+  ['⚔', 'Kayıpları yeniden eğit', 'Savaş bilançosunda tek tuşla kayıp askerleri yeniden eğit.', ''],
   ['📘', 'Oyun kılavuzu', 'Ne neye yarar? Menü › Oyun kılavuzu. Her sayfanın üstündeki ? düğmesi de ilgili konuyu açar. Yeni bir şey kazanınca ne işe yaradığını söylerim.', 'yer:kilavuz'],
   ['💰', 'Kasa ve Kraliyet Hazinesi', 'Konserve artık kasaya sığdığı kadar birikir; fazlası Hazine\'ye akar ve kalıcı güç verir.', 'yer:hazine'],
   ['⚖️', 'Vergi ve bütçe', 'Vergiyi sen seç: çok kazan ya da kediler mutlu olsun. Haftalık gelir-gider raporu.', 'yer:butce'],
@@ -185,7 +189,7 @@ export class Panels {
     const ups = e.w.bld.filter((b) => b.lv >= 1 && b.t !== 'kule' || (b.t === 'kule' && b.lv >= 1)).map((b) => ({ b, c: e.canUpgrade(b), L: b.lv < e.maxLv(b.t) ? LV.info(b.t, b.lv + 1) : null }))
       .filter((x) => x.L || x.b.until).sort((a, c) => (c.c.ok - a.c.ok) || (kaleSet.has(c.b.id) - kaleSet.has(a.b.id)) || (a.b.lv - c.b.lv));
     const nOk = ups.filter((x) => x.c.ok).length, tab = this.insaTab || 'yeni';
-    const upRows = ups.map(({ b, c, L }) => b.until ? `<div class="up-row"><img src="${B[b.t].img}" alt=""><div><b>${B[b.t].ad}</b><small>🔨 Seviye ${b.lv + 1} yapılıyor · ${fmtTime((b.until - Date.now()) / 1000)} kaldı</small></div><div class="up-btns"><button class="btn kucuk2 ikincil" data-act="git-bina" data-arg="${b.id}" aria-label="Binaya git">Git</button></div></div>` : `<div class="up-row ${c.ok ? 'hazir' : ''}"><img src="${B[b.t].img}" alt=""><div><b>${B[b.t].ad}${kaleSet.has(b.id) ? ' <i class="kale-rozet">🏰 Kale için</i>' : ''}</b><small>Seviye ${b.lv} → ${b.lv + 1} · ${fmtTime(L.time)}</small>
+    const upRows = ups.map(({ b, c, L }) => b.until ? `<div class="up-row"><img src="${B[b.t].img}" alt="" data-act="bina-goster" data-arg="${b.id}" title="Haritada göster"><div><b>${B[b.t].ad}</b><small>🔨 Seviye ${b.lv + 1} yapılıyor · ${fmtTime((b.until - Date.now()) / 1000)} kaldı</small></div><div class="up-btns"><button class="btn kucuk2 ikincil" data-act="git-bina" data-arg="${b.id}" aria-label="Binaya git">Git</button></div></div>` : `<div class="up-row ${c.ok ? 'hazir' : ''}"><img src="${B[b.t].img}" alt="" data-act="bina-goster" data-arg="${b.id}" title="Haritada göster"><div><b>${B[b.t].ad}${kaleSet.has(b.id) ? ' <i class="kale-rozet">🏰 Kale için</i>' : ''}</b><small>Seviye ${b.lv} → ${b.lv + 1} · ${fmtTime(L.time)}</small>
         <div class="costs">${this.cost(L.cost)}</div>${c.ok ? '' : `<small class="why">${c.why}</small>`}</div>
         <div class="up-btns"><button class="btn kucuk2 ikincil" data-act="git-bina" data-arg="${b.id}" aria-label="Binaya git">Git</button>${c.ok ? `<button class="btn kucuk2" data-act="yukselt" data-arg="${b.id}">⬆ Yükselt</button>` : ''}</div></div>`).join('');
     const tabs = `<div class="sekme"><button class="${tab === 'yeni' ? 'secili' : ''}" data-act="insa-tab" data-arg="yeni">🔨 Yeni bina</button><button class="${tab === 'yuksel' ? 'secili' : ''}" data-act="insa-tab" data-arg="yuksel">⬆ Yükselt${nOk ? ` <i>${nOk}</i>` : ''}</button></div>`;
@@ -349,7 +353,7 @@ export class Panels {
   // ---------------- Bina paneli
   vBina(id) {
     const e = this.eco, b = e.byId(id), d = B[b.t], now = Date.now();
-    let h = `<div class="bhead"><img src="${d.img}"><div><b>${d.ad}${e.ustaMi(b) ? ' <i class="usta-rozet">⭐ Usta</i>' : (d.prod || d.craft || d.farm) && b.ust ? ` <i class="usta-yol">⭐ ${Math.floor(Math.min(100, b.ust / 108))}%</i>` : ''}</b><small>Seviye ${b.lv}${b.lv < e.maxLv(b.t) ? ` / ${e.maxLv(b.t)}` : ' (en yüksek)'}</small><p class="desc">${d.desc}</p></div></div>`;
+    let h = `<button class="bina-goster" data-act="bina-goster" data-arg="${b.id}" aria-label="Haritada göster">📍</button><div class="bhead"><img src="${d.img}"><div><b>${d.ad}${e.ustaMi(b) ? ' <i class="usta-rozet">⭐ Usta</i>' : (d.prod || d.craft || d.farm) && b.ust ? ` <i class="usta-yol">⭐ ${Math.floor(Math.min(100, b.ust / 108))}%</i>` : ''}</b><small>Seviye ${b.lv}${b.lv < e.maxLv(b.t) ? ` / ${e.maxLv(b.t)}` : ' (en yüksek)'}</small><p class="desc">${d.desc}</p></div></div>`;
     if (b.until) {
       const k = Math.min(1, (now - (b.start || now)) / (b.until - (b.start || now)));
       h += `<div class="sec"><b>${b.lv ? 'Yükseltiliyor' : 'İnşa ediliyor'}…</b><div class="pbar"><i style="width:${k * 100}%"></i></div><small>${fmtTime((b.until - now) / 1000)} kaldı</small>${this.hizlan('bld', b.id)}</div>`;
@@ -580,6 +584,8 @@ export class Panels {
     const sec = (act, val, cur, t) => `<button class="${cur ? 'secili' : ''}" data-act="${act}" data-arg="${val}">${t}</button>`;
     return ['Ayarlar', `<div class="sec ayar"><b>🔊 Ses</b><div class="ayar-satir"><button class="btn kucuk2 ${s.muted ? 'ikincil' : ''}" data-act="ses-ac">${s.muted ? 'Kapalı' : 'Açık'}</button><input id="ses-vol" class="kay" type="range" min="0" max="1" step=".05" value="${s.vol}" aria-label="Ses seviyesi"></div></div>
       <div class="sec ayar"><b>🎨 Grafik kalitesi</b><div class="sekme">${sec('kalite', 'endusuk', q === 'endusuk', 'En düşük')}${sec('kalite', 'dusuk', q === 'dusuk', 'Düşük')}${sec('kalite', 'orta', q === 'orta', 'Orta')}${sec('kalite', 'yuksek', q === 'yuksek', 'Yüksek')}</div><small>Kasıyorsa <b>Düşük</b> seç: gölgeler, arılar, balıklar, yağış ve devriyeler kapanır, uzak ağaçlar azalır. Hâlâ kasıyorsa <b>En düşük</b>: çözünürlük de düşer, saniyede 30 kare çizilir (pil dostu). Seçimin hatırlanır.</small></div>
+      <div class="sec ayar"><b>🔠 Yazı boyutu</b><div class="sekme">${sec('yazi', 'normal', localStorage.getItem('pk_yazi') !== 'buyuk', 'Normal')}${sec('yazi', 'buyuk', localStorage.getItem('pk_yazi') === 'buyuk', 'Büyük')}</div><small>Sayfalardaki yazılar büyür, okuması kolaylaşır.</small></div>
+      <div class="sec ayar"><b>⚔ Saldırı sıklığı</b><div class="sekme">${sec('sik', 'normal', localStorage.getItem('pk_sik') !== 'az', 'Normal')}${sec('sik', 'az', localStorage.getItem('pk_sik') === 'az', 'Az')}</div><small>Az: saldırılar daha seyrek gelir, rahat oynarsın (bir sonraki saldırıdan itibaren).</small></div>
       <div class="sec ayar"><b>📳 Ekran sarsıntısı</b><div class="sekme">${sec('sars', '1', sars, 'Açık')}${sec('sars', '0', !sars, 'Kapalı')}</div></div>
       <div class="sec ayar"><b>ℹ️ Oyun</b><small>Pati Kalesi · sürüm ${window.PK_SURUM || ''}</small></div>`];
   }
@@ -1177,6 +1183,8 @@ export class Panels {
     else if (a === 'ses-ac') { this.sfx.toggle(); if (!this.sfx.muted) this.sfx.setVol(this.sfx.vol); }
     else if (a === 'kalite') { g.setQuality(arg); }
     else if (a === 'sars') { localStorage.setItem('pk_sars', arg); }
+    else if (a === 'yazi') { localStorage.setItem('pk_yazi', arg); document.body.classList.toggle('buyuk-yazi', arg === 'buyuk'); }
+    else if (a === 'sik') { localStorage.setItem('pk_sik', arg); }
     else if (a === 'beceri') { const [t, x] = arg.split('|'); g.ui.toast(t, x); return; }
     else if (a === 'etk-tab') { this.etkTab = arg; this._etkBoard = null; this.body.scrollTop = 0; }
     else if (a === 'etk-git') { const id = this.eco.event.id; this.close(); if (id === 'insaat') this.open('insa', 'yuksel'); else if (id === 'av') this.open('av', ''); else if (id === 'toplama') this.open('koy'); return; }
@@ -1204,6 +1212,7 @@ export class Panels {
     else if (a === 'apz-ekle') { const k = $('apz-k').value, n = +$('apz-n').value, f = +$('apz-f').value; this.apzK = k; pazarEkle(k, n, f).then((r) => { g.ui.toast(r.ok ? '🏪 İlan verildi' : r.why); this._apz = null; this.render(); }); return; }
     else if (a === 'apz-al') { pazarAl(arg).then((r) => { if (r.ok) { this.sfx.play('coin'); g.ui.toast('🏪 Satın aldın!', `${r.x.n} ${RES[r.x.k]?.ad}`, RES[r.x.k]?.img); } else g.ui.toast(r.why); this._apz = null; this.render(); }); return; }
     else if (a === 'apz-iptal') { pazarIptal(arg).then((r) => { g.ui.toast(r.ok ? 'İlan geri alındı, mal depoda' : r.why); this._apz = null; this.render(); }); return; }
+    else if (a === 'bina-goster') { const b = e.byId(+arg); if (b) { this.close(); g.pointTo(b, false); } return; }
     else if (a === 'yen-git') {
       const [tur, t] = arg.split(':');
       if (tur === 'bina') { const b = e.done(t)[0]; if (b) { this.open('bina', b.id); const q = g.slotPos(b); g.focus?.(q.x, q.z); } else this.open('insa', t); return; }

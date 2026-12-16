@@ -1,14 +1,14 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=86';
-import { Panels, YENILIK } from './panels.js?v=86';
-import { RAID, ENEMY, UNITS } from './data.js?v=86';
-import { castleName } from './levels.js?v=86';
-import { fmtTime } from './economy.js?v=86';
-import { Sfx } from './audio.js?v=86';
-import { Save } from './save.js?v=86';
-import { startOnline } from './online.js?v=86';
+import { Game } from './game.js?v=87';
+import { Panels, YENILIK } from './panels.js?v=87';
+import { RAID, ENEMY, UNITS } from './data.js?v=87';
+import { castleName } from './levels.js?v=87';
+import { fmtTime } from './economy.js?v=87';
+import { Sfx } from './audio.js?v=87';
+import { Save } from './save.js?v=87';
+import { startOnline } from './online.js?v=87';
 
-export const SURUM = 'v86'; window.PK_SURUM = SURUM;
+export const SURUM = 'v87'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -128,6 +128,7 @@ $('btn-cikis').onclick = () => { Save.logout(); showMenu(); };
 
 // ---------------------------------------------------------------- oyun başlatma
 function play() {
+  acilis.t = Date.now(); acilis.n = 0;
   sfx.unlock();
   const u = Save.user, fresh = !u?.world;
   let data = u?.world || null;
@@ -153,20 +154,27 @@ function yenilikGoster(tekrar = 0) {
   const e = game.eco; if (!e) return; const G = (e.w.yenilikGor ??= {}), id = YENILIK.id;
   if ((G[id] || 0) >= 2) return;
   if (tutor || !$('modal').classList.contains('hidden') || document.body.classList.contains('panel-acik')) { if (tekrar < 12) setTimeout(() => yenilikGoster(tekrar + 1), 5000); return; }
+  if (!otoIzin()) { setTimeout(() => yenilikGoster(tekrar + 1), 30000); return; }
   G[id] = (G[id] || 0) + 1; panels.open('yenilik');
 }
 // Hamal Kedi tanıtımı: kale 3'e gelince bir kez
 function hamalTanit() {
   const e = game.eco; if (!e || e.w.castle < 3 || e.w.hamalTanit || e.hamalAktif()) return;
   if (!$('modal').classList.contains('hidden') || document.body.classList.contains('panel-acik')) { setTimeout(hamalTanit, 5000); return; }
+  if (!otoIzin()) { setTimeout(hamalTanit, 30000); return; }
   e.w.hamalTanit = true;
   ui.modal({ title: '🎒 Hamal Kedi kapıda!', img: 'img/hamal.jpg', text: 'Pazar yolundan bir hamal geldi. Sen oyunda yokken binalar dolunca ürünleri toplayıp depoya taşır, üretim durmaz. Ama ucuz değil: 6 havuçlu kek, 4 balıklı börek, 4 peynir, biraz konserve ve yanına 2 muhafız asker ister. 6 saat çalışır.', btn: 'Göster', onBtn: () => panels.open('hamal') });
 }
 // günün ilk girişinde takvim açılır
-function loginPopup() { if (game.eco?.loginReady(Date.now())) setTimeout(() => panels.open('giris'), 600); }
+// oyuna girişte kendiliğinden açılan pencereler: ilk 1 dakikada en çok 2 tane, gerisi sonra
+const acilis = { t: Date.now(), n: 0 };
+document.body.classList.toggle('buyuk-yazi', localStorage.getItem('pk_yazi') === 'buyuk');
+function otoIzin() { if (Date.now() - acilis.t > 60000) return true; if (acilis.n >= 2) return false; acilis.n++; return true; }
+function loginPopup() { if (game.eco?.loginReady(Date.now())) { if (!otoIzin()) { setTimeout(loginPopup, 30000); return; } setTimeout(() => panels.open('giris'), 600); } }
 function showAway(a) {
   const parts = Object.entries(a.gained).filter(([, n]) => n > 0).map(([k, n]) => `+${n} ${k === 'tas' ? 'taş' : k}`);
   const txt = `${fmtTime(a.ms / 1000)} yoktun. Kediler çalışmaya devam etti!` + (parts.length ? ` ${parts.join(', ')}.` : '') + (a.stocked ? ` Binalarda ${a.stocked} ürün toplanmayı bekliyor.` : '') + (a.hamal ? ` 🎒 Hamal Kedi ${a.hamal} ürünü depoya taşıdı.` : '') + (a.hamalBitti ? ' Hamal Kedi\'nin işi bitti, muhafızlar döndü. Menü › Hamal Kedi\'den yeniden çağırabilirsin.' : '');
+  acilis.t = Date.now(); acilis.n = 1;
   ui.modal({ title: 'Sen yokken…', img: 'img/cevrimdisi.jpg', text: txt, btn: 'Topla!', pause: true, onBtn: loginPopup });
 }
 $('btn-oyna').onclick = () => play();
@@ -241,6 +249,7 @@ async function boot() {
   $('btn-tgemi').onclick = () => { const b = game.eco.done('liman')[0]; if (b) { const q = game.slotPos(b); game.focus?.(q.x, q.z); } panels.open('tgemi'); };
   $('btn-festival').onclick = () => panels.open('festival');
   $('yetenek').onclick = (ev) => { const b = ev.target.closest('.yet'); if (b) game.yetenekKullan(+b.dataset.i); };
+  $('btn-daha').onclick = () => { game._sagAcik = !game._sagAcik; game.sagSutun(); };
   $('btn-ordu-fazla').onclick = () => { const e = game.eco, f = e.armyCount() - e.armyCap; ui.modal({ title: `⚔ Ordu sınırı aşıldı (+${f})`, img: 'img/i-ordu.png', text: `Ordun ${e.armyCount()} asker, sınırın ${e.armyCap}. Fazladan ${f} asker (büyüyen yavrular, dönen muhafızlar) saatte ${e.maasSaatlik()} konserve maaş istiyor. Maaş ödenemezse bir asker krallıktan ayrılır. Sınırı büyütmek için Kışla, Okçu Evi ya da Topçu'yu yükselt.`, btn: 'Kışlaya git', btn2: 'Tamam', onBtn: () => { const b = e.done('kisla')[0]; if (b) panels.open('bina', b.id); } }); };
   $('btn-depo-uyari').onclick = () => { const b = game.eco.done('depo')[0]; if (b) panels.open('bina', b.id); };
   $('btn-esir').onclick = () => { const b = game.eco.done('zindan')[0]; if (b) { panels.open('bina', b.id); const q = game.slotPos(b); game.focus?.(q.x, q.z); } };
