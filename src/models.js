@@ -485,6 +485,12 @@ export function buildCatTree() {
   p.push(P(B(1.3, .12, 1.3), wood, [0, 2.0, 0]), P(B(1.36, .05, 1.36), woodD, [0, 1.93, 0]));
   for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; for (const t of [-.5, 0, .5]) { const cx = Math.cos(a) * .6 - Math.sin(a) * t, cz = Math.sin(a) * .6 + Math.cos(a) * t; p.push(P(B(.07, .26, .07), woodD, [cx, 2.19, cz])); } }
   p.push(P(B(1.28, .06, .06), wood, [0, 2.32, .6]), P(B(1.28, .06, .06), wood, [0, 2.32, -.6]), P(B(.06, .06, 1.28), wood, [.6, 2.32, 0]), P(B(.06, .06, 1.28), wood, [-.6, 2.32, 0]));
+  // v101: çapraz destekler, merdiven, fener, halat
+  for (const [ax, az, ry] of [[0, .36, 0], [0, -.36, 0], [.36, 0, Math.PI / 2], [-.36, 0, Math.PI / 2]]) { p.push(P(B(.05, .78, .05), woodD, [ax, 1.2, az], [0, ry, .75]), P(B(.05, .78, .05), woodD, [ax, 1.2, az], [0, ry, -.75])); }
+  for (const sx of [-.12, .12]) p.push(P(B(.04, 1.9, .04), wood, [sx, 1.0, .5], [-.12, 0, 0]));
+  for (let i = 0; i < 7; i++) p.push(P(B(.26, .035, .035), woodD, [0, .3 + i * .25, .52 - i * .03 + .02]));
+  p.push(P(C(.06, .06, .12, 6), 0x2a2420, [-.42, 2.26, .42]), P(S(.06, 8, 6), 0xffc94a, [-.42, 2.26, .42]), P(K(.07, .08, 6), 0x2a2420, [-.42, 2.36, .42]));
+  p.push(P(T(.09, .03, 5, 12), 0xc9a06a, [.5, 2.12, -.42], [Math.PI / 2, 0, 0]), P(T(.07, .03, 5, 12), 0xc9a06a, [.5, 2.16, -.42], [Math.PI / 2, 0, 0]));
   // köşede yumak sepeti
   p.push(P(C(.17, .13, .2, 10), 0xc99a5e, [.42, 2.16, .42]), P(S(.08, 8, 6), 0xff7fb0, [.38, 2.3, .4]), P(S(.07, 8, 6), 0x7fb0ff, [.47, 2.29, .46]), P(S(.065, 8, 6), 0xffd23f, [.44, 2.33, .36]));
   // bayrak
@@ -507,6 +513,11 @@ export function treeGeo(seed = 0) {
   const r = (a) => ((Math.sin(seed * 91.7 + a * 13.1) * 43758.5) % 1 + 1) % 1;
   const p = [P(C(.16, .24, 1.4, 8), 0x7b5233, [0, .7, 0])];
   for (let i = 0; i < 5; i++) p.push(P(new THREE.IcosahedronGeometry(.75 + r(i) * .35, 1), [0x5d9e3c, 0x6fb245, 0x4f8c34][i % 3], [(r(i + 9) - .5) * 1.1, 1.8 + r(i + 3) * .8, (r(i + 5) - .5) * 1.1]));
+  // v101: kök kabartısı, dallar, güneş alan açık tepe, bazılarında meyve ya da çiçek
+  p.push(P(C(.24, .36, .25, 8), 0x6e4a2e, [0, .12, 0]), P(C(.05, .07, .7, 5), 0x7b5233, [.25, 1.25, .05], [0, 0, -.7]), P(C(.05, .07, .6, 5), 0x7b5233, [-.22, 1.3, -.05], [.2, 0, .7]));
+  p.push(P(new THREE.IcosahedronGeometry(.5, 1), 0x8fcf5a, [(r(20) - .5) * .4, 2.55 + r(21) * .4, (r(22) - .5) * .4 + .2]));
+  const meyve = r(30) < .3 ? [0xe0303a, 0xff8a2c, 0xffd23f][Math.floor(r(31) * 3)] : r(30) > .85 ? 0xffb6d0 : 0;
+  if (meyve) for (let i = 0; i < 7; i++) { const a = i * 2.3 + r(40), yy = 1.7 + r(i + 50) * 1.1; p.push(P(S(.09, 6, 4), meyve, [Math.cos(a) * (.85 + r(i + 60) * .2), yy, Math.sin(a) * (.85 + r(i + 60) * .2)])); }
   return merge(p);
 }
 export function bushGeo(seed = 0) {

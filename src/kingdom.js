@@ -1,14 +1,14 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=100';
-import { B, SLOTS, slotXZ, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=100';
-import { LV, castleName, castleImg, era } from './levels.js?v=100';
-import { ERAS } from './data.js?v=100';
-import { Economy, newWorld, fmtTime } from './economy.js?v=100';
-import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=100';
-import { LEVELS, GATE_HALF } from './world.js?v=100';
-import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=100';
+import * as M from './models.js?v=101';
+import { B, SLOTS, slotXZ, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=101';
+import { LV, castleName, castleImg, era } from './levels.js?v=101';
+import { ERAS } from './data.js?v=101';
+import { Economy, newWorld, fmtTime } from './economy.js?v=101';
+import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=101';
+import { LEVELS, GATE_HALF } from './world.js?v=101';
+import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=101';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -452,17 +452,16 @@ export const Kingdom = {
     for (const b of eco.w.bld) {
       const r = this.bm.get(b.id); if (!r) continue;
       let html = null, cls = '';
-      if (b.until) {
-        const k = clamp((now - (b.start || now)) / (b.until - (b.start || now)), 0, 1);
-        html = `<div class="bb-bar"><i style="width:${k * 100}%"></i></div><span>${fmtTime((b.until - now) / 1000)}</span>`; cls = 'insa';
-      } else if (b.lv >= 1) {
+      if (b.until) { /* inşaat: üstteki yeşil inşaat çubuğu gösteriyor (sahne.js) */ }
+      else if (b.lv >= 1) {
         const st = eco.stock(b), d = B[b.t];
         if (b.t === 'revir' && eco.revirCap && eco.armyCount(eco.wounded) >= eco.revirCap) { html = '<b>🩹 Revir dolu</b>'; cls = 'uyari depodolu'; }
         else if (d.farm && !(b.w > 0) && eco.cropReady(b, now)) { const full = eco.res[b.crop.k] >= eco.capOf(b.crop.k); html = `<img src="${RES[b.crop.k].img}"><b>${full ? 'Dolu' : 'Hasat'}</b>`; cls = full ? 'uyari depodolu' : 'hazir'; }
         else if (st >= 1) {
           const k = b.bag ? Object.keys(b.bag).find((q) => b.bag[q] >= 1) : d.prod?.res;
           if (eco.res[k] >= eco.capOf(k)) { html = `<img src="${RES[k].img}"><b>Dolu</b>`; cls = 'uyari depodolu'; }
-          else { html = `<img src="${RES[k].img}"><b>${st}</b>`; cls = st >= eco.bufCap(b) ? 'hazir dolu' : 'hazir'; }
+          // v101: kalabalık olmasın: baloncuk sadece bina ambarı tam dolunca çıkar; öncesinde binaya girip "Topla" denir
+          else if (st >= eco.bufCap(b)) { html = `<img src="${RES[k].img}"><b>${st}</b>`; cls = 'hazir dolu'; }
         } else if (d.worker && !(b.w > 0)) { html = '<img src="img/i-isci.png"><b>İşçi yok</b>'; cls = 'uyari'; }
         else if (d.market && b.cart) { html = `<img src="img/r-saat.png"><span>${fmtTime((b.cart.until - now) / 1000)}</span>`; }
         else if (d.market && eco.cartLoad()?.value) { html = '<b>🐴 Gönder</b>'; cls = 'hazir'; }

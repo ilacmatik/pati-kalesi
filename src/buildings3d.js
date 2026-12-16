@@ -1,6 +1,6 @@
 // Pati Kalesi — krallık binaları, işçi kediler, inek, at arabası (hepsi kodla)
 import * as THREE from 'three';
-import { merge, P, S, C, B, K, Cap, T, vcMat, mesh, buildCat, rockGeo, treeGeo, COL, blobShadow } from './models.js?v=100';
+import { merge, P, S, C, B, K, Cap, T, vcMat, mesh, buildCat, rockGeo, treeGeo, COL, blobShadow } from './models.js?v=101';
 
 const MAT = vcMat();
 const grp = (x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); return g; };
@@ -500,6 +500,14 @@ export function keepMesh(level) {
   for (const s of [-1, 1]) p.push(P(B(.26, .36, .06), 0xffd25a, [s * .55, h - .6, 1.05], [0, s * .4, 0]));
   // ön kapıda pati arması
   p.push(P(C(.24, .24, .04, 14), COL.gold, [0, h - .1, 1.18], [Math.PI / 2, 0, 0]), P(S(.08, 6, 4), COL.red, [0, h - .13, 1.21]));
+  // v101: taş sıraları, mazgal pencereler, asılı sancaklar, kapı çivileri, çatı kuşağı ve tepe topuzu
+  const koyu = new THREE.Color(wall).multiplyScalar(.82).getHex();
+  for (let y = .45; y < h - .2; y += .38) p.push(P(C(1.17 + (h - y) * .02, 1.19 + (h - y) * .02, .05, 16), koyu, [0, y, 0]));
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + .5; if (Math.abs(Math.cos(a)) > .85 && Math.sin(a) > 0) continue; p.push(P(B(.09, .32, .06), 0x2a2420, [Math.sin(a) * 1.17, h * .6, Math.cos(a) * 1.17], [0, a, 0])); }
+  for (const s of [-1, 1]) { p.push(P(B(.05, .05, .32), 0x6e4325, [s * .58, h - .25, 1.12]), P(B(.34, .7, .02), 0xb81e2a, [s * .58, h - .62, 1.25], [0, s * .1, 0]), P(K(.17, .14, 4), 0xb81e2a, [s * .58, h - 1.03, 1.25], [Math.PI, Math.PI / 4, 0], [1, 1, .12]), P(C(.08, .08, .02, 10), COL.gold, [s * .58, h - .55, 1.27], [Math.PI / 2, 0, 0])); }
+  for (const dx of [-.25, 0, .25]) for (const dy of [.45, .85]) p.push(P(S(.035, 6, 4), 0x9298a2, [dx, dy, 1.26]));
+  p.push(P(B(.84, .08, .14), 0x3a3a40, [0, .55, 1.23]), P(B(.84, .08, .14), 0x3a3a40, [0, 1.0, 1.23]));
+  p.push(P(T(1.02, .07, 6, 22), COL.gold, [0, h + .32, 0], [Math.PI / 2, 0, 0]), P(S(.12, 10, 8), COL.gold, [0, h + 1.43, 0]));
   // büyük çağlar: yan kuleler, altın kubbe, taç
   if (big >= 6) for (const [x, z] of [[1.3, .9], [-1.3, .9], [1.3, -.9], [-1.3, -.9]]) p.push(P(C(.32, .36, h * .75, 10), wall, [x, h * .375, z]), P(K(.42, .7, 10), big >= 10 ? COL.gold : rc, [x, h * .75 + .35, z]));
   if (big >= 10) p.push(P(S(.5, 12, 8), COL.gold, [0, h + 1.6, 0], [0, 0, 0], [1, .8, 1]));
