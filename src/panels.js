@@ -1,12 +1,19 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES } from './economy.js?v=66';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward } from './online.js?v=66';
-import { FEASTS, CONTRACT, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=66';
-import { LV, castleName, castleImg } from './levels.js?v=66';
-import { fmtTime } from './economy.js?v=66';
+import { newWorld, CITY_HEROES } from './economy.js?v=67';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward } from './online.js?v=67';
+import { FEASTS, CONTRACT, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=67';
+import { LV, castleName, castleImg } from './levels.js?v=67';
+import { fmtTime } from './economy.js?v=67';
 
 const $ = (id) => document.getElementById(id);
-const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'iksir', 'banka', 'anit', 'liman', 'kmaden'];
+const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem'];
+const KATLAR = [
+  { id: 'hammadde', ad: 'Hammadde', ikon: '🪵', alt: 'Odun, taş, demir, kristal', img: 'img/b-oduncu.jpg', renk: '#7a9a3a', list: ['oduncu', 'tasocagi', 'demir', 'kmaden', 'gozlem'] },
+  { id: 'gida', ad: 'Gıda & Mutfak', ikon: '🥕', alt: 'Tarla, ahır, fırın, süthane', img: 'img/b-tarla.jpg', renk: '#d8862a', list: ['tarla', 'balikci', 'ahir', 'kasap', 'suthane', 'firin'] },
+  { id: 'savas', ad: 'Savaş', ikon: '⚔️', alt: 'Kule, kışla, okçu, topçu', img: 'img/b-kisla.jpg', renk: '#c2412b', list: ['kule', 'kisla', 'okcu', 'topcu', 'revir', 'salon', 'zindan'] },
+  { id: 'koy', ad: 'Köy & Ticaret', ikon: '🏘️', alt: 'Kedi evi, pazar, banka, liman', img: 'img/b-kedievi.jpg', renk: '#3d8fd8', list: ['kedievi', 'yardimci', 'pazar', 'banka', 'liman', 'akademi', 'iksir', 'anit'] },
+];
+const katOf = (t) => KATLAR.find((k) => k.list.includes(t))?.id;
 // listede unutulan bina olmasın: B'de olup burada olmayanlar sona eklenir
 for (const t of Object.keys(B)) if (!ORDER.includes(t) && !['keep', 'depo'].includes(t) && B[t].lv) ORDER.push(t);
 
@@ -47,7 +54,7 @@ export class Panels {
     setInterval(() => { if (this.cur && !this._typing && !this.el.classList.contains('hidden')) this.render(); }, 500);
   }
   get eco() { return this.g.eco; }
-  open(kind, arg, back) { if (kind === 'aile') this._aile = null; if (kind === 'siralama' && arg) this.siraTab = arg; if (kind === 'duello') this._duelSonuc = null; if (!back) { if (this.cur && this.cur.kind !== kind) (this.stack ??= []).push(this.cur); else if (!this.cur) this.stack = []; } if (kind === 'siralama' && !back) this._board = null; if (kind === 'insa') this.insaTab = arg === 'yuksel' ? 'yuksel' : 'yeni'; this.cur = { kind, arg }; document.body.classList.add('panel-acik'); this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.body.scrollTop = 0; this.render(); this.sfx.play('pop');
+  open(kind, arg, back) { if (kind === 'aile') this._aile = null; if (kind === 'siralama' && arg) this.siraTab = arg; if (kind === 'duello') this._duelSonuc = null; if (!back) { if (this.cur && this.cur.kind !== kind) (this.stack ??= []).push(this.cur); else if (!this.cur) this.stack = []; } if (kind === 'siralama' && !back) this._board = null; if (kind === 'insa') { this.insaTab = arg === 'yuksel' ? 'yuksel' : 'yeni'; this.insaKat = arg && arg !== 'yuksel' ? katOf(arg) || null : null; } this.cur = { kind, arg }; document.body.classList.add('panel-acik'); this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.body.scrollTop = 0; this.render(); this.sfx.play('pop');
     if (kind === 'insa' && arg) setTimeout(() => document.getElementById('ins-' + arg)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 280); }
   back() { const p = this.stack?.pop(); if (p) this.open(p.kind, p.arg, true); else this.close(); }
   close() { this.cur = null; this.stack = []; document.body.classList.remove('panel-acik'); this.el.classList.add('hidden'); }
@@ -104,7 +111,8 @@ export class Panels {
   vInsa() {
     const e = this.eco;
     const need = new Set((e.ageReq()?.rows || []).filter((x) => !x.ok).map((x) => x.t));
-    const cards = ORDER.map((t) => {
+    const kat = KATLAR.find((k) => k.id === this.insaKat);
+    const cards = (kat ? kat.list : ORDER).map((t) => {
       const d = B[t], ok = e.canBuild(t), have = e.list(t).length, lv0 = d.lv[0];
       const time = lv0.time;
       const locked = d.castle > e.w.castle;
@@ -127,7 +135,17 @@ export class Panels {
         <div class="up-btns"><button class="btn kucuk2 ikincil" data-act="git-bina" data-arg="${b.id}" aria-label="Binaya git">Git</button>${c.ok ? `<button class="btn kucuk2" data-act="yukselt" data-arg="${b.id}">⬆ Yükselt</button>` : ''}</div></div>`).join('');
     const tabs = `<div class="sekme"><button class="${tab === 'yeni' ? 'secili' : ''}" data-act="insa-tab" data-arg="yeni">🔨 Yeni bina</button><button class="${tab === 'yuksel' ? 'secili' : ''}" data-act="insa-tab" data-arg="yuksel">⬆ Yükselt${nOk ? ` <i>${nOk}</i>` : ''}</button></div>`;
     return ['İnşa et', `<p class="desc">İşçi: <b>${e.used}/${e.pop}</b> · Aynı anda 2 inşaat · Kale: <b>${castleName(e.w.castle)}</b></p>${tabs}` +
-      (tab === 'yeni' ? `<div class="cards">${cards}</div>` : `<div class="up-list">${upRows || '<small>Henüz yükseltilecek bina yok.</small>'}</div><small>Yeşil olanlar şimdi yükseltilebilir. "Git" binayı haritada gösterir.</small>`)];
+      (tab === 'yeni' ? (kat ? `<button class="kat-geri" data-act="insa-kat" data-arg=""><span>‹</span> ${kat.ikon} <b>${kat.ad}</b><small>Kategoriler</small></button><div class="cards">${cards}</div>` : this.insaKatlar(need)) : `<div class="up-list">${upRows || '<small>Henüz yükseltilecek bina yok.</small>'}</div><small>Yeşil olanlar şimdi yükseltilebilir. "Git" binayı haritada gösterir.</small>`)];
+  }
+
+  insaKatlar(need) {
+    const e = this.eco;
+    return `<div class="kat-grid">${KATLAR.map((k) => {
+      const ok = k.list.filter((t) => e.canBuild(t).ok).length, kale = k.list.some((t) => need.has(t)), acik = k.list.filter((t) => !(B[t].castle > e.w.castle)).length, sahip = k.list.reduce((n, t) => n + e.list(t).length, 0);
+      return `<button class="kat-kart" data-act="insa-kat" data-arg="${k.id}" style="--kr:${k.renk}">
+        <img src="${k.img}" alt="">${ok ? `<i class="kat-ok">${ok} kurulabilir</i>` : ''}${kale ? '<i class="kat-kale">🏰 Kale için</i>' : ''}
+        <span class="kat-yazi"><b>${k.ikon} ${k.ad}</b><small>${k.alt}</small><em>${sahip} bina · ${acik}/${k.list.length} tür açık</em></span></button>`; }).join('')}</div>
+      <small>Bir kategoriye dokun, içindeki binaları gör.</small>`;
   }
 
   // ---------------- Bina paneli
@@ -933,6 +951,7 @@ export class Panels {
     else if (a === 'koy-tab') { this.koyTab = arg; this.body.scrollTop = 0; }
     else if (a === 'isci-dagit') { e.w.manuelIsci = false; const n = e.autoAssign(); this.sfx.play('pop'); g.ui.toast(`${n} işçi işe gönderildi`, 'Üretim hızlandı', 'img/i-isci.png'); g.hud(true); }
     else if (a === 'insa-tab') { this.insaTab = arg; this.body.scrollTop = 0; }
+    else if (a === 'insa-kat') { this.insaKat = arg || null; this.body.scrollTop = 0; }
     else if (a === 'git-bina') { const b = e.byId(+arg); if (b) { g.pointTo(b, true); } return; }
     else if (a === 'bolgeac') { const r = e.openRegion(arg); if (r.ok) this.close(); }
     else if (a === 'gunlukal') { const t = e.claimDaily(+arg, now); if (t) { this.sfx.play('levelup'); for (const [k, v] of Object.entries(t.reward)) g.flyIcons(k, g.king.pos.clone().setY(1.5), v); } }

@@ -1074,3 +1074,19 @@ body.panel-acik .joy, .joy.hidden { display: none !important; }
 .oyuncu .install-btn { margin-top: 0; font-size: 14px; background: rgba(30,16,6,.6); border: 1.5px solid rgba(255,255,255,.7); padding: 6px 16px; }
 #menu .surum { opacity: .7; font-size: 12px; }
 .giris { background: linear-gradient(#fffaf0, #f6e7c8); border: 2px solid #d9a95a; box-shadow: 0 10px 26px rgba(0,0,0,.4); }
+
+/* v67: inşa kategorileri */
+.kat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 6px 0 8px; }
+.kat-kart { position: relative; display: block; padding: 0; border: 2px solid var(--kr); border-radius: 16px; overflow: hidden; background: #fffaf0; font: inherit; color: #4a2e12; text-align: left;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--kr) 70%, #000), 0 6px 12px rgba(0,0,0,.15); }
+.kat-kart:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--kr) 70%, #000); }
+.kat-kart img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; background: #f4ead6; }
+.kat-yazi { display: block; padding: 7px 9px 8px; background: linear-gradient(color-mix(in srgb, var(--kr) 14%, #fffaf0), #fffaf0); border-top: 3px solid var(--kr); }
+.kat-yazi b { display: block; font-size: 16px; line-height: 1.15; }
+.kat-yazi small { display: block; font-size: 11.5px; opacity: .75; line-height: 1.2; margin-top: 1px; }
+.kat-yazi em { display: block; font-style: normal; font-size: 11px; font-weight: 800; color: color-mix(in srgb, var(--kr) 80%, #000); margin-top: 3px; }
+.kat-ok, .kat-kale { position: absolute; top: 6px; font-style: normal; font-size: 11px; font-weight: 900; border-radius: 9px; padding: 1px 7px; color: #fff; border: 1.5px solid #fff; box-shadow: 0 2px 4px rgba(0,0,0,.25); }
+.kat-ok { right: 6px; background: #3fa52c; } .kat-kale { left: 6px; background: #c4600e; }
+.kat-geri { display: flex; align-items: center; gap: 6px; width: 100%; margin: 4px 0 8px; padding: 8px 12px; border-radius: 12px; border: 1.5px solid #e0c48f; background: #fff4dc; font: inherit; font-size: 15px; color: #4a2e12; }
+.kat-geri span { font-size: 22px; line-height: 1; font-weight: 900; color: #c4600e; }
+.kat-geri small { margin-left: auto; font-size: 12px; color: #8a5a22; }
