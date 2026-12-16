@@ -1,13 +1,13 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=60';
-import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=60';
-import { LV, castleName, castleImg, era } from './levels.js?v=60';
-import { ERAS } from './data.js?v=60';
-import { Economy, newWorld, fmtTime } from './economy.js?v=60';
-import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=60';
-import { LEVELS, GATE_HALF } from './world.js?v=60';
+import * as M from './models.js?v=61';
+import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=61';
+import { LV, castleName, castleImg, era } from './levels.js?v=61';
+import { ERAS } from './data.js?v=61';
+import { Economy, newWorld, fmtTime } from './economy.js?v=61';
+import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=61';
+import { LEVELS, GATE_HALF } from './world.js?v=61';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -579,7 +579,8 @@ export const Kingdom = {
   // saldırı listesi: normal karışım + yeni düşmanlar + ara sıra çete. Uyarıda hesaplanır, saldırıda aynısı gelir.
   buildRaid(plan) {
     const n = plan.n, c = this.eco.w.castle, list = [], zor = this.eco.zor;
-    const size = Math.round(plan.size * Math.min(1.8, .85 + zor * .15));
+    const e = this.eco, ordu = e.done('kisla').length ? Math.min(1, (e.armyCount() + e.armyCount(e.wounded) * .5) / Math.max(1, e.armyCap)) : 1;
+    const size = Math.round(plan.size * Math.min(1.8, .85 + zor * .15) * (.7 + .3 * ordu)); // ordu zayıfsa dalga küçülür
     for (let i = 0; i < size; i++) {
       const side = plan.sides[i % plan.sides.length];
       let kind = 'mizrakci';
@@ -646,7 +647,7 @@ export const Kingdom = {
       this.breach = null;
       this.world.buildFence(this.world.level, true); this.updateWalls();
       this.refreshPaths(); this.ui.banner('Kapı onarıldı', R.stolen ? `Fareler ${R.stolen} ürün kaçırdı` : 'Çalınanlar geri alındı!');
-    } else this.ui.banner('Saldırı püskürtüldü!', `+${reward} konserve · sonraki saldırı ${fmtTime((this.eco.w.raid.next - now) / 1000)} sonra`);
+    } else this.ui.banner('Saldırı püskürtüldü!', `+${reward} konserve · sonraki saldırı ${fmtTime((this.eco.w.raid.next - now) / 1000)} sonra${this.eco.w.raid.rest > .15 ? ' (ordun toparlanıyor)' : ''}`);
     this.hp = this.hpMax; this.sfx.play('win');
     this.ui.save?.();
   },

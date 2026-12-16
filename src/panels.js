@@ -1,9 +1,9 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES } from './economy.js?v=60';
-import { onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward } from './online.js?v=60';
-import { FEASTS, CONTRACT, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=60';
-import { LV, castleName, castleImg } from './levels.js?v=60';
-import { fmtTime } from './economy.js?v=60';
+import { newWorld, CITY_HEROES } from './economy.js?v=61';
+import { onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward } from './online.js?v=61';
+import { FEASTS, CONTRACT, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=61';
+import { LV, castleName, castleImg } from './levels.js?v=61';
+import { fmtTime } from './economy.js?v=61';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'iksir', 'banka', 'anit', 'liman', 'kmaden'];
@@ -239,7 +239,7 @@ export class Panels {
     if (b.t === 'akademi') h += this.vArastirma();
     if (b.t === 'salon') h += this.vSalon();
     if (b.t === 'zindan') h += this.vZindan();
-    if (b.t === 'revir') { const wn = e.armyCount(e.wounded); h += `<div class="sec"><b>Yaralılar: ${wn}/${e.revirCap}</b><div class="row">${Object.entries(e.wounded).filter(([, n]) => n).map(([k, n]) => `<span class="cost"><img src="${UNITS[k].img}">${n}</span>`).join('') || '<small>Revir boş.</small>'}</div><small>Yaralılar iyileşip orduya döner; her iyileşen 1 balık yer (balık yoksa yavaş iyileşir). Revir doluysa yaralananlar kaybolur.</small></div>`; }
+    if (b.t === 'revir') { const wn = e.armyCount(e.wounded); h += `<div class="sec"><b>Yaralılar: ${wn}/${e.revirCap}</b><div class="row">${Object.entries(e.wounded).filter(([, n]) => n).map(([k, n]) => `<span class="cost"><img src="${UNITS[k].img}">${n}</span>`).join('') || '<small>Revir boş.</small>'}</div><small>Her ${Math.max(1.5, 8 / b.lv).toFixed(1).replace('.0', '')} sn'de 1 yaralı iyileşip orduya döner, 1 balık yer (balık yoksa yavaş). Revir doluysa yaralananların yarısı kaçıp kurtulur, yarısı kaybolur. Ordun yaralıyken düşman daha geç gelir.</small></div>`; }
     if (b.t === 'kule') h += `<div class="sec"><span>Kuleler kale seviyesiyle sınırlı: <b>${e.list('kule').length}/${e.maxKule}</b></span></div>`;
     // yükselt
     if (b.lv < e.maxLv(b.t)) {

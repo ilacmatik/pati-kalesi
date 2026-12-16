@@ -1,8 +1,8 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS } from './data.js?v=60';
-import { LV, castleName, castleStep, maxKule } from './levels.js?v=60';
-import { Extras } from './extras.js?v=60';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS } from './data.js?v=61';
+import { LV, castleName, castleStep, maxKule } from './levels.js?v=61';
+import { Extras } from './extras.js?v=61';
 
 const STAR_NEED_1 = 10;
 const OFFLINE_MAX = 8 * 3600e3;
@@ -534,6 +534,7 @@ export class Economy {
   hurtUnit(k) {
     if (this.army[k] > 0) this.army[k]--;
     if (this.armyCount(this.wounded) < this.revirCap) { this.wounded[k]++; return 'yarali'; }
+    if (Math.random() < .5) { this.army[k]++; return 'kacti'; } // revir dolu: yarısı kaçıp kurtulur
     return 'kayip';
   }
   // ---------- Sefer (sonsuz kamplar) ----------
@@ -590,7 +591,7 @@ export class Economy {
     }
     const rl = this.lvOf('revir');
     if (rl && this.armyCount(this.wounded)) {
-      w.healAcc = (w.healAcc || 0) + (now - from) / 1000 / Math.max(4, 20 / rl) * (this.res.balik >= 1 ? 1 : .35) * (1 + 2 * this.hero('minnos'));
+      w.healAcc = (w.healAcc || 0) + (now - from) / 1000 / Math.max(1.5, 8 / rl) * (this.res.balik >= 1 ? 1 : .35) * (1 + 2 * this.hero('minnos'));
       while (w.healAcc >= 1 && this.armyCount(this.wounded)) { const k = Object.keys(this.wounded).find((q) => this.wounded[q] > 0); this.wounded[k]--; this.army[k]++; w.healAcc--; if (this.res.balik >= 1) this.res.balik--; }
       if (!this.armyCount(this.wounded)) w.healAcc = 0;
     }
@@ -773,7 +774,10 @@ export class Economy {
     const n = this.w.raid.n;
     if (won) { const r = Math.round(RAID.reward(n, this.w.castle) * (.6 + .4 * this.zor)); this.res.konserve += r; this.gainXp(20 + Math.min(n, 40) * 3); this.w.stats.raids++; }
     this.w.raid.n++;
-    this.w.raid.next = now + RAID.interval[Math.min(this.w.castle, 4)] * 1000;
+    // ordu yaralıysa ya da azaldıysa düşman toparlanmana fırsat verir (en çok 2 katı süre)
+    const cap = Math.max(1, this.armyCap), yara = this.armyCount(this.wounded) / cap, az = this.armyCount() < cap * .3 && (this.done('kisla').length) ? .5 : 0;
+    this.w.raid.rest = Math.min(1, yara + az);
+    this.w.raid.next = now + RAID.interval[Math.min(this.w.castle, 4)] * 1000 * (1 + this.w.raid.rest);
     return won ? Math.round(RAID.reward(n, this.w.castle) * (.6 + .4 * this.zor)) : 0;
   }
   steal(frac = .05) {
