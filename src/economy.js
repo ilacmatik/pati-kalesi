@@ -1,9 +1,9 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=81';
-import { LV, castleName, castleStep, maxKule } from './levels.js?v=81';
-import { Extras } from './extras.js?v=81';
-import { Yenilik } from './yenilik.js?v=81';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=82';
+import { LV, castleName, castleStep, maxKule } from './levels.js?v=82';
+import { Extras } from './extras.js?v=82';
+import { Yenilik } from './yenilik.js?v=82';
 
 const STAR_NEED_1 = 10;
 const OFFLINE_MAX = 8 * 3600e3;
@@ -301,7 +301,9 @@ export class Economy {
     if (min >= .25) { for (const q in w.mkt) { w.mkt[q] = 1 + (w.mkt[q] - 1) * Math.pow(MKT.back, min); if (Math.abs(w.mkt[q] - 1) < .01) delete w.mkt[q]; } w.mktAt = now; }
     const m = w.mkt[k] || 1, base = (RES[k].fiyat || RES[k].deger) * this.gunFiyat(k, now);
     const fx = this.featured && k === this.featured(now) ? 1.6 : 1, sc = this.satisCarpan(k, now) / this.gunFiyat(k, now);
-    return { fx, sell: Math.max(1, Math.round(base * MKT.lot * m * fx * sc * (1 + this.tech('ticaret')))), buy: Math.max(2, Math.round(base * MKT.lot * m * MKT.buyMul)), m, gf: this.gunFiyat(k, now) };
+    const buy = Math.max(2, Math.round(base * MKT.lot * m * MKT.buyMul));
+    // satış asla alışın %85'ini geçmez: al-sat döngüsüyle bedava konserve olmasın
+    return { fx, sell: Math.max(1, Math.min(Math.round(buy * .85), Math.round(base * MKT.lot * m * fx * sc * (1 + this.tech('ticaret'))))), buy, m, gf: this.gunFiyat(k, now) };
   }
   trade(k, buy, now) {
     if (!this.done('pazar').length) return { ok: false, why: 'Önce Pazar kur' };
