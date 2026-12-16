@@ -1129,3 +1129,4 @@ body.panel-acik .joy, .joy.hidden { display: none !important; }
 .kale-rozet { font-style: normal; font-size: 10.5px; font-weight: 900; color: #fff; background: #c4600e; border-radius: 8px; padding: 1px 6px; vertical-align: 1px; }
 .yeni-surum { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 84px); z-index: 90; background: linear-gradient(#ffe08a, #f2b437); color: #3b2208; font: inherit; font-weight: 900; font-size: 15px; border: 2px solid #fff; border-radius: 16px; padding: 8px 16px; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
 .sart li.hepsi-li { grid-column: 1 / -1; } .geri-bina { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.btn.turuncu { background: linear-gradient(#ffb36a, #e0731e); box-shadow: 0 2px 0 #9a4a10; font-size: 12.5px; } .ada-erzak { margin: 4px 0; } .ada-erzak > span { font-size: 12px; font-weight: 800; color: #7a5226; }

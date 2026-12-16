@@ -1,9 +1,9 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES } from './economy.js?v=70';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward } from './online.js?v=70';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=70';
-import { LV, castleName, castleImg } from './levels.js?v=70';
-import { fmtTime } from './economy.js?v=70';
+import { newWorld, CITY_HEROES } from './economy.js?v=71';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward } from './online.js?v=71';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=71';
+import { LV, castleName, castleImg } from './levels.js?v=71';
+import { fmtTime } from './economy.js?v=71';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem'];
@@ -262,10 +262,11 @@ export class Panels {
     }
     if (b.t === 'liman' && b.lv > 0 && !b.until) {
       const S = e.w.ship;
-      h += `<div class="sec"><b>⛵ Gemi seferleri</b>${S ? `<div class="row"><img class="ikon32" src="${ISLANDS[S.id].img}"><span>${ISLANDS[S.id].ad} yolunda: <b>${fmtTime((S.until - now) / 1000)}</b></span></div>` : '<small>Bir ada seç; gemi dönünce ganimet depoya gelir.</small>'}
+      h += `<div class="sec"><b>⛵ Gemi seferleri</b>${S ? `<div class="row"><img class="ikon32" src="${ISLANDS[S.id].img}"><span>${ISLANDS[S.id].ad} yolunda: <b>${fmtTime((S.until - now) / 1000)}</b></span></div>` : '<small>Bir ada seç, gemiye erzak yükle (konserve, yoğurt…), gemi dönünce ganimet depoya gelir. Kırmızı olanlar eksik: dokun, nerede üretildiğini göster.</small>'}
         <div class="adalar">${Object.entries(ISLANDS).map(([id, I]) => `<div class="ada"><img src="${I.img}" alt=""><div><b>${I.ad}</b><small>${fmtTime(Math.round(I.time * Math.max(.5, 1 - .05 * (b.lv - 1))))} · ganimet: ${this.odul(I.rew(b.lv))}${Object.keys(I.rare).map((k) => `<span class="cost bonus"><img src="${(ITEMS[k] || RES[k]).img}">?</span>`).join('')}</small>
-          <div class="costs">${Object.entries(I.cost).map(([k, v]) => `<span class="cost ${e.res[k] >= v ? '' : 'eksik'}"><img src="${RES[k].img}">${v}</span>`).join('')}</div>
-          <button class="btn kucuk2" data-act="gemi" data-arg="${id}" ${S || !e.canAfford(I.cost) ? 'disabled' : ''}>Yola çıkar</button></div></div>`).join('')}</div></div>`;
+          <div class="ada-erzak"><span>Gemiye yüklenecek:</span><div class="costs">${Object.entries(I.cost).map(([k, v]) => { const ok = (e.res[k] || 0) >= v; return `<span class="cost ${ok ? '' : 'eksik'}" ${ok ? '' : `data-act="kaynak-git" data-arg="${k}" role="button"`}><img src="${RES[k].img}">${ok ? v : `${Math.floor(e.res[k] || 0)}/${v}`}</span>`; }).join('')}</div></div>
+          ${(() => { const eks = Object.entries(I.cost).filter(([k, v]) => (e.res[k] || 0) < v); return S ? '<button class="btn kucuk2" disabled>⛵ Gemi denizde</button>' : eks.length ? `<button class="btn kucuk2 turuncu" data-act="kaynak-git" data-arg="${eks[0][0]}">${eks.map(([k, v]) => `${Math.ceil(v - (e.res[k] || 0))} ${RES[k].ad.toLowerCase()}`).join(', ')} eksik · üret ›</button>` : `<button class="btn kucuk2" data-act="gemi" data-arg="${id}">⛵ Yola çıkar</button>`; })()}</div></div>`).join('')}</div>
+        <small>🌊 Adalar haritanın güneyindeki açık denizde. Gemi yola çıkınca limandan denize açıldığını görürsün.</small></div>`;
     }
     if (b.t === 'depo') {
       h += `<div class="sec"><b>Depoda</b><div class="grid depo-grid">${['odun', 'tas', 'demir', ...GOODS, 'kristal', 'yildiz'].filter((k) => k === 'odun' || k === 'tas' || k === 'demir' || (e.res[k] || 0) > 0 || (GOODS.includes(k) && e.goodsKnown().includes(k)) || (k === 'kristal' && e.w.castle >= 11) || (k === 'yildiz' && e.w.castle >= 25)).map((k) => `<span class="cost ${(e.res[k] || 0) >= e.capOf(k) ? 'eksik' : ''}"><img src="${RES[k].img}">${Math.floor(e.res[k] || 0)}<small>/${e.capOf(k)}</small></span>`).join('')}</div><small>Her ürünün raf yeri farklı: hammaddeye çok, kek ve börek gibi işlenmiş ürünlere az yer var. 🔒 Her ürünün %${Math.round(Math.min(.6, .3 + e.depoLv * .01) * 100)}'i kasada korunur: hırsızlar sadece fazlasını çalabilir.</small>

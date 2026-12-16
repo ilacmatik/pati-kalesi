@@ -1,8 +1,8 @@
 // Dünya: zemin, fare yolları, seviyeyle büyüyen kale (3 kapı + kedi kapısı), bahçe süsleri
 import * as THREE from 'three';
-import { merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=70';
+import { merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=71';
 const BX = B;
-import { SLOTS, REGIONS } from './data.js?v=70';
+import { SLOTS, REGIONS } from './data.js?v=71';
 
 // Kale seviyeleri: güney duvarı (tezgah tarafı) sabit, diğer kenarlar genişler
 export const LEVELS = [
@@ -337,6 +337,24 @@ export class World {
     const kopuk = new THREE.Mesh(merge(kp), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .55, depthWrite: false })); s.add(kopuk); this.kopuk = kopuk;
     const acik = new THREE.Mesh(new THREE.PlaneGeometry(260, 80), new THREE.MeshBasicMaterial({ color: 0x1d6fa3, transparent: true, opacity: .45, depthWrite: false }));
     acik.rotation.x = -Math.PI / 2; acik.position.set(0, .04, 104); s.add(acik);
+    // Liman seferi adaları
+    this.adalar = { balik: [-28, 66], baharat: [-2, 72], hazine: [24, 78] };
+    const ap = [];
+    for (const [id, [x, z]] of Object.entries(this.adalar)) {
+      const r = id === 'hazine' ? 4.2 : 3.4;
+      ap.push(P(C(r, r + .6, .5, 18), 0xe3cf98, [x, .1, z]), P(C(r * .7, r * .8, .35, 16), 0x6fae55, [x, .45, z]));
+      for (const [dx, dz, h] of [[-1, -.6, 2.4], [1.1, .4, 2.0], [.2, 1.3, 1.7]]) {
+        ap.push(P(C(.09, .13, h, 6), 0x8a5a35, [x + dx, .5 + h / 2, z + dz], [0, 0, .12]));
+        for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; ap.push(P(BX(1.1, .06, .32), 0x3a8a44, [x + dx + Math.cos(a) * .5, .5 + h, z + dz + Math.sin(a) * .5], [0, -a, -.35])); }
+      }
+      if (id === 'balik') ap.push(P(C(.06, .06, 1.2, 6), 0x7a4e2a, [x + 1.8, .9, z - 1.2]), P(BX(.9, .5, .08), 0x3f8fd0, [x + 1.8, 1.4, z - 1.2]));
+      if (id === 'baharat') for (let i = 0; i < 3; i++) ap.push(P(C(.35, .45, .6, 10), [0xd9343c, 0xe0731e, 0xc9922a][i], [x - .9 + i * .9, .9, z - 1.6]));
+      if (id === 'hazine') ap.push(P(BX(1.1, .6, .7), 0x8a5a35, [x - 1.2, .95, z - 1.5]), P(BX(1.15, .14, .75), 0xf2c14e, [x - 1.2, 1.3, z - 1.5]), P(S(.3, 8, 6), 0xffe066, [x - 1.2, 1.4, z - 1.5]));
+    }
+    const adaM = new THREE.Mesh(merge(ap), mat); adaM.castShadow = true; s.add(adaM);
+    // sefere çıkan gemi
+    const gp = [P(BX(.9, .4, 2.0), 0x8a5a35, [0, .25, 0]), P(BX(.7, .1, 1.8), 0xc99a5e, [0, .48, 0]), P(C(.05, .05, 2.2, 6), 0x7a4e2a, [0, 1.5, 0]), P(BX(1.2, 1.2, .06), 0xfff6e0, [0, 1.7, .1]), P(BX(.04, .25, .4), 0xd9343c, [0, 2.65, -.1])];
+    this.gemiM = new THREE.Mesh(merge(gp), mat); this.gemiM.castShadow = true; this.gemiM.visible = false; s.add(this.gemiM);
     // Dağ ve Maden
     const D = REGIONS.dag.box;
     const mp = [];
@@ -407,6 +425,16 @@ export class World {
       this.flies.push({ b, l, r, cx: [-4, 6, -9, 3, 10, -2, 14][i], cz: [12, 16, 18, -14, 9, 22, -6][i], ph: i * 1.7 });
     }
     this.t = 0;
+  }
+  // gemi: yarı yolda adaya varır, sonra döner
+  gemi(S, now) {
+    const m = this.gemiM; if (!m) return;
+    if (!S || !this.adalar[S.id]) { m.visible = false; return; }
+    const k = Math.min(1, Math.max(0, (now - S.at) / (S.until - S.at))), git = k < .5, u = git ? k * 2 : 2 - k * 2;
+    const h = [-14.5, 55.5], [ax, az] = this.adalar[S.id], hx = ax + (h[0] - ax) * .2, hz = az - 4.8;
+    const e = u * u * (3 - 2 * u), x = h[0] + (hx - h[0]) * e + Math.sin(e * Math.PI) * 3, z = h[1] + (hz - h[1]) * e;
+    m.visible = true; m.position.set(x, Math.sin(now / 600) * .06, z);
+    m.rotation.y = Math.atan2(git ? hx - h[0] : h[0] - hx, git ? hz - h[1] : h[1] - hz); m.rotation.z = Math.sin(now / 800) * .05;
   }
   ambience(dt) {
     this.t = (this.t || 0) + dt; const t = this.t;
