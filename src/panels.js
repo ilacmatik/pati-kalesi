@@ -1,9 +1,9 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES } from './economy.js?v=71';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward } from './online.js?v=71';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=71';
-import { LV, castleName, castleImg } from './levels.js?v=71';
-import { fmtTime } from './economy.js?v=71';
+import { newWorld, CITY_HEROES } from './economy.js?v=72';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward } from './online.js?v=72';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=72';
+import { LV, castleName, castleImg } from './levels.js?v=72';
+import { fmtTime } from './economy.js?v=72';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem'];
@@ -203,12 +203,23 @@ export class Panels {
         ${e.stock(b) ? `<div class="row"><span>Ambarda: <b>${e.stock(b)}/${e.bufCap(b)}</b></span><button class="btn" data-act="topla" data-arg="${id}">Topla</button></div>` : ''}</div>`;
     }
     if (d.craft) {
-      const q = b.q || [];
-      h += `<div class="sec"><b>Üretim sırası ${q.length}/${LV.queue(b.lv)}</b>
-        <div class="row">${Object.entries(d.craft).map(([k, v]) => `<button class="btn ikincil" data-act="yap" data-arg="${id}:${k}" ${e.canAfford(v.in) && q.length < LV.queue(b.lv) ? '' : 'disabled'}><img src="${RES[k].img}">${RES[k].ad} · ${Object.entries(v.in).map(([a, n]) => `${n} ${RES[a].ad.toLowerCase()}`).join(', ')} · ${fmtTime(v.time)}</button>`).join('')}</div>
-        <div class="row q">${q.map((it, i) => `<span class="qi"><img src="${RES[it.k].img}">${i === 0 ? fmtTime((it.until - now) / 1000) : ''}</span>`).join('')}</div>
-        <small>Süt: ${Math.floor(e.res.sut)} · ${b.w > 0 ? 'Sütçü çalışıyor' : 'İşçi yoksa sıra bekler'}</small>
-        ${e.stock(b) ? `<div class="row"><span>Hazır: <b>${e.stock(b)}</b></span><button class="btn" data-act="topla" data-arg="${id}">Topla</button></div>` : ''}</div>`;
+      const q = b.q || [], max = LV.queue(b.lv), bos = max - q.length, wm = e.workMul(b);
+      const girdi = [...new Set(Object.values(d.craft).flatMap((v) => Object.keys(v.in)))];
+      const tarif = Object.entries(d.craft).map(([k, v]) => {
+        const kac = Math.min(bos, ...Object.entries(v.in).map(([a, n]) => Math.floor((e.res[a] || 0) / n))), ok = kac >= 1;
+        return `<div class="tarif ${ok ? '' : 'yok'}"><img class="tf-img" src="${RES[k].img}" alt=""><div class="tf-in"><b>${RES[k].ad}</b>
+          <div class="tf-gir">${Object.entries(v.in).map(([a, n]) => `<span class="${(e.res[a] || 0) >= n ? '' : 'eksik'}"><img src="${RES[a].img}">${n}</span>`).join('')}<span class="sure">⏱ ${fmtTime(v.time / wm)}</span></div>
+          <small>Depoda ${Math.floor(e.res[k] || 0)}</small></div>
+          <div class="tf-btn"><button class="btn kucuk2" data-act="yap" data-arg="${id}:${k}:1" ${ok ? '' : 'disabled'}>+1</button>${kac >= 2 ? `<button class="btn kucuk2 ikincil" data-act="yap" data-arg="${id}:${k}:${Math.min(5, kac)}">+${Math.min(5, kac)}</button>` : ''}</div></div>`;
+      }).join('');
+      const ilk = q[0], dur = ilk ? d.craft[ilk.k].time / wm * 1000 : 1, kf = ilk ? Math.min(1, Math.max(0, 1 - (ilk.until - now) / dur)) : 0;
+      const slotlar = Array.from({ length: max }, (_, i) => { const it = q[i];
+        if (!it) return '<div class="qs bos">+</div>';
+        return i === 0 ? `<div class="qs aktif" style="--k:${kf * 360}deg"><img src="${RES[it.k].img}" alt=""><i>${fmtTime((it.until - now) / 1000)}</i></div>` : `<div class="qs"><img src="${RES[it.k].img}" alt=""></div>`; }).join('');
+      h += `<div class="sec uretim"><div class="ur-bas"><b>🍳 Tarifler</b><span>${girdi.map((a) => `<em><img src="${RES[a].img}">${Math.floor(e.res[a] || 0)}</em>`).join('')}</span></div>${tarif}
+        <div class="ur-bas"><b>⏳ Sıra ${q.length}/${max}</b><small>${b.w > 0 ? `${b.w} usta çalışıyor` : '⚠ İşçi yok, sıra bekliyor'}</small></div>
+        <div class="q-slotlar">${slotlar}</div>
+        ${e.stock(b) ? `<div class="hazir-serit"><span>✅ Hazır: ${Object.entries(b.bag || {}).filter(([, v]) => Math.floor(v) > 0).map(([k, v]) => `<em><img src="${RES[k].img}">${Math.floor(v)}</em>`).join('')}</span><button class="btn kucuk2" data-act="topla" data-arg="${id}">Topla</button></div>` : ''}</div>`;
     }
     if (d.market) {
       const ok = !b.until && b.lv > 0, q = this.mq ?? MKT.lot;
@@ -907,7 +918,7 @@ export class Panels {
     else if (a === 'isci') { const [id, d] = arg.split(':').map(Number); if (d < 0 && !e.w.manuelIsci) { e.w.manuelIsci = true; g.ui.toast('Elle dağıtım açıldı', 'Boşta kalan kediler artık kendiliğinden işe gitmez. Köy durumu → "Otomatik dağıt" ile geri açarsın.'); } const b = e.byId(id); e.setWorkers(b, (b.w || 0) + d); this.sfx.play('pop'); }
     else if (a === 'hasat') e.harvest(e.byId(+arg), now);
     else if (a === 'ek') { const [id, k] = arg.split(':'); const b = e.byId(+id); if (!b.crop || e.cropReady(b, now) || confirm('Ekili ürün sökülsün mü?')) { if (b.crop && e.cropReady(b, now)) e.harvest(b, now); e.plant(b, k, now); this.sfx.play('drop'); } }
-    else if (a === 'yap') { const [id, k] = arg.split(':'); const r = e.craft(e.byId(+id), k, now); if (r.ok) this.sfx.play('drop'); }
+    else if (a === 'yap') { const [id, k, n] = arg.split(':'); let ok = 0; for (let i = 0; i < (+n || 1); i++) { if (!e.craft(e.byId(+id), k, now).ok) break; ok++; } if (ok) this.sfx.play('drop'); }
     else if (a === 'al' || a === 'sat') { const [k, n] = arg.split(':'); const r = e.tradeN(k, a === 'al', +n, now); if (r.ok) { this.sfx.play('coin'); g.hud(true); g.ui.toast(`${a === 'al' ? 'Alındı' : 'Satıldı'}: ${r.n} ${RES[k].ad.toLowerCase()}`, `${a === 'al' ? '−' : '+'}${r.money} konserve${r.short ? ' · kalanına yetmedi' : ''}`, RES[k].img); } else g.ui.toast(r.why, '', RES[k].img); }
     else if (a === 'sip-ver') { const r = e.deliver(+arg, now); if (r.ok) { this.sfx.play('levelup'); const C = CUSTOMERS.find((c) => c.id === r.o.c); g.flyIcons('konserve', g.king.pos.clone().setY(1.5), r.o.r.konserve); g.ui.toast(`${C?.ad || 'Müşteri'} çok mutlu!`, `+${r.o.r.konserve} konserve, +${r.o.xp} XP${r.got ? ' · Sürpriz: ' + this.odulYazi(r.got) : ''}`, C?.img); g.handleEvents(); g.hud(true); g.ui.save?.(); } }
     else if (a === 'mektup') { const r = e.deliverLetter(now); if (r.ok) { this.sfx.play('win'); g.ui.toast('Saray çok memnun!', `+${r.L.r.konserve} konserve, 2 anahtar, 4 parça, 1 sa hızlandırma`, 'img/z-posta.jpg'); g.hud(true); g.ui.save?.(); } else g.ui.toast(r.why); }
