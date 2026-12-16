@@ -1,8 +1,8 @@
 // Dünya: zemin, fare yolları, seviyeyle büyüyen kale (3 kapı + kedi kapısı), bahçe süsleri
 import * as THREE from 'three';
-import { merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=69';
+import { merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=70';
 const BX = B;
-import { SLOTS, REGIONS } from './data.js?v=69';
+import { SLOTS, REGIONS } from './data.js?v=70';
 
 // Kale seviyeleri: güney duvarı (tezgah tarafı) sabit, diğer kenarlar genişler
 export const LEVELS = [
@@ -322,6 +322,21 @@ export class World {
     for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; this.colliders.push({ x: lx + Math.cos(a) * 9.2, z: lz + Math.sin(a) * 4.6, r: 2.6 }); }
     this.colliders.push({ x: lx, z: lz, r: 5 });
     this.lakeC = { x: lx, z: lz, rx: 12.5, rz: 7.6 };
+    // Açık deniz: haritanın güneyi (ekranın sol altı) — Liman burada
+    const kum = new THREE.Shape(), deniz = new THREE.Shape(), X0 = -130, X1 = 130, ZE = 150;
+    const kiyi = (x, o) => 53.6 + o + Math.sin(x * .23) * .7 + Math.sin(x * .07 + 1) * 1.1;
+    kum.moveTo(X0, kiyi(X0, -2.2)); for (let x = X0; x <= X1; x += 2) kum.lineTo(x, kiyi(x, -2.2)); kum.lineTo(X1, ZE); kum.lineTo(X0, ZE);
+    deniz.moveTo(X0, kiyi(X0, 0)); for (let x = X0; x <= X1; x += 2) deniz.lineTo(x, kiyi(x, 0)); deniz.lineTo(X1, ZE); deniz.lineTo(X0, ZE);
+    const yatir = (g) => { g.rotateX(Math.PI / 2); return g; };
+    const kumM = new THREE.Mesh(yatir(new THREE.ShapeGeometry(kum)), new THREE.MeshLambertMaterial({ color: 0xe3cf98, side: THREE.DoubleSide })); kumM.position.y = .014; kumM.receiveShadow = true; s.add(kumM);
+    const denizM = new THREE.Mesh(yatir(new THREE.ShapeGeometry(deniz)), new THREE.MeshStandardMaterial({ color: 0x2f8fc4, roughness: .1, metalness: .15, emissive: 0x0a3558, emissiveIntensity: .4, side: THREE.DoubleSide }));
+    denizM.position.y = .035; s.add(denizM); this.sea = denizM;
+    // kıyı köpüğü ve açıkta koyu su bantları
+    const kp = [];
+    for (let x = X0; x < X1; x += 1.6) kp.push(P(BX(1.5, .02, .22), 0xffffff, [x + .8, .05, kiyi(x + .8, .35)]));
+    const kopuk = new THREE.Mesh(merge(kp), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .55, depthWrite: false })); s.add(kopuk); this.kopuk = kopuk;
+    const acik = new THREE.Mesh(new THREE.PlaneGeometry(260, 80), new THREE.MeshBasicMaterial({ color: 0x1d6fa3, transparent: true, opacity: .45, depthWrite: false }));
+    acik.rotation.x = -Math.PI / 2; acik.position.set(0, .04, 104); s.add(acik);
     // Dağ ve Maden
     const D = REGIONS.dag.box;
     const mp = [];
@@ -397,6 +412,7 @@ export class World {
     this.t = (this.t || 0) + dt; const t = this.t;
     if (this.trees) for (let i = 0; i < this.trees.length; i++) { const m = this.trees[i]; m.rotation.z = Math.sin(t * 1.1 + i) * .025; m.rotation.x = Math.cos(t * .9 + i * 1.3) * .015; }
     if (this.water) { this.water.material.emissiveIntensity = .35 + Math.sin(t * 1.5) * .08; }
+    if (this.sea) { this.sea.material.emissiveIntensity = .4 + Math.sin(t * .9) * .07; this.kopuk.position.z = Math.sin(t * 1.1) * .25; this.kopuk.material.opacity = .4 + Math.sin(t * 1.1 + 1) * .18; }
     if (this.clouds) for (const c of this.clouds) { c.position.x += dt * 1.1; c.position.z += dt * .35; if (c.position.x > 50) { c.position.x = -55; c.position.z = -45 + Math.random() * 60; } }
     if (this.flies) for (const f of this.flies) {
       const a = t * .5 + f.ph; f.b.position.set(f.cx + Math.sin(a) * 2.5, 1 + Math.sin(t * 2 + f.ph) * .4, f.cz + Math.sin(a * 1.7) * 1.6);
