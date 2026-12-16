@@ -1,16 +1,17 @@
 // Küçük ses motoru: tüm sesler kodla üretilir (dosya yok)
 export class Sfx {
-  constructor() { this.ctx = null; this.muted = localStorage.getItem('pk_ses') === '0'; this.last = {}; }
+  constructor() { this.ctx = null; this.muted = localStorage.getItem('pk_ses') === '0'; this.vol = +(localStorage.getItem('pk_vol') ?? .55); this.last = {}; }
+  setVol(v) { this.vol = v; localStorage.setItem('pk_vol', v); if (this.master && !this.muted) this.master.gain.value = v; }
   unlock() {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      this.ctx = new AC(); this.master = this.ctx.createGain(); this.master.gain.value = this.muted ? 0 : .55; this.master.connect(this.ctx.destination);
+      this.ctx = new AC(); this.master = this.ctx.createGain(); this.master.gain.value = this.muted ? 0 : this.vol; this.master.connect(this.ctx.destination);
       const len = this.ctx.sampleRate * .5; this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const d = this.noiseBuf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
   }
-  toggle() { this.muted = !this.muted; localStorage.setItem('pk_ses', this.muted ? '0' : '1'); if (this.master) this.master.gain.value = this.muted ? 0 : .55; return this.muted; }
+  toggle() { this.muted = !this.muted; localStorage.setItem('pk_ses', this.muted ? '0' : '1'); if (this.master) this.master.gain.value = this.muted ? 0 : this.vol; return this.muted; }
   tone(f, dur, type = 'sine', vol = .3, f2 = null, delay = 0) {
     const c = this.ctx, t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);

@@ -1,13 +1,13 @@
 // Pati Kalesi — oyun döngüsü
 import * as THREE from 'three';
-import * as M from './models.js?v=55';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=55';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=55';
-import { ENEMY, RAID, REGIONS } from './data.js?v=55';
-import { Kingdom } from './kingdom.js?v=55';
-import { Gather } from './gather.js?v=55';
-import { Army } from './army.js?v=55';
-import { Visitors } from './visitors.js?v=55';
+import * as M from './models.js?v=56';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=56';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=56';
+import { ENEMY, RAID, REGIONS } from './data.js?v=56';
+import { Kingdom } from './kingdom.js?v=56';
+import { Gather } from './gather.js?v=56';
+import { Army } from './army.js?v=56';
+import { Visitors } from './visitors.js?v=56';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -39,7 +39,8 @@ export class Game {
     // yüksek çözünürlüklü telefonlarda (iPhone vb.) kenar yumuşatma gereksiz ve pahalı
     const hiDpr = devicePixelRatio >= 2;
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !hiDpr, powerPreference: 'high-performance' });
-    this.pr = Math.min(devicePixelRatio, hiDpr ? 1.6 : 1.75); r.setPixelRatio(this.pr); this._ft = []; this.shadowEvery = 2; this._sf = 0;
+    const Q = localStorage.getItem('pk_kalite') || 'orta'; this.kalite = Q;
+    this.pr = Math.min(devicePixelRatio, Q === 'dusuk' ? 1 : Q === 'yuksek' ? 2 : (hiDpr ? 1.6 : 1.75)); r.setPixelRatio(this.pr); this._ft = []; this.shadowEvery = 2; this._sf = 0;
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true;
     r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
     const s = this.scene = new THREE.Scene();
@@ -134,8 +135,13 @@ export class Game {
   }
 
   // telefon zorlanırsa çözünürlük ve gölgeyi kendiliğinden düşür
+  setQuality(q) {
+    this.kalite = q; localStorage.setItem('pk_kalite', q);
+    this.pr = Math.min(devicePixelRatio, q === 'dusuk' ? 1 : q === 'yuksek' ? 2 : 1.6); this.renderer.setPixelRatio(this.pr); this.resize();
+    this.renderer.shadowMap.enabled = q !== 'dusuk'; this.renderer.shadowMap.needsUpdate = true; this.scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; });
+  }
   autoQuality(raw) {
-    if (this.paused || raw > .5) return;
+    if (this.paused || raw > .5 || this.kalite === 'yuksek') return;
     const f = this._ft; f.push(raw); if (f.length < 90) return;
     const avg = f.reduce((a, b) => a + b, 0) / f.length; f.length = 0;
     if (avg > .026 && this.pr > 1) {
