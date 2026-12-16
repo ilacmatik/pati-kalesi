@@ -1246,3 +1246,14 @@ body.panel-acik .yetenek { display: none; }
 .mini-ust { position: absolute; top: 8px; left: 0; right: 0; text-align: center; font-weight: 900; color: #4a2e12; font-size: 16px; z-index: 2; }
 .yumak { position: absolute; top: -60px; width: 58px; height: 58px; font-size: 40px; border: none; background: none; padding: 0; animation: yumakDus linear forwards; }
 @keyframes yumakDus { to { transform: translateY(calc(min(78vh, 620px) + 80px)) rotate(240deg); } }
+
+/* v84: kılavuz */
+#sh-info { flex: none; width: 34px; height: 34px; margin-right: 8px; border-radius: 50%; border: 2px solid rgba(255,255,255,.8); background: rgba(255,255,255,.18); color: #fff; font: inherit; font-size: 19px; font-weight: 900; line-height: 1; padding: 0; }
+.sheet-head h3 { flex: 1; }
+details.kl { margin-bottom: 6px; border-radius: 13px; background: #fffaf0; border: 1.5px solid #e6d2a8; overflow: hidden; }
+details.kl > summary { list-style: none; display: flex; align-items: center; gap: 9px; padding: 10px 12px; font-weight: 800; font-size: 15px; color: #4a2e12; cursor: pointer; }
+details.kl > summary::-webkit-details-marker { display: none; } details.kl > summary::after { content: '▾'; margin-left: auto; color: #b48a5c; } details.kl[open] > summary::after { content: '▴'; }
+details.kl > summary span { font-size: 20px; } .kl-ic { padding: 0 12px 10px; }
+.kl-p { font-size: 13.5px; line-height: 1.45; color: #5a3a1a; margin: 4px 0 8px; }
+.kl-liste { display: grid; gap: 5px; } .kl-row { display: grid; grid-template-columns: 36px 1fr; gap: 8px; align-items: center; }
+.kl-row img { width: 36px; height: 36px; border-radius: 9px; object-fit: cover; background: #fff; } .kl-row b { font-size: 13.5px; color: #4a2e12; } .kl-row b i { font-style: normal; font-size: 10.5px; color: #fff; background: #b48a5c; border-radius: 7px; padding: 0 5px; } .kl-row small { display: block; font-size: 12px; color: #7a5226; line-height: 1.3; }

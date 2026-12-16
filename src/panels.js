@@ -1,17 +1,19 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES } from './economy.js?v=83';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=83';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=83';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=83';
-import { YETENEK } from './savas2.js?v=83';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=83';
-import { LV, castleName, castleImg } from './levels.js?v=83';
-import { fmtTime } from './economy.js?v=83';
+import { newWorld, CITY_HEROES } from './economy.js?v=84';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=84';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=84';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=84';
+import { YETENEK } from './savas2.js?v=84';
+import { KONULAR, panelKonu } from './kilavuz.js?v=84';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=84';
+import { LV, castleName, castleImg } from './levels.js?v=84';
+import { fmtTime } from './economy.js?v=84';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
-export const YENILIK = { id: 'v83', list: [
+export const YENILIK = { id: 'v84', list: [
+  ['📘', 'Oyun kılavuzu', 'Ne neye yarar? Menü › Oyun kılavuzu. Her sayfanın üstündeki ? düğmesi de ilgili konuyu açar. Yeni bir şey kazanınca ne işe yaradığını söylerim.', 'yer:kilavuz'],
   ['💰', 'Kasa ve Kraliyet Hazinesi', 'Konserve artık kasaya sığdığı kadar birikir; fazlası Hazine\'ye akar ve kalıcı güç verir.', 'yer:hazine'],
   ['⚖️', 'Vergi ve bütçe', 'Vergiyi sen seç: çok kazan ya da kediler mutlu olsun. Haftalık gelir-gider raporu.', 'yer:butce'],
   ['🐫', 'Kervan seferi', 'Malını şehirlere gönder, pazardan pahalıya sat. Haydutlara karşı muhafız ver!', 'yer:kervan'],
@@ -72,6 +74,7 @@ export class Panels {
     this.g = game; this.sfx = sfx; this.cur = null;
     this.el = $('sheet'); this.body = $('sh-body');
     $('sh-x').onclick = () => this.close(); $('sh-back').onclick = () => this.back();
+    $('sh-info').onclick = () => { const c = this.cur; if (!c || c.kind === 'kilavuz') return; this.open('kilavuz', panelKonu(c.kind, c.kind === 'bina' ? this.eco.byId(+c.arg) : null), true); };
     this.body.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) this.act(b.dataset.act, b.dataset.arg); });
     // elle miktar kutuları (pazar ve at arabası)
     this.body.addEventListener('input', (e) => {
@@ -130,6 +133,7 @@ export class Panels {
     else if (c.kind === 'hamal') [title, html] = this.vHamal();
     else if (c.kind === 'tgemi') [title, html] = this.vTgemi();
     else if (c.kind === 'hazine') [title, html] = this.vHazine();
+    else if (c.kind === 'kilavuz') [title, html] = this.vKilavuz(c.arg);
     else if (c.kind === 'butce') [title, html] = this.vButce();
     else if (c.kind === 'kervan') [title, html] = this.vKervan();
     else if (c.kind === 'ustalik') [title, html] = this.vUstalik();
@@ -147,7 +151,7 @@ export class Panels {
     else if (c.kind === 'aile') [title, html] = this.vAile();
     else if (c.kind === 'karakter') [title, html] = c.arg ? this.vKarakter(c.arg) : this.vKarakterler();
     else if (c.kind === 'bina') { const b = this.eco.byId(+c.arg); if (!b) return this.close(); [title, html] = this.vBina(b.id); }
-    $('sh-title').textContent = title; $('sh-back').classList.toggle('hidden', !this.stack?.length);
+    $('sh-title').textContent = title; $('sh-back').classList.toggle('hidden', !this.stack?.length); $('sh-info').classList.toggle('hidden', c.kind === 'kilavuz');
     if (html !== this._last) {
       // aynı paneldeyken sadece değişen yazı/özellikleri güncelle: görseller yeniden yüklenmez, ekran yanıp sönmez
       const same = this._key === c.kind + ':' + c.arg;
@@ -207,6 +211,9 @@ export class Panels {
     return ['Hamal Kedi', x];
   }
 
+  vKilavuz(acik) {
+    return ['📘 Oyun kılavuzu', `<p class="desc">Bir konuya dokun, aç. Her sayfanın üstündeki <b>?</b> düğmesi de seni ilgili konuya getirir.</p>${KONULAR.map(([id, ikon, ad, f]) => `<details class="kl" ${id === acik ? 'open' : ''} data-k="${id}"><summary><span>${ikon}</span>${ad}</summary><div class="kl-ic">${f(this.eco)}</div></details>`).join('')}`];
+  }
   vHazine() {
     const e = this.eco, H = e.hzn, cap = e.konserveCap(), k = Math.min(1, (e.res.konserve || 0) / cap), sonraki = e.hazineMaliyet(H.lv);
     return ['💰 Hazine ve bütçe', `<div class="hazine-kart"><img src="img/i-hazine.png" alt=""><div><small>Kraliyet Hazinesi</small><b>${H.lv}. seviye</b><span>Kalıcı +%${(H.lv * HAZINE.bonus * 100).toFixed(1)} üretim ve ordu gücü</span></div></div>
@@ -840,6 +847,7 @@ export class Panels {
   vMenu() {
     const e = this.eco, g = this.g, A = g._att || {}, now = Date.now(), dot = (on, n) => on ? `<i class="nokta">${n ?? '!'}</i>` : '';
     const T = [
+      ['kilavuz', 'img/i-gunluk.png', 'Oyun kılavuzu', 'Ne neye yarar?', false],
       ['siparis', 'img/i-siparis.png', 'Siparişler', e.ordersOpen() ? (e.deliverable() ? `${e.deliverable()} hazır` : 'Müşteriler bekliyor') : 'İki çeşit ürün üretince', A['btn-siparis'], e.deliverable(), !e.ordersOpen()],
       ['cark', 'img/i-cark.png', 'Şans çarkı', e.wheelFree(now) ? 'Bedava hak hazır!' : 'Yarın yine bedava', A['btn-cark']],
       ['gunluk', 'img/i-gunluk.png', 'Günlük görevler', A['btn-gunluk'] ? 'Ödül hazır' : 'Her gün yenilenir', A['btn-gunluk'], e.dailyClaimable(now)],

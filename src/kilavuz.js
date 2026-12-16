@@ -1,0 +1,59 @@
+// Pati Kalesi — oyun kılavuzu: konu konu "ne işe yarar", ilk kez kazanılan eşyaların açıklaması, panel → konu eşlemesi.
+import { RES, B, UNITS, ENEMY, ITEMS } from './data.js?v=84';
+
+// ilk kez kazanınca söylenen: [açıklama, gidilecek yer]
+export const ILK = {
+  anahtar: ['Altın Anahtar, Kahraman Sandığı\'nı açar: kahraman parçaları çıkar, yeterince toplayınca yeni kahraman açılır ya da yıldızı artar.', 'karakter'],
+  parca: ['Kahraman parçası: aynı kahramandan yeterince toplayınca o kahraman açılır ya da yıldızı yükselir.', 'karakter'],
+  h5: ['5 dakikalık hızlandırma: inşaat, eğitim ya da araştırmada ⚡ Hızlandır\'a bas.', 'canta'],
+  h60: ['1 saatlik hızlandırma: uzun inşaatlarda kullan. Bina sayfasında ⚡ Hızlandır.', 'canta'],
+  ib: ['Bereket İksiri: içince yarım saat bütün üretim iki katı. Çanta › Eşya\'dan iç.', 'canta'],
+  ic: ['Çeviklik İksiri: yarım saat asker eğitimi iki kat hızlı. Çanta › Eşya.', 'canta'],
+  ik: ['Kalkan İksiri: yarım saat kale kapısının canı %50 fazla. Saldırı öncesi iç!', 'canta'],
+  kristal: ['Kristal: Saray çağından sonra kale yükseltmelerinde ve değerli alışverişte gerekir.', 'kale'],
+  yildiz: ['Yıldız tozu: en yüksek kale ve bina seviyeleri bunu ister.', 'kale'],
+  demir: ['Demir: asker, zırh ve yüksek seviye binalarda gerekir. Demir Madeni\'nden gelir.', ''],
+};
+
+const ozet = (t) => `<p class="kl-p">${t}</p>`;
+const git = (hedef, yazi = 'Göster ›') => `<button class="btn kucuk2" data-act="yen-git" data-arg="${hedef}">${yazi}</button>`;
+
+// kılavuz konuları: [id, ikon, başlık, içerik(e)]
+export const KONULAR = [
+  ['baslangic', '🐾', 'İlk adımlar', () => ozet('Sen Kral Tekir\'sin! <b>Kılçıkları topla</b>, kalenin önündeki <b>tezgaha</b> götür: yavru kediler alır, karşılığında <b>konserve</b> bırakır. Konserveyle bina kurar, asker eğitirsin.') +
+    ozet('Sol alttaki <b>joystick</b> ile yürü. Binaya dokununca sayfası açılır. Üstteki şeritte kaynakların, kale seviyen ve bir sonraki saldırıya kalan süre var.') +
+    ozet('Alt menü: <b>Ordu</b> (asker, sefer), <b>Kahraman</b>, <b>İnşa</b> (yeni bina, yükseltme), <b>Kale</b> (kaleyi büyüt), <b>Depo</b>, <b>Menü</b> (her şey).')],
+  ['kaynak', '📦', 'Kaynaklar ne işe yarar?', () => `<div class="kl-liste">${Object.entries(RES).map(([k, r]) => `<div class="kl-row"><img src="${r.img}" alt=""><div><b>${r.ad}</b><small>${r.use || ''}</small></div></div>`).join('')}</div>`],
+  ['bina', '🏠', 'Binalar', () => `<div class="kl-liste">${Object.entries(B).filter(([, d]) => d.desc).map(([t, d]) => `<div class="kl-row"><img src="${d.img}" alt=""><div><b>${d.ad}${d.castle > 1 ? ` <i>kale ${d.castle}</i>` : ''}</b><small>${d.desc}</small></div></div>`).join('')}</div>`],
+  ['depo', '🏚', 'Depo ve kasa', () => ozet('Her ürün depoya sığdığı kadar birikir; depo dolarsa binalar da dolar, <b>üretim durur</b>. Depoyu kale seviyene yakın tut: geri kalırsa sağda "Depo dolu" uyarısı çıkar.') +
+    ozet('<b>Konserve</b> de bir <b>kasaya</b> sığdığı kadar birikir. Kasa kale büyüdükçe ve her <b>Banka</b> seviyesiyle büyür. Sığmayan konserve kaybolmaz: <b>Kraliyet Hazinesi</b>\'ne akar ve kalıcı güç verir.') + git('yer:hazine', 'Hazineye bak ›')],
+  ['ordu', '⚔', 'Ordu ve askerler', () => ozet('Askerleri <b>Kışla, Okçu Evi ve Topçu</b>da eğitirsin; her biri yemek ve konserve ister. Saldırıda askerler kapılara koşar, yaralılar <b>Revir</b>\'de iyileşir. Ordu sınırını kışla seviyeleri belirler; sınırı aşan askerler saatlik maaş ister.') +
+    `<div class="kl-liste">${Object.values(UNITS).map((u) => `<div class="kl-row"><img src="${u.img}" alt=""><div><b>${u.ad}</b><small>${u.desc || ''}</small></div></div>`).join('')}</div>`],
+  ['savas', '🛡', 'Saldırılar ve savunma', () => ozet('Belli aralıklarla fareler, köpekler ve çeteler saldırır. Önce üstte uyarı çıkar: hangi düşmana hangi asker iyi gelir yazar. Kuleler yumak atar, askerler ve kral savaşır. Kapı kırılırsa düşman depodan ürün kaçırır.') +
+    ozet('<b>Savunma planı</b>: orduyu tek kapıya yığ, doğru kapıysa +%20 güç. <b>Kahraman yetenekleri</b>: saldırıda sağ alttaki butonlar. <b>Gece baskını</b>: zor ama ödül +%50. 3 zafer üst üste: <b>huzur zamanı</b>, sonraki saldırı geç gelir.') +
+    ozet('<b>Patron</b> gelince sağ altta 🎯 komut çıkar: topçuları ya da herkesi patrona gönder. Patronu yenersen zindana atılır; fidye iste ya da askere al.') + git('yer:plan', 'Savunma planı ›')],
+  ['dusman', '🐭', 'Düşmanlar', () => `<div class="kl-liste">${Object.values(ENEMY).filter((d) => d.desc).map((d) => `<div class="kl-row"><img src="${d.img}" alt=""><div><b>${d.ad}</b><small>${d.desc}</small></div></div>`).join('')}</div>`],
+  ['kahraman', '🦸', 'Kahramanlar ve anahtar', () => ozet('<b>Altın Anahtar</b> ile Karakterler sayfasındaki <b>Kahraman Sandığı</b>\'nı açarsın: kahraman parçaları çıkar. Bir kahramanın parçalarını toplayınca o kahraman açılır, sonra yıldızı yükselir.') +
+    ozet('Anahtar nereden gelir? Şans çarkı, günlük görevler, başarımlar, festival sandığı, hazine kazısı, tüccar gemisi, ittifak savaşı. Anahtarın yoksa sandığı günde 3 kez konserveyle de açabilirsin.') +
+    ozet('Kahramanları <b>takıma</b> koy: takımdakiler %150, yedektekiler %50 güç verir. Aksesuar takıp yükselt. <b>Kral Sofrası</b> ikram edince 1 saat %20 güçlenirler.') + git('yer:karakter', 'Kahramanlara git ›')],
+  ['uretim', '🍳', 'Üretim, tarifler ve ustalık', () => ozet('Ham madde binaları (oduncu, taş ocağı, tarla, ahır…) işçiyle çalışır. <b>Fırın ve Süthane</b> ham maddeden değerli ürün yapar: kek, börek, peynir, lokum, Kral Sofrası…') +
+    ozet('Bir binada uzun çalışan kediler <b>usta</b> olur (+%20 hız). Bir ürünü çok üretince <b>ürün ustalığı</b> kazanırsın (her seviye +%5 hız). Ürünler bazen ⭐ <b>kaliteli</b> çıkar: +1 bedava.') + git('yer:ustalik', 'Ustalığa bak ›')],
+  ['pazar', '⚖️', 'Pazar, ticaret ve para', () => ozet('<b>Pazar</b>\'da ürün alıp satarsın; fiyatlar her gün değişir (▲ pahalı: sat, ▼ ucuz: al). <b>At arabası</b> fazla ürünü kendiliğinden satar. <b>Siparişler</b> ve <b>toptancı sözleşmesi</b> iyi para verir.') +
+    ozet('<b>Kervan</b>: malını uzak şehirlere götürüp pazarın 1,3–1,85 katına satar; yolda haydut riskine karşı muhafız ver. <b>Vergi</b>: yüksek vergi çok para ama düşük moral. <b>Aile pazarı</b>: ailene ürün sat.') + git('yer:kervan', 'Kervana git ›')],
+  ['kale', '🏰', 'Kale, unvan ve ilerleme', () => ozet('<b>Kale</b> sayfasından kaleyi büyütürsün: yeni binalar, yeni bölgeler, daha geniş kale. Şartları: belli binaların seviyesi, kale 5\'ten sonra <b>bütün binaların belli bir seviyede</b> olması ve kaynak.') +
+    ozet('Krallık seviyen arttıkça <b>unvan</b> alırsın (Çırak, Ağa, Paşa… Ebedi Hükümdar): her unvan +%1 üretim ve ordu gücü. Kalıcı güç için ayrıca <b>Kraliyet Hazinesi</b> var.') + git('yer:kostum', 'Unvanlara bak ›')],
+  ['gunluk', '🎁', 'Ödüller ve etkinlikler', () => ozet('<b>Günlük görevler</b>, <b>şans çarkı</b> (günde 1 bedava), <b>giriş takvimi</b>, haftalık <b>etkinlik</b>, <b>başarımlar</b> (rozet), <b>festival</b> (ayın 1-3\'ü), <b>tüccar gemisi</b> (limana gelir), <b>hazine haritası</b> (4 parça → X\'i kaz), <b>mini oyunlar</b>.') +
+    ozet('Sağ sütunda bir simge parlıyorsa orada alınacak bir şey var. Menü tuşundaki kırmızı sayı bekleyen ödülleri gösterir.')],
+  ['aile', '👨‍👩‍👧', 'Aile', () => ozet('<b>Aile sıralaması</b>: krallıkların puanı. İsme dokun, krallığını <b>ziyaret</b> et. Her gün herkese 1 <b>hediye</b> gönderebilirsin; inşaatlara <b>yardım</b> edebilirsin.') +
+    ozet('<b>Dostluk düellosu</b>: günde 3 kez, kimse asker kaybetmez. <b>Aile canavarı</b>: haftalık ortak düşman, 4 saatte bir vur. <b>İttifak savaşı</b>: hafta sonu ailece Kurt Ordusu\'na saldırın. <b>Aile pazarı</b>: birbirinize ürün satın.') + git('yer:aile', 'Aileye git ›')],
+  ['diger', '✨', 'Diğer sistemler', () => ozet('<b>Hamal Kedi</b>: sen yokken dolan binaları boşaltır (6 saat). <b>Yavru kediler</b>: kedi evlerinde doğar, büyüyünce işçi ya da asker olur. <b>Devriye kedileri</b> çevrede gezer. <b>Mevsim ve hava</b>: sol üstteki çip, her birinin küçük etkisi var. <b>Kral dolabı</b>: kostümler.') +
+    ozet('<b>Sonsuz Kule</b>: kat kat düşman, en yüksek katın sıralamada sayılır. <b>Canavar avı ve seferler</b>: ordunu kamplara gönder, ganimet getir.')],
+];
+
+// açık paneldeki "?" düğmesi hangi konuyu açsın
+export function panelKonu(kind, b) {
+  if (kind === 'bina' && b) { const t = b.t; if (['kisla', 'okcu', 'topcu', 'revir', 'kule', 'salon', 'zindan'].includes(t)) return 'ordu'; if (t === 'depo' || t === 'banka') return 'depo'; if (t === 'pazar' || t === 'liman') return 'pazar'; if (['firin', 'suthane', 'tarla', 'ahir', 'kasap', 'arici', 'bag'].includes(t)) return 'uretim'; return 'bina'; }
+  return { karakter: 'kahraman', insa: 'bina', kale: 'kale', depo: 'depo', canta: 'kaynak', sefer: 'ordu', aile: 'aile', siralama: 'aile', duello: 'aile', ziyaret: 'aile', ittifak: 'aile', apazar: 'aile', plan: 'savas', hazine: 'depo', butce: 'pazar', kervan: 'pazar', ustalik: 'uretim', kostum: 'kale', gunluk: 'gunluk', cark: 'gunluk', etkinlik: 'gunluk', basarim: 'gunluk', koy: 'diger', hamal: 'diger' }[kind] || 'baslangic';
+}
+export const ilkAd = (k) => (ITEMS[k] || RES[k])?.ad || k;
+export const ilkImg = (k) => (ITEMS[k] || RES[k])?.img || 'img/i-gunluk.png';

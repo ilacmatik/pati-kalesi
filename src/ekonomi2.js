@@ -1,8 +1,8 @@
 // Pati Kalesi — ekonomi dengesi (Economy'ye karışır): konserve kasası ve Kraliyet Hazinesi, vergi ve bütçe,
 // fazla asker maaşı, depo uyarısı, ürün ustalığı, kervan seferleri, mini oyun ödülleri, kralın günlüğü.
-import { RES, B, UNITS, GOODS, MAX_CASTLE, MAX_LV } from './data.js?v=83';
-import { castleStep, LV } from './levels.js?v=83';
-import { gunNo } from './yenilik.js?v=83';
+import { RES, B, UNITS, GOODS, MAX_CASTLE, MAX_LV } from './data.js?v=84';
+import { castleStep, LV } from './levels.js?v=84';
+import { gunNo } from './yenilik.js?v=84';
 
 const SAAT = 3600e3;
 // Kraliyet Hazinesi: kasaya sığmayan konserve buraya akar; her seviye kalıcı +%0,5 üretim ve ordu gücü
@@ -111,5 +111,11 @@ export const Ekonomi2 = {
   },
   // ---------- kralın günlüğü ----------
   gunlukYaz(ikon, yazi) { const L = (this.w.kgunluk ??= []); L.unshift({ t: Date.now(), ikon, yazi }); if (L.length > 80) L.length = 80; },
+  // ilk kez kazanılan kaynak/eşya: bir kez "ne işe yarar" bildirimi
+  ilk(k) {
+    let G = this.w.gordu;
+    if (!G) { G = this.w.gordu = {}; for (const [r, v] of Object.entries(this.res)) if (v > 0) G[r] = 1; for (const i of ['anahtar', 'h5', 'h60', 'ib', 'ic', 'ik']) if (this.item?.(i) > 0) G[i] = 1; if (Object.values(this.w.heroes || {}).some((h) => h?.lv > 0 || h > 0)) G.parca = 1; }
+    if (G[k]) return; G[k] = 1; if (k === 'konserve') return; this.emit('ilk', { k });
+  },
   ekonomi2Tick(from, now) { this.butceTick(); this.maasTick(from, now); this.kervanTick(now); this.kasaTick(now); this.butce.son = this.res.konserve || 0; },
 };
