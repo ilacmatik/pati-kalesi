@@ -1,15 +1,15 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES } from './economy.js?v=97';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=97';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER } from './sezon.js?v=97';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=97';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=97';
-import { YETENEK } from './savas2.js?v=97';
-import { KONULAR, panelKonu } from './kilavuz.js?v=97';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=97';
-import { Save } from './save.js?v=97';
-import { LV, castleName, castleImg } from './levels.js?v=97';
-import { fmtTime } from './economy.js?v=97';
+import { newWorld, CITY_HEROES } from './economy.js?v=98';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=98';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER } from './sezon.js?v=98';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=98';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=98';
+import { YETENEK } from './savas2.js?v=98';
+import { KONULAR, panelKonu } from './kilavuz.js?v=98';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=98';
+import { Save } from './save.js?v=98';
+import { LV, castleName, castleImg } from './levels.js?v=98';
+import { fmtTime } from './economy.js?v=98';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
@@ -987,6 +987,7 @@ export class Panels {
       ['ustalik', 'img/i-basarim.png', 'Ürün ustalığı', 'Çok üret, ustalaş', false],
       ['oyunlar', 'img/i-oyun.png', 'Mini oyunlar', e.miniHazir('balik', now) || e.miniHazir('yumak', now) ? 'Oynamaya hazır!' : 'Yakında tekrar', e.miniHazir('balik', now) && e.miniHazir('yumak', now)],
       ['plan', 'img/i-ordu.png', 'Savunma planı', ({ oto: '🤖 Otomatik', n: '⬆ Kuzey kapı', e: '➡ Doğu kapı', w: '⬅ Batı kapı' })[e.w.plan || 'oto'], false],
+      ...((Save.user && !Save.user.tutorFull) || (e.w.lvl || 1) < 25 ? [['egitim', 'img/portre-mutlu.jpg', 'Eğitim', Save.user?.tutorFull ? 'Baştan izle' : 'Oyunu adım adım öğren', !Save.user?.tutorFull && (e.w.lvl || 1) < 12]] : []),
       ...(yoneticiMi() ? [['admin', 'img/i-ayarlar.png', 'Yönetici paneli', 'Kim ne kadar oynadı', false]] : []),
       ['terhis', 'img/i-ordu.png', 'Terhis', e.orduFazlasi() ? `${e.orduFazlasi()} fazla asker` : 'Asker çıkar, yarısı geri', e.orduFazlasi() > 0],
       ['kgunluk', 'img/i-gunluk.png', 'Kralın günlüğü', 'Krallığın hikâyesi', false],
@@ -1289,6 +1290,7 @@ export class Panels {
         onBtn2: () => { const r = e.doPrestige(Date.now(), newWorld); if (!r.ok) { g.ui.toast(r.why); return; } g.ui.save?.(); g.ui.toast('Yeni krallık kuruluyor…', `+${r.gain} Altın Pati`, 'img/i-altinpati.png'); g.paused = true; setTimeout(() => location.reload(), 1900); } });
       return;
     }
+    else if (a === 'ac-menu' && arg === 'egitim') { this.close(); window.pkEgitim?.(); return; }
     else if (a === 'ac-menu') { const [k, x] = arg.split(':'); this.open(k, x ?? undefined); return; }
     else if (a === 'pazara') { const p = e.done('pazar')[0]; if (p) { this.open('bina', p.id); return; } }
     else if (a === 'mq') { this.mq = +arg; const i = $('mq-in'); if (i) i.value = ''; }

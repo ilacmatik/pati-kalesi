@@ -1,14 +1,14 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=97';
-import { Panels, YENILIK } from './panels.js?v=97';
-import { RAID, ENEMY, UNITS } from './data.js?v=97';
-import { castleName } from './levels.js?v=97';
-import { fmtTime } from './economy.js?v=97';
-import { Sfx } from './audio.js?v=97';
-import { Save } from './save.js?v=97';
-import { startOnline } from './online.js?v=97';
+import { Game } from './game.js?v=98';
+import { Panels, YENILIK } from './panels.js?v=98';
+import { RAID, ENEMY, UNITS } from './data.js?v=98';
+import { castleName } from './levels.js?v=98';
+import { fmtTime } from './economy.js?v=98';
+import { Sfx } from './audio.js?v=98';
+import { Save } from './save.js?v=98';
+import { startOnline } from './online.js?v=98';
 
-export const SURUM = 'v97'; window.PK_SURUM = SURUM;
+export const SURUM = 'v98'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -157,6 +157,7 @@ async function play(kontrolEdildi) {
   history.pushState({ oyun: 1 }, '');
   clearInterval(saveTimer); saveTimer = setInterval(() => { if (!game.paused) saveWorld(); }, 15000);
   if (u && (!u.tutorialDone || fresh)) startTutor(u.name);
+  else if (u && !u.tutorFull && !u.tutorSoruldu && (game.eco.w.lvl || 1) < 12) { Save.update((x) => { x.tutorSoruldu = true; }); setTimeout(() => ui.modal({ title: '🎓 Eğitim', img: 'img/portre-mutlu.jpg', text: 'Krallığı adım adım öğreten eğitimi başlatayım mı? Bildiğin adımları kendiliğinden atlar. İstediğin an "Geç" ile çıkabilir, Menü › Eğitim\'den devam edebilirsin.', btn: 'Başlat', btn2: 'Şimdi değil', onBtn: () => startTutor(u.name, true) }), 3000); }
   else if (away) showAway(away);
   else loginPopup();
   setTimeout(hamalTanit, 4000); setTimeout(yenilikGoster, 2500);
@@ -193,39 +194,52 @@ $('btn-oyna').onclick = () => play();
 $('btn-devam').onclick = () => play();
 
 // ---------------------------------------------------------------- anlatıcı (ilk oyun)
-function startTutor(name) {
+window.pkEgitim = () => startTutor(Save.user?.name || '', !Save.user?.tutorFull);
+function startTutor(name, devam) {
+  if (tutor) return;
   const g = game;
-  const e = () => g.eco;
+  const e = () => g.eco, st = () => e().w.stats || {}, tecrubeli = () => (st().raids || 0) >= 2;
   const steps = [
     { img: 'mutlu', t: `Merhaba ${name}! Ben Kral Tekir. Burası bizim krallığımız, birlikte büyüteceğiz!`, tap: true },
     { img: 'kararli', t: 'Sol alttaki tuşla yürürüm. Ekranın başka yerini sürükleyip haritayı gezebilir, iki parmakla ya da +/− ile yakınlaştırabilirsin.', until: () => moved || panned, paw: true },
     { img: 'mutlu', t: 'Önce odun lazım! Alttaki çubuğun ortasındaki İnşa düğmesine bas, Oduncu Kampı\'nı seç, sonra yeşil dairelerden birine dokunup yerini seç.', until: () => e().list('oduncu').length > 0, glow: 'a-insa' },
     { img: 'saskin', t: 'İnşaat sürüyor. Bu arada ağaçlara yürü: ben de keserim! Kayalardan taş, gölden balık da toplarım. Biriken odunu kampın baloncuğundan da alabilirsin.', until: () => e().res.odun > 15 },
     { img: 'mutlu', t: 'Şimdi bir Kedi Evi kur. Her ev 3 işçi kedi getirir; işçisi olmayan bina çalışmaz. Alttaki görev şeridi sıradaki hedefi ve ödülünü gösterir.', until: () => e().list('kedievi').length > 0, glow: 'a-insa' },
-    { img: 'kararli', t: 'Fareler ara ara saldırır. Üstteki sayaç ne zaman geleceğini, kırmızı ok yönünü gösterir. İşte ilk saldırı! Yanlarına git, kılıcımı kendim sallarım.', until: () => g.kills >= 1, go: true },
-    { img: 'mutlu', t: 'Düşen kılçıkları topla, tezgahın önündeki yeşil kareye bırak. Yavru kediler konserve öder.', until: () => g.delivered >= 1 },
-    { img: 'saskin', t: 'Sarı karedeki konserveleri al! Konserve, odun ve taşla her şeyi kurarsın.', until: () => g.coinsTaken >= 1 },
-    { img: 'mutlu', t: 'Harika! 🏰 Kale düğmesi kaleyi büyütmek için neler gerektiğini gösterir. Depoyu, evleri, kuleleri kur; krallığını adım adım büyüt!', tap: true, last: true },
+    { img: 'kararli', t: 'Fareler ara ara saldırır. Üstteki sayaç ne zaman geleceğini, kırmızı ok yönünü gösterir. İşte ilk saldırı! Yanlarına git, kılıcımı kendim sallarım.', until: () => g.kills >= 1 || tecrubeli(), go: true },
+    { img: 'mutlu', t: 'Düşen kılçıkları topla, tezgahın önündeki yeşil kareye bırak. Yavru kediler konserve öder.', until: () => g.delivered >= 1 || tecrubeli() },
+    { img: 'saskin', t: 'Sarı karedeki konserveleri al! Konserve, odun ve taşla her şeyi kurarsın.', until: () => g.coinsTaken >= 1 || tecrubeli() },
+    { img: 'mutlu', t: 'Şimdi yiyecek zamanı! İnşa › Gıda & Mutfak\'tan bir Tarla kur. Tarlaya dokunup havuç ya da marul ekebilirsin; çiftçi kedi kendisi hasat eder.', until: () => e().list('tarla').length > 0, glow: 'a-insa' },
+    { img: 'kararli', t: 'Ürünler depoya gider. Depo dolunca üretim durur! Alttaki Depo düğmesinden depoya bak, Depo binasına dokunup yükselt.', until: () => (e().depoLv || 1) >= 2, glow: 'a-depo' },
+    { img: 'mutlu', t: 'Fazla ürünü paraya çevirmek için Pazar kur (İnşa › Köy & Ticaret). At arabası ürünleri pazara götürüp konserveyle döner.', until: () => e().list('pazar').length > 0, glow: 'a-insa' },
+    { img: 'saskin', t: 'Pazar binasına dokun, bir ürün seçip sat. İpucu: herhangi bir malzeme simgesine dokunursan ne işe yaradığını ve nerede üretildiğini söylerim.', until: () => (st().carts || 0) + (st().trades || 0) > 0 },
+    { img: 'kararli', t: 'Kuleler fareleri kendiliğinden vurur. İnşa › Savaş\'tan en az 2 Yumakçı Kulesi kur.', until: () => e().list('kule').length >= 2, glow: 'a-insa' },
+    { img: 'mutlu', t: 'Krallığı büyütme zamanı! 🏰 Kale düğmesine bas: kaleyi büyütmek için hangi binaların ve kaynakların gerektiğini yazar. Hepsi ✅ olunca Kaleyi Yükselt!', until: () => (e().w.castle || 1) >= 2, glow: 'a-kale' },
+    { img: 'kararli', t: 'Artık ordu kurabilirsin. İnşa › Savaş\'tan Kışla kur.', until: () => e().list('kisla').length > 0, glow: 'a-insa' },
+    { img: 'kararli', t: 'Sol alttaki Ordu düğmesinden asker eğit. Askerler saldırıda kapılara koşar. Her düşmana iyi gelen asker farklıdır; saldırı uyarısındaki ipucuna bak.', until: () => e().armyCount() >= 3, glow: 'btn-ordu' },
+    { img: 'mutlu', t: 'Menü\'de görevler, siparişler, şans çarkı, aile ve daha fazlası var. Siparişleri teslim et, günlük görevleri bitir: güzel ödüller verir.', tap: true, glow: 'btn-anamenu' },
+    { img: 'mutlu', t: 'Eğitim bitti, artık gerçek bir kralsın! 👑 Takıldığın her sayfada sağ üstteki ? düğmesine bas; Menü › Oyun kılavuzu her şeyi anlatır. İyi oyunlar!', tap: true, last: true },
   ];
   let i = -1, waitTap = false;
   const box = $('anlatici');
   const show = () => {
     i++;
-    if (i >= steps.length) return end();
-    const s = steps[i];
+    while (i < steps.length && steps[i].until && steps[i].until()) i++; // bilinen adımları atla
+    if (i >= steps.length) return end(true);
+    const s = steps[i]; Save.update((u) => { u.tutorStep = i; });
     $('anl-img').src = `img/portre-${s.img}.jpg`; $('anl-txt').textContent = s.t; $('anl-devam').classList.toggle('hidden', !s.tap);
     box.classList.remove('hidden'); box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
-    g.paused = !!s.tap && !s.last; waitTap = !!s.tap;
+    g.paused = !!s.tap && !s.last; waitTap = !!s.tap; box.classList.toggle('bekle', !s.tap);
     document.querySelectorAll('.act-btn, .tab').forEach((b) => b.classList.toggle('parla', b.id === s.glow));
     if (s.go) { g.holdRaids = false; g.eco.w.raid.next = Date.now() + (RAID.warn + 2) * 1000; }
     if (s.paw) $('egitim').classList.remove('hidden');
     sfx.play('happy');
   };
-  const end = () => { tutor = null; clearInterval(timer); box.classList.add('hidden'); $('egitim').classList.add('hidden'); g.holdRaids = false; document.querySelectorAll('.act-btn, .tab').forEach((b) => b.classList.remove('parla')); g.paused = false; g.last = performance.now(); Save.update((u) => { u.tutorialDone = true; }); };
-  box.onclick = (e) => { if (e.target.id === 'anl-gec') return end(); if (waitTap) { g.paused = false; g.last = performance.now(); show(); } };
+  const end = (bitti) => { if (bitti === true || steps[i]?.last) Save.update((u) => { u.tutorFull = true; }); else setTimeout(() => ui.toast('🎓 Eğitimden çıktın', 'İstediğin zaman Menü › Eğitim\'den devam edebilirsin', 'img/portre-mutlu.jpg'), 400); tutor = null; clearInterval(timer); box.classList.add('hidden'); $('egitim').classList.add('hidden'); g.holdRaids = false; document.querySelectorAll('.act-btn, .tab').forEach((b) => b.classList.remove('parla')); g.paused = false; g.last = performance.now(); Save.update((u) => { u.tutorialDone = true; }); };
+  box.onclick = (e) => { if (e.target.id === 'anl-gec') return end(false); if (waitTap) { g.paused = false; g.last = performance.now(); show(); } };
   const timer = setInterval(() => { const s = steps[i]; if (s && s.until && s.until()) show(); }, 250);
   tutor = { end };
   g.holdRaids = true;
+  if (devam) { const k = Save.user?.tutorStep; if (k > 0 && k < steps.length) i = k - 1; }
   show();
 }
 
