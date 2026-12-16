@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="icon" href="img/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/style.css?v=50">
+<link rel="stylesheet" href="css/style.css?v=51">
 <script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
 </head>
 <body>
@@ -23,7 +23,7 @@
   <div class="hud-left">
     <button id="btn-menu" class="round-btn" aria-label="Duraklat"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button>
     <div id="seviye" class="seviye" title="Krallık seviyesi"><b id="lvl">1</b><div class="xp"><i id="xp-bar"></i></div></div>
-    <div class="nufus" title="İşçiler (çalışan/toplam)"><img src="img/i-isci.png" alt=""><b id="pop">0/0</b></div>
+    <div class="nufus" id="nufus" role="button" title="İşçiler (çalışan/toplam)"><img src="img/i-isci.png" alt=""><b id="pop">0/0</b></div>
     <button id="hedef" class="hedef-cubuk hidden" aria-label="Sıradaki kale hedefi"><span>🏰</span><div><small id="hedef-ad">Tahta Kale</small><div class="bar"><i id="hedef-bar"></i></div></div><b id="hedef-p">0%</b></button>
   </div>
   <button id="gorev" class="gorev hidden"></button>
@@ -38,6 +38,8 @@
     <div class="counter sm"><img src="img/r-odun.png" alt=""><b id="r-odun">0</b></div>
     <div class="counter sm"><img src="img/r-tas.png" alt=""><b id="r-tas">0</b></div>
     <div class="counter sm"><img src="img/kilcik.png" alt=""><b id="kilcik">0</b><small id="kilcik-max">/12</small></div>
+    <div class="counter sm hidden" id="c-demir"><img src="img/r-demir.png" alt=""><b id="r-demir">0</b></div>
+    <div class="counter sm hidden" id="c-kristal"><img src="img/r-kristal.png" alt=""><b id="r-kristal">0</b></div>
   </div>
   <div class="hud-zoom">
     <button id="btn-tuccar" class="round-btn gunluk hidden" aria-label="Gezgin tüccar"><img src="img/i-tuccar.jpg" alt=""></button>
@@ -62,7 +64,7 @@
   <div id="banner" class="banner hidden"></div>
   <div id="gelis" class="gelis hidden"></div>
 </div>
-<div id="sheet" class="sheet hidden"><div class="sheet-head"><h3 id="sh-title"></h3><button id="sh-x" aria-label="Kapat">✕</button></div><div id="sh-body"></div></div>
+<div id="sheet" class="sheet hidden"><div class="sheet-head"><button id="sh-back" class="hidden" aria-label="Geri">‹</button><h3 id="sh-title"></h3><button id="sh-x" aria-label="Kapat">✕</button></div><div id="sh-body"></div></div>
 <div id="vinyet" class="hidden"></div>
 <div id="fx-layer"></div>
 <div id="joy" class="joy idle hidden"><div class="joy-knob"></div></div>
@@ -129,6 +131,6 @@
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script type="module" src="src/main.js?v=50"></script>
+<script type="module" src="src/main.js?v=51"></script>
 </body>
 </html>

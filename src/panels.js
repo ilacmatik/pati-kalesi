@@ -1,9 +1,9 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld } from './economy.js?v=50';
-import { onlineOn, loadBoard, sendGift, giftSentToday } from './online.js?v=50';
-import { POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=50';
-import { LV, castleName, castleImg } from './levels.js?v=50';
-import { fmtTime } from './economy.js?v=50';
+import { newWorld } from './economy.js?v=51';
+import { onlineOn, loadBoard, sendGift, giftSentToday } from './online.js?v=51';
+import { POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=51';
+import { LV, castleName, castleImg } from './levels.js?v=51';
+import { fmtTime } from './economy.js?v=51';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'iksir', 'banka', 'anit', 'liman', 'kmaden'];
@@ -30,7 +30,7 @@ export class Panels {
   constructor(game, sfx) {
     this.g = game; this.sfx = sfx; this.cur = null;
     this.el = $('sheet'); this.body = $('sh-body');
-    $('sh-x').onclick = () => this.close();
+    $('sh-x').onclick = () => this.close(); $('sh-back').onclick = () => this.back();
     this.body.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) this.act(b.dataset.act, b.dataset.arg); });
     // elle miktar kutuları (pazar ve at arabası)
     this.body.addEventListener('input', (e) => {
@@ -44,12 +44,14 @@ export class Panels {
     setInterval(() => { if (this.cur && !this._typing && !this.el.classList.contains('hidden')) this.render(); }, 500);
   }
   get eco() { return this.g.eco; }
-  open(kind, arg) { if (kind === 'siralama') this._board = null; if (kind === 'insa') this.insaTab = arg === 'yuksel' ? 'yuksel' : 'yeni'; this.cur = { kind, arg }; document.body.classList.add('panel-acik'); this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.body.scrollTop = 0; this.render(); this.sfx.play('pop');
+  open(kind, arg, back) { if (!back) { if (this.cur && this.cur.kind !== kind) (this.stack ??= []).push(this.cur); else if (!this.cur) this.stack = []; } if (kind === 'siralama') this._board = null; if (kind === 'insa') this.insaTab = arg === 'yuksel' ? 'yuksel' : 'yeni'; this.cur = { kind, arg }; document.body.classList.add('panel-acik'); this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.body.scrollTop = 0; this.render(); this.sfx.play('pop');
     if (kind === 'insa' && arg) setTimeout(() => document.getElementById('ins-' + arg)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 280); }
-  close() { this.cur = null; document.body.classList.remove('panel-acik'); this.el.classList.add('hidden'); }
+  back() { const p = this.stack?.pop(); if (p) this.open(p.kind, p.arg, true); else this.close(); }
+  close() { this.cur = null; this.stack = []; document.body.classList.remove('panel-acik'); this.el.classList.add('hidden'); }
   cost(c, mult = 1) {
     return Object.entries(c).map(([k, v]) => { const n = Math.ceil(v * mult), ok = (this.eco.res[k] || 0) >= n; return `<span class="cost ${ok ? '' : 'eksik'}"><img src="${RES[k].img}">${n}</span>`; }).join('') || '<span class="cost">Bedava</span>';
   }
+  odulYazi(r) { return Object.entries(r || {}).filter(([, v]) => v).map(([k, v]) => k === 'anahtar' ? `${v} 🗝 anahtar (Karakterler'de sandık açar)` : k === 'parca' ? `${v} kahraman parçası` : `${v} ${(ITEMS[k] || RES[k])?.ad?.toLowerCase() || k}`).join(', '); }
   odul(r) {
     return Object.entries(r).map(([k, v]) => {
       if (k.startsWith('p:')) { const H = HEROES[k.slice(2)]; return `<span class="cost"><img class="yuv" src="${H.img}">${v} parça</span>`; }
@@ -78,7 +80,7 @@ export class Panels {
     else if (c.kind === 'cark') [title, html] = this.vCark();
     else if (c.kind === 'karakter') [title, html] = c.arg ? this.vKarakter(c.arg) : this.vKarakterler();
     else if (c.kind === 'bina') { const b = this.eco.byId(+c.arg); if (!b) return this.close(); [title, html] = this.vBina(b.id); }
-    $('sh-title').textContent = title;
+    $('sh-title').textContent = title; $('sh-back').classList.toggle('hidden', !this.stack?.length);
     if (html !== this._last) {
       // aynı paneldeyken sadece değişen yazı/özellikleri güncelle: görseller yeniden yüklenmez, ekran yanıp sönmez
       const same = this._key === c.kind + ':' + c.arg;
@@ -108,9 +110,9 @@ export class Panels {
     }).join('');
     // yükseltilebilir binalar: önce şimdi yükseltilebilenler, sonra en yakın olanlar
     const ups = e.w.bld.filter((b) => b.lv >= 1 && b.t !== 'kule' || (b.t === 'kule' && b.lv >= 1)).map((b) => ({ b, c: e.canUpgrade(b), L: b.lv < e.maxLv(b.t) ? LV.info(b.t, b.lv + 1) : null }))
-      .filter((x) => x.L && !x.b.until).sort((a, c) => (c.c.ok - a.c.ok) || (a.b.lv - c.b.lv));
+      .filter((x) => x.L || x.b.until).sort((a, c) => (c.c.ok - a.c.ok) || (a.b.lv - c.b.lv));
     const nOk = ups.filter((x) => x.c.ok).length, tab = this.insaTab || 'yeni';
-    const upRows = ups.map(({ b, c, L }) => `<div class="up-row ${c.ok ? 'hazir' : ''}"><img src="${B[b.t].img}" alt=""><div><b>${B[b.t].ad}</b><small>Seviye ${b.lv} → ${b.lv + 1} · ${fmtTime(L.time)}</small>
+    const upRows = ups.map(({ b, c, L }) => b.until ? `<div class="up-row"><img src="${B[b.t].img}" alt=""><div><b>${B[b.t].ad}</b><small>🔨 Seviye ${b.lv + 1} yapılıyor · ${fmtTime((b.until - Date.now()) / 1000)} kaldı</small></div><div class="up-btns"><button class="btn kucuk2 ikincil" data-act="git-bina" data-arg="${b.id}" aria-label="Binaya git">Git</button></div></div>` : `<div class="up-row ${c.ok ? 'hazir' : ''}"><img src="${B[b.t].img}" alt=""><div><b>${B[b.t].ad}</b><small>Seviye ${b.lv} → ${b.lv + 1} · ${fmtTime(L.time)}</small>
         <div class="costs">${this.cost(L.cost)}</div>${c.ok ? '' : `<small class="why">${c.why}</small>`}</div>
         <div class="up-btns"><button class="btn kucuk2 ikincil" data-act="git-bina" data-arg="${b.id}" aria-label="Binaya git">Git</button>${c.ok ? `<button class="btn kucuk2" data-act="yukselt" data-arg="${b.id}">⬆ Yükselt</button>` : ''}</div></div>`).join('');
     const tabs = `<div class="sekme"><button class="${tab === 'yeni' ? 'secili' : ''}" data-act="insa-tab" data-arg="yeni">🔨 Yeni bina</button><button class="${tab === 'yuksel' ? 'secili' : ''}" data-act="insa-tab" data-arg="yuksel">⬆ Yükselt${nOk ? ` <i>${nOk}</i>` : ''}</button></div>`;
@@ -146,7 +148,7 @@ export class Panels {
       h += `<div class="sec"><b>Ekin</b>${c ? `<div class="row"><img src="${RES[c.k].img}"><span>${RES[c.k].ad}: ${ready ? '<b>hazır!</b>' : fmtTime((c.at + ct.time * 1000 - now) / 1000)}</span>${ready && !(b.w > 0) ? `<button class="btn" data-act="hasat" data-arg="${id}">Hasat</button>` : ''}</div>` : ''}
         <div class="row">${Object.entries(d.crops).map(([k, v]) => `<button class="btn ${c?.k === k ? 'secili' : 'ikincil'}" data-act="ek" data-arg="${id}:${k}"><img src="${RES[k].img}">${RES[k].ad} · ${fmtTime(v.time)} · ${LV.yield(k, b.lv)} adet</button>`).join('')}</div>
         <small>${b.w > 0 ? 'Çiftçi kedi kendisi hasat edip yeniden eker.' : 'Çiftçi yoksa hasadı sen yaparsın.'}</small>
-        ${(() => { const full = Object.keys(d.crops).filter((k) => e.res[k] >= e.cap); return full.length ? `<div class="uyari-kutu"><b>⚠ Depoda ${full.map((k) => RES[k].ad.toLowerCase()).join(' ve ')} dolu (${e.cap}/${e.cap})</b><small>Ambar da dolunca tarla durur, ekin olgun halde bekler. Fazlasını Pazar'da sat, at arabasıyla gönder, asker eğitip harca ya da Depo'yu yükselt.</small>${e.done('pazar').length ? `<button class="btn kucuk2" data-act="pazara" data-arg="${full[0]}">Pazar'a git</button>` : ''}</div>` : ''; })()}
+        ${(() => { const full = Object.keys(d.crops).filter((k) => e.res[k] >= e.capOf(k)); return full.length ? `<div class="uyari-kutu"><b>⚠ Depoda ${full.map((k) => RES[k].ad.toLowerCase()).join(' ve ')} dolu (${e.capOf(full[0])}/${e.capOf(full[0])})</b><small>Ambar da dolunca tarla durur, ekin olgun halde bekler. Fazlasını Pazar'da sat, at arabasıyla gönder, asker eğitip harca ya da Depo'yu yükselt.</small>${e.done('pazar').length ? `<button class="btn kucuk2" data-act="pazara" data-arg="${full[0]}">Pazar'a git</button>` : ''}</div>` : ''; })()}
         ${e.stock(b) ? `<div class="row"><span>Ambarda: <b>${e.stock(b)}/${e.bufCap(b)}</b></span><button class="btn" data-act="topla" data-arg="${id}">Topla</button></div>` : ''}</div>`;
     }
     if (d.craft) {
@@ -211,7 +213,7 @@ export class Panels {
           <button class="btn kucuk2" data-act="gemi" data-arg="${id}" ${S || !e.canAfford(I.cost) ? 'disabled' : ''}>Yola çıkar</button></div></div>`).join('')}</div></div>`;
     }
     if (b.t === 'depo') {
-      h += `<div class="sec"><b>Depoda (her biri en çok ${e.cap})</b><div class="grid">${['odun', 'tas', 'demir', ...GOODS].map((k) => `<span class="cost ${e.res[k] >= e.cap ? 'eksik' : ''}"><img src="${RES[k].img}">${Math.floor(e.res[k])}</span>`).join('')}</div>
+      h += `<div class="sec"><b>Depoda</b><div class="grid depo-grid">${['odun', 'tas', 'demir', ...GOODS, 'kristal'].filter((k) => k !== 'kristal' || e.res.kristal > 0 || e.w.castle >= 11).map((k) => `<span class="cost ${(e.res[k] || 0) >= e.capOf(k) ? 'eksik' : ''}"><img src="${RES[k].img}">${Math.floor(e.res[k] || 0)}<small>/${e.capOf(k)}</small></span>`).join('')}</div><small>Her ürünün raf yeri farklı: hammaddeye çok, kek ve börek gibi işlenmiş ürünlere az yer var.</small>
         <small>Kral sırtında en çok <b>${e.carry}</b> kılçık taşır. Depoyu yükseltince ikisi de artar.</small></div>
         <div class="sec"><b>Ne işe yarar?</b><div class="takas">${['odun', 'tas', 'demir', ...GOODS, 'kristal'].map((k) => { const f = RES[k].from, fb = f && e.done(f)[0];
           return `<div class="tk"><img src="${RES[k].img}"><span><b>${RES[k].ad}</b><small>${RES[k].use}</small></span>${f ? (fb ? `<button class="btn kucuk2 ikincil" data-act="git-bina" data-arg="${fb.id}">${B[f].ad}</button>` : `<button class="btn kucuk2 ikincil" data-act="ac-menu" data-arg="insa:${f}">Kur</button>`) : ''}</div>`; }).join('')}</div>
@@ -509,7 +511,7 @@ export class Panels {
       ['gunluk', 'img/i-gunluk.png', 'Günlük görevler', A['btn-gunluk'] ? 'Ödül hazır' : 'Her gün yenilenir', A['btn-gunluk'], e.dailyClaimable(now)],
       ['etkinlik', 'img/i-etkinlik.png', 'Etkinlik', `${e.event.ad || 'Haftanın etkinliği'}`, A['btn-etkinlik']],
       ['av:', 'img/i-av.png', 'Canavar avı', 'Ordunla canavar avla', false],
-      ['karakter:', 'img/i-kahraman.png', 'Karakterler', A['btn-kahraman'] ? 'Yükseltme var ▲' : 'Kahramanlar ve aksesuarlar', A['btn-kahraman']],
+      ['karakter:', 'img/i-kahraman.png', 'Karakterler', e.item('anahtar') ? `🗝 ${e.item('anahtar')} anahtar: sandık aç!` : A['btn-kahraman'] ? 'Yükseltme var ▲' : 'Kahramanlar ve aksesuarlar', A['btn-kahraman'] || e.item('anahtar') > 0, e.item('anahtar') || undefined],
       ['sefer', 'img/i-ordu.png', 'Ordu ve sefer', A['btn-ordu'] ? 'Terfi var ▲' : 'Asker eğit, sefere çık', A['btn-ordu']],
       ['siralama', 'img/i-siralama.png', 'Aile sıralaması', 'Kim en güçlü krallık? Hediye gönder', false],
       ['kule', 'img/i-kule.png', 'Sonsuz Kule', `Rekor: ${e.tower.best}. kat · ${e.towerTries(now)} hak`, e.towerTries(now) > 0 && e.armyCount(e.army) > 0, e.towerTries(now) || undefined],
@@ -627,7 +629,7 @@ export class Panels {
     else if (a === 'ek') { const [id, k] = arg.split(':'); const b = e.byId(+id); if (!b.crop || e.cropReady(b, now) || confirm('Ekili ürün sökülsün mü?')) { if (b.crop && e.cropReady(b, now)) e.harvest(b, now); e.plant(b, k, now); this.sfx.play('drop'); } }
     else if (a === 'yap') { const [id, k] = arg.split(':'); const r = e.craft(e.byId(+id), k, now); if (r.ok) this.sfx.play('drop'); }
     else if (a === 'al' || a === 'sat') { const [k, n] = arg.split(':'); const r = e.tradeN(k, a === 'al', +n, now); if (r.ok) { this.sfx.play('coin'); g.hud(true); g.ui.toast(`${a === 'al' ? 'Alındı' : 'Satıldı'}: ${r.n} ${RES[k].ad.toLowerCase()}`, `${a === 'al' ? '−' : '+'}${r.money} konserve${r.short ? ' · kalanına yetmedi' : ''}`, RES[k].img); } else g.ui.toast(r.why, '', RES[k].img); }
-    else if (a === 'sip-ver') { const r = e.deliver(+arg, now); if (r.ok) { this.sfx.play('levelup'); const C = CUSTOMERS.find((c) => c.id === r.o.c); g.flyIcons('konserve', g.king.pos.clone().setY(1.5), r.o.r.konserve); g.ui.toast(`${C?.ad || 'Müşteri'} çok mutlu!`, `+${r.o.r.konserve} konserve, +${r.o.xp} XP${r.got ? ' + sürpriz ödül!' : ''}`, C?.img); g.handleEvents(); g.hud(true); g.ui.save?.(); } }
+    else if (a === 'sip-ver') { const r = e.deliver(+arg, now); if (r.ok) { this.sfx.play('levelup'); const C = CUSTOMERS.find((c) => c.id === r.o.c); g.flyIcons('konserve', g.king.pos.clone().setY(1.5), r.o.r.konserve); g.ui.toast(`${C?.ad || 'Müşteri'} çok mutlu!`, `+${r.o.r.konserve} konserve, +${r.o.xp} XP${r.got ? ' · Sürpriz: ' + this.odulYazi(r.got) : ''}`, C?.img); g.handleEvents(); g.hud(true); g.ui.save?.(); } }
     else if (a === 'mektup') { const r = e.deliverLetter(now); if (r.ok) { this.sfx.play('win'); g.ui.toast('Saray çok memnun!', `+${r.L.r.konserve} konserve, 2 anahtar, 4 parça, 1 sa hızlandırma`, 'img/z-posta.jpg'); g.hud(true); g.ui.save?.(); } else g.ui.toast(r.why); }
     else if (a === 'sip-sil') { e.trashOrder(+arg, now); this.sfx.play('drop'); }
     else if (a === 'cevir') {

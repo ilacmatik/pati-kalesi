@@ -1,13 +1,13 @@
 // Pati Kalesi — oyun döngüsü
 import * as THREE from 'three';
-import * as M from './models.js?v=50';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=50';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=50';
-import { ENEMY, RAID, REGIONS } from './data.js?v=50';
-import { Kingdom } from './kingdom.js?v=50';
-import { Gather } from './gather.js?v=50';
-import { Army } from './army.js?v=50';
-import { Visitors } from './visitors.js?v=50';
+import * as M from './models.js?v=51';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=51';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=51';
+import { ENEMY, RAID, REGIONS } from './data.js?v=51';
+import { Kingdom } from './kingdom.js?v=51';
+import { Gather } from './gather.js?v=51';
+import { Army } from './army.js?v=51';
+import { Visitors } from './visitors.js?v=51';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -350,7 +350,7 @@ export class Game {
       if (m.state === 'atk' && !atGate) m.state = 'walk';
       const nearGate = TP && m.pi >= pts.length - 3 && dn < 4 && Math.abs(dtg) < GATE_HALF + 2.5;
       if (nearGate && TP.dps) { m.trapAcc = (m.trapAcc || 0) + TP.dps * dt; if (m.trapAcc >= 3) { const d0 = Math.floor(m.trapAcc); m.trapAcc -= d0; if (this.hurt(m, d0, V(g.cx, 0, g.cz), false, .05)) continue; } }
-      if (m.state === 'walk' && !this.over) { const sp0 = st.speed * (nearGate ? 1 - TP.slow : 1); vx = dx / d * sp0; vz = dz / d * sp0; if (d < .15) vx = vz = 0; }
+      if (m.state === 'walk' && !this.over) { const sp0 = st.speed * (nearGate ? 1 - TP.slow : 1) * (m.slowF || 1); vx = dx / d * sp0; vz = dz / d * sp0; if (d < .15) vx = vz = 0; }
       for (const o of this.mice) {
         if (o === m || o.dead) continue;
         const ox = m.pos.x - o.pos.x, oz = m.pos.z - o.pos.z, od = Math.hypot(ox, oz), mm = m.r + o.r + .08;
@@ -426,7 +426,7 @@ export class Game {
     if (m.st.armor && kbScale < 1) dmg = Math.max(1, Math.round(dmg * m.st.armor));
     m.hp -= dmg; m.flash = .09; m.squash = .18;
     const dx = m.pos.x - from.x, dz = m.pos.z - from.z, d = Math.hypot(dx, dz) || 1;
-    const kb = (crit ? 6.5 : 4.6) * kbScale * m.st.kb; m.vel.x += dx / d * kb; m.vel.z += dz / d * kb;
+    const kb = (crit ? 6.5 : 4.6) * kbScale * m.st.kb * (m.boss ? .12 : 1); m.vel.x += dx / d * kb; m.vel.z += dz / d * kb;
     const hp = V(m.pos.x - dx / d * .2, .65 * m.s0, m.pos.z - dz / d * .2);
     this.sparks.emit(hp, { count: crit ? 14 : 8, color: crit ? 0xffe27a : 0xffffff, speed: crit ? 7 : 5, life: .25, size: .16, gravity: 3, drag: 5, up: .3, dir: { x: dx / d * 1.2, z: dz / d * 1.2, y: 0 } });
     this.floaters.spawn(String(dmg), V(m.pos.x, 1.15 * Math.max(1, m.s0 * .9), m.pos.z), crit ? 'crit' : '');
@@ -840,7 +840,8 @@ export class Game {
     c.textContent = this.stack.length; $('kilcik-max').textContent = '/' + this.carry;
     c.parentElement.classList.toggle('full', this.stack.length >= this.carry);
     if (!e) return;
-    for (const r of ['odun', 'tas']) { const el = $('r-' + r), v = Math.floor(e.res[r]), t = kisa(v); if (el.textContent !== t) el.textContent = t; el.parentElement.classList.toggle('full', v >= e.cap); }
+    for (const r of ['demir', 'kristal']) { const on = (e.res[r] || 0) > 0; $('c-' + r).classList.toggle('hidden', !on); if (on) { const t = kisa(Math.floor(e.res[r])); if ($('r-' + r).textContent !== t) $('r-' + r).textContent = t; } }
+    for (const r of ['odun', 'tas']) { const el = $('r-' + r), v = Math.floor(e.res[r]), t = kisa(v); if (el.textContent !== t) el.textContent = t; el.parentElement.classList.toggle('full', v >= e.capOf(r)); }
     $('lvl').textContent = e.w.lvl; $('xp-bar').style.width = Math.min(100, e.w.xp / (50 + e.w.lvl * 40) * 100) + '%';
     $('pop').textContent = `${e.used}/${e.pop}`;
     this.questHud();

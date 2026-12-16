@@ -1,13 +1,13 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=50';
-import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=50';
-import { LV, castleName, castleImg, era } from './levels.js?v=50';
-import { ERAS } from './data.js?v=50';
-import { Economy, newWorld, fmtTime } from './economy.js?v=50';
-import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=50';
-import { LEVELS, GATE_HALF } from './world.js?v=50';
+import * as M from './models.js?v=51';
+import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=51';
+import { LV, castleName, castleImg, era } from './levels.js?v=51';
+import { ERAS } from './data.js?v=51';
+import { Economy, newWorld, fmtTime } from './economy.js?v=51';
+import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=51';
+import { LEVELS, GATE_HALF } from './world.js?v=51';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -218,7 +218,7 @@ export const Kingdom = {
     const tg = (id, on) => { const el = document.getElementById(id); if (el && el.classList.contains('yukselt') !== on) el.classList.toggle('yukselt', on); };
     tg('a-kale', e.canAgeUp().ok); tg('btn-kahraman', e.anyCharUp()); tg('btn-ordu', e.anyRankUp());
     // bir mal depoda yeni dolduysa bir kez haber ver
-    const full = new Set(['odun', 'tas', 'demir', ...GOODS].filter((k) => (e.res[k] || 0) >= e.cap));
+    const full = new Set(['odun', 'tas', 'demir', ...GOODS].filter((k) => (e.res[k] || 0) >= e.capOf(k)));
     if (this._fullSet) for (const k of full) if (!this._fullSet.has(k)) this.ui.toast(`${RES[k].ad} deposu doldu`, 'Üretim durur · dokun, Pazar\'da sat', RES[k].img, () => this.openSell(k));
     this._fullSet = full;
   },
@@ -423,10 +423,10 @@ export const Kingdom = {
         html = `<div class="bb-bar"><i style="width:${k * 100}%"></i></div><span>${fmtTime((b.until - now) / 1000)}</span>`; cls = 'insa';
       } else if (b.lv >= 1) {
         const st = eco.stock(b), d = B[b.t];
-        if (d.farm && !(b.w > 0) && eco.cropReady(b, now)) { const full = eco.res[b.crop.k] >= eco.cap; html = `<img src="${RES[b.crop.k].img}"><b>${full ? 'Depo dolu · Sat' : 'Hasat'}</b>`; cls = full ? 'uyari depodolu' : 'hazir'; }
+        if (d.farm && !(b.w > 0) && eco.cropReady(b, now)) { const full = eco.res[b.crop.k] >= eco.capOf(b.crop.k); html = `<img src="${RES[b.crop.k].img}"><b>${full ? 'Depo dolu · Sat' : 'Hasat'}</b>`; cls = full ? 'uyari depodolu' : 'hazir'; }
         else if (st >= 1) {
           const k = b.bag ? Object.keys(b.bag).find((q) => b.bag[q] >= 1) : d.prod?.res;
-          if (eco.res[k] >= eco.cap) { html = `<img src="${RES[k].img}"><b>Depo dolu · Sat</b>`; cls = 'uyari depodolu'; }
+          if (eco.res[k] >= eco.capOf(k)) { html = `<img src="${RES[k].img}"><b>Depo dolu · Sat</b>`; cls = 'uyari depodolu'; }
           else { html = `<img src="${RES[k].img}"><b>${st}</b>`; cls = st >= eco.bufCap(b) ? 'hazir dolu' : 'hazir'; }
         } else if (d.worker && !(b.w > 0)) { html = '<img src="img/i-isci.png"><b>İşçi yok</b>'; cls = 'uyari'; }
         else if (d.market && b.cart) { html = `<img src="img/r-saat.png"><span>${fmtTime((b.cart.until - now) / 1000)}</span>`; }
@@ -453,10 +453,10 @@ export const Kingdom = {
     const eco = this.eco, b = eco.byId(id), now = Date.now(); if (!b) return;
     this.sfx.unlock();
     if (quick && b.lv >= 1 && !b.until) {
-      if (B[b.t].farm && !(b.w > 0) && eco.cropReady(b, now)) { if (eco.res[b.crop.k] >= eco.cap) { this.openSell(b.crop.k); return; } eco.harvest(b, now); this.handleEvents(); return; }
+      if (B[b.t].farm && !(b.w > 0) && eco.cropReady(b, now)) { if (eco.res[b.crop.k] >= eco.capOf(b.crop.k)) { this.openSell(b.crop.k); return; } eco.harvest(b, now); this.handleEvents(); return; }
       if (eco.stock(b) >= 1) {
         const k = b.bag ? Object.keys(b.bag).find((q) => b.bag[q] >= 1) : B[b.t].prod?.res;
-        if (k && eco.res[k] >= eco.cap) { this.openSell(k); return; } // depo dolu: toplamak işe yaramaz, satmaya yönlendir
+        if (k && eco.res[k] >= eco.capOf(k)) { this.openSell(k); return; } // depo dolu: toplamak işe yaramaz, satmaya yönlendir
         eco.collectAny(b); this.handleEvents(); return;
       }
       if (B[b.t].market && !b.cart && eco.cartLoad()?.value) { eco.sendCart(now); this.handleEvents(); this.ui.toast('Araba yola çıktı!', `${eco.done('pazar')[0].cart.value} konserve getirecek`); return; }

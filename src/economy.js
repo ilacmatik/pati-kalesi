@@ -1,8 +1,8 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS } from './data.js?v=50';
-import { LV, castleName, castleStep, maxKule } from './levels.js?v=50';
-import { Extras } from './extras.js?v=50';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS } from './data.js?v=51';
+import { LV, castleName, castleStep, maxKule } from './levels.js?v=51';
+import { Extras } from './extras.js?v=51';
 
 const STAR_NEED_1 = 10;
 const OFFLINE_MAX = 8 * 3600e3;
@@ -19,6 +19,7 @@ export function newWorld(now) {
   };
 }
 
+export const CAPM = { odun: 1.5, tas: 1.5, demir: .6, havuc: 1, marul: 1, balik: 1, sut: .8, peynir: .5, yogurt: .5, kek: .3, borek: .3, kristal: .3 };
 export class Economy {
   constructor(world, now = Date.now()) {
     this.w = world || newWorld(now);
@@ -34,6 +35,8 @@ export class Economy {
   done(t) { return this.list(t).filter((b) => b.lv >= 1); }
   get depoLv() { return Math.max(1, ...this.list('depo').map((b) => b.lv)); }
   get cap() { return Math.round(LV.cap(this.depoLv) * (1 + this.tech('depo'))); }
+  // her ürünün kendi raf yeri: hammadde bol yer kaplar, işlenmiş ürün az
+  capOf(k) { return Math.round(this.cap * (CAPM[k] ?? 1) / 10) * 10; }
   get carry() { return LV.carry(this.depoLv) + this.kingGear('tac'); }
   get pop() { return this.done('kedievi').reduce((s, b) => s + LV.pop(b.lv), 0); }
   tech(id) { return ((this.w.tech || {})[id] || 0) * RESEARCH[id].per + (this.perkTech ? this.perkTech(id) : 0); }
@@ -52,7 +55,7 @@ export class Economy {
   pay(cost) { for (const [k, v] of Object.entries(cost)) this.res[k] -= v; }
   add(k, n, gift) {
     if (n <= 0) return 0;
-    const room = k === 'konserve' ? Infinity : Math.max(0, this.cap - (this.res[k] || 0));
+    const room = k === 'konserve' ? Infinity : Math.max(0, this.capOf(k) - (this.res[k] || 0));
     const a = Math.min(n, room);
     this.res[k] = (this.res[k] || 0) + a;
     if (k !== 'konserve' && a > 0 && !gift) { const g = (this.w.stats.got ??= {}); g[k] = (g[k] || 0) + a; this._evAcc = (this._evAcc || 0) + a; if (this._evAcc >= 10) { this.evPts('toplama', Math.floor(this._evAcc / 10)); this._evAcc %= 10; } }
@@ -185,14 +188,17 @@ export class Economy {
     this.gainXp(10 + b.lv * 8);
     if (B[b.t].worker && this.free > 0 && (b.w || 0) < this.slotsOf(b)) b.w = (b.w || 0) + 1;
     if (B[b.t].farm && !b.crop) this.plant(b, 'havuc', now);
-    if (b.t === 'kedievi') this.autoAssign();
+    this.autoAssign();
     this.emit('done', { b });
   }
+  // boştaki işçiler: önce her binaya 1, sonra üretim binalarına sırayla dağıtılır (her işçi üretimi hızlandırır)
   autoAssign() {
-    for (const b of this.w.bld) {
-      if (!B[b.t].worker || b.lv < 1) continue;
-      while (this.free > 0 && (b.w || 0) < this.slotsOf(b) && !(b.w > 0)) b.w = (b.w || 0) + 1;
-    }
+    const L = this.w.bld.filter((b) => B[b.t].worker && b.lv >= 1 && !b.until);
+    for (const b of L) if (this.free > 0 && !(b.w > 0) && this.slotsOf(b) > 0) b.w = 1;
+    const P = L.filter((b) => B[b.t].prod); let moved = 0, go = true;
+    while (this.free > 0 && go) { go = false; for (const b of P) if (this.free > 0 && (b.w || 0) < this.slotsOf(b)) { b.w++; moved++; go = true; } }
+    if (moved) for (const b of P) this.emit('workers', { b });
+    return moved;
   }
   setWorkers(b, n) {
     n = Math.max(0, Math.min(n, this.slotsOf(b)));
@@ -263,11 +269,14 @@ export class Economy {
   // ihtiyaç kadar ürün depoda kalsın: arabaya sadece fazlası biner
   keep(k) {
     const army = ['kisla', 'okcu', 'topcu'].some((t) => this.done(t).length);
-    if (k === 'havuc' || k === 'marul' || k === 'balik') return army || (k === 'balik' && this.done('revir').length) ? 30 : 0;
-    if (k === 'sut') return this.done('suthane').length ? 20 : 0;
-    if (k === 'peynir') return this.done('akademi').length ? 30 : 0;
-    if (k === 'yogurt') return army ? 20 : 0;
-    return 0;
+    const ord0 = Object.values(this.w.orders || {}).reduce((a, o) => a + (o?.items?.[k] || 0), 0);
+    if (k === 'havuc' || k === 'marul' || k === 'balik') return Math.max(ord0, army || (k === 'balik' && this.done('revir').length) ? 30 : 0);
+    if (k === 'sut') return Math.max(ord0, this.done('suthane').length || this.done('firin').length ? 20 : 0);
+    const ord = Object.values(this.w.orders || {}).reduce((a, o) => a + (o?.items?.[k] || 0), 0) + (this.w.mektup?.items?.[k] || 0);
+    if (k === 'kek' || k === 'borek') return Infinity; // fırın ürünleri sadece elle satılır
+    if (k === 'peynir') return Math.max(ord, this.done('akademi').length ? 30 : 0, Math.ceil((this.res[k] || 0) * .5));
+    if (k === 'yogurt') return Math.max(ord, army ? 20 : 0, Math.ceil((this.res[k] || 0) * .5));
+    return ord;
   }
   // ---------- takas (AoE pazarı) ----------
   mkt(k, now) {
@@ -283,7 +292,7 @@ export class Economy {
     const p = this.mkt(k, now), n = MKT.lot;
     if (buy) {
       if (this.res.konserve < p.buy) return { ok: false, why: 'Konserve yetmiyor', cost: true };
-      if (this.res[k] + n > this.cap) return { ok: false, why: 'Depo dolu' };
+      if (this.res[k] + n > this.capOf(k)) return { ok: false, why: 'Depo dolu' };
       this.res.konserve -= p.buy; this.res[k] += n;
     } else {
       if (this.res[k] < n) return { ok: false, why: `${n} ${RES[k].ad.toLowerCase()} yok` };
@@ -306,7 +315,7 @@ export class Economy {
   // alınabilecek / satılabilecek en çok adet
   tradeMax(k, buy, now) {
     if (!buy) return Math.floor((this.res[k] || 0) / MKT.lot) * MKT.lot;
-    let n = Math.floor(Math.max(0, this.cap - (this.res[k] || 0)) / MKT.lot) * MKT.lot;
+    let n = Math.floor(Math.max(0, this.capOf(k) - (this.res[k] || 0)) / MKT.lot) * MKT.lot;
     while (n > 0 && this.quote(k, true, n, now).total > this.res.konserve) n -= MKT.lot;
     return n;
   }

@@ -1,14 +1,14 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=50';
-import { Panels } from './panels.js?v=50';
-import { RAID, ENEMY } from './data.js?v=50';
-import { castleName } from './levels.js?v=50';
-import { fmtTime } from './economy.js?v=50';
-import { Sfx } from './audio.js?v=50';
-import { Save } from './save.js?v=50';
-import { startOnline } from './online.js?v=50';
+import { Game } from './game.js?v=51';
+import { Panels } from './panels.js?v=51';
+import { RAID, ENEMY } from './data.js?v=51';
+import { castleName } from './levels.js?v=51';
+import { fmtTime } from './economy.js?v=51';
+import { Sfx } from './audio.js?v=51';
+import { Save } from './save.js?v=51';
+import { startOnline } from './online.js?v=51';
 
-export const SURUM = 'v50';
+export const SURUM = 'v51';
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -57,7 +57,7 @@ const ui = {
     const el = $('gelis'); clearTimeout(ui._gt);
     const main = list[0], rest = list.slice(1, 4);
     el.innerHTML = `<div class="gelis-sahne">${rest.map((q, i) => `<img class="yan y${i}" src="img/g-${q.k}.webp" alt="">`).join('')}<img class="ana" src="img/g-${main.k}.webp" alt=""></div>
-      <b>${title}</b><small>${list.map((q) => `${ENEMY[q.k].ad}${q.n > 1 ? ' ×' + q.n : ''}`).join(' · ')}</small>`;
+      <b>${title}</b><div class="gelis-liste">${list.map((q) => `<span><img src="${ENEMY[q.k].img || `img/g-${q.k}.webp`}" alt=""><i>${q.n}</i>${ENEMY[q.k].ad}</span>`).join('')}</div>`;
     el.classList.remove('hidden'); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
     ui._gt = setTimeout(() => el.classList.add('hidden'), 3200);
   },
@@ -223,6 +223,7 @@ async function boot() {
   $('btn-siparis').onclick = () => panels.open('siparis');
   $('btn-cark').onclick = () => panels.open('cark');
   $('btn-anamenu').onclick = () => panels.open('menu');
+  $('nufus').onclick = () => { const e = game.eco, n = e.autoAssign(); game.hud(true); ui.toast(n ? `${n} boştaki işçi işe gönderildi` : `${e.used} işçi çalışıyor, ${e.free} boşta`, n ? 'Oduncu, taş ocağı, balıkçı gibi binalarda her işçi üretimi hızlandırır' : (e.free ? 'Bütün binalar dolu: binaları yükselt ya da yeni bina kur, yeni iş yeri açılsın' : 'Daha çok işçi için Kedi Evi kur ya da yükselt'), 'img/i-isci.png'); };
   $('hedef').onclick = () => panels.open('kale');
   $('yer-x').onclick = () => game.endPlace();
   $('load-bar').style.width = '100%';
