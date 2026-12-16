@@ -1,6 +1,6 @@
 // Pati Kalesi — Kingshot tarzı eklentiler (Economy'ye karışır):
 // günlük giriş takvimi, kahraman sandığı (parça/yıldız), asker rütbeleri, canavar avı, etkinlikler.
-import { LOGIN, ITEMS, GACHA, STAR_NEED, STAR_PER, RANKS, RANK_PER, HUNT, EVENTS, EVENT_DAYS, EVENT_TIERS, HEROES, UNITS, B, SPEEDUP, KING_GEAR, HERO_GEAR, CUSTOMERS, ORDERS, WHEEL, WHEEL_PAID, RES, TOWER, PRESTIGE, ENEMY, B as BLD, POTIONS, BANK, ISLANDS, FEASTS, CONTRACT, GOODS, HAMAL } from './data.js?v=82';
+import { LOGIN, ITEMS, GACHA, STAR_NEED, STAR_PER, RANKS, RANK_PER, HUNT, EVENTS, EVENT_DAYS, EVENT_TIERS, HEROES, UNITS, B, SPEEDUP, KING_GEAR, HERO_GEAR, CUSTOMERS, ORDERS, WHEEL, WHEEL_PAID, RES, TOWER, PRESTIGE, ENEMY, B as BLD, POTIONS, BANK, ISLANDS, FEASTS, CONTRACT, GOODS, HAMAL } from './data.js?v=83';
 
 const DAY = 86400e3;
 const dayNo = (now) => { const d = new Date(now); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / DAY); };
@@ -28,6 +28,8 @@ export const Extras = {
     if (this.done('kasap').length) p.push('et');
     for (const k of ['bugday', 'misir', 'cilek']) if (this.done('tarla').length && this.w.castle >= BLD.tarla.crops[k].castle) p.push(k);
     if (this.done('firin').length && this.w.castle >= 4) p.push('ekmek'); if (this.done('firin').length && this.w.castle >= 8) p.push('pasta');
+    if (this.done('arici').length) p.push('bal', 'bal'); if (this.done('bag').length) p.push('uzum'); if (this.done('bag').length && this.done('firin').length) p.push('pekmez', 'pekmez');
+    if (this.done('arici').length && this.done('suthane').length) p.push('lokum', 'lokum'); if (this.done('firin').length && this.done('kasap').length && this.w.castle >= 6) p.push('sofra');
     return p;
   },
   ordersOpen() { return this.orderPool().length >= 2; },
@@ -351,7 +353,7 @@ export const Extras = {
   // mutluluğun nereden geldiği (sayfada tek tek gösterilir)
   mutParts(now, feast = Object.keys(FEASTS).some((id) => this.buff(id, now))) {
     const M = this.moral, pop = this.pop || 1, idle = this.free / pop;
-    return [['Temel', 50], ['Ziyafet', feast ? 25 : 0], ['Ozan', this.buff('ozan', now) ? 10 : 0], ['Tokluk', M.tok > 70 ? 10 : M.tok < 30 ? -20 : 0], ['Herkesin işi var', idle > .2 ? 0 : 5], ['Kale kapısı', M.kirik && now - M.kirik < 3600e3 ? -15 : 0]];
+    return [['Temel', 50], ['Ziyafet', feast ? 25 : 0], ['Ozan', this.buff('ozan', now) ? 10 : 0], ['Tokluk', M.tok > 70 ? 10 : M.tok < 30 ? -20 : 0], ['Herkesin işi var', idle > .2 ? 0 : 5], ['Kale kapısı', M.kirik && now - M.kirik < 3600e3 ? -15 : 0], ['Vergi', this.vergi?.().moral || 0]];
   },
   mutHedef(now, feast) { return Math.max(0, Math.min(100, this.mutParts(now, feast).reduce((a, p) => a + p[1], 0))); },
   // üretime etkisi: aç kediler yavaş, mutlu kediler hızlı çalışır (−%22 … +%10)

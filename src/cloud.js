@@ -1,6 +1,6 @@
 // Bulut kayıt (Firebase Authentication + Firestore).
 // firebase-config.js boşsa hiçbir şey yüklenmez; oyun telefondaki kayıtla çalışır.
-import { FIREBASE } from './firebase-config.js?v=82';
+import { FIREBASE } from './firebase-config.js?v=83';
 
 const VER = '11.0.2', BASE = `https://www.gstatic.com/firebasejs/${VER}/`;
 let ready = null;
@@ -84,14 +84,14 @@ export async function cloudInbox() {
   } catch (e) { console.warn('Hediyeler okunamadı', e); return []; }
 }
 // ---------------- Aile canavarı: herkes aynı canavara vurur (aile/canavar) ----------------
-export async function cloudBoss() {
+export async function cloudBoss(id = 'canavar') {
   const c = await cloud(); if (!c?.auth.currentUser) return { error: 'Çevrimdışı' };
-  try { const d = await c.fs.getDoc(c.fs.doc(c.db, 'aile', 'canavar')); return { boss: d.exists() ? d.data() : null, me: c.auth.currentUser.uid }; }
+  try { const d = await c.fs.getDoc(c.fs.doc(c.db, 'aile', id)); return { boss: d.exists() ? d.data() : null, me: c.auth.currentUser.uid }; }
   catch (e) { console.warn('Canavar okunamadı', e); return { error: (e.code || '').includes('permission') ? 'izin' : 'Bağlantı sorunu' }; }
 }
-export async function cloudBossHit(week, max, dmg, name) {
+export async function cloudBossHit(week, max, dmg, name, id = 'canavar') {
   const c = await cloud(); const me = c?.auth.currentUser; if (!me) return false;
-  const ref = c.fs.doc(c.db, 'aile', 'canavar');
+  const ref = c.fs.doc(c.db, 'aile', id);
   try {
     await c.fs.runTransaction(c.db, async (tx) => {
       const d = await tx.get(ref), b = d.exists() ? d.data() : null;
@@ -101,4 +101,19 @@ export async function cloudBossHit(week, max, dmg, name) {
     });
     return true;
   } catch (e) { console.warn('Canavara vurulamadı', e); return false; }
+}
+
+// ---------------- Aile pazarı: ilanlar aile/pazar belgesinde (mevcut 'aile' kuralıyla çalışır) ----------------
+export async function cloudPazar() {
+  const c = await cloud(); if (!c?.auth.currentUser) return { error: 'Çevrimdışı' };
+  try { const d = await c.fs.getDoc(c.fs.doc(c.db, 'aile', 'pazar')); return { ilan: d.exists() ? (d.data().ilan || {}) : {}, me: c.auth.currentUser.uid }; }
+  catch (e) { console.warn('Pazar okunamadı', e); return { error: 'Bağlantı sorunu' }; }
+}
+export async function cloudPazarYaz(fn) {
+  const c = await cloud(); const me = c?.auth.currentUser; if (!me) return { ok: false };
+  const ref = c.fs.doc(c.db, 'aile', 'pazar'); let sonuc = null;
+  try {
+    await c.fs.runTransaction(c.db, async (tx) => { const d = await tx.get(ref), ilan = d.exists() ? { ...(d.data().ilan || {}) } : {}; sonuc = fn(ilan, me.uid); tx.set(ref, { ilan }); });
+    return { ok: true, sonuc };
+  } catch (e) { console.warn('Pazar yazılamadı', e); return { ok: false }; }
 }

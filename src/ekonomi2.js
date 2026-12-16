@@ -1,0 +1,115 @@
+// Pati Kalesi — ekonomi dengesi (Economy'ye karışır): konserve kasası ve Kraliyet Hazinesi, vergi ve bütçe,
+// fazla asker maaşı, depo uyarısı, ürün ustalığı, kervan seferleri, mini oyun ödülleri, kralın günlüğü.
+import { RES, B, UNITS, GOODS, MAX_CASTLE, MAX_LV } from './data.js?v=83';
+import { castleStep, LV } from './levels.js?v=83';
+import { gunNo } from './yenilik.js?v=83';
+
+const SAAT = 3600e3;
+// Kraliyet Hazinesi: kasaya sığmayan konserve buraya akar; her seviye kalıcı +%0,5 üretim ve ordu gücü
+export const HAZINE = { taban: 50000, kat: 1.45, max: 60, bonus: .005 };
+export const VERGI = {
+  dusuk: { ad: 'Düşük', ikon: '🙂', gelir: .85, moral: 10, yazi: 'Satış geliri %15 az, kediler mutlu (+10 moral)' },
+  orta: { ad: 'Orta', ikon: '😐', gelir: 1, moral: 0, yazi: 'Dengeli' },
+  yuksek: { ad: 'Yüksek', ikon: '😾', gelir: 1.25, moral: -12, yazi: 'Satış geliri %25 fazla, kediler huysuz (−12 moral)' },
+};
+export const KERVAN = [
+  { id: 'koy', ad: 'Komşu Köy', ikon: '🏘', saat: 1, carpan: 1.3, risk: .12 },
+  { id: 'sehir', ad: 'Liman Şehri', ikon: '🏙', saat: 3, carpan: 1.55, risk: .25 },
+  { id: 'baskent', ad: 'Başkent', ikon: '🏰', saat: 6, carpan: 1.85, risk: .4 },
+];
+// ürün ustalığı: zor (değerli) ürünlerde daha az adet yeter. hedef(i) = 600 · 3^i / değer^0,6
+export const USTALIK = { taban: 600, kat: 3, us: .6, seviye: 5, hiz: .05, kalite: .02 };
+export const UST_AD = ['Acemi', 'Çırak', 'Kalfa', 'Usta', 'Üstat', 'Efsane'];
+const deger = (k) => RES[k]?.fiyat || RES[k]?.deger || 1;
+
+export const Ekonomi2 = {
+  // ---------- konserve kasası ----------
+  // kasa: bu kalede açılabilen en pahalı yükseltmenin 2 katı (biriktirmek hep mümkün), banka her seviyede +%25
+  konserveCap() {
+    const c = this.w.castle || 1;
+    if (this._capC !== c) {
+      let mx = castleStep(Math.min(MAX_CASTLE, c + 1))?.cost?.konserve || 0;
+      for (const t of Object.keys(B)) { if (!B[t].lv || (B[t].castle || 1) > c) continue; mx = Math.max(mx, LV.info(t, Math.min(MAX_LV, c + 2)).cost.konserve || 0); }
+      this._capC = c; this._capT = Math.max(20000, mx * 2);
+    }
+    return Math.round(this._capT * (1 + .25 * this.lvOf('banka')));
+  },
+  get hzn() { return (this.w.hzn ??= { fon: 0, lv: 0, top: 0 }); },
+  hazineMaliyet(lv) { return Math.round(HAZINE.taban * Math.pow(HAZINE.kat, lv)); },
+  hazineBonus() { return this.hzn.lv * HAZINE.bonus; },
+  hazineEkle(n) {
+    const H = this.hzn; H.fon += n; H.top += n; let up = 0;
+    while (H.lv < HAZINE.max && H.fon >= this.hazineMaliyet(H.lv)) { H.fon -= this.hazineMaliyet(H.lv); H.lv++; up++; }
+    if (H.lv >= HAZINE.max) H.fon = Math.min(H.fon, this.hazineMaliyet(H.lv)); return up;
+  },
+  kasaTick(now) {
+    const cap = this.konserveCap(), fazla = Math.floor((this.res.konserve || 0) - cap); if (fazla <= 0) return;
+    this.res.konserve = cap; const ilk = !this.w.hzn, up = this.hazineEkle(fazla);
+    const B0 = this.butce; B0.hazine = (B0.hazine || 0) + fazla;
+    if (ilk && fazla > cap) this.emit('hazineKuruldu', { n: fazla, lv: this.hzn.lv });
+    else if (up) this.emit('hazineSeviye', { lv: this.hzn.lv });
+  },
+  // ---------- vergi ve bütçe ----------
+  vergi() { return VERGI[this.w.vergi] || VERGI.orta; },
+  get butce() {
+    const hf = Math.floor(gunNo(Date.now()) / 7), B0 = (this.w.butce ??= { hf, gelir: 0, gider: 0, hazine: 0, son: this.res.konserve || 0 });
+    if (B0.hf !== hf) { this.w.butceOnce = { gelir: B0.gelir, gider: B0.gider, hazine: B0.hazine }; Object.assign(B0, { hf, gelir: 0, gider: 0, hazine: 0 }); }
+    return B0;
+  },
+  butceTick() { const B0 = this.butce, d = (this.res.konserve || 0) - B0.son; if (d > 0) B0.gelir += d; else B0.gider -= d; B0.son = this.res.konserve || 0; },
+  karliBinalar() {
+    const o = {};
+    for (const b of this.w.bld) { const d = B[b.t]; if (b.lv < 1 || !d.prod || !(b.w > 0)) continue; const v = 60 / this.every(b) * b.w * deger(d.prod.res); o[b.t] = (o[b.t] || 0) + v; }
+    return Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  },
+  // ---------- fazla asker maaşı ----------
+  maasTick(from, now) {
+    const fazla = this.armyCount() - this.armyCap; if (fazla <= 0) { this.w.maas = 0; return; }
+    const saat = Math.min(12, (now - from) / SAAT), borc = fazla * 3 * Math.max(1, this.w.castle) * saat;
+    this.w.maas = (this.w.maas || 0) + borc; const ode = Math.floor(this.w.maas); if (ode < 1) return;
+    if ((this.res.konserve || 0) >= ode) { this.res.konserve -= ode; this.w.maas -= ode; return; }
+    // maaş ödenemedi: bir fazla asker krallıktan ayrılır
+    this.w.maas = 0; const k = Object.keys(this.army).sort((a, b) => this.army[b] - this.army[a])[0]; if (this.army[k] > 0) { this.army[k]--; this.emit('maas', { k }); }
+  },
+  maasSaatlik() { const f = this.armyCount() - this.armyCap; return f > 0 ? f * 3 * Math.max(1, this.w.castle) : 0; },
+  // ---------- depo uyarısı ----------
+  depoDurum() {
+    const lv = this.lvOf('depo'), geri = lv < (this.w.castle || 1) - 1, dolu = Object.keys(RES).filter((k) => k !== 'konserve' && this.capOf && (this.res[k] || 0) >= this.capOf(k) * .98 && (this.res[k] || 0) > 0);
+    return { geri, dolu, uyar: geri || dolu.length >= 3 };
+  },
+  // ---------- ürün ustalığı ----------
+  uuHedef(k, i) { return Math.max(5, Math.ceil(USTALIK.taban * Math.pow(USTALIK.kat, i) / Math.pow(deger(k), USTALIK.us))); },
+  uuSeviye(k) { const n = (this.w.uu || {})[k] || 0; let i = 0; while (i < USTALIK.seviye && n >= this.uuHedef(k, i)) i++; return i; },
+  uuHiz(k) { return 1 + this.uuSeviye(k) * USTALIK.hiz; },
+  uuSay(k, n) { if (!k || !(n > 0)) return; const U = (this.w.uu ??= {}), once = this.uuSeviye(k); U[k] = (U[k] || 0) + n; const s = this.uuSeviye(k); if (s > once) this.emit('ustalik', { k, s }); },
+  // ---------- kervan seferleri ----------
+  kervanGonder(id, yuk, eskort, now) {
+    const K = KERVAN.find((x) => x.id === id); if (!K) return { ok: false };
+    if (this.w.kervan) return { ok: false, why: 'Kervan zaten yolda' };
+    const mallar = Object.entries(yuk).filter(([, n]) => n > 0); if (!mallar.length) return { ok: false, why: 'Kervana mal yükle' };
+    for (const [k, n] of mallar) if ((this.res[k] || 0) < n) return { ok: false, why: `${RES[k].ad} yetmiyor` };
+    if (eskort > this.armyCount()) return { ok: false, why: 'Yeterli asker yok' };
+    for (const [k, n] of mallar) this.res[k] -= n;
+    const esc = {}; for (let i = 0; i < eskort; i++) { const u = Object.keys(this.army).sort((a, b) => this.army[b] - this.army[a])[0]; this.army[u]--; esc[u] = (esc[u] || 0) + 1; }
+    const deg = Math.round(mallar.reduce((s, [k, n]) => s + deger(k) * n, 0) * K.carpan * this.vergi().gelir), risk = Math.max(.02, K.risk * (1 - .12 * eskort));
+    this.w.kervan = { id, yuk: Object.fromEntries(mallar), deg, risk, esc, at: now, until: now + K.saat * SAAT };
+    return { ok: true, deg, risk };
+  },
+  kervanTick(now) {
+    const K = this.w.kervan; if (!K || now < K.until) return;
+    for (const [k, n] of Object.entries(K.esc || {})) this.army[k] = (this.army[k] || 0) + n;
+    const haydut = Math.random() < K.risk, kaz = haydut ? Math.round(K.deg * .4) : K.deg;
+    this.res.konserve += kaz; this.w.kervan = null; this.w.stats.kervan = (this.w.stats.kervan || 0) + 1;
+    this.emit('kervan', { haydut, kaz, deg: K.deg });
+  },
+  // ---------- mini oyunlar ----------
+  miniHazir(id, now = Date.now()) { return now - ((this.w.mini || {})[id] || 0) >= 30 * 60e3; },
+  miniOdul(id, puan, now) {
+    (this.w.mini ??= {})[id] = now; const c = Math.max(1, this.w.castle);
+    const od = id === 'balik' ? { balik: 5 + puan * 4, konserve: puan * 30 * c, ...(puan >= 5 ? { parca: 1 } : {}) } : { konserve: puan * 12 * c, ...(puan >= 15 ? { anahtar: 1 } : {}), ...(puan >= 8 ? { parca: 1 } : {}) };
+    this.w.stats.mini = (this.w.stats.mini || 0) + 1; return this.give(od);
+  },
+  // ---------- kralın günlüğü ----------
+  gunlukYaz(ikon, yazi) { const L = (this.w.kgunluk ??= []); L.unshift({ t: Date.now(), ikon, yazi }); if (L.length > 80) L.length = 80; },
+  ekonomi2Tick(from, now) { this.butceTick(); this.maasTick(from, now); this.kervanTick(now); this.kasaTick(now); this.butce.son = this.res.konserve || 0; },
+};

@@ -1,15 +1,16 @@
 // Pati Kalesi — oyun döngüsü
 import * as THREE from 'three';
-import * as M from './models.js?v=82';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=82';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=82';
-import { ENEMY, RAID, REGIONS } from './data.js?v=82';
-import { Kingdom } from './kingdom.js?v=82';
-import { Gather } from './gather.js?v=82';
-import { Army } from './army.js?v=82';
-import { Visitors } from './visitors.js?v=82';
-import { Patrol } from './patrol.js?v=82';
-import { Sahne } from './sahne.js?v=82';
+import * as M from './models.js?v=83';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=83';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=83';
+import { ENEMY, RAID, REGIONS } from './data.js?v=83';
+import { Kingdom } from './kingdom.js?v=83';
+import { Gather } from './gather.js?v=83';
+import { Army } from './army.js?v=83';
+import { Visitors } from './visitors.js?v=83';
+import { Patrol } from './patrol.js?v=83';
+import { Sahne } from './sahne.js?v=83';
+import { Savas2 } from './savas2.js?v=83';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -65,7 +66,7 @@ export class Game {
 
     this.buildTezgah();
     this.king = this.makeKing();
-    this.initKingdom(); this.initArmy(); this.initVisitors(); this.initPatrol(); this.initSahne();
+    this.initKingdom(); this.initArmy(); this.initVisitors(); this.initPatrol(); this.initSahne(); this.initSavas2();
     this.resetState();
     this.setupInput();
     this.resize(); addEventListener('resize', () => this.resize());
@@ -172,7 +173,7 @@ export class Game {
     this.updateDrops(g); this.updateStack(dt); this.updateFliers(g); this.updateDebris(g);
     this.updateTezgah(g); this.updateKittens(g); this.updateGates(g); this.updateRaids(g); this.updateKingdom(g); this.updateGrowers(dt);
     this.world.update(g, (p) => this.dust(p, 6, .5)); this.world.gemi(this.eco?.w.ship, Date.now());
-    this.updateGather(g); this.updateSoldiers(g); this.updateTraps(g); this.updateVisitors(g); this.updatePatrol(g); this.updateSahne(g);
+    this.updateGather(g); this.updateSoldiers(g); this.updateTraps(g); this.updateVisitors(g); this.updatePatrol(g); this.updateSahne(g); this.savas2Tick(g);
     this.parts.update(dt); this.sparks.update(dt); this.slashes.update(dt); this.rings.update(dt); this.floaters.update(dt);
     this.updateGuide(dt); this.updateAlerts(dt); this.updateOverlays();
   }
@@ -346,7 +347,7 @@ export class Game {
       kind, st, side, hp, maxHp: hp, pos: rig.root.position, vel: V(), yaw: 0, pi: 1, state: 'walk', atkT: rnd(0, .8), flash: 0, squash: 0,
       walk: rnd(0, 6), r: st.r || .3, slot: rnd(-1.05, 1.05), poke: 0, dead: false, boss: !!(boss || kind === 'kralbuldok' || kind === 'kurtkral' || kind === 'ejder' || kind === 'ayi'), hpEl: null, s0: (st.scale || 1) * VIS,
     });
-    this.mice.push(m);
+    this.mice.push(m); this.kusatmaGiydir?.(m);
     if (st.fly || st.dig) this.makeRaider(m);
     if (m.boss) { $('boss').classList.remove('hidden'); $('boss').firstElementChild.textContent = st.ad; this.bossM = m; if (this.soldiers?.length) this.ui.komut?.(true, st.ad); }
     this.ui.newEnemy?.(kind);
@@ -354,7 +355,7 @@ export class Game {
 
   // uçan kuzgun havadayken yakın dövüşle vurulamaz, kazan köstebek toprak altındayken hiç vurulamaz
   // yer altındakini sadece kral ve kazmacı vurur; havadakini yakın dövüş vuramaz (kral da)
-  canHit(m, melee, who) { return !m.dead && !(m.hidden && who !== 'kral' && who !== 'kazmaci') && !(melee && m.st.fly && m.pos.y > .7); }
+  canHit(m, melee, who) { return !m.dead && !(who === 'kule' && m.st.siege) && !(m.hidden && who !== 'kral' && who !== 'kazmaci') && !(melee && m.st.fly && m.pos.y > .7); }
 
   updateMice(dt) {
     if (!dt) return;
@@ -362,6 +363,7 @@ export class Game {
     const drums = this.mice.filter((d) => !d.dead && d.st.aura);
     for (const m of this.mice) {
       if (m.dead) continue;
+      if (m.stunT > 0) { m.stunT -= dt; m.flash = .05; continue; }
       m.drum = 1; for (const d of drums) if (d !== m && Math.hypot(d.pos.x - m.pos.x, d.pos.z - m.pos.z) < 3.8) { m.drum = 1 + d.st.aura; break; }
       const st = m.st, g = this.gate(m.side), pts = this.paths[m.side];
       m.pos.addScaledVector(m.vel, dt); m.vel.multiplyScalar(Math.exp(-9 * dt));
@@ -529,7 +531,7 @@ export class Game {
       t.cat.root.scale.setScalar(Math.max(.001, elastic(k2) * .85)); t.cat.root.position.y = 2.07 * e;
       if (k2 < 1) continue;
       let best = null, bd = TOWER.range * this.kuleMenzil();
-      for (const m of this.mice) { if (!this.canHit(m, false)) continue; const d = Math.hypot(m.pos.x - t.pos.x, m.pos.z - t.pos.z); if (d < bd) { bd = d; best = m; } }
+      for (const m of this.mice) { if (!this.canHit(m, false, 'kule')) continue; const d = Math.hypot(m.pos.x - t.pos.x, m.pos.z - t.pos.z); if (d < bd) { bd = d; best = m; } }
       if (best) t.yaw = Math.atan2(best.pos.x - t.pos.x, best.pos.z - t.pos.z);
       else t.yaw += Math.sin(this.time * .7 + t.pos.x) * dt * .3;
       t.cat.root.rotation.y = angDamp(t.cat.root.rotation.y, t.yaw, 10, dt);
@@ -898,7 +900,7 @@ export class Game {
     if (mn.textContent !== String(rest)) mn.textContent = rest; mn.classList.toggle('hidden', !rest);
     const pr = (e.w.prison || []).length, eb = $('btn-esir'); if (eb.classList.contains('hidden') === !!pr) eb.classList.toggle('hidden', !pr);
     if (pr) { const k = e.w.prison[0].kind, im = eb.firstChild; if (im.dataset.k !== k) { im.src = ENEMY[k].img; im.dataset.k = k; } const n = $('esir-n'); if (n.textContent !== String(pr)) n.textContent = pr; }
-    for (const [id, on] of [['btn-tgemi', !!e.tuccarGemi(now)], ['btn-festival', e.festivalHazir(now)]]) { const el = $(id); if (el.classList.contains('hidden') === on) el.classList.toggle('hidden', !on); }
+    for (const [id, on] of [['btn-tgemi', !!e.tuccarGemi(now)], ['btn-festival', e.festivalHazir(now)], ['btn-depo-uyari', e.depoDurum().uyar]]) { const el = $(id); if (el.classList.contains('hidden') === on) el.classList.toggle('hidden', !on); }
     const tc = att['btn-tuccar'], tb = $('btn-tuccar'); if (tb.classList.contains('hidden') === tc) tb.classList.toggle('hidden', !tc);
   }
   raidHud() {
@@ -917,4 +919,4 @@ export class Game {
 
 function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 
-Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Sahne);
+Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Sahne, Savas2);

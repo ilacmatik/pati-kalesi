@@ -1,7 +1,7 @@
 // Pati Kalesi — savaşçı kediler: saldırıda kapıdan çıkıp kendi kendilerine savaşırlar
 import * as THREE from 'three';
-import { merge, P, C, S, B as BX, K, vcMat, mesh, buildCat } from './models.js?v=82';
-import { UNITS, ENEMY } from './data.js?v=82';
+import { merge, P, C, S, B as BX, K, vcMat, mesh, buildCat } from './models.js?v=83';
+import { UNITS, ENEMY } from './data.js?v=83';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -150,7 +150,7 @@ export const Army = {
         s.yaw = angDamp(s.yaw, Math.atan2(target.pos.x - s.pos.x, target.pos.z - s.pos.z), 14, dt);
         if (s.cd <= 0) {
           s.cd = U.cd * rnd(.9, 1.1); s.atk = .3;
-          const dmg = Math.max(1, Math.round(s.st.dmg * (U.vs[target.kind] || 1) * Math.sqrt(s.rep)));
+          const dmg = Math.max(1, Math.round(s.st.dmg * (U.vs[target.kind] || 1) * Math.sqrt(s.rep) * (this.planBonus || 1)));
           if (U.range > 2) this.shoot(s, target, dmg); else { this.hurt(target, dmg, s.pos, Math.random() < .12, 1); this.sfx.play('hit', .1); if (target.st.thorns) this.soldierHurt(s, target.st.thorns); }
         }
       }

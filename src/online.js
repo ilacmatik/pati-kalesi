@@ -1,7 +1,7 @@
 // Online: aile sıralaması ve günlük hediyeler (Firebase varsa)
-import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox, cloudBoss, cloudBossHit } from './cloud.js?v=82';
-import { B, UNITS, HEROES } from './data.js?v=82';
-import { castleName } from './levels.js?v=82';
+import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox, cloudBoss, cloudBossHit, cloudPazar, cloudPazarYaz } from './cloud.js?v=83';
+import { B, UNITS, HEROES, RES } from './data.js?v=83';
+import { castleName } from './levels.js?v=83';
 
 let G = null, SAVE = null, timer = null;
 const dayNo = (t) => Math.floor((t + 3 * 3600e3) / 86400e3); // Türkiye günü
@@ -32,6 +32,7 @@ async function checkInbox() {
       G.ui.toast(`${g.ad || 'Bir kedi'} seninle dostluk düellosu yaptı! 🤝`, sav ? `Kalen dayandı: +${60 * c} konserve. Dostluk kazandı!` : 'Bu sefer o kazandı. Dostluk kazandı! Rövanş için dokun', 'img/i-siralama.png', () => G.ui.panel('siralama', 'duello'));
       continue;
     }
+    if (g.pazarSatis) { const P0 = g.pazarSatis; G.eco.res.konserve += P0.fiyat; G.ui.toast(`🏪 ${g.ad || 'Bir kedi'} pazardan aldı!`, `${P0.n} ${RES[P0.k]?.ad || P0.k} sattın: +${P0.fiyat} konserve`, RES[P0.k]?.img || 'img/konserve.png'); G.eco.gunlukYaz?.('🏪', `${g.ad} aile pazarından ${P0.n} ${RES[P0.k]?.ad} aldı`); continue; }
     if (g.yardim) { // aileden inşaat yardımı: en uzun inşaat kısalır
       const e = G.eco, now = Date.now(), b = e.w.bld.filter((x) => x.until && x.until > now).sort((a, c) => c.until - a.until)[0];
       if (b) { const cut = Math.max(300e3, (b.until - now) * .08); b.until = Math.max(now + 1000, b.until - cut); G.ui.toast(`${g.ad || 'Bir kedi'} inşaata yardım etti! 🤝`, `${B[b.t].ad}: ${Math.round(cut / 60000)} dk kısaldı`, 'img/i-yardim.png'); }
@@ -162,4 +163,51 @@ export async function duello(p) {
   await cloudGift(p.uid, { ad: SAVE.user.name, duello: { kazanan: win ? 'o' : 'sen', A: Math.round(ra), D: Math.round(rd) } });
   G.ui.save?.(); pushProfile();
   return { ok: true, win, A: Math.round(ra), D: Math.round(rd), odul, got, puan, xp, pts: Dw.pts, kalan: 3 - Dw.n, toplamN: (Dw.top = (Dw.top || 0) + 1) };
+}
+
+// ---------------- İttifak savaşı: hafta sonu ailece ortak düşman ordusu (aile/ittifak) ----------------
+export const ITT_CD = 2 * 3600e3;
+export function ittifakAktif(t = Date.now()) { const g = new Date(t + 3 * 3600e3).getUTCDay(); return g === 6 || g === 0; }
+export async function loadIttifak() { return cloudBoss('ittifak'); }
+export async function hitIttifak() {
+  const w = G.eco.w, now = Date.now(), wk = weekNo(now);
+  if (!ittifakAktif(now)) return { ok: false, why: 'İttifak savaşı hafta sonu açılır' };
+  if (w.ittVur && now - w.ittVur < ITT_CD) return { ok: false, why: 'Ordun dinleniyor' };
+  if (!G.eco.armyCount(G.eco.army)) return { ok: false, why: 'Orduda asker yok' };
+  const dmg = Math.round(bossHitPower() * 1.2), ok = await cloudBossHit(wk, 250000, dmg, SAVE.user.name, 'ittifak');
+  if (!ok) return { ok: false, why: 'Vurulamadı, bağlantını kontrol et' };
+  w.ittVur = now; G.eco.gainXp(25); G.eco.gunlukYaz?.('⚔', `İttifak savaşında düşmana ${dmg.toLocaleString('tr-TR')} hasar verdin`); G.ui.save?.();
+  return { ok: true, dmg };
+}
+export function claimIttifak(b, me) {
+  const w = G.eco.w; if (!b) return { ok: false, why: 'Savaş yok' };
+  if (w.ittOdul === b.week) return { ok: false, why: 'Bu haftanın ödülünü aldın' };
+  if (ittifakAktif() && b.week === weekNo() && b.hp > 0) return { ok: false, why: 'Savaş sürüyor: düşman yenilince ya da hafta sonu bitince' };
+  const L = Object.entries(b.hits || {}).sort((a, c) => c[1] - a[1]), i = L.findIndex(([u]) => u === me); if (i < 0) return { ok: false, why: 'Bu savaşa katılmadın' };
+  const tot = L.reduce((a, [, v]) => a + v, 0) || 1, pay = L[i][1] / tot, c = Math.max(1, w.castle), kazandi = b.hp <= 0;
+  const r = { konserve: Math.round(2000 * c * (.4 + pay) * (kazandi ? 1.5 : 1)), parca: 8 + Math.round(pay * 20), anahtar: (kazandi ? 2 : 1) + (i === 0 ? 2 : i === 1 ? 1 : 0) };
+  G.eco.give(r); w.ittOdul = b.week; G.ui.save?.(); return { ok: true, r, sira: i + 1, kazandi };
+}
+// ---------------- Aile pazarı ----------------
+export async function pazarYukle() { return cloudPazar(); }
+export async function pazarEkle(k, n, fiyat) {
+  const e = G.eco; n = Math.floor(n); fiyat = Math.floor(fiyat);
+  if (!(n > 0) || !(fiyat > 0)) return { ok: false, why: 'Adet ve fiyat yaz' };
+  if ((e.res[k] || 0) < n) return { ok: false, why: `${RES[k].ad} yetmiyor` };
+  e.res[k] -= n; // emanet: satılınca alıcıya gider, iptalde geri gelir
+  const r = await cloudPazarYaz((ilan, me) => { if (Object.values(ilan).filter((x) => x.uid === me).length >= 3) return 'dolu'; const id = String(Date.now()); ilan[id] = { uid: me, ad: SAVE.user.name, k, n, fiyat, at: Date.now() }; return id; });
+  if (!r.ok || r.sonuc === 'dolu') { e.res[k] += n; return { ok: false, why: r.sonuc === 'dolu' ? 'En çok 3 ilanın olabilir' : 'Bağlantı sorunu' }; }
+  G.ui.save?.(); return { ok: true };
+}
+export async function pazarAl(id) {
+  const e = G.eco;
+  const r = await cloudPazarYaz((ilan, me) => { const x = ilan[id]; if (!x || x.uid === me || (e.res.konserve || 0) < x.fiyat) return null; delete ilan[id]; return x; });
+  const x = r.sonuc; if (!r.ok || !x) return { ok: false, why: 'Bu ilan satılmış ya da konserve yetmiyor' };
+  e.res.konserve -= x.fiyat; e.res[x.k] = (e.res[x.k] || 0) + x.n; await cloudGift(x.uid, { ad: SAVE.user.name, pazarSatis: { k: x.k, n: x.n, fiyat: x.fiyat } });
+  e.gunlukYaz?.('🏪', `${x.ad}'dan ${x.n} ${RES[x.k]?.ad} aldın`); G.ui.save?.(); return { ok: true, x };
+}
+export async function pazarIptal(id) {
+  const e = G.eco, r = await cloudPazarYaz((ilan, me) => { const x = ilan[id]; if (!x || x.uid !== me) return null; delete ilan[id]; return x; });
+  if (!r.ok || !r.sonuc) return { ok: false, why: 'İlan bulunamadı' };
+  e.res[r.sonuc.k] = (e.res[r.sonuc.k] || 0) + r.sonuc.n; G.ui.save?.(); return { ok: true };
 }

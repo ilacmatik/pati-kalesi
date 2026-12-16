@@ -287,6 +287,10 @@ export const ENEMY = {
     desc: 'Kuzgunların büyük ağabeyi: duvarların üstünden süzülüp depoya iner. Havadayken sadece kuleler ve okçular vurabilir.' },
   sapanci: { ad: 'Sapancı Fare', hp: 28, speed: 1.7, dmg: 5, cd: 1.7, drop: 1, kb: 1, from: 10, every: 6, reach: 4.2, img: 'img/d-sapanci.jpg',
     desc: 'Uzaktan taş atar: kapıya yaklaşmadan durup sapanla vurur. Kılıçlılar ve kral koşup yakalamalı.' },
+  koc: { ad: 'Koçbaşı', hp: 300, speed: .7, dmg: 45, cd: 2.6, drop: 10, kb: .05, from: 40, every: 14, siege: true, r: .7, img: 'img/d-koc.jpg',
+    desc: 'Kuşatma makinesi: kapıyı çok sert döver. Kuleler işlemez, yalnız askerler ve kral durdurur!' },
+  mancinik: { ad: 'Mancınık', hp: 170, speed: .8, dmg: 26, cd: 3.4, drop: 9, kb: .05, from: 50, every: 18, reach: 7, siege: true, r: .7, img: 'img/d-mancinik.jpg',
+    desc: 'Uzaktan kapıya taş fırlatır. Kuleler yetişemez: kılıçlılar koşup yıkmalı.' },
   davulcu: { ad: 'Davulcu Fare', hp: 55, speed: 1.5, dmg: 2, cd: 1.4, drop: 2, kb: .9, from: 14, every: 11, aura: .35, img: 'img/d-davulcu.jpg',
     desc: 'Davulunu çaldıkça yanındaki düşmanlar %35 hızlanır. Önce onu düşür, çete dağılsın!' },
   kirpi: { ad: 'Kirpi Kalkancı', hp: 120, speed: 1.3, dmg: 7, cd: 1.2, drop: 3, kb: .5, from: 20, every: 10, r: .42, model: true, rArmor: .3, thorns: 3, img: 'img/d-kirpi.jpg',
@@ -322,10 +326,11 @@ export const RAID = {
     zirh: { ad: 'Zırhlı Kol', castle: 7, list: { buldok: 3, kirpi: 3, sapanci: 4, davulcu: 1 }, tip: 'kilicli' },
     gece: { ad: 'Gece Akını', castle: 7, list: { yarasa: 6, kuzgun: 3 }, tip: 'avci' },
     kabuk: { ad: 'Kabuk Ordusu', castle: 8, list: { kaplumbaga: 3, kirpi: 2, davulcu: 1 }, tip: 'mizrakli' },
+    kusatma: { ad: 'Kuşatma Ordusu', castle: 5, list: { koc: 2, mancinik: 2, kopek: 4, davulcu: 1 }, tip: 'kilicli' },
     reis: { ad: 'Ayı Reis Çetesi', castle: 9, list: { ayi: 1, kopek: 6, sapanci: 3, davulcu: 2 }, tip: 'topcu' },
   },
   // hangi düşmana hangi asker iyi gelir (uyarıda gösterilir)
-  counter: { yarasa: 'avci', kaplumbaga: 'mizrakli', kartal: 'avci', kuzgun: 'okcu', davulcu: 'okcu', mizrakci: 'okcu', kirpi: 'kilicli', tilki: 'kilicli', sapanci: 'kilicli', kopek: 'kilicli', buldok: 'kalkanli', rakun: 'kazmaci', kostebek: 'kazmaci', ayi: 'mizrakli', kaptan: 'topcu', kralbuldok: 'topcu', kurtkral: 'topcu', ejder: 'topcu' },
+  counter: { koc: 'kilicli', mancinik: 'kilicli', yarasa: 'avci', kaplumbaga: 'mizrakli', kartal: 'avci', kuzgun: 'okcu', davulcu: 'okcu', mizrakci: 'okcu', kirpi: 'kilicli', tilki: 'kilicli', sapanci: 'kilicli', kopek: 'kilicli', buldok: 'kalkanli', rakun: 'kazmaci', kostebek: 'kazmaci', ayi: 'mizrakli', kaptan: 'topcu', kralbuldok: 'topcu', kurtkral: 'topcu', ejder: 'topcu' },
   // akıllı zorluk: kolay kazanırsan artar, kapı kırılırsa azalır
   zor: { min: .7, max: 6, up: 1.07, upBig: 1.12, down: .86 },
 };
@@ -646,6 +651,7 @@ export const PRESTIGE = {
 // Ziyafet: işlenmiş ürünler yenir, kediler coşar (Whiteout'taki ısı/moral gibi)
 export const FEASTS = {
   sofra: { ad: 'Kedi Sofrası', img: 'img/i-ziyafet.png', castle: 4, cost: { et: 8, ekmek: 4, misir: 6 }, dur: 3600, prod: .25, desc: '1 saat bütün üretim +%25' },
+  kraliyet: { ad: 'Kraliyet Ziyafeti', img: 'img/i-ziyafet.png', castle: 6, cost: { sofra: 2, lokum: 4, pekmez: 4, bal: 20 }, dur: 10800, prod: .5, army: .25, desc: '3 saat üretim +%50, askerler +%25 güçlü' },
   solen: { ad: 'Büyük Şölen', img: 'img/i-ziyafet.png', castle: 8, cost: { et: 20, pasta: 4, borek: 4, kek: 4 }, dur: 7200, prod: .4, army: .15, desc: '2 saat üretim +%40, askerler +%15 güçlü' },
 };
 // Pazar sözleşmesi: toptancı belli bir ürünü toplu ister, iyi öder

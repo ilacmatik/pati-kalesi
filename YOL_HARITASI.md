@@ -6,7 +6,8 @@
 Sıradaki fikirler (henüz seçilmedi): aile kalesi savunması, sohbet panosu, ticaret, kahraman aktif yetenekleri, bildirimler, fotoğraf modu, patron kampı baskını, bataklık / kar dağları bölgeleri
 Not: her yeni pakette panels.js'deki YENILIK id/list güncellenir (oyuncuya 2 kez gösterilir).
 
-## Sıradaki iş paketi (kullanıcı onayladı, "sonra yaparız")
+## ✅ v83 ile yapıldı (kasa+hazine, depo uyarısı, lokum/pekmez/bal sipariş+ziyafet, asker maaşı, ipuçları, 26-35 hepsi)
+## Eski plan notları
 1. Konserve enflasyonu (dikkatli, başka oyunlardan uyarlanmış):
    - Konserve de depo sınırına bağlansın (Clash of Clans/WOS gibi): fazlası birikmez; Hazine/Banka kapasiteyi artırır
    - Mevcut dev stoklar: tek seferlik "Kraliyet Hazinesi" dönüşümü (fazla konserve → kalıcı bonus/yıldız tozu), kimse kaybettiğini hissetmesin

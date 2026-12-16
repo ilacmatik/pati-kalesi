@@ -1,14 +1,14 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=82';
-import { Panels, YENILIK } from './panels.js?v=82';
-import { RAID, ENEMY, UNITS } from './data.js?v=82';
-import { castleName } from './levels.js?v=82';
-import { fmtTime } from './economy.js?v=82';
-import { Sfx } from './audio.js?v=82';
-import { Save } from './save.js?v=82';
-import { startOnline } from './online.js?v=82';
+import { Game } from './game.js?v=83';
+import { Panels, YENILIK } from './panels.js?v=83';
+import { RAID, ENEMY, UNITS } from './data.js?v=83';
+import { castleName } from './levels.js?v=83';
+import { fmtTime } from './economy.js?v=83';
+import { Sfx } from './audio.js?v=83';
+import { Save } from './save.js?v=83';
+import { startOnline } from './online.js?v=83';
 
-export const SURUM = 'v82'; window.PK_SURUM = SURUM;
+export const SURUM = 'v83'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -68,6 +68,7 @@ const ui = {
     enemyQ.push(E); if (enemyQ.length === 1) setTimeout(nextEnemy, 400);
   },
   panel(kind, arg) { panels?.open(kind, arg); },
+  miniOyun(id) { miniOyun(id); },
   // patron gelince ordu komutu: topçular ya da herkes patrona
   komut(on, ad) { const el = $('komut'); el.classList.toggle('hidden', !on); if (on) { $('komut-ad').textContent = `🎯 ${ad} geldi!`; el.querySelectorAll('button').forEach((b) => b.classList.toggle('secili', (b.dataset.emir || '') === (game.emir || ''))); } },
   // krallık kaydı (telefona + buluta). Oyun hiç baştan başlamaz.
@@ -239,6 +240,8 @@ async function boot() {
   $('btn-tuccar').onclick = () => panels.open('tuccar');
   $('btn-tgemi').onclick = () => { const b = game.eco.done('liman')[0]; if (b) { const q = game.slotPos(b); game.focus?.(q.x, q.z); } panels.open('tgemi'); };
   $('btn-festival').onclick = () => panels.open('festival');
+  $('yetenek').onclick = (ev) => { const b = ev.target.closest('.yet'); if (b) game.yetenekKullan(+b.dataset.i); };
+  $('btn-depo-uyari').onclick = () => { const b = game.eco.done('depo')[0]; if (b) panels.open('bina', b.id); };
   $('btn-esir').onclick = () => { const b = game.eco.done('zindan')[0]; if (b) { panels.open('bina', b.id); const q = game.slotPos(b); game.focus?.(q.x, q.z); } };
   $('btn-kahraman').onclick = () => panels.open('karakter', '');
   $('btn-etkinlik').onclick = () => panels.open('etkinlik');
@@ -327,3 +330,41 @@ boot();
   el.addEventListener('touchstart', (e) => { y0 = e.touches[0].clientY; }, { passive: true });
   el.addEventListener('touchmove', (e) => { if (y0 != null && e.touches[0].clientY - y0 < -18) { y0 = null; ui._tHide(); } }, { passive: true });
 })();
+
+// ---------------- mini oyunlar ----------------
+function miniOyun(id) {
+  const e = game.eco; if (!e.miniHazir(id)) return;
+  game.paused = true;
+  const ov = document.createElement('div'); ov.className = 'mini-ov'; document.body.appendChild(ov);
+  const bitir = (puan) => {
+    const got = e.miniOdul(id, puan, Date.now()), txt = Object.entries(got).filter(([, v]) => v).map(([k, v]) => `+${v} ${k.startsWith('p:') ? 'kahraman parçası' : (k === 'konserve' ? 'konserve' : k === 'anahtar' ? 'Altın Anahtar' : k === 'balik' ? 'balık' : k)}`).join(', ');
+    ov.innerHTML = `<div class="mini-kart"><b>${puan >= (id === 'balik' ? 5 : 15) ? '🏆 Harika!' : '👏 Bitti!'}</b><p>Puan: <b>${puan}</b></p><small>${txt}</small><button class="btn buyuk">Tamam</button></div>`;
+    ov.querySelector('button').onclick = () => { ov.remove(); game.paused = false; game.hud(true); ui.save?.(); };
+    sfx.play('win'); e.gunlukYaz?.(id === 'balik' ? '🎣' : '🧶', `${id === 'balik' ? 'Balık tutmada' : 'Yumak yakalamada'} ${puan} puan aldın`);
+  };
+  if (id === 'balik') {
+    let atis = 6, puan = 0, x = 0, yon = 1, hiz = .9, z0 = .2 + Math.random() * .55, zw = .18, run = true;
+    ov.innerHTML = `<div class="mini-kart"><b>🎣 Balık tutma</b><small>İbre yeşilken dokun! Kalan atış: <span id="mb-a">6</span> · Puan: <span id="mb-p">0</span></small><div class="mb-bar"><i class="mb-z"></i><i class="mb-i"></i></div><button class="btn buyuk" id="mb-t">🎣 Çek!</button></div>`;
+    const bar = ov.querySelector('.mb-bar'), zone = ov.querySelector('.mb-z'), ib = ov.querySelector('.mb-i');
+    const yer = () => { zone.style.left = z0 * 100 + '%'; zone.style.width = zw * 100 + '%'; }; yer();
+    let son = performance.now();
+    const dongu = (t) => { if (!run) return; const dt = (t - son) / 1000; son = t; x += yon * hiz * dt; if (x > 1) { x = 1; yon = -1; } if (x < 0) { x = 0; yon = 1; } ib.style.left = x * 100 + '%'; requestAnimationFrame(dongu); };
+    requestAnimationFrame(dongu);
+    ov.querySelector('#mb-t').onclick = () => {
+      const ok = x >= z0 && x <= z0 + zw; if (ok) { puan += Math.abs(x - (z0 + zw / 2)) < zw * .2 ? 2 : 1; sfx.play('coin'); bar.classList.add('iyi'); } else { sfx.play('drop'); bar.classList.add('kotu'); }
+      setTimeout(() => bar.classList.remove('iyi', 'kotu'), 250);
+      atis--; ov.querySelector('#mb-a').textContent = atis; ov.querySelector('#mb-p').textContent = puan;
+      z0 = .05 + Math.random() * .75; zw = Math.max(.08, zw - .015); hiz += .18; yer();
+      if (atis <= 0) { run = false; bitir(puan); }
+    };
+  } else {
+    let puan = 0, sure = 20, run = true;
+    ov.innerHTML = `<div class="mini-alan"><div class="mini-ust">🧶 Yumak yakala · <span id="my-s">20</span> sn · Puan <span id="my-p">0</span></div></div>`;
+    const alan = ov.querySelector('.mini-alan');
+    const at = () => { if (!run) return; const b = document.createElement('button'), bomba = Math.random() < .18; b.className = 'yumak' + (bomba ? ' bomba' : ''); b.textContent = bomba ? '💣' : ['🧶', '🔴', '🟣', '🔵'][Math.floor(Math.random() * 4)]; b.style.left = 5 + Math.random() * 80 + '%'; b.style.animationDuration = (2.4 + Math.random() * 1.6) + 's';
+      b.onpointerdown = () => { if (!run) return; puan = Math.max(0, puan + (bomba ? -2 : 1)); sfx.play(bomba ? 'lose' : 'coin', .2); ov.querySelector('#my-p').textContent = puan; b.remove(); };
+      b.onanimationend = () => b.remove(); alan.appendChild(b); setTimeout(at, 380 + Math.random() * 380); };
+    at();
+    const sayac = setInterval(() => { sure--; ov.querySelector('#my-s').textContent = sure; if (sure <= 0) { clearInterval(sayac); run = false; bitir(puan); } }, 1000);
+  }
+}
