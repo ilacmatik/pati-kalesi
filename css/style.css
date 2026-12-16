@@ -1207,3 +1207,7 @@ body.panel-acik .hava-cip { display: none; }
 .gf { font-style: normal; font-size: 10.5px; font-weight: 900; border-radius: 6px; padding: 0 4px; } .gf.yuk { color: #fff; background: #3f9a2e; } .gf.dus { color: #fff; background: #c4452a; }
 .yavru-row { display: grid; grid-template-columns: 22px auto 1fr auto; gap: 6px; align-items: center; margin-top: 5px; font-size: 13px; } .yavru-row .pbar { margin: 0; }
 .zy-unvan { display: block; font-weight: 800; color: #ffe3a6; } .zy-rozet { display: flex; flex-wrap: wrap; gap: 5px; } .zy-rozet span { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; background: #fff; border: 3px solid; }
+/* v78: yenilikler */
+.yen-liste { display: grid; gap: 6px; margin-bottom: 6px; }
+.yen { display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; align-items: center; padding: 7px 9px; border-radius: 13px; background: linear-gradient(#fffaf0, #f8ecd2); border: 1.5px solid #e6d2a8; }
+.yen > span:first-child { font-size: 24px; text-align: center; } .yen b { display: block; font-size: 14px; color: #4a2e12; } .yen small { display: block; font-size: 12px; color: #7a5226; line-height: 1.25; }

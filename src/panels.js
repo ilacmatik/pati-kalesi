@@ -1,13 +1,29 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES } from './economy.js?v=77';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=77';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward } from './online.js?v=77';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=77';
-import { LV, castleName, castleImg } from './levels.js?v=77';
-import { fmtTime } from './economy.js?v=77';
+import { newWorld, CITY_HEROES } from './economy.js?v=78';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=78';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward } from './online.js?v=78';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=78';
+import { LV, castleName, castleImg } from './levels.js?v=78';
+import { fmtTime } from './economy.js?v=78';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag'];
+// oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
+export const YENILIK = { id: 'v77', list: [
+  ['🐝', 'Arıcı ve Üzüm Bağı', 'Yeni binalar: bal ve üzüm. İnşa › Gıda & Mutfak.', 'bina:arici'],
+  ['🍽', 'Yeni tarifler', 'Fırında Pekmez ve Kral Sofrası, Süthanede Ballı Lokum. Sofra kahramanları 1 saat %20 güçlendirir.', 'bina:firin'],
+  ['⛵', 'Tüccar gemisi', 'Birkaç saatte bir limana gelir, nadir mallar satar. Gelince sağda simgesi çıkar.', 'yer:tgemi'],
+  ['🗺', 'Hazine haritası', '4 parça topla, haritadaki X\'te kaz: büyük ganimet!', 'yer:harita'],
+  ['🏅', 'Başarımlar', '17 başarım, 4 kademe rozet. Rozetlerin ailede görünür.', 'yer:basarim'],
+  ['📜', 'Unvanlar ve kral dolabı', 'Seviye aldıkça Ağa, Paşa, Sultan… Her unvan +%1 güç. 8 kral kostümü.', 'yer:kostum'],
+  ['🐱', 'Yavru kediler', 'Kedi evinde yavrular doğar, büyüyünce işçi ya da asker olur.', 'yer:koy'],
+  ['🌦', 'Mevsim ve hava', 'Her hafta mevsim değişir: kar, yağmur, sis, fırtına. Her birinin küçük etkisi var.', 'hava:'],
+  ['🌙', 'Gece baskını', 'Bazı saldırılar karanlıkta gelir: daha zor ama ödül %50 fazla.', ''],
+  ['🎪', 'Festival', 'Her ayın 1-3\'ü kale süslenir, pazar kârlı, her gün bedava sandık.', ''],
+  ['⭐', 'Usta binalar ve kalite', 'Uzun çalışan bina ustalaşır (%20 hızlı). Ürünler bazen kaliteli çıkar: +1 bedava.', ''],
+  ['📈', 'Günlük pazar fiyatları', 'Fiyatlar her gün değişir: ▲ pahalıyken sat, ▼ ucuzken al.', 'bina:pazar'],
+  ['🛡', 'Devriye ve zindan', 'Kedi devriyeleri geziyor; yakalanan patron 10 askerle zindana götürülür.', 'bina:zindan'],
+] };
 const KATLAR = [
   { id: 'hammadde', ad: 'Hammadde', ikon: '🪵', alt: 'Odun, taş, demir, kristal', img: 'img/b-oduncu.jpg', renk: '#7a9a3a', list: ['oduncu', 'tasocagi', 'demir', 'kmaden', 'gozlem'] },
   { id: 'gida', ad: 'Gıda & Mutfak', ikon: '🥕', alt: 'Tarla, ahır, fırın, süthane', img: 'img/b-tarla.jpg', renk: '#d8862a', list: ['tarla', 'balikci', 'ahir', 'kasap', 'arici', 'bag', 'suthane', 'firin'] },
@@ -96,6 +112,7 @@ export class Panels {
     else if (c.kind === 'canta') [title, html] = this.vCanta();
     else if (c.kind === 'hamal') [title, html] = this.vHamal();
     else if (c.kind === 'tgemi') [title, html] = this.vTgemi();
+    else if (c.kind === 'yenilik') [title, html] = this.vYenilik();
     else if (c.kind === 'basarim') [title, html] = this.vBasarim();
     else if (c.kind === 'harita') [title, html] = this.vHarita();
     else if (c.kind === 'kostum') [title, html] = this.vKostum();
@@ -164,6 +181,11 @@ export class Panels {
     return ['Hamal Kedi', x];
   }
 
+  vYenilik() {
+    const e = this.eco, L = YENILIK.list;
+    return ['✨ Yenilikler', `<p class="desc">Krallığına yeni şeyler geldi! <b>Git</b>'e dokun, seni oraya götüreyim.</p><div class="yen-liste">${L.map(([ikon, ad, yazi, hedef], i) => `<div class="yen"><span>${ikon}</span><div><b>${ad}</b><small>${yazi}</small></div>${hedef ? `<button class="btn kucuk2" data-act="yen-git" data-arg="${hedef}">Git ›</button>` : '<span></span>'}</div>`).join('')}</div>
+      <small>Bu listeye her zaman Menü › Yenilikler'den bakabilirsin.</small>`];
+  }
   vTgemi() {
     const e = this.eco, now = Date.now(), G = e.tuccarGemi(now);
     if (!G) return ['Tüccar gemisi', `<div class="sec"><small>Gemi şu an denizde. ${e.done('liman').length ? 'Birkaç saatte bir Liman\'a uğrar; gelince sağda simgesi çıkar.' : 'Gelmesi için önce Liman kur.'}</small></div>`];
@@ -722,6 +744,7 @@ export class Panels {
       ['karakter:', 'img/i-kahraman.png', 'Karakterler', e.item('anahtar') ? `🗝 ${e.item('anahtar')} anahtar: sandık aç!` : A['btn-kahraman'] ? 'Yükseltme var ▲' : 'Kahramanlar ve aksesuarlar', A['btn-kahraman'] || e.item('anahtar') > 0, e.item('anahtar') || undefined],
       ['sefer', 'img/i-ordu.png', 'Ordu ve sefer', A['btn-ordu'] ? 'Terfi var ▲' : 'Asker eğit, sefere çık', A['btn-ordu']],
       ['siralama', 'img/i-siralama.png', 'Aile sıralaması', 'Kim en güçlü krallık? Hediye gönder', false],
+      ['yenilik', 'img/i-festival.png', 'Yenilikler', `${YENILIK.id} ile gelenler`, false],
       ['basarim', 'img/i-basarim.png', 'Başarımlar', e.basarimHazir() ? `${e.basarimHazir()} rozet hazır!` : 'Rozet topla', e.basarimHazir() > 0, e.basarimHazir()],
       ['harita', 'img/i-harita.png', 'Hazine haritası', e.harita.x != null ? '❌ X\'e git, kaz!' : `${e.harita.n}/4 parça`, e.harita.x != null],
       ['kostum', 'img/i-kostum.png', 'Kral dolabı', `${e.kostum().ad} · ${e.unvan().ad}`, false],
@@ -1049,6 +1072,12 @@ export class Panels {
     else if (a === 'isci-dagit') { e.w.manuelIsci = false; const n = e.autoAssign(); this.sfx.play('pop'); g.ui.toast(`${n} işçi işe gönderildi`, 'Üretim hızlandı', 'img/i-isci.png'); g.hud(true); }
     else if (a === 'insa-tab') { this.insaTab = arg; this.body.scrollTop = 0; }
     else if (a === 'hamal-kirala') { const r = e.hamalKirala(now); if (r.ok) { this.sfx.play('win'); g.ui.toast('🎒 Hamal Kedi yola çıktı!', `${HAMAL.saat} saat boyunca sen yokken dolan binaları toplayacak`, 'img/i-hamal.png'); } else g.ui.toast(r.why); }
+    else if (a === 'yen-git') {
+      const [tur, t] = arg.split(':');
+      if (tur === 'bina') { const b = e.done(t)[0]; if (b) { this.open('bina', b.id); const q = g.slotPos(b); g.focus?.(q.x, q.z); } else this.open('insa', t); return; }
+      if (tur === 'hava') { const M0 = e.mevsim(now); g.ui.toast(`${M0.ikon} ${M0.ad}`, `${M0.etki} Sol üstteki küçük çipe dokununca hep görürsün.`, 'img/i-gunluk.png'); return; }
+      this.open(t); return;
+    }
     else if (a === 'tg-al') { const r = e.tgemiAl(+arg, now); if (r.ok) { this.sfx.play('win'); g.ui.toast('Satın alındı!', `${r.T.n > 1 ? r.T.n + ' ' : ''}${r.T.ad}`, r.T.img); } else g.ui.toast(r.why); }
     else if (a === 'bas-al') { const r = e.basarimAl(arg); if (r.ok) { this.sfx.play('win'); g.ui.toast(`🏅 ${BAS_KADEME[r.i][0]} rozet!`, Object.entries(r.got).filter(([, v]) => v).map(([k, v]) => `+${v} ${k.startsWith('p:') ? 'parça' : (ITEMS[k] || RES[k])?.ad?.toLowerCase() || k}`).join(', '), 'img/i-basarim.png'); } }
     else if (a === 'hazine-git') { const H = e.harita; this.close(); g.focus?.(H.x, H.z); g.ui.toast('❌ Hazine burada', 'Kralı X\'in üstüne götür, kendisi kazar', 'img/i-harita.png'); return; }

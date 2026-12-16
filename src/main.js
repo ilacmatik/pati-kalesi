@@ -1,14 +1,14 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=77';
-import { Panels } from './panels.js?v=77';
-import { RAID, ENEMY, UNITS } from './data.js?v=77';
-import { castleName } from './levels.js?v=77';
-import { fmtTime } from './economy.js?v=77';
-import { Sfx } from './audio.js?v=77';
-import { Save } from './save.js?v=77';
-import { startOnline } from './online.js?v=77';
+import { Game } from './game.js?v=78';
+import { Panels, YENILIK } from './panels.js?v=78';
+import { RAID, ENEMY, UNITS } from './data.js?v=78';
+import { castleName } from './levels.js?v=78';
+import { fmtTime } from './economy.js?v=78';
+import { Sfx } from './audio.js?v=78';
+import { Save } from './save.js?v=78';
+import { startOnline } from './online.js?v=78';
 
-export const SURUM = 'v77'; window.PK_SURUM = SURUM;
+export const SURUM = 'v78'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -145,7 +145,14 @@ function play() {
   if (u && (!u.tutorialDone || fresh)) startTutor(u.name);
   else if (away) showAway(away);
   else loginPopup();
-  setTimeout(hamalTanit, 4000);
+  setTimeout(hamalTanit, 4000); setTimeout(yenilikGoster, 2500);
+}
+// yenilikler: her sürüm paketinde en çok 2 kez kendiliğinden açılır
+function yenilikGoster(tekrar = 0) {
+  const e = game.eco; if (!e) return; const G = (e.w.yenilikGor ??= {}), id = YENILIK.id;
+  if ((G[id] || 0) >= 2) return;
+  if (tutor || !$('modal').classList.contains('hidden') || document.body.classList.contains('panel-acik')) { if (tekrar < 12) setTimeout(() => yenilikGoster(tekrar + 1), 5000); return; }
+  G[id] = (G[id] || 0) + 1; panels.open('yenilik');
 }
 // Hamal Kedi tanıtımı: kale 3'e gelince bir kez
 function hamalTanit() {
