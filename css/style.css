@@ -1158,3 +1158,11 @@ body.panel-acik .joy, .joy.hidden { display: none !important; }
 .hazir-serit { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 6px 8px; border-radius: 12px; background: #eefbe4; border: 1.5px solid #9fd68f; }
 .hazir-serit span { display: flex; gap: 5px; align-items: center; font-weight: 800; font-size: 13px; color: #2d7a1f; }
 .hpbar:not(.mini):not(.kral) { animation: barAc .35s ease-out; } @keyframes barAc { from { opacity: 0; } to { opacity: 1; } }
+
+/* v75: iPhone'da panel yana kaymasın */
+#sh-body { overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y; max-width: 100%; }
+#sh-body * { max-width: 100%; }
+#sh-body .alt-yapis { margin: 0 -10px -12px; padding: 8px 10px 12px; bottom: -12px; max-width: none; }
+#sh-body img { max-width: 100%; }
+#sh-body .row, #sh-body .costs, #sh-body .sekme { min-width: 0; flex-wrap: wrap; }
+.modal .panel { overflow-x: hidden; touch-action: pan-y; }
