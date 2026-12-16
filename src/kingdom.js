@@ -1,14 +1,14 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=88';
-import { B, SLOTS, slotXZ, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=88';
-import { LV, castleName, castleImg, era } from './levels.js?v=88';
-import { ERAS } from './data.js?v=88';
-import { Economy, newWorld, fmtTime } from './economy.js?v=88';
-import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=88';
-import { LEVELS, GATE_HALF } from './world.js?v=88';
-import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=88';
+import * as M from './models.js?v=89';
+import { B, SLOTS, slotXZ, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=89';
+import { LV, castleName, castleImg, era } from './levels.js?v=89';
+import { ERAS } from './data.js?v=89';
+import { Economy, newWorld, fmtTime } from './economy.js?v=89';
+import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=89';
+import { LEVELS, GATE_HALF } from './world.js?v=89';
+import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=89';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -661,7 +661,7 @@ export const Kingdom = {
     if (!kayip && !yarali && !cal && !Bl.kirik && !Bl.kral) return;
     const cip = (o, sinif) => Object.entries(o).filter(([, n]) => n > 0).map(([k, n]) => `<span class="bl-cip ${sinif}"><img src="${(UNITS[k] || RES[k])?.img}" alt="">${n}</span>`).join('');
     const satir = (ikon, ad, deger, ic = '') => `<div class="bl-satir"><span>${ikon}</span><b>${ad}</b><em>${deger}</em>${ic ? `<div class="bl-cipler">${ic}</div>` : ''}</div>`;
-    const el = document.getElementById('bilanco'); if (!el) return;
+    const el = document.getElementById('bilanco'); if (!el) return; if (el.parentElement !== document.body) document.body.appendChild(el); // HUD'un içinde kalınca açık paneller üstüne biniyordu
     el.innerHTML = `<div class="bl-kart"><div class="bl-bas ${Bl.kirik ? 'kotu' : 'iyi'}">${Bl.kirik ? '🔥 Kapı kırıldı ama saldırı bitti' : '🛡 Saldırı püskürtüldü'}<small>${R.n + 1}. saldırı · ${R.killed} düşman yenildi</small></div>
       ${satir('🪙', 'Kazanç', `+${reward}${extra?.konserve ? ' +' + extra.konserve : ''} konserve`)}
       ${kayip ? satir('💀', 'Kayıp asker', kayip, cip(Bl.kayip, 'kotu')) : ''}
