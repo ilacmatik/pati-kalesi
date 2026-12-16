@@ -1,14 +1,14 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=67';
-import { Panels } from './panels.js?v=67';
-import { RAID, ENEMY, UNITS } from './data.js?v=67';
-import { castleName } from './levels.js?v=67';
-import { fmtTime } from './economy.js?v=67';
-import { Sfx } from './audio.js?v=67';
-import { Save } from './save.js?v=67';
-import { startOnline } from './online.js?v=67';
+import { Game } from './game.js?v=68';
+import { Panels } from './panels.js?v=68';
+import { RAID, ENEMY, UNITS } from './data.js?v=68';
+import { castleName } from './levels.js?v=68';
+import { fmtTime } from './economy.js?v=68';
+import { Sfx } from './audio.js?v=68';
+import { Save } from './save.js?v=68';
+import { startOnline } from './online.js?v=68';
 
-export const SURUM = 'v67'; window.PK_SURUM = SURUM;
+export const SURUM = 'v68'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -145,12 +145,20 @@ function play() {
   if (u && (!u.tutorialDone || fresh)) startTutor(u.name);
   else if (away) showAway(away);
   else loginPopup();
+  setTimeout(hamalTanit, 4000);
+}
+// Hamal Kedi tanıtımı: kale 3'e gelince bir kez
+function hamalTanit() {
+  const e = game.eco; if (!e || e.w.castle < 3 || e.w.hamalTanit || e.hamalAktif()) return;
+  if (!$('modal').classList.contains('hidden') || document.body.classList.contains('panel-acik')) { setTimeout(hamalTanit, 5000); return; }
+  e.w.hamalTanit = true;
+  ui.modal({ title: '🎒 Hamal Kedi kapıda!', img: 'img/hamal.jpg', text: 'Pazar yolundan bir hamal geldi. Sen oyunda yokken binalar dolunca ürünleri toplayıp depoya taşır, üretim durmaz. Ama ucuz değil: 6 havuçlu kek, 4 balıklı börek, 4 peynir, biraz konserve ve yanına 2 muhafız asker ister. 6 saat çalışır.', btn: 'Göster', onBtn: () => panels.open('hamal') });
 }
 // günün ilk girişinde takvim açılır
 function loginPopup() { if (game.eco?.loginReady(Date.now())) setTimeout(() => panels.open('giris'), 600); }
 function showAway(a) {
   const parts = Object.entries(a.gained).filter(([, n]) => n > 0).map(([k, n]) => `+${n} ${k === 'tas' ? 'taş' : k}`);
-  const txt = `${fmtTime(a.ms / 1000)} yoktun. Kediler çalışmaya devam etti!` + (parts.length ? ` ${parts.join(', ')}.` : '') + (a.stocked ? ` Binalarda ${a.stocked} ürün toplanmayı bekliyor.` : '');
+  const txt = `${fmtTime(a.ms / 1000)} yoktun. Kediler çalışmaya devam etti!` + (parts.length ? ` ${parts.join(', ')}.` : '') + (a.stocked ? ` Binalarda ${a.stocked} ürün toplanmayı bekliyor.` : '') + (a.hamal ? ` 🎒 Hamal Kedi ${a.hamal} ürünü depoya taşıdı.` : '') + (a.hamalBitti ? ' Hamal Kedi\'nin işi bitti, muhafızlar döndü. Menü › Hamal Kedi\'den yeniden çağırabilirsin.' : '');
   ui.modal({ title: 'Sen yokken…', img: 'img/cevrimdisi.jpg', text: txt, btn: 'Topla!', pause: true, onBtn: loginPopup });
 }
 $('btn-oyna').onclick = () => play();

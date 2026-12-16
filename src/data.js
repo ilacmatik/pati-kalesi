@@ -622,6 +622,8 @@ export const FEASTS = {
   solen: { ad: 'Büyük Şölen', img: 'img/i-ziyafet.png', castle: 8, cost: { et: 20, pasta: 4, borek: 4, kek: 4 }, dur: 7200, prod: .4, army: .15, desc: '2 saat üretim +%40, askerler +%15 güçlü' },
 };
 // Pazar sözleşmesi: toptancı belli bir ürünü toplu ister, iyi öder
+// Hamal Kedi: sen oyunda yokken dolan binaları boşaltıp depoya taşır (sınırlı süre, pahalı)
+export const HAMAL = { castle: 3, saat: 6, escort: 2, dolu: .8, cost: (c) => ({ kek: 6, borek: 4, peynir: 4, konserve: 150 + 60 * c }) };
 export const CONTRACT = { mul: 2.2, hours: 6, wait: 1800, share: .35 };
 export const POTIONS = {
   bereket: { ad: 'Bereket İksiri', img: 'img/i-iksir-bereket.png', desc: 'Bütün üretim ×2', in: { marul: 30, peynir: 6 }, time: 300, dur: 1800 },

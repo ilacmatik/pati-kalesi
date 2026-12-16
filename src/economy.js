@@ -1,8 +1,8 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS } from './data.js?v=67';
-import { LV, castleName, castleStep, maxKule } from './levels.js?v=67';
-import { Extras } from './extras.js?v=67';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS } from './data.js?v=68';
+import { LV, castleName, castleStep, maxKule } from './levels.js?v=68';
+import { Extras } from './extras.js?v=68';
 
 const STAR_NEED_1 = 10;
 const OFFLINE_MAX = 8 * 3600e3;
@@ -405,7 +405,15 @@ export class Economy {
     if (now <= from) { this.w.last = Math.max(this.w.last, now); return; }
     const before = offline ? JSON.stringify(this.res) : null;
     const bagBefore = offline ? this.w.bld.map((b) => this.stock(b)) : null;
-    this.advance(from, now);
+    const h = this.w.hamal, n0 = h?.n || 0;
+    if (h && !h.bitti && h.until > from && now - from > 60e3) {
+      // hamal çalışırken zamanı 10 dakikalık dilimlerle ilerlet: dolan binayı boşaltır
+      let t = from; const end = Math.min(now, h.until);
+      while (t < end) { const t2 = Math.min(end, t + 600e3); this.advance(t, t2); this.hamalTopla(); t = t2; }
+      if (end < now) this.advance(end, now);
+    } else this.advance(from, now);
+    const hamalGot = (h?.n || 0) - n0;
+    this.hamalBitir?.(now);
     this.moraleTick?.(from, now);
     if (!this.w.manuelIsci && this.free > 0) this.autoAssign(); // boşta kedi kalmasın
     // iş yeri kalmayan kediler ayak işi yapar: kedi başı dakikada 0,5 konserve
@@ -415,7 +423,7 @@ export class Economy {
       const prev = JSON.parse(before); const gained = {};
       for (const k in this.res) if (this.res[k] > prev[k]) gained[k] = Math.floor(this.res[k] - prev[k]);
       const stocked = this.w.bld.reduce((s, b, i) => s + Math.max(0, this.stock(b) - bagBefore[i]), 0);
-      this.away = { ms: now - from, gained, stocked };
+      this.away = { ms: now - from, gained, stocked, hamal: hamalGot, hamalBitti: !!(h && h.bitti && h.until > from) };
     }
   }
   advance(from, now) {
@@ -773,12 +781,15 @@ export class Economy {
   }
   raidDone(now, won) {
     const n = this.w.raid.n;
+    let huzur = false;
+    if (won) { this.w.raid.seri = (this.w.raid.seri || 0) + 1; if (this.w.raid.seri >= 3) { this.w.raid.seri = 0; huzur = true; } }
+    this.w.raid.huzur = huzur ? now : 0;
     if (won) { const r = Math.round(RAID.reward(n, this.w.castle) * (.6 + .4 * this.zor)); this.res.konserve += r; this.gainXp(20 + Math.min(n, 40) * 3); this.w.stats.raids++; }
     this.w.raid.n++;
     // ordu yaralıysa ya da azaldıysa düşman toparlanmana fırsat verir (en çok 2 katı süre)
     const cap = Math.max(1, this.armyCap), yara = this.armyCount(this.wounded) / cap, az = this.armyCount() < cap * .3 && (this.done('kisla').length) ? .5 : 0;
     this.w.raid.rest = Math.min(1, yara + az);
-    this.w.raid.next = now + RAID.interval[Math.min(this.w.castle, 4)] * 1000 * (1 + this.w.raid.rest);
+    this.w.raid.next = now + RAID.interval[Math.min(this.w.castle, 4)] * 1000 * (1 + this.w.raid.rest) * (huzur ? 2 : 1);
     return won ? Math.round(RAID.reward(n, this.w.castle) * (.6 + .4 * this.zor)) : 0;
   }
   steal(frac = .05) {

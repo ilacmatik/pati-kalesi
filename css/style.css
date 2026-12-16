@@ -1090,3 +1090,20 @@ body.panel-acik .joy, .joy.hidden { display: none !important; }
 .kat-geri { display: flex; align-items: center; gap: 6px; width: 100%; margin: 4px 0 8px; padding: 8px 12px; border-radius: 12px; border: 1.5px solid #e0c48f; background: #fff4dc; font: inherit; font-size: 15px; color: #4a2e12; }
 .kat-geri span { font-size: 22px; line-height: 1; font-weight: 900; color: #c4600e; }
 .kat-geri small { margin-left: auto; font-size: 12px; color: #8a5a22; }
+
+/* v68: hamal kedi */
+.hamal-kart { display: grid; grid-template-columns: 78px 1fr; gap: 12px; align-items: center; padding: 10px; border-radius: 16px; background: linear-gradient(#fff4dc, #f6e2b8); border: 2px solid #d9a95a; margin-bottom: 6px; }
+.hamal-kart img { width: 78px; height: 78px; border-radius: 14px; object-fit: cover; border: 2px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,.2); }
+.hamal-kart b { font-size: 19px; color: #4a2e12; display: block; } .hamal-kart small { color: #7a5226; font-size: 13px; }
+.hamal-kart.on { border-color: #5fb84a; background: linear-gradient(#eefbe4, #d8f0c6); }
+.hamal-kart.on img { animation: hamalYuru 1.2s ease-in-out infinite; }
+@keyframes hamalYuru { 50% { transform: translateY(-3px) rotate(-2deg) } }
+.hamal-sart { display: grid; gap: 6px; margin: 6px 0 10px; }
+.hs { display: grid; grid-template-columns: 30px 1fr auto auto; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 12px; background: #fff; border: 1.5px solid #e6d2a8; font-size: 14px; color: #4a2e12; }
+.hs img { width: 30px; height: 30px; object-fit: contain; } .hs b { font-size: 14px; }
+.hs.eksik { border-color: #e7a08f; background: #fff3f0; } .hs.eksik b { color: #c0392b; }
+.hs i { font-style: normal; font-size: 12px; font-weight: 900; color: #fff; background: #e0731e; border-radius: 9px; padding: 2px 8px; }
+.hamal-btn { width: 100%; font-size: 17px; }
+.hamal-esc { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
+.hamal-esc span { display: flex; align-items: center; gap: 5px; background: #fff; border: 1.5px solid #e6d2a8; border-radius: 12px; padding: 3px 9px 3px 3px; font-size: 13px; font-weight: 800; color: #4a2e12; }
+.hamal-esc img { width: 26px; height: 26px; border-radius: 8px; object-fit: cover; }

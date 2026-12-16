@@ -1,13 +1,13 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=67';
-import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=67';
-import { LV, castleName, castleImg, era } from './levels.js?v=67';
-import { ERAS } from './data.js?v=67';
-import { Economy, newWorld, fmtTime } from './economy.js?v=67';
-import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=67';
-import { LEVELS, GATE_HALF } from './world.js?v=67';
+import * as M from './models.js?v=68';
+import { B, SLOTS, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=68';
+import { LV, castleName, castleImg, era } from './levels.js?v=68';
+import { ERAS } from './data.js?v=68';
+import { Economy, newWorld, fmtTime } from './economy.js?v=68';
+import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=68';
+import { LEVELS, GATE_HALF } from './world.js?v=68';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -356,6 +356,7 @@ export const Kingdom = {
       else if (e.type === 'age') this.onAge(e.castle);
       else if (e.type === 'ageStart') { this.sfx.play('build'); this.ui.banner('Kale yükseliyor!', 'İşçiler çalışıyor…', 'img/i-kale.png'); }
       else if (e.type === 'cartGo') { this.sfx.play('cart'); }
+      else if (e.type === 'hamalBitti') { this.ui.toast('🎒 Hamal Kedi işini bitirdi', `${e.n} ürün taşıdı · askerler döndü. Menü › Hamal Kedi`, 'img/i-hamal.png', () => this.ui.panel?.('hamal')); }
       else if (e.type === 'cartBack') { this.floaters.spawn(`+${e.value} konserve`, p, 'gain', { life: 1.6, rise: 60 }); this.sfx.play('cart'); this.flyIcons('konserve', p, e.value); this.ui.toast('At arabası döndü', `+${e.value} konserve getirdi`, 'img/konserve.png'); }
       else if (e.type === 'crafted') { /* sessiz */ }
       else if (e.type === 'trained') { this.floaters.spawn(`+${e.n} ${UNITS[e.k].ad}`, p, 'gain', { life: 1.4 }); this.sfx.play('happy'); this.ui.toast('Eğitim bitti', `+${e.n} ${UNITS[e.k].ad} orduya katıldı`, UNITS[e.k].img); }
@@ -646,7 +647,9 @@ export const Kingdom = {
     R.state = 'calm'; R.warned = false; this.recallSoldiers(false);
     if (!R.bonusWon || R.bonus) this.eco.zorAfter(hpR, !!this.breach, R.bonus);
     const extra = R.bonus ? this.eco.bonusLoot() : null; R.bonusWon = false;
+    if (this.breach) this.eco.w.raid.seri = 0;
     const reward = this.eco.raidDone(now, true);
+    if (this.eco.w.raid.huzur === now) setTimeout(() => this.ui.toast('🕊 Huzur zamanı', '3 zafer üst üste! Düşman toparlanıyor, sonraki saldırı geç gelecek', 'img/i-iksir-kalkan.png'), 3200);
     if (extra) setTimeout(() => this.ui.toast('Ek dalga da püskürtüldü! 🏆', 'Ödül: ' + Object.entries(extra).map(([k, v]) => `${v} ${(ITEMS[k] || RES[k])?.ad?.toLowerCase() || k}`).join(', '), 'img/i-buyuk-sandik.png'), 1600);
     this.handleEvents();
     if (this.breach) {

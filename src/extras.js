@@ -1,6 +1,6 @@
 // Pati Kalesi — Kingshot tarzı eklentiler (Economy'ye karışır):
 // günlük giriş takvimi, kahraman sandığı (parça/yıldız), asker rütbeleri, canavar avı, etkinlikler.
-import { LOGIN, ITEMS, GACHA, STAR_NEED, STAR_PER, RANKS, RANK_PER, HUNT, EVENTS, EVENT_DAYS, EVENT_TIERS, HEROES, UNITS, B, SPEEDUP, KING_GEAR, HERO_GEAR, CUSTOMERS, ORDERS, WHEEL, WHEEL_PAID, RES, TOWER, PRESTIGE, ENEMY, B as BLD, POTIONS, BANK, ISLANDS, FEASTS, CONTRACT, GOODS } from './data.js?v=67';
+import { LOGIN, ITEMS, GACHA, STAR_NEED, STAR_PER, RANKS, RANK_PER, HUNT, EVENTS, EVENT_DAYS, EVENT_TIERS, HEROES, UNITS, B, SPEEDUP, KING_GEAR, HERO_GEAR, CUSTOMERS, ORDERS, WHEEL, WHEEL_PAID, RES, TOWER, PRESTIGE, ENEMY, B as BLD, POTIONS, BANK, ISLANDS, FEASTS, CONTRACT, GOODS, HAMAL } from './data.js?v=68';
 
 const DAY = 86400e3;
 const dayNo = (now) => { const d = new Date(now); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / DAY); };
@@ -389,5 +389,42 @@ export const Extras = {
     this.res[C.k] -= C.n; this.res.konserve += C.pay; this.gainXp(40 + this.w.castle * 3); const got = this.give(C.bonus);
     this.w.stats.contracts = (this.w.stats.contracts || 0) + 1; this.w.contract = { wait: now + CONTRACT.wait * 1000 };
     return { ok: true, C, got };
+  },
+
+  // ---------- Hamal Kedi ----------
+  hamalAktif(now = Date.now()) { const h = this.w.hamal; return !!(h && !h.bitti && h.until > now); },
+  hamalKosul() {
+    const c = HAMAL.cost(this.w.castle), rows = Object.entries(c).map(([k, n]) => ({ k, n, have: Math.floor(this.res[k] || 0), ok: (this.res[k] || 0) >= n }));
+    const idle = this.armyCount(), esc = { k: 'asker', n: HAMAL.escort, have: idle, ok: idle >= HAMAL.escort };
+    const kale = this.w.castle >= HAMAL.castle;
+    return { rows, esc, kale, ok: kale && esc.ok && rows.every((r) => r.ok) && !this.hamalAktif() };
+  },
+  hamalKirala(now) {
+    const K = this.hamalKosul();
+    if (!K.kale) return { ok: false, why: `Kale ${HAMAL.castle}. seviye olmalı` };
+    if (this.hamalAktif(now)) return { ok: false, why: 'Hamal zaten çalışıyor' };
+    if (!K.ok) return { ok: false, why: 'Eksikler var' };
+    for (const r of K.rows) this.res[r.k] -= r.n;
+    const escort = {};
+    for (let i = 0; i < HAMAL.escort; i++) { const k = Object.keys(this.army).sort((a, b) => this.army[b] - this.army[a])[0]; this.army[k]--; escort[k] = (escort[k] || 0) + 1; }
+    this.w.hamal = { start: now, until: now + HAMAL.saat * 3600e3, escort, got: {}, n: 0, kez: (this.w.hamal?.kez || 0) + 1 };
+    return { ok: true };
+  },
+  // dolmaya yakın binaları sessizce boşaltır
+  hamalTopla() {
+    const h = this.w.hamal; let tot = 0;
+    for (const b of this.w.bld) {
+      if (b.lv < 1 || b.until) continue; const cap = this.bufCap(b); if (!cap || this.stock(b) < cap * HAMAL.dolu) continue;
+      const put = (k, n) => { const got = this.add(k, n); if (got) { h.got[k] = (h.got[k] || 0) + got; tot += got; } return got; };
+      if (b.bag) { for (const [k, v] of Object.entries(b.bag)) b.bag[k] -= put(k, Math.floor(v)); }
+      else { const k = b.out || B[b.t].prod?.res; if (k) b.buf -= put(k, Math.floor(b.buf || 0)); }
+    }
+    h.n += tot; if (tot) this.gainXp(Math.ceil(tot / 4));
+    return tot;
+  },
+  hamalBitir(now) {
+    const h = this.w.hamal; if (!h || h.bitti || h.until > now) return;
+    for (const [k, n] of Object.entries(h.escort || {})) this.army[k] = (this.army[k] || 0) + n;
+    h.bitti = true; this.emit('hamalBitti', { n: h.n });
   },
 };
