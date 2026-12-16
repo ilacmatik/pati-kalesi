@@ -1,13 +1,13 @@
 // Pati Kalesi — oyun döngüsü
 import * as THREE from 'three';
-import * as M from './models.js?v=62';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=62';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=62';
-import { ENEMY, RAID, REGIONS } from './data.js?v=62';
-import { Kingdom } from './kingdom.js?v=62';
-import { Gather } from './gather.js?v=62';
-import { Army } from './army.js?v=62';
-import { Visitors } from './visitors.js?v=62';
+import * as M from './models.js?v=63';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=63';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=63';
+import { ENEMY, RAID, REGIONS } from './data.js?v=63';
+import { Kingdom } from './kingdom.js?v=63';
+import { Gather } from './gather.js?v=63';
+import { Army } from './army.js?v=63';
+import { Visitors } from './visitors.js?v=63';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -889,9 +889,9 @@ export class Game {
     const now = Date.now(), up = (id) => $(id).classList.contains('yukselt'), att = this._att = {
       'btn-tuccar': !!(e.w.caravan && e.w.caravan.until > now), 'btn-siparis': sn > 0, 'btn-cark': e.wheelFree(now),
       'btn-gunluk': dn > 0, 'btn-etkinlik': e.eventClaimable(), 'btn-kahraman': up('btn-kahraman'), 'btn-ordu': up('btn-ordu'),
-      'btn-av': false, giris: e.loginReady(now) };
+      'btn-av': false, 'btn-aile': !!this._aileDikkat, giris: e.loginReady(now) };
     // sağ sütun (Whiteout gibi): etkinlik kısayolları hep görünür, hazır olanın üstünde kırmızı nokta
-    for (const id of ['btn-siparis', 'btn-cark', 'btn-gunluk', 'btn-etkinlik']) { const el = $(id); if (el.classList.contains('dikkat') !== !!att[id]) el.classList.toggle('dikkat', !!att[id]); }
+    for (const id of ['btn-siparis', 'btn-cark', 'btn-gunluk', 'btn-etkinlik', 'btn-aile']) { const el = $(id); if (el.classList.contains('dikkat') !== !!att[id]) el.classList.toggle('dikkat', !!att[id]); }
     const rest = (att.giris ? 1 : 0) + (e.item('anahtar') > 0 ? 1 : 0), mn = $('menu-n');
     if (mn.textContent !== String(rest)) mn.textContent = rest; mn.classList.toggle('hidden', !rest);
     const tc = att['btn-tuccar'], tb = $('btn-tuccar'); if (tb.classList.contains('hidden') === tc) tb.classList.toggle('hidden', !tc);

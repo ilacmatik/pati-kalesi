@@ -1,9 +1,9 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES } from './economy.js?v=62';
-import { onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward } from './online.js?v=62';
-import { FEASTS, CONTRACT, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=62';
-import { LV, castleName, castleImg } from './levels.js?v=62';
-import { fmtTime } from './economy.js?v=62';
+import { newWorld, CITY_HEROES } from './economy.js?v=63';
+import { onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward } from './online.js?v=63';
+import { FEASTS, CONTRACT, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=63';
+import { LV, castleName, castleImg } from './levels.js?v=63';
+import { fmtTime } from './economy.js?v=63';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'iksir', 'banka', 'anit', 'liman', 'kmaden'];
@@ -701,7 +701,7 @@ export class Panels {
     const others = (A.board.list || []).filter((p) => p.uid !== A.board.me);
     h += `<div class="sec"><b>🤝 İnşaat yardımı</b><small>Ailenin inşaatına yardım et: her yardım en uzun inşaatını kısaltır, sen de konserve kazanırsın. Her kişiye günde 3 yardım.</small>`;
     h += others.map((p) => { const L = (p.insa || []).filter((x) => x.until > now), n = helpsLeft(p.uid);
-      return `<div class="sira-row"><div class="sr-in"><b>${p.ad}</b><small>${L.length ? L.map((x) => `🔨 ${x.ad} Sv ${x.lv} · ${fmtTime((x.until - now) / 1000)}`).join(' · ') : 'Şu an inşaat yok'}</small></div>${L.length ? `<button class="btn kucuk2 ${n ? '' : 'ikincil'}" data-act="yardim" data-arg="${p.uid}" ${n ? '' : 'disabled'}>🤝 ${n}</button>` : ''}</div>`; }).join('') || '<small>Ailede başka oyuncu yok.</small>';
+      return `<div class="yardim-row ${L.length ? '' : 'bos'}"><span class="sira-av">🐱</span><div class="yr-in"><b>${p.ad}</b>${L.length ? L.map((x) => `<small>🔨 ${x.ad} Sv ${x.lv} · <i>${fmtTime((x.until - now) / 1000)}</i></small>`).join('') : '<small>Şu an inşaat yok</small>'}</div>${L.length ? `<button class="btn kucuk2 ${n ? '' : 'ikincil'}" data-act="yardim" data-arg="${p.uid}" ${n ? '' : 'disabled'}>🤝 Yardım ${n}/3</button>` : ''}</div>`; }).join('') || '<small>Ailede başka oyuncu yok.</small>';
     h += '</div><button class="btn ikincil" data-act="aile-yenile">↻ Yenile</button>';
     return ['Aile ittifakı', h];
   }

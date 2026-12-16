@@ -1,7 +1,7 @@
 // Online: aile sıralaması ve günlük hediyeler (Firebase varsa)
-import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox, cloudBoss, cloudBossHit } from './cloud.js?v=62';
-import { B } from './data.js?v=62';
-import { castleName } from './levels.js?v=62';
+import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox, cloudBoss, cloudBossHit } from './cloud.js?v=63';
+import { B } from './data.js?v=63';
+import { castleName } from './levels.js?v=63';
 
 let G = null, SAVE = null, timer = null;
 const dayNo = (t) => Math.floor((t + 3 * 3600e3) / 86400e3); // Türkiye günü
@@ -38,7 +38,8 @@ export function startOnline(game, save) {
   clearInterval(timer);
   setTimeout(() => { pushProfile(); checkInbox(); }, 4000);
   setTimeout(claimEventRank, 9000);
-  timer = setInterval(() => { if (!game.paused) { pushProfile(); checkInbox(); } }, 120000);
+  timer = setInterval(() => { if (!game.paused) { pushProfile(); checkInbox(); aileKontrol(); } }, 90000);
+  setTimeout(aileKontrol, 7000);
 }
 export async function loadBoard() { await pushProfile(); return cloudBoard(); }
 // hediye: kişi başı günde 1
@@ -94,4 +95,19 @@ async function claimEventRank() {
   const rank = L.indexOf(P.pts) + 1; w.etkOdul = P.key;
   if (rank >= 1 && rank <= 3 && L.length > 1) { const got = G.eco.give(G.eco.rankReward(rank)); G.ui.toast(`Etkinlikte ailede ${rank}. oldun! ${['🥇', '🥈', '🥉'][rank - 1]}`, 'Sıralama ödülü depoya eklendi', 'img/i-siralama.png'); G.sfx?.play?.('win'); }
   G.ui.save?.();
+}
+
+// ana ekranda aile bildirimi: canavara saldıran olursa haber ver, vuruş hakkın ya da yardım bekleyen varsa ikon parlasın
+async function aileKontrol() {
+  if (!onlineOn()) return;
+  const [b, r] = await Promise.all([cloudBoss(), cloudBoard()]); if (b.error || r.error) return;
+  const w = G.eco.w, now = Date.now(), wk = weekNo(now), boss = b.boss?.week === wk ? b.boss : null;
+  const hazir = !w.aileVur || now - w.aileVur >= BOSS_CD, canli = !boss || boss.hp > 0, odul = boss && boss.hp <= 0 && boss.hits?.[b.me] && w.aileOdul !== wk;
+  const yardim = r.list.some((p) => p.uid !== r.me && (p.insa || []).some((x) => x.until > now) && helpsLeft(p.uid) > 0);
+  G._aileDikkat = (canli && hazir && G.eco.armyCount(G.eco.army) > 0) || odul || yardim;
+  // yeni saldıranlar
+  const eski = G._aileHits || (G._aileHits = { ...(boss?.hits || {}) }), yeni = Object.keys(boss?.hits || {}).filter((u) => u !== b.me && (boss.hits[u] || 0) > (eski[u] || 0));
+  if (G._aileIlk && yeni.length) G.ui.toast(`${boss.names?.[yeni[0]] || 'Ailen'} aile canavarına saldırdı! ⚔`, odul ? 'Canavar yenildi, ödülünü al!' : 'Sen de saldır, birlikte yenelim', 'img/z-aile-canavar.jpg', () => G.ui.panel('aile'));
+  else if (!G._aileIlk && odul) G.ui.toast('Aile canavarı yenildi! 🎉', 'Ödülünü almak için dokun', 'img/z-aile-canavar.jpg', () => G.ui.panel('aile'));
+  G._aileIlk = true; G._aileHits = { ...(boss?.hits || {}) };
 }

@@ -984,3 +984,10 @@ details.nasil summary::after { content: ' ▾'; color: #a8692f; } details.nasil[
 .sec.sandik .cost { background: rgba(255,255,255,.16); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
 .sip-mal .cost.eksik { cursor: pointer; box-shadow: inset 0 0 0 1.5px #e8a090; } .sip-mal .cost.eksik::after { content: '➜'; font-size: 10px; margin-left: 2px; opacity: .7; }
 .komut { width: 128px; padding: 5px; gap: 3px; } .komut button { font-size: 11px; padding: 4px 7px; white-space: nowrap; } .komut b { font-size: 11px; }
+
+/* v63: aile yardım satırları */
+.yardim-row { display: grid; grid-template-columns: 34px minmax(0,1fr) auto; gap: 8px; align-items: center; padding: 7px 8px; margin: 5px 0; border-radius: 12px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.yardim-row.bos { opacity: .65; }
+.yr-in b { display: block; font-size: 13.5px; } .yr-in small { display: block; font-size: 11px; color: #7a5a3a; margin: 1px 0 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.yr-in small i { font-style: normal; color: #2f6fb8; font-weight: 900; }
+.yardim-row .btn { white-space: nowrap; }
