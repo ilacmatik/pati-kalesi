@@ -1,16 +1,16 @@
 // Pati Kalesi — oyun döngüsü
 import * as THREE from 'three';
-import * as M from './models.js?v=84';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=84';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=84';
-import { ENEMY, RAID, REGIONS } from './data.js?v=84';
-import { Kingdom } from './kingdom.js?v=84';
-import { Gather } from './gather.js?v=84';
-import { Army } from './army.js?v=84';
-import { Visitors } from './visitors.js?v=84';
-import { Patrol } from './patrol.js?v=84';
-import { Sahne } from './sahne.js?v=84';
-import { Savas2 } from './savas2.js?v=84';
+import * as M from './models.js?v=85';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=85';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=85';
+import { ENEMY, RAID, REGIONS } from './data.js?v=85';
+import { Kingdom } from './kingdom.js?v=85';
+import { Gather } from './gather.js?v=85';
+import { Army } from './army.js?v=85';
+import { Visitors } from './visitors.js?v=85';
+import { Patrol } from './patrol.js?v=85';
+import { Sahne } from './sahne.js?v=85';
+import { Savas2 } from './savas2.js?v=85';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -42,9 +42,10 @@ export class Game {
     // yüksek çözünürlüklü telefonlarda (iPhone vb.) kenar yumuşatma gereksiz ve pahalı
     const hiDpr = devicePixelRatio >= 2;
     const Q = localStorage.getItem('pk_kalite') || 'orta'; this.kalite = Q;
-    const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !hiDpr && Q !== 'dusuk', powerPreference: Q === 'dusuk' ? 'low-power' : 'high-performance' });
-    this.pr = Math.min(devicePixelRatio, Q === 'dusuk' ? 1 : Q === 'yuksek' ? 2 : (hiDpr ? 1.6 : 1.75)); r.setPixelRatio(this.pr); this._ft = []; this.shadowEvery = 2; this._sf = 0;
-    r.shadowMap.enabled = Q !== 'dusuk'; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true;
+    const az = Q === 'dusuk' || Q === 'endusuk'; this.hafif = az; this.fpsCap = Q === 'endusuk' ? 30 : Q === 'dusuk' ? 40 : 0;
+    const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !hiDpr && !az, powerPreference: az ? 'low-power' : 'high-performance' });
+    this.pr = Math.min(devicePixelRatio, Q === 'endusuk' ? .7 : Q === 'dusuk' ? 1 : Q === 'yuksek' ? 2 : (hiDpr ? 1.5 : 1.75)); r.setPixelRatio(this.pr); this._ft = []; this.shadowEvery = 2; this._sf = 0;
+    r.shadowMap.enabled = !az; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true;
     r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
     const s = this.scene = new THREE.Scene();
     s.background = new THREE.Color(0xa9d48a); s.fog = new THREE.Fog(0xa9d48a, 50, 105);
@@ -52,7 +53,7 @@ export class Game {
     this.camDir = V(1, 1.72, 1).normalize(); this.camTarget = V(0, 0, 0); this.camDist = 24; this.shake = 0;
     s.add(new THREE.HemisphereLight(0xfff0d6, 0x5f8a48, 1.55));
     const sun = this.sun = new THREE.DirectionalLight(0xffd9a0, 2.75);
-    sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+    sun.castShadow = true; const ms = this.kalite === 'yuksek' ? 2048 : 1024; sun.shadow.mapSize.set(ms, ms);
     Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 75 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02;
     s.add(sun, sun.target);
 
@@ -139,12 +140,14 @@ export class Game {
 
   // telefon zorlanırsa çözünürlük ve gölgeyi kendiliğinden düşür
   setQuality(q) {
-    this.kalite = q; localStorage.setItem('pk_kalite', q);
-    this.pr = Math.min(devicePixelRatio, q === 'dusuk' ? 1 : q === 'yuksek' ? 2 : 1.6); this.renderer.setPixelRatio(this.pr); this.resize();
-    this.renderer.shadowMap.enabled = q !== 'dusuk'; this.renderer.shadowMap.needsUpdate = true; this.scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; });
+    this.kalite = q; localStorage.setItem('pk_kalite', q); const az = q === 'dusuk' || q === 'endusuk'; this.hafif = az; this.fpsCap = q === 'endusuk' ? 30 : q === 'dusuk' ? 40 : 0;
+    this.pr = Math.min(devicePixelRatio, q === 'endusuk' ? .7 : q === 'dusuk' ? 1 : q === 'yuksek' ? 2 : 1.5); this.renderer.setPixelRatio(this.pr); this.resize();
+    const ms = q === 'yuksek' ? 2048 : 1024; if (this.sun.shadow.mapSize.x !== ms) { this.sun.shadow.mapSize.set(ms, ms); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
+    this.hafifUygula?.();
+    this.renderer.shadowMap.enabled = !az; this.renderer.shadowMap.needsUpdate = true; this.scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; });
   }
   autoQuality(raw) {
-    if (this.paused || raw > .5 || this.kalite === 'yuksek') return;
+    if (this.paused || raw > .5 || this.kalite === 'yuksek' || this.fpsCap) return;
     const f = this._ft; f.push(raw); if (f.length < 90) return;
     const avg = f.reduce((a, b) => a + b, 0) / f.length; f.length = 0;
     if (avg > .026 && this.pr > 1) {
@@ -155,6 +158,7 @@ export class Game {
   start() { this.paused = false; this.last = performance.now(); this.renderer.setAnimationLoop((t) => this.frame(t)); }
   renderOnce() { this.updateCamera(0); this.renderer.shadowMap.needsUpdate = true; this.renderer.render(this.scene, this.camera); }
   frame(t) {
+    if (this.fpsCap && t - this.last < 1000 / this.fpsCap - 3) return; // düşük kalitede kare sınırı: pil ve ısınma
     const raw = (t - this.last) / 1000, dt = Math.min(.05, raw); this.last = t;
     this.autoQuality(raw);
     if (!this.paused) this.update(dt);

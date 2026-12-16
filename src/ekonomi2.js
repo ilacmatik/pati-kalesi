@@ -1,8 +1,8 @@
 // Pati Kalesi — ekonomi dengesi (Economy'ye karışır): konserve kasası ve Kraliyet Hazinesi, vergi ve bütçe,
 // fazla asker maaşı, depo uyarısı, ürün ustalığı, kervan seferleri, mini oyun ödülleri, kralın günlüğü.
-import { RES, B, UNITS, GOODS, MAX_CASTLE, MAX_LV } from './data.js?v=84';
-import { castleStep, LV } from './levels.js?v=84';
-import { gunNo } from './yenilik.js?v=84';
+import { RES, B, UNITS, GOODS, MAX_CASTLE, MAX_LV } from './data.js?v=85';
+import { castleStep, LV } from './levels.js?v=85';
+import { gunNo } from './yenilik.js?v=85';
 
 const SAAT = 3600e3;
 // Kraliyet Hazinesi: kasaya sığmayan konserve buraya akar; her seviye kalıcı +%0,5 üretim ve ordu gücü
@@ -74,6 +74,9 @@ export const Ekonomi2 = {
   maasSaatlik() { const f = this.armyCount() - this.armyCap; return f > 0 ? f * 3 * Math.max(1, this.w.castle) : 0; },
   // ---------- depo uyarısı ----------
   depoDurum() {
+    const t = Date.now(); if (this._dd && t - this._ddT < 2000) return this._dd; this._ddT = t; return (this._dd = this._depoDurum());
+  },
+  _depoDurum() {
     const lv = this.lvOf('depo'), geri = lv < (this.w.castle || 1) - 1, dolu = Object.keys(RES).filter((k) => k !== 'konserve' && this.capOf && (this.res[k] || 0) >= this.capOf(k) * .98 && (this.res[k] || 0) > 0);
     return { geri, dolu, uyar: geri || dolu.length >= 3 };
   },

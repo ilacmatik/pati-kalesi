@@ -1,10 +1,10 @@
 // Pati Kalesi — devriye kedileri (görsel), esir patronun zindana götürülmesi ve zindan nöbetçileri.
 // Game sınıfına karıştırılır. Ekonomiye etkisi yok; amaç haritada hareket.
 import * as THREE from 'three';
-import { merge, P, S, C, mesh, vcMat } from './models.js?v=84';
-import { buildSoldier } from './army.js?v=84';
-import { ENEMY, SLOTS } from './data.js?v=84';
-import * as M from './models.js?v=84';
+import { merge, P, S, C, mesh, vcMat } from './models.js?v=85';
+import { buildSoldier } from './army.js?v=85';
+import { ENEMY, SLOTS } from './data.js?v=85';
+import * as M from './models.js?v=85';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -60,7 +60,7 @@ export const Patrol = {
 
   updatePatrol(dt) {
     if (!this.eco || !dt) return;
-    this._devT -= dt; if (this._devT <= 0) { this._devT = 1.5; this.devriyeKur(); this.nobetKur(); }
+    this._devT -= dt; if (this._devT <= 0) { this._devT = 1.5; if (this.hafif) { if (this.devriye.length) { this.devriye.forEach((g) => g.kedi.forEach((c) => this.scene.remove(c.root))); this.devriye = []; } } else this.devriyeKur(); this.nobetKur(); }
     const savas = this.raid && (this.raid.state === 'raid' || this.raid.warned), sg = this.gate('s');
     for (const g of this.devriye) {
       const L = g.kedi[0];

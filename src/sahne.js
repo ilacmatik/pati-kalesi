@@ -1,10 +1,10 @@
 // Pati Kalesi — görsel yenilikler (Game'e karışır): mevsim ve hava (kar, yağmur, yaprak, sis), gece baskını ışığı,
 // festival bayrakları, tüccar gemisi, hazine X'i ve kazı, yavru kediler, kale terasları, kral kostümü.
 import * as THREE from 'three';
-import * as M from './models.js?v=84';
-import { merge, P, S, C, B as BX, K, mesh, vcMat, buildCat } from './models.js?v=84';
-import { SLOTS, RES } from './data.js?v=84';
-import { MEVSIM, HAVA } from './yenilik.js?v=84';
+import * as M from './models.js?v=85';
+import { merge, P, S, C, B as BX, K, mesh, vcMat, buildCat } from './models.js?v=85';
+import { SLOTS, RES } from './data.js?v=85';
+import { MEVSIM, HAVA } from './yenilik.js?v=85';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -34,9 +34,15 @@ export const Sahne = {
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     this.yagis = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: .16, transparent: true, opacity: .85, depthWrite: false }));
     this.yagis.visible = false; this.yagis.frustumCulled = false; s.add(this.yagis);
-    this._kostum = null; this.kostumUygula();
+    this._kostum = null; this.kostumUygula(); setTimeout(() => this.hafifUygula(), 500);
   },
 
+  // düşük kalitede: süs canlılar ve uzak ağaçların yarısı gizlenir
+  hafifUygula() {
+    const h = !!this.hafif;
+    if (h) { for (const L of [this.arilar, this.traktor?.map((x) => x.m), this.baliklar?.flatMap((x) => [x.f, x.halka])]) (L || []).forEach((m) => m && this.scene.remove(m)); this.arilar = []; this.traktor = []; this.baliklar = []; }
+    (this.world.trees || []).forEach((m, i) => { if (i >= 62 && i % 2 && !m.userData.gizli) m.visible = !h; });
+  },
   // ---------- kral kostümü ----------
   kostumUygula() {
     const K0 = this.eco?.kostum?.(); const id = K0?.id || 'klasik'; if (this._kostum === id) return; this._kostum = id;
@@ -72,8 +78,8 @@ export const Sahne = {
     this.ortu.visible = om.opacity > .01; this.islak.visible = im.opacity > .01;
     // yağış parçacıkları: kar, yağmur, sonbaharda yaprak
     const tur = hava === 'kar' ? 'kar' : hava === 'yagmur' || hava === 'firtina' ? 'yagmur' : mev === 'sonbahar' ? 'yaprak' : null;
-    const Y = this.yagis; Y.visible = !!tur;
-    if (tur) {
+    const Y = this.yagis; Y.visible = !!tur && !this.hafif;
+    if (tur && !this.hafif) {
       if (Y._tur !== tur) { Y._tur = tur; Y.material.color.set(tur === 'kar' ? 0xffffff : tur === 'yagmur' ? 0x9ec4e6 : 0xe0802a); Y.material.size = tur === 'kar' ? .18 : tur === 'yagmur' ? .13 : .22; Y.material.opacity = tur === 'yaprak' ? .9 : .75; }
       const c = this.camTarget, a = Y.geometry.attributes.position, arr = a.array, vy = tur === 'kar' ? 1.6 : tur === 'yagmur' ? 14 : 1.2, t = this.time;
       for (let i = 0; i < arr.length; i += 3) {
@@ -84,7 +90,7 @@ export const Sahne = {
     }
     this.havaCip(now, mev, hava);
     this._ortT -= dt; if (this._ortT <= 0) { this._ortT = 2; this.festivalKur(e.festival(now)); this.terasKur(); this.kostumUygula(); this.binaAcikla(); }
-    this.updateTgemi(now); this.updateHazine(dt); this.updateYavru(dt); this.updateCanli(dt);
+    this.updateTgemi(now); this.updateHazine(dt); this.updateYavru(dt); if (!this.hafif) this.updateCanli(dt);
   },
   havaCip(now, mev, hava) {
     const el = $('hava'); if (!el) return; const M0 = MEVSIM.find((m) => m.id === mev), H = HAVA[hava], txt = `${M0.ikon} ${H.ikon}`;

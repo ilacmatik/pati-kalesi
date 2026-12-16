@@ -1,13 +1,13 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES } from './economy.js?v=84';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=84';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=84';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=84';
-import { YETENEK } from './savas2.js?v=84';
-import { KONULAR, panelKonu } from './kilavuz.js?v=84';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=84';
-import { LV, castleName, castleImg } from './levels.js?v=84';
-import { fmtTime } from './economy.js?v=84';
+import { newWorld, CITY_HEROES } from './economy.js?v=85';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=85';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=85';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=85';
+import { YETENEK } from './savas2.js?v=85';
+import { KONULAR, panelKonu } from './kilavuz.js?v=85';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=85';
+import { LV, castleName, castleImg } from './levels.js?v=85';
+import { fmtTime } from './economy.js?v=85';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag'];
@@ -579,7 +579,7 @@ export class Panels {
     const s = this.sfx, g = this.g, q = g.kalite || 'orta', sars = localStorage.getItem('pk_sars') !== '0';
     const sec = (act, val, cur, t) => `<button class="${cur ? 'secili' : ''}" data-act="${act}" data-arg="${val}">${t}</button>`;
     return ['Ayarlar', `<div class="sec ayar"><b>🔊 Ses</b><div class="ayar-satir"><button class="btn kucuk2 ${s.muted ? 'ikincil' : ''}" data-act="ses-ac">${s.muted ? 'Kapalı' : 'Açık'}</button><input id="ses-vol" class="kay" type="range" min="0" max="1" step=".05" value="${s.vol}" aria-label="Ses seviyesi"></div></div>
-      <div class="sec ayar"><b>🎨 Grafik kalitesi</b><div class="sekme">${sec('kalite', 'dusuk', q === 'dusuk', 'Düşük')}${sec('kalite', 'orta', q === 'orta', 'Orta')}${sec('kalite', 'yuksek', q === 'yuksek', 'Yüksek')}</div><small>Telefon ısınıyor ya da kasıyorsa Düşük seç (gölgeler kapanır).</small></div>
+      <div class="sec ayar"><b>🎨 Grafik kalitesi</b><div class="sekme">${sec('kalite', 'endusuk', q === 'endusuk', 'En düşük')}${sec('kalite', 'dusuk', q === 'dusuk', 'Düşük')}${sec('kalite', 'orta', q === 'orta', 'Orta')}${sec('kalite', 'yuksek', q === 'yuksek', 'Yüksek')}</div><small>Kasıyorsa <b>Düşük</b> seç: gölgeler, arılar, balıklar, yağış ve devriyeler kapanır, uzak ağaçlar azalır. Hâlâ kasıyorsa <b>En düşük</b>: çözünürlük de düşer, saniyede 30 kare çizilir (pil dostu). Seçimin hatırlanır.</small></div>
       <div class="sec ayar"><b>📳 Ekran sarsıntısı</b><div class="sekme">${sec('sars', '1', sars, 'Açık')}${sec('sars', '0', !sars, 'Kapalı')}</div></div>
       <div class="sec ayar"><b>ℹ️ Oyun</b><small>Pati Kalesi · sürüm ${window.PK_SURUM || ''}</small></div>`];
   }
@@ -848,6 +848,7 @@ export class Panels {
     const e = this.eco, g = this.g, A = g._att || {}, now = Date.now(), dot = (on, n) => on ? `<i class="nokta">${n ?? '!'}</i>` : '';
     const T = [
       ['kilavuz', 'img/i-gunluk.png', 'Oyun kılavuzu', 'Ne neye yarar?', false],
+      ['ayarlar', 'img/i-ayarlar.png', 'Ayarlar', `Grafik: ${({ endusuk: 'En düşük', dusuk: 'Düşük', orta: 'Orta', yuksek: 'Yüksek' })[g.kalite || 'orta']}`, false],
       ['siparis', 'img/i-siparis.png', 'Siparişler', e.ordersOpen() ? (e.deliverable() ? `${e.deliverable()} hazır` : 'Müşteriler bekliyor') : 'İki çeşit ürün üretince', A['btn-siparis'], e.deliverable(), !e.ordersOpen()],
       ['cark', 'img/i-cark.png', 'Şans çarkı', e.wheelFree(now) ? 'Bedava hak hazır!' : 'Yarın yine bedava', A['btn-cark']],
       ['gunluk', 'img/i-gunluk.png', 'Günlük görevler', A['btn-gunluk'] ? 'Ödül hazır' : 'Her gün yenilenir', A['btn-gunluk'], e.dailyClaimable(now)],
@@ -870,7 +871,6 @@ export class Panels {
       ...(e.tuccarGemi(now) ? [['tgemi', 'img/i-gemi-tuccar.png', 'Tüccar gemisi', `Limanda · ${fmtTime((e.tuccarGemi(now).until - now) / 1000)}`, true]] : []),
       ['hamal', 'img/i-hamal.png', 'Hamal Kedi', e.hamalAktif() ? `🎒 Çalışıyor · ${fmtTime((e.w.hamal.until - Date.now()) / 1000)}` : e.w.castle < HAMAL.castle ? `🔒 Kale ${HAMAL.castle}` : 'Sen yokken toplar', !e.hamalAktif() && e.hamalKosul().ok, 0, e.w.castle < HAMAL.castle],
       ['canta', 'img/i-depo.png', 'Çanta', 'Kaynaklar, hızlandırmalar, eşyalar', false],
-      ['ayarlar', 'img/i-ayarlar.png', 'Ayarlar', 'Ses, grafik, sarsıntı', false],
       ['koy', 'img/i-isci.png', 'Köy durumu', e.moral.tok < 40 ? '😿 Kediler aç' : 'İşçiler, üretim, moral', e.moral.tok < 40],
       ['aile', 'img/i-aile.png', 'Aile ittifakı', 'Yardımlaş, aile canavarını yen', false],
       ['ziyafet', 'img/i-ziyafet.png', 'Ziyafet', Object.keys(FEASTS).some((id) => e.buff(id, now)) ? '🎉 Kediler coşkulu!' : e.w.castle >= 4 ? 'Kedileri doyur, üretim coşsun' : 'Kale 4. seviyede açılır', false, undefined, e.w.castle < 4],

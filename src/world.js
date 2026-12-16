@@ -1,8 +1,8 @@
 // Dünya: zemin, fare yolları, seviyeyle büyüyen kale (3 kapı + kedi kapısı), bahçe süsleri
 import * as THREE from 'three';
-import { merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=84';
+import { merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=85';
 const BX = B;
-import { SLOTS, REGIONS } from './data.js?v=84';
+import { SLOTS, REGIONS } from './data.js?v=85';
 
 // Kale seviyeleri: güney duvarı (tezgah tarafı) sabit, diğer kenarlar genişler
 export const LEVELS = [
@@ -216,7 +216,7 @@ export class World {
   acikla(x, z, r) {
     for (const m of [...(this.trees || []), ...(this.rocks || [])]) {
       if (!m.visible || Math.hypot(m.position.x - x, m.position.z - z) > r + (m.userData.r || 0)) continue;
-      m.visible = false; const i = this.colliders.findIndex((c) => c.x === m.position.x && c.z === m.position.z); if (i >= 0) this.colliders.splice(i, 1);
+      m.visible = false; m.userData.gizli = 1; const i = this.colliders.findIndex((c) => c.x === m.position.x && c.z === m.position.z); if (i >= 0) this.colliders.splice(i, 1);
     }
   }
 
