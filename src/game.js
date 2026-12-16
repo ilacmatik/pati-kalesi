@@ -1,16 +1,16 @@
 // Pati Kalesi — oyun döngüsü
 import * as THREE from 'three';
-import * as M from './models.js?v=94';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=94';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=94';
-import { ENEMY, RAID, REGIONS } from './data.js?v=94';
-import { Kingdom } from './kingdom.js?v=94';
-import { Gather } from './gather.js?v=94';
-import { Army } from './army.js?v=94';
-import { Visitors } from './visitors.js?v=94';
-import { Patrol } from './patrol.js?v=94';
-import { Sahne } from './sahne.js?v=94';
-import { Savas2 } from './savas2.js?v=94';
+import * as M from './models.js?v=95';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=95';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=95';
+import { ENEMY, RAID, REGIONS } from './data.js?v=95';
+import { Kingdom } from './kingdom.js?v=95';
+import { Gather } from './gather.js?v=95';
+import { Army } from './army.js?v=95';
+import { Visitors } from './visitors.js?v=95';
+import { Patrol } from './patrol.js?v=95';
+import { Sahne } from './sahne.js?v=95';
+import { Savas2 } from './savas2.js?v=95';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -177,7 +177,7 @@ export class Game {
     this.updateDrops(g); this.updateStack(dt); this.updateFliers(g); this.updateDebris(g);
     this.updateTezgah(g); this.updateKittens(g); this.updateGates(g); this.updateRaids(g); this.updateKingdom(g); this.updateGrowers(dt);
     this.world.update(g, (p) => this.dust(p, 6, .5)); this.world.gemi(this.eco?.w.ship, Date.now());
-    this.updateGather(g); this.updateSoldiers(g); this.updateTraps(g); this.updateVisitors(g); this.updatePatrol(g); this.updateSahne(g); this.savas2Tick(g);
+    this.updateInsaat?.(g); this.updateGather(g); this.updateSoldiers(g); this.updateTraps(g); this.updateVisitors(g); this.updatePatrol(g); this.updateSahne(g); this.savas2Tick(g);
     this.parts.update(dt); this.sparks.update(dt); this.slashes.update(dt); this.rings.update(dt); this.floaters.update(dt);
     this.updateGuide(dt); this.updateAlerts(dt); this.updateOverlays();
   }

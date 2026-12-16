@@ -1,11 +1,11 @@
 // Pati Kalesi — görsel yenilikler (Game'e karışır): mevsim ve hava (kar, yağmur, yaprak, sis), gece baskını ışığı,
 // festival bayrakları, tüccar gemisi, hazine X'i ve kazı, yavru kediler, kale terasları, kral kostümü.
 import * as THREE from 'three';
-import * as M from './models.js?v=94';
-import { merge, P, S, C, B as BX, K, mesh, vcMat, buildCat } from './models.js?v=94';
-import { SLOTS, RES } from './data.js?v=94';
-import { MEVSIM, HAVA } from './yenilik.js?v=94';
-import { SUS_YER } from './sezon.js?v=94';
+import * as M from './models.js?v=95';
+import { merge, P, S, C, B as BX, K, mesh, vcMat, buildCat } from './models.js?v=95';
+import { SLOTS, RES } from './data.js?v=95';
+import { MEVSIM, HAVA } from './yenilik.js?v=95';
+import { SUS_YER } from './sezon.js?v=95';
 
 // süs modelleri (birleştirilmiş tek mesh)
 function susModel(t) {
@@ -202,6 +202,22 @@ export const Sahne = {
   },
 
   // ---------- canlılık: arılar, traktör, zıplayan balıklar ----------
+  // ---------- inşaat çubukları: süren inşaat ve yükseltmelerin üstünde kalan süre ----------
+  updateInsaat(dt) {
+    const e = this.eco; if (!e) return; const now = Date.now(), L = (this._ins ??= new Map()), canli = new Set();
+    this._insT = (this._insT || 0) - dt; const yaz = this._insT <= 0; if (yaz) this._insT = .25;
+    const liste = e.w.bld.filter((b) => b.until > now).map((b) => ({ id: b.id, b, start: b.start || now, until: b.until, lv: b.to || b.lv + 1, ...this.slotPos(b) }));
+    if (e.w.castleUp) { const K0 = e.w.castleUp; liste.push({ id: 'kale', start: K0.start, until: K0.until, lv: K0.to, x: 1.2, z: -1.2, kale: true }); }
+    for (const q of liste) {
+      canli.add(q.id); let el = L.get(q.id);
+      if (!el) { el = document.createElement('div'); el.className = 'ins-bar'; el.innerHTML = '<b></b><div><i></i></div>'; el.onclick = () => { if (q.kale) this.ui.panel?.('kale'); else this.ui.panel?.('bina', q.id); }; this.layer.appendChild(el); L.set(q.id, el); }
+      const s = this.project(V(q.x, q.kale ? 7 : 3.9, q.z)); el.style.display = s.vis ? '' : 'none'; el.style.transform = `translate3d(${s.x}px,${s.y}px,0)`;
+      if (yaz) { const tot = Math.max(1, q.until - q.start), k = Math.min(1, Math.max(0, (now - q.start) / tot)), kal = Math.ceil((q.until - now) / 1000);
+        const sure = kal >= 3600 ? `${Math.floor(kal / 3600)}s ${Math.floor(kal % 3600 / 60)}dk` : kal >= 60 ? `${Math.floor(kal / 60)}:${String(kal % 60).padStart(2, '0')}` : `${kal} sn`;
+        el.firstChild.textContent = `${q.kale ? '🏰' : '🔨'} Sv ${q.lv} · ${sure}`; el.querySelector('i').style.width = (k * 100).toFixed(1) + '%'; }
+    }
+    for (const [id, el] of L) if (!canli.has(id)) { el.remove(); L.delete(id); }
+  },
   updateCanli(dt) {
     const e = this.eco, t = this.time;
     // arılar: her arıcının çevresinde 6 arı

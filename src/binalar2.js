@@ -1,6 +1,6 @@
 // Pati Kalesi — v90 yeni binaların etkileri, bir seferlik seviye eşitleme, terzi ve postane. Economy'ye karışır.
-import { B, RES, MAX_LV } from './data.js?v=94';
-import { KOSTUM, gunNo } from './yenilik.js?v=94';
+import { B, RES, MAX_LV, UNITS } from './data.js?v=95';
+import { KOSTUM, gunNo } from './yenilik.js?v=95';
 
 export const YENI_BINA = Object.keys(B).filter((t) => B[t].yeni);
 const lvx = (e, t) => e.lvOf(t) || 0;
@@ -40,6 +40,15 @@ export const Binalar2 = {
   // Gelir Uzmanına çay ikramı: vergi %10 indirim (3 çay)
   cayIkram() { return (this.res.cay || 0) >= 3; },
 
+  // ---------- terhis: asker çıkar, eğitim masrafının yarısı geri ----------
+  terhisIade(k, n) { const U = UNITS[k], r = {}; if (!U) return r; for (const [a, v] of Object.entries(U.cost || {})) { const x = Math.floor(v * n * .5); if (x > 0) r[a] = x; } return r; },
+  terhis(k, n) {
+    n = Math.min(Math.floor(n), this.army[k] || 0); if (n <= 0) return { ok: false, why: 'Bu birlikte asker yok' };
+    const r = this.terhisIade(k, n); this.army[k] -= n; this.give(r); this.w.stats.terhis = (this.w.stats.terhis || 0) + n;
+    return { ok: true, n, r };
+  },
+  // terhis düğmesi için: sınırı aşan asker sayısı
+  orduFazlasi() { return Math.max(0, this.armyCount() - this.armyCap); },
   // ---------- terzi ----------
   dikMaliyet(i) { const c = Math.max(1, this.w.castle); return { konserve: 1500 * c * (1 + i * .3), kristal: 5 + i * 2, kalas: 10 + i * 5 }; },
   kostumDik(id) {
