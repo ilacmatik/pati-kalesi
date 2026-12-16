@@ -1,10 +1,10 @@
 // Pati Kalesi — görsel yenilikler (Game'e karışır): mevsim ve hava (kar, yağmur, yaprak, sis), gece baskını ışığı,
 // festival bayrakları, tüccar gemisi, hazine X'i ve kazı, yavru kediler, kale terasları, kral kostümü.
 import * as THREE from 'three';
-import * as M from './models.js?v=80';
-import { merge, P, S, C, B as BX, K, mesh, vcMat, buildCat } from './models.js?v=80';
-import { SLOTS, RES } from './data.js?v=80';
-import { MEVSIM, HAVA } from './yenilik.js?v=80';
+import * as M from './models.js?v=81';
+import { merge, P, S, C, B as BX, K, mesh, vcMat, buildCat } from './models.js?v=81';
+import { SLOTS, RES } from './data.js?v=81';
+import { MEVSIM, HAVA } from './yenilik.js?v=81';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -83,7 +83,7 @@ export const Sahne = {
       Y.position.set(c.x, 0, c.z); a.needsUpdate = true;
     }
     this.havaCip(now, mev, hava);
-    this._ortT -= dt; if (this._ortT <= 0) { this._ortT = 2; this.festivalKur(e.festival(now)); this.terasKur(); this.kostumUygula(); }
+    this._ortT -= dt; if (this._ortT <= 0) { this._ortT = 2; this.festivalKur(e.festival(now)); this.terasKur(); this.kostumUygula(); this.binaAcikla(); }
     this.updateTgemi(now); this.updateHazine(dt); this.updateYavru(dt); this.updateCanli(dt);
   },
   havaCip(now, mev, hava) {
@@ -219,5 +219,9 @@ export const Sahne = {
       B0.halka.scale.setScalar(1 + k * 3); B0.halka.material.opacity = Math.max(0, .7 - k * .45);
       if (k > 1.6) { this.scene.remove(B0.f, B0.halka); B0.halka.geometry.dispose(); B0.halka.material.dispose(); this.baliklar.splice(i, 1); }
     }
+  },
+  binaAcikla() {
+    const n = this.eco.w.bld.length; if (this._acN === n) return; this._acN = n;
+    for (const b of this.eco.w.bld) { const q = this.slotPos(b); this.world.acikla(q.x, q.z, b.t === 'tarla' || b.t === 'bag' ? 3.6 : 3.1); }
   },
 };

@@ -1,8 +1,8 @@
 // Dünya: zemin, fare yolları, seviyeyle büyüyen kale (3 kapı + kedi kapısı), bahçe süsleri
 import * as THREE from 'three';
-import { merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=80';
+import { merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=81';
 const BX = B;
-import { SLOTS, REGIONS } from './data.js?v=80';
+import { SLOTS, REGIONS } from './data.js?v=81';
 
 // Kale seviyeleri: güney duvarı (tezgah tarafı) sabit, diğer kenarlar genişler
 export const LEVELS = [
@@ -210,6 +210,14 @@ export class World {
       if (geo === treeGeo) (this.trees ??= []).push(m); if (geo === rockGeo) (this.rocks ??= []).push(m); m.userData.r = r * sc; placed.push([x, z, r * sc]); this.colliders.push({ x, z, r: r * sc * .8 }); n--; } };
     put2(treeGeo, .9, 70, .9, .6); put2(bushGeo, .5, 45, .9, .4); put2(rockGeo, .5, 30, .7, .8);
     this.buildSinir();
+  }
+
+  // bir binanın çevresindeki ağaç ve kayaları kaldırır (bina görünsün, yol tıkanmasın)
+  acikla(x, z, r) {
+    for (const m of [...(this.trees || []), ...(this.rocks || [])]) {
+      if (!m.visible || Math.hypot(m.position.x - x, m.position.z - z) > r + (m.userData.r || 0)) continue;
+      m.visible = false; const i = this.colliders.findIndex((c) => c.x === m.position.x && c.z === m.position.z); if (i >= 0) this.colliders.splice(i, 1);
+    }
   }
 
   // harita sınırı: tahta çit yerine keşfedilmemiş topraklar (yumuşak sis)
