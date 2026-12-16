@@ -1,8 +1,8 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS } from './data.js?v=58';
-import { LV, castleName, castleStep, maxKule } from './levels.js?v=58';
-import { Extras } from './extras.js?v=58';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS } from './data.js?v=59';
+import { LV, castleName, castleStep, maxKule } from './levels.js?v=59';
+import { Extras } from './extras.js?v=59';
 
 const STAR_NEED_1 = 10;
 const OFFLINE_MAX = 8 * 3600e3;
@@ -408,6 +408,8 @@ export class Economy {
     this.advance(from, now);
     this.moraleTick?.(from, now);
     if (!this.w.manuelIsci && this.free > 0) this.autoAssign(); // boşta kedi kalmasın
+    // iş yeri kalmayan kediler ayak işi yapar: kedi başı dakikada 0,5 konserve
+    if (this.free > 0) this.res.konserve += this.free * .5 * (now - from) / 60000;
     this.w.last = now;
     if (offline && now - from > 60e3) {
       const prev = JSON.parse(before); const gained = {};

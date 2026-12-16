@@ -955,3 +955,22 @@ details.nasil summary::after { content: ' ▾'; color: #a8692f; } details.nasil[
 .row.ekinler .btn { justify-content: flex-start; font-size: 11.5px; padding: 5px 7px; }
 .sira-row { grid-template-columns: 30px minmax(0,1fr) auto auto; } .sira-row:has(.sira-av) { grid-template-columns: 26px 34px minmax(0,1fr) auto auto; }
 .panel { width: min(80vw, 310px); padding: 22px 28px 20px; } .panel p { font-size: 12.5px; padding: 0 4px; }
+/* v59: asker kartları (kışla, okçu menzili, topçu atölyesi) */
+.ordu-serit { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; padding: 7px 10px; border-radius: 12px; background: linear-gradient(#6b3d1c, #4e2b12); color: #ffe9a8; font-weight: 900; font-size: 13px; margin-top: 6px; }
+.ordu-serit .pbar { margin: 0; height: 8px; background: rgba(255,255,255,.18); } .ordu-serit small { grid-column: 1 / -1; color: #fff; opacity: .85; font-size: 11px; margin: 0; }
+.asker-kart { margin-top: 8px; border-radius: 14px; overflow: hidden; background: #fffaf0; box-shadow: 0 2px 0 rgba(107,61,28,.15), 0 1px 4px rgba(0,0,0,.08); border: 1.5px solid #ecdcc0; }
+.ak-bas { display: flex; align-items: center; gap: 6px; padding: 5px 10px; background: linear-gradient(#f6e6c6, #ecd6ac); border-bottom: 1.5px solid #e0c99a; }
+.ak-bas b { flex: 1; font-size: 13.5px; color: #4a2e12; } .ak-bas .rutbe { width: 20px; height: 20px; }
+.ak-elde { font-size: 11px; color: #7a5a3a; background: #fff; border-radius: 10px; padding: 1px 8px; } .ak-elde b { font-size: 12.5px; color: #2f6fb8; }
+.ak-govde { display: grid; grid-template-columns: 62px 1fr; gap: 8px; padding: 7px 10px 4px; }
+.ak-resim { width: 62px; height: 62px; border-radius: 12px; background: radial-gradient(circle at 50% 40%, #fff4dc, #ead2a4); overflow: hidden; }
+.ak-resim img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
+.ak-stat { display: flex; flex-wrap: wrap; gap: 4px; } .ak-stat span { font-size: 11px; font-weight: 900; background: #f3e6cc; border-radius: 8px; padding: 1px 6px; color: #5a3a1a; }
+.ak-desc { display: block; font-size: 11px !important; color: #7a5a3a; margin: 3px 0 0 !important; line-height: 1.25; }
+.ak-terfi { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-top: 4px; } .ak-terfi small { margin: 0 !important; font-size: 11px !important; }
+.ak-terfi .btn .cost { background: rgba(255,255,255,.25); color: #fff; }
+.ak-alt { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 10px 7px; border-top: 1px dashed #e8d6b4; }
+.ak-egit { display: flex; gap: 4px; } .ak-egit .btn { min-width: 40px; justify-content: center; padding: 5px 8px; }
+/* beyaz zeminli resimler krem zemine otursun */
+.bhead img, .isci-row > img, .asker-satir > img, .tk > img { background: #f1e2c4; mix-blend-mode: multiply; }
+.bhead img { border-color: #ecdcc0; }

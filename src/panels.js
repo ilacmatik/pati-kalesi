@@ -1,9 +1,9 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES } from './economy.js?v=58';
-import { onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward } from './online.js?v=58';
-import { FEASTS, CONTRACT, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=58';
-import { LV, castleName, castleImg } from './levels.js?v=58';
-import { fmtTime } from './economy.js?v=58';
+import { newWorld, CITY_HEROES } from './economy.js?v=59';
+import { onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward } from './online.js?v=59';
+import { FEASTS, CONTRACT, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=59';
+import { LV, castleName, castleImg } from './levels.js?v=59';
+import { fmtTime } from './economy.js?v=59';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'iksir', 'banka', 'anit', 'liman', 'kmaden'];
@@ -267,15 +267,18 @@ export class Panels {
   // ---------------- asker eğitimi
   vEgitim(b) {
     const e = this.eco, now = Date.now(), q = b.tq || [];
-    let h = `<div class="sec"><b>Ordu: ${e.armyCount()} / ${e.armyCap}</b>${e.trainingCount() ? ` <small>(eğitimde ${e.trainingCount()})</small>` : ''}</div>`;
+    let h = `<div class="ordu-serit"><span>⚔ Ordu</span><div class="pbar"><i style="width:${Math.min(100, e.armyCount() / e.armyCap * 100)}%"></i></div><b>${e.armyCount()}/${e.armyCap}</b>${e.trainingCount() ? `<small>+${e.trainingCount()} eğitimde</small>` : ''}</div>`;
     for (const k of B[b.t].army) {
       const U = UNITS[k], st = e.unitStats(k);
       const rk = e.rank(k), R = RANKS[rk - 1], cr = e.canRank(k);
-      h += `<div class="sec birlik"><img src="${U.img}" alt=""><div><b><img class="rutbe" src="${R.img}" alt="">${R.ad} ${U.ad}</b> <small>Elde: ${e.army[k]}</small>
-        ${rk < RANKS.length ? `<div class="row terfi"><small>Terfi → <b>${RANKS[rk].ad}</b> (+%30 can ve hasar, tüm ${U.ad.toLowerCase()}lar)</small>${cr.ok ? `<button class="btn kucuk2" data-act="terfi" data-arg="${k}">Terfi ${this.cost(e.rankCost(k))}</button>` : `<small class="why">${cr.why}</small>`}</div>` : '<small class="iyi">En yüksek rütbe</small>'}
-        <small>Can ${st.hp} · Hasar ${st.dmg} · ${U.range > 2 ? 'Menzil ' + U.range : 'Yakın dövüş'}</small><small>${U.desc}</small>
-        <div class="costs">${this.cost(U.cost)}<span class="cost"><img src="img/r-saat.png">${fmtTime(U.time)}</span></div>
-        <div class="row">${[1, 5, 10].map((n) => { const c = e.canTrain(b, k, n); return `<button class="btn kucuk2" data-act="egit" data-arg="${b.id}:${k}:${n}" ${c.ok ? '' : 'disabled'}>+${n}</button>`; }).join('')}</div></div></div>`;
+      h += `<div class="asker-kart"><div class="ak-bas"><img class="rutbe" src="${R.img}" alt=""><b>${R.ad} ${U.ad}</b><span class="ak-elde">Elde <b>${e.army[k]}</b></span></div>
+        <div class="ak-govde"><div class="ak-resim"><img src="${U.img}" alt=""></div><div class="ak-bilgi">
+          <div class="ak-stat"><span>❤ ${st.hp}</span><span>⚔ ${st.dmg}</span><span>${U.range > 2 ? '🏹 Menzil ' + U.range : '🗡 Yakın'}</span></div>
+          <small class="ak-desc">${U.desc}</small>
+          ${rk < RANKS.length ? `<div class="ak-terfi"><small>Terfi → <b>${RANKS[rk].ad}</b> · +%30 can ve hasar</small>${cr.ok ? `<button class="btn kucuk2" data-act="terfi" data-arg="${k}">Terfi ${this.cost(e.rankCost(k))}</button>` : `<small class="why">${cr.why}</small>`}</div>` : '<small class="iyi">En yüksek rütbe!</small>'}
+        </div></div>
+        <div class="ak-alt"><div class="costs">${this.cost(U.cost)}<span class="cost"><img src="img/r-saat.png">${fmtTime(U.time)}</span></div>
+          <div class="ak-egit">${[1, 5, 10].map((n) => { const c = e.canTrain(b, k, n); return `<button class="btn kucuk2" data-act="egit" data-arg="${b.id}:${k}:${n}" ${c.ok ? '' : 'disabled'}>+${n}</button>`; }).join('')}</div></div></div>`;
     }
     if (q.length) h += `<div class="sec"><b>Eğitim sırası</b><div class="row q">${q.map((it, i) => `<span class="qi"><img src="${UNITS[it.k].img}">${it.n}${i === 0 ? ' · ' + fmtTime((it.until - now) / 1000) : ''}</span>`).join('')}</div>${this.hizlan('train', b.id)}</div>`;
     return h;
@@ -624,7 +627,7 @@ export class Panels {
       ['siralama', 'img/i-siralama.png', 'Aile sıralaması', 'Kim en güçlü krallık? Hediye gönder', false],
       ['canta', 'img/i-depo.png', 'Çanta', 'Kaynaklar, hızlandırmalar, eşyalar', false],
       ['ayarlar', 'img/i-ayarlar.png', 'Ayarlar', 'Ses, grafik, sarsıntı', false],
-      ['koy', 'img/i-isci.png', 'Köy durumu', e.free ? `💤 ${e.free} kedi boşta` : e.moral.tok < 40 ? '😿 Kediler aç' : 'İşçiler, üretim, moral', e.free > 0 || e.moral.tok < 40],
+      ['koy', 'img/i-isci.png', 'Köy durumu', e.moral.tok < 40 ? '😿 Kediler aç' : 'İşçiler, üretim, moral', e.moral.tok < 40],
       ['aile', 'img/i-aile.png', 'Aile ittifakı', 'Yardımlaş, aile canavarını yen', false],
       ['ziyafet', 'img/i-ziyafet.png', 'Ziyafet', Object.keys(FEASTS).some((id) => e.buff(id, now)) ? '🎉 Kediler coşkulu!' : e.w.castle >= 4 ? 'Kedileri doyur, üretim coşsun' : 'Kale 4. seviyede açılır', false, undefined, e.w.castle < 4],
       ['kule', 'img/i-kule.png', 'Sonsuz Kule', `Rekor: ${e.tower.best}. kat · ${e.towerTries(now)} hak`, e.towerTries(now) > 0 && e.armyCount(e.army) > 0, e.towerTries(now) || undefined],
@@ -642,8 +645,9 @@ export class Panels {
     let h = '';
     if (tab === 'isci') {
       const L = e.w.bld.filter((b) => B[b.t].worker && b.lv >= 1).sort((a, c) => (B[c.t].prod ? 1 : 0) - (B[a.t].prod ? 1 : 0));
-      h += `<div class="sec ozet3"><div><b class="iyi">${e.used}</b><small>👷 Çalışıyor</small></div><div><b class="${e.free ? 'kotu' : ''}">${e.free}</b><small>💤 Boşta</small></div><div><b>${e.pop}</b><small>🏠 Toplam</small></div></div>
+      h += `<div class="sec ozet3"><div><b class="iyi">${e.used}</b><small>👷 Çalışıyor</small></div><div><b>${e.free}</b><small>🧺 Ayak işinde</small></div><div><b>${e.pop}</b><small>🏠 Toplam</small></div></div>
         <div class="oto-satir"><span>${e.w.manuelIsci ? '✋ Elle dağıtım' : '🔄 Otomatik dağıtım açık'}</span>${e.w.manuelIsci ? `<button class="btn kucuk2" data-act="isci-dagit">Otomatiğe al${e.free ? ` (${e.free} boşta)` : ''}</button>` : ''}</div>
+        ${e.free ? `<small>🧺 Binalarda yer kalmayınca kediler ayak işi yapar: <b>+${(e.free * .5).toFixed(1).replace('.0', '')} konserve/dk</b>. Binaları yükselttikçe yeni iş yerleri açılır.</small>` : ''}
         <small>Her işçi üretimi hızlandırır: oduncu, taş ocağı, balıkçı, ahır ve madenlerde daha çok ürün; tarla, süthane ve fırında fazladan her işçi işi %30 kısaltır. Bina seviyesi arttıkça iş yeri de artar.</small>`;
       h += L.map((b) => { const d = B[b.t], s = e.slotsOf(b), w = b.w || 0, rate = d.prod && w ? `${(60 * w / e.every(b)).toFixed(1).replace('.', ',')}/dk` : d.prod ? 'durdu' : (w ? 'çalışıyor' : 'durdu');
         return `<div class="isci-row ${w ? '' : 'bos'}"><img src="${d.img}" alt=""><div><b>${d.ad}</b><small>Sv ${b.lv} · ${d.prod ? `<img class="mini" src="${RES[d.prod.res].img}">` : ''}${rate}</small><span class="kisiler">${'<i class="dolu">●</i>'.repeat(w)}${'<i>○</i>'.repeat(Math.max(0, s - w))}</span></div>
