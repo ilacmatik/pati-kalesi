@@ -1,6 +1,6 @@
 // Pati Kalesi — v90 yeni binaların etkileri, bir seferlik seviye eşitleme, terzi ve postane. Economy'ye karışır.
-import { B, RES, MAX_LV } from './data.js?v=90';
-import { KOSTUM, gunNo } from './yenilik.js?v=90';
+import { B, RES, MAX_LV } from './data.js?v=91';
+import { KOSTUM, gunNo } from './yenilik.js?v=91';
 
 export const YENI_BINA = Object.keys(B).filter((t) => B[t].yeni);
 const lvx = (e, t) => e.lvOf(t) || 0;
@@ -11,15 +11,16 @@ export const Binalar2 = {
   // kale seviyesinin istediği bina seviyesi (bir sonraki kale yükseltmesi için)
   hedefLv() { return Math.max(1, Math.min(MAX_LV, (this.w.castle || 1) - 2)); },
   // bir seferlik: kurulu bütün binalar kale seviyesinin istediği seviyeye çıkar
+  esitleBekliyor() { return !this.w.esitle91 && this.hedefLv() > 1; },
   esitleBir() {
-    if (this.w.esitle90) return 0; this.w.esitle90 = 1;
+    if (this.w.esitle91) return 0; this.w.esitle91 = 1;
     const h = this.hedefLv(); let n = 0; if (h <= 1) return 0;
     for (const b of this.w.bld) {
       const m = Math.min(h, this.maxLv(b.t)); if (m <= 1) continue;
       if (b.until && (b.to || 0) <= m) { b.until = 0; b.lv = b.to; }
       if (!b.until && b.lv >= 1 && b.lv < m) { b.lv = m; n++; }
     }
-    if (n) { this.autoAssign?.(); this.emit('esitlendi', { n, h }); }
+    this.autoAssign?.();
     return n;
   },
   // yeni binalar ilk kurulunca doğrudan kalenin istediği seviyeye gelir

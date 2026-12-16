@@ -1,14 +1,14 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=90';
-import { B, SLOTS, slotXZ, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=90';
-import { LV, castleName, castleImg, era } from './levels.js?v=90';
-import { ERAS } from './data.js?v=90';
-import { Economy, newWorld, fmtTime } from './economy.js?v=90';
-import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=90';
-import { LEVELS, GATE_HALF } from './world.js?v=90';
-import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=90';
+import * as M from './models.js?v=91';
+import { B, SLOTS, slotXZ, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=91';
+import { LV, castleName, castleImg, era } from './levels.js?v=91';
+import { ERAS } from './data.js?v=91';
+import { Economy, newWorld, fmtTime } from './economy.js?v=91';
+import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=91';
+import { LEVELS, GATE_HALF } from './world.js?v=91';
+import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=91';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -77,6 +77,8 @@ export const Kingdom = {
     this.eco.tick(now, true);
     this.eco.events.length = 0;
     const w = this.eco.w;
+    // bir seferlik seviye hediyesi: oyuncu düğmeye basınca bütün binalar kalenin istediği seviyeye çıkar
+    clearTimeout(this._hediyeT); this._hediyeT = setTimeout(() => this.hediyeSor(), 3500);
     if (w.raid.next < now + 40e3) w.raid.next = now + 40e3;
     this.raidSeen = now;
     this.setCastle(w.castle, true);
@@ -383,7 +385,7 @@ export const Kingdom = {
       else if (e.type === 'caravan') { this.sfx.play('coin'); this.ui.toast('Gezgin tüccar geldi!', 'Pazar\'da 10 dakika kalacak · dokun, takaslara bak', 'img/tuccar.jpg', () => this.ui.panel?.('tuccar')); this.ui.caravan?.(true); }
       else if (e.type === 'capture') { this.sfx.play('levelup'); this.eco.gunlukYaz('🔒', `${ENEMY[e.kind]?.ad} yakalandı, zindana atıldı`); }
       else if (e.type === 'ilk') { const I = ILK[e.k], d = I?.[0] || RES[e.k]?.use; if (d) this.ui.toast(`✨ Yeni: ${ilkAd(e.k)}!`, d, ilkImg(e.k), I?.[1] ? () => this.ui.panel?.(I[1]) : () => this.ui.panel?.('kilavuz', 'kaynak')); }
-      else if (e.type === 'esitlendi') { this.syncKingdom(true); setTimeout(() => this.ui.modal({ title: '🎁 Krallığa hediye!', img: 'img/i-buyuk-sandik.png', text: `Yeni binalar geldiği için bir seferlik hediye: ${e.n} binan kalenin istediği seviyeye (sv. ${e.h}) çıkarıldı. Yeni binaları kurunca onlar da doğrudan bu seviyede açılacak.`, btn: 'Harika!' }), 2500); }
+      else if (e.type === 'esitlendi_eski') { this.syncKingdom(true); setTimeout(() => this.ui.modal({ title: '🎁 Krallığa hediye!', img: 'img/i-buyuk-sandik.png', text: `Yeni binalar geldiği için bir seferlik hediye: ${e.n} binan kalenin istediği seviyeye (sv. ${e.h}) çıkarıldı. Yeni binaları kurunca onlar da doğrudan bu seviyede açılacak.`, btn: 'Harika!' }), 2500); }
       else if (e.type === 'yeniSeviye') { this.syncKingdom(true); this.ui.toast(`${B[e.b.t].ad} hazır`, `Doğrudan ${e.m}. seviyede açıldı 🎁`, B[e.b.t].img); }
       else if (e.type === 'hazineKuruldu') { this.ui.modal({ title: '💰 Kraliyet Hazinesi kuruldu!', img: 'img/i-hazine.png', text: `Konserve artık kasaya sığdığı kadar birikiyor (kasan: ${kisa(this.eco.konserveCap())}). Fazlası olan ${kisa(e.n)} konserve kaybolmadı: Kraliyet Hazinesi'ne aktarıldı ve hazinen ${e.lv}. seviyeye çıktı. Bu kalıcı olarak üretimini ve ordunu %${(e.lv * .5).toFixed(1)} güçlendiriyor. Kasa, kalen ve Banka büyüdükçe genişler.`, btn: 'Harika!' }); this.eco.gunlukYaz('💰', `Kraliyet Hazinesi kuruldu: ${e.lv}. seviye`); }
       else if (e.type === 'hazineSeviye') { this.ui.toast(`💰 Hazine ${e.lv}. seviye!`, `Kasaya sığmayan konserve hazineye aktı · kalıcı +%${(e.lv * .5).toFixed(1)} güç`, 'img/i-hazine.png', () => this.ui.panel?.('hazine')); this.eco.gunlukYaz('💰', `Kraliyet Hazinesi ${e.lv}. seviyeye çıktı`); }
@@ -659,6 +661,14 @@ export const Kingdom = {
     this.sfx.play('wave');
   },
   // savaş sonu bilançosu: kayıp, yaralı, çalınan ya da kurtarılan varsa küçük rapor kartı
+  hediyeSor() {
+    const e = this.eco; if (!e?.esitleBekliyor?.()) return;
+    if (document.querySelector('#modal:not(.hidden)') || this.raid?.state === 'raid') { this._hediyeT = setTimeout(() => this.hediyeSor(), 4000); return; }
+    const h = e.hedefLv(), az = e.w.bld.filter((b) => b.lv >= 1 && b.lv < Math.min(h, e.maxLv(b.t))).length;
+    this.ui.modal({ title: '🎁 Krallığa hediye!', img: 'img/i-buyuk-sandik.png',
+      text: `Yeni binalar geldi! Bir seferlik hediye: bütün binaların kalenin istediği seviyeye (sv. ${h}) çıkıyor${az ? ` — ${az} bina yükselecek` : ''}. Yeni binaları kurunca onlar da doğrudan ${h}. seviyede açılır.`,
+      btn: '🎁 Hediyeyi al', onBtn: () => { const n = e.esitleBir(); this.syncKingdom(true); this.hud?.(true); this.ui.save?.(); this.sfx?.play?.('win'); this.ui.banner('🎁 Hediye alındı!', n ? `${n} bina ${h}. seviyeye çıktı` : `Binaların zaten ${h}. seviyede`); } });
+  },
   bilanco(R, reward, extra) {
     const Bl = R.bil, top = (o) => Object.values(o).reduce((a, b) => a + b, 0), kayip = top(Bl.kayip), yarali = top(Bl.yarali), cal = top(Bl.calinan), kur = top(Bl.kurtarilan);
     if (!kayip && !yarali && !cal && !Bl.kirik && !Bl.kral) return;

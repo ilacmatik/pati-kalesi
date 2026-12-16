@@ -1,12 +1,12 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=90';
-import { LV, castleName, castleStep, maxKule } from './levels.js?v=90';
-import { Extras } from './extras.js?v=90';
-import { Yenilik } from './yenilik.js?v=90';
-import { Ekonomi2 } from './ekonomi2.js?v=90';
-import { Sezon } from './sezon.js?v=90';
-import { Binalar2 } from './binalar2.js?v=90';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=91';
+import { LV, castleName, castleStep, maxKule } from './levels.js?v=91';
+import { Extras } from './extras.js?v=91';
+import { Yenilik } from './yenilik.js?v=91';
+import { Ekonomi2 } from './ekonomi2.js?v=91';
+import { Sezon } from './sezon.js?v=91';
+import { Binalar2 } from './binalar2.js?v=91';
 
 const STAR_NEED_1 = 10;
 const OFFLINE_MAX = 8 * 3600e3;
@@ -427,7 +427,7 @@ export class Economy {
     } else this.advance(from, now);
     const hamalGot = (h?.n || 0) - n0;
     this.hamalBitir?.(now);
-    this.esitleBir?.(); this.yenilikTick(now); this.ekonomi2Tick(from, now);
+    this.yenilikTick(now); this.ekonomi2Tick(from, now);
     this.moraleTick?.(from, now);
     if (!this.w.manuelIsci && this.free > 0) this.autoAssign(); // boşta kedi kalmasın
     // iş yeri kalmayan kediler ayak işi yapar: kedi başı dakikada 0,5 konserve
