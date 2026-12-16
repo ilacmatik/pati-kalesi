@@ -1,7 +1,7 @@
 // Online: aile sıralaması ve günlük hediyeler (Firebase varsa)
-import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox, cloudBoss, cloudBossHit } from './cloud.js?v=76';
-import { B, UNITS, HEROES } from './data.js?v=76';
-import { castleName } from './levels.js?v=76';
+import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox, cloudBoss, cloudBossHit } from './cloud.js?v=77';
+import { B, UNITS, HEROES } from './data.js?v=77';
+import { castleName } from './levels.js?v=77';
 
 let G = null, SAVE = null, timer = null;
 const dayNo = (t) => Math.floor((t + 3 * 3600e3) / 86400e3); // Türkiye günü
@@ -16,7 +16,7 @@ export function profileOf(game, user) {
     ordu: Object.fromEntries(Object.entries(e.army).filter(([, n]) => n > 0)), bp: Object.fromEntries(Object.keys(UNITS).map((k) => [k, Math.round(e.unitPower(k, 'fare') * 10) / 10])),
     takim: e.team.sav.map((id) => ({ id, lv: e.heroLv(id), st: e.star(id) })), vali: e.team.vali ? { id: e.team.vali, lv: e.heroLv(e.team.vali) } : null,
     binalar: Object.entries(w.bld.reduce((o, b) => { if (b.lv >= 1) { const x = (o[b.t] ??= [0, 0]); x[0] = Math.max(x[0], b.lv); x[1]++; } return o; }, {})).map(([t, [lv, n]]) => `${t}:${lv}:${n}`), // Firestore iç içe dizi kabul etmez
-    duel: duelHafta(w).pts, duelW: duelHafta(w).week,
+    duel: duelHafta(w).pts, duelW: duelHafta(w).week, unvan: e.unvan().ad, rozet: e.rozetler(), kostum: w.kostum || 'klasik',
     insa: w.bld.filter((b) => b.until && b.until > Date.now()).sort((a, b) => b.until - a.until).slice(0, 2).map((b) => ({ ad: B[b.t].ad, lv: b.lv + 1, until: b.until })) };
 }
 async function pushProfile() { if (!onlineOn()) return; await cloudProfile(SAVE.user.uid, profileOf(G, SAVE.user)); }
@@ -154,7 +154,7 @@ export async function duello(p) {
   const { A, D } = duelOnizle(p), ra = A * (.85 + Math.random() * .3), rd = D * (.85 + Math.random() * .3), win = ra >= rd;
   const e = G.eco, c = Math.max(1, e.w.castle), Dw = duelHafta(e.w);
   const odul = win ? { konserve: 120 * c, parca: 1 } : { konserve: 40 * c };
-  const got = e.give(odul), puan = win ? 10 : 3, xp = win ? 25 : 10; Dw.pts += puan; Dw.n++; Dw.rakip.push(p.uid); e.gainXp(xp);
+  const got = e.give(odul), puan = win ? 10 : 3, xp = win ? 25 : 10; Dw.pts += puan; Dw.n++; e.w.stats.duel = (e.w.stats.duel || 0) + 1; Dw.rakip.push(p.uid); e.gainXp(xp);
   await cloudGift(p.uid, { ad: SAVE.user.name, duello: { kazanan: win ? 'o' : 'sen', A: Math.round(ra), D: Math.round(rd) } });
   G.ui.save?.(); pushProfile();
   return { ok: true, win, A: Math.round(ra), D: Math.round(rd), odul, got, puan, xp, pts: Dw.pts, kalan: 3 - Dw.n, toplamN: (Dw.top = (Dw.top || 0) + 1) };

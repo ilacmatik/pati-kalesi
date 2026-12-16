@@ -1,8 +1,6 @@
-# Pati Kalesi — sıradaki paketler (kullanıcının seçtikleri)
-1. ✅ v76: Devriye kedileri (4 grup x2), zindan kenara taşındı, patron yakalanınca 10 asker götürür + 10 nöbetçi, sağda "Fidye iste" simgesi
-2. Gezgin tüccar gemisi (sağda simge → limana götürür) + başarım rozetleri (ziyarette görünür)
-3. Mevsimler (hafif kar/ıslak zemin, abartısız) + hava olayları + gece baskını
-4. Hazine haritası (4 parça → X, kral kazar) + kale festivali (ayda 3 gün)
-5. Yavru kediler (büyüyüp işçi/asker) + kral kostümleri
-6. Üretim: usta kediler (%20), kombo tarifler (Kral Sofrası, Ballı Lokum), Arıcı + Bağ (bal, üzüm, pekmez), kalite yıldızı, günlük pazar fiyatları
-7. Kale içinde ikinci kat (Saray sonrası teraslar) + bol kraliyet unvanları (Ağa…Sultan, seviyeye yayılı, küçük bonus)
+# Pati Kalesi — yol haritası
+✅ v76: devriye kedileri, patron esir kolu (10 asker) ve 10 nöbetçi, Fidye iste simgesi, zindan kenara taşındı
+✅ v77: tüccar gemisi, başarımlar (17, 4 kademe), mevsimler + hava (kar/ıslak/yaprak/sis/fırtına), gece baskını, hazine haritası,
+        festival (ayın 1-3'ü), yavru kediler, kral kostümleri (8), usta binalar, kalite yıldızı, kombo tarifler (Kral Sofrası, Ballı Lokum, Pekmez),
+        Arıcı + Üzüm Bağı, günlük pazar fiyatları, kale terasları (kale 10+, kule menzili +%15, 2 kedi evi yeri), 20 unvan
+Sıradaki fikirler (henüz seçilmedi): aile kalesi savunması, sohbet panosu, ticaret, kahraman aktif yetenekleri, bildirimler, fotoğraf modu, patron kampı baskını, bataklık / kar dağları bölgeleri

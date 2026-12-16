@@ -142,8 +142,8 @@ export function buildCat(o) {
   return { root, body, legs, arms, tail, cape, mat, shadow, walk: 0 };
 }
 
-export function buildKing() {
-  const c = buildCat({ fur: COL.orange, furD: COL.orangeD, stripes: true, crown: true, cape: COL.blue });
+export function buildKing(o = {}) {
+  const c = buildCat({ fur: o.fur ?? COL.orange, furD: o.furD ?? COL.orangeD, stripes: !o.fur, crown: o.crown ?? true, cape: o.cape ?? COL.blue });
   const sword = grp();
   sword.add(mesh(merge([
     P(B(.08, .5, .03), COL.wood, [0, -.3, 0]), P(K(.04, .09, 4), COL.wood, [0, -.59, 0], [Math.PI, Math.PI / 4, 0]),

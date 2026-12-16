@@ -1,14 +1,15 @@
 // Pati Kalesi — oyun döngüsü
 import * as THREE from 'three';
-import * as M from './models.js?v=76';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=76';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=76';
-import { ENEMY, RAID, REGIONS } from './data.js?v=76';
-import { Kingdom } from './kingdom.js?v=76';
-import { Gather } from './gather.js?v=76';
-import { Army } from './army.js?v=76';
-import { Visitors } from './visitors.js?v=76';
-import { Patrol } from './patrol.js?v=76';
+import * as M from './models.js?v=77';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=77';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=77';
+import { ENEMY, RAID, REGIONS } from './data.js?v=77';
+import { Kingdom } from './kingdom.js?v=77';
+import { Gather } from './gather.js?v=77';
+import { Army } from './army.js?v=77';
+import { Visitors } from './visitors.js?v=77';
+import { Patrol } from './patrol.js?v=77';
+import { Sahne } from './sahne.js?v=77';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -64,7 +65,7 @@ export class Game {
 
     this.buildTezgah();
     this.king = this.makeKing();
-    this.initKingdom(); this.initArmy(); this.initVisitors(); this.initPatrol();
+    this.initKingdom(); this.initArmy(); this.initVisitors(); this.initPatrol(); this.initSahne();
     this.resetState();
     this.setupInput();
     this.resize(); addEventListener('resize', () => this.resize());
@@ -171,7 +172,7 @@ export class Game {
     this.updateDrops(g); this.updateStack(dt); this.updateFliers(g); this.updateDebris(g);
     this.updateTezgah(g); this.updateKittens(g); this.updateGates(g); this.updateRaids(g); this.updateKingdom(g); this.updateGrowers(dt);
     this.world.update(g, (p) => this.dust(p, 6, .5)); this.world.gemi(this.eco?.w.ship, Date.now());
-    this.updateGather(g); this.updateSoldiers(g); this.updateTraps(g); this.updateVisitors(g); this.updatePatrol(g);
+    this.updateGather(g); this.updateSoldiers(g); this.updateTraps(g); this.updateVisitors(g); this.updatePatrol(g); this.updateSahne(g);
     this.parts.update(dt); this.sparks.update(dt); this.slashes.update(dt); this.rings.update(dt); this.floaters.update(dt);
     this.updateGuide(dt); this.updateAlerts(dt); this.updateOverlays();
   }
@@ -377,7 +378,7 @@ export class Game {
       if (m.state === 'atk' && !atGate) m.state = 'walk';
       const nearGate = TP && m.pi >= pts.length - 3 && dn < 4 && Math.abs(dtg) < GATE_HALF + 2.5;
       if (nearGate && TP.dps) { m.trapAcc = (m.trapAcc || 0) + TP.dps * dt; if (m.trapAcc >= 3) { const d0 = Math.floor(m.trapAcc); m.trapAcc -= d0; if (this.hurt(m, d0, V(g.cx, 0, g.cz), false, .05)) continue; } }
-      if (m.state === 'walk' && !this.over) { const sp0 = st.speed * (nearGate ? 1 - TP.slow : 1) * (m.slowF || 1) * (m.drum || 1); vx = dx / d * sp0; vz = dz / d * sp0; if (d < .15) vx = vz = 0; }
+      if (m.state === 'walk' && !this.over) { const sp0 = st.speed * (this._dh || 1) * (nearGate ? 1 - TP.slow : 1) * (m.slowF || 1) * (m.drum || 1); vx = dx / d * sp0; vz = dz / d * sp0; if (d < .15) vx = vz = 0; }
       for (const o of this.mice) {
         if (o === m || o.dead) continue;
         const ox = m.pos.x - o.pos.x, oz = m.pos.z - o.pos.z, od = Math.hypot(ox, oz), mm = m.r + o.r + .08;
@@ -527,7 +528,7 @@ export class Game {
       const k2 = clamp((t.grow - .45) / .35, 0, 1);
       t.cat.root.scale.setScalar(Math.max(.001, elastic(k2) * .85)); t.cat.root.position.y = 2.07 * e;
       if (k2 < 1) continue;
-      let best = null, bd = TOWER.range;
+      let best = null, bd = TOWER.range * this.kuleMenzil();
       for (const m of this.mice) { if (!this.canHit(m, false)) continue; const d = Math.hypot(m.pos.x - t.pos.x, m.pos.z - t.pos.z); if (d < bd) { bd = d; best = m; } }
       if (best) t.yaw = Math.atan2(best.pos.x - t.pos.x, best.pos.z - t.pos.z);
       else t.yaw += Math.sin(this.time * .7 + t.pos.x) * dt * .3;
@@ -550,7 +551,7 @@ export class Game {
     const from = V(t.pos.x + Math.sin(t.yaw) * .3, 2.9, t.pos.z + Math.cos(t.yaw) * .3);
     const d = Math.hypot(m.pos.x - from.x, m.pos.z - from.z), dur = clamp(d / 11, .35, .85);
     const pts = this.paths[m.side], walking = m.state === 'walk' && m.pi < pts.length;
-    const p = pts[Math.min(m.pi, pts.length - 1)], ddx = p.x - m.pos.x, ddz = p.z - m.pos.z, dl = Math.hypot(ddx, ddz) || 1, vel = walking ? m.st.speed : 0;
+    const p = pts[Math.min(m.pi, pts.length - 1)], ddx = p.x - m.pos.x, ddz = p.z - m.pos.z, dl = Math.hypot(ddx, ddz) || 1, vel = walking ? m.st.speed * (this._dh || 1) : 0;
     const to = V(m.pos.x + ddx / dl * vel * dur, .3, m.pos.z + ddz / dl * vel * dur);
     const mesh = new THREE.Mesh(this.geo.yarn, this.mat.vc); mesh.castShadow = true; mesh.position.copy(from); this.scene.add(mesh);
     this.projectiles.push({ mesh, from, to, t: 0, dur, h: 1.6 + d * .12 });
@@ -893,10 +894,11 @@ export class Game {
       'btn-av': false, 'btn-aile': !!this._aileDikkat, giris: e.loginReady(now) };
     // sağ sütun (Whiteout gibi): etkinlik kısayolları hep görünür, hazır olanın üstünde kırmızı nokta
     for (const id of ['btn-siparis', 'btn-cark', 'btn-gunluk', 'btn-etkinlik', 'btn-aile']) { const el = $(id); if (el.classList.contains('dikkat') !== !!att[id]) el.classList.toggle('dikkat', !!att[id]); }
-    const rest = (att.giris ? 1 : 0) + (e.item('anahtar') > 0 ? 1 : 0), mn = $('menu-n');
+    const rest = (att.giris ? 1 : 0) + (e.item('anahtar') > 0 ? 1 : 0) + e.basarimHazir(), mn = $('menu-n');
     if (mn.textContent !== String(rest)) mn.textContent = rest; mn.classList.toggle('hidden', !rest);
     const pr = (e.w.prison || []).length, eb = $('btn-esir'); if (eb.classList.contains('hidden') === !!pr) eb.classList.toggle('hidden', !pr);
     if (pr) { const k = e.w.prison[0].kind, im = eb.firstChild; if (im.dataset.k !== k) { im.src = ENEMY[k].img; im.dataset.k = k; } const n = $('esir-n'); if (n.textContent !== String(pr)) n.textContent = pr; }
+    for (const [id, on] of [['btn-tgemi', !!e.tuccarGemi(now)], ['btn-festival', e.festivalHazir(now)]]) { const el = $(id); if (el.classList.contains('hidden') === on) el.classList.toggle('hidden', !on); }
     const tc = att['btn-tuccar'], tb = $('btn-tuccar'); if (tb.classList.contains('hidden') === tc) tb.classList.toggle('hidden', !tc);
   }
   raidHud() {
@@ -915,4 +917,4 @@ export class Game {
 
 function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 
-Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol);
+Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Sahne);

@@ -20,10 +20,15 @@ export const RES = {
   cilek: { ad: 'Çilek', img: 'img/r-cilek.png', fiyat: 7, from: 'tarla', use: 'Tarlada yavaş yetişir. Çilekli pastanın sırrı.' },
   ekmek: { ad: 'Köy Ekmeği', img: 'img/r-ekmek.png', fiyat: 16, from: 'firin', use: 'Fırında pişer (4 buğday). Ziyafetlerde ve siparişlerde.' },
   pasta: { ad: 'Çilekli Pasta', img: 'img/r-pasta.png', fiyat: 70, from: 'firin', use: 'Fırında pişer (3 çilek + 2 süt + 2 buğday). En değerli ürün: Büyük Şölen ister.' },
+  bal: { ad: 'Bal', img: 'img/r-bal.png', fiyat: 6, from: 'arici', use: 'Arıcı\'da toplanır. Ballı lokumun ve kahraman ikramının tatlısı.' },
+  uzum: { ad: 'Üzüm', img: 'img/r-uzum.png', fiyat: 5, from: 'bag', use: 'Bağ\'da yetişir. Fırında pekmez olur.' },
+  pekmez: { ad: 'Üzüm Pekmezi', img: 'img/r-pekmez.png', fiyat: 38, from: 'firin', use: 'Fırında kaynar (5 üzüm). Kış aylarında askerleri güçlendirir, pazarda iyi satar.' },
+  lokum: { ad: 'Ballı Lokum', img: 'img/r-lokum.png', fiyat: 90, from: 'suthane', use: 'Süthanede yapılır (2 bal + 2 süt). Çok pahalı satılır, siparişlerin gözdesi.' },
+  sofra: { ad: 'Kral Sofrası', img: 'img/r-sofra.png', fiyat: 240, from: 'firin', use: 'Fırında hazırlanır (2 peynir + 2 ekmek + 2 et). Kahramanlara ikram edince 1 saat güçleri %20 artar; pazarda servet eder.' },
   yildiz: { ad: 'Yıldız Tozu', img: 'img/r-yildiz.png', deger: 120, from: 'gozlem', use: 'Gözlemevi\'nde toplanır. Yıldız Kalesi çağından sonra kale ve en üst seviye yükseltmeleri ister.' },
   kristal: { ad: 'Kristal', img: 'img/r-kristal.png', deger: 40, from: 'kmaden', use: 'Kristal Madeni\'nde çıkar. Saray çağından sonra kale yükseltmeleri ister.' },
 };
-export const GOODS = ['havuc', 'marul', 'balik', 'sut', 'peynir', 'yogurt', 'kek', 'borek', 'et', 'bugday', 'misir', 'cilek', 'ekmek', 'pasta'];
+export const GOODS = ['havuc', 'marul', 'balik', 'sut', 'peynir', 'yogurt', 'kek', 'borek', 'et', 'bugday', 'misir', 'cilek', 'ekmek', 'pasta', 'bal', 'uzum', 'pekmez', 'lokum', 'sofra'];
 // Pazar takası: AoE gibi; aldıkça fiyat artar, sattıkça düşer, zamanla normale döner
 export const TRADE = ['odun', 'tas', 'demir', ...GOODS];
 export const MKT = { lot: 10, buyMul: 1.6, step: .04, min: .4, max: 3, back: .97 };
@@ -100,7 +105,7 @@ export const B = {
   suthane: {
     ad: 'Süthane', img: 'img/b-suthane.jpg', castle: 2, worker: 'sutcu', needs: 'ahir',
     desc: 'Sütten peynir (araştırma) ve yoğurt (sefer erzakı) yapılır. Fazlası pazarda iyi para eder.',
-    craft: { peynir: { in: { sut: 2 }, time: 50 }, yogurt: { in: { sut: 1 }, time: 30 } }, queue: [3, 5, 8], slots: [1, 2, 2], buf: [20, 40, 80],
+    craft: { peynir: { in: { sut: 2 }, time: 50 }, yogurt: { in: { sut: 1 }, time: 30 }, lokum: { in: { bal: 2, sut: 2 }, time: 150 } }, queue: [3, 5, 8], slots: [1, 2, 2], buf: [20, 40, 80],
     lv: [{ cost: { konserve: 100, odun: 40, tas: 50 }, time: 90 }, { cost: { konserve: 200, odun: 100, tas: 100 }, time: 200 }, { cost: { konserve: 400, odun: 200, tas: 200 }, time: 400, castle: 3 }],
   },
   yardimci: {
@@ -125,6 +130,18 @@ export const B = {
     desc: 'Ahırdaki besi danalarından et hazırlar. Et; ziyafetlerin, kahraman yemeklerinin ve siparişlerin başıdır.',
     prod: { res: 'et', every: [40, 32, 26] }, slots: [1, 2, 2], buf: [20, 40, 80],
     lv: [{ cost: { konserve: 900, odun: 400, tas: 300 }, time: 600 }, { cost: { konserve: 1500, odun: 650, tas: 500 }, time: 1200 }, { cost: { konserve: 2400, odun: 1000, tas: 800, demir: 60 }, time: 2400 }],
+  },
+  arici: {
+    ad: 'Arıcı', img: 'img/b-arici.jpg', castle: 4, worker: 'ciftci',
+    desc: 'Kovanlardaki arılar çiçeklerden bal yapar. Bal; ballı lokum ve kahraman ikramlarında kullanılır.',
+    prod: { res: 'bal', every: [30, 24, 19] }, slots: [1, 2, 2], buf: [20, 40, 80],
+    lv: [{ cost: { konserve: 800, odun: 350, tas: 150 }, time: 500 }, { cost: { konserve: 1400, odun: 600, tas: 300 }, time: 1000 }, { cost: { konserve: 2200, odun: 900, tas: 500, demir: 40 }, time: 2000 }],
+  },
+  bag: {
+    ad: 'Üzüm Bağı', img: 'img/b-bag.jpg', castle: 5, worker: 'ciftci',
+    desc: 'Asma çubuklarında üzüm yetişir. Üzüm fırında pekmez olur.',
+    prod: { res: 'uzum', every: [22, 18, 14] }, slots: [1, 2, 2], buf: [30, 60, 120],
+    lv: [{ cost: { konserve: 1000, odun: 500, tas: 200 }, time: 600 }, { cost: { konserve: 1700, odun: 800, tas: 350 }, time: 1200 }, { cost: { konserve: 2600, odun: 1200, tas: 600, demir: 50 }, time: 2400 }],
   },
   gozlem: {
     ad: 'Gözlemevi', img: 'img/b-gozlem.jpg', castle: 25, worker: 'madenci',
@@ -156,7 +173,7 @@ export const B = {
   firin: {
     ad: 'Fırın', img: 'img/b-firin.jpg', castle: 3, worker: 'sutcu', needs: 'suthane',
     desc: 'Havuçlu kek ve balıklı börek pişirir: siparişlerin ve pazarın en değerli ürünleri.',
-    craft: { kek: { in: { sut: 2, havuc: 3 }, time: 90 }, borek: { in: { balik: 3, peynir: 1 }, time: 140 }, ekmek: { in: { bugday: 4 }, time: 70 }, pasta: { in: { cilek: 3, sut: 2, bugday: 2 }, time: 200 } }, slots: [1, 2, 2], buf: [10, 20, 40],
+    craft: { kek: { in: { sut: 2, havuc: 3 }, time: 90 }, borek: { in: { balik: 3, peynir: 1 }, time: 140 }, ekmek: { in: { bugday: 4 }, time: 70 }, pasta: { in: { cilek: 3, sut: 2, bugday: 2 }, time: 200 }, pekmez: { in: { uzum: 5 }, time: 120 }, sofra: { in: { peynir: 2, ekmek: 2, et: 2 }, time: 300 } }, slots: [1, 2, 2], buf: [10, 20, 40],
     lv: [{ cost: { konserve: 600, odun: 300, tas: 250 }, time: 400 }, { cost: { konserve: 1000, odun: 500, tas: 400 }, time: 900 }, { cost: { konserve: 1700, odun: 800, tas: 650, demir: 40 }, time: 1800 }],
   },
   iksir: {
@@ -206,7 +223,7 @@ export function towerCost(n) { return { konserve: 10 + 8 * n, odun: 5 + 5 * n };
 // Bina yerleri: [x, z, gereken kale seviyesi]
 export const SLOTS = {
   depo: [[4.8, 4.4, 1]],
-  kedievi: [[7.5, 1.4, 1], [-7.2, -5.6, 1], [6.5, -4.4, 1], [-4.2, -9.3, 2], [7.0, -9.8, 2], [-7.0, -12.0, 3], [11.4, -12.0, 3], [15.2, -6, 4], [-3, -15.3, 4], [15.2, 1.5, 6]],
+  kedievi: [[7.5, 1.4, 1], [-7.2, -5.6, 1], [6.5, -4.4, 1], [-4.2, -9.3, 2], [7.0, -9.8, 2], [-7.0, -12.0, 3], [11.4, -12.0, 3], [15.2, -6, 4], [-3, -15.3, 4], [15.2, 1.5, 6], [13, -16.2, 10], [-10.5, -16.2, 10]],
   kule: [[5.2, -7.2, 1], [-0.7, -7.2, 1], [7.7, 4.8, 1], [-7.9, -2.2, 2], [10.3, -8.0, 2], [-11.9, -11.5, 3], [5.6, -12.0, 3]],
   // güney: güvenli üretim alanı (fareler buradan gelmez). Birden çok yer = oyuncu seçer
   balikci: [[-.6, 11.2, 1], [8.6, 9.8, 1], [-6, 38.5, 2, 'gol']],
@@ -225,6 +242,8 @@ export const SLOTS = {
   demir: [[34.5, 31, 3, 'dag']],
   salon: [[-12, 14, 3]],
   zindan: [[30, 12, 3]],
+  arici: [[-28.5, 13.5, 4]],
+  bag: [[22.5, 40.5, 5]],
   firin: [[-21.5, 16, 3]],
   banka: [[18, 28, 3]],
   anit: [[27, 20, 3]],
@@ -311,6 +330,8 @@ export const WHAT = {
   kmaden: 'Kristal çıkarır.',
   firin: 'Kek, börek, ekmek ve pasta pişirir.',
   kasap: 'Et hazırlar: ziyafetlerin başı.',
+  arici: 'Bal toplar: lokum ve ikram.',
+  bag: 'Üzüm yetiştirir: pekmez olur.',
   gozlem: 'Yıldız tozu toplar.',
   iksir: 'Güçlendirme iksirleri demler.',
   anit: 'Kalıcı bonus veren dev heykel.',

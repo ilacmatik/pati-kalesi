@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="icon" href="img/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/style.css?v=76">
+<link rel="stylesheet" href="css/style.css?v=77">
 <script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
 </head>
 <body>
@@ -24,7 +24,7 @@
   <div class="hud-left">
     <div id="seviye" class="seviye avatar" title="Krallık seviyesi" role="button"><img src="img/portre-mutlu.jpg" alt=""><b id="lvl">1</b><div class="xp"><i id="xp-bar"></i></div></div>
     <div class="guc-chip" title="Ordu gücü"><span>⚔</span><b id="guc">0</b></div>
-    <button id="btn-menu" class="round-btn mini-btn" aria-label="Duraklat"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button>
+    <button id="hava" class="hava-cip" aria-label="Mevsim ve hava">🌱 🌤</button><button id="btn-menu" class="round-btn mini-btn" aria-label="Duraklat"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button>
     <button id="hedef" class="hedef-cubuk hidden" aria-label="Sıradaki kale hedefi"><span>🏰</span><div><small id="hedef-ad">Tahta Kale</small><div class="bar"><i id="hedef-bar"></i></div></div><b id="hedef-p">0%</b></button>
   </div>
   <div class="hud-right">
@@ -43,6 +43,8 @@
     <div id="boss" class="boss hidden"><span>Fare Kaptan</span><div class="bar red"><i id="boss-bar"></i></div></div>
   </div>
   <div class="hud-zoom">
+    <button id="btn-tgemi" class="round-btn gunluk dikkat hidden" aria-label="Tüccar gemisi limanda" data-l="Tüccar"><img src="img/i-gemi-tuccar.png" alt=""></button>
+    <button id="btn-festival" class="round-btn gunluk dikkat hidden" aria-label="Festival sandığı" data-l="Festival"><img src="img/i-festival.png" alt=""></button>
     <button id="btn-esir" class="round-btn gunluk dikkat hidden" aria-label="Yakalanan patron: fidye iste" data-l="Fidye iste"><img src="img/d-kurtkral.jpg" alt=""><i id="esir-n">1</i></button>
     <button id="btn-tuccar" class="round-btn gunluk hidden" aria-label="Gezgin tüccar" data-l="Tüccar"><img src="img/i-tuccar.jpg" alt=""></button>
     <button id="btn-siparis" class="round-btn gunluk hidden" aria-label="Sipariş panosu" data-l="Sipariş"><img src="img/i-siparis.png" alt=""><i id="siparis-n" class="hidden">0</i></button>
@@ -173,6 +175,6 @@
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script type="module" src="src/main.js?v=76"></script>
+<script type="module" src="src/main.js?v=77"></script>
 </body>
 </html>

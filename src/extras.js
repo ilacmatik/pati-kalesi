@@ -1,6 +1,6 @@
 // Pati Kalesi — Kingshot tarzı eklentiler (Economy'ye karışır):
 // günlük giriş takvimi, kahraman sandığı (parça/yıldız), asker rütbeleri, canavar avı, etkinlikler.
-import { LOGIN, ITEMS, GACHA, STAR_NEED, STAR_PER, RANKS, RANK_PER, HUNT, EVENTS, EVENT_DAYS, EVENT_TIERS, HEROES, UNITS, B, SPEEDUP, KING_GEAR, HERO_GEAR, CUSTOMERS, ORDERS, WHEEL, WHEEL_PAID, RES, TOWER, PRESTIGE, ENEMY, B as BLD, POTIONS, BANK, ISLANDS, FEASTS, CONTRACT, GOODS, HAMAL } from './data.js?v=76';
+import { LOGIN, ITEMS, GACHA, STAR_NEED, STAR_PER, RANKS, RANK_PER, HUNT, EVENTS, EVENT_DAYS, EVENT_TIERS, HEROES, UNITS, B, SPEEDUP, KING_GEAR, HERO_GEAR, CUSTOMERS, ORDERS, WHEEL, WHEEL_PAID, RES, TOWER, PRESTIGE, ENEMY, B as BLD, POTIONS, BANK, ISLANDS, FEASTS, CONTRACT, GOODS, HAMAL } from './data.js?v=77';
 
 const DAY = 86400e3;
 const dayNo = (now) => { const d = new Date(now); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / DAY); };
@@ -197,7 +197,7 @@ export const Extras = {
     const L = this.done('liman')[0]; if (!L) return { ok: false, why: 'Liman yok' };
     if (this.w.ship) return { ok: false, why: 'Gemi zaten denizde' };
     const I = ISLANDS[id]; if (!this.canAfford(I.cost)) return { ok: false, why: 'Erzak yetmiyor', cost: true };
-    this.pay(I.cost); const t = Math.round(I.time * Math.max(.35, 1 - .05 * (L.lv - 1) - this.hero('tekboynuz') * .5));
+    this.pay(I.cost); const t = Math.round(I.time * Math.max(.35, 1 - .05 * (L.lv - 1) - this.hero('tekboynuz') * .5) * (this.hava?.(now) === 'firtina' ? 1.2 : 1));
     this.w.ship = { id, lv: L.lv, at: now, until: now + t * 1000 }; return { ok: true, t };
   },
   extraTick(now) {
@@ -210,6 +210,7 @@ export const Extras = {
       for (const k of Object.keys(r)) if (k === 'konserve' || k === 'demir' || k === 'balik') r[k] = Math.round(r[k] * tb);
       for (const [k, p] of Object.entries(I.rare)) if (Math.random() < p) r[k] = (r[k] || 0) + (k === 'parca' ? ri(4, 8) : 1);
       const got = this.give(r); this.w.ship = null; this.gainXp(40); this.w.stats.ships = (this.w.stats.ships || 0) + 1;
+      if (Math.random() < .35) this.haritaParca(1);
       this.emit('shipBack', { id: S.id, got });
     }
   },

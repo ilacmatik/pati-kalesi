@@ -1,6 +1,6 @@
 // Pati Kalesi — krallık binaları, işçi kediler, inek, at arabası (hepsi kodla)
 import * as THREE from 'three';
-import { merge, P, S, C, B, K, Cap, T, vcMat, mesh, buildCat, rockGeo, treeGeo, COL, blobShadow } from './models.js?v=76';
+import { merge, P, S, C, B, K, Cap, T, vcMat, mesh, buildCat, rockGeo, treeGeo, COL, blobShadow } from './models.js?v=77';
 
 const MAT = vcMat();
 const grp = (x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); return g; };
@@ -25,7 +25,7 @@ function patchTex(kind) {
   for (let i = 0; i < 260; i++) { const a = r() * 6.28, d = r() * 100, px = 128 + Math.cos(a) * d, py = 128 + Math.sin(a) * d; x.fillStyle = `rgba(${col.map((v) => v + (r() < .5 ? -30 : 25))},${.35 * (1 - d / 120)})`; x.beginPath(); x.ellipse(px, py, 2 + r() * 6, 1.5 + r() * 4, r() * 3, 0, 6.28); x.fill(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return (_patch[kind] = t);
 }
-const GROUND = { kasap: 'tas', gozlem: 'tas', kmaden: 'tas', firin: 'tas', iksir: 'toprak', anit: 'tas', banka: 'tas', liman: 'kum', salon: 'tas', zindan: 'tas', demir: 'tas', kisla: 'kum', okcu: 'toprak', topcu: 'toprak', akademi: 'tas', revir: 'kum', tarla: 'toprak', oduncu: 'toprak', tasocagi: 'tas', ahir: 'toprak', pazar: 'kum', balikci: 'kum', depo: 'kum', kedievi: 'kum', suthane: 'tas', yardimci: 'kum', kule: 'kum' };
+const GROUND = { arici: 'toprak', bag: 'toprak', kasap: 'tas', gozlem: 'tas', kmaden: 'tas', firin: 'tas', iksir: 'toprak', anit: 'tas', banka: 'tas', liman: 'kum', salon: 'tas', zindan: 'tas', demir: 'tas', kisla: 'kum', okcu: 'toprak', topcu: 'toprak', akademi: 'tas', revir: 'kum', tarla: 'toprak', oduncu: 'toprak', tasocagi: 'tas', ahir: 'toprak', pazar: 'kum', balikci: 'kum', depo: 'kum', kedievi: 'kum', suthane: 'tas', yardimci: 'kum', kule: 'kum' };
 let _tuft;
 export function groundPatch(t, size) {
   const g = grp(), s = size * 2.6;
@@ -124,6 +124,25 @@ const BUILD = {
     p.push(P(S(.12, 6, 4), 0xf08a2c, [-.6, .85, .1]), P(S(.12, 6, 4), 0xf08a2c, [-.4, .85, .2]), P(S(.14, 8, 6), 0x6fbf4a, [0, .86, .1]), P(S(.14, 8, 6), 0x7fcf5a, [.2, .86, .25]), P(C(.15, .15, .14, 10), 0xffe08a, [.7, .86, .1]));
     p.push(...crate(1.5, .6), ...crate(-1.5, .6), ...flag(-1.4, -.6, 2.2, 0xf2c14e));
     if (lv > 1) p.push(...barrel(1.5, -.3), ...sack(-1.5, -.1));
+    return M(p);
+  },
+  arici(lv) {
+    // kovanlar, çiçek tarhı, küçük kulübe
+    const p = house(1.2, 1.0, .85, 0xf6e7c8, 0xe0a030, { windows: [1], base: 0x9a7652 });
+    for (let i = 0; i < 2 + lv; i++) { const x = -1.4 + (i % 3) * .7, z = .9 + Math.floor(i / 3) * .7;
+      p.push(P(B(.42, .12, .42), 0x8a5a35, [x, .06, z]), P(B(.38, .16, .38), 0xf2c14e, [x, .2, z]), P(B(.38, .16, .38), 0xe0a030, [x, .37, z]), P(B(.44, .05, .44), 0x8a5a35, [x, .48, z]), P(B(.12, .03, .02), 0x3a2a1a, [x, .14, z + .2])); }
+    for (let i = 0; i < 10; i++) { const a = i * 2.4, r = .4 + (i % 3) * .25; p.push(P(C(.015, .015, .25, 4), 0x4f8a3a, [1.3 + Math.cos(a) * r, .12, -.6 + Math.sin(a) * r]), P(S(.07, 6, 4), [0xff7fb0, 0xffffff, 0xb07fff, 0xffd84a][i % 4], [1.3 + Math.cos(a) * r, .27, -.6 + Math.sin(a) * r])); }
+    for (let i = 0; i < 5; i++) p.push(P(S(.04, 6, 4), 0xffd84a, [-1 + i * .5, .9 + (i % 2) * .25, 1.2 - (i % 3) * .3]), P(B(.06, .01, .03), 0xffffff, [-1 + i * .5, .94 + (i % 2) * .25, 1.2 - (i % 3) * .3]));
+    return M(p);
+  },
+  bag(lv) {
+    // asma sıraları ve üzüm salkımları, küçük pres
+    const p = [];
+    for (let r = 0; r < 3; r++) { const z = -1.1 + r * 1.1;
+      p.push(P(B(2.8, .05, .05), 0x7a4e2a, [0, .95, z]));
+      for (const x of [-1.4, 0, 1.4]) p.push(P(C(.04, .05, 1.0, 6), 0x6e4325, [x, .5, z]));
+      for (let i = 0; i < 5; i++) { const x = -1.2 + i * .6; p.push(P(S(.28, 7, 5), [0x4f8a3a, 0x5c9e3c][i % 2], [x, .9, z], [0, 0, 0], [1, .7, 1])); if ((i + r + lv) % 2) p.push(P(S(.11, 6, 5), [0x6a2a6a, 0x8a3a8a, 0x9bc24a][(i + r) % 3], [x + .1, .65, z + .15], [0, 0, 0], [.8, 1.3, .8])); } }
+    p.push(...barrel(1.7, 1.4, 0x7a3a5a), ...barrel(1.25, 1.55));
     return M(p);
   },
   kasap(lv) {
@@ -283,7 +302,7 @@ const BUILD = {
     return M(p);
   },
 };
-export const BUILD_SIZE = { kasap: 1.3, gozlem: 1.3, kedievi: 1.1, depo: 1.5, oduncu: 1.3, tasocagi: 1.4, balikci: 1.2, tarla: 1.8, pazar: 1.3, ahir: 1.6, suthane: 1.3, yardimci: 1.2, kule: .8, demir: 1.4, kisla: 1.6, okcu: 1.6, topcu: 1.5, akademi: 1.5, revir: 1.3, salon: 1.6, zindan: 1.2, firin: 1.3, iksir: 1.2, anit: 1.4, banka: 1.4, liman: 1.6, kmaden: 1.4 };
+export const BUILD_SIZE = { arici: 1.3, bag: 1.6, kasap: 1.3, gozlem: 1.3, kedievi: 1.1, depo: 1.5, oduncu: 1.3, tasocagi: 1.4, balikci: 1.2, tarla: 1.8, pazar: 1.3, ahir: 1.6, suthane: 1.3, yardimci: 1.2, kule: .8, demir: 1.4, kisla: 1.6, okcu: 1.6, topcu: 1.5, akademi: 1.5, revir: 1.3, salon: 1.6, zindan: 1.2, firin: 1.3, iksir: 1.2, anit: 1.4, banka: 1.4, liman: 1.6, kmaden: 1.4 };
 export const BUILD_ROT = { balikci: Math.PI, tarla: 0, ahir: 0 };
 
 // 2.5D: Flow'dan çizilmiş bina görselleri (seviye kademesine göre). Olmayan binalar 3D modelle kalır.
