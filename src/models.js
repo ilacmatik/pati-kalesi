@@ -505,6 +505,13 @@ export function buildTezgah() {
   for (const x of [-1, 1]) p.push(P(B(.09, 2.2, .09), 0x7a5230, [x, 1.1, -.4]), P(B(.07, 1.7, .07), 0x7a5230, [x, .85, .45]));
   for (let i = 0; i < 9; i++) p.push(P(B(.26, .05, 1.15), i % 2 ? 0xffffff : 0xd8342c, [-1.04 + i * .26, 2.02, .02], [-.32, 0, 0]));
   for (let i = 0; i < 9; i++) p.push(P(K(.13, .16, 3), i % 2 ? 0xffffff : 0xd8342c, [-1.04 + i * .26, 1.76, .58], [Math.PI, 0, 0]));
+  // v102: tezgahta ürün kasaları (elma, havuç, marul, ekmek), terazi, asılı tabela ve fener
+  const urun = [[0xe0303a, 'top'], [0xf08a2c, 'top'], [0x6fbf4a, 'top'], [0xd9a05a, 'ekmek']];
+  urun.forEach(([c, t], i) => { const x = -.75 + i * .5; p.push(P(B(.42, .14, .5), 0xc9955a, [x, .9, -.02]), P(B(.44, .03, .52), 0x8a5a35, [x, .97, -.02]));
+    for (let j = 0; j < 6; j++) p.push(t === 'ekmek' ? P(Cap(.05, .14), c, [x - .12 + (j % 3) * .12, 1.02, -.12 + Math.floor(j / 3) * .2], [0, 0, Math.PI / 2]) : P(S(.065, 8, 6), c, [x - .12 + (j % 3) * .12, 1.03 + (j % 2) * .02, -.12 + Math.floor(j / 3) * .2])); });
+  p.push(P(C(.02, .02, .4, 6), 0x5a5a60, [.9, 1.0, .25]), P(B(.3, .02, .02), 0x5a5a60, [.9, 1.2, .25]), P(C(.08, .06, .03, 10), COL.gold, [.76, 1.08, .25]), P(C(.08, .06, .03, 10), COL.gold, [1.04, 1.12, .25]));
+  p.push(P(B(.7, .3, .04), 0xf3e3c3, [0, 1.55, .62]), P(B(.74, .04, .05), 0x7a5230, [0, 1.71, .62]), P(S(.06, 8, 6), 0xd8342c, [-.18, 1.55, .65]), P(S(.06, 8, 6), 0xf08a2c, [0, 1.55, .65]), P(S(.06, 8, 6), 0x6fbf4a, [.18, 1.55, .65]));
+  p.push(P(C(.06, .06, .14, 6), 0x2a2420, [-.95, 1.6, .5]), P(S(.06, 8, 6), 0xffc94a, [-.95, 1.6, .5]));
   const m = mesh(merge(p), vcMat()); m.receiveShadow = true; return m;
 }
 
@@ -523,12 +530,19 @@ export function treeGeo(seed = 0) {
 export function bushGeo(seed = 0) {
   const r = (a) => ((Math.sin(seed * 51.3 + a * 7.7) * 43758.5) % 1 + 1) % 1;
   const p = [];
-  for (let i = 0; i < 4; i++) p.push(P(new THREE.IcosahedronGeometry(.32 + r(i) * .15, 1), 0x5f9f3a, [(r(i + 1) - .5) * .8, .3, (r(i + 2) - .5) * .6]));
+  for (let i = 0; i < 5; i++) p.push(P(new THREE.IcosahedronGeometry(.3 + r(i) * .16, 1), [0x5f9f3a, 0x4f8c34, 0x6fae44][i % 3], [(r(i + 1) - .5) * .85, .28 + r(i + 20) * .08, (r(i + 2) - .5) * .65]));
+  p.push(P(new THREE.IcosahedronGeometry(.22, 1), 0x8fcf5a, [(r(30) - .5) * .3, .52, (r(31) - .5) * .3 + .1]));
+  for (let i = 0; i < 4; i++) p.push(P(K(.05, .14, 4), 0x6fbe4a, [(r(i + 40) - .5) * 1, .5 + r(i + 41) * .1, (r(i + 42) - .5) * .8], [r(i + 43) - .5, 0, r(i + 44) - .5]));
   const fc = [0xff6f91, 0xffd23c, 0xffffff, 0xb07cff][Math.floor(r(9) * 4)];
   for (let i = 0; i < 6; i++) p.push(P(S(.06, 6, 4), fc, [(r(i + 11) - .5) * .9, .45 + r(i + 4) * .2, (r(i + 6) - .5) * .7]));
   return merge(p);
 }
 export function rockGeo(seed = 0) {
   const r = (a) => ((Math.sin(seed * 31.3 + a * 5.7) * 43758.5) % 1 + 1) % 1;
-  return merge([P(new THREE.DodecahedronGeometry(.4, 0), 0xa9a49a, [0, .2, 0], [r(1), r(2), 0], [1.2, .7, 1]), P(new THREE.DodecahedronGeometry(.22, 0), 0xbab5ab, [.4, .12, .15], [r(3), 0, r(4)])]);
+  // v102: ana kaya + küçük taşlar, tepede yosun, dipte çakıl ve ot
+  const p = [P(new THREE.DodecahedronGeometry(.4, 1), 0xa9a49a, [0, .2, 0], [r(1), r(2), 0], [1.2, .7, 1]), P(new THREE.DodecahedronGeometry(.22, 0), 0xbab5ab, [.4, .12, .15], [r(3), 0, r(4)]), P(new THREE.DodecahedronGeometry(.14, 0), 0x96918a, [-.38, .08, .2], [r(5), r(6), 0])];
+  p.push(P(S(.26, 8, 6), 0x6f9f4a, [(r(7) - .5) * .2, .42, -.05], [0, 0, 0], [1.3, .3, 1.1]), P(S(.12, 6, 4), 0x7fb05a, [.1, .44, .12], [0, 0, 0], [1.2, .3, 1]));
+  for (let i = 0; i < 5; i++) p.push(P(new THREE.DodecahedronGeometry(.045 + r(i + 8) * .04, 0), 0xc8c2b6, [(r(i + 10) - .5) * 1.2, .03, (r(i + 15) - .5) * 1]));
+  for (let i = 0; i < 3; i++) p.push(P(K(.04, .2, 4), 0x6fae44, [(r(i + 20) - .5) * 1.1, .1, .35 + r(i + 25) * .2], [r(i + 22) * .4, 0, 0]));
+  return merge(p);
 }

@@ -1,8 +1,8 @@
 // Dünya: zemin, fare yolları, seviyeyle büyüyen kale (3 kapı + kedi kapısı), bahçe süsleri
 import * as THREE from 'three';
-import { merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=101';
+import { merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=102';
 const BX = B;
-import { SLOTS, REGIONS } from './data.js?v=101';
+import { SLOTS, REGIONS } from './data.js?v=102';
 
 // Kale seviyeleri: güney duvarı (tezgah tarafı) sabit, diğer kenarlar genişler
 export const LEVELS = [
@@ -248,10 +248,28 @@ export class World {
     this.scene.add(ribbon([[SOUTH_GATE, 7.2], [-.4, 8.8], [-2.6, 10.2], [-3.2, 13.2], [-2.8, 16.4], [-1.4, 20.2], [4.5, 21.8]], 1.3, this.pathMat, .012).mesh);
   }
 
+  // v102: dalgalı su dokusu (ince dalga çizgileri ve parıltılar), UV kaydırılarak akar
+  suDoku() {
+    if (this._suDoku) return this._suDoku;
+    const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 46; i++) { const px = Math.random() * 256, py = Math.random() * 256, w = 14 + Math.random() * 30; x.strokeStyle = `rgba(160,210,235,${.35 + Math.random() * .3})`; x.lineWidth = 2; x.beginPath(); x.moveTo(px - w / 2, py); x.quadraticCurveTo(px, py - 5, px + w / 2, py); x.stroke(); }
+    for (let i = 0; i < 26; i++) { const px = Math.random() * 256, py = Math.random() * 256; x.fillStyle = 'rgba(255,255,255,.9)'; x.beginPath(); x.ellipse(px, py, 3 + Math.random() * 4, 1.2, 0, 0, 6.28); x.fill(); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; this._suDoku = t; return t;
+  }
   buildPond(cx, cz) {
     const s = this.scene, g = new THREE.Group(); g.position.set(cx, 0, cz); s.add(g);
     const shore = new THREE.Mesh(new THREE.CircleGeometry(4.6, 40), new THREE.MeshLambertMaterial({ color: 0xd9c79a })); shore.rotation.x = -Math.PI / 2; shore.position.y = .012; shore.scale.set(1.35, 1, 1); shore.receiveShadow = true; g.add(shore);
-    const water = new THREE.Mesh(new THREE.CircleGeometry(4, 40), new THREE.MeshStandardMaterial({ color: 0x4fa8d6, roughness: .15, metalness: .1, emissive: 0x0b3a5a, emissiveIntensity: .35 }));
+    // derinlik: ortası koyu mavi, kenarı turkuaz; üstünde akan dalga dokusu
+    const wg = new THREE.CircleGeometry(4, 48, 0, Math.PI * 2), pa = wg.attributes.position, cols = [], cA = new THREE.Color(0x2a78b4), cB = new THREE.Color(0x7fd6e8), tc = new THREE.Color();
+    for (let i = 0; i < pa.count; i++) { const d = Math.hypot(pa.getX(i), pa.getY(i)) / 4; tc.copy(cA).lerp(cB, Math.pow(d, 2.2)); cols.push(tc.r, tc.g, tc.b); }
+    wg.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+    const sd = this.suDoku().clone(); sd.needsUpdate = true; sd.repeat.set(2.2, 2.2); this.suDokuG = sd;
+    const water = new THREE.Mesh(wg, new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, map: sd, roughness: .12, metalness: .1, emissive: 0x0b3a5a, emissiveIntensity: .25 }));
+    // kıyı köpüğü halkası ve kenar taşları
+    const kp = new THREE.Mesh(new THREE.RingGeometry(3.82, 4.05, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .45, depthWrite: false })); kp.rotation.x = -Math.PI / 2; kp.position.y = .036; kp.scale.set(1.35, 1, 1); g.add(kp); this.golKopuk = kp;
+    { const tp = []; for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2 + Math.sin(i) * .1; if (a > 2.3 && a < 4.9 && i % 2) continue; tp.push(P(new THREE.DodecahedronGeometry(.16 + (i % 3) * .06, 0), [0xb8b2a6, 0xa49e92, 0xc8c2b6][i % 3], [Math.cos(a) * 4.15 * 1.35, .06, Math.sin(a) * 4.15], [i, i * 2, 0], [1.3, .6, 1])); }
+      const tm = new THREE.Mesh(merge(tp), vcMat()); tm.receiveShadow = true; g.add(tm); }
     water.rotation.x = -Math.PI / 2; water.position.y = .03; water.scale.set(1.35, 1, 1); g.add(water); this.water = water;
     const mat = vcMat(), p = [];
     for (let i = 0; i < 7; i++) { const a = i * 2.3, r = 1.2 + (i % 3) * .9; p.push(P(C(.38, .38, .02, 10, false, 0, Math.PI * 1.8), 0x5c9e3c, [Math.cos(a) * r * 1.3, .05, Math.sin(a) * r], [0, a, 0])); if (i % 2) p.push(P(S(.08, 6, 4), 0xff9ec4, [Math.cos(a) * r * 1.3, .1, Math.sin(a) * r])); }
@@ -358,8 +376,16 @@ export class World {
     deniz.moveTo(X0, kiyi(X0, 0)); for (let x = X0; x <= X1; x += 2) deniz.lineTo(x, kiyi(x, 0)); deniz.lineTo(X1, ZE); deniz.lineTo(X0, ZE);
     const yatir = (g) => { g.rotateX(Math.PI / 2); return g; };
     const kumM = new THREE.Mesh(yatir(new THREE.ShapeGeometry(kum)), new THREE.MeshLambertMaterial({ color: 0xe3cf98, side: THREE.DoubleSide })); kumM.position.y = .014; kumM.receiveShadow = true; s.add(kumM);
-    const denizM = new THREE.Mesh(yatir(new THREE.ShapeGeometry(deniz)), new THREE.MeshStandardMaterial({ color: 0x2f8fc4, roughness: .1, metalness: .15, emissive: 0x0a3558, emissiveIntensity: .4, side: THREE.DoubleSide }));
+    // deniz: kıyıda açık turkuaz, açıkta koyu lacivert; akan dalga dokusu
+    const dg = yatir(new THREE.ShapeGeometry(deniz)), dp = dg.attributes.position, dc = [], sA = new THREE.Color(0x6fd3e3), sB = new THREE.Color(0x1d5e9a), sc = new THREE.Color(), uv = [];
+    for (let i = 0; i < dp.count; i++) { const x = dp.getX(i), z = dp.getZ(i), d = Math.min(1, Math.max(0, (z - kiyi(x, 0)) / 14)); sc.copy(sA).lerp(sB, Math.pow(d, .7)); dc.push(sc.r, sc.g, sc.b); uv.push(x / 10, z / 10); }
+    dg.setAttribute('color', new THREE.Float32BufferAttribute(dc, 3)); dg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    const dd = this.suDoku().clone(); dd.needsUpdate = true; this.suDokuD = dd;
+    const denizM = new THREE.Mesh(dg, new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, map: dd, roughness: .1, metalness: .15, emissive: 0x0a3558, emissiveIntensity: .3, side: THREE.DoubleSide }));
     denizM.position.y = .035; s.add(denizM); this.sea = denizM;
+    // açığa doğru koyulaşan derinlik örtüsü
+    { const c = document.createElement('canvas'); c.width = 4; c.height = 256; const x = c.getContext('2d'), gr = x.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, 'rgba(10,40,90,0)'); gr.addColorStop(.25, 'rgba(10,40,90,.35)'); gr.addColorStop(1, 'rgba(8,30,70,.65)'); x.fillStyle = gr; x.fillRect(0, 0, 4, 256);
+      const dm = new THREE.Mesh(new THREE.PlaneGeometry(270, 90), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); dm.rotation.x = -Math.PI / 2; dm.position.set(0, .04, 53.6 + 45 + 1); s.add(dm); }
     // kıyı köpüğü ve açıkta koyu su bantları
     const kp = [];
     for (let x = X0; x < X1; x += 1.6) kp.push(P(BX(1.5, .02, .22), 0xffffff, [x + .8, .05, kiyi(x + .8, .35)]));
@@ -468,8 +494,8 @@ export class World {
   ambience(dt) {
     this.t = (this.t || 0) + dt; const t = this.t;
     if (this.trees) for (let i = 0; i < this.trees.length; i++) { const m = this.trees[i]; m.rotation.z = Math.sin(t * 1.1 + i) * .025; m.rotation.x = Math.cos(t * .9 + i * 1.3) * .015; }
-    if (this.water) { this.water.material.emissiveIntensity = .35 + Math.sin(t * 1.5) * .08; }
-    if (this.sea) { this.sea.material.emissiveIntensity = .4 + Math.sin(t * .9) * .07; this.kopuk.position.z = Math.sin(t * 1.1) * .25; this.kopuk.material.opacity = .4 + Math.sin(t * 1.1 + 1) * .18; }
+    if (this.water) { this.water.material.emissiveIntensity = .25 + Math.sin(t * 1.5) * .06; if (this.suDokuG) { this.suDokuG.offset.x = t * .012; this.suDokuG.offset.y = Math.sin(t * .3) * .03; } if (this.golKopuk) { this.golKopuk.material.opacity = .32 + Math.sin(t * 1.3) * .14; const k = 1 + Math.sin(t * 1.3) * .006; this.golKopuk.scale.set(1.35 * k, k, 1); } }
+    if (this.sea) { this.sea.material.emissiveIntensity = .3 + Math.sin(t * .9) * .05; if (this.suDokuD) { this.suDokuD.offset.x = t * .02; this.suDokuD.offset.y = -t * .008; } this.kopuk.position.z = Math.sin(t * 1.1) * .25; this.kopuk.material.opacity = .4 + Math.sin(t * 1.1 + 1) * .18; }
     if (this.clouds) for (const c of this.clouds) { c.position.x += dt * 1.1; c.position.z += dt * .35; if (c.position.x > 50) { c.position.x = -55; c.position.z = -45 + Math.random() * 60; } }
     if (this.flies) for (const f of this.flies) {
       const a = t * .5 + f.ph; f.b.position.set(f.cx + Math.sin(a) * 2.5, 1 + Math.sin(t * 2 + f.ph) * .4, f.cz + Math.sin(a * 1.7) * 1.6);
