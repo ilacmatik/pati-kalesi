@@ -1,19 +1,21 @@
 // Online: aile sıralaması ve günlük hediyeler (Firebase varsa)
-import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox, cloudBoss, cloudBossHit } from './cloud.js?v=79';
-import { B, UNITS, HEROES } from './data.js?v=79';
-import { castleName } from './levels.js?v=79';
+import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox, cloudBoss, cloudBossHit } from './cloud.js?v=80';
+import { B, UNITS, HEROES } from './data.js?v=80';
+import { castleName } from './levels.js?v=80';
 
 let G = null, SAVE = null, timer = null;
 const dayNo = (t) => Math.floor((t + 3 * 3600e3) / 86400e3); // Türkiye günü
 
 export function onlineOn() { return cloudEnabled() && !!SAVE?.user?.uid; }
 
+// düello için ordu: boştaki + yaralı (yaralılar savaşta iyileşmiş sayılır), iki taraf da aynı ölçüyle
+const tumOrdu = (e) => { const o = {}; for (const [k, n] of Object.entries(e.army)) if (n > 0) o[k] = n; for (const [k, n] of Object.entries(e.wounded || {})) if (n > 0) o[k] = (o[k] || 0) + n; return o; };
 export function profileOf(game, user) {
   const e = game.eco, w = e.w, guc = e.towerMyPower(true) || 0; w.gucRekor = Math.max(w.gucRekor || 0, guc);
   return { ad: user.name, surum: window.PK_SURUM, gucR: w.gucRekor, kale: w.castle, kaleAd: castleName(w.castle), lvl: w.lvl || 1, guc, kule: e.tower.best || 0, hukum: (e.prestige.n || 0) + 1, altin: e.prestige.total || 0,
     etk: { key: w.event?.key, pts: w.event?.pts || 0 }, etkPrev: w.etkPrev || null,
     // ziyaret ve dostluk düellosu için: ordu, birim güçleri, takım, binalar
-    ordu: Object.fromEntries(Object.entries(e.army).filter(([, n]) => n > 0)), bp: Object.fromEntries(Object.keys(UNITS).map((k) => [k, Math.round(e.unitPower(k, 'fare') * 10) / 10])),
+    ordu: tumOrdu(e), bp: Object.fromEntries(Object.keys(UNITS).map((k) => [k, Math.round(e.unitPower(k, 'fare') * 10) / 10])),
     takim: e.team.sav.map((id) => ({ id, lv: e.heroLv(id), st: e.star(id) })), vali: e.team.vali ? { id: e.team.vali, lv: e.heroLv(e.team.vali) } : null,
     binalar: Object.entries(w.bld.reduce((o, b) => { if (b.lv >= 1) { const x = (o[b.t] ??= [0, 0]); x[0] = Math.max(x[0], b.lv); x[1]++; } return o; }, {})).map(([t, [lv, n]]) => `${t}:${lv}:${n}`), // Firestore iç içe dizi kabul etmez
     duel: duelHafta(w).pts, duelW: duelHafta(w).week, unvan: e.unvan().ad, rozet: e.rozetler(), kostum: w.kostum || 'klasik',
@@ -144,14 +146,16 @@ export function duelHakki(uid) {
   return { ok: true, kalan: 3 - D.n };
 }
 export function duelOnizle(p) {
-  const e = G.eco, my = Object.fromEntries(Object.entries(e.army).filter(([, n]) => n > 0)), bp = Object.fromEntries(Object.keys(UNITS).map((k) => [k, e.unitPower(k, 'fare')]));
+  const e = G.eco, my = tumOrdu(e), bp = Object.fromEntries(Object.keys(UNITS).map((k) => [k, Math.round(e.unitPower(k, 'fare') * 10) / 10]));
   const eski = !p.ordu || !p.bp; // eski sürümdeki rakibin ordu ayrıntısı yok: toplam gücünü kullan
-  const A = Math.round(etkin(my, bp, p.ordu || {})), D = Math.round((eski ? (p.guc || 0) : etkin(p.ordu, p.bp, my)) * (1 + .02 * (p.kale || 1)));
+  // iki taraf aynı formülle: birim gücü × karşı birim çarpanı × krallık seviyesi; savunana +%10 kale avantajı
+  const A = Math.round(etkin(my, bp, p.ordu || {}) * (1 + .01 * (e.w.lvl || 1)));
+  const D = Math.round((eski ? (p.guc || 0) : etkin(p.ordu, p.bp, my) * (1 + .01 * (p.lvl || 1))) * 1.1);
   return { A, D, my, eski };
 }
 export async function duello(p) {
   const h = duelHakki(p.uid); if (!h.ok) return h;
-  const { A, D } = duelOnizle(p), ra = A * (.85 + Math.random() * .3), rd = D * (.85 + Math.random() * .3), win = ra >= rd;
+  const { A, D } = duelOnizle(p), ra = A * (.9 + Math.random() * .2), rd = D * (.9 + Math.random() * .2), win = ra >= rd;
   const e = G.eco, c = Math.max(1, e.w.castle), Dw = duelHafta(e.w);
   const odul = win ? { konserve: 120 * c, parca: 1 } : { konserve: 40 * c };
   const got = e.give(odul), puan = win ? 10 : 3, xp = win ? 25 : 10; Dw.pts += puan; Dw.n++; e.w.stats.duel = (e.w.stats.duel || 0) + 1; Dw.rakip.push(p.uid); e.gainXp(xp);

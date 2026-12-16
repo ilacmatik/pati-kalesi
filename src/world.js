@@ -1,8 +1,8 @@
 // Dünya: zemin, fare yolları, seviyeyle büyüyen kale (3 kapı + kedi kapısı), bahçe süsleri
 import * as THREE from 'three';
-import { merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=79';
+import { merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=80';
 const BX = B;
-import { SLOTS, REGIONS } from './data.js?v=79';
+import { SLOTS, REGIONS } from './data.js?v=80';
 
 // Kale seviyeleri: güney duvarı (tezgah tarafı) sabit, diğer kenarlar genişler
 export const LEVELS = [
@@ -203,11 +203,26 @@ export class World {
     put(treeGeo, .9, 62, .9, .5); put(bushGeo, .5, 40, .9, .3); put(rockGeo, .5, 16, .8, .6);
     const yarn = yarnGeo(.18);
     for (let i = 0; i < 6; i++) { const x = -26 + R() * 52, z = -36 + R() * 50; if (!ok(x, z, .3)) continue; const m = new THREE.Mesh(yarn, mat); m.position.set(x, .18, z); m.rotation.set(i, i * 2, 0); m.castShadow = true; s.add(m); }
-    const plank = merge([P(B(1.0, 2.6, .12), 0xc49a6c, [0, 1.3, 0]), P(K(.5, .3, 4), 0xc49a6c, [0, 2.75, 0], [0, Math.PI / 4, 0], [1, 1, .17]), P(B(1.02, .12, .14), 0x9c7550, [0, .6, -.05]), P(B(1.02, .12, .14), 0x9c7550, [0, 2.0, -.05])]);
-    const n1 = 78, n2 = 70, im = new THREE.InstancedMesh(plank, mat, n1 + n2), m4 = new THREE.Matrix4();
-    for (let i = 0; i < n1; i++) im.setMatrixAt(i, m4.makeTranslation(-40 + i * 1.02, 0, -50));
-    for (let i = 0; i < n2; i++) { m4.makeRotationY(Math.PI / 2); m4.setPosition(-40, 0, -50 + i * 1.02); im.setMatrixAt(n1 + i, m4); }
-    im.castShadow = true; im.receiveShadow = true; s.add(im);
+    // haritanın geri kalanı: daha geniş alana seyrek ağaç, çalı ve kaya (göl, deniz ve bölgeler hariç)
+    const disari = (x, z, r) => { const L = this.lakeC || { x: 1, z: 43.5, rx: 12.5, rz: 7.6 }; if (((x - L.x) / (L.rx + 2.5)) ** 2 + ((z - L.z) / (L.rz + 2.5)) ** 2 < 1) return false; if (z > 49) return false; if (x > 23 && z > 23) return false; return ok(x, z, r); };
+    const put2 = (geo, r, n, sc0, scv) => { let tries = 0; while (n > 0 && tries++ < 4000) { const x = -46 + R() * 92, z = -54 + R() * 100, sc = sc0 + R() * scv; if (x > -34 && x < 30 && z > -44 && z < 20) continue; if (!disari(x, z, r * sc)) continue;
+      const m = new THREE.Mesh(geo(Math.floor(R() * 99)), mat); m.position.set(x, 0, z); m.rotation.y = R() * 6; m.scale.setScalar(sc); m.castShadow = m.receiveShadow = true; s.add(m);
+      if (geo === treeGeo) (this.trees ??= []).push(m); if (geo === rockGeo) (this.rocks ??= []).push(m); m.userData.r = r * sc; placed.push([x, z, r * sc]); this.colliders.push({ x, z, r: r * sc * .8 }); n--; } };
+    put2(treeGeo, .9, 70, .9, .6); put2(bushGeo, .5, 45, .9, .4); put2(rockGeo, .5, 30, .7, .8);
+    this.buildSinir();
+  }
+
+  // harita sınırı: tahta çit yerine keşfedilmemiş topraklar (yumuşak sis)
+  buildSinir() {
+    const W = 300, N = 512, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), k = N / W, px = (v) => (v + W / 2) * k;
+    x.fillStyle = 'rgba(232,240,228,.97)'; x.fillRect(0, 0, N, N);
+    x.globalCompositeOperation = 'destination-out';
+    const ic = { x0: -47, x1: 47, z0: -57, z1: 88 }, adim = 16, gen = 11;
+    for (let i = 0; i < adim; i++) { const d = gen * (1 - i / adim); x.fillStyle = `rgba(0,0,0,${1 / adim * 1.6})`; x.beginPath(); x.roundRect(px(ic.x0 + d), px(ic.z0 + d), (ic.x1 - ic.x0 - 2 * d) * k, (ic.z1 - ic.z0 - 2 * d) * k, 40 * k); x.fill(); }
+    x.fillStyle = '#000'; x.beginPath(); x.roundRect(px(ic.x0 + gen), px(ic.z0 + gen), (ic.x1 - ic.x0 - 2 * gen) * k, (ic.z1 - ic.z0 - 2 * gen) * k, 30 * k); x.fill();
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(W, W), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, fog: false }));
+    m.rotation.x = -Math.PI / 2; m.position.y = 6; m.renderOrder = 3; this.scene.add(m); this.sinir = m;
   }
 
   // pazar arabasının yolu (doğuya, şehre)

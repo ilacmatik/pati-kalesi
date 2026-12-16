@@ -1,15 +1,19 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES } from './economy.js?v=79';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=79';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward } from './online.js?v=79';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=79';
-import { LV, castleName, castleImg } from './levels.js?v=79';
-import { fmtTime } from './economy.js?v=79';
+import { newWorld, CITY_HEROES } from './economy.js?v=80';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=80';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward } from './online.js?v=80';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=80';
+import { LV, castleName, castleImg } from './levels.js?v=80';
+import { fmtTime } from './economy.js?v=80';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
-export const YENILIK = { id: 'v77', list: [
+export const YENILIK = { id: 'v80', list: [
+  ['🚜', 'Traktör, arılar, balıklar', 'Traktörlü kedi ahırdan süthaneye süt, bağdan fırına üzüm taşır. Arıcıda arılar uçar, gölde ve denizde balıklar zıplar.', ''],
+  ['🌫', 'Keşfedilmemiş topraklar', 'Harita kenarındaki tahta çit kalktı; uzaklar artık sisli ve daha çok ağaç, kaya var.', ''],
+  ['🏰', 'Kale yerleşimi', 'Büyük Kale\'de kuleler kapıların ve duvarların yanına taşındı: düşmanı kapıda karşılarlar.', ''],
+  ['🤝', 'Düello dengesi', 'İki taraf aynı hesapla: ordu + yaralılar, birim gücü, krallık seviyesi. Savunana +%10.', 'yer:siralama'],
   ['🐝', 'Arıcı ve Üzüm Bağı', 'Yeni binalar: bal ve üzüm. İnşa › Gıda & Mutfak.', 'bina:arici'],
   ['🍽', 'Yeni tarifler', 'Fırında Pekmez ve Kral Sofrası, Süthanede Ballı Lokum. Sofra kahramanları 1 saat %20 güçlendirir.', 'bina:firin'],
   ['⛵', 'Tüccar gemisi', 'Birkaç saatte bir limana gelir, nadir mallar satar. Gelince sağda simgesi çıkar.', 'yer:tgemi'],
@@ -386,7 +390,7 @@ export class Panels {
   // ---------------- asker eğitimi
   vEgitim(b) {
     const e = this.eco, now = Date.now(), q = b.tq || [];
-    let h = `<div class="ordu-serit"><span>⚔ Ordu</span><div class="pbar"><i style="width:${Math.min(100, e.armyCount() / e.armyCap * 100)}%"></i></div><b>${e.armyCount()}/${e.armyCap}</b>${e.trainingCount() ? `<small>+${e.trainingCount()} eğitimde</small>` : ''}</div>`;
+    let h = `<div class="ordu-serit"><span>⚔ Ordu</span><div class="pbar"><i style="width:${Math.min(100, e.armyCount() / e.armyCap * 100)}%"></i></div><b>${e.armyCount() > e.armyCap ? `${e.armyCount()} · dolu` : `${e.armyCount()}/${e.armyCap}`}</b>${e.trainingCount() ? `<small>+${e.trainingCount()} eğitimde</small>` : ''}</div>`;
     for (const k of B[b.t].army) {
       const U = UNITS[k], st = e.unitStats(k);
       const rk = e.rank(k), R = RANKS[rk - 1], cr = e.canRank(k);
@@ -818,7 +822,7 @@ export class Panels {
     const sans = o.A >= o.D * 1.15 ? ['iyi', 'Avantaj sende'] : o.A >= o.D * .87 ? ['orta', 'Başa baş'] : ['kotu', 'O daha güçlü'];
     const yan = (ad, img, guc, ordu, cls) => `<div class="dv-yan ${cls}"><img src="${img}" alt=""><b>${ad}</b><span>⚔ ${guc.toLocaleString('tr-TR')}</span><div class="dv-ordu">${Object.entries(ordu).filter(([k, n]) => n > 0 && UNITS[k]).map(([k, n]) => `<i><img src="${UNITS[k].img}">${n}</i>`).join('')}</div></div>`;
     let h = `<div class="duel-sahne ${S ? 'bitti' : ''}">${yan('Sen', 'img/h-kral.jpg', S ? S.A : o.A, o.my, 'sol')}<div class="dv-vs">VS</div>${yan(p.ad, 'img/h-kral.jpg', S ? S.D : o.D, p.ordu || {}, 'sag')}</div>`;
-    if (!S) h += `<div class="vs-bar"><i style="width:${o.A / (o.A + o.D || 1) * 100}%"></i></div><div class="row"><small class="${sans[0]}">${sans[1]} · Kale savunması +%${2 * (p.kale || 1)}</small></div>${o.eski ? `<small>ℹ ${p.ad} eski sürümde: ordu ayrıntısı yok, toplam gücüyle savunuyor.</small>` : ''}
+    if (!S) h += `<div class="vs-bar"><i style="width:${o.A / (o.A + o.D || 1) * 100}%"></i></div><div class="row"><small class="${sans[0]}">${sans[1]} · Kale savunması +%10</small></div>${o.eski ? `<small>ℹ ${p.ad} eski sürümde: ordu ayrıntısı yok, toplam gücüyle savunuyor.</small>` : ''}
       ${h0.ok ? `<button class="btn buyuk kirmizi" data-act="duello-git" data-arg="${uid}">⚔ Düelloya başla</button><small>Bugün ${h0.kalan} düello hakkın var. Kimse asker ya da kaynak kaybetmez 🤝</small>` : `<small class="why">${h0.why}</small>`}`;
     else {
       const chip = (img, txt) => `<span class="ds-chip"><img src="${img}" alt="">${txt}</span>`;

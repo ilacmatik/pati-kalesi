@@ -1,10 +1,10 @@
 // Pati Kalesi — görsel yenilikler (Game'e karışır): mevsim ve hava (kar, yağmur, yaprak, sis), gece baskını ışığı,
 // festival bayrakları, tüccar gemisi, hazine X'i ve kazı, yavru kediler, kale terasları, kral kostümü.
 import * as THREE from 'three';
-import * as M from './models.js?v=79';
-import { merge, P, S, C, B as BX, K, mesh, vcMat, buildCat } from './models.js?v=79';
-import { SLOTS, RES } from './data.js?v=79';
-import { MEVSIM, HAVA } from './yenilik.js?v=79';
+import * as M from './models.js?v=80';
+import { merge, P, S, C, B as BX, K, mesh, vcMat, buildCat } from './models.js?v=80';
+import { SLOTS, RES } from './data.js?v=80';
+import { MEVSIM, HAVA } from './yenilik.js?v=80';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -84,7 +84,7 @@ export const Sahne = {
     }
     this.havaCip(now, mev, hava);
     this._ortT -= dt; if (this._ortT <= 0) { this._ortT = 2; this.festivalKur(e.festival(now)); this.terasKur(); this.kostumUygula(); }
-    this.updateTgemi(now); this.updateHazine(dt); this.updateYavru(dt);
+    this.updateTgemi(now); this.updateHazine(dt); this.updateYavru(dt); this.updateCanli(dt);
   },
   havaCip(now, mev, hava) {
     const el = $('hava'); if (!el) return; const M0 = MEVSIM.find((m) => m.id === mev), H = HAVA[hava], txt = `${M0.ikon} ${H.ikon}`;
@@ -171,6 +171,53 @@ export const Sahne = {
         const dx = c.hedef.x - p.x, dz = c.hedef.z - p.z, d = Math.hypot(dx, dz);
         if (d < .15) { c.hedef = null; c.bek = rnd(.8, 3); } else { s = Math.min(1.6, d / dt); p.x += dx / d * s * dt; p.z += dz / d * s * dt; c.yaw = Math.atan2(dx, dz); } }
       c.root.rotation.y = c.yaw; this.animCat(c, dt, s / 1.6);
+    }
+  },
+
+  // ---------- canlılık: arılar, traktör, zıplayan balıklar ----------
+  updateCanli(dt) {
+    const e = this.eco, t = this.time;
+    // arılar: her arıcının çevresinde 6 arı
+    const ar = e.done('arici');
+    this.arilar ??= [];
+    if (this.arilar.length !== ar.length * 6) {
+      this.arilar.forEach((m) => this.scene.remove(m)); this.arilar = [];
+      const g = merge([P(S(.07, 6, 4), 0xffc21a, [0, 0, 0], [0, 0, 0], [1, 1, 1.4]), P(BX(.02, .015, .16), 0x2a1a0a, [0, .02, 0]), P(BX(.14, .01, .06), 0xffffff, [0, .07, 0])]);
+      ar.forEach((b) => { const q = this.slotPos(b); for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(g, MAT); m.userData = { cx: q.x, cz: q.z, f: i * 1.7, r: .9 + (i % 3) * .5 }; this.scene.add(m); this.arilar.push(m); } });
+    }
+    for (const m of this.arilar) { const u = m.userData, a = t * (1.3 + u.f % 1) + u.f; m.position.set(u.cx + Math.cos(a) * u.r + Math.sin(t * 3 + u.f) * .2, .9 + Math.sin(t * 4 + u.f) * .3, u.cz + Math.sin(a * 1.3) * u.r); m.rotation.y = -a; }
+    // traktör: ahırdan süthaneye süt, bağdan fırına üzüm taşır
+    const ciftler = [['ahir', 'suthane', 0xffffff], ['bag', 'firin', 0x7a3a8a], ['tarla', 'firin', 0xf2c14e]];
+    this.traktor ??= [];
+    for (const [a, b, renk] of ciftler) {
+      const A = e.done(a).find((x) => x.w > 0), Bb = e.done(b)[0], id = a + b; let T = this.traktor.find((x) => x.id === id);
+      if (!A || !Bb) { if (T) { this.scene.remove(T.m); this.traktor.splice(this.traktor.indexOf(T), 1); } continue; }
+      if (!T) {
+        const p = [P(BX(.7, .4, 1.0), 0xc4322c, [0, .45, .25]), P(BX(.5, .3, .4), 0xc4322c, [0, .75, .5]), P(C(.32, .32, .16, 12), 0x222222, [-.42, .32, -.05], [0, 0, Math.PI / 2]), P(C(.32, .32, .16, 12), 0x222222, [.42, .32, -.05], [0, 0, Math.PI / 2]), P(C(.18, .18, .12, 10), 0x222222, [-.38, .18, .65], [0, 0, Math.PI / 2]), P(C(.18, .18, .12, 10), 0x222222, [.38, .18, .65], [0, 0, Math.PI / 2]),
+          P(C(.05, .05, .4, 6), 0x444444, [.2, .95, .7]), P(S(.17, 8, 6), 0xf08a2c, [0, 1.0, -.1]), P(K(.07, .12, 4), 0xf08a2c, [-.1, 1.17, -.1]), P(K(.07, .12, 4), 0xf08a2c, [.1, 1.17, -.1]), P(BX(.8, .12, .9), 0x8a5a35, [0, .35, -.95]), P(C(.13, .13, .45, 8), 0x222222, [-.45, .18, -.95], [0, 0, Math.PI / 2]), P(C(.13, .13, .45, 8), 0x222222, [.45, .18, -.95], [0, 0, Math.PI / 2])];
+        const m = mesh(merge(p), MAT); m.castShadow = true;
+        const yuk = mesh(merge([P(C(.13, .13, .3, 8), renk, [-.2, .58, -.85]), P(C(.13, .13, .3, 8), renk, [.18, .58, -1.05]), P(C(.13, .13, .3, 8), renk, [.15, .58, -.75])]), MAT); m.add(yuk);
+        T = { id, m, yuk, k: 0, yon: 1, bek: 0 }; this.scene.add(m); this.traktor.push(T);
+      }
+      const p0 = this.slotPos(A), p1 = this.slotPos(Bb), ox = p1.x - p0.x, oz = p1.z - p0.z, L = Math.hypot(ox, oz) || 1, nx = -oz / L * 2.2, nz = ox / L * 2.2;
+      if (T.bek > 0) T.bek -= dt; else { T.k += T.yon * dt * 2.6 / L; if (T.k >= 1 || T.k <= 0) { T.k = Math.max(0, Math.min(1, T.k)); T.yon *= -1; T.bek = 2; } }
+      const k = T.k, sx = p0.x + nx + ox * k, sz = p0.z + nz + oz * k; // yolun bir yanından gider
+      T.m.position.set(sx, Math.abs(Math.sin(t * 9)) * .03, sz); T.m.rotation.y = Math.atan2(ox * T.yon, oz * T.yon); T.yuk.visible = T.yon > 0;
+    }
+    // balıklar: gölde ve denizde ara sıra zıplar
+    this.baliklar ??= []; this._balT = (this._balT ?? 2) - dt;
+    if (this._balT <= 0 && this.baliklar.length < 3) {
+      this._balT = 1.5 + Math.random() * 2.5; const L = this.world.lakeC, gol = Math.random() < .55 && L;
+      const a = Math.random() * 6.28, r = Math.random() * .7, cx = gol ? L.x + Math.cos(a) * L.rx * r : this.camTarget.x + rnd(-14, 14), cz = gol ? L.z + Math.sin(a) * L.rz * r : 58 + Math.random() * 10;
+      const f = mesh(merge([P(S(.16, 8, 6), 0x9cc6e0, [0, 0, 0], [0, 0, 0], [1, .8, 2.1]), P(K(.14, .2, 4), 0x7aa8c6, [0, 0, -.36], [Math.PI / 2, 0, 0], [1, 1, .3])]), MAT);
+      const halka = new THREE.Mesh(new THREE.RingGeometry(.2, .3, 20), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .7, depthWrite: false })); halka.rotation.x = -Math.PI / 2; halka.position.set(cx, .06, cz);
+      f.position.set(cx, 0, cz); f.rotation.y = Math.random() * 6.28; this.scene.add(f, halka); this.baliklar.push({ f, halka, k: 0 });
+    }
+    for (let i = this.baliklar.length - 1; i >= 0; i--) {
+      const B0 = this.baliklar[i]; B0.k += dt / 1.1; const k = B0.k;
+      B0.f.position.y = Math.sin(Math.min(1, k) * Math.PI) * 1.1 - .1; B0.f.rotation.x = (k - .5) * 2.2; B0.f.position.x += Math.sin(B0.f.rotation.y) * dt * 1.2; B0.f.position.z += Math.cos(B0.f.rotation.y) * dt * 1.2; B0.f.visible = k < 1;
+      B0.halka.scale.setScalar(1 + k * 3); B0.halka.material.opacity = Math.max(0, .7 - k * .45);
+      if (k > 1.6) { this.scene.remove(B0.f, B0.halka); B0.halka.geometry.dispose(); B0.halka.material.dispose(); this.baliklar.splice(i, 1); }
     }
   },
 };

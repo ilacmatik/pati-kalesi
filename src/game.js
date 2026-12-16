@@ -1,15 +1,15 @@
 // Pati Kalesi — oyun döngüsü
 import * as THREE from 'three';
-import * as M from './models.js?v=79';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=79';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=79';
-import { ENEMY, RAID, REGIONS } from './data.js?v=79';
-import { Kingdom } from './kingdom.js?v=79';
-import { Gather } from './gather.js?v=79';
-import { Army } from './army.js?v=79';
-import { Visitors } from './visitors.js?v=79';
-import { Patrol } from './patrol.js?v=79';
-import { Sahne } from './sahne.js?v=79';
+import * as M from './models.js?v=80';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=80';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=80';
+import { ENEMY, RAID, REGIONS } from './data.js?v=80';
+import { Kingdom } from './kingdom.js?v=80';
+import { Gather } from './gather.js?v=80';
+import { Army } from './army.js?v=80';
+import { Visitors } from './visitors.js?v=80';
+import { Patrol } from './patrol.js?v=80';
+import { Sahne } from './sahne.js?v=80';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -110,7 +110,7 @@ export class Game {
     x.save(); x.globalAlpha = .55; x.translate(64, 64); x.rotate(-Math.PI / 4); x.drawImage(this.ui.img[icon], -30, -30, 60, 60); x.restore();
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.7), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
-    m.rotation.x = -Math.PI / 2; m.position.set(p.x, .03, p.z); m.renderOrder = 2; this.scene.add(m); return m;
+    m.rotation.x = -Math.PI / 2; m.position.set(p.x, .05, p.z); m.renderOrder = 4; m.material.polygonOffset = true; m.material.polygonOffsetFactor = -2; this.scene.add(m); return m;
   }
 
   // ======================================================== giriş: kingdom.js

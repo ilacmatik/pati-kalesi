@@ -1,9 +1,9 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV } from './data.js?v=79';
-import { LV, castleName, castleStep, maxKule } from './levels.js?v=79';
-import { Extras } from './extras.js?v=79';
-import { Yenilik } from './yenilik.js?v=79';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=80';
+import { LV, castleName, castleStep, maxKule } from './levels.js?v=80';
+import { Extras } from './extras.js?v=80';
+import { Yenilik } from './yenilik.js?v=80';
 
 const STAR_NEED_1 = 10;
 const OFFLINE_MAX = 8 * 3600e3;
@@ -79,7 +79,7 @@ export class Economy {
   freeSlots(t) {
     const used = new Set(this.list(t).map((b) => b.slot));
     const open = this.w.regions || [];
-    return (SLOTS[t] || []).map((s, i) => ({ i, x: s[0], z: s[1], castle: s[2], region: s[3] })).filter((s) => !used.has(s.i) && s.castle <= this.w.castle && (!s.region || open.includes(s.region)));
+    return (SLOTS[t] || []).map((s, i) => { const [x, z] = slotXZ(t, i, this.w.castle); return { i, x, z, castle: s[2], region: s[3] }; }).filter((s) => !used.has(s.i) && s.castle <= this.w.castle && (!s.region || open.includes(s.region)));
   }
   // bir binadan en çok kaç tane kurulabilir (bölgeler +1 verir)
   maxOf(t) {

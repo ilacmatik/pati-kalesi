@@ -254,6 +254,12 @@ export const SLOTS = {
   gozlem: [[5.5, 15.5, 25]],
 };
 // kale içi merkezdeki ana yapı (dokununca Kale paneli)
+// Büyük Kale'de (kale 4+) kuleler kapılara ve duvarlara yaklaşır; çakışan kedi evleri kayar
+export const SLOT_BUYUK = {
+  kule: [[-2.2, -15], [6.2, -15], [15, -9.5], [15, -0.5], [-12, -10.5], [-11.5, -0.5], [10, -15]],
+  kedievi: { 8: [-6.5, -15.5], 9: [12, 3] },
+};
+export function slotXZ(t, i, castle) { const o = castle >= 4 && SLOT_BUYUK[t]?.[i]; const s = SLOTS[t][i]; return o || [s[0], s[1]]; }
 export const KEEP = { x: 1.2, z: -1.2 }; // kalenin merkezindeki ana yapı
 
 // Düşmanlar (yeni türler buraya eklenir; ileride online savaşta da kullanılacak)
