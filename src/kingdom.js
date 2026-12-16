@@ -1,14 +1,14 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=95';
-import { B, SLOTS, slotXZ, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=95';
-import { LV, castleName, castleImg, era } from './levels.js?v=95';
-import { ERAS } from './data.js?v=95';
-import { Economy, newWorld, fmtTime } from './economy.js?v=95';
-import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=95';
-import { LEVELS, GATE_HALF } from './world.js?v=95';
-import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=95';
+import * as M from './models.js?v=96';
+import { B, SLOTS, slotXZ, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=96';
+import { LV, castleName, castleImg, era } from './levels.js?v=96';
+import { ERAS } from './data.js?v=96';
+import { Economy, newWorld, fmtTime } from './economy.js?v=96';
+import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=96';
+import { LEVELS, GATE_HALF } from './world.js?v=96';
+import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=96';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -79,7 +79,8 @@ export const Kingdom = {
     const w = this.eco.w;
     // bir seferlik seviye hediyesi: oyuncu düğmeye basınca bütün binalar kalenin istediği seviyeye çıkar
     clearTimeout(this._hediyeT); this._hediyeT = setTimeout(() => this.hediyeSor(), 3500);
-    if (w.raid.next < now + 40e3) w.raid.next = now + 40e3;
+    // v96: oyuna girer girmez saldırı gelmesin; önce 3 dakika rahat
+    if (w.raid.next < now + 180e3) w.raid.next = now + 180e3;
     this.raidSeen = now;
     this.setCastle(w.castle, true);
     for (const id of w.regions || []) this.world.setRegionOpen(id, false);
@@ -586,6 +587,8 @@ export const Kingdom = {
     this.raidSeen = now;
     if (R.state === 'calm') {
       if (this.holdRaids && w.raid.next - now < (RAID.warn + 8) * 1000) w.raid.next = now + (RAID.warn + 8) * 1000;
+      // v96: uygulama arka plandayken süre dolduysa dönüşte hemen saldırma, 2 dakika ver
+      if (w.raid.next < now - 10e3) w.raid.next = now + 120e3;
       const left = (w.raid.next - now) / 1000;
       if (left <= RAID.warn && !R.warned) {
         R.warned = true; const plan = this.eco.raidPlan(); this._plan = this.buildRaid(plan);
@@ -693,7 +696,7 @@ export const Kingdom = {
     const R = this.raid, now = Date.now();
     // kolay kazandıysan bir dalga daha gelir (zorluk 1.15'ten sonra, %55 ihtimal)
     const hpR = this.hp / this.hpMax, c = this.eco.w.castle;
-    if (!R.bonus && !this.breach && hpR > .75 && this.eco.zor >= 1.15 && c >= 4 && Math.random() < .55) {
+    if (!R.bonus && !this.breach && hpR > .75 && this.eco.zor >= 1.3 && c >= 4 && Math.random() < .25) {
       const G = Object.values(RAID.gangs).filter((g) => c >= g.castle), g = G[Math.floor(Math.random() * G.length)];
       if (g) {
         const plan = this.eco.raidPlan(), list = [], mul = Math.min(2.5, Math.sqrt(this.eco.zor));

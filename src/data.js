@@ -410,7 +410,7 @@ export const ENEMY = {
 // Saldırı (baskın) ayarları: ara ara gelir, krallık büyüdükçe büyür
 export const RAID = {
   first: 75,                                   // ilk saldırıya kalan süre (sn)
-  interval: [0, 180, 280, 420, 480],           // kale seviyesine göre bekleme (v93: daha seyrek)
+  interval: [0, 200, 320, 480, 600],           // kale seviyesine göre bekleme (v96: daha da seyrek, büyük kalede 10 dk)
   warn: 20,                                    // uyarı süresi
   size: (n, castle) => Math.min(Math.min(45, 30 + Math.max(0, castle - 3) * 2), 4 + n + castle * 2),
   sides: (n, castle) => (n < 2 ? ['n'] : (n < 5 && castle < 2 ? ['n', 'e'] : ['n', 'e', 'w'])),
