@@ -1,12 +1,12 @@
 // Kayıt: hesaplar ve ilerleme telefonda (localStorage) tutulur; Firebase ayarlıysa buluta da yazılır.
 // Her kaydın sürüm numarası (v) vardır; oyun güncellenince migrate() eski kaydı
 // yeni biçime çevirir, hiçbir şey silinmez.
-import { cloudEnabled, cloudRegister, cloudLogin, cloudSave, cloudLogout } from './cloud.js?v=87';
+import { cloudEnabled, cloudRegister, cloudLogin, cloudSave, cloudLogout, cloudPeek } from './cloud.js?v=88';
 
 const KEY = 'pk_db';
 const V = 3;
 const USER_DEF = { name: '', pass: '', uid: '', created: 0, updated: 0, best: 0, won: false, tutorialDone: false, kills: 0, games: 0, checkpoint: null, world: null, lastDaily: '', streak: 0, bonus: 0 };
-const SYNC = ['name', 'created', 'updated', 'best', 'won', 'tutorialDone', 'kills', 'games', 'checkpoint', 'world', 'lastDaily', 'streak', 'bonus'];
+const SYNC = ['cihaz', 'name', 'created', 'updated', 'best', 'won', 'tutorialDone', 'kills', 'games', 'checkpoint', 'world', 'lastDaily', 'streak', 'bonus'];
 
 function read() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
 
@@ -34,9 +34,11 @@ async function hash(name, pass) {
 }
 const keyOf = (n) => n.trim().toLocaleLowerCase('tr');
 const pick = (u) => Object.fromEntries(SYNC.map((k) => [k, u[k] ?? null]));
-let syncT = 0;
+// bu telefonun kimliği: iki cihaz aynı hesapla oynayınca hangisinin daha yeni olduğunu anlamak için
+const CIHAZ = localStorage.getItem('pk_cihaz') || (() => { const x = 'c' + Math.random().toString(36).slice(2, 10); try { localStorage.setItem('pk_cihaz', x); } catch {} return x; })();
+let syncT = 0, bekle = false;
 function pushCloud(u, now) {
-  if (!u?.uid) return;
+  if (!u?.uid || bekle) return;
   clearTimeout(syncT);
   const go = () => cloudSave(u.uid, { v: V, ...pick(u) });
   if (now) go(); else syncT = setTimeout(go, 1500);
@@ -89,7 +91,29 @@ export const Save = {
   // bekleyen kaydı hemen buluta gönder (çıkmadan önce)
   async flush() { const u = this.user; clearTimeout(syncT); if (u?.uid) return cloudSave(u.uid, { v: V, ...pick(u) }); return false; },
   logout() { pushCloud(this.user, true); db.current = ''; write(); cloudLogout(); },
-  update(fn) { const u = this.user; if (!u) return; fn(u); u.updated = Date.now(); write(); pushCloud(u); },
+  update(fn) { const u = this.user; if (!u) return; fn(u); u.updated = Date.now(); u.cihaz = CIHAZ; write(); pushCloud(u); this.yedekle(); },
+  // başka cihazda daha yeni kayıt var mı? (varsa seçim yapılana kadar buluta yazılmaz)
+  async bulutKontrol() {
+    const u = this.user; if (!u?.uid || !cloudEnabled()) return null;
+    const d = await Promise.race([cloudPeek(u.uid), new Promise((r) => setTimeout(() => r(null), 4000))]);
+    if (d && d.world && (d.updated || 0) > (u.updated || 0) + 5000 && d.cihaz && d.cihaz !== CIHAZ) { bekle = true; return d; }
+    return null;
+  },
+  bulutuAl(d) { const u = this.user; db.users[db.current] = { ...u, ...pick({ ...USER_DEF, ...d }), uid: u.uid, pass: u.pass }; bekle = false; write(); },
+  buradakiKalsin() { bekle = false; const u = this.user; u.updated = Date.now(); u.cihaz = CIHAZ; write(); pushCloud(u, true); },
+  // günlük yedek: telefonda son 3 gün, bulutta 1 gün önceki
+  yedekle() {
+    const u = this.user; if (!u?.world) return; const gun = new Date().toISOString().slice(0, 10);
+    if (localStorage.getItem('pk_yedek_gun') === gun) return; try { localStorage.setItem('pk_yedek_gun', gun); } catch {}
+    let L = []; try { L = JSON.parse(localStorage.getItem('pk_yedek') || '[]'); } catch {}
+    if (L[0]?.gun === gun) return;
+    L.unshift({ gun, t: Date.now(), lvl: u.world.lvl, castle: u.world.castle, world: u.world }); L = L.slice(0, 3);
+    try { localStorage.setItem('pk_yedek', JSON.stringify(L)); } catch { try { localStorage.setItem('pk_yedek', JSON.stringify(L.slice(0, 1))); } catch {} }
+    if (u.uid && !bekle) cloudSave(u.uid, { yedek: { gun, t: Date.now(), lvl: u.world.lvl, castle: u.world.castle, world: u.world } });
+  },
+  yedekler() { try { return JSON.parse(localStorage.getItem('pk_yedek') || '[]'); } catch { return []; } },
+  async bulutYedek() { const u = this.user; if (!u?.uid) return null; const d = await cloudPeek(u.uid); return d?.yedek || null; },
+  yedekYukle(world) { const u = this.user; if (!u) return; u.world = world; u.updated = Date.now(); u.cihaz = CIHAZ; write(); pushCloud(u, true); },
   // günlük ödül: her yeni günde bir kez, art arda gelince büyür
   daily() {
     const u = this.user; if (!u) return 0;

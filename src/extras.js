@@ -1,6 +1,6 @@
 // Pati Kalesi — Kingshot tarzı eklentiler (Economy'ye karışır):
 // günlük giriş takvimi, kahraman sandığı (parça/yıldız), asker rütbeleri, canavar avı, etkinlikler.
-import { LOGIN, ITEMS, GACHA, STAR_NEED, STAR_PER, RANKS, RANK_PER, HUNT, EVENTS, EVENT_DAYS, EVENT_TIERS, HEROES, UNITS, B, SPEEDUP, KING_GEAR, HERO_GEAR, CUSTOMERS, ORDERS, WHEEL, WHEEL_PAID, RES, TOWER, PRESTIGE, ENEMY, B as BLD, POTIONS, BANK, ISLANDS, FEASTS, CONTRACT, GOODS, HAMAL } from './data.js?v=87';
+import { LOGIN, ITEMS, GACHA, STAR_NEED, STAR_PER, RANKS, RANK_PER, HUNT, EVENTS, EVENT_DAYS, EVENT_TIERS, HEROES, UNITS, B, SPEEDUP, KING_GEAR, HERO_GEAR, CUSTOMERS, ORDERS, WHEEL, WHEEL_PAID, RES, TOWER, PRESTIGE, ENEMY, B as BLD, POTIONS, BANK, ISLANDS, FEASTS, CONTRACT, GOODS, HAMAL } from './data.js?v=88';
 
 const DAY = 86400e3;
 const dayNo = (now) => { const d = new Date(now); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / DAY); };
@@ -354,7 +354,7 @@ export const Extras = {
   // mutluluğun nereden geldiği (sayfada tek tek gösterilir)
   mutParts(now, feast = Object.keys(FEASTS).some((id) => this.buff(id, now))) {
     const M = this.moral, pop = this.pop || 1, idle = this.free / pop;
-    return [['Temel', 50], ['Ziyafet', feast ? 25 : 0], ['Ozan', this.buff('ozan', now) ? 10 : 0], ['Tokluk', M.tok > 70 ? 10 : M.tok < 30 ? -20 : 0], ['Herkesin işi var', idle > .2 ? 0 : 5], ['Kale kapısı', M.kirik && now - M.kirik < 3600e3 ? -15 : 0], ['Vergi', this.vergi?.().moral || 0]];
+    return [['Temel', 50], ['Ziyafet', feast ? 25 : 0], ['Ozan', this.buff('ozan', now) ? 10 : 0], ['Tokluk', M.tok > 70 ? 10 : M.tok < 30 ? -20 : 0], ['Herkesin işi var', idle > .2 ? 0 : 5], ['Kale kapısı', M.kirik && now - M.kirik < 3600e3 ? -15 : 0], ['Vergi', this.vergi?.().moral || 0], ['Süsler', this.susBonus?.('moral') || 0]];
   },
   mutHedef(now, feast) { return Math.max(0, Math.min(100, this.mutParts(now, feast).reduce((a, p) => a + p[1], 0))); },
   // üretime etkisi: aç kediler yavaş, mutlu kediler hızlı çalışır (−%22 … +%10)

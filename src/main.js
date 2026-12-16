@@ -1,14 +1,14 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=87';
-import { Panels, YENILIK } from './panels.js?v=87';
-import { RAID, ENEMY, UNITS } from './data.js?v=87';
-import { castleName } from './levels.js?v=87';
-import { fmtTime } from './economy.js?v=87';
-import { Sfx } from './audio.js?v=87';
-import { Save } from './save.js?v=87';
-import { startOnline } from './online.js?v=87';
+import { Game } from './game.js?v=88';
+import { Panels, YENILIK } from './panels.js?v=88';
+import { RAID, ENEMY, UNITS } from './data.js?v=88';
+import { castleName } from './levels.js?v=88';
+import { fmtTime } from './economy.js?v=88';
+import { Sfx } from './audio.js?v=88';
+import { Save } from './save.js?v=88';
+import { startOnline } from './online.js?v=88';
 
-export const SURUM = 'v87'; window.PK_SURUM = SURUM;
+export const SURUM = 'v88'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -127,7 +127,17 @@ $('giris').onsubmit = async (e) => {
 $('btn-cikis').onclick = () => { Save.logout(); showMenu(); };
 
 // ---------------------------------------------------------------- oyun başlatma
-function play() {
+async function play(kontrolEdildi) {
+  // başka telefonda daha yeni kayıt varsa sor (yanlışlıkla eski kaydın üstüne yazılmasın)
+  if (!kontrolEdildi && Save.user?.uid) {
+    const d = await Save.bulutKontrol();
+    if (d) {
+      const u = Save.user, t = new Date(d.updated).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+      ui.modal({ title: '☁️ Başka cihazda daha yeni kayıt var', img: 'img/cevrimdisi.jpg', text: `Bulutta: Seviye ${d.world.lvl} · ${castleName(d.world.castle || 1)} (${t}). Bu telefonda: Seviye ${u.world?.lvl || 1} · ${castleName(u.world?.castle || 1)}. Hangisiyle devam edelim? Diğeri yine de yedek olarak saklanır.`, btn: 'Buluttakini al', btn2: 'Bu telefondakini kullan',
+        onBtn: () => { Save.bulutuAl(d); play(true); }, onBtn2: () => { Save.buradakiKalsin(); play(true); } });
+      return;
+    }
+  }
   acilis.t = Date.now(); acilis.n = 0;
   sfx.unlock();
   const u = Save.user, fresh = !u?.world;
@@ -329,6 +339,10 @@ setInterval(surumBak, 180000); setTimeout(surumBak, 20000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { gizliAt = Date.now(); return; }
   if (yeniSurum && Date.now() - gizliAt > 30000 && game?.eco) { try { saveWorld(); } catch {} location.reload(); } else surumBak();
+  // uzun süre sonra dönünce: başka cihazda oynandıysa sor
+  if (Date.now() - gizliAt > 120000 && !$('hud').classList.contains('hidden')) Save.bulutKontrol().then((d) => { if (!d) return; game.paused = true;
+    ui.modal({ title: '☁️ Başka cihazda oynandı', img: 'img/cevrimdisi.jpg', text: `Bu hesapla başka bir cihazda daha yeni bir kayıt var (Seviye ${d.world.lvl}). Onu yükleyelim mi? Yüklemezsen bu telefondaki ilerleme buluta yazılır.`, btn: 'Buluttakini yükle', btn2: 'Bu telefondakiyle devam',
+      onBtn: () => { Save.bulutuAl(d); location.reload(); }, onBtn2: () => { Save.buradakiKalsin(); game.paused = false; game.last = performance.now(); } }); });
 });
 
 boot();

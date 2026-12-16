@@ -1,18 +1,24 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES } from './economy.js?v=87';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=87';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=87';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=87';
-import { YETENEK } from './savas2.js?v=87';
-import { KONULAR, panelKonu } from './kilavuz.js?v=87';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=87';
-import { LV, castleName, castleImg } from './levels.js?v=87';
-import { fmtTime } from './economy.js?v=87';
+import { newWorld, CITY_HEROES } from './economy.js?v=88';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=88';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER } from './sezon.js?v=88';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=88';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=88';
+import { YETENEK } from './savas2.js?v=88';
+import { KONULAR, panelKonu } from './kilavuz.js?v=88';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=88';
+import { Save } from './save.js?v=88';
+import { LV, castleName, castleImg } from './levels.js?v=88';
+import { fmtTime } from './economy.js?v=88';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
-export const YENILIK = { id: 'v87', list: [
+export const YENILIK = { id: 'v88', list: [
+  ['🎟', 'Sezon kartı', 'Her ay 30 basamaklı ödül yolu. Oynadıkça dolar; sonunda Şampiyon kostümü ve anıtı!', 'yer:sezon'],
+  ['📖', 'Hikâye: Kayıp Yumak', 'Kral Tekir\'in yumağını bul! 20 bölüm, her bölümde 1-3 yıldız ve ödül.', 'yer:hikaye'],
+  ['🌷', 'Kale süsleri', 'Kalenin önüne çiçek, çeşme, heykel koy. Bazıları küçük bonus verir, ailen ziyarette görür.', 'yer:sus'],
+  ['💾', 'Kayıt güvenliği', 'Başka telefonda daha yeni kayıt varsa sorar. Her gün kendiliğinden yedek alınır: Ayarlar › Yedekler.', 'yer:ayarlar'],
   ['🌾', 'Çiftlik ve mutfak düzeni', 'Tarlalar yan yana, ahırlar yanlarında; fırın, süthane ve kasap bir arada. Oduncular orman kenarına, arıcı ve bağ pazarın arkasına taşındı.', ''],
   ['📍', 'Binayı haritada göster', 'Bina sayfasındaki 📍 düğmesi ve İnşa › Yükselt\'teki resimler kamerayı binaya götürür.', ''],
   ['⚙', 'Yeni ayarlar', 'Büyük yazı ve saldırı sıklığı (Az/Normal) Ayarlar\'da.', 'yer:ayarlar'],
@@ -137,6 +143,9 @@ export class Panels {
     else if (c.kind === 'hamal') [title, html] = this.vHamal();
     else if (c.kind === 'tgemi') [title, html] = this.vTgemi();
     else if (c.kind === 'hazine') [title, html] = this.vHazine();
+    else if (c.kind === 'sezon') [title, html] = this.vSezon();
+    else if (c.kind === 'hikaye') [title, html] = this.vHikaye();
+    else if (c.kind === 'sus') [title, html] = this.vSus(c.arg);
     else if (c.kind === 'kilavuz') [title, html] = this.vKilavuz(c.arg);
     else if (c.kind === 'butce') [title, html] = this.vButce();
     else if (c.kind === 'kervan') [title, html] = this.vKervan();
@@ -579,6 +588,57 @@ export class Panels {
     return ['Çanta', h];
   }
   // ---------------- Ayarlar
+  vSezon() {
+    const e = this.eco, S = e.sezon, B0 = e.sezonBasamak(), c = Math.max(1, e.w.castle);
+    const ay = new Date().toLocaleDateString('tr-TR', { month: 'long' }), son = new Date(); son.setMonth(son.getMonth() + 1, 1); son.setHours(0, 0, 0, 0);
+    const gun = Math.max(1, Math.ceil((son - Date.now()) / 864e5));
+    const yaz = (r) => [r.kostum ? '👑 Şampiyon kostümü' : '', r.sus ? '🏆 Şampiyon anıtı (süs)' : '', this.odulYazi(Object.fromEntries(Object.entries(r).filter(([k]) => k !== 'kostum' && k !== 'sus')))].filter(Boolean).join(', ');
+    let h = `<p class="desc">${ay} sezonu · <b>${gun} gün</b> kaldı. Oyunda kazandığın deneyim sezon puanı da verir (her krallık seviyesi ≈ 2 basamak): inşa et, üret, savaş, sipariş teslim et. Her basamak bir ödül; 30. basamakta özel <b>Şampiyon kostümü</b>! Ay bitince kart sıfırlanır.</p>
+      <div class="sz-bar"><div style="width:${B0.i >= SEZON.basamak ? 100 : Math.round(100 * B0.kalan / B0.gerek)}%"></div><span>${B0.i >= SEZON.basamak ? 'Kart tamamlandı! 🎉' : `Basamak ${B0.i + 1}: ${Math.floor(B0.kalan)}/${B0.gerek}`}</span></div><div class="sz-yol">`;
+    for (let i = 0; i < SEZON.basamak; i++) {
+      const r = sezonOdul(i, c), alindi = i <= S.al, hazir = !alindi && i < B0.i, sira = i === S.al + 1, buyuk = i === 29 || i === 14;
+      h += `<div class="sz-b ${alindi ? 'alindi' : hazir ? 'hazir' : ''} ${buyuk ? 'buyuk' : ''}"><span class="sz-n">${i + 1}</span><small>${yaz(r)}</small>${alindi ? '<span class="sz-ok">✓</span>' : hazir ? (sira ? `<button class="btn kucuk2" data-act="sezon-al" data-arg="${i}">Al</button>` : '<small>sırayla</small>') : ''}</div>`;
+    }
+    return ['🎟 Sezon kartı', h + '</div>'];
+  }
+  vHikaye() {
+    const e = this.eco, H = e.hikaye, acik = H.yildiz.length, guc = e.towerMyPower(false), c = Math.max(1, e.w.castle), now = Date.now();
+    let h = `<p class="desc">Kral Tekir'in en sevdiği yumak kayboldu! 20 bölümlük yolculukta her bölüm bir savaş. Ordun bölümün gücünü geçerse kazanırsın; ne kadar güçlüysen o kadar ⭐ (1,4 kat → 2⭐, 1,9 kat → 3⭐). İlk geçiş ödül, 3 yıldız ekstra kristal verir. Her savaş bir miktar asker yaralar.</p>
+      <div class="sz-bar ince"><span>⚔ Ordu gücün: <b>${guc.toLocaleString('tr-TR')}</b> · Savaş bedeli ${40 * c} konserve</span></div>${H.bekle && now < H.bekle ? `<div class="sec"><small>😿 Ordu yenilgiden sonra dinleniyor: ${fmtTime(Math.ceil((H.bekle - now) / 1000))}</small></div>` : ''}<div class="hk-liste">`;
+    HIKAYE.forEach(([ad, yazi, ikon], i) => {
+      if (i > acik) { if (i === acik + 1) h += `<div class="hk kilitli"><span class="hk-ikon">🔒</span><div><b>${i + 1}. ${ad}</b><small>Önceki bölümü geç</small></div></div>`; return; }
+      const y = H.yildiz[i] || 0, g = hikayeGuc(i), oran = guc / g;
+      h += `<div class="hk ${y ? 'gecti' : 'sira'}"><span class="hk-ikon">${ikon}</span><div><b>${i + 1}. ${ad} <span class="hk-y">${'⭐'.repeat(y)}${'☆'.repeat(3 - y)}</span></b><small>${yazi}</small>
+        <small>Düşman gücü <b style="color:${oran >= 1.2 ? '#5fae4a' : oran >= .95 ? '#d89a2a' : '#d9534f'}">${g.toLocaleString('tr-TR')}</b>${y ? '' : ` · Ödül: ${this.odulYazi(hikayeOdul(i, c))}`}</small></div>
+        ${y < 3 ? `<button class="btn kucuk2 ${y ? 'ikincil' : ''}" data-act="hikaye" data-arg="${i}">${y ? 'Tekrar' : 'Savaş'}</button>` : '<span class="sz-ok">✓</span>'}</div>`;
+    });
+    return ['📖 Kayıp Yumak', h + '</div>'];
+  }
+  vSus(sec) {
+    const e = this.eco, c = Math.max(1, e.w.castle), env = e.w.susEnv || {};
+    const top = { uretim: e.susBonus('uretim'), ordu: e.susBonus('ordu'), moral: e.susBonus('moral') };
+    let h = `<p class="desc">Kalenin önündeki ${SUS_YER.length} yere süs koy. Bazıları küçük bonus verir (en fazla üretim +%5, ordu +%5, moral +10). Ailen ziyarete gelince süslerini görür.</p>
+      <div class="sz-bar ince"><span>Şu an: üretim +%${Math.round(top.uretim * 100)} · ordu +%${Math.round(top.ordu * 100)} · moral +${top.moral}</span></div><div class="sus-yer">`;
+    SUS_YER.forEach((_, i) => { const t = e.sus[i]; h += `<button class="sy ${sec == i ? 'secili' : ''} ${t ? 'dolu' : ''}" data-act="sus-sec" data-arg="${i}"><span>${t ? SUS[t].ikon : '➕'}</span><small>${i + 1}. yer</small></button>`; });
+    h += '</div>';
+    if (sec != null && sec !== '') {
+      const t = e.sus[sec];
+      h += `<div class="sec"><b>${+sec + 1}. yer ${t ? `· ${SUS[t].ad}` : ''}</b>${t ? `<button class="btn kucuk2 ikincil" data-act="sus-kaldir" data-arg="${sec}">Kaldır</button> <button class="btn kucuk2 ikincil" data-act="sus-goster" data-arg="${sec}">📍 Göster</button>` : ''}</div><div class="sus-liste">`;
+      for (const [id, D] of Object.entries(SUS)) {
+        if (D.ozel && !env[id]) continue;
+        const cost = D.ozel ? null : D.cost(c);
+        h += `<div class="sus-k"><span class="sus-i">${D.ikon}</span><div><b>${D.ad}</b><small>${D.yazi}</small><div class="costs">${cost ? this.cost(cost) : `<span class="cost">Elinde ${env[id]}</span>`}</div></div><button class="btn kucuk2" data-act="sus-koy" data-arg="${sec}:${id}" ${!cost || e.canAfford(cost) ? '' : 'disabled'}>Koy</button></div>`;
+      }
+      h += '</div>';
+    } else h += '<div class="sec"><small>Bir yere dokun, oraya ne koyacağını seç.</small></div>';
+    return ['🌷 Kale süsleri', h];
+  }
+  yedekHtml() {
+    const L = Save.yedekler(), B0 = this._bulutYedek;
+    if (B0 === undefined) { this._bulutYedek = null; Save.bulutYedek().then((y) => { this._bulutYedek = y || false; if (this.cur?.kind === 'ayarlar') this.render(); }); }
+    const satir = (y, src, i) => `<div class="kv-row"><span>${src === 'bulut' ? '☁️' : '📱'}</span><span>${new Date(y.t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })} · Sv ${y.lvl} · ${castleName(y.castle || 1)}</span><button class="btn kucuk2 ikincil" data-act="yedek" data-arg="${src}:${i}">Geri yükle</button></div>`;
+    return `<small>Her gün kendiliğinden yedek alınır: telefonda son 3 gün, bulutta 1 gün.</small>${L.map((y, i) => satir(y, 'tel', i)).join('')}${B0 ? satir(B0, 'bulut', 0) : ''}${!L.length && !B0 ? '<small>Henüz yedek yok (yarın oluşur).</small>' : ''}`;
+  }
   vAyarlar() {
     const s = this.sfx, g = this.g, q = g.kalite || 'orta', sars = localStorage.getItem('pk_sars') !== '0';
     const sec = (act, val, cur, t) => `<button class="${cur ? 'secili' : ''}" data-act="${act}" data-arg="${val}">${t}</button>`;
@@ -587,6 +647,7 @@ export class Panels {
       <div class="sec ayar"><b>🔠 Yazı boyutu</b><div class="sekme">${sec('yazi', 'normal', localStorage.getItem('pk_yazi') !== 'buyuk', 'Normal')}${sec('yazi', 'buyuk', localStorage.getItem('pk_yazi') === 'buyuk', 'Büyük')}</div><small>Sayfalardaki yazılar büyür, okuması kolaylaşır.</small></div>
       <div class="sec ayar"><b>⚔ Saldırı sıklığı</b><div class="sekme">${sec('sik', 'normal', localStorage.getItem('pk_sik') !== 'az', 'Normal')}${sec('sik', 'az', localStorage.getItem('pk_sik') === 'az', 'Az')}</div><small>Az: saldırılar daha seyrek gelir, rahat oynarsın (bir sonraki saldırıdan itibaren).</small></div>
       <div class="sec ayar"><b>📳 Ekran sarsıntısı</b><div class="sekme">${sec('sars', '1', sars, 'Açık')}${sec('sars', '0', !sars, 'Kapalı')}</div></div>
+      <div class="sec ayar"><b>💾 Yedekler</b>${this.yedekHtml()}</div>
       <div class="sec ayar"><b>ℹ️ Oyun</b><small>Pati Kalesi · sürüm ${window.PK_SURUM || ''}</small></div>`];
   }
 
@@ -864,6 +925,9 @@ export class Panels {
       ['sefer', 'img/i-ordu.png', 'Ordu ve sefer', A['btn-ordu'] ? 'Terfi var ▲' : 'Asker eğit, sefere çık', A['btn-ordu']],
       ['siralama', 'img/i-siralama.png', 'Aile sıralaması', 'Kim en güçlü krallık? Hediye gönder', false],
       ['yenilik', 'img/i-festival.png', 'Yenilikler', `${YENILIK.id} ile gelenler`, false],
+      ['sezon', 'img/i-festival.png', 'Sezon kartı', (() => { const B0 = e.sezonBasamak(); return `${B0.i}/${SEZON.basamak} basamak${e.sezonHazir() > 0 ? ` · ${e.sezonHazir()} ödül hazır` : ''}`; })(), e.sezonHazir() > 0, e.sezonHazir()],
+      ['hikaye', 'img/i-gunluk.png', 'Hikâye: Kayıp Yumak', `Bölüm ${Math.min(HIKAYE.length, e.hikaye.yildiz.length + 1)}/${HIKAYE.length} · ⭐ ${e.hikaye.yildiz.reduce((a, b) => a + b, 0)}`, false],
+      ['sus', 'img/i-kostum.png', 'Kale süsleri', `${Object.keys(e.sus).length}/${SUS_YER.length} yer süslendi`, false],
       ['hazine', 'img/i-hazine.png', 'Hazine ve bütçe', `Kasa ${kisaS(e.res.konserve)}/${kisaS(e.konserveCap())} · Hazine ${e.hzn.lv}`, false],
       ['kervan', 'img/i-kervan.png', 'Kervan seferi', e.w.kervan ? `🐫 Yolda · ${fmtTime((e.w.kervan.until - now) / 1000)}` : 'Malını şehre sat', false],
       ['ustalik', 'img/i-basarim.png', 'Ürün ustalığı', 'Çok üret, ustalaş', false],
@@ -928,6 +992,8 @@ export class Panels {
     let h = `<div class="ziyaret-ust"><span class="sira-av buyuk">🏰</span><div><b>${p.ad}</b><small>${p.kaleAd || ''} · Krallık Sv ${p.lvl || 1}${p.hukum > 1 ? ` · 👑 ${p.hukum}. hükümdarlık` : ''}</small>
       ${p.unvan ? `<small class="zy-unvan">📜 ${p.unvan}</small>` : ''}<div class="zy-cip"><span>⚔ ${(p.guc || 0).toLocaleString('tr-TR')}</span><span>🗼 ${p.kule || 0}. kat</span><span>🏆 ${(p.altin || 0)} Altın Pati</span></div></div></div>`;
     if (p.surum !== window.PK_SURUM) h += `<div class="sec uyari-surum">⚠ ${p.ad} oyunu <b>${p.surum || 'eski bir sürümle'}</b> açıyor. Ordusu ve binaları burada görünmüyorsa sayfayı yenilemesi (ya da oyunu kapatıp açması) yeterli.</div>`;
+    if (p.sus?.length) h += `<div class="sec"><b>🌷 Kale süsleri</b><div class="zy-rozet">${p.sus.map((t) => SUS[t] ? `<span title="${SUS[t].ad}">${SUS[t].ikon}</span>` : '').join('')}</div></div>`;
+    if (p.hikaye) h += `<div class="sec"><small>📖 Hikâye: ${p.hikayeB}/${HIKAYE.length} bölüm · ⭐ ${p.hikaye}</small></div>`;
     if (p.rozet?.length) h += `<div class="sec"><b>🏅 Rozetler (${p.rozet.length})</b><div class="zy-rozet">${p.rozet.map((r) => { const [id, t] = r.split(':'), B0 = BASARIM.find((x) => x.id === id); return B0 ? `<span style="border-color:${BAS_KADEME[+t][1]}" title="${B0.ad}">${B0.ikon}</span>` : ''; }).join('')}</div></div>`;
     h += `<div class="sec"><b>⚔ Kahraman takımı</b><div class="zy-takim">${(p.takim || []).map((x) => HEROES[x.id] ? `<div class="ek-k"><img src="${HEROES[x.id].img}" alt=""><i>Sv ${x.lv}</i></div>` : '').join('') || '<small>Takım yok</small>'}${p.vali && HEROES[p.vali.id] ? `<div class="ek-k vali"><img src="${HEROES[p.vali.id].img}" alt=""><i>🏛 ${p.vali.lv}</i></div>` : ''}</div></div>`;
     h += `<div class="sec"><b>🛡 Ordu</b><div class="costs">${ordu.map(([k, n]) => UNITS[k] ? `<span class="cost"><img src="${UNITS[k].img}" style="border-radius:50%">${n}</span>` : '').join('') || '<small>Ordu yok</small>'}</div></div>`;
@@ -1182,6 +1248,19 @@ export class Panels {
     else if (a === 'canta-tab') { this.cantaTab = arg; this.body.scrollTop = 0; }
     else if (a === 'ses-ac') { this.sfx.toggle(); if (!this.sfx.muted) this.sfx.setVol(this.sfx.vol); }
     else if (a === 'kalite') { g.setQuality(arg); }
+    else if (a === 'sezon-al') { const r = e.sezonAl(+arg); if (!r.ok) return; g.sfx?.play?.('coin'); g.ui.toast('🎟 Sezon ödülü', [r.got.kostum ? 'Şampiyon kostümü açıldı!' : '', r.got.sus ? 'Şampiyon anıtı: Kale süsleri\'nden koy' : '', this.odulYazi(Object.fromEntries(Object.entries(r.got).filter(([k]) => k !== 'kostum' && k !== 'sus')))].filter(Boolean).join(' · '), 'img/i-festival.png'); g.ui.save?.(); g.hud?.(true); }
+    else if (a === 'hikaye') { const r = e.hikayeSavas(+arg, now); if (!r.ok) { g.ui.toast(r.why); return; } const [ad, , ikon] = HIKAYE[+arg];
+      g.sfx?.play?.(r.kazandi ? 'win' : 'lose'); g.ui.save?.(); g.hud?.(true);
+      g.ui.modal({ title: r.kazandi ? `${ikon} ${ad}: Zafer! ${'⭐'.repeat(r.yildiz)}` : `${ikon} ${ad}: Yenildik 😿`, img: 'img/i-gunluk.png',
+        text: r.kazandi ? `Ordun düşmandan ${r.oran.toFixed(1).replace('.', ',')} kat güçlüydü.${r.got ? ` Ödül: ${this.odulYazi(r.got)}.` : ''}${r.yarali ? ` ${r.yarali} asker yaralandı, Şifahane'de iyileşir.` : ''}${+arg === HIKAYE.length - 1 && r.ilk ? ' 🎉 Yumak kurtarıldı, hikâye tamamlandı!' : ''}`
+          : `Düşman çok güçlüydü (ordun %${Math.round(r.oran * 100)}). ${r.yarali} asker yaralandı. Asker eğit, kahramanları geliştir, 10 dakika sonra tekrar dene.`, btn: 'Tamam' });
+      if (r.kazandi && r.ilk) e.gunlukYaz?.(`📖 Hikâye: "${ad}" bölümü geçildi ${'⭐'.repeat(r.yildiz)}`); }
+    else if (a === 'sus-sec') { this.cur.arg = arg; }
+    else if (a === 'sus-koy') { const [y, t] = arg.split(':'); const r = e.susKoy(+y, t); if (!r.ok) { g.ui.toast(r.why || 'Olmadı'); return; } g.sfx?.play?.('build'); g.susKur?.(true); g.ui.save?.(); g.hud?.(true); g.ui.toast(`${SUS[t].ikon} ${SUS[t].ad} kondu`, SUS[t].yazi); }
+    else if (a === 'sus-kaldir') { e.susKaldir(+arg); g.susKur?.(true); g.ui.save?.(); }
+    else if (a === 'sus-goster') { const [x, z] = SUS_YER[+arg]; this.close(); g.focus(x, z); return; }
+    else if (a === 'yedek') { const [src, i] = arg.split(':'), y = src === 'bulut' ? this._bulutYedek : Save.yedekler()[+i]; if (!y?.world) return;
+      g.ui.modal({ title: '💾 Yedeği geri yükle?', img: 'img/cevrimdisi.jpg', text: `Krallığın ${new Date(y.t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })} tarihindeki haline dönecek (Seviye ${y.lvl}). Şu anki ilerleme silinir. Emin misin?`, btn: 'Evet, geri yükle', btn2: 'Vazgeç', onBtn: () => { Save.yedekYukle(y.world); location.reload(); } }); return; }
     else if (a === 'sars') { localStorage.setItem('pk_sars', arg); }
     else if (a === 'yazi') { localStorage.setItem('pk_yazi', arg); document.body.classList.toggle('buyuk-yazi', arg === 'buyuk'); }
     else if (a === 'sik') { localStorage.setItem('pk_sik', arg); }

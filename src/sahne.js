@@ -1,10 +1,25 @@
 // Pati Kalesi — görsel yenilikler (Game'e karışır): mevsim ve hava (kar, yağmur, yaprak, sis), gece baskını ışığı,
 // festival bayrakları, tüccar gemisi, hazine X'i ve kazı, yavru kediler, kale terasları, kral kostümü.
 import * as THREE from 'three';
-import * as M from './models.js?v=87';
-import { merge, P, S, C, B as BX, K, mesh, vcMat, buildCat } from './models.js?v=87';
-import { SLOTS, RES } from './data.js?v=87';
-import { MEVSIM, HAVA } from './yenilik.js?v=87';
+import * as M from './models.js?v=88';
+import { merge, P, S, C, B as BX, K, mesh, vcMat, buildCat } from './models.js?v=88';
+import { SLOTS, RES } from './data.js?v=88';
+import { MEVSIM, HAVA } from './yenilik.js?v=88';
+import { SUS_YER } from './sezon.js?v=88';
+
+// süs modelleri (birleştirilmiş tek mesh)
+function susModel(t) {
+  const p = [];
+  if (t === 'cicek') { p.push(P(C(.75, .8, .25, 14), 0x8a5a34, [0, .12, 0]), P(C(.68, .68, .06, 14), 0x4a3020, [0, .26, 0])); for (let i = 0; i < 9; i++) { const a = i * 2.4, r = .2 + (i % 3) * .17, x = Math.cos(a) * r, z = Math.sin(a) * r; p.push(P(BX(.03, .25, .03), 0x3d8a3a, [x, .4, z]), P(S(.09, 6, 4), [0xe64f6f, 0xf3c33a, 0xffffff, 0xb05ad6][i % 4], [x, .55, z])); } }
+  if (t === 'bank') p.push(P(BX(1.3, .1, .45), 0x9a6234, [0, .45, 0]), P(BX(1.3, .4, .08), 0x9a6234, [0, .72, -.2]), P(BX(.1, .45, .4), 0x3a2a20, [-.55, .22, 0]), P(BX(.1, .45, .4), 0x3a2a20, [.55, .22, 0]));
+  if (t === 'fener') p.push(P(C(.06, .08, 1.6, 8), 0x2a2420, [0, .8, 0]), P(C(.2, .14, .35, 6), 0xffc24a, [0, 1.75, 0]), P(K(.25, .2, 6), 0x2a2420, [0, 2.02, 0]), P(C(.25, .3, .1, 8), 0x2a2420, [0, .05, 0]));
+  if (t === 'cesme') p.push(P(C(.9, 1, .35, 16), 0xc9c2b4, [0, .17, 0]), P(C(.78, .78, .05, 16), 0x4aa6d6, [0, .33, 0]), P(C(.14, .18, .8, 8), 0xc9c2b4, [0, .7, 0]), P(C(.4, .2, .15, 12), 0xc9c2b4, [0, 1.1, 0]), P(S(.14, 8, 6), 0x7cc8f0, [0, 1.25, 0]));
+  if (t === 'havuz') p.push(P(C(1.1, 1.15, .2, 18), 0xb8b0a0, [0, .1, 0]), P(C(.98, .98, .04, 18), 0x3e8fc0, [0, .21, 0]), P(BX(.25, .06, .1), 0xff8a2a, [.3, .24, .2], [0, .6, 0]), P(BX(.22, .06, .1), 0xffffff, [-.35, .24, -.1], [0, -.9, 0]), P(S(.12, 6, 4), 0x3d8a3a, [.6, .25, -.5]));
+  if (t === 'bayrak') p.push(P(C(.05, .06, 3, 8), 0x6a5038, [0, 1.5, 0]), P(BX(1, .6, .04), 0xd9343c, [.52, 2.6, 0]), P(S(.08, 6, 4), 0xf3c33a, [0, 3.05, 0]), P(S(.14, 8, 6), 0xf3c33a, [.52, 2.6, .03]));
+  if (t === 'heykel') p.push(P(BX(1, .5, 1), 0xb0a898, [0, .25, 0]), P(C(.32, .4, .9, 10), 0xd0c8b8, [0, .95, 0]), P(S(.34, 10, 8), 0xd0c8b8, [0, 1.6, 0]), P(K(.12, .22, 4), 0xd0c8b8, [-.18, 1.9, 0]), P(K(.12, .22, 4), 0xd0c8b8, [.18, 1.9, 0]), P(C(.25, .3, .2, 8), 0xf3c33a, [0, 1.95, 0]));
+  if (t === 'sampiyon') p.push(P(BX(1.1, .3, 1.1), 0x6a2a9a, [0, .15, 0]), P(BX(.85, .5, .85), 0xd0c8b8, [0, .55, 0]), P(C(.12, .2, .5, 10), 0xf3c33a, [0, 1.05, 0]), P(C(.45, .15, .55, 14), 0xf3c33a, [0, 1.55, 0]), P(BX(.9, .08, .08), 0xf3c33a, [0, 1.5, 0]));
+  return p.length ? mesh(merge(p), MAT) : null;
+}
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -42,6 +57,12 @@ export const Sahne = {
     const h = !!this.hafif;
     if (h) { for (const L of [this.arilar, this.traktor?.map((x) => x.m), this.baliklar?.flatMap((x) => [x.f, x.halka])]) (L || []).forEach((m) => m && this.scene.remove(m)); this.arilar = []; this.traktor = []; this.baliklar = []; }
     (this.world.trees || []).forEach((m, i) => { if (i >= 62 && i % 2 && !m.userData.gizli) m.visible = !h; });
+  },
+  // ---------- kale süsleri ----------
+  susKur(zorla) {
+    const S = this.eco?.w?.sus || {}, imza = JSON.stringify(S); if (!zorla && imza === this._susImza) return; this._susImza = imza;
+    (this._susM || []).forEach((m) => this.scene.remove(m)); this._susM = [];
+    for (const [yer, t] of Object.entries(S)) { const q = SUS_YER[+yer], m = q && susModel(t); if (!m) continue; m.position.set(q[0], 0, q[1]); m.rotation.y = (+yer * 1.7) % 6.28; m.castShadow = true; this.scene.add(m); this._susM.push(m); }
   },
   // ---------- kral kostümü ----------
   kostumUygula() {
@@ -89,7 +110,7 @@ export const Sahne = {
       Y.position.set(c.x, 0, c.z); a.needsUpdate = true;
     }
     this.havaCip(now, mev, hava);
-    this._ortT -= dt; if (this._ortT <= 0) { this._ortT = 2; this.festivalKur(e.festival(now)); this.terasKur(); this.kostumUygula(); this.binaAcikla(); }
+    this._ortT -= dt; if (this._ortT <= 0) { this._ortT = 2; this.susKur(); this.festivalKur(e.festival(now)); this.terasKur(); this.kostumUygula(); this.binaAcikla(); }
     this.updateTgemi(now); this.updateHazine(dt); this.updateYavru(dt); if (!this.hafif) this.updateCanli(dt);
   },
   havaCip(now, mev, hava) {
