@@ -224,7 +224,7 @@ export const SLOTS = {
   akademi: [[-9.5, 8, 3]],     // güney kapısının önü (eskiden ineklerin dibindeydi)
   demir: [[34.5, 31, 3, 'dag']],
   salon: [[-12, 14, 3]],
-  zindan: [[16, 22, 3]],
+  zindan: [[30, 12, 3]],
   firin: [[-21.5, 16, 3]],
   banka: [[18, 28, 3]],
   anit: [[27, 20, 3]],

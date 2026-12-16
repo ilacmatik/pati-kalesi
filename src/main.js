@@ -1,14 +1,14 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=75';
-import { Panels } from './panels.js?v=75';
-import { RAID, ENEMY, UNITS } from './data.js?v=75';
-import { castleName } from './levels.js?v=75';
-import { fmtTime } from './economy.js?v=75';
-import { Sfx } from './audio.js?v=75';
-import { Save } from './save.js?v=75';
-import { startOnline } from './online.js?v=75';
+import { Game } from './game.js?v=76';
+import { Panels } from './panels.js?v=76';
+import { RAID, ENEMY, UNITS } from './data.js?v=76';
+import { castleName } from './levels.js?v=76';
+import { fmtTime } from './economy.js?v=76';
+import { Sfx } from './audio.js?v=76';
+import { Save } from './save.js?v=76';
+import { startOnline } from './online.js?v=76';
 
-export const SURUM = 'v75'; window.PK_SURUM = SURUM;
+export const SURUM = 'v76'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -230,6 +230,7 @@ async function boot() {
   $('btn-gunluk').onclick = () => panels.open('gunluk');
   $('btn-ordu').onclick = () => panels.open('sefer');
   $('btn-tuccar').onclick = () => panels.open('tuccar');
+  $('btn-esir').onclick = () => { const b = game.eco.done('zindan')[0]; if (b) { panels.open('bina', b.id); const q = game.slotPos(b); game.focus?.(q.x, q.z); } };
   $('btn-kahraman').onclick = () => panels.open('karakter', '');
   $('btn-etkinlik').onclick = () => panels.open('etkinlik');
   $('btn-av').onclick = () => panels.open('av', '');

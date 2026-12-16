@@ -1166,3 +1166,10 @@ body.panel-acik .joy, .joy.hidden { display: none !important; }
 #sh-body img { max-width: 100%; }
 #sh-body .row, #sh-body .costs, #sh-body .sekme { min-width: 0; flex-wrap: wrap; }
 .modal .panel { overflow-x: hidden; touch-action: pan-y; }
+
+/* v76: esir */
+#btn-esir img { border-radius: 50%; object-fit: cover; filter: grayscale(.5); }
+#btn-esir::after { content: '🔒'; position: absolute; left: -4px; bottom: 10px; font-size: 16px; }
+.esir-ikon { position: absolute; left: 0; top: 0; width: 46px; height: 46px; margin: -46px 0 0 -23px; pointer-events: none; }
+.esir-ikon img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 3px solid #8a8f99; box-shadow: 0 3px 8px rgba(0,0,0,.4); filter: grayscale(.6); }
+.esir-ikon i { position: absolute; right: -6px; bottom: -4px; font-style: normal; font-size: 18px; }

@@ -1,13 +1,14 @@
 // Pati Kalesi — oyun döngüsü
 import * as THREE from 'three';
-import * as M from './models.js?v=75';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=75';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=75';
-import { ENEMY, RAID, REGIONS } from './data.js?v=75';
-import { Kingdom } from './kingdom.js?v=75';
-import { Gather } from './gather.js?v=75';
-import { Army } from './army.js?v=75';
-import { Visitors } from './visitors.js?v=75';
+import * as M from './models.js?v=76';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=76';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=76';
+import { ENEMY, RAID, REGIONS } from './data.js?v=76';
+import { Kingdom } from './kingdom.js?v=76';
+import { Gather } from './gather.js?v=76';
+import { Army } from './army.js?v=76';
+import { Visitors } from './visitors.js?v=76';
+import { Patrol } from './patrol.js?v=76';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -63,7 +64,7 @@ export class Game {
 
     this.buildTezgah();
     this.king = this.makeKing();
-    this.initKingdom(); this.initArmy(); this.initVisitors();
+    this.initKingdom(); this.initArmy(); this.initVisitors(); this.initPatrol();
     this.resetState();
     this.setupInput();
     this.resize(); addEventListener('resize', () => this.resize());
@@ -170,7 +171,7 @@ export class Game {
     this.updateDrops(g); this.updateStack(dt); this.updateFliers(g); this.updateDebris(g);
     this.updateTezgah(g); this.updateKittens(g); this.updateGates(g); this.updateRaids(g); this.updateKingdom(g); this.updateGrowers(dt);
     this.world.update(g, (p) => this.dust(p, 6, .5)); this.world.gemi(this.eco?.w.ship, Date.now());
-    this.updateGather(g); this.updateSoldiers(g); this.updateTraps(g); this.updateVisitors(g);
+    this.updateGather(g); this.updateSoldiers(g); this.updateTraps(g); this.updateVisitors(g); this.updatePatrol(g);
     this.parts.update(dt); this.sparks.update(dt); this.slashes.update(dt); this.rings.update(dt); this.floaters.update(dt);
     this.updateGuide(dt); this.updateAlerts(dt); this.updateOverlays();
   }
@@ -481,7 +482,7 @@ export class Game {
     for (let i = 0; i < m.st.drop; i++) this.spawnDrop(m.pos, m.inside);
     if (m.boss) {
       $('boss').classList.add('hidden'); this.bossM = null; this.emir = null; this.ui.komut?.(false); this.shake = .8; this.freeze = .15;
-      if (this.eco?.capture(m.kind)) this.ui.toast('Esir alındı!', `${m.st.ad} zindana kapatıldı`, m.st.img, true);
+      if (this.eco?.capture(m.kind)) { this.ui.toast('Patron yakalandı! 🔒', `${m.st.ad} zindana götürülüyor · fidye iste`, m.st.img, true); this.esirGotur(m.kind, m.pos); }
     }
   }
 
@@ -894,6 +895,8 @@ export class Game {
     for (const id of ['btn-siparis', 'btn-cark', 'btn-gunluk', 'btn-etkinlik', 'btn-aile']) { const el = $(id); if (el.classList.contains('dikkat') !== !!att[id]) el.classList.toggle('dikkat', !!att[id]); }
     const rest = (att.giris ? 1 : 0) + (e.item('anahtar') > 0 ? 1 : 0), mn = $('menu-n');
     if (mn.textContent !== String(rest)) mn.textContent = rest; mn.classList.toggle('hidden', !rest);
+    const pr = (e.w.prison || []).length, eb = $('btn-esir'); if (eb.classList.contains('hidden') === !!pr) eb.classList.toggle('hidden', !pr);
+    if (pr) { const k = e.w.prison[0].kind, im = eb.firstChild; if (im.dataset.k !== k) { im.src = ENEMY[k].img; im.dataset.k = k; } const n = $('esir-n'); if (n.textContent !== String(pr)) n.textContent = pr; }
     const tc = att['btn-tuccar'], tb = $('btn-tuccar'); if (tb.classList.contains('hidden') === tc) tb.classList.toggle('hidden', !tc);
   }
   raidHud() {
@@ -912,4 +915,4 @@ export class Game {
 
 function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 
-Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors);
+Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol);
