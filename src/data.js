@@ -317,6 +317,7 @@ export const B = {
 export function towerCost(n) { return { konserve: 10 + 8 * n, odun: 5 + 5 * n }; }
 
 // Bina yerleri: [x, z, gereken kale seviyesi]
+// v99 düzen: askerî kamp batı kapısında, köy kuzeyde, mutfak ve çiftlik güneyde, maden doğuda
 export const SLOTS = {
   depo: [[4.8, 4.4, 1]],
   // v93: yeni binalar işçi istediği için kale içinde 5 kedi evi yeri daha
@@ -331,29 +332,29 @@ export const SLOTS = {
   ahir: [[-19, 27.5, 2], [-19, 33.5, 2], [-24.5, 30.5, 2]],
   suthane: [[-1.5, 23, 2]],     // üretim alanının ortası, yol kenarı (eskiden evlerin arasında kayboluyordu)
   yardimci: [[-9.3, -8.6, 2]],
-  kisla: [[-19.5, 3.5, 2]],
-  okcu: [[-20, 10.5, 2]],
-  revir: [[-16.8, 7.6, 2]],
-  topcu: [[-27, 1.5, 3]],
+  kisla: [[-19.5, -8, 2]],
+  okcu: [[-23, 0, 2]],
+  revir: [[-18, -13.5, 2]],
+  topcu: [[-18.5, 3.5, 3]],
   akademi: [[-9.5, 8, 3]],     // güney kapısının önü (eskiden ineklerin dibindeydi)
   demir: [[34.5, 31, 3, 'dag']],
-  salon: [[-12, 14, 3]],
-  zindan: [[30, 12, 3]],
+  salon: [[-18, -19.5, 3]],
+  zindan: [[-12.5, -21.5, 3]],
   arici: [[14, 31, 4]],
   bag: [[21, 32.5, 5]],
   firin: [[-1, 29.5, 3]],
-  banka: [[18, 28, 3]],
+  banka: [[10, -32, 3]],
   anit: [[27, 20, 3]],
-  iksir: [[23.5, 9, 3]],
+  iksir: [[19, -25, 3]],
   liman: [[-14.5, 52.8, 3, 'gol']],
   kmaden: [[-34, -27, 10, 'kristal']],
   kasap: [[4.5, 30, 4]],
   gozlem: [[5.5, 15.5, 25]],
   // v90 yeni binalar
-  kereste: [[-30, 13, 3, 'orman']], demirci: [[29, 26, 4]], tugla: [[36.5, 21.5, 5]],
-  degirmen: [[-19, 21.5, 4]], kumes: [[35, -9, 3]], cay: [[38, -20, 5]], meyve: [[27, 39, 6, 'dag']],
-  surlar: [[-17, -24, 3]], talimhane: [[21, -15, 4]], gozcu: [[24, -24, 5]], kusatma: [[-10, -26, 6]],
-  vergid: [[14, -22, 3]], hamam: [[-4, -24, 4]], kervansaray: [[38, 13, 5]], terzi: [[20, -32, 6]], postane: [[-13, -34, 2]],
+  kereste: [[-30, 13, 3, 'orman']], demirci: [[29, 26, 4]], tugla: [[25.5, 9.5, 5]],
+  degirmen: [[18, 27, 4]], kumes: [[-18.5, 21.5, 3]], cay: [[29.5, 13.5, 5]], meyve: [[20.5, 19.5, 6]],
+  surlar: [[-19.5, -25, 3]], talimhane: [[-14, -27, 4]], gozcu: [[-6.5, -21.5, 5]], kusatma: [[-18, -31, 6]],
+  vergid: [[14, -22, 3]], hamam: [[15, -35, 4]], kervansaray: [[14, -28, 5]], terzi: [[20, -32, 6]], postane: [[24, -28, 2]],
 };
 // kale içi merkezdeki ana yapı (dokununca Kale paneli)
 // Büyük Kale'de (kale 4+) kuleler kapılara ve duvarlara yaklaşır; çakışan kedi evleri kayar
