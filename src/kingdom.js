@@ -1,14 +1,14 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=99';
-import { B, SLOTS, slotXZ, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=99';
-import { LV, castleName, castleImg, era } from './levels.js?v=99';
-import { ERAS } from './data.js?v=99';
-import { Economy, newWorld, fmtTime } from './economy.js?v=99';
-import { buildingMesh, scaffold, keepMesh, cropField, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=99';
-import { LEVELS, GATE_HALF } from './world.js?v=99';
-import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=99';
+import * as M from './models.js?v=100';
+import { B, SLOTS, slotXZ, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=100';
+import { LV, castleName, castleImg, era } from './levels.js?v=100';
+import { ERAS } from './data.js?v=100';
+import { Economy, newWorld, fmtTime } from './economy.js?v=100';
+import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=100';
+import { LEVELS, GATE_HALF } from './world.js?v=100';
+import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=100';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -268,14 +268,25 @@ export const Kingdom = {
       // ahırda inekler
       if (b.t === 'ahir') {
         const cows = b.lv >= 1 && !b.until ? b.lv + 1 : 0;
-        while (r.cows.length < cows) { const c = buildCow(), i = r.cows.length; c.position.set(r.pos.x + 1.8 + (i % 2) * .9, 0, r.pos.z + .9 + Math.floor(i / 2) * .8); c.rotation.y = rnd(-1, 1); c.userData.ph = rnd(0, 6); this.scene.add(c); r.cows.push(c); }
-        for (const c of r.cows) { c.rotation.y += Math.sin(this.time * .5 + c.userData.ph) * dt * .3; c.children[0].position.y = Math.abs(Math.sin(this.time * 1.3 + c.userData.ph)) * .02; }
+        while (r.cows.length < cows) { const c = buildCow(), i = r.cows.length, aa = i * 2.1; c.position.set(r.pos.x + 3 + Math.cos(aa) * 1.4, 0, r.pos.z + 2.2 + Math.sin(aa) * 1); c.rotation.y = rnd(-1, 1); c.userData.ph = rnd(0, 6); this.scene.add(c); r.cows.push(c); }
+        // v100: inekler ahırın önündeki çayırda ayrı ayrı dolaşıp otlar
+        for (const c of r.cows) { const u = c.userData, M0 = (u.mera ??= { x: r.pos.x + 3, z: r.pos.z + 2.2 });
+          u.t = (u.t ?? rnd(0, 3)) - dt;
+          if (u.t <= 0) { if (u.durum === 'yuru' || Math.random() < .35) { u.durum = 'otla'; u.t = rnd(4, 9); } else { u.durum = 'yuru'; const a = rnd(0, 6.28), rr = rnd(.3, 1.8); u.hx = M0.x + Math.cos(a) * rr; u.hz = M0.z + Math.sin(a) * rr * .8; u.t = 8; } }
+          let yur = 0;
+          if (u.durum === 'yuru') { const dx = u.hx - c.position.x, dz = u.hz - c.position.z, d = Math.hypot(dx, dz);
+            if (d < .1) { u.durum = 'otla'; u.t = rnd(4, 9); } else { const hedefY = Math.atan2(dx, dz); let fark = hedefY - c.rotation.y; fark = Math.atan2(Math.sin(fark), Math.cos(fark)); c.rotation.y += fark * Math.min(1, dt * 2.5);
+              if (Math.abs(fark) < .5) { const v = Math.min(.35, d) * dt; c.position.x += Math.sin(c.rotation.y) * v; c.position.z += Math.cos(c.rotation.y) * v; yur = 1; } } }
+          const h = u.head; if (h) { const hx = u.durum === 'otla' ? .75 + Math.sin(this.time * 3 + u.ph) * .06 : Math.sin(this.time * .7 + u.ph) * .08; h.rotation.x += (hx - h.rotation.x) * Math.min(1, dt * 3); }
+          if (u.tail) u.tail.rotation.z = Math.sin(this.time * 2.2 + u.ph) * .35;
+          if (u.body) u.body.position.y = yur ? Math.abs(Math.sin(this.time * 6 + u.ph)) * .03 : 0;
+          for (const o of r.cows) { if (o === c) continue; const ox = c.position.x - o.position.x, oz = c.position.z - o.position.z, od = Math.hypot(ox, oz); if (od < 1.05 && od > 1e-3) { c.position.x += ox / od * (1.05 - od) * .5; c.position.z += oz / od * (1.05 - od) * .5; } } }
       }
       // tarla ürünleri
       if (b.t === 'tarla' && b.lv >= 1 && !b.until) {
         const k = b.crop?.k;
         if (r.cropKind !== k + b.lv) { if (r.crop) r.group.remove(r.crop); r.crop = k ? cropField(k, b.lv) : null; if (r.crop) r.group.add(r.crop); r.cropKind = k + b.lv; }
-        if (r.crop) { const p = eco.cropProgress(b, now), s = .25 + .75 * p; r.crop.scale.set(1, s, 1); r.crop.position.y = (s - 1) * .1; }
+        if (r.crop) { r._ct = (r._ct || 0) - dt; if (r._ct <= 0) { r._ct = this.hafif ? .25 : .05; cropAnim(r.crop, eco.cropProgress(b, now), this.time); } }
       }
       // at arabası
       if (b.t === 'pazar' && b.lv >= 1 && !b.until) {

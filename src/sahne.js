@@ -1,11 +1,11 @@
 // Pati Kalesi — görsel yenilikler (Game'e karışır): mevsim ve hava (kar, yağmur, yaprak, sis), gece baskını ışığı,
 // festival bayrakları, tüccar gemisi, hazine X'i ve kazı, yavru kediler, kale terasları, kral kostümü.
 import * as THREE from 'three';
-import * as M from './models.js?v=99';
-import { merge, P, S, C, B as BX, K, mesh, vcMat, buildCat } from './models.js?v=99';
-import { SLOTS, RES } from './data.js?v=99';
-import { MEVSIM, HAVA } from './yenilik.js?v=99';
-import { SUS_YER } from './sezon.js?v=99';
+import * as M from './models.js?v=100';
+import { merge, P, S, C, B as BX, K, mesh, vcMat, buildCat } from './models.js?v=100';
+import { SLOTS, RES } from './data.js?v=100';
+import { MEVSIM, HAVA } from './yenilik.js?v=100';
+import { SUS_YER } from './sezon.js?v=100';
 
 // süs modelleri (birleştirilmiş tek mesh)
 function susModel(t) {
@@ -219,6 +219,7 @@ export const Sahne = {
     for (const [id, el] of L) if (!canli.has(id)) { el.remove(); L.delete(id); }
   },
   updateCanli(dt) {
+    this.dt0 = Math.min(.05, dt || .016);
     const e = this.eco, t = this.time;
     // arılar: her arıcının çevresinde 6 arı
     const ar = e.done('arici');
@@ -226,9 +227,19 @@ export const Sahne = {
     if (this.arilar.length !== ar.length * 6) {
       this.arilar.forEach((m) => this.scene.remove(m)); this.arilar = [];
       const g = merge([P(S(.07, 6, 4), 0xffc21a, [0, 0, 0], [0, 0, 0], [1, 1, 1.4]), P(BX(.02, .015, .16), 0x2a1a0a, [0, .02, 0]), P(BX(.14, .01, .06), 0xffffff, [0, .07, 0])]);
-      ar.forEach((b) => { const q = this.slotPos(b); for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(g, MAT); m.userData = { cx: q.x, cz: q.z, f: i * 1.7, r: .9 + (i % 3) * .5 }; this.scene.add(m); this.arilar.push(m); } });
+      // v100: arılar çiçekten çiçeğe gider, her çiçekte biraz durup polen toplar, sonra kovana döner
+      ar.forEach((b) => { const q = this.slotPos(b), k = 1.3, cicek = [], kovan = [];
+        for (let i = 0; i < 10; i++) { const aa = i * 2.4, r = .4 + (i % 3) * .25; cicek.push([q.x + k * (1.3 + Math.cos(aa) * r), .27 * k + .12, q.z + k * (-.6 + Math.sin(aa) * r)]); }
+        for (let i = 0; i < 3; i++) kovan.push([q.x + k * (-1.4 + i * .7), .55 * k, q.z + k * .9]);
+        for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(g, MAT); const p0 = cicek[i % cicek.length]; m.position.set(p0[0], p0[1] + .5, p0[2]); m.userData = { cicek, kovan, f: i * 1.7, dur: 'uc', hedef: cicek[(i * 3) % 10], bek: 0, polen: 0 }; this.scene.add(m); this.arilar.push(m); } });
     }
-    for (const m of this.arilar) { const u = m.userData, a = t * (1.3 + u.f % 1) + u.f; m.position.set(u.cx + Math.cos(a) * u.r + Math.sin(t * 3 + u.f) * .2, .9 + Math.sin(t * 4 + u.f) * .3, u.cz + Math.sin(a * 1.3) * u.r); m.rotation.y = -a; }
+    for (const m of this.arilar) { const u = m.userData, P0 = m.position;
+      if (u.dur === 'kon') { u.bek -= this.dt0 || .016; P0.y = u.hedef[1] + .05 + Math.abs(Math.sin(t * 9 + u.f)) * .03; m.rotation.y += .02;
+        if (u.bek <= 0) { u.polen++; u.dur = 'uc'; u.hedef = u.polen >= 4 ? u.kovan[Math.floor(Math.random() * 3)] : u.cicek[Math.floor(Math.random() * u.cicek.length)]; if (u.polen > 4) u.polen = 0; } continue; }
+      const dx = u.hedef[0] - P0.x, dz = u.hedef[2] - P0.z, dy = u.hedef[1] + .05 - P0.y, d = Math.hypot(dx, dz), hz = (this.dt0 || .016) * 1.6;
+      if (d < .06 && Math.abs(dy) < .08) { u.dur = 'kon'; u.bek = 1 + Math.random() * 1.6; continue; }
+      P0.x += dx / (d || 1) * Math.min(d, hz) + Math.sin(t * 7 + u.f) * .006; P0.z += dz / (d || 1) * Math.min(d, hz) + Math.cos(t * 6 + u.f) * .006;
+      P0.y += dy * .08 + Math.sin(Math.min(1, d) * Math.PI) * .004 + Math.sin(t * 11 + u.f) * .004; m.rotation.y = Math.atan2(dx, dz) - Math.PI / 2; }
     // traktör: ahırdan süthaneye süt, bağdan fırına üzüm taşır
     const ciftler = [['ahir', 'suthane', 0xffffff], ['bag', 'firin', 0x7a3a8a], ['tarla', 'firin', 0xf2c14e]];
     this.traktor ??= [];

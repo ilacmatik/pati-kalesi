@@ -1,7 +1,7 @@
 // Pati Kalesi — savaşçı kediler: saldırıda kapıdan çıkıp kendi kendilerine savaşırlar
 import * as THREE from 'three';
-import { merge, P, C, S, B as BX, K, T, vcMat, mesh, buildCat } from './models.js?v=99';
-import { UNITS, ENEMY } from './data.js?v=99';
+import { merge, P, C, S, B as BX, K, T, vcMat, mesh, buildCat } from './models.js?v=100';
+import { UNITS, ENEMY } from './data.js?v=100';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -57,10 +57,11 @@ export const Army = {
       const side = sides[si]; acc++; if (acc >= list.length * sidesCount[side] / all && si < sides.length - 1) { si++; acc = 0; }
       const g = this.gate(side), st = eco.unitStats(k), ranged = UNITS[k].range > 2;
       const rig = buildSoldier(k), off = ((i % 5) - 2) * .55;
-      const post = ranged ? V(g.cx - g.nx * 1.2 + g.tx * off, 0, g.cz - g.nz * 1.2 + g.tz * off) : V(g.cx + g.nx * 4.6 + g.tx * off * 1.3, 0, g.cz + g.nz * 4.6 + g.tz * off * 1.3);
+      // v100: kapıda sıkışmasınlar: yakın dövüşçüler kapının 7 adım ilerisinde, okçular 3,5 adım önünde bekler
+      const post = ranged ? V(g.cx + g.nx * 3.5 + g.tx * off * 1.5, 0, g.cz + g.nz * 3.5 + g.tz * off * 1.5) : V(g.cx + g.nx * 7 + g.tx * off * 1.6, 0, g.cz + g.nz * 7 + g.tz * off * 1.6);
       rig.root.position.set(1.2 + rnd(-1, 1), 0, -1.2 + rnd(-1, 1)); this.scene.add(rig.root);
       const rp = Math.max(1, Math.round(rep));
-      this.soldiers.push(Object.assign(rig, { k, st, rep: rp, hp: st.hp * rp, maxHp: st.hp * rp, pos: rig.root.position, post, gate: g, route: [V(g.cx - g.nx * 1.5 + g.tx * off * .8, 0, g.cz - g.nz * 1.5 + g.tz * off * .8), V(g.cx + g.tx * off * .5, 0, g.cz + g.tz * off * .5), post], ri: 0, cd: rnd(0, .5), yaw: 0, atk: 0, dead: false, hpEl: null }));
+      this.soldiers.push(Object.assign(rig, { k, st, rep: rp, hp: st.hp * rp, maxHp: st.hp * rp, pos: rig.root.position, post, gate: g, route: [V(g.cx - g.nx * 1.5 + g.tx * off * .8, 0, g.cz - g.nz * 1.5 + g.tz * off * .8), V(g.cx + g.tx * off * .5, 0, g.cz + g.tz * off * .5), post], ri: 0, cd: rnd(0, .5), yaw: 0, atk: 0, dead: false, hpEl: null, bekle: i * .09 }));
     });
     this.ui.banner('Ordu savaşa çıktı!', `${total} asker kapılarda`);
   },
@@ -141,20 +142,22 @@ export const Army = {
       const melee = U.range < 2 || s.k === 'topcu';
       const bz = this.bossM && !this.bossM.dead ? this.bossM : null;
       if (!s.back && bz && (this.emir === 'hepsi' || (this.emir === 'topcu' && s.k === 'topcu'))) { target = bz; td = Math.hypot(bz.pos.x - s.pos.x, bz.pos.z - s.pos.z); }
-      else if (!s.back) for (const m of this.mice) { if (!this.canHit(m, melee, U.digger ? 'kazmaci' : '')) continue; const d = Math.hypot(m.pos.x - s.post.x, m.pos.z - s.post.z); const ds = Math.hypot(m.pos.x - s.pos.x, m.pos.z - s.pos.z), sky = m.st.fly && !melee ? ds * .6 : ds; if ((d < 9 || (m.st.fly && !melee && ds < U.range + 8)) && sky < td) { td = sky; target = m; } }
+      else if (!s.toRevir) for (const m of this.mice) { if (s.back && Math.hypot(m.pos.x - s.pos.x, m.pos.z - s.pos.z) > U.range + 1.5) continue; if (!this.canHit(m, melee, U.digger ? 'kazmaci' : '')) continue; const d = Math.hypot(m.pos.x - s.post.x, m.pos.z - s.post.z); const ds = Math.hypot(m.pos.x - s.pos.x, m.pos.z - s.pos.z), sky = m.st.fly && !melee ? ds * .6 : ds; if ((d < 9 || (m.st.fly && !melee && ds < U.range + 8)) && sky < td) { td = sky; target = m; } }
       let goal = null, sp = 0;
+      if (s.bekle > 0) { s.bekle -= dt; this.animCat(s, dt, 0); continue; }
       if (s.ri < s.route.length) { goal = s.route[s.ri]; if (Math.hypot(goal.x - s.pos.x, goal.z - s.pos.z) < .4) { s.ri++; if (s.back && s.ri >= s.route.length) { if (s.toRevir) { let n = 0; for (let i = 0; i < s.rep; i++) if (this.eco.army[s.k] > 0 && this.eco.armyCount(this.eco.wounded) < this.eco.revirCap) { this.eco.army[s.k]--; this.eco.wounded[s.k]++; n++; } if (n < s.rep) this._revirDolu = Date.now(); } s.dead = true; this.scene.remove(s.root); s.hpEl?.remove(); continue; } } }
-      else if (target && td > U.range * .9 + target.r) goal = target.pos;
+      else if (target && !s.back && td > U.range * .9 + target.r) goal = target.pos;
       else if (!target && Math.hypot(s.post.x - s.pos.x, s.post.z - s.pos.z) > .4) goal = s.post;
       if (goal) {
         const dx = goal.x - s.pos.x, dz = goal.z - s.pos.z, d = Math.hypot(dx, dz) || 1; sp = Math.min(U.speed, d / dt);
         s.pos.x += dx / d * sp * dt; s.pos.z += dz / d * sp * dt; s.yaw = angDamp(s.yaw, Math.atan2(dx, dz), 10, dt);
       }
       // askerler birbirinin içine girmesin
-      for (const o of this.soldiers) { if (o === s || o.dead) continue; const ox = s.pos.x - o.pos.x, oz = s.pos.z - o.pos.z, od = Math.hypot(ox, oz); if (od < .55 && od > 1e-4) { s.pos.x += ox / od * (.55 - od) * .5; s.pos.z += oz / od * (.55 - od) * .5; } }
+      const kapida = Math.hypot(s.pos.x - s.gate.cx, s.pos.z - s.gate.cz) < 2.8;
+      if (!kapida) for (const o of this.soldiers) { if (o === s || o.dead || o.bekle > 0) continue; const ox = s.pos.x - o.pos.x, oz = s.pos.z - o.pos.z, od = Math.hypot(ox, oz); if (od < .55 && od > 1e-4) { s.pos.x += ox / od * (.55 - od) * .5; s.pos.z += oz / od * (.55 - od) * .5; } }
       s.cd -= dt;
-      if (target && s.ri >= s.route.length && td <= U.range + target.r) {
-        s.yaw = angDamp(s.yaw, Math.atan2(target.pos.x - s.pos.x, target.pos.z - s.pos.z), 14, dt);
+      if (target && td <= U.range + target.r) {
+        if (!goal) s.yaw = angDamp(s.yaw, Math.atan2(target.pos.x - s.pos.x, target.pos.z - s.pos.z), 14, dt);
         if (s.cd <= 0) {
           s.cd = U.cd * rnd(.9, 1.1); s.atk = .3;
           const dmg = Math.max(1, Math.round(s.st.dmg * (U.vs[target.kind] || 1) * Math.sqrt(s.rep) * (this.planBonus || 1)));

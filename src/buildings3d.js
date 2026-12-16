@@ -1,6 +1,6 @@
 // Pati Kalesi — krallık binaları, işçi kediler, inek, at arabası (hepsi kodla)
 import * as THREE from 'three';
-import { merge, P, S, C, B, K, Cap, T, vcMat, mesh, buildCat, rockGeo, treeGeo, COL, blobShadow } from './models.js?v=99';
+import { merge, P, S, C, B, K, Cap, T, vcMat, mesh, buildCat, rockGeo, treeGeo, COL, blobShadow } from './models.js?v=100';
 
 const MAT = vcMat();
 const grp = (x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); return g; };
@@ -521,8 +521,23 @@ export function cropField(kind, lv) {
   const w = 3 + lv * .3, d = 2.6;
   const im = new THREE.InstancedMesh(geo, MAT, 40), m4 = new THREE.Matrix4();
   let n = 0;
-  for (let r = 0; r < 5; r++) for (let c = 0; c < 8; c++) { m4.makeTranslation(-w / 2 + .45 + c * (w - .9) / 7, .16, -d / 2 + .35 + r * (d - .7) / 4); im.setMatrixAt(n++, m4); }
-  im.castShadow = true; g.add(im); g.userData.im = im; return g;
+  const base = [];
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 8; c++) { const x = -w / 2 + .45 + c * (w - .9) / 7 + (Math.random() - .5) * .08, z = -d / 2 + .35 + r * (d - .7) / 4 + (Math.random() - .5) * .08; base.push({ x, z, ph: Math.random() * 6.28, of: Math.random() * .15, ry: Math.random() * 6.28 }); m4.makeTranslation(x, .16, z); im.setMatrixAt(n++, m4); }
+  im.castShadow = true; g.add(im); g.userData.im = im; g.userData.base = base; g.userData.kind = kind;
+  // toprak sıraları (sürülmüş tarla izi)
+  const sira = mesh(merge(Array.from({ length: 5 }, (_, r) => P(B(w - .5, .05, .24), 0x6e4a2c, [0, .13, -d / 2 + .35 + r * (d - .7) / 4]))), MAT); sira.receiveShadow = true; g.add(sira);
+  return g;
+}
+// v100: ekin büyümesi: her fide kendi hızında büyür, yeşilden olgun renge döner, rüzgârda sallanır
+const _m4 = new THREE.Matrix4(), _q4 = new THREE.Quaternion(), _e4 = new THREE.Euler(), _v4 = new THREE.Vector3(), _s4 = new THREE.Vector3(), _c4 = new THREE.Color(), _yesil = new THREE.Color(.55, 1, .45);
+export function cropAnim(g, p, t) {
+  const im = g.userData.im, B0 = g.userData.base; if (!im || !B0) return;
+  const olgun = { bugday: 1, misir: 1 }[g.userData.kind];
+  for (let i = 0; i < B0.length; i++) { const b = B0[i], q = Math.min(1, Math.max(0, (p - b.of) / (1 - b.of))), s = .12 + .88 * q * q * (3 - 2 * q);
+    _e4.set(Math.sin(t * 1.8 + b.ph + b.x * .6) * .14 * s, b.ry, Math.cos(t * 1.5 + b.ph) * .08 * s); _q4.setFromEuler(_e4);
+    _m4.compose(_v4.set(b.x, .14, b.z), _q4, _s4.set(.6 + .4 * s, s, .6 + .4 * s)); im.setMatrixAt(i, _m4);
+    const r = olgun ? Math.min(1, Math.max(0, (q - .55) / .4)) : Math.min(1, q * 1.4); _c4.copy(_yesil).lerp(new THREE.Color(1, 1, 1), r); im.setColorAt(i, _c4); }
+  im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
 }
 
 // ---- işçi kediler ----
@@ -551,16 +566,27 @@ export function buildWorker(kind) {
 }
 
 export function buildCow() {
-  const g = grp(), p = [
+  // v100: ayrı baş (otlarken eğilir), kuyruk, çan, benekler, parlak gözler
+  const g = grp(), body = grp(), p = [
     P(Cap(.32, .7), 0xffffff, [0, .62, 0], [Math.PI / 2, 0, 0]),
-    P(S(.17, 8, 6), 0x2b2522, [.18, .78, .1]), P(S(.14, 8, 6), 0x2b2522, [-.2, .7, -.25]),
-    P(S(.24, 10, 8), 0xffffff, [0, .85, .6]), P(S(.15, 8, 6), 0xf3a1a6, [0, .78, .8], [0, 0, 0], [1.2, .8, .8]),
-    P(K(.05, .14, 5), 0xf2e6c8, [.13, 1.05, .6], [0, 0, -.5]), P(K(.05, .14, 5), 0xf2e6c8, [-.13, 1.05, .6], [0, 0, .5]),
-    P(S(.035, 6, 4), 0x1b1717, [.09, .92, .8]), P(S(.035, 6, 4), 0x1b1717, [-.09, .92, .8]),
-    P(S(.12, 8, 6), 0xf3a1a6, [0, .3, -.1]),
+    P(S(.17, 8, 6), 0x2b2522, [.2, .78, .1], [0, 0, 0], [1, .8, 1.2]), P(S(.14, 8, 6), 0x2b2522, [-.22, .7, -.25]), P(S(.11, 8, 6), 0x2b2522, [.05, .92, -.3], [0, 0, 0], [1.3, .5, 1]),
+    P(S(.12, 8, 6), 0xf3a1a6, [0, .3, -.1]), ...[-.05, .05].map((x) => P(C(.02, .015, .08, 5), 0xf3a1a6, [x, .2, -.1])),
   ];
   for (const [x, z] of [[.18, .3], [-.18, .3], [.18, -.35], [-.18, -.35]]) p.push(P(C(.07, .07, .4, 6), 0xffffff, [x, .2, z]), P(C(.075, .075, .08, 6), 0x2b2522, [x, .03, z]));
-  g.add(mesh(merge(p), MAT)); g.scale.setScalar(.9); return g;
+  body.add(mesh(merge(p), MAT)); g.add(body);
+  const head = grp(0, .82, .42); head.add(mesh(merge([
+    P(S(.24, 10, 8), 0xffffff, [0, .05, .18]), P(S(.16, 10, 8), 0xf3a1a6, [0, -.03, .36], [0, 0, 0], [1.2, .8, .8]),
+    P(S(.025, 6, 4), 0x9a5a5a, [.05, -.02, .48]), P(S(.025, 6, 4), 0x9a5a5a, [-.05, -.02, .48]),
+    P(K(.05, .14, 5), 0xf2e6c8, [.13, .26, .18], [0, 0, -.5]), P(K(.05, .14, 5), 0xf2e6c8, [-.13, .26, .18], [0, 0, .5]),
+    P(S(.07, 6, 4), 0xffffff, [.24, .1, .14], [0, 0, -.6], [1.4, .5, .8]), P(S(.07, 6, 4), 0xffffff, [-.24, .1, .14], [0, 0, .6], [1.4, .5, .8]),
+    P(S(.045, 8, 6), 0xffffff, [.1, .12, .36]), P(S(.03, 6, 4), 0x1b1717, [.1, .12, .39]), P(S(.012, 4, 4), 0xffffff, [.09, .135, .42]),
+    P(S(.045, 8, 6), 0xffffff, [-.1, .12, .36]), P(S(.03, 6, 4), 0x1b1717, [-.1, .12, .39]), P(S(.012, 4, 4), 0xffffff, [-.11, .135, .42]),
+    P(S(.09, 8, 6), 0x2b2522, [.12, .2, .12], [0, 0, 0], [1, .6, 1]),
+    P(T(.12, .02, 4, 12), 0xd8262e, [0, -.12, .12], [Math.PI / 2.4, 0, 0]), P(C(.045, .06, .08, 8), COL.gold, [0, -.24, .2]),
+  ]), MAT)); g.add(head);
+  const tail = grp(0, .7, -.38); tail.add(mesh(merge([P(C(.018, .018, .45, 4), 0xffffff, [0, -.22, 0]), P(S(.05, 6, 4), 0x2b2522, [0, -.46, 0])]), MAT)); tail.rotation.x = .35; g.add(tail);
+  g.userData.head = head; g.userData.tail = tail; g.userData.body = body;
+  g.scale.setScalar(.9); return g;
 }
 
 export function buildCart() {
@@ -569,7 +595,12 @@ export function buildCart() {
     P(Cap(.24, .6), 0xb07a45, [0, .7, 0], [Math.PI / 2, 0, 0]), P(Cap(.13, .3), 0xb07a45, [0, 1.05, .45], [-.6, 0, 0]),
     P(S(.17, 8, 6), 0xb07a45, [0, 1.22, .62], [0, 0, 0], [.9, .9, 1.4]), P(B(.06, .3, .4), 0x4a2e18, [0, 1.25, .35], [-.4, 0, 0]),
     P(K(.05, .12, 4), 0xb07a45, [.08, 1.38, .55]), P(K(.05, .12, 4), 0xb07a45, [-.08, 1.38, .55]),
-    P(S(.03, 6, 4), 0x1b1717, [.1, 1.27, .78]), P(S(.03, 6, 4), 0x1b1717, [-.1, 1.27, .78]),
+    P(S(.045, 6, 4), 0xffffff, [.1, 1.27, .76]), P(S(.03, 6, 4), 0x1b1717, [.11, 1.27, .79]), P(S(.012, 4, 4), 0xffffff, [.105, 1.29, .81]),
+    P(S(.045, 6, 4), 0xffffff, [-.1, 1.27, .76]), P(S(.03, 6, 4), 0x1b1717, [-.11, 1.27, .79]), P(S(.012, 4, 4), 0xffffff, [-.105, 1.29, .81]),
+    P(B(.06, .2, .02), 0xffffff, [0, 1.24, .82], [-.2, 0, 0]), // alın akıtması
+    ...[0, 1, 2, 3, 4].map((i) => P(S(.07, 6, 4), 0x3a2414, [0, 1.38 - i * .1, .5 - i * .13], [0, 0, 0], [.6, 1, 1.2])), // yele
+    P(C(.05, .02, .45, 5), 0x3a2414, [0, .7, -.42], [.7, 0, 0]), // kuyruk
+    P(T(.2, .025, 4, 14), 0xc4322c, [0, 1.0, .4], [Math.PI / 2 - .6, 0, 0]), P(S(.035, 6, 4), COL.gold, [0, .85, .5]), // koşum ve çıngırak
   ]), MAT));
   const legs = [];
   for (const [x, z] of [[.13, .25], [-.13, .25], [.13, -.25], [-.13, -.25]]) { const l = grp(x, .5, z); l.add(mesh(merge([P(C(.055, .05, .5, 6), 0xb07a45, [0, -.25, 0]), P(C(.06, .06, .06, 6), 0x3a2a1a, [0, -.48, 0])]), MAT)); horse.add(l); legs.push(l); }
