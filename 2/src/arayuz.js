@@ -1,90 +1,109 @@
-// Pati Kalesi 2 — ekran üstü menüler (Flow menü parçalarıyla). Önizleme: hiçbir şey kaydetmez.
-const V = './img/v/', UI = V + 'ui/', S = V + 's/';
-const fmt = (n) => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'B' : String(Math.floor(n || 0));
-const KAYNAK = ['konserve', 'odun', 'tas', 'kilcik'];
-const DEPO = ['konserve', 'kilcik', 'odun', 'tas', 'demir', 'celik', 'kalas', 'tugla', 'kristal', 'havuc', 'marul', 'bugday', 'misir', 'cilek', 'elma', 'uzum', 'bal', 'yumurta', 'sut', 'peynir', 'yogurt', 'et', 'balik', 'un', 'ekmek', 'simit', 'cay', 'kek', 'borek', 'pasta', 'pekmez', 'recel', 'lokum', 'sofra', 'yildiz'];
+// Pati Kalesi 2 — ekran üstü menüler: ilk Pati Kalesi'nin menüleriyle birebir aynı görünüm (aynı CSS, aynı simgeler).
+// Önizleme: hiçbir şey kaydetmez; asıl işlemler eski oyunda.
+const IMG = '../img/', V = './img/v/';
+const fmt = (n) => { n = Math.floor(n || 0); return n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + 'M' : n >= 1e4 ? (n / 1e3).toFixed(1).replace('.0', '') + 'B' : String(n); };
+const KATLAR = [
+  { ad: 'Çiftlik', ikon: '🌾', liste: ['tarla', 'ahir', 'kumes', 'arici', 'bag', 'meyve', 'yardimci'] },
+  { ad: 'Mutfak ve zanaat', ikon: '🧀', liste: ['suthane', 'firin', 'degirmen', 'kasap', 'kereste', 'tugla', 'demirci', 'terzi', 'cay', 'iksir'] },
+  { ad: 'Hammadde', ikon: '🪵', liste: ['oduncu', 'tasocagi', 'demir', 'kmaden', 'balikci', 'liman'] },
+  { ad: 'Köy ve çarşı', ikon: '🏘', liste: ['kedievi', 'depo', 'pazar', 'banka', 'hamam', 'postane', 'kervansaray', 'vergid', 'salon', 'anit'] },
+  { ad: 'Savaş', ikon: '⚔', liste: ['kule', 'surlar', 'kisla', 'okcu', 'topcu', 'akademi', 'revir', 'zindan', 'talimhane', 'gozcu', 'kusatma', 'gozlem'] },
+];
+const DEPO = [['Ana', ['konserve', 'kilcik', 'odun', 'tas', 'demir', 'kristal']], ['İnşaat', ['kalas', 'tugla', 'celik']], ['Tarla ve hayvan', ['havuc', 'marul', 'bugday', 'misir', 'cilek', 'elma', 'uzum', 'bal', 'yumurta', 'sut', 'et', 'balik']], ['Mutfak', ['peynir', 'yogurt', 'un', 'ekmek', 'simit', 'cay', 'kek', 'borek', 'pasta', 'pekmez', 'recel', 'lokum', 'sofra', 'yildiz']]];
 const KAHRAMAN = [['K01-kral', 'Kral Tekir'], ['K02-karabas', 'Şövalye Karabaş'], ['K03-tarcin', 'Avcı Tarçın'], ['K04-demirpati', 'Usta Demirpati'], ['K05-pamuk', 'Bilge Pamuk'], ['K06-minnos', 'Şifacı Minnoş'], ['K07-golge', 'Casus Gölge'], ['K08-pirlanta', 'Büyücü Pırlanta'], ['K09-cark', 'Mühendis Çark'], ['K10-tekboynuz', 'Korsan Tekboynuz'], ['K11-pasa', 'Koca Paşa']];
 const KOSTUM = [['K01-kral', 'Klasik Kral'], ['KK1-kizil', 'Kızıl Pelerin'], ['KK2-sovalye', 'Şövalye'], ['KK3-korsan', 'Korsan Kaptan'], ['KK4-bahcivan', 'Bahçıvan'], ['KK5-kis', 'Kış Kralı'], ['KK6-altin', 'Altın Kral'], ['KK7-sampiyon', 'Sezon Şampiyonu'], ['KK8-sultan', 'Sultan']];
-const ORDU = [['A01-kilicli', 'Kılıçlı'], ['A02-kalkanli', 'Kalkanlı'], ['A03-okcu', 'Okçu'], ['A04-kazmaci', 'Kazmacı'], ['A05-mizrakli', 'Mızraklı'], ['A06-avci', 'Avcı'], ['A07-topcu', 'Topçu']];
+const ORDU = [['A01-kilicli', 'Kılıçlı Kedi'], ['A02-kalkanli', 'Kalkanlı Kedi'], ['A03-okcu', 'Okçu Kedi'], ['A04-kazmaci', 'Kazmacı Kedi'], ['A05-mizrakli', 'Mızraklı Kedi'], ['A06-avci', 'Avcı Kedi'], ['A07-topcu', 'Topçu Kedi']];
 const DUSMAN = [['D01-mizrakci', 'Mızrakçı Fare'], ['D02-kilicli-fare', 'Kılıçlı Fare'], ['D03-kaptan', 'Fare Kaptan'], ['D04-kopek', 'Sokak Köpeği'], ['D05-buldok', 'Buldok Asker'], ['D06-kralbuldok', 'Kral Buldok'], ['D07-kuzgun', 'Kuzgun Akıncı'], ['D08-kostebek', 'Kazıcı Köstebek'], ['D09-kurtkral', 'Kurt Kral'], ['D10-rakun', 'Rakun Hırsız'], ['D11-tilki', 'Kurnaz Tilki'], ['D12-kartal', 'Dağ Kartalı'], ['D13-sapanci', 'Sapancı Fare'], ['D14-koc', 'Koçbaşı'], ['D15-mancinik', 'Mancınık'], ['D16-davulcu', 'Davulcu Fare'], ['D17-kirpi', 'Kirpi Kalkancı'], ['D18-ayi-reis', 'Boz Ayı Reis'], ['D19-yarasa', 'Vampir Yarasa'], ['D20-kaplumbaga', 'Zırhlı Kaplumbağa'], ['D21-ejder', 'Kertenkele Ejder']];
 
 const CSS = `
-#ui{position:fixed;inset:0;pointer-events:none;font-family:Poppins,system-ui,sans-serif;color:#4a2c12;user-select:none;-webkit-user-select:none}
-#ui *{box-sizing:border-box}#ui .t{pointer-events:auto}
-.ust{position:absolute;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);display:flex;gap:6px;align-items:center}
-.yildiz{width:54px;height:54px;flex:none;background:url(${UI}UI03-3.png) center/contain no-repeat;display:grid;place-items:center;font-weight:900;font-size:17px;color:#fff;text-shadow:0 2px 0 #8a5a00,0 0 4px #8a5a00;padding-top:4px}
-.kaynaklar{flex:1;display:grid;grid-template-columns:repeat(2,1fr);gap:4px 6px}
-.hap{position:relative;height:30px;background:url(${UI}UI03-0.png) center/100% 100% no-repeat;display:flex;align-items:center;padding-left:34px;padding-right:8px;color:#fff6de;font-weight:800;font-size:14px;text-shadow:0 1px 2px #000}
-.hap img{position:absolute;left:2px;top:50%;width:28px;height:28px;transform:translateY(-50%)}
-.geri{position:absolute;left:8px;top:calc(env(safe-area-inset-top) + 76px);background:rgba(58,36,16,.82);color:#ffe7b0;border:2px solid #e6b24a;border-radius:12px;padding:5px 10px;font-weight:800;font-size:12.5px;text-decoration:none}
-.etiket{position:absolute;left:8px;top:calc(env(safe-area-inset-top) + 108px);background:rgba(58,36,16,.7);color:#ffe7b0;border-radius:10px;padding:3px 8px;font-size:11px;font-weight:700}
-.yan{position:absolute;right:8px;top:calc(env(safe-area-inset-top) + 80px);display:flex;flex-direction:column;gap:8px}
-.yan button,.alt button{border:0;background:none;padding:0;cursor:pointer}
-.yan img{width:54px;height:54px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
-.alt{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 6px);transform:translateX(-50%);width:min(96vw,460px);aspect-ratio:${901 / 178};background:url(${UI}UI04-2.png) center/100% 100% no-repeat;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:0 3.5%}
-.alt button{display:flex;flex-direction:column;align-items:center;transform:translateY(-14%)}
-.alt img{width:72%;max-width:66px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.4));transition:transform .12s}
-.alt button:active img,.yan button:active img{transform:scale(.9)}
-.alt span{font-size:10.5px;font-weight:900;color:#fff3d0;text-shadow:0 1px 2px #000;margin-top:-4px}
-.pen{position:absolute;inset:0;background:rgba(20,12,4,.45);display:none;align-items:center;justify-content:center;padding:12px}
-.pen.acik{display:flex}
-.pc{position:relative;width:min(94vw,430px);max-height:84vh;background:url(${UI}UI01-0.png) center/100% 100% no-repeat;padding:12% 7% 8%;display:flex;flex-direction:column;animation:pa .22s cubic-bezier(.3,1.5,.6,1)}
-@keyframes pa{from{transform:scale(.8);opacity:0}}
-.pc h2{position:absolute;left:28%;right:28%;top:2.2%;margin:0;text-align:center;font-size:clamp(14px,4.3vw,19px);font-weight:900;color:#5a3412;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc .kapat{position:absolute;right:1%;top:1%;width:13%;aspect-ratio:1;border:0;background:none}
-.icer{overflow:auto;padding:2px 4px;font-size:13.5px;line-height:1.45;-webkit-overflow-scrolling:touch}
-.bres{display:flex;gap:10px;align-items:center}.bres img{width:44%;max-width:170px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}
-.bres b{font-size:16px}.lv{display:inline-block;background:#3f8f2a;color:#fff;border-radius:9px;padding:1px 8px;font-weight:900;font-size:12px;margin:4px 0}
-.dug{display:block;width:100%;height:50px;margin-top:10px;border:0;background:url(${UI}UI02-0.png) center/100% 100% no-repeat;color:#fff;font-weight:900;font-size:16px;text-shadow:0 2px 0 #2b6a14;cursor:pointer}
-.dug.tur{background-image:url(${UI}UI02-2.png);text-shadow:0 2px 0 #a24a00}
-.dug:active{background-image:url(${UI}UI02-1.png)}
-.izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px}
-.izgara div{background:rgba(120,80,30,.12);border-radius:12px;padding:4px;text-align:center;font-size:11px;font-weight:700}
-.izgara img{width:100%;aspect-ratio:1;object-fit:contain}
-.izgara.b img{aspect-ratio:.9}.izgara i{display:block;font-style:normal;font-size:13px;font-weight:900}
-.git{display:grid;grid-template-columns:1fr 1fr;gap:6px}.git button{height:44px;border:0;border-radius:12px;background:url(${UI}UI02-2.png) center/100% 100%;color:#fff;font-weight:900;text-shadow:0 1px 0 #a24a00}
-.not{font-size:11.5px;color:#7a5a32;margin-top:8px}
-.tost{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 110px);transform:translateX(-50%);background:rgba(58,36,16,.92);color:#ffe7b0;border:2px solid #e6b24a;border-radius:14px;padding:8px 14px;font-weight:800;font-size:13px;opacity:0;transition:opacity .25s;max-width:86vw;text-align:center}
-.tost.g{opacity:1}`;
+.on2-not{font-size:12.5px;color:#7a5a32;margin:10px 2px 4px;line-height:1.35}
+.on2-git{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.on2-kart .card-img{object-fit:contain;background:linear-gradient(#e9f4dc,#d7ebc3);padding:4px}
+.on2-depo{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin:4px 0 10px}
+.on2-depo div{display:flex;align-items:center;gap:4px;background:#fff;border-radius:12px;padding:4px 8px;box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:900;font-size:15px}
+.on2-depo img{width:30px;height:30px;object-fit:contain}
+.on2-baslik{font-weight:900;font-size:15px;margin:8px 2px 2px;color:#6b3d1c}
+.on2-etiket{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:6;background:rgba(30,25,20,.6);color:#ffe7b0;border-radius:12px;padding:4px 10px;font-size:12px;font-weight:800;text-decoration:none}
+.on2-tost{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:60;background:rgba(30,25,20,.88);color:#fff;border-radius:16px;padding:10px 16px;font-weight:800;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:86vw;text-align:center}
+.on2-tost.g{opacity:1}`;
 
-export function arayuzKur({ W, K, B, kaleAd, ART, ESKI, git, parla }) {
+export function arayuzKur({ W, K, B, kaleAd, ART, ESKI, git, parla, yakin, uzak, kralaGit }) {
+  const lnk = document.createElement('link'); lnk.rel = 'stylesheet'; lnk.href = '../css/style.css?v=105'; document.head.appendChild(lnk);
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
-  const ui = document.createElement('div'); ui.id = 'ui'; document.body.appendChild(ui);
-  const res = W.res || {};
-  ui.innerHTML = `
-  <div class="ust"><div class="yildiz t" title="Kale seviyesi">${W.castle || 1}</div><div class="kaynaklar">${KAYNAK.map((k) => `<div class="hap"><img src="${S}${k}.webp" alt="">${fmt(res[k])}</div>`).join('')}</div></div>
-  <a class="geri t" href="../">⬅ Oyuna dön</a><div class="etiket">Pati Kalesi 2 · önizleme · ${K.gercek ? K.ad + ' krallığı' : 'örnek krallık'}</div>
-  <div class="yan">${[['m-gunluk', 'gunluk'], ['m-cark', 'cark'], ['m-etkinlik', 'etkinlik'], ['m-kostum', 'kostum']].map(([i, k]) => `<button class="t" data-p="${k}"><img src="${S}${i}.webp" alt=""></button>`).join('')}</div>
-  <div class="alt t">${[['m-insa', 'insa', 'İnşa'], ['m-depo', 'depo', 'Depo'], ['m-krallik', 'kale', 'Kale'], ['m-ordu', 'ordu', 'Ordu'], ['m-harita', 'harita', 'Harita']].map(([i, k, a]) => `<button data-p="${k}"><img src="${S}${i}.webp" alt=""><span>${a}</span></button>`).join('')}</div>
-  <div class="pen t"><div class="pc"><h2></h2><button class="kapat" aria-label="Kapat"></button><div class="icer"></div></div></div>
-  <div class="tost"></div>`;
-  const pen = ui.querySelector('.pen'), h2 = ui.querySelector('.pc h2'), icer = ui.querySelector('.icer'), tost = ui.querySelector('.tost');
-  const ac = (baslik, html) => { h2.textContent = baslik; icer.innerHTML = html; pen.classList.add('acik'); icer.scrollTop = 0; };
-  const kapat = () => pen.classList.remove('acik');
-  pen.addEventListener('click', (e) => { if (e.target === pen || e.target.classList.contains('kapat')) kapat(); });
-  let tt; const soyle = (m) => { tost.textContent = m; tost.classList.add('g'); clearTimeout(tt); tt = setTimeout(() => tost.classList.remove('g'), 2600); };
-  const resim = (t) => ART[t] ? V + ART[t] + '.webp?v=7' : ESKI[t] ? './img/bina/' + ESKI[t] + '.png' : t === 'tarla' ? V + 'T03d-bugday.webp?v=7' : t === 'kale' ? V + kaleAd + '.webp?v=7' : '';
-  const izgara = (l, cls = '') => `<div class="izgara ${cls}">${l.map(([img, ad, alt = '']) => `<div><img src="${img}" alt="" loading="lazy">${ad}${alt ? `<i>${alt}</i>` : ''}</div>`).join('')}</div>`;
-  const not = '<p class="not">Bu bir önizleme: menüler yeni görsellerle nasıl görüneceğini gösteriyor. Asıl işlemler şimdilik eski oyunda yapılıyor.</p>';
+  const res = W.res || {}, lvl = W.lvl || 1;
+  const sayi = (t) => (W.bld || []).filter((b) => b.t === t).length;
+  const kutu = document.createElement('div');
+  kutu.innerHTML = `
+<div id="hud" class="wos">
+  <div class="hud-band"></div>
+  <div class="hud-left">
+    <div class="seviye avatar" title="Krallık seviyesi"><img src="${IMG}portre-mutlu.jpg" alt=""><b>${lvl}</b><div class="xp"><i style="width:${Math.round(((W.xp || 0) % 100))}%"></i></div></div>
+    <div class="guc-chip" title="Kale seviyesi"><span>🏰</span><b>${W.castle || 1}</b></div>
+  </div>
+  <div class="hud-right">
+    <div class="counter"><img src="${IMG}konserve.png" alt=""><b>${fmt(res.konserve)}</b></div>
+    <div class="counter sm"><img src="${IMG}r-odun.png" alt=""><b>${fmt(res.odun)}</b></div>
+    <div class="counter sm"><img src="${IMG}r-tas.png" alt=""><b>${fmt(res.tas)}</b></div>
+    <div class="counter sm"><img src="${IMG}kilcik.png" alt=""><b>${fmt(res.kilcik)}</b></div>
+    ${res.demir ? `<div class="counter sm"><img src="${IMG}r-demir.png" alt=""><b>${fmt(res.demir)}</b></div>` : ''}
+    ${res.kristal ? `<div class="counter sm"><img src="${IMG}r-kristal.png" alt=""><b>${fmt(res.kristal)}</b></div>` : ''}
+  </div>
+  <div class="hud-zoom">
+    <button class="round-btn gunluk kisayol" data-p="cark" data-l="Çark"><img src="${IMG}i-cark.png" alt=""></button>
+    <button class="round-btn gunluk kisayol" data-p="etkinlik" data-l="Etkinlik"><img src="${IMG}i-etkinlik.png" alt=""></button>
+    <button class="round-btn gunluk kisayol" data-p="gunluk" data-l="Görevler"><img src="${IMG}i-gunluk.png" alt=""></button>
+    <button class="round-btn gunluk kisayol" data-p="kostum" data-l="Dolap"><img src="${IMG}i-kostum.png" alt=""></button>
+    <button class="round-btn gunluk kisayol" data-p="harita" data-l="Harita"><img src="${IMG}i-harita.png" alt=""></button>
+  </div>
+  <div class="hud-cam">
+    <button class="round-btn" data-k="yakin" aria-label="Yakınlaştır"><svg viewBox="0 0 24 24"><rect x="10" y="4" width="4" height="16" rx="2"/><rect x="4" y="10" width="16" height="4" rx="2"/></svg></button>
+    <button class="round-btn" data-k="uzak" aria-label="Uzaklaştır"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="4" rx="2"/></svg></button>
+    <button class="round-btn" data-k="kral" aria-label="Krala dön"><svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="#f2c14e" stroke="#c9922a" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
+  </div>
+  <nav class="tabbar" aria-label="Ana menü">
+    <button class="tab" data-p="ordu"><img src="${IMG}i-ordu.png" alt=""><span>Ordu</span></button>
+    <button class="tab" data-p="kahraman"><img src="${IMG}i-kahraman.png" alt=""><span>Kahraman</span></button>
+    <button class="tab tab-ana" data-p="insa"><img src="${IMG}i-insa.png" alt=""><span>İnşa</span></button>
+    <button class="tab" data-p="kale"><img src="${IMG}i-kale.png" alt=""><span>Kale</span></button>
+    <button class="tab" data-p="depo"><img src="${IMG}i-depo.png" alt=""><span>Depo</span></button>
+  </nav>
+</div>
+<a class="on2-etiket" href="../">⬅ Oyuna dön · Pati Kalesi 2 önizleme</a>
+<div id="sheet" class="sheet hidden"><div class="sheet-head"><button id="sh-back" class="hidden" aria-label="Geri">‹</button><h3 id="sh-title"></h3><button id="sh-x" aria-label="Kapat">✕</button></div><div id="sh-body"></div></div>
+<div class="on2-tost"></div>`;
+  document.body.append(...kutu.children);
+  const sheet = document.getElementById('sheet'), baslik = document.getElementById('sh-title'), govde = document.getElementById('sh-body'), geri = document.getElementById('sh-back'), tost = document.querySelector('.on2-tost');
+  let onceki = null;
+  const ac = (t, h, geriye = null) => { baslik.textContent = t; govde.innerHTML = h; govde.scrollTop = 0; geri.classList.toggle('hidden', !geriye); onceki = geriye; sheet.classList.remove('hidden'); sheet.classList.remove('in'); void sheet.offsetWidth; sheet.classList.add('in'); };
+  const kapat = () => sheet.classList.add('hidden');
+  document.getElementById('sh-x').onclick = kapat; geri.onclick = () => onceki && onceki();
+  let tt; const soyle = (m) => { tost.textContent = m; tost.classList.add('g'); clearTimeout(tt); tt = setTimeout(() => tost.classList.remove('g'), 2400); };
+  const resim = (t) => ART[t] ? V + ART[t] + '.webp?v=9' : ESKI[t] ? './img/bina/' + ESKI[t] + '.png' : t === 'tarla' ? V + 'T03d-bugday.webp?v=9' : t === 'kale' ? V + kaleAd + '.webp?v=9' : B[t] ? '../' + B[t].img : '';
+  const ikon = (k) => `${IMG}${k === 'konserve' ? 'konserve.png' : k === 'kilcik' ? 'kilcik.png' : 'r-' + k + '.png'}`;
+  const not = '<p class="on2-not">Pati Kalesi 2 önizlemesi: yeni görseller burada. Yükseltme, üretim ve savaş şimdilik eski oyunda yapılıyor.</p>';
+  const kartlar = (l) => `<div class="cards">${l.map(([img, ad, alt = '']) => `<div class="card on2-kart"><img class="card-img" src="${img}" alt="" loading="lazy"><div class="card-in"><b>${ad}</b>${alt ? `<small>${alt}</small>` : ''}</div></div>`).join('')}</div>`;
   const P = {
-    depo: () => ac('Depo', izgara(DEPO.filter((k) => res[k] > 0 || !K.gercek).map((k) => [S + (k === 'yildiz' ? 'yildiz' : k) + '.webp', '', fmt(res[k] || 0)])) + not),
-    insa: () => { const turler = [...new Set(W.bld.map((b) => b.t))].filter((t) => B[t]); ac('İnşa', izgara(Object.keys(B).filter((t) => resim(t)).map((t) => [resim(t), B[t].ad, turler.includes(t) ? '✓' : '']), 'b') + not); },
+    depo: () => ac('Depo', DEPO.map(([kat, l]) => { const v = l.filter((k) => res[k] > 0); return v.length ? `<div class="on2-baslik">${kat}</div><div class="on2-depo">${v.map((k) => `<div><img src="${ikon(k)}" alt="" onerror="this.src='${V}s/${k}.webp'">${fmt(res[k])}</div>`).join('')}</div>` : ''; }).join('') || '<p class="desc">Depo boş.</p>'),
+    insa: () => { ac('İnşa', `<div class="kat-grid">${KATLAR.map((k, i) => `<button class="kat-kart" data-k="${i}"><img src="${resim(k.liste[0])}" alt="" style="object-fit:contain;background:#e9f4dc"><span class="kat-yazi"><b>${k.ikon} ${k.ad}</b><em>${k.liste.reduce((n, t) => n + sayi(t), 0)} bina</em></span></button>`).join('')}</div>${not}`);
+      govde.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => { const k = KATLAR[+b.dataset.k]; ac(k.ikon + ' ' + k.ad, kartlar(k.liste.filter((t) => B[t]).map((t) => [resim(t), B[t].ad, sayi(t) ? `${sayi(t)} tane kurulu` : 'Henüz yok'])) + not, () => P.insa()); }); },
     kale: () => binaAc({ t: 'kale', lv: W.castle || 1, x: 0, z: 33 }),
-    ordu: () => ac('Ordu', '<b>Kedi askerler</b>' + izgara(ORDU.map(([i, a]) => [V + i + '.webp?v=7', a]), 'b') + '<br><b>Düşmanlar</b>' + izgara(DUSMAN.map(([i, a]) => [V + i + '.webp?v=7', a]), 'b') + not),
-    harita: () => { ac('Harita', `<div class="git">${[['Kale', 0, 30, 34], ['Kuzey kapısı', 0, -12, 26], ['Batı kapısı', -40, 20, 26], ['Doğu kapısı', 40, 20, 26], ['Göl ve orman', -58, -8, 34], ['Dağ ve madenler', 50, -46, 40], ['Liman ve adalar', 0, 52, 44], ['Tüm harita', 0, 0, 70]].map(([a, x, z, zz]) => `<button data-x="${x}" data-z="${z}" data-zz="${zz}">${a}</button>`).join('')}</div>`);
-      icer.querySelectorAll('[data-x]').forEach((b) => b.onclick = () => { git(+b.dataset.x, +b.dataset.z, +b.dataset.zz); kapat(); }); },
-    kostum: () => ac('Kral dolabı', izgara(KOSTUM.map(([i, a]) => [V + i + '.webp?v=7', a]), 'b') + '<br><b>Kahramanlar</b>' + izgara(KAHRAMAN.map(([i, a]) => [V + i + '.webp?v=7', a]), 'b') + not),
-    gunluk: () => ac('Günlük ödül', izgara([['sandik-bronz', '1. gün'], ['sandik-gumus', '2. gün'], ['hediye', '3. gün'], ['sandik-altin', '4. gün'], ['kupa', '5. gün'], ['madalya', '6. gün'], ['sandik-acik', '7. gün']].map(([i, a]) => [S + i + '.webp', a])) + not),
-    cark: () => ac('Şans çarkı', izgara(['konserve', 'kilcik', 'kristal', 'anahtar', 'iksir', 'altin', 'tac', 'sandik-altin'].map((i) => [S + i + '.webp', ''])) + not),
-    etkinlik: () => ac('Etkinlikler', izgara([['kum-saati', 'Sezon'], ['kupa', 'Turnuva'], ['parsomen', 'Hikâye'], ['madalya', 'Başarım']].map(([i, a]) => [S + i + '.webp', a])) + not),
+    ordu: () => ac('Ordu', '<div class="on2-baslik">Kedi askerler</div>' + kartlar(ORDU.map(([i, a]) => [V + i + '.webp?v=9', a])) + '<div class="on2-baslik">Düşmanlar</div>' + kartlar(DUSMAN.map(([i, a]) => [V + i + '.webp?v=9', a])) + not),
+    kahraman: () => ac('Kahramanlar', kartlar(KAHRAMAN.map(([i, a]) => [V + i + '.webp?v=9', a])) + not),
+    kostum: () => ac('Kral dolabı', kartlar(KOSTUM.map(([i, a]) => [V + i + '.webp?v=9', a])) + not),
+    harita: () => { ac('Harita', `<div class="on2-git">${[['🏰 Kale', 0, 30, 34], ['⬆ Kuzey kapısı', 0, -12, 26], ['⬅ Batı kapısı', -40, 20, 26], ['➡ Doğu kapısı', 40, 20, 26], ['🌲 Göl ve orman', -58, -8, 34], ['⛰ Dağ ve madenler', 50, -46, 40], ['⚓ Liman ve adalar', 0, 52, 44], ['🗺 Tüm harita', 0, 0, 70]].map(([a, x, z, zz]) => `<button class="btn" data-x="${x}" data-z="${z}" data-zz="${zz}">${a}</button>`).join('')}</div>`);
+      govde.querySelectorAll('[data-x]').forEach((b) => b.onclick = () => { git(+b.dataset.x, +b.dataset.z, +b.dataset.zz); kapat(); }); },
+    gunluk: () => ac('Günlük görevler', '<p class="desc">Görevler eski oyundaki gibi burada listelenecek.</p>' + not),
+    cark: () => ac('Şans çarkı', '<img src="' + IMG + 'i-cark.png" alt="" style="display:block;margin:0 auto;max-height:150px">' + not),
+    etkinlik: () => ac('Etkinlik', '<img src="' + IMG + 'i-etkinlik.png" alt="" style="display:block;margin:0 auto;max-height:150px">' + not),
   };
-  ui.querySelectorAll('[data-p]').forEach((b) => b.addEventListener('click', () => P[b.dataset.p]()));
+  document.querySelectorAll('#hud [data-p]').forEach((b) => b.addEventListener('click', () => P[b.dataset.p]()));
+  document.querySelector('[data-k="yakin"]').onclick = yakin; document.querySelector('[data-k="uzak"]').onclick = uzak; document.querySelector('[data-k="kral"]').onclick = kralaGit;
   function binaAc(b) {
     const ad = b.t === 'kale' ? 'Kale' : B[b.t]?.ad || b.t, ac2 = b.t === 'kale' ? 'Krallığın kalbi. Kale büyüdükçe yeni binalar ve askerler açılır.' : B[b.t]?.desc || '';
-    ac(ad, `<div class="bres"><img src="${resim(b.t)}" alt=""><div><b>${ad}</b><br><span class="lv">Seviye ${b.lv || 1}</span><br>${ac2}</div></div>
-      <button class="dug" data-y>Yükselt</button><button class="dug tur" data-g>Yaklaş</button>${not}`);
-    icer.querySelector('[data-y]').onclick = () => { parla(b); kapat(); soyle('Önizleme: yükseltme şimdilik eski oyunda yapılıyor ✨'); };
-    icer.querySelector('[data-g]').onclick = () => { git(b.x, b.z, 18); kapat(); };
+    ac(ad, `<div class="bhead"><img src="${resim(b.t)}" style="object-fit:contain;background:linear-gradient(#e9f4dc,#d7ebc3)"><div><b>${ad}</b><small>Seviye ${b.lv || 1}</small></div></div><p class="desc">${ac2}</p>
+      <button class="btn buyuk" data-y>⬆ Yükselt</button> <button class="btn kucuk2 ikincil" data-g>📍 Yaklaş</button>${not}`);
+    govde.querySelector('[data-y]').onclick = () => { parla(b); kapat(); soyle('Yükseltme şimdilik eski oyunda yapılıyor ✨'); };
+    govde.querySelector('[data-g]').onclick = () => { git(b.x, b.z, 18); kapat(); };
   }
   return { binaAc, soyle };
 }
