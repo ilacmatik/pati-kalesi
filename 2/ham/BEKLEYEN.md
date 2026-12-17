@@ -13,5 +13,5 @@
 | H04 Çit | H04-cit.jpg | Aynalı hâli diğer yön için |
 | T01–T05 Ekinler | T01a-havuc … T05d-cilek (20) | Hazır; tarlaya sıra sıra dizilecek, aşamaya göre değişecek |
 | K01–K10 Mutfak ve zanaat | K01-suthane … K10-iksir | Çoğunun gölgesi sola: kesince aynala |
-| K03 Değirmen | K03-degirmen.jpg | Kanatlar resme gömülü; dönen kanat için kanatsız hâli lazım |
+| K03 Değirmen | K03-degirmen-kanatsiz.jpg (+ K03k-kanat) | Hazır: gövde + dönen kanat |
 | K03k Kanat | K03k-kanat.jpg | Hazır, kodla dönecek |
