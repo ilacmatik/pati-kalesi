@@ -1,16 +1,16 @@
 // Pati Kalesi — oyun döngüsü
 import * as THREE from 'three';
-import * as M from './models.js?v=106';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=106';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=106';
-import { ENEMY, RAID, REGIONS } from './data.js?v=106';
-import { Kingdom } from './kingdom.js?v=106';
-import { Gather } from './gather.js?v=106';
-import { Army } from './army.js?v=106';
-import { Visitors } from './visitors.js?v=106';
-import { Patrol } from './patrol.js?v=106';
-import { Sahne } from './sahne.js?v=106';
-import { Savas2 } from './savas2.js?v=106';
+import * as M from './models.js?v=107';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=107';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=107';
+import { ENEMY, RAID, REGIONS } from './data.js?v=107';
+import { Kingdom } from './kingdom.js?v=107';
+import { Gather } from './gather.js?v=107';
+import { Army } from './army.js?v=107';
+import { Visitors } from './visitors.js?v=107';
+import { Patrol } from './patrol.js?v=107';
+import { Sahne } from './sahne.js?v=107';
+import { Savas2 } from './savas2.js?v=107';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -344,7 +344,7 @@ export class Game {
 
   // ======================================================== fareler
   spawnMouse(kind, side, boss = false) {
-    const st = ENEMY[kind], rig = st.model ? M.buildDog(kind) : st.fly ? M.buildCrow(kind) : st.dig ? M.buildMole() : st.dog ? M.buildDog(kind) : M.buildMouse(kind), p0 = this.paths[side][0];
+    const st = ENEMY[kind], rig = st.siege ? M.buildSiege(kind) : st.model ? M.buildDog(kind) : st.fly ? M.buildCrow(kind) : st.dig ? M.buildMole() : st.dog ? M.buildDog(kind) : M.buildMouse(kind), p0 = this.paths[side][0];
     rig.root.position.set(p0.x + rnd(-.8, .8), 0, p0.z + rnd(-.8, .8)); this.scene.add(rig.root);
     const hp = Math.round((boss ? 1000 : st.hp) * (1 + Math.min(this.raid?.n || 0, 20) * .04) * (1 + .12 * Math.max(0, (this.eco?.w.castle || 1) - 3)) * (this.eco?.zor || 1));
     const m = Object.assign(rig, {
@@ -407,6 +407,8 @@ export class Game {
       m.poke = Math.max(0, m.poke - dt);
       const pk = m.poke > 0 ? Math.sin((1 - m.poke / .25) * Math.PI) : 0;
       m.armR.position.z = .05 + pk * .3; m.armR.rotation.x = -pk * .4;
+      if (m.siege) { m.legs[0].rotation.x = m.legs[1].rotation.x = m.walk * 4; m.body.rotation.z = Math.sin(w) * .02 * a; m.body.position.y = 0; m.armR.position.z = 0;
+        if (m.kind === 'mancinik') m.armR.rotation.x = -.55 + pk * 1.9; else m.body.position.z = pk * .35; }
       m.flash = Math.max(0, m.flash - dt); m.mat.emissiveIntensity = m.flash > 0 ? .9 * Math.min(1, m.flash / .05) : 0;
       m.squash = Math.max(0, m.squash - dt);
       const q = m.squash / .18, s0 = m.s0;

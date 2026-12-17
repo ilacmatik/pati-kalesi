@@ -1,10 +1,10 @@
 // Pati Kalesi — devriye kedileri (görsel), esir patronun zindana götürülmesi ve zindan nöbetçileri.
 // Game sınıfına karıştırılır. Ekonomiye etkisi yok; amaç haritada hareket.
 import * as THREE from 'three';
-import { merge, P, S, C, mesh, vcMat } from './models.js?v=106';
-import { buildSoldier } from './army.js?v=106';
-import { ENEMY, SLOTS } from './data.js?v=106';
-import * as M from './models.js?v=106';
+import { merge, P, S, C, mesh, vcMat } from './models.js?v=107';
+import { buildSoldier } from './army.js?v=107';
+import { ENEMY, SLOTS } from './data.js?v=107';
+import * as M from './models.js?v=107';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -123,7 +123,7 @@ export const Patrol = {
   esirGotur(kind, from) {
     const P0 = this.zindanPos(); if (!P0) return;
     this.nobet.forEach((c) => this.scene.remove(c.root)); this.nobet = [];
-    const st = ENEMY[kind], rig = st.model ? M.buildDog(kind) : st.fly ? M.buildCrow(kind) : st.dig ? M.buildMole() : st.dog ? M.buildDog(kind) : M.buildMouse(kind);
+    const st = ENEMY[kind], rig = st.siege ? M.buildSiege(kind) : st.model ? M.buildDog(kind) : st.fly ? M.buildCrow(kind) : st.dig ? M.buildMole() : st.dog ? M.buildDog(kind) : M.buildMouse(kind);
     const s0 = Math.min(1.6, (st.scale || 1) * .8); rig.root.scale.setScalar(s0); rig.root.position.set(from.x, 0, from.z); this.scene.add(rig.root);
     rig.root.traverse((o) => { if (o.material && !o.material._gri) { o.material = o.material.clone(); o.material.color?.multiplyScalar?.(.75); o.material._gri = 1; } });
     // ip: patronun boynunda kahverengi halka

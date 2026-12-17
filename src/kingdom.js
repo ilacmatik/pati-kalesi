@@ -1,14 +1,14 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=106';
-import { B, SLOTS, slotXZ, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=106';
-import { LV, castleName, castleImg, era } from './levels.js?v=106';
-import { ERAS } from './data.js?v=106';
-import { Economy, newWorld, fmtTime } from './economy.js?v=106';
-import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=106';
-import { LEVELS, GATE_HALF } from './world.js?v=106';
-import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=106';
+import * as M from './models.js?v=107';
+import { B, SLOTS, slotXZ, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=107';
+import { LV, castleName, castleImg, era } from './levels.js?v=107';
+import { ERAS } from './data.js?v=107';
+import { Economy, newWorld, fmtTime } from './economy.js?v=107';
+import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=107';
+import { LEVELS, GATE_HALF } from './world.js?v=107';
+import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=107';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -94,7 +94,7 @@ export const Kingdom = {
   // düşman modelleri ve efektler ilk görünüşte takılmasın diye önceden hazırlanır
   warmUp() {
     const tmp = [];
-    for (const k of Object.keys(ENEMY)) { const E = ENEMY[k], r = E.model ? M.buildDog(k) : E.fly ? M.buildCrow(k) : E.dig ? M.buildMole() : E.dog ? M.buildDog(k) : M.buildMouse(k); r.root.position.set(this.camTarget.x, 0, this.camTarget.z); this.scene.add(r.root); tmp.push(r.root); }
+    for (const k of Object.keys(ENEMY)) { const E = ENEMY[k], r = E.siege ? M.buildSiege(k) : E.model ? M.buildDog(k) : E.fly ? M.buildCrow(k) : E.dig ? M.buildMole() : E.dog ? M.buildDog(k) : M.buildMouse(k); r.root.position.set(this.camTarget.x, 0, this.camTarget.z); this.scene.add(r.root); tmp.push(r.root); }
     try { this.renderer.compile(this.scene, this.camera); this.renderer.render(this.scene, this.camera); } catch (e) { /* önemsiz */ }
     for (const o of tmp) this.scene.remove(o);
   },

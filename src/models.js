@@ -418,6 +418,56 @@ export function buildCrow(kind = 'kuzgun') {
 }
 // Köstebek: kazıcı hırsız (madenci kask + fener, kocaman pençeler)
 let moleGeo = null;
+// Kuşatma araçları (Koçbaşı, Mancınık): fareler değil, tekerlekli ahşap makineler. Flow resimleriyle aynı tasarım.
+const siegeGeos = {};
+export function buildSiege(kind) {
+  const W = 0x8a5a32, WL = 0xb07a45, WD = 0x5e3a1e, IR = 0x6b6f78, RP = 0xc9a66b, MG = 0x9aa0a6, MP = 0xff9fb0;
+  if (!siegeGeos[kind]) {
+    const p = [];
+    // şasi ve iki dingil
+    p.push(P(B(.95, .14, 1.7), W, [0, .42, 0]), P(B(.12, .12, 1.8), WD, [.42, .36, 0]), P(B(.12, .12, 1.8), WD, [-.42, .36, 0]));
+    for (const z of [-.55, .55]) p.push(P(C(.05, .05, 1.15, 8), WD, [0, .3, z], [0, 0, Math.PI / 2]));
+    // fare sürücü kafaları
+    const fare = (x, y, z) => { p.push(P(S(.14, 10, 8), MG, [x, y, z]), P(S(.07, 8, 6), MG, [x + .1, y + .1, z], [0, 0, 0], [1, 1, .5]), P(S(.07, 8, 6), MG, [x - .1, y + .1, z], [0, 0, 0], [1, 1, .5]),
+      P(S(.03, 6, 4), MP, [x, y - .01, z + .14]), P(S(.022, 6, 4), 0x111111, [x + .05, y + .04, z + .11]), P(S(.022, 6, 4), 0x111111, [x - .05, y + .04, z + .11])); };
+    if (kind === 'koc') {
+      // eğimli ahşap çatı
+      for (const sx of [1, -1]) p.push(P(B(.62, .07, 1.6), WL, [sx * .27, 1.18, -.05], [0, 0, -sx * .62]));
+      p.push(P(B(.08, .1, 1.62), WD, [0, 1.38, -.05]));
+      for (const x of [.42, -.42]) for (const z of [-.68, .58]) p.push(P(B(.09, .78, .09), WD, [x, .82, z]));
+      // asılı kütük ve koç başı
+      p.push(P(C(.15, .15, 1.9, 10), 0x7a5230, [0, .78, .15], [Math.PI / 2, 0, 0]));
+      for (const z of [-.45, .45]) p.push(P(C(.012, .012, .4, 4), RP, [0, 1.0, z]));
+      p.push(P(S(.21, 12, 10), IR, [0, .78, 1.12], [0, 0, 0], [1, 1, 1.1]), P(K(.15, .2, 10), IR, [0, .78, 1.34], [Math.PI / 2, 0, 0]));
+      for (const sx of [1, -1]) p.push(P(T(.12, .04, 6, 12, Math.PI * 1.3), 0xd8c9a8, [sx * .17, .86, 1.08], [0, sx * Math.PI / 2, 0]));
+      // kirli gri bayrak
+      p.push(P(C(.02, .02, .7, 5), WD, [.3, 1.6, -.7]), P(B(.02, .26, .36), 0x8e8a80, [.3, 1.8, -.52]));
+      fare(.2, .66, -.55); fare(-.22, .66, -.35);
+    } else {
+      // mancınık: iki yan dikme, kol, kepçede taş, karşı ağırlık
+      for (const sx of [.32, -.32]) p.push(P(B(.1, .9, .1), WD, [sx, .9, .1], [-.25, 0, 0]), P(B(.1, .7, .1), WD, [sx, .8, -.35], [.35, 0, 0]));
+      p.push(P(C(.05, .05, .8, 8), IR, [0, 1.28, 0], [0, 0, Math.PI / 2]));
+      p.push(P(B(.3, .3, .3), 0x4a4a52, [0, .72, -.2]));
+      for (const sx of [1, -1]) p.push(P(T(.06, .02, 5, 10), RP, [sx * .32, 1.0, .05], [Math.PI / 2, 0, 0]));
+      p.push(P(C(.03, .03, .9, 5), WD, [.38, 1.25, -.75]), P(B(.02, .24, .34), 0x8e8a80, [.38, 1.5, -.58]));
+      fare(.28, .66, .62);
+    }
+    const geo = merge(p);
+    const wheel = merge([P(C(.27, .27, .1, 14), WD, [0, 0, 0], [0, 0, Math.PI / 2]), P(T(.27, .035, 5, 16), IR, [0, 0, 0], [0, Math.PI / 2, 0]),
+      P(B(.11, .48, .05), WL, [0, 0, 0]), P(B(.11, .05, .48), WL, [0, 0, 0]), P(C(.07, .07, .14, 8), IR, [0, 0, 0], [0, 0, Math.PI / 2])]);
+    const arm = kind === 'mancinik' ? merge([P(B(.1, .1, 1.45), W, [0, 0, .45]), P(C(.16, .12, .12, 10, false), WD, [0, .05, 1.15]), P(S(.13, 10, 8), 0x9a9a9a, [0, .16, 1.15])]) : merge([P(S(.01, 4, 3), W)]);
+    siegeGeos[kind] = { geo, wheel, arm };
+  }
+  const g = siegeGeos[kind], mat = vcMat({ emissive: 0xffffff, emissiveIntensity: 0 });
+  const root = grp(), body = grp(); root.add(body); body.add(mesh(g.geo, mat));
+  const legs = [];
+  for (const z of [-.55, .55]) { const pv = grp(0, .3, z); for (const x of [.6, -.6]) { const w = mesh(g.wheel, mat); w.position.x = x; pv.add(w); } root.add(pv); legs.push(pv); }
+  const armR = grp(0, 1.28, 0); armR.add(mesh(g.arm, mat)); armR.rotation.x = kind === 'mancinik' ? -.55 : 0; body.add(armR);
+  const armL = grp(); body.add(armL);
+  const shadow = blobShadow(.95); root.add(shadow);
+  return { root, body, legs, armR, armL, mat, shadow, siege: true };
+}
+
 export function buildMole() {
   if (!moleGeo) {
     const br = 0x6b4a33, brL = 0xb58a66;
