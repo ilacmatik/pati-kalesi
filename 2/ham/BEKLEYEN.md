@@ -19,4 +19,4 @@
 | V08–V10 Sur, köşe kulesi, kapı | V08-sur, V09-kose-kule, V10-kapi | Duvar parça parça dizilecek |
 | V11–V20 Köy binaları | V11-kedievi … V20-anit | V11 altında beyaz kaide var (kesince temizle); V14 bankada $ işareti var |
 | V21 Salon | V21-salon.jpg | Hazır |
-| 5. parti (gelenler) | M01-kule, D06–D21, N01–N03 | D-karakterlerin çoğu sağa bakıyor (doğru). Kalan: M02–M10, A01–A07, D01–D05 |
+| 5. parti | M01, M03–M10, A01–A07, D01–D21, N01–N03 | Kalan: M02 Kışla |
