@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#3b2a17">
+<title>Pati Kalesi 2 – Önizleme</title>
+<script type="importmap">{ "imports": { "three": "../lib/three.module.min.js" } }</script>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #5e8f3a; font-family: Poppins, system-ui, sans-serif; touch-action: none; }
+  canvas { display: block; width: 100%; height: 100%; }
+  #bant { position: fixed; left: 8px; right: 8px; top: calc(env(safe-area-inset-top) + 8px); display: flex; gap: 8px; align-items: center; pointer-events: none; }
+  #bant > * { pointer-events: auto; }
+  .kutu { background: rgba(52, 32, 14, .86); color: #fff3cf; border: 2px solid #f2c14e; border-radius: 14px; padding: 6px 12px; font-weight: 800; font-size: 13px; box-shadow: 0 3px 8px rgba(0, 0, 0, .35); }
+  #asama { flex: 1; }
+  #asama small { display: block; font-weight: 600; font-size: 11.5px; color: #f6deb0; margin-top: 2px; }
+  a.kutu { text-decoration: none; white-space: nowrap; }
+  #liste { position: fixed; left: 8px; bottom: calc(env(safe-area-inset-bottom) + 10px); max-width: 70vw; font-size: 11.5px; line-height: 1.45; }
+  #liste b { color: #ffd86b; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="bant">
+  <div id="asama" class="kutu">Pati Kalesi 2 · Aşama 1: Zemin<small>Sürükle: gez · iki parmak: yakınlaş</small></div>
+  <a class="kutu" href="../">⬅ Oyuna dön</a>
+</div>
+<div id="liste" class="kutu"></div>
+<script type="module" src="./src/harita.js?v=1"></script>
+</body>
+</html>
