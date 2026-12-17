@@ -1,14 +1,14 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=103';
-import { B, SLOTS, slotXZ, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=103';
-import { LV, castleName, castleImg, era } from './levels.js?v=103';
-import { ERAS } from './data.js?v=103';
-import { Economy, newWorld, fmtTime } from './economy.js?v=103';
-import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=103';
-import { LEVELS, GATE_HALF } from './world.js?v=103';
-import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=103';
+import * as M from './models.js?v=104';
+import { B, SLOTS, slotXZ, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=104';
+import { LV, castleName, castleImg, era } from './levels.js?v=104';
+import { ERAS } from './data.js?v=104';
+import { Economy, newWorld, fmtTime } from './economy.js?v=104';
+import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=104';
+import { LEVELS, GATE_HALF } from './world.js?v=104';
+import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=104';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -208,9 +208,13 @@ export const Kingdom = {
       let fs = 54; x.font = `900 ${fs}px Poppins, Arial, sans-serif`; while (x.measureText(ad).width > 410 && fs > 28) { fs -= 2; x.font = `900 ${fs}px Poppins, Arial, sans-serif`; }
       x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 8; x.strokeStyle = '#3a1e08'; x.strokeText(ad, 256, 60); x.fillStyle = '#fff3cf'; x.fillText(ad, 256, 60);
       const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; T[t] = tx; }
-    m.parent.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m, true), s = BUILD_SIZE[t] || 1.2, w = Math.min(2.2, 1.35 * s), h = w * 112 / 512;
+    m.parent.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m, true), s = BUILD_SIZE[t] || 1.2, w = Math.min(2.4, 1.5 * s), h = w * 112 / 512;
     const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: T[t], transparent: true, toneMapped: false }));
-    p.position.set(0, Math.max(.9, (bb.max.y - m.parent.position.y) * .58), bb.max.z - m.parent.position.z + .08); p.rotation.x = -.12; p.renderOrder = 3; m.add(p);
+    // v104: tabela çatının kameradan görünen yüzüne yaslanır, tam kameraya bakar (kamera yönü sabit)
+    const cd = this.camDir.clone().normalize(), yatay = V(cd.x, 0, cd.z).normalize(), gx = m.parent.position.x, gz = m.parent.position.z;
+    const cx = (bb.min.x + bb.max.x) / 2 - gx, cz = (bb.min.z + bb.max.z) / 2 - gz, yar = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) / 2, tepe = bb.max.y;
+    p.position.set(cx + yatay.x * yar * .32, tepe * .78, cz + yatay.z * yar * .32).addScaledVector(cd, .35);
+    p.quaternion.setFromRotationMatrix(new THREE.Matrix4().lookAt(cd, V(0, 0, 0), V(0, 1, 0))); p.renderOrder = 3; p.material.depthTest = true; m.add(p);
   },
   buildLvTags() {
     this._lvDirty = false;

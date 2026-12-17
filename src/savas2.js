@@ -1,9 +1,9 @@
 // Pati Kalesi — savaş ve ana ekran yenilikleri (Game'e karışır): kahraman aktif yetenekleri, kuşatma makineleri,
 // savunma planı, "Bunu biliyor muydun?" ipuçları, kralın günlüğü kayıtları, mini oyunlar.
 import * as THREE from 'three';
-import { merge, P, S, C, B as BX, mesh, vcMat } from './models.js?v=103';
-import { HEROES, RES, ENEMY } from './data.js?v=103';
-import { fmtTime } from './economy.js?v=103';
+import { merge, P, S, C, B as BX, mesh, vcMat } from './models.js?v=104';
+import { HEROES, RES, ENEMY } from './data.js?v=104';
+import { fmtTime } from './economy.js?v=104';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const MAT = vcMat();
