@@ -1,20 +1,23 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES } from './economy.js?v=102';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=102';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER } from './sezon.js?v=102';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=102';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=102';
-import { YETENEK } from './savas2.js?v=102';
-import { KONULAR, panelKonu } from './kilavuz.js?v=102';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=102';
-import { Save } from './save.js?v=102';
-import { LV, castleName, castleImg } from './levels.js?v=102';
-import { fmtTime } from './economy.js?v=102';
+import { newWorld, CITY_HEROES } from './economy.js?v=103';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=103';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER } from './sezon.js?v=103';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=103';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=103';
+import { YETENEK } from './savas2.js?v=103';
+import { KONULAR, panelKonu } from './kilavuz.js?v=103';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=103';
+import { Save } from './save.js?v=103';
+import { LV, castleName, castleImg } from './levels.js?v=103';
+import { fmtTime } from './economy.js?v=103';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
-export const YENILIK = { id: 'v102', list: [
+export const YENILIK = { id: 'v103', list: [
+  ['🦴', 'Kılçık artık değerli', 'Kılçıklar konserve yerine kılçık ambarına girer (üstte sayacı var). Tezgaha gelince peş peşe hızla boşalır. 6. seviyeden sonra bina yükseltmeleri ve kahraman güçlendirme kılçık ister. Yerde unutulan kılçıklar bir süre sonra kendiliğinden ambara gider, yardımcı kediler 12 kılçık taşır.', ''],
+  ['🪧', 'Bina tabelaları', 'Binaların önünde ahşap isim tabelası var. Süthane, fırın gibi binalarda 1 ürün bile hazırsa baloncuk çıkar; üretim yapmıyorsa "💤 Üretim yok" yazar.', ''],
+  ['🏰', 'Daha heybetli kale', 'Kale daha iri, yumakçı kuleleri daha uzun. Seviye rozetleri sadece yükseltilebilir binalarda görünür.', ''],
   ['🌊', 'Göl ve deniz', 'Su artık dalgalanıyor: göl ortada derin mavi, kenarda turkuaz; kıyısında köpük ve taşlar var. Deniz açığa doğru koyulaşıyor.', ''],
   ['🍎', 'Pazar tezgâhı, çalı ve kayalar', 'Tezgâhta elma, havuç, marul ve ekmek kasaları, terazi ve tabela var. Çalılar daha gür, kayaların üstünde yosun, dibinde çakıl.', ''],
   ['🫧', 'Sade ekran', 'Binaların üstündeki ürün baloncukları artık sadece ambar tam dolunca çıkar. Öncesinde binaya dokunup "Topla" diyebilirsin.', ''],

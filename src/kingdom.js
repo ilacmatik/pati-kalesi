@@ -1,14 +1,14 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=102';
-import { B, SLOTS, slotXZ, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=102';
-import { LV, castleName, castleImg, era } from './levels.js?v=102';
-import { ERAS } from './data.js?v=102';
-import { Economy, newWorld, fmtTime } from './economy.js?v=102';
-import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=102';
-import { LEVELS, GATE_HALF } from './world.js?v=102';
-import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=102';
+import * as M from './models.js?v=103';
+import { B, SLOTS, slotXZ, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=103';
+import { LV, castleName, castleImg, era } from './levels.js?v=103';
+import { ERAS } from './data.js?v=103';
+import { Economy, newWorld, fmtTime } from './economy.js?v=103';
+import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=103';
+import { LEVELS, GATE_HALF } from './world.js?v=103';
+import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=103';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -130,9 +130,11 @@ export const Kingdom = {
     }
     if (this.keepLv !== lv) {
       if (this.keep) { this.scene.remove(this.keep); }
-      this.keep = keepMesh(lv); this.keep.position.set(KEEP.x, 0, KEEP.z); this.keep.rotation.y = Math.PI / 4; this.scene.add(this.keep);
+      // v103: kale daha iri (iç model büyütülür, dış grup büyüme animasyonu için)
+      { const km = keepMesh(lv); km.scale.setScalar((this.eco?.w.castle || 1) >= 4 ? 1.55 : 1.3); this.keep = new THREE.Group(); this.keep.add(km); }
+      this.keep.position.set(KEEP.x, 0, KEEP.z); this.keep.rotation.y = Math.PI / 4; this.scene.add(this.keep);
       if (!this.keepGround) { this.keepGround = groundPatch('suthane', 1.7); this.keepGround.position.set(KEEP.x, 0, KEEP.z); this.scene.add(this.keepGround); }
-      if (!this._keepCol) { this._keepCol = { x: KEEP.x, z: KEEP.z, r: 1.45 }; this.world.colliders.push(this._keepCol); }
+      if (!this._keepCol) { this._keepCol = { x: KEEP.x, z: KEEP.z, r: 2.2 }; this.world.colliders.push(this._keepCol); }
       this.keepLv = lv; if (!this.raid || this.raid.state !== 'raid') { this.hpMax = this.gateHpMax(); this.hp = this.hpMax; }
       if (!instant) { this.keep.scale.set(1, .01, 1); this.grow(this.keep, .6); }
       this.eraDecor(lv);
@@ -183,6 +185,7 @@ export const Kingdom = {
     } else {
       if (b.lv >= 1) {
         const m = (spr && spriteMesh(t, b.lv)) || buildingMesh(t, b.lv); g.add(m); r.mesh = m;
+        if (!spr && !['kedievi', 'kule', 'tarla', 'liman', 'balikci'].includes(t)) this.tabelaEkle(m, t);
         if (!instant) { m.scale.set(1, .01, 1); this.grow(m, .05); }
       }
       if (b.until) { const sc = scaffold(BUILD_SIZE[t] || 1.2); g.add(sc); r.scaf = sc; if (!instant) { sc.scale.set(1, .01, 1); this.grow(sc); } }
@@ -194,10 +197,26 @@ export const Kingdom = {
   },
   // binaların önünde, zeminde seviye rozetleri
   // binanın kameraya bakan köşesinde, kameraya dönük rozet
+  // v103: binanın önüne ahşap isim tabelası (tür başına bir doku, paylaşılır)
+  tabelaEkle(m, t) {
+    const T = (this._tabelaDoku ??= {});
+    if (!T[t]) { const c = document.createElement('canvas'); c.width = 512; c.height = 112; const x = c.getContext('2d'), ad = B[t].ad;
+      const yol = (r) => { x.beginPath(); x.moveTo(r, 6); x.arcTo(506, 6, 506, 106, r); x.arcTo(506, 106, 6, 106, r); x.arcTo(6, 106, 6, 6, r); x.arcTo(6, 6, 506, 6, r); x.closePath(); };
+      const gr = x.createLinearGradient(0, 0, 0, 112); gr.addColorStop(0, '#b47a42'); gr.addColorStop(1, '#7a4a22'); yol(22); x.fillStyle = gr; x.fill(); x.lineWidth = 8; x.strokeStyle = '#4a2a10'; x.stroke();
+      x.strokeStyle = 'rgba(255,230,180,.18)'; x.lineWidth = 2; for (let i = 0; i < 4; i++) { x.beginPath(); x.moveTo(20, 30 + i * 18); x.bezierCurveTo(180, 24 + i * 18, 330, 38 + i * 18, 492, 30 + i * 18); x.stroke(); }
+      x.fillStyle = '#e8c070'; for (const px of [28, 484]) { x.beginPath(); x.arc(px, 56, 7, 0, 6.28); x.fill(); }
+      let fs = 54; x.font = `900 ${fs}px Poppins, Arial, sans-serif`; while (x.measureText(ad).width > 410 && fs > 28) { fs -= 2; x.font = `900 ${fs}px Poppins, Arial, sans-serif`; }
+      x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 8; x.strokeStyle = '#3a1e08'; x.strokeText(ad, 256, 60); x.fillStyle = '#fff3cf'; x.fillText(ad, 256, 60);
+      const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; T[t] = tx; }
+    m.parent.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m, true), s = BUILD_SIZE[t] || 1.2, w = Math.min(2.2, 1.35 * s), h = w * 112 / 512;
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: T[t], transparent: true, toneMapped: false }));
+    p.position.set(0, Math.max(.9, (bb.max.y - m.parent.position.y) * .58), bb.max.z - m.parent.position.z + .08); p.rotation.x = -.12; p.renderOrder = 3; m.add(p);
+  },
   buildLvTags() {
     this._lvDirty = false;
     if (this.lvTags) { this.scene.remove(this.lvTags); this.lvTags.geometry.dispose(); this.lvTags = null; }
-    const list = [...this.bm.values()].filter((r) => r.lv >= 1 && r.t !== 'kule' && r.pos && !r.site);
+    // v103: kalabalık olmasın: seviye rozeti sadece yükseltilebilir binalarda çıkar
+    const list = [...this.bm.values()].filter((r) => r.lv >= 1 && r.t !== 'kule' && r.pos && !r.site && this._upSet?.has(r.id));
     if (!list.length) return;
     const f = this.camDir.clone().normalize().negate(), R = f.clone().cross(V(0, 1, 0)).normalize(), U = R.clone().cross(f).normalize(), h = .62;
     const pos = [], uv = [], idx = [];
@@ -460,9 +479,10 @@ export const Kingdom = {
         else if (st >= 1) {
           const k = b.bag ? Object.keys(b.bag).find((q) => b.bag[q] >= 1) : d.prod?.res;
           if (eco.res[k] >= eco.capOf(k)) { html = `<img src="${RES[k].img}"><b>Dolu</b>`; cls = 'uyari depodolu'; }
-          // v101: kalabalık olmasın: baloncuk sadece bina ambarı tam dolunca çıkar; öncesinde binaya girip "Topla" denir
-          else if (st >= eco.bufCap(b)) { html = `<img src="${RES[k].img}"><b>${st}</b>`; cls = 'hazir dolu'; }
-        } else if (d.worker && !(b.w > 0)) { html = '<img src="img/i-isci.png"><b>İşçi yok</b>'; cls = 'uyari'; }
+          // v101: hammadde binalarında baloncuk sadece ambar dolunca; v103: işleme binalarında (süthane, fırın…) 1 ürün bile hazırsa
+          else if (d.craft || st >= eco.bufCap(b)) { html = `<img src="${RES[k].img}"><b>${st}</b>`; cls = st >= eco.bufCap(b) ? 'hazir dolu' : 'hazir'; }
+        }
+        else if (d.craft && !(b.q && b.q.length) && b.w > 0) { html = '<b>💤</b><span>Üretim yok</span>'; cls = 'bosta'; } else if (d.worker && !(b.w > 0)) { html = '<img src="img/i-isci.png"><b>İşçi yok</b>'; cls = 'uyari'; }
         else if (d.market && b.cart) { html = `<img src="img/r-saat.png"><span>${fmtTime((b.cart.until - now) / 1000)}</span>`; }
         else if (d.market && eco.cartLoad()?.value) { html = '<b>🐴 Gönder</b>'; cls = 'hazir'; }
       }
@@ -573,15 +593,12 @@ export const Kingdom = {
       this.animCat(h, dt, sp / 3.2);
       if (h.state === 'seek' && Math.hypot(dest.x - h.pos.x, dest.z - h.pos.z) < .5) {
         const i = this.drops.indexOf(h.tgt); if (i >= 0) { this.drops.splice(i, 1); h.load.push(h.tgt.mesh); h.tgt.mesh.scale.setScalar(1.0); this.sfx.play('pickup', .05); }
-        h.tgt = null; h.state = h.load.length >= 4 ? 'deliver' : 'seek';
+        h.tgt = null; h.state = h.load.length >= 12 ? 'deliver' : 'seek'; // v103: yardımcılar sırtında 12 kılçık taşır
       }
       if (h.state === 'deliver' && Math.hypot(DEPOSIT.x - h.pos.x, DEPOSIT.z - h.pos.z) < .8) {
-        while (h.load.length && this.pile.length + this.flyingTo('pile') < 16) {
-          const m = h.load.pop(), idx = this.pile.length + this.flyingTo('pile');
-          const to = V(-4.2 + rnd(-.15, .15), .84 + Math.floor(idx / 2) * .06, 4.4 + (idx % 2 ? .35 : -.35));
-          this.fly(m, m.position.clone(), to, .25, .7, () => { this.pile.push(m); m.rotation.set(0, Math.PI / 2, 0); this.sfx.play('drop', .05); }, 'pile');
-          this.delivered++;
-        }
+        let k = 0;
+        while (h.load.length) { const m = h.load.pop(), to = V(-4.2 + rnd(-.15, .15), .95, 4.4 + rnd(-.3, .3));
+          this.fly(m, m.position.clone(), to, .2 + k * .03, .7, () => { this.scene.remove(m); this.eco.add('kilcik', 1); this.sfx.play('drop', .05); this.hud(); }, 'pile'); k++; this.delivered++; }
         h.state = 'idle';
       }
       h.load.forEach((m, i) => { m.position.set(h.pos.x - Math.sin(h.yaw) * .25, .55 + i * .08, h.pos.z - Math.cos(h.yaw) * .25); m.rotation.y = h.yaw + Math.PI / 2; });

@@ -1,5 +1,5 @@
 // Pati Kalesi — sonsuz seviye formülleri. Tablolardaki ilk seviyeler elle ayarlı, sonrası formülle büyür.
-import { B, STORE_CAP, CASTLE, ERAS, ROTATE_REQ, MAX_LV, MAX_CASTLE } from './data.js?v=102';
+import { B, STORE_CAP, CASTLE, ERAS, ROTATE_REQ, MAX_LV, MAX_CASTLE } from './data.js?v=103';
 
 const grow = (arr, i, mul) => (i < arr.length ? arr[i] : Math.round(arr[arr.length - 1] * Math.pow(mul, i - arr.length + 1)));
 const r5 = (v) => (v < 50 ? Math.round(v) : Math.round(v / 5) * 5);
@@ -26,6 +26,7 @@ export const LV = {
     const base = a[a.length - 1], k0 = n - a.length, k = n <= 30 ? k0 : (30 - a.length) + (n - 30) * .4, cost = {};
     for (const [r, v] of Object.entries(base.cost)) cost[r] = r5(v * Math.pow(r === 'konserve' ? 1.4 : 1.36, k));
     if (n >= 5 && !cost.demir && t !== 'demir') cost.demir = r5(8 * Math.pow(1.3, n - 5));
+    if (n >= 6) cost.kilcik = r5(3 * Math.pow(n - 5, 1.3)); // v103: kılçık sadece savaştan gelir
     if (n >= 36 && t !== 'gozlem') cost.yildiz = r5(5 * Math.pow(1.15, n - 36));
     return { cost, time: Math.min(8 * 3600, Math.round(base.time * Math.pow(1.28, k0))), castle: Math.max(base.castle || 1, n - 2) };
   },

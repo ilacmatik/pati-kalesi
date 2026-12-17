@@ -1,12 +1,12 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=102';
-import { LV, castleName, castleStep, maxKule } from './levels.js?v=102';
-import { Extras } from './extras.js?v=102';
-import { Yenilik } from './yenilik.js?v=102';
-import { Ekonomi2 } from './ekonomi2.js?v=102';
-import { Sezon } from './sezon.js?v=102';
-import { Binalar2 } from './binalar2.js?v=102';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=103';
+import { LV, castleName, castleStep, maxKule } from './levels.js?v=103';
+import { Extras } from './extras.js?v=103';
+import { Yenilik } from './yenilik.js?v=103';
+import { Ekonomi2 } from './ekonomi2.js?v=103';
+import { Sezon } from './sezon.js?v=103';
+import { Binalar2 } from './binalar2.js?v=103';
 
 const STAR_NEED_1 = 10;
 const OFFLINE_MAX = 8 * 3600e3;
@@ -24,7 +24,7 @@ export function newWorld(now) {
 }
 
 export const CITY_HEROES = ['pamuk', 'golge', 'tekboynuz'];
-export const CAPM = { bal: .6, uzum: .8, pekmez: .3, lokum: .25, sofra: .15, odun: 1.5, tas: 1.5, demir: .6, havuc: 1, marul: 1, balik: 1, sut: .8, peynir: .5, yogurt: .5, kek: .3, borek: .3, kristal: .3, et: .8, bugday: 1, misir: 1, cilek: .8, ekmek: .5, pasta: .25, yildiz: .2, un: .8, yumurta: 1, cay: 1, elma: 1, recel: .3, simit: .3, kalas: 1, tugla: 1, celik: .4 };
+export const CAPM = { bal: .6, uzum: .8, pekmez: .3, lokum: .25, sofra: .15, odun: 1.5, tas: 1.5, demir: .6, havuc: 1, marul: 1, balik: 1, sut: .8, peynir: .5, yogurt: .5, kek: .3, borek: .3, kristal: .3, et: .8, bugday: 1, misir: 1, cilek: .8, ekmek: .5, pasta: .25, yildiz: .2, kilcik: 1, un: .8, yumurta: 1, cay: 1, elma: 1, recel: .3, simit: .3, kalas: 1, tugla: 1, celik: .4 };
 export class Economy {
   constructor(world, now = Date.now()) {
     this.w = world || newWorld(now);
@@ -653,7 +653,7 @@ export class Economy {
     const l = this.heroLv(id), H = HEROES[id];
     if (!l) return H.cost || {};
     const r = (v) => Math.round(v / 5) * 5 || 5;
-    return { konserve: r(300 * Math.pow(1.35, l)), [H.up]: Math.round((H.up === 'demir' ? 6 : 8) * Math.pow(1.3, l)) };
+    return { konserve: r(300 * Math.pow(1.35, l)), [H.up]: Math.round((H.up === 'demir' ? 6 : 8) * Math.pow(1.3, l)), ...(l >= 2 ? { kilcik: r(10 * Math.pow(1.3, l)) } : {}) };
   }
   canHero(id) {
     if (!this.lvOf('salon')) return { ok: false, why: 'Önce Kahramanlar Salonu kur' };

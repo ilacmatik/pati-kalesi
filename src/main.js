@@ -1,14 +1,14 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=102';
-import { Panels, YENILIK } from './panels.js?v=102';
-import { RAID, ENEMY, UNITS } from './data.js?v=102';
-import { castleName } from './levels.js?v=102';
-import { fmtTime } from './economy.js?v=102';
-import { Sfx } from './audio.js?v=102';
-import { Save } from './save.js?v=102';
-import { startOnline } from './online.js?v=102';
+import { Game } from './game.js?v=103';
+import { Panels, YENILIK } from './panels.js?v=103';
+import { RAID, ENEMY, UNITS } from './data.js?v=103';
+import { castleName } from './levels.js?v=103';
+import { fmtTime } from './economy.js?v=103';
+import { Sfx } from './audio.js?v=103';
+import { Save } from './save.js?v=103';
+import { startOnline } from './online.js?v=103';
 
-export const SURUM = 'v102'; window.PK_SURUM = SURUM;
+export const SURUM = 'v103'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -206,8 +206,8 @@ function startTutor(name, devam) {
     { img: 'saskin', t: 'İnşaat sürüyor. Bu arada ağaçlara yürü: ben de keserim! Kayalardan taş, gölden balık da toplarım. Biriken odunu kampın baloncuğundan da alabilirsin.', until: () => e().res.odun > 15 },
     { img: 'mutlu', t: 'Şimdi bir Kedi Evi kur. Her ev 3 işçi kedi getirir; işçisi olmayan bina çalışmaz. Alttaki görev şeridi sıradaki hedefi ve ödülünü gösterir.', until: () => e().list('kedievi').length > 0, glow: 'a-insa' },
     { img: 'kararli', t: 'Fareler ara ara saldırır. Üstteki sayaç ne zaman geleceğini, kırmızı ok yönünü gösterir. İşte ilk saldırı! Yanlarına git, kılıcımı kendim sallarım.', until: () => g.kills >= 1 || tecrubeli(), go: true },
-    { img: 'mutlu', t: 'Düşen kılçıkları topla, tezgahın önündeki yeşil kareye bırak. Yavru kediler konserve öder.', until: () => g.delivered >= 1 || tecrubeli() },
-    { img: 'saskin', t: 'Sarı karedeki konserveleri al! Konserve, odun ve taşla her şeyi kurarsın.', until: () => g.coinsTaken >= 1 || tecrubeli() },
+    { img: 'mutlu', t: 'Düşen kılçıkları topla, tezgahın önündeki yeşil kareye bas. Kılçıklar peş peşe ambara girer! Kılçık sadece savaştan gelir; bina yükseltmeleri ve kahramanlar ister.', until: () => g.delivered >= 1 || tecrubeli() },
+    { img: 'saskin', t: 'Üstteki kılçık sayacı ambardakini, yanındaki küçük sayı sırtındakini gösterir. Konserveyi pazarda ürün satarak kazanırsın.', tap: true },
     { img: 'mutlu', t: 'Şimdi yiyecek zamanı! İnşa › Gıda & Mutfak\'tan bir Tarla kur. Tarlaya dokunup havuç ya da marul ekebilirsin; çiftçi kedi kendisi hasat eder.', until: () => e().list('tarla').length > 0, glow: 'a-insa' },
     { img: 'kararli', t: 'Ürünler depoya gider. Depo dolunca üretim durur! Alttaki Depo düğmesinden depoya bak, Depo binasına dokunup yükselt.', until: () => (e().depoLv || 1) >= 2, glow: 'a-depo' },
     { img: 'mutlu', t: 'Fazla ürünü paraya çevirmek için Pazar kur (İnşa › Köy & Ticaret). At arabası ürünleri pazara götürüp konserveyle döner.', until: () => e().list('pazar').length > 0, glow: 'a-insa' },

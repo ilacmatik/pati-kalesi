@@ -1,16 +1,16 @@
 // Pati Kalesi — oyun döngüsü
 import * as THREE from 'three';
-import * as M from './models.js?v=102';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=102';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=102';
-import { ENEMY, RAID, REGIONS } from './data.js?v=102';
-import { Kingdom } from './kingdom.js?v=102';
-import { Gather } from './gather.js?v=102';
-import { Army } from './army.js?v=102';
-import { Visitors } from './visitors.js?v=102';
-import { Patrol } from './patrol.js?v=102';
-import { Sahne } from './sahne.js?v=102';
-import { Savas2 } from './savas2.js?v=102';
+import * as M from './models.js?v=103';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=103';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=103';
+import { ENEMY, RAID, REGIONS } from './data.js?v=103';
+import { Kingdom } from './kingdom.js?v=103';
+import { Gather } from './gather.js?v=103';
+import { Army } from './army.js?v=103';
+import { Visitors } from './visitors.js?v=103';
+import { Patrol } from './patrol.js?v=103';
+import { Sahne } from './sahne.js?v=103';
+import { Savas2 } from './savas2.js?v=103';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -515,7 +515,7 @@ export class Game {
   // ======================================================== kuleler
   buildTower(xz, instant = false) {
     const [x, z] = xz, tree = M.buildCatTree(); tree.position.set(x, 0, z); tree.scale.set(1, .001, 1); tree.castShadow = true; this.scene.add(tree);
-    const cat = M.buildYumakci(); cat.root.position.set(x, 2.07, z); cat.root.scale.setScalar(.001); this.scene.add(cat.root); cat.shadow.visible = false;
+    const cat = M.buildYumakci(); cat.root.position.set(x, 2.07 * 1.4, z); cat.root.scale.setScalar(.001); this.scene.add(cat.root); cat.shadow.visible = false;
     cat.arms[0].rotation.order = 'YXZ';
     const t = { pos: V(x, 0, z), tree, cat, cd: 1, th: -1, grow: instant ? 5 : 0, yaw: Math.PI };
     this.towers.push(t); this.world.colliders.push({ x, z, r: .72 }); this.built++;
@@ -530,9 +530,9 @@ export class Game {
     for (const t of this.towers) {
       t.grow += dt;
       const e = elastic(Math.min(1, t.grow / .5));
-      t.tree.scale.set(1, Math.max(.001, e), 1);
+      const KH = 1.4; t.tree.scale.set(1, Math.max(.001, e) * KH, 1); // v103: kuleler daha uzun
       const k2 = clamp((t.grow - .45) / .35, 0, 1);
-      t.cat.root.scale.setScalar(Math.max(.001, elastic(k2) * .85)); t.cat.root.position.y = 2.07 * e;
+      t.cat.root.scale.setScalar(Math.max(.001, elastic(k2) * .85)); t.cat.root.position.y = 2.07 * e * KH;
       if (k2 < 1) continue;
       let best = null, bd = TOWER.range * this.kuleMenzil();
       for (const m of this.mice) { if (!this.canHit(m, false, 'kule')) continue; const d = Math.hypot(m.pos.x - t.pos.x, m.pos.z - t.pos.z); if (d < bd) { bd = d; best = m; } }
@@ -594,6 +594,10 @@ export class Game {
       if (d.state === 'air') {
         d.v.y -= 16 * dt; p.addScaledVector(d.v, dt); d.mesh.rotation.y += d.spin * dt;
         if (p.y < .12) { p.y = .12; if (d.v.y < -2) { d.v.y *= -.38; d.v.x *= .6; d.v.z *= .6; } else { d.state = 'rest'; d.v.set(0, 0, 0); this.placeDrop(d); } }
+      } else if (d.t > 90 && !d.claim) { // v103: uzun süre alınmayan kılçık kendiliğinden ambara gider
+        this.drops.splice(i, 1); this.sparks.emit(V(p.x, .4, p.z), { count: 6, color: 0xfff4c0, speed: 1.2, life: .5, size: .14, gravity: -2 });
+        this.fly(d.mesh, p.clone(), V(-4.2, 1, 4.4), .9, .6, () => { this.scene.remove(d.mesh); this.eco?.add('kilcik', 1); this.hud(); }, 'pile');
+        continue;
       } else {
         p.y = .14 + Math.sin(this.time * 4 + i) * .05; d.mesh.rotation.y += dt * 1.6;
         if (Math.random() < dt * 1.2) this.sparks.emit(V(p.x, .35, p.z), { count: 1, color: 0xfff4c0, speed: .4, life: .5, size: .12, gravity: -1 });
@@ -665,13 +669,15 @@ export class Game {
     this.depositMesh.scale.setScalar(onDep ? 1.06 + Math.sin(this.time * 12) * .03 : 1);
     this.coinMesh.scale.setScalar(onCoin ? 1.06 + Math.sin(this.time * 12) * .03 : (this.coinPile.length ? 1 + Math.sin(this.time * 5) * .03 : 1));
     this.depT = (this.depT ?? 0) - dt; this.colT = (this.colT ?? 0) - dt;
-    if (onDep && this.stack.length && this.depT <= 0 && this.pile.length + this.flyingTo('pile') < 16) {
-      this.depT = .085;
-      const m = this.stack.pop(), idx = this.pile.length + this.flyingTo('pile');
-      const to = V(PILE.x + rnd(-.15, .15), PILE.y + Math.floor(idx / 2) * .06, PILE.z + (idx % 2 ? .35 : -.35) + rnd(-.08, .08));
-      this.fly(m, m.position.clone(), to, .22, .8, () => { this.pile.push(m); m.rotation.set(0, Math.PI / 2 + rnd(-.3, .3), 0); this.sfx.play('drop'); }, 'pile');
+    // v103: kılçıklar tezgaha peş peşe hızla uçar ve kılçık ambarına girer (konserve yerine)
+    if (onDep && this.stack.length && this.depT <= 0) {
+      this.depT = .045;
+      const m = this.stack.pop(), to = V(PILE.x + rnd(-.15, .15), PILE.y + .1, PILE.z + rnd(-.3, .3));
+      this.fly(m, m.position.clone(), to, .16, .7, () => { this.scene.remove(m); this.eco?.add('kilcik', 1); this.sfx.play('coin'); this.hud(true); }, 'pile');
       this.delivered++; this.hud();
+      if (!this.stack.length) this.floaters.spawn(`+${this.delivered - (this._depBas ?? 0)} kılçık ambara`, V(DEPOSIT.x, 1.6, DEPOSIT.z), 'gain', { life: 1.4, rise: 50 });
     }
+    if (!onDep) this._depBas = this.delivered;
     if (onCoin && this.coinPile.length && this.colT <= 0) {
       this.colT = .04;
       const c = this.coinPile.pop();
@@ -699,6 +705,7 @@ export class Game {
   }
   updateKittens(dt) {
     if (!dt) return;
+    if (this.kittens.length) { for (const k of this.kittens) this.scene.remove(k.root); this.kittens.length = 0; } return; // v103: yavru kedi alışverişi kaldırıldı, kılçık ambara girer
     const head = this.kittens.find((k) => k.state === 'queue' && k.slot === 0);
     for (const k of this.kittens) {
       let target = null;
@@ -876,7 +883,8 @@ export class Game {
     const k = $('konserve'), c = $('kilcik'), e = this.eco;
     const kv = kisa(this.konserve);
     if (k.textContent !== kv) { k.textContent = kv; if (bumpCoin) { const el = k.parentElement; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } }
-    c.textContent = this.stack.length; $('kilcik-max').textContent = '/' + this.carry;
+    // v103: büyük sayı ambardaki kılçık; küçük yazı sırttaki yük
+    const ks = kisa(Math.floor(e?.res.kilcik || 0)); if (c.textContent !== ks) c.textContent = ks; $('kilcik-max').textContent = this.stack.length ? ` +${this.stack.length}/${this.carry}` : ` 0/${this.carry}`;
     c.parentElement.classList.toggle('full', this.stack.length >= this.carry);
     if (!e) return;
     for (const r of ['demir', 'kristal']) { const on = (e.res[r] || 0) > 0; $('c-' + r).classList.toggle('hidden', !on); if (on) { const t = kisa(Math.floor(e.res[r])); if ($('r-' + r).textContent !== t) $('r-' + r).textContent = t; } }
