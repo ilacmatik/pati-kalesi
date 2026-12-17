@@ -7,3 +7,8 @@
 | B03 Arıcı | B03-arici.jpg | Hazır |
 | B04 Bağ | B04-bag.jpg | Altında toprak zemin var, bağ parseli olarak kalabilir |
 | B05 Meyve bahçesi tezgâhı | B05-meyve.jpg | Hazır; ağaçlar sus/elma.webp'den |
+| H01a/H01b İnek | H01a-inek.jpg, H01b-inek-otluyor.jpg | İki kare: ayakta / otluyor |
+| H02a/H02b Tavuk | H02a-tavuk.jpg, H02b-tavuk-gagaliyor.jpg | İki kare: ayakta / gagalıyor |
+| H03 Saman balyası | H03-saman.jpg | Hazır |
+| H04 Çit | H04-cit.jpg | Aynalı hâli diğer yön için |
+| T01–T05 Ekinler | — | Henüz gelmedi |
