@@ -100,10 +100,29 @@ for (const k of ['n', 'e', 'w']) serit(pathPoints(k, LVIDX), 3.2);
 const pazarYolu = []; for (let x = 4.5; x <= 38; x += 3) pazarYolu.push([x, 21.8 + (x - 4) * .05 + Math.sin(x * .4) * .4]);
 serit(pazarYolu, 2.2); serit([[SOUTH_GATE, 7.2], [-.4, 8.8], [-2.6, 10.2], [-3.2, 13.2], [-2.8, 16.4], [-1.4, 20.2], [4.5, 21.8]], 1.8); serit(KITTEN_PATH, 1.8);
 
-// ---------------- su (şimdilik düz renk; W dokuları gelince değişecek) ----------------
-const golet = new THREE.Mesh(new THREE.CircleGeometry(4, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x4fb3d8 })); golet.scale.set(1.35, 1, 1); golet.position.set(4, .03, 14); scene.add(golet);
+// ---------------- su: Flow dokuları (gölet W01, deniz W02), kıyıda köpük (W03), hafif akıntı ----------------
+function suDoku(ad, rx, ry, ayna) { const t = yukleyici.load(IMG + 'su/' + ad + '?v=1'); t.wrapS = THREE.RepeatWrapping; t.wrapT = ayna ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping; t.repeat.set(rx, ry); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+const goletT = suDoku('golet.jpg', 1.6, 1.2), denizT = suDoku('deniz.jpg', 1 / 22, 1 / 11, true);
+const golet = new THREE.Mesh(new THREE.CircleGeometry(4, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: goletT })); golet.scale.set(1.35, 1, 1); golet.position.set(4, .03, 14); scene.add(golet);
 const deniz = new THREE.Shape(); deniz.moveTo(-YARI, kiyi(-YARI)); for (let x = -YARI; x <= YARI; x += 2) deniz.lineTo(x, kiyi(x)); deniz.lineTo(YARI, YARI + 40); deniz.lineTo(-YARI, YARI + 40);
-const denizM = new THREE.Mesh(new THREE.ShapeGeometry(deniz).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x3a9ad0, side: THREE.DoubleSide })); denizM.position.y = .03; scene.add(denizM);
+const denizG = new THREE.ShapeGeometry(deniz); denizG.rotateX(Math.PI / 2);
+const denizM = new THREE.Mesh(denizG, new THREE.MeshBasicMaterial({ map: denizT, side: THREE.DoubleSide })); denizM.position.y = .03; scene.add(denizM);
+// köpük şeridi: u=0 su tarafı, u=1 kara tarafı; doku boyunca kayarak dalga gibi gelip gider
+const kopukT = yukleyici.load(IMG + 'su/kopuk.webp?v=1'); kopukT.wrapS = THREE.RepeatWrapping; kopukT.colorSpace = THREE.SRGBColorSpace;
+const kopukMat = new THREE.ShaderMaterial({ uniforms: { k: { value: kopukT }, z: { value: 0 } }, transparent: true, depthWrite: false,
+  vertexShader: `varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
+  fragmentShader: `uniform sampler2D k; uniform float z; varying vec2 vU; void main(){ float d = sin(z * .9 + vU.y * .7) * .06; vec4 c = texture2D(k, vec2(vU.y * .35 + z * .01, clamp(vU.x + d, .0, 1.))); c.a *= smoothstep(0., .12, vU.x) * smoothstep(1., .9, vU.x); gl_FragColor = c; \n#include <colorspace_fragment>\n }` });
+function kopukSerit(noktalar, gen) {
+  const curve = new THREE.CatmullRomCurve3(noktalar.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal');
+  const n = Math.max(40, Math.round(curve.getLength() * 2)), pos = [], uv = [], idx = []; let d = 0, o = curve.getPoint(0);
+  for (let i = 0; i <= n; i++) { const p = curve.getPoint(i / n), t = curve.getTangent(i / n); d += p.distanceTo(o); o = p; const nx = -t.z, nz = t.x, w = gen / 2;
+    pos.push(p.x + nx * w, .045, p.z + nz * w, p.x - nx * w, .045, p.z - nz * w); uv.push(0, d / gen, 1, d / gen); if (i < n) { const k = i * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+  const m = new THREE.Mesh(g, kopukMat); m.renderOrder = 1; scene.add(m);
+}
+const kiyiN = []; for (let x = -YARI; x <= YARI; x += 2) kiyiN.push([x, kiyi(x) + .2]); kopukSerit(kiyiN, 3);
+const goletN = []; for (let i = 0; i <= 48; i++) { const a = i / 48 * 6.2832; goletN.push([4 + Math.cos(a) * 4.15 * 1.35, 14 + Math.sin(a) * 4.15]); } kopukSerit(goletN, 1.6);
+function suAkis(t) { goletT.offset.set(t * .004, t * .003); denizT.offset.set(t * .0016, t * .0008); kopukMat.uniforms.z.value = t; }
 
 // ---------------- binalar: şimdilik eski Flow resimleri yer tutucu (yeri doğru, sırayla yenilenecek) ----------------
 const bilinen = new Set(['ahir', 'akademi', 'balikci', 'demir', 'depo', 'kedievi', 'kisla', 'kule', 'oduncu', 'okcu', 'pazar', 'revir', 'salon', 'suthane', 'tarla', 'tasocagi', 'topcu', 'yardimci', 'zindan']);
@@ -121,7 +140,7 @@ hayalet(KEEP.x, KEEP.z, 'kale-buyuk', 7);
 const SUS = IMG + 'sus/', dokuOnbellek = {};
 function susDoku(ad) { return dokuOnbellek[ad] ||= yukleyici.load(SUS + ad + '.webp?v=3', (t) => { t.colorSpace = THREE.SRGBColorSpace; }); }
 const BOY = { agac: 3.2, cam: 3.8, elma: 3, kiraz: 3.2, cali: 1.4, bogurtlen: 1.4, 'cali-cicek': 1.4, kutuk: 1.2, 'kaya-yosun': 1.9, kaya: 1.5, tas: .8, cakil: 1.1,
-  ot: .8, 'ot-uzun': 1.4, papatya: 1.1, gelincik: 1.1, lavanta: 1.2, 'sari-cicek': 1.3, mantar: .8 };
+  ot: .8, 'ot-uzun': 1.4, papatya: 1.1, gelincik: 1.1, lavanta: 1.2, 'sari-cicek': 1.3, mantar: .8, nilufer: 1, kamis: 1.7, 'kiyi-tas': 2.6 };
 function yerlestir(ad, x, z, olcek = 1, ayna = false) {
   const t = susDoku(ad), b = BOY[ad] * olcek, s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, alphaTest: .05 }));
   const oran = () => { if (!t.image?.width) return setTimeout(oran, 300); const r = t.image.height / t.image.width; s.scale.set(b * (ayna ? -1 : 1), b * r, 1); };
@@ -161,6 +180,9 @@ serp('kaya-yosun', 6, TUM, 1, [.8, 1.2]); serp('kaya', 7, TUM, .9); serp('kutuk'
 serp('tas', 26, TUM, .35, [.7, 1.3]); serp('cakil', 14, TUM, .45);
 const CICEK = ['papatya', 'gelincik', 'lavanta', 'sari-cicek'], cicekYer = [];
 for (let i = 0; i < 45; i++) { const yakin = i < 25, cx = yakin ? -22 + rnd() * 55 : -45 + rnd() * 95, cz = yakin ? -10 + rnd() * 50 : -45 + rnd() * 95; for (let k = 0; k < 4; k++) { const ad = CICEK[(i + k) % 4], x = cx + (rnd() - .5) * 4, z = cz + (rnd() - .5) * 4; if (bosMu(x, z, .45)) { dolu.push([x, z, .45]); yerlestir(ad, x, z, .8 + rnd() * .4, rnd() < .5); cicekYer.push([x, z]); } } }
+// gölet: nilüferler suyun üstünde, kamışlar ve taşlar kıyıda
+for (const [a, r, b] of [[.4, .45, .9], [2.2, .55, 1], [3.6, .35, .8], [5.2, .6, 1.1]]) { const n = yerlestir('nilufer', 4 + Math.cos(a) * 4 * r * 1.35, 14 + Math.sin(a) * 4 * r, b); n.center.set(.5, .35); n.position.y = .05; }
+for (const [a, ad, b] of [[3.3, 'kamis', 1], [3.75, 'kamis', .85], [5.6, 'kamis', 1.1], [1.2, 'kiyi-tas', 1], [4.6, 'kiyi-tas', .9], [.2, 'kamis', .9]]) { const x = 4 + Math.cos(a) * 4.5 * 1.35, z = 14 + Math.sin(a) * 4.5; yerlestir(ad, x, z, b, a > 3); dolu.push([x, z, 1]); }
 serp('ot', 90, [-25, 35, -12, 45], .25, [.7, 1.3]); serp('ot', 110, TUM, .25, [.7, 1.3]); serp('tas', 14, [-25, 35, -12, 45], .35); serp('cali', 10, [-25, 35, -12, 45], .8); serp('ot-uzun', 30, TUM, .5, [.8, 1.2]); serp('mantar', 10, TUM, .3);
 
 // canlılar: iki kareyle kanat çırpar, kendi yollarında dolaşırlar
@@ -215,7 +237,7 @@ canvas.addEventListener('pointermove', (e) => {
 const birak = (e) => dokunus.delete(e.pointerId); canvas.addEventListener('pointerup', birak); canvas.addEventListener('pointercancel', birak);
 canvas.addEventListener('wheel', (e) => { zum = Math.min(60, Math.max(8, zum * (e.deltaY > 0 ? 1.1 : .9))); kameraKur(); }, { passive: true });
 
-document.getElementById('liste').innerHTML = `<b>Yeni görseller:</b> zemin ${kullanildi.join(', ')} · ${Object.keys(dokuOnbellek).length} süs ve canlı<br>Binalar şimdilik eski resimler (yer tutucu). Kayıt: ${localStorage.getItem('pk_db') ? 'senin krallığın (sadece okunuyor)' : 'örnek krallık'}`;
+document.getElementById('liste').innerHTML = `<b>Yeni görseller:</b> zemin ${kullanildi.join(', ')} · su W01–W06 · ${Object.keys(dokuOnbellek).length} süs ve canlı<br>Binalar şimdilik eski resimler (yer tutucu). Kayıt: ${localStorage.getItem('pk_db') ? 'senin krallığın (sadece okunuyor)' : 'örnek krallık'}`;
 window.__pk2 = { scene, cam, hedef, kameraKur, setZum: (z) => { zum = z; kameraKur(); } };
 boyut();
-renderer.setAnimationLoop(() => { canlilar(Math.min(.05, saat.getDelta())); renderer.render(scene, cam); });
+renderer.setAnimationLoop(() => { suAkis(saat.elapsedTime); canlilar(Math.min(.05, saat.getDelta())); renderer.render(scene, cam); });
