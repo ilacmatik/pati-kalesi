@@ -1,20 +1,21 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES } from './economy.js?v=110';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=110';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER } from './sezon.js?v=110';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=110';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=110';
-import { YETENEK } from './savas2.js?v=110';
-import { KONULAR, panelKonu } from './kilavuz.js?v=110';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=110';
-import { Save } from './save.js?v=110';
-import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=110';
-import { fmtTime } from './economy.js?v=110';
+import { newWorld, CITY_HEROES } from './economy.js?v=111';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=111';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER } from './sezon.js?v=111';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=111';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=111';
+import { YETENEK } from './savas2.js?v=111';
+import { KONULAR, panelKonu } from './kilavuz.js?v=111';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=111';
+import { Save } from './save.js?v=111';
+import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=111';
+import { fmtTime } from './economy.js?v=111';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
-export const YENILIK = { id: 'v110', list: [
+export const YENILIK = { id: 'v111', list: [
+  ['🗼', 'Menü simgeleri yenilendi', 'Kule simgesi artık gerçek bir kale kulesi. Harita, ayarlar, aile, başarım, sıralama, sözleşme, kral dolabı, festival, gece, iksirler, yavru, altın pati, hazine, unvan, ziyafet, kervan, tüccar gemisi, hamal ve aile canavarı simgeleri de yeni resimlerle.'],
   ['🎻', 'Yeni sahneler', 'Gezgin Ozan Mırnav artık gerçek resmiyle geliyor. Aile canavarı Boz Ayı Kral ormanda kahramanlarla karşı karşıya. Kule kuşatması, krallığı devretme, kristal mağarası ve postane yepyeni manzaralarla açılıyor.'],
   ['🎒', 'Eksik resimler tamam', 'Hamal Kedi, baharat, balık ve hazine adaları, kristal mağarası, kule kuşatması, krallığı devretme, aile canavarı ve postane artık gerçek resimleriyle görünüyor.'],
   ['✨', 'Canlı efektler', 'Fırın, demirci, tuğla ocağı ve bazı kedi evlerinin bacası tüter; demircide kıvılcım, hamam ve süthanede buhar, iksircide büyü pırıltısı var. Bina bitince yükseltme halkası, hasatta parıltı, pazardan para gelince para yağmuru, kale büyüyünce konfeti çıkar. Düşmanlar yenilince toz kalkar.'],
