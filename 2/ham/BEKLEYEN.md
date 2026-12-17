@@ -18,4 +18,4 @@
 | V01–V07 Kale çağları | V01-karton … V07-kristal | Gölgeler sola: aynala |
 | V08–V10 Sur, köşe kulesi, kapı | V08-sur, V09-kose-kule, V10-kapi | Duvar parça parça dizilecek |
 | V11–V20 Köy binaları | V11-kedievi … V20-anit | V11 altında beyaz kaide var (kesince temizle); V14 bankada $ işareti var |
-| V21 Salon | — | Bekleniyor |
+| V21 Salon | V21-salon.jpg | Hazır |
