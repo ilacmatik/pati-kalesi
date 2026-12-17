@@ -22,4 +22,4 @@
 | 5. parti | M01–M10, A01–A07, D01–D21, N01–N03 | Tamam (41). Gölgesi sola düşenleri aynala |
 | 6. parti | Tamam: K, KK, W, DZ, SS, HK, I01–I06, U01–U03, UI01–UI04, F01–F02 (F01/F02 animasyonlu video, 4 sn, 3×3) | SS07 heykel asker kedi |
 
-## Durum (17 Aralık akşam): 6 partinin TÜMÜ toplandı. Kalan: 5 karakter videosu (Kral, fare, kılıçlı kedi, işçi, okçu). Sonra: harita planına göre yerleştirme.
+## Durum (17 Aralık akşam): 6 partinin TÜMÜ toplandı. Videolar: V1 kral ve V2 fare geldi (4 sn, başta hafif zoom var, kırp). Kalan: V3 kılıçlı (A01), V4 işçi (W01), V5 okçu (A03). Kullanıcı isteyince başlangıç resimlerini gönder. Sonra: harita planına göre yerleştirme.
