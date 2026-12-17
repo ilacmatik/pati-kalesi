@@ -1,14 +1,14 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=107';
-import { B, SLOTS, slotXZ, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=107';
-import { LV, castleName, castleImg, era } from './levels.js?v=107';
-import { ERAS } from './data.js?v=107';
-import { Economy, newWorld, fmtTime } from './economy.js?v=107';
-import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=107';
-import { LEVELS, GATE_HALF } from './world.js?v=107';
-import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=107';
+import * as M from './models.js?v=108';
+import { B, SLOTS, slotXZ, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=108';
+import { LV, castleName, castleImg, era } from './levels.js?v=108';
+import { ERAS } from './data.js?v=108';
+import { Economy, newWorld, fmtTime } from './economy.js?v=108';
+import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=108';
+import { LEVELS, GATE_HALF } from './world.js?v=108';
+import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=108';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -270,6 +270,7 @@ export const Kingdom = {
   updateKingdom(dt) {
     const eco = this.eco; if (!eco) return;
     const now = Date.now();
+    this.fxGuncelle?.(dt);
     this._ecoT -= dt;
     if (this._ecoT <= 0) { this._ecoT = .25; eco.tick(now); eco.ordersTick(now); eco.contractTick(now); this.handleEvents(); this.syncKingdom(); }
     const K = this.king;
@@ -389,6 +390,7 @@ export const Kingdom = {
     const ev = this.eco.events; if (!ev.length) return;
     for (const e of ev) {
       const r = e.b && this.bm.get(e.b.id), p = r ? V(r.pos.x, 2.2, r.pos.z) : V(this.king.pos.x, 2.4, this.king.pos.z);
+      this.fxOlay?.(e, p);
       if (e.type === 'done') { this.syncKingdom(); this.floaters.spawn(`${B[e.b.t].ad} hazır!`, p, 'gain', { life: 1.6, rise: 50 }); this.sfx.play('win'); this.ui.toast(`${B[e.b.t].ad} ${e.b.lv > 1 ? e.b.lv + '. seviye oldu' : 'kuruldu'}!`, 'İnşaat bitti · dokun, binaya git', B[e.b.t].img, () => { const q = this.slotPos(e.b); this.focus(q.x, q.z); this.ui.panel?.('bina', e.b.id); }); this.ui.onBuilt?.(e.b); }
       else if (e.type === 'collect') { this.floaters.spawn(`+${e.n} ${RES[e.k].ad.toLowerCase()}`, p, 'gain', { life: 1 }); this.sfx.play('collect'); this.flyIcons(e.k, p, e.n); }
       else if (e.type === 'full') { if (this.time - this._fullMsgT > 3) { this._fullMsgT = this.time; this.floaters.spawn('Depo dolu! Depoyu yükselt', V(this.king.pos.x, 2.4, this.king.pos.z), 'gain', { life: 1.6 }); this.sfx.play('full'); } }

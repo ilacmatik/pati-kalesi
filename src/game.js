@@ -1,16 +1,17 @@
 // Pati Kalesi — oyun döngüsü
+import { Efekt } from './efekt.js?v=108';
 import * as THREE from 'three';
-import * as M from './models.js?v=107';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=107';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=107';
-import { ENEMY, RAID, REGIONS } from './data.js?v=107';
-import { Kingdom } from './kingdom.js?v=107';
-import { Gather } from './gather.js?v=107';
-import { Army } from './army.js?v=107';
-import { Visitors } from './visitors.js?v=107';
-import { Patrol } from './patrol.js?v=107';
-import { Sahne } from './sahne.js?v=107';
-import { Savas2 } from './savas2.js?v=107';
+import * as M from './models.js?v=108';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=108';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=108';
+import { ENEMY, RAID, REGIONS } from './data.js?v=108';
+import { Kingdom } from './kingdom.js?v=108';
+import { Gather } from './gather.js?v=108';
+import { Army } from './army.js?v=108';
+import { Visitors } from './visitors.js?v=108';
+import { Patrol } from './patrol.js?v=108';
+import { Sahne } from './sahne.js?v=108';
+import { Savas2 } from './savas2.js?v=108';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -476,7 +477,7 @@ export class Game {
   }
 
   killMouse(m, from) {
-    m.dead = true; this.kills++; if (this.raid) this.raid.killed++;
+    m.dead = true; this.kills++; if (this.raid) this.raid.killed++; this.fxOlum?.(m);
     if (this.eco) { this.eco.w.stats.kills++; this.eco.gainXp(m.boss ? 25 : 1); this.eco.evPts('istila', m.boss ? 60 : 4); }
     if (m.loot) { const got = this.eco.add(m.loot.k, m.loot.n); const Bl = this.raid?.bil; if (Bl) Bl.kurtarilan[m.loot.k] = (Bl.kurtarilan[m.loot.k] || 0) + got; this.floaters.spawn(`+${got} geri alındı!`, V(m.pos.x, 1.6, m.pos.z), 'gain', { life: 1.4 }); m.loot = null; this.hud(); }
     const p = V(m.pos.x, .4, m.pos.z), big = m.boss ? 2 : (m.s0 > 1.1 ? 1.4 : 1);
@@ -935,4 +936,4 @@ export class Game {
 
 function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 
-Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Sahne, Savas2);
+Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Sahne, Savas2, Efekt);
