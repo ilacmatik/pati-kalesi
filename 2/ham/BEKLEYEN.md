@@ -20,4 +20,4 @@
 | V11–V20 Köy binaları | V11-kedievi … V20-anit | V11 altında beyaz kaide var (kesince temizle); V14 bankada $ işareti var |
 | V21 Salon | V21-salon.jpg | Hazır |
 | 5. parti | M01–M10, A01–A07, D01–D21, N01–N03 | Tamam (41). Gölgesi sola düşenleri aynala |
-| 6. parti | K01–K11, KK1–KK8, W01–W05, DZ01–DZ06, SS01 | Kalan: SS02–SS10, HK1–HK6, I01–I06, U01–U03, UI01–UI04, F01–F02 |
+| 6. parti | K, KK, W, DZ, SS01–SS10, HK1–HK6, I01–I05 | Kalan: I06, U01–U03, UI01–UI04, F01–F02. Not: SS07 heykel kral değil asker kedi (sorun yok) |
