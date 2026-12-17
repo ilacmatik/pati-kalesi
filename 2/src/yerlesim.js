@@ -27,7 +27,7 @@ export const YOLLAR = [
 
 // mahalleler: [x0, x1, z0, z1]
 const MAH = {
-  asker: { kutu: [-35, 35, -8, 2.5], ara: 6.4 },
+  asker: { kutu: [-35, 35, -6.5, 2.5], ara: 6.4 },
   ciftlik: { kutu: [-37, -6, 8.5, 14], ara: 6.2 },
   tarla: { kutu: [-37, -12, 26, 43], ara: 0 },
   zanaat: { kutu: [6, 37, 9, 20], ara: 6.2 },
@@ -60,7 +60,8 @@ function yolaUzak(x, z, r) {
 // binaları yerleştir: dönen liste {t, lv, x, z, ...}
 export function yerlestir(bld) {
   const out = [], dolu = [];
-  const bos = (x, z, r) => yolaUzak(x, z, r) && dolu.every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r) && Math.hypot(x - KALE.x, z - KALE.z) > 12 + r;
+  const surdan = (x, z, r) => z - SUR.z0 > r + 1.6 && x - SUR.x0 > r + 1.6 && SUR.x1 - x > r + 1.6 && Object.values(KAPI).every(([a, c]) => Math.hypot(x - a, z - c) > r + 6);
+  const bos = (x, z, r) => (x < SUR.x0 || x > SUR.x1 || surdan(x, z, r)) && yolaUzak(x, z, r) && dolu.every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r) && Math.hypot(x - KALE.x, z - KALE.z) > 12 + r;
   const sira = [...bld].sort((a, b) => (a.t === 'kedievi') - (b.t === 'kedievi') || a.t.localeCompare(b.t) || a.id - b.id);
   const tarlalar = sira.filter((b) => b.t === 'tarla'), kuleler = sira.filter((b) => b.t === 'kule');
   const sayac = {};
@@ -74,11 +75,12 @@ export function yerlestir(bld) {
       for (let z = z0; z <= z1 && !yer; z += 1.1) for (let x = x0; x <= x1; x += 1.1) if (bos(x, z, r)) { yer = [x, z]; break; }
       if (yer) break; }
     if (!yer) yer = [-60 + Math.random() * 20, 30 + Math.random() * 10];
-    dolu.push([yer[0], yer[1], r]); out.push({ ...b, x: yer[0], z: yer[1] });
+    if (b.t === 'kedievi') { yer[0] += (Math.random() - .5) * .9; yer[1] += (Math.random() - .5) * .7; }
+    dolu.push([yer[0], yer[1], r + (b.t === 'kedievi' ? .35 : 0)]); out.push({ ...b, x: yer[0], z: yer[1] });
   }
   // tarlalar: çiftlik mahallesinin güneyinde düzenli parseller (5.4 × 4.2)
   const aday = [];
-  for (let z = 18.2; z <= 31; z += 4.7) for (let x = -36; x <= -8; x += 5.8) aday.push([x, z]);
+  for (let z = 18.5; z <= 31; z += 5) for (let x = -35.5; x <= -8; x += 5.6) aday.push([x, z]);
   for (let z = 30; z <= 44; z += 4.7) for (let x = -50; x >= -74; x -= 5.8) aday.push([x, z]);
   let k = 0;
   for (const [x, z] of aday) { if (k >= tarlalar.length) break; if (!bos(x, z, 2.2)) continue; dolu.push([x, z, 2.4]); out.push({ ...tarlalar[k++], x, z, dis: x < -40 }); }

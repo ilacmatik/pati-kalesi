@@ -78,7 +78,7 @@ export function arayuzKur({ W, K, B, kaleAd, ART, ESKI, git, parla, yakin, uzak,
   const kapat = () => sheet.classList.add('hidden');
   document.getElementById('sh-x').onclick = kapat; geri.onclick = () => onceki && onceki();
   let tt; const soyle = (m) => { tost.textContent = m; tost.classList.add('g'); clearTimeout(tt); tt = setTimeout(() => tost.classList.remove('g'), 2400); };
-  const resim = (t) => ART[t] ? V + ART[t] + '.webp?v=9' : ESKI[t] ? './img/bina/' + ESKI[t] + '.png' : t === 'tarla' ? V + 'T03d-bugday.webp?v=9' : t === 'kale' ? V + kaleAd + '.webp?v=9' : B[t] ? '../' + B[t].img : '';
+  const resim = (t) => ART[t] ? V + ART[t] + '.webp?v=10' : ESKI[t] ? './img/bina/' + ESKI[t] + '.png' : t === 'tarla' ? V + 'T03d-bugday.webp?v=10' : t === 'kale' ? V + kaleAd + '.webp?v=10' : B[t] ? '../' + B[t].img : '';
   const ikon = (k) => `${IMG}${k === 'konserve' ? 'konserve.png' : k === 'kilcik' ? 'kilcik.png' : 'r-' + k + '.png'}`;
   const not = '<p class="on2-not">Pati Kalesi 2 önizlemesi: yeni görseller burada. Yükseltme, üretim ve savaş şimdilik eski oyunda yapılıyor.</p>';
   const kartlar = (l) => `<div class="cards">${l.map(([img, ad, alt = '']) => `<div class="card on2-kart"><img class="card-img" src="${img}" alt="" loading="lazy"><div class="card-in"><b>${ad}</b>${alt ? `<small>${alt}</small>` : ''}</div></div>`).join('')}</div>`;
@@ -87,9 +87,9 @@ export function arayuzKur({ W, K, B, kaleAd, ART, ESKI, git, parla, yakin, uzak,
     insa: () => { ac('İnşa', `<div class="kat-grid">${KATLAR.map((k, i) => `<button class="kat-kart" data-k="${i}"><img src="${resim(k.liste[0])}" alt="" style="object-fit:contain;background:#e9f4dc"><span class="kat-yazi"><b>${k.ikon} ${k.ad}</b><em>${k.liste.reduce((n, t) => n + sayi(t), 0)} bina</em></span></button>`).join('')}</div>${not}`);
       govde.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => { const k = KATLAR[+b.dataset.k]; ac(k.ikon + ' ' + k.ad, kartlar(k.liste.filter((t) => B[t]).map((t) => [resim(t), B[t].ad, sayi(t) ? `${sayi(t)} tane kurulu` : 'Henüz yok'])) + not, () => P.insa()); }); },
     kale: () => binaAc({ t: 'kale', lv: W.castle || 1, x: 0, z: 33 }),
-    ordu: () => ac('Ordu', '<div class="on2-baslik">Kedi askerler</div>' + kartlar(ORDU.map(([i, a]) => [V + i + '.webp?v=9', a])) + '<div class="on2-baslik">Düşmanlar</div>' + kartlar(DUSMAN.map(([i, a]) => [V + i + '.webp?v=9', a])) + not),
-    kahraman: () => ac('Kahramanlar', kartlar(KAHRAMAN.map(([i, a]) => [V + i + '.webp?v=9', a])) + not),
-    kostum: () => ac('Kral dolabı', kartlar(KOSTUM.map(([i, a]) => [V + i + '.webp?v=9', a])) + not),
+    ordu: () => ac('Ordu', '<div class="on2-baslik">Kedi askerler</div>' + kartlar(ORDU.map(([i, a]) => [V + i + '.webp?v=10', a])) + '<div class="on2-baslik">Düşmanlar</div>' + kartlar(DUSMAN.map(([i, a]) => [V + i + '.webp?v=10', a])) + not),
+    kahraman: () => ac('Kahramanlar', kartlar(KAHRAMAN.map(([i, a]) => [V + i + '.webp?v=10', a])) + not),
+    kostum: () => ac('Kral dolabı', kartlar(KOSTUM.map(([i, a]) => [V + i + '.webp?v=10', a])) + not),
     harita: () => { ac('Harita', `<div class="on2-git">${[['🏰 Kale', 0, 30, 34], ['⬆ Kuzey kapısı', 0, -12, 26], ['⬅ Batı kapısı', -40, 20, 26], ['➡ Doğu kapısı', 40, 20, 26], ['🌲 Göl ve orman', -58, -8, 34], ['⛰ Dağ ve madenler', 50, -46, 40], ['⚓ Liman ve adalar', 0, 52, 44], ['🗺 Tüm harita', 0, 0, 70]].map(([a, x, z, zz]) => `<button class="btn" data-x="${x}" data-z="${z}" data-zz="${zz}">${a}</button>`).join('')}</div>`);
       govde.querySelectorAll('[data-x]').forEach((b) => b.onclick = () => { git(+b.dataset.x, +b.dataset.z, +b.dataset.zz); kapat(); }); },
     gunluk: () => ac('Günlük görevler', '<p class="desc">Görevler eski oyundaki gibi burada listelenecek.</p>' + not),

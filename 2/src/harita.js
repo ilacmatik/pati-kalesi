@@ -1,11 +1,11 @@
 // Pati Kalesi 2 — yeni harita (önizleme). Oyunun kaydını yalnızca okur, hiçbir şey yazmaz.
 import * as THREE from 'three';
 import { B } from '../../src/data.js?v=105';
-import { YARI, kiyi, SUR, KAPI, KALE, GOL, YOLLAR, yerlestir } from './yerlesim.js?v=8';
-import { arayuzKur } from './arayuz.js?v=9';
+import { YARI, kiyi, SUR, KAPI, KALE, GOL, YOLLAR, yerlestir } from './yerlesim.js?v=10';
+import { arayuzKur } from './arayuz.js?v=10';
 
 const V = './img/v/', DUNYA = YARI * 2;
-const M = await (await fetch(V + 'liste.json?v=9')).json();
+const M = await (await fetch(V + 'liste.json?v=10')).json();
 
 // ---------------- kayıt (sadece okunur) ----------------
 function kayitOku() {
@@ -63,7 +63,7 @@ xA.restore();
 xA.save(); xA.filter = 'blur(6px)'; xA.fillStyle = 'rgb(0,0,255)'; xA.beginPath(); xA.moveTo(0, N); for (let x = -YARI; x <= YARI; x += 2) xA.lineTo(px(x), px(kiyi(x) - 3.4)); xA.lineTo(N, N); xA.fill(); xA.restore();
 leke(xA, GOL.x, GOL.z, GOL.rx + 2.2, GOL.rz + 2, 'rgb(0,0,255)', 5);
 for (const b of BINA) {
-  if (b.t === 'tarla') { xB.save(); xB.filter = 'blur(2px)'; xB.fillStyle = '#f00'; xB.fillRect(px(b.x - 2.5), px(b.z - 1.9), pr(5), pr(3.8)); xB.restore(); }
+  if (b.t === 'tarla') { xB.save(); xB.filter = 'blur(2px)'; xB.fillStyle = '#f00'; xB.fillRect(px(b.x - 2.35), px(b.z - 2), pr(4.7), pr(4)); xB.restore(); }
   else leke(xB, b.x + .3, b.z + .3, b.t === 'kedievi' ? 2.3 : 3.3, b.t === 'kedievi' ? 2 : 2.8, 'rgba(0,150,0,1)', 9);
 }
 for (const [x, z] of [[46, -32], [60, -40], [64, -58]]) leke(xB, x, z, 6, 5, 'rgba(0,170,0,1)', 12);
@@ -130,7 +130,7 @@ const golgeT = (() => { const c = document.createElement('canvas'); c.width = c.
 function golge(x, z, r, op = .55) { const g = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: golgeT, transparent: true, depthWrite: false, depthTest: false, opacity: op })); g.position.set(x + r * .15, .05, z + r * .15); g.renderOrder = 6; scene.add(g); return g; }
 // yeni Flow resmi: genis = nesnenin ekrandaki genişliği (dünya birimi); gölgesi resmin içinde
 function spr(ad, x, z, genis, o = {}) {
-  const m = M[ad] || { ax: .5, ay: .95, r: 1, ow: .8 }, t = o.kare ? doku(V + ad + '.webp?v=9').clone() : doku(V + ad + '.webp?v=9');
+  const m = M[ad] || { ax: .5, ay: .95, r: 1, ow: .8 }, t = o.kare ? doku(V + ad + '.webp?v=10').clone() : doku(V + ad + '.webp?v=10');
   if (o.kare) { t.repeat.set(1 / m.n, 1); t.needsUpdate = true; }
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, opacity: o.op ?? 1 }));
   const sx = genis / (o.kare ? .6 : (m.ow || .8)), sy = o.kare ? sx * m.r : sx * (m.r || 1);
@@ -167,36 +167,37 @@ const kaleAd = CASTLE < 2 ? 'V01-karton' : CASTLE < 3 ? 'V02-tahta' : CASTLE < 6
 const kale = spr(kaleAd, KALE.x, KALE.z + 2, 13 + Math.min(4, CASTLE * .25)); kale.userData.bina = { t: 'kale', lv: CASTLE, x: KALE.x, z: KALE.z };
 dolu.push([KALE.x, KALE.z, 10]);
 // surlar: gerçek 3B taş duvar (iç ve dış yüzü, üstte yürüme yolu ve mazgallar); izometrik açıya kusursuz oturur
-scene.add(new THREE.AmbientLight(0xfff4e0, 1.05)); const gunes = new THREE.DirectionalLight(0xffe2b8, 1.9); gunes.position.set(-60, 90, 25); scene.add(gunes);
-const tasT = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#6f6352'; x.fillRect(0, 0, 256, 256);
+scene.add(new THREE.AmbientLight(0xfff4e0, 1.25)); const gunes = new THREE.DirectionalLight(0xffe2b8, 1.9); gunes.position.set(-60, 90, 25); scene.add(gunes);
+const tasT = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#8a7a62'; x.fillRect(0, 0, 256, 256);
   let r = 5; const rn = () => ((r = (r * 16807) % 2147483647) / 2147483647);
-  for (let y = 0; y < 256; y += 32) { let px = -(y / 32 % 2) * 24; while (px < 256) { const w = 38 + rn() * 34, v = 150 + rn() * 38 | 0;
+  for (let y = 0; y < 256; y += 32) { let px = -(y / 32 % 2) * 24; while (px < 256) { const w = 38 + rn() * 34, v = 178 + rn() * 34 | 0;
     x.fillStyle = `rgb(${v + 14},${v + 2},${v - 16})`; x.beginPath(); x.roundRect(px + 2, y + 2, w - 4, 28, 5); x.fill();
     x.fillStyle = 'rgba(255,240,210,.22)'; x.fillRect(px + 4, y + 3, w - 8, 4); x.fillStyle = 'rgba(40,30,20,.18)'; x.fillRect(px + 4, y + 24, w - 8, 4);
     if (rn() < .12) { x.fillStyle = 'rgba(90,130,50,.45)'; x.beginPath(); x.ellipse(px + w / 2, y + 26, w / 3, 5, 0, 0, 6.3); x.fill(); }
     px += w; } }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })();
-const DUVAR_H = 2.7, DUVAR_K = 1.5;
+const DUVAR_H = 2.9, DUVAR_K = 1.9;
 const tasMat = (rx, ry) => { const t = tasT.clone(); t.repeat.set(rx, ry); t.needsUpdate = true; return new THREE.MeshLambertMaterial({ map: t }); };
-const MD = { gov: null, ust: new THREE.MeshLambertMaterial({ color: 0xb9a78a }), mazgal: tasMat(.4, .35) };
-function surParca(x, z, len, xEks) {
+const MD = { gov: null, ust: new THREE.MeshLambertMaterial({ color: 0xcdb999 }), mazgal: tasMat(.4, .35) };
+function surParca(x, z, len, xEks, dis) {
   const g = new THREE.Group(), sira = derin(x, z) - 2;
   const gov = new THREE.Mesh(xEks ? new THREE.BoxGeometry(len, DUVAR_H, DUVAR_K) : new THREE.BoxGeometry(DUVAR_K, DUVAR_H, len), tasMat(len / 2.6, DUVAR_H / 2.6)); gov.position.y = DUVAR_H / 2; g.add(gov);
   const ust = new THREE.Mesh(xEks ? new THREE.BoxGeometry(len, .22, DUVAR_K + .25) : new THREE.BoxGeometry(DUVAR_K + .25, .22, len), MD.ust); ust.position.y = DUVAR_H + .11; g.add(ust);
   const n = Math.max(2, Math.round(len / 1.15));
-  for (const yan of [-1, 1]) for (let i = 0; i < n; i++) { const t = (i + .5) / n - .5, m = new THREE.Mesh(new THREE.BoxGeometry(xEks ? .62 : .4, .62, xEks ? .4 : .62), MD.mazgal);
-    m.position.set(xEks ? t * len : yan * (DUVAR_K / 2), DUVAR_H + .5, xEks ? yan * (DUVAR_K / 2) : t * len); g.add(m); }
+  for (let i = 0; i < n; i++) { const t = (i + .5) / n - .5, m = new THREE.Mesh(new THREE.BoxGeometry(xEks ? .66 : .45, .6, xEks ? .45 : .66), MD.mazgal);
+    m.position.set(xEks ? t * len : dis * (DUVAR_K / 2 - .1), DUVAR_H + .5, xEks ? dis * (DUVAR_K / 2 - .1) : t * len); g.add(m); }
+  const ic = new THREE.Mesh(xEks ? new THREE.BoxGeometry(len, .28, .22) : new THREE.BoxGeometry(.22, .28, len), MD.mazgal); ic.position.set(xEks ? 0 : -dis * (DUVAR_K / 2 - .1), DUVAR_H + .32, xEks ? -dis * (DUVAR_K / 2 - .1) : 0); g.add(ic);
   g.position.set(x, 0, z); g.traverse((o) => { o.renderOrder = sira; }); scene.add(g);
   golge(x + (xEks ? 0 : .9), z + (xEks ? .9 : 0), xEks ? len * .55 : 1.4, .35);
 }
-function surBoyu(ax, az, bx, bz, kapilar) {
+function surBoyu(ax, az, bx, bz, kapilar, dis) {
   const L = Math.hypot(bx - ax, bz - az), n = Math.round(L / 4), xEks = Math.abs(bx - ax) > Math.abs(bz - az);
   for (let i = 0; i < n; i++) { const t = (i + .5) / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t;
     if (kapilar.some(([kx, kz]) => Math.hypot(x - kx, z - kz) < 3)) continue;
-    surParca(x, z, L / n + .02, xEks); dolu.push([x, z, 2]); }
+    surParca(x, z, L / n + .02, xEks, dis); dolu.push([x, z, 2]); }
 }
 const kz = [KAPI.n, KAPI.w, KAPI.e];
-surBoyu(SUR.x0, kiyi(SUR.x0) - 2.4, SUR.x0, SUR.z0, kz); surBoyu(SUR.x0, SUR.z0, SUR.x1, SUR.z0, kz); surBoyu(SUR.x1, SUR.z0, SUR.x1, kiyi(SUR.x1) - 2.4, kz);
+surBoyu(SUR.x0, kiyi(SUR.x0) - 2.4, SUR.x0, SUR.z0, kz, -1); surBoyu(SUR.x0, SUR.z0, SUR.x1, SUR.z0, kz, -1); surBoyu(SUR.x1, SUR.z0, SUR.x1, kiyi(SUR.x1) - 2.4, kz, 1);
 spr('V10-kapi', KAPI.n[0], KAPI.n[1], 6.6, { ayna: true, sira: derin(KAPI.n[0], KAPI.n[1]) + 6 }); spr('V10-kapi', KAPI.w[0], KAPI.w[1], 6.6, { sira: derin(KAPI.w[0], KAPI.w[1]) + 6 }); spr('V10-kapi', KAPI.e[0], KAPI.e[1], 6.6, { sira: derin(KAPI.e[0], KAPI.e[1]) + 6 });
 for (const [x, z] of [[SUR.x0, SUR.z0], [SUR.x1, SUR.z0], [SUR.x0, kiyi(SUR.x0) - 2.2], [SUR.x1, kiyi(SUR.x1) - 2.2]]) { spr('V09-kose-kule', x, z, 3.8, { sira: derin(x, z) + 6 }); dolu.push([x, z, 2.5]); }
 
@@ -228,10 +229,10 @@ for (const b of BINA) {
 const EKIN = { havuc: 'T01', marul: 'T02', bugday: 'T03', misir: 'T04', cilek: 'T05' }, EKINLER = Object.keys(EKIN), TARLA = [];
 BINA.filter((b) => b.t === 'tarla').forEach((b, i) => {
   const tur = b.crop?.k && EKIN[b.crop.k] ? b.crop.k : EKINLER[i % 5], sira = [];
-  for (let j = -1; j <= 1; j++) sira.push(spr(EKIN[tur] + 'a-' + tur, b.x + j * 1.55, b.z + .2, 2.9));
+  for (const dx of [-1.65, -.55, .55, 1.65]) sira.push(spr(EKIN[tur] + 'a-' + tur, b.x + dx, b.z + .15, 2.55, { sira: derin(b.x + dx, b.z) }));
   const dur = b.crop ? (B.tarla.crops[tur]?.time || 100) * 1300 : 0;
   TARLA.push({ b, tur, sira, bas: b.crop?.at || Date.now() - rnd() * 60000, dur, asama: -1, i });
-  spr('H04-cit', b.x - 2.9, b.z - .1, 2.4); dolu.push([b.x, b.z, 2.6]);
+  spr('H04-cit', b.x - 2.55, b.z, 2.7, { sira: derin(b.x - 2.55, b.z) - 1 }); dolu.push([b.x, b.z, 2.6]);
   for (const s of sira) s.userData.bina = b;
   BINALAR.push(...sira);
 });
@@ -240,8 +241,7 @@ function tarlaGuncelle(now) {
     const p = T.dur ? (now - T.bas) / T.dur : ((now / 1000 + T.i * 7) % 48) / 40;
     const a = Math.min(3, Math.floor(Math.max(0, p) * 4)), k = 'abcd'[a];
     if (a === T.asama) continue; T.asama = a;
-    for (const s of T.sira) { const ad = EKIN[T.tur] + k + '-' + T.tur; s.material.map = doku(V + ad + '.webp?v=9'); s.userData.m = M[ad]; s.material.needsUpdate = true; }
-    if (a === 3 && T.goruldu) efekt('hasat', T.b.x, T.b.z + .4, 2.2, .3, 1, { op: .8 }); T.goruldu = true;
+    for (const s of T.sira) { const ad = EKIN[T.tur] + k + '-' + T.tur; s.material.map = doku(V + ad + '.webp?v=10'); s.userData.m = M[ad]; s.material.needsUpdate = true; }
   }
 }
 
@@ -274,6 +274,7 @@ function cicekObek(cx, cz, n, dis) { for (let k = 0; k < n; k++) { const ad = CI
 for (let i = 0; i < 14; i++) { const a = rnd() * 6.283; cicekObek(GOL.x + Math.cos(a) * (GOL.rx + 3.5), GOL.z + Math.sin(a) * (GOL.rz + 3), 4, true); }
 for (let i = 0; i < 26; i++) cicekObek(-80 + rnd() * 160, -80 + rnd() * 120, 4, true);
 for (let i = 0; i < 18; i++) cicekObek(-36 + rnd() * 72, -9 + rnd() * 52, 3, false);
+serp('agac', 16, [SUR.x0 + 3, SUR.x1 - 3, SUR.z0 + 4, 44], 1.4, [2.8, 3.4]); serp('kiraz', 6, [SUR.x0 + 3, SUR.x1 - 3, SUR.z0 + 4, 44], 1.4, [2.8, 3.2]); serp('cali', 22, [SUR.x0 + 2, SUR.x1 - 2, SUR.z0 + 3, 44], .8, [1.1, 1.4]); serp('cali-cicek', 14, [SUR.x0 + 2, SUR.x1 - 2, SUR.z0 + 3, 44], .8, [1.1, 1.4]);
 serp('ot', 260, [-84, 84, -84, 46], .25, [.7, 1.2]); serp('ot-uzun', 70, [-84, 84, -84, 46], .45, [1.2, 1.6], { dis: true });
 serp('tas', 40, [-84, 84, -84, 46], .3, [.7, 1.1]); serp('cakil', 26, [-84, 84, -84, 46], .4, [.9, 1.2]); serp('mantar', 14, [-84, -40, -70, 44], .3, [.7, .9], { dis: true });
 
@@ -284,7 +285,7 @@ susY('SS04-cesme', -12.5, 24, 1.8, { zorla: true }); susY('SS01-cicek-tarhi', -4
 for (const [x, z] of [[-3, -6], [3, -6], [-3, 2], [3, 2], [-3, 10], [3, 10], [-3, 20], [3, 20], [-33, 19.5], [-22, 19.5], [33, 19.5], [22, 19.5]]) susY('SS03-fener', x, z, .9, { zorla: true, r: .4 });
 for (const [x, z] of [[-6, 12], [6, 12], [-16, 30.5], [16, 30.5]]) susY('SS02-bank', x, z, 1.7, { r: .9 });
 for (const [x, z, ay] of [[-3.8, -13.5, true], [3.8, -13.5, false], [-41.5, 18.5, false], [41.5, 18.5, true]]) spr('SS06-bayrak', x, z, 1.5, { ayna: ay });
-for (const [x, z, ay] of [[-4, -18, false], [4, -18, true], [-46, 16.5, true], [46, 16.5, false], [-46, 27.5, false], [46, 27.5, true]]) spr('SS09-kazik', x, z, 2.4, { ayna: ay });
+for (const [x, z, ay] of [[-5, -17, false], [5, -17, true], [-45.5, 17, true], [45.5, 17, false]]) spr('SS09-kazik', x, z, 2.4, { ayna: ay });
 spr('SS10-yag', 7, -9.5, 1.6); spr('SS10-yag', -37, 26, 1.6);
 for (const [x, z] of [[-8.5, 15.5], [-10.5, 17.2]]) spr('H03-saman', x, z, 1.3);
 spr('DZ04-balik-ada', -52, 70, 18, { sira: 950 }); spr('DZ05-baharat-ada', 6, 76, 17, { sira: 950 }); spr('DZ06-hazine-ada', 58, 69, 15, { sira: 950 });
@@ -333,7 +334,7 @@ function hayvanlar(dt) {
   for (const h of HAYVAN) {
     h.t += dt; const faz = h.t % (h.tavuk ? 4 : 10), yuru = faz < (h.tavuk ? 1.2 : 3.5);
     const ad = yuru || (h.tavuk && (h.t * 3 | 0) % 2) ? h.a : h.b;
-    if (h.s.userData.ad !== ad) { h.s.material.map = doku(V + ad + '.webp?v=9'); h.s.userData.ad = ad; }
+    if (h.s.userData.ad !== ad) { h.s.material.map = doku(V + ad + '.webp?v=10'); h.s.userData.ad = ad; }
     if (yuru) { if (!h.hedef || Math.hypot(h.hedef[0] - h.s.position.x, h.hedef[1] - h.s.position.z) < .1) h.hedef = [h.ev[0] + (rnd() - .5) * 3, h.ev[1] + (rnd() - .5) * 2.4];
       const dx = h.hedef[0] - h.s.position.x, dz = h.hedef[1] - h.s.position.z, d = Math.hypot(dx, dz) || 1, k = Math.min(1, h.hiz * dt / d);
       h.s.position.x += dx * k; h.s.position.z += dz * k; ayn(h.s, dx, dz); h.s.renderOrder = derin(h.s.position.x, h.s.position.z); }
@@ -415,7 +416,7 @@ const ui = arayuzKur({ W, K, B, kaleAd, ART, ESKI, yakin: () => { zum = Math.max
 
 // ---------------- döngü ----------------
 const saat = new THREE.Clock(); let kralVurT = 9;
-function kralKare(an) { kral.s.material.map = kral.s.userData.t = doku(V + an.ad + '.webp?v=9').clone(); kral.s.userData.t.repeat.set(1 / an.n, 1); kral.s.userData.t.needsUpdate = true; }
+function kralKare(an) { kral.s.material.map = kral.s.userData.t = doku(V + an.ad + '.webp?v=10').clone(); kral.s.userData.t.repeat.set(1 / an.n, 1); kral.s.userData.t.needsUpdate = true; }
 function dongu() {
   const dt = Math.min(.05, saat.getDelta()), t = saat.elapsedTime, now = Date.now();
   goletT.offset.set(t * .004, t * .003); denizT.offset.set(t * .0016, t * .0008); kopukMat.uniforms.z.value = t;
