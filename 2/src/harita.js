@@ -86,7 +86,9 @@ const yolMat = new THREE.ShaderMaterial({
   vertexShader: `varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
   fragmentShader: `uniform sampler2D yol; varying vec2 vU; void main(){ vec4 c = texture2D(yol, vec2(vU.x * .55 + .22, vU.y * .5)); float k = smoothstep(0., .22, vU.x) * smoothstep(1., .78, vU.x); gl_FragColor = vec4(c.rgb, k); \n#include <colorspace_fragment>\n }`,
 });
+const YOLLAR = [];
 function serit(noktalar, gen, y = .02) {
+  YOLLAR.push(noktalar);
   const curve = new THREE.CatmullRomCurve3(noktalar.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal');
   const n = Math.max(20, Math.round(curve.getLength() * 2)), pos = [], uv = [], idx = []; let d = 0, onceki = curve.getPoint(0);
   for (let i = 0; i <= n; i++) { const p = curve.getPoint(i / n), t = curve.getTangent(i / n); d += p.distanceTo(onceki); onceki = p; const nx = -t.z, nz = t.x, w = gen / 2;
@@ -114,6 +116,91 @@ function hayalet(x, z, ad, boy) {
 for (const b of binalar) if (bilinen.has(b.t) && b.t !== 'tarla') hayalet(b.x, b.z, b.t, (b.t === 'kedievi' ? 2.6 : 3.4));
 hayalet(KEEP.x, KEEP.z, 'kale-buyuk', 7);
 
+
+// ---------------- Aşama 2: süsler (taş, ot, çiçek, ağaç, çalı) ve küçük canlılar ----------------
+const SUS = IMG + 'sus/', dokuOnbellek = {};
+function susDoku(ad) { return dokuOnbellek[ad] ||= yukleyici.load(SUS + ad + '.webp', (t) => { t.colorSpace = THREE.SRGBColorSpace; }); }
+const BOY = { agac: 3.2, cam: 3.8, elma: 3, kiraz: 3.2, cali: 1.4, bogurtlen: 1.4, 'cali-cicek': 1.4, kutuk: 1.2, 'kaya-yosun': 1.9, kaya: 1.5, tas: .8, cakil: 1.1,
+  ot: .8, 'ot-uzun': 1.4, papatya: 1.1, gelincik: 1.1, lavanta: 1.2, 'sari-cicek': 1.3, mantar: .8 };
+function yerlestir(ad, x, z, olcek = 1, ayna = false) {
+  const t = susDoku(ad), b = BOY[ad] * olcek, s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, alphaTest: .05 }));
+  const oran = () => { if (!t.image?.width) return setTimeout(oran, 300); const r = t.image.height / t.image.width; s.scale.set(b * (ayna ? -1 : 1), b * r, 1); };
+  oran();
+  s.center.set(.5, .06); s.position.set(x, 0, z); scene.add(s);
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(b * .85, b * .4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: golgeDoku, transparent: true, depthWrite: false, opacity: .8 }));
+  g.position.set(x + b * .12, .035, z + b * .12); g.renderOrder = 2; scene.add(g); return s;
+}
+// boş mu? (bina, yol, su, kale avlusu dışında)
+function yolaUzaklik(x, z) { let m = 1e9; for (const p of YOLLAR) for (let i = 0; i < p.length - 1; i++) { const [ax, az] = p[i], [bx, bz] = p[i + 1], dx = bx - ax, dz = bz - az, l = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l)); m = Math.min(m, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return m; }
+const dolu = [];
+function bosMu(x, z, r) {
+  if (x > F.x0 - 2 && x < F.x1 + 2 && z > F.z0 - 2 && z < F.z1 + 2) return false;
+  if (((x - 4) / 1.35) ** 2 + (z - 14) ** 2 < (5.6 + r) ** 2) return false;
+  if (z > kiyi(x) - 3.6 - r) return false;
+  if (Math.hypot(x - KEEP.x, z - KEEP.z) < 9) return false;
+  for (const b of binalar) if (Math.hypot(x - b.x, z - b.z) < 3.2 + r) return false;
+  if (yolaUzaklik(x, z) < 1.9 + r) return false;
+  for (const [dx, dz, dr] of dolu) if (Math.hypot(x - dx, z - dz) < dr + r) return false;
+  return true;
+}
+function serp(ad, adet, alan, r, olcek = [1, 1]) {
+  let n = 0, deneme = 0;
+  while (n < adet && deneme++ < adet * 60) {
+    const x = alan[0] + rnd() * (alan[1] - alan[0]), z = alan[2] + rnd() * (alan[3] - alan[2]);
+    if (!bosMu(x, z, r)) continue; dolu.push([x, z, r]); n++;
+    yerlestir(ad, x, z, olcek[0] + rnd() * (olcek[1] - olcek[0]), rnd() < .3 && !['elma', 'kiraz', 'cam', 'agac'].includes(ad));
+  }
+}
+const TUM = [-58, 58, -58, 50];
+tohum = 41;
+// orman kümeleri: kuzey ve batı kenarları
+for (const [cx, cz] of [[-38, -34], [-44, 2], [30, -40], [44, -10], [-30, 32], [46, 34]]) { serp('cam', 7, [cx - 9, cx + 9, cz - 8, cz + 8], 1.4, [.85, 1.15]); serp('agac', 5, [cx - 10, cx + 10, cz - 9, cz + 9], 1.5, [.85, 1.1]); }
+serp('agac', 14, TUM, 1.6, [.85, 1.1]); serp('elma', 5, [-20, 30, -6, 40], 1.5); serp('kiraz', 5, TUM, 1.5);
+serp('cali', 22, TUM, .8, [.8, 1.2]); serp('bogurtlen', 8, TUM, .8); serp('cali-cicek', 10, TUM, .8);
+serp('kaya-yosun', 6, TUM, 1, [.8, 1.2]); serp('kaya', 7, TUM, .9); serp('kutuk', 6, TUM, .7);
+serp('tas', 26, TUM, .35, [.7, 1.3]); serp('cakil', 14, TUM, .45);
+const CICEK = ['papatya', 'gelincik', 'lavanta', 'sari-cicek'], cicekYer = [];
+for (let i = 0; i < 45; i++) { const yakin = i < 25, cx = yakin ? -22 + rnd() * 55 : -45 + rnd() * 95, cz = yakin ? -10 + rnd() * 50 : -45 + rnd() * 95; for (let k = 0; k < 4; k++) { const ad = CICEK[(i + k) % 4], x = cx + (rnd() - .5) * 4, z = cz + (rnd() - .5) * 4; if (bosMu(x, z, .45)) { dolu.push([x, z, .45]); yerlestir(ad, x, z, .8 + rnd() * .4, rnd() < .5); cicekYer.push([x, z]); } } }
+serp('ot', 90, [-25, 35, -12, 45], .25, [.7, 1.3]); serp('ot', 110, TUM, .25, [.7, 1.3]); serp('tas', 14, [-25, 35, -12, 45], .35); serp('cali', 10, [-25, 35, -12, 45], .8); serp('ot-uzun', 30, TUM, .5, [.8, 1.2]); serp('mantar', 10, TUM, .3);
+
+// canlılar: iki kareyle kanat çırpar, kendi yollarında dolaşırlar
+const CANLI = [];
+function canli(adA, adB, boy, x, z, tur) {
+  const m = new THREE.SpriteMaterial({ map: susDoku(adA), transparent: true, alphaTest: .05 }), s = new THREE.Sprite(m);
+  s.center.set(.5, .5); s.scale.set(boy, boy, 1); s.renderOrder = 9; scene.add(s);
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(boy * .7, boy * .35).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: golgeDoku, transparent: true, depthWrite: false, opacity: .5 })); scene.add(g);
+  const c = { s, g, m, A: susDoku(adA), B: adB && susDoku(adB), x, z, hx: x, hz: z, boy, tur, t: rnd() * 10, bekle: 0, ucuyor: tur !== 'serce' && tur !== 'ugur' };
+  CANLI.push(c); return c;
+}
+const cicekSec = () => cicekYer[(rnd() * cicekYer.length) | 0] || [0, 20];
+for (let i = 0; i < 8; i++) { const [x, z] = cicekSec(); canli(i % 2 ? 'kel-sari-a' : 'kel-mavi-a', i % 2 ? 'kel-sari-b' : 'kel-mavi-b', .42, x, z, 'kelebek'); }
+for (let i = 0; i < 5; i++) { const [x, z] = cicekSec(); canli('ari-a', 'ari-b', .34, x, z, 'ari'); }
+for (let i = 0; i < 2; i++) { const [x, z] = cicekSec(); canli('ugur', null, .2, x + .5, z + .4, 'ugur'); }
+for (let i = 0; i < 4; i++) { let x, z; do { x = -40 + rnd() * 80; z = -30 + rnd() * 70; } while (!bosMu(x, z, .3)); canli('serce', null, .5, x, z, 'serce'); }
+function hedefSec(c) {
+  if (c.tur === 'serce') { let x, z, d = 0; do { x = c.x + (rnd() - .5) * 24; z = c.z + (rnd() - .5) * 24; } while (!bosMu(x, z, .2) && d++ < 30); c.hx = x; c.hz = z; c.ucuyor = true; return; }
+  if (c.tur === 'ugur') { const a = rnd() * 6.28; c.hx = c.x + Math.cos(a) * .8; c.hz = c.z + Math.sin(a) * .8; return; }
+  const [x, z] = rnd() < .7 ? cicekSec() : [c.x + (rnd() - .5) * 8, c.z + (rnd() - .5) * 8]; c.hx = x; c.hz = z;
+}
+CANLI.forEach(hedefSec);
+const saat = new THREE.Clock();
+function canlilar(dt) {
+  for (const c of CANLI) {
+    c.t += dt; const dx = c.hx - c.x, dz = c.hz - c.z, d = Math.hypot(dx, dz);
+    const hiz = { kelebek: 1.4, ari: 2, serce: 5, ugur: .12 }[c.tur];
+    if (c.bekle > 0) { c.bekle -= dt; if (c.bekle <= 0) hedefSec(c); }
+    else if (d < .15) { c.bekle = { kelebek: 1.5 + rnd() * 3, ari: 1 + rnd() * 2, serce: 4 + rnd() * 8, ugur: 1 + rnd() * 3 }[c.tur]; if (c.tur === 'serce') { c.ucuyor = false; c.m.map = c.A; } }
+    else { const k = Math.min(1, hiz * dt / d), sal = c.tur === 'kelebek' ? Math.sin(c.t * 3) * .6 : c.tur === 'ari' ? Math.sin(c.t * 7) * .3 : 0;
+      c.x += dx * k + (-dz / d) * sal * dt; c.z += dz * k + (dx / d) * sal * dt; if (Math.abs(dx) > .05) c.s.scale.x = Math.abs(c.s.scale.x) * ((dx - dz) > 0 ? -1 : 1); }
+    let y = 0;
+    if (c.tur === 'kelebek') { y = .9 + Math.sin(c.t * 2.1) * .25; c.m.map = (c.t * 9 | 0) % 2 ? c.B : c.A; }
+    else if (c.tur === 'ari') { y = .7 + Math.sin(c.t * 4) * .1; c.m.map = (c.t * 24 | 0) % 2 ? c.B : c.A; }
+    else if (c.tur === 'serce') { if (c.ucuyor && c.bekle <= 0) { const ilerleme = Math.min(1, d / 6); y = .2 + 1.6 * Math.sin(Math.min(1, ilerleme) * Math.PI * .5); c.m.map = susDoku((c.t * 10 | 0) % 2 ? 'serce-ucus-a' : 'serce-ucus-b'); } else { y = .25 + (c.bekle > 0 && (c.t % 2.2) < .12 ? .12 : 0); c.m.map = c.A; } }
+    else y = .1;
+    c.s.position.set(c.x, y, c.z); c.g.position.set(c.x + y * .5, .04, c.z + y * .5); c.g.material.opacity = .5 / (1 + y);
+  }
+}
+
 // ---------------- dokunma: sürükle gez, iki parmak / tekerlek yakınlaş ----------------
 const dokunus = new Map(); let ilkMesafe = 0, ilkZum = zum;
 canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); dokunus.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (dokunus.size === 2) { const [a, b] = [...dokunus.values()]; ilkMesafe = Math.hypot(a.x - b.x, a.y - b.y); ilkZum = zum; } });
@@ -128,7 +215,7 @@ canvas.addEventListener('pointermove', (e) => {
 const birak = (e) => dokunus.delete(e.pointerId); canvas.addEventListener('pointerup', birak); canvas.addEventListener('pointercancel', birak);
 canvas.addEventListener('wheel', (e) => { zum = Math.min(60, Math.max(8, zum * (e.deltaY > 0 ? 1.1 : .9))); kameraKur(); }, { passive: true });
 
-document.getElementById('liste').innerHTML = `<b>Kullanılan yeni görseller:</b> ${kullanildi.join(', ')}<br>Binalar şimdilik eski resimler (yer tutucu). Kayıt: ${localStorage.getItem('pk_db') ? 'senin krallığın (sadece okunuyor)' : 'örnek krallık'}`;
+document.getElementById('liste').innerHTML = `<b>Yeni görseller:</b> zemin ${kullanildi.join(', ')} · ${Object.keys(dokuOnbellek).length} süs ve canlı<br>Binalar şimdilik eski resimler (yer tutucu). Kayıt: ${localStorage.getItem('pk_db') ? 'senin krallığın (sadece okunuyor)' : 'örnek krallık'}`;
 window.__pk2 = { scene, cam, hedef, kameraKur, setZum: (z) => { zum = z; kameraKur(); } };
 boyut();
-renderer.setAnimationLoop(() => renderer.render(scene, cam));
+renderer.setAnimationLoop(() => { canlilar(Math.min(.05, saat.getDelta())); renderer.render(scene, cam); });
