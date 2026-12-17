@@ -15,3 +15,7 @@
 | K01–K10 Mutfak ve zanaat | K01-suthane … K10-iksir | Çoğunun gölgesi sola: kesince aynala |
 | K03 Değirmen | K03-degirmen-kanatsiz.jpg (+ K03k-kanat) | Hazır: gövde + dönen kanat |
 | K03k Kanat | K03k-kanat.jpg | Hazır, kodla dönecek |
+| V01–V07 Kale çağları | V01-karton … V07-kristal | Gölgeler sola: aynala |
+| V08–V10 Sur, köşe kulesi, kapı | V08-sur, V09-kose-kule, V10-kapi | Duvar parça parça dizilecek |
+| V11–V20 Köy binaları | V11-kedievi … V20-anit | V11 altında beyaz kaide var (kesince temizle); V14 bankada $ işareti var |
+| V21 Salon | — | Bekleniyor |
