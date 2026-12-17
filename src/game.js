@@ -1,16 +1,16 @@
 // Pati Kalesi — oyun döngüsü
 import * as THREE from 'three';
-import * as M from './models.js?v=105';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=105';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=105';
-import { ENEMY, RAID, REGIONS } from './data.js?v=105';
-import { Kingdom } from './kingdom.js?v=105';
-import { Gather } from './gather.js?v=105';
-import { Army } from './army.js?v=105';
-import { Visitors } from './visitors.js?v=105';
-import { Patrol } from './patrol.js?v=105';
-import { Sahne } from './sahne.js?v=105';
-import { Savas2 } from './savas2.js?v=105';
+import * as M from './models.js?v=106';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=106';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=106';
+import { ENEMY, RAID, REGIONS } from './data.js?v=106';
+import { Kingdom } from './kingdom.js?v=106';
+import { Gather } from './gather.js?v=106';
+import { Army } from './army.js?v=106';
+import { Visitors } from './visitors.js?v=106';
+import { Patrol } from './patrol.js?v=106';
+import { Sahne } from './sahne.js?v=106';
+import { Savas2 } from './savas2.js?v=106';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
