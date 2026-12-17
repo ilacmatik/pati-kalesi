@@ -20,4 +20,6 @@
 | V11–V20 Köy binaları | V11-kedievi … V20-anit | V11 altında beyaz kaide var (kesince temizle); V14 bankada $ işareti var |
 | V21 Salon | V21-salon.jpg | Hazır |
 | 5. parti | M01–M10, A01–A07, D01–D21, N01–N03 | Tamam (41). Gölgesi sola düşenleri aynala |
-| 6. parti | K, KK, W, DZ, SS01–SS10, HK1–HK6, I01–I05 | Kalan: I06, U01–U03, UI01–UI04, F01–F02. Not: SS07 heykel kral değil asker kedi (sorun yok) |
+| 6. parti | Tamam: K, KK, W, DZ, SS, HK, I01–I06, U01–U03, UI01–UI04, F01–F02 (F01/F02 animasyonlu video, 4 sn, 3×3) | SS07 heykel asker kedi |
+
+## Durum (17 Aralık akşam): 6 partinin TÜMÜ toplandı. Kalan: 5 karakter videosu (Kral, fare, kılıçlı kedi, işçi, okçu). Sonra: harita planına göre yerleştirme.
