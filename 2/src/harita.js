@@ -119,16 +119,16 @@ hayalet(KEEP.x, KEEP.z, 'kale-buyuk', 7);
 
 // ---------------- Aşama 2: süsler (taş, ot, çiçek, ağaç, çalı) ve küçük canlılar ----------------
 const SUS = IMG + 'sus/', dokuOnbellek = {};
-function susDoku(ad) { return dokuOnbellek[ad] ||= yukleyici.load(SUS + ad + '.webp', (t) => { t.colorSpace = THREE.SRGBColorSpace; }); }
+function susDoku(ad) { return dokuOnbellek[ad] ||= yukleyici.load(SUS + ad + '.webp?v=3', (t) => { t.colorSpace = THREE.SRGBColorSpace; }); }
 const BOY = { agac: 3.2, cam: 3.8, elma: 3, kiraz: 3.2, cali: 1.4, bogurtlen: 1.4, 'cali-cicek': 1.4, kutuk: 1.2, 'kaya-yosun': 1.9, kaya: 1.5, tas: .8, cakil: 1.1,
   ot: .8, 'ot-uzun': 1.4, papatya: 1.1, gelincik: 1.1, lavanta: 1.2, 'sari-cicek': 1.3, mantar: .8 };
 function yerlestir(ad, x, z, olcek = 1, ayna = false) {
   const t = susDoku(ad), b = BOY[ad] * olcek, s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, alphaTest: .05 }));
   const oran = () => { if (!t.image?.width) return setTimeout(oran, 300); const r = t.image.height / t.image.width; s.scale.set(b * (ayna ? -1 : 1), b * r, 1); };
   oran();
-  s.center.set(.5, .06); s.position.set(x, 0, z); scene.add(s);
+  s.center.set(.5, .03); s.position.set(x, 0, z); s.renderOrder = 3; scene.add(s);
   const g = new THREE.Mesh(new THREE.PlaneGeometry(b * .85, b * .4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: golgeDoku, transparent: true, depthWrite: false, opacity: .8 }));
-  g.position.set(x + b * .12, .035, z + b * .12); g.renderOrder = 2; scene.add(g); return s;
+  g.position.set(x + b * .06, .035, z + b * .06); g.renderOrder = 2; g.material.depthTest = false; scene.add(g); return s;
 }
 // boş mu? (bina, yol, su, kale avlusu dışında)
 function yolaUzaklik(x, z) { let m = 1e9; for (const p of YOLLAR) for (let i = 0; i < p.length - 1; i++) { const [ax, az] = p[i], [bx, bz] = p[i + 1], dx = bx - ax, dz = bz - az, l = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l)); m = Math.min(m, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return m; }
