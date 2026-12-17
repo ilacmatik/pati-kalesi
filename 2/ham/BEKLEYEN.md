@@ -20,3 +20,4 @@
 | V11–V20 Köy binaları | V11-kedievi … V20-anit | V11 altında beyaz kaide var (kesince temizle); V14 bankada $ işareti var |
 | V21 Salon | V21-salon.jpg | Hazır |
 | 5. parti | M01–M10, A01–A07, D01–D21, N01–N03 | Tamam (41). Gölgesi sola düşenleri aynala |
+| 6. parti K01–K11 Kral ve kahramanlar | K01-kral … K11-pasa | Hazır. Kalan: KK1–KK8, W, DZ, SS, HK, I, U, UI, F |
