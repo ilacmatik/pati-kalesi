@@ -27,7 +27,7 @@ export const RES = {
   sofra: { ad: 'Kral Sofrası', img: 'img/r-sofra.png', fiyat: 240, from: 'firin', use: 'Fırında hazırlanır (2 peynir + 2 ekmek + 2 et). Kahramanlara ikram edince 1 saat güçleri %20 artar; pazarda servet eder.' },
   yildiz: { ad: 'Yıldız Tozu', img: 'img/r-yildiz.png', deger: 120, from: 'gozlem', use: 'Gözlemevi\'nde toplanır. Yıldız Kalesi çağından sonra kale ve en üst seviye yükseltmeleri ister.' },
   kristal: { ad: 'Kristal', img: 'img/r-kristal.png', deger: 40, from: 'kmaden', use: 'Kristal Madeni\'nde çıkar. Saray çağından sonra kale yükseltmeleri ister.' },
-  kilcik: { ad: 'Kılçık', img: 'img/kilcik.png', deger: 4, from: 'savas', use: 'Sadece savaşta düşen fareler bırakır. Tezgaha bırakınca ambara girer. 6. seviyeden sonra bina yükseltmeleri ve kahraman güçlendirme ister.' },
+  kilcik: { ad: 'Kılçık', img: 'img/kilcik.png', deger: 4, from: 'savas', use: 'Sadece savaşta düşen fareler bırakır. Tezgaha bırakınca depoya girer. Kale büyütme (5. kaleden sonra), bina yükseltme (6. seviyeden sonra) ve kahraman güçlendirme ister.' },
   kalas: { ad: 'Kalas', img: 'img/r-kalas.png', fiyat: 12, from: 'kereste', use: 'Kereste Atölyesi\'nde odundan biçilir. Kale 6\'dan sonra kale yükseltmeleri ister.' },
   tugla: { ad: 'Tuğla', img: 'img/r-tugla.png', fiyat: 15, from: 'tugla', use: 'Tuğla Ocağı\'nda pişer. Kale 7\'den sonra kale yükseltmeleri ister.' },
   celik: { ad: 'Çelik', img: 'img/r-celik.png', fiyat: 45, from: 'demirci', use: 'Demirci\'de dövülür. Kale 9\'dan sonra kale yükseltmeleri ister.' },

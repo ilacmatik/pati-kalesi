@@ -1,20 +1,23 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES } from './economy.js?v=104';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=104';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER } from './sezon.js?v=104';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=104';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=104';
-import { YETENEK } from './savas2.js?v=104';
-import { KONULAR, panelKonu } from './kilavuz.js?v=104';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=104';
-import { Save } from './save.js?v=104';
-import { LV, castleName, castleImg } from './levels.js?v=104';
-import { fmtTime } from './economy.js?v=104';
+import { newWorld, CITY_HEROES } from './economy.js?v=105';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=105';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER } from './sezon.js?v=105';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=105';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=105';
+import { YETENEK } from './savas2.js?v=105';
+import { KONULAR, panelKonu } from './kilavuz.js?v=105';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=105';
+import { Save } from './save.js?v=105';
+import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=105';
+import { fmtTime } from './economy.js?v=105';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
-export const YENILIK = { id: 'v103', list: [
+export const YENILIK = { id: 'v105', list: [
+  ['🦴', 'Kılçık depoda', 'Kılçık konserveye dönmez, depoda birikir. Kale büyütme (5. kaleden sonra), bina yükseltme (6. seviyeden sonra) ve kahraman güçlendirme kılçık ister. Bir saldırı ortalama 15–40 kılçık bırakır.', ''],
+  ['📦', 'Düzenli depo', 'Depo üç bölüme ayrıldı: hammadde, tarla-bahçe-hayvan, işlenmiş ürünler. Her ürünün adı, sayısı ve doluluk çubuğu var.', 'yer:depo'],
+  ['⏳', 'Daha gerçekçi süreler', 'Un, kek, çelik, tuğla gibi işlenmiş ürünler eskisinden yaklaşık 2,5 kat uzun sürer. At arabası pazara en az 5 dakikada gidip gelir ama 3 kat yük taşır.', ''],
   ['🦴', 'Kılçık artık değerli', 'Kılçıklar konserve yerine kılçık ambarına girer (üstte sayacı var). Tezgaha gelince peş peşe hızla boşalır. 6. seviyeden sonra bina yükseltmeleri ve kahraman güçlendirme kılçık ister. Yerde unutulan kılçıklar bir süre sonra kendiliğinden ambara gider, yardımcı kediler 12 kılçık taşır.', ''],
   ['🪧', 'Bina tabelaları', 'Binaların önünde ahşap isim tabelası var. Süthane, fırın gibi binalarda 1 ürün bile hazırsa baloncuk çıkar; üretim yapmıyorsa "💤 Üretim yok" yazar.', ''],
   ['🏰', 'Daha heybetli kale', 'Kale daha iri, yumakçı kuleleri daha uzun. Seviye rozetleri sadece yükseltilebilir binalarda görünür.', ''],
@@ -415,7 +418,7 @@ export class Panels {
     if (d.farm) {
       const ready = e.cropReady(b, now), c = b.crop, ct = c && d.crops[c.k];
       h += `<div class="sec"><b>Ekin</b>${c ? `<div class="row"><img src="${RES[c.k].img}"><span>${RES[c.k].ad}: ${ready ? '<b>hazır!</b>' : fmtTime((c.at + e.cropTime(b) * 1000 - now) / 1000)}</span>${ready && !(b.w > 0) ? `<button class="btn" data-act="hasat" data-arg="${id}">Hasat</button>` : ''}</div>` : ''}
-        <div class="row ekinler">${Object.entries(d.crops).map(([k, v]) => (v.castle || 1) > e.w.castle ? `<button class="btn ikincil" disabled><img src="${RES[k].img}">${RES[k].ad} · 🔒 Kale ${v.castle}</button>` : `<button class="btn ${c?.k === k ? 'secili' : 'ikincil'}" data-act="ek" data-arg="${id}:${k}"><img src="${RES[k].img}">${RES[k].ad} · ${fmtTime(1.3 * v.time)} · ${LV.yield(k, b.lv)} adet</button>`).join('')}</div>
+        <div class="row ekinler">${Object.entries(d.crops).map(([k, v]) => (v.castle || 1) > e.w.castle ? `<button class="btn ikincil" disabled><img src="${RES[k].img}">${RES[k].ad} · 🔒 Kale ${v.castle}</button>` : `<button class="btn ${c?.k === k ? 'secili' : 'ikincil'}" data-act="ek" data-arg="${id}:${k}"><img src="${RES[k].img}">${RES[k].ad} · ${fmtTime(CRAFT_K * v.time)} · ${LV.yield(k, b.lv)} adet</button>`).join('')}</div>
         <small>${b.w > 0 ? 'Çiftçi kedi kendisi hasat edip yeniden eker.' : 'Çiftçi yoksa hasadı sen yaparsın.'}</small>
         ${(() => { const full = Object.keys(d.crops).filter((k) => e.res[k] >= e.capOf(k)); return full.length ? `<div class="uyari-kutu"><b>⚠ Depoda ${full.map((k) => RES[k].ad.toLowerCase()).join(' ve ')} dolu (${e.capOf(full[0])}/${e.capOf(full[0])})</b><small>Ambar da dolunca tarla durur, ekin olgun halde bekler. Fazlasını Pazar'da sat, at arabasıyla gönder, asker eğitip harca ya da Depo'yu yükselt.</small>${e.done('pazar').length ? `<button class="btn kucuk2" data-act="pazara" data-arg="${full[0]}">Pazar'a git</button>` : ''}</div>` : ''; })()}
         ${e.stock(b) ? `<div class="row"><span>Ambarda: <b>${e.stock(b)}/${e.bufCap(b)}</b></span><button class="btn" data-act="topla" data-arg="${id}">Topla</button></div>` : ''}</div>`;
@@ -426,11 +429,11 @@ export class Panels {
       const tarif = Object.entries(d.craft).map(([k, v]) => {
         const kac = Math.min(bos, ...Object.entries(v.in).map(([a, n]) => Math.floor((e.res[a] || 0) / n))), ok = kac >= 1;
         return `<div class="tarif ${ok ? '' : 'yok'}"><img class="tf-img" src="${RES[k].img}" alt=""><div class="tf-in"><b>${RES[k].ad}</b>
-          <div class="tf-gir">${Object.entries(v.in).map(([a, n]) => `<span class="${(e.res[a] || 0) >= n ? '' : 'eksik'}"><img src="${RES[a].img}">${n}</span>`).join('')}<span class="sure">⏱ ${fmtTime(1.3 * v.time / wm)}</span></div>
+          <div class="tf-gir">${Object.entries(v.in).map(([a, n]) => `<span class="${(e.res[a] || 0) >= n ? '' : 'eksik'}"><img src="${RES[a].img}">${n}</span>`).join('')}<span class="sure">⏱ ${fmtTime(CRAFT_K * v.time / wm)}</span></div>
           <small>Depoda ${Math.floor(e.res[k] || 0)}</small></div>
           <div class="tf-btn"><button class="btn kucuk2" data-act="yap" data-arg="${id}:${k}:1" ${ok ? '' : 'disabled'}>+1</button>${kac >= 2 ? `<button class="btn kucuk2 ikincil" data-act="yap" data-arg="${id}:${k}:${Math.min(5, kac)}">+${Math.min(5, kac)}</button>` : ''}</div></div>`;
       }).join('');
-      const ilk = q[0], dur = ilk ? 1.3 * d.craft[ilk.k].time / wm * 1000 : 1, kf = ilk ? Math.min(1, Math.max(0, 1 - (ilk.until - now) / dur)) : 0;
+      const ilk = q[0], dur = ilk ? CRAFT_K * d.craft[ilk.k].time / wm * 1000 : 1, kf = ilk ? Math.min(1, Math.max(0, 1 - (ilk.until - now) / dur)) : 0;
       const slotlar = Array.from({ length: max }, (_, i) => { const it = q[i];
         if (!it) return '<div class="qs bos">+</div>';
         return i === 0 ? `<div class="qs aktif" style="--k:${kf * 360}deg"><img src="${RES[it.k].img}" alt=""><i>${fmtTime((it.until - now) / 1000)}</i></div>` : `<div class="qs"><img src="${RES[it.k].img}" alt=""></div>`; }).join('');
@@ -508,7 +511,15 @@ export class Panels {
         <small>🌊 Adalar haritanın güneyindeki açık denizde. Gemi yola çıkınca limandan denize açıldığını görürsün.</small></div>`;
     }
     if (b.t === 'depo') {
-      h += `<div class="sec"><b>Depoda</b><div class="grid depo-grid">${['odun', 'tas', 'demir', ...GOODS, 'kristal', 'yildiz'].filter((k) => k === 'odun' || k === 'tas' || k === 'demir' || (e.res[k] || 0) > 0 || (GOODS.includes(k) && e.goodsKnown().includes(k)) || (k === 'kristal' && e.w.castle >= 11) || (k === 'yildiz' && e.w.castle >= 25)).map((k) => `<span class="cost ${(e.res[k] || 0) >= e.capOf(k) ? 'eksik' : ''}"><img src="${RES[k].img}">${Math.floor(e.res[k] || 0)}<small>/${e.capOf(k)}</small></span>`).join('')}</div><small>Her ürünün raf yeri farklı: hammaddeye çok, kek ve börek gibi işlenmiş ürünlere az yer var. 🔒 Her ürünün %${Math.round(Math.min(.6, .3 + e.depoLv * .01) * 100)}'i kasada korunur: hırsızlar sadece fazlasını çalabilir.</small>
+      // v105: depo kategorili ve düzenli: her satır simge, ad, sayı ve doluluk çubuğu
+      const DK = [['🪵 Hammadde', ['odun', 'tas', 'demir', 'kalas', 'tugla', 'celik', 'kilcik', 'kristal', 'yildiz']],
+        ['🌾 Tarla, bahçe ve hayvan', ['havuc', 'marul', 'bugday', 'misir', 'cilek', 'uzum', 'elma', 'cay', 'sut', 'yumurta', 'bal', 'et', 'balik']],
+        ['🍞 İşlenmiş ürünler', GOODS.filter((k) => !['havuc', 'marul', 'bugday', 'misir', 'cilek', 'uzum', 'elma', 'cay', 'sut', 'yumurta', 'bal', 'et', 'balik', 'kalas', 'tugla', 'celik'].includes(k))]];
+      const gor = (k) => RES[k] && ((e.res[k] || 0) > 0 || ['odun', 'tas', 'demir', 'kilcik'].includes(k) || (GOODS.includes(k) && e.goodsKnown().includes(k)) || (k === 'kristal' && e.w.castle >= 11) || (k === 'yildiz' && e.w.castle >= 25));
+      h += `<div class="sec"><b>Depoda</b>${DK.map(([ad, L]) => { const g = [...new Set(L)].filter(gor); if (!g.length) return '';
+        return `<div class="dk-bas">${ad}</div><div class="dk-liste">${g.map((k) => { const v = Math.floor(e.res[k] || 0), c = e.capOf(k), o = Math.min(1, v / Math.max(1, c));
+          return `<div class="dk ${o >= 1 ? 'dolu' : ''}" data-act="kaynak" data-arg="${k}"><img src="${RES[k].img}"><span>${RES[k].ad}</span><b>${kisaS(v)}</b><i style="--o:${(o * 100).toFixed(0)}%"></i></div>`; }).join('')}</div>`; }).join('')}
+        <small>Bir ürüne dokun: ne işe yaradığını ve nerede üretildiğini söyler. 🔒 Her ürünün %${Math.round(Math.min(.6, .3 + e.depoLv * .01) * 100)}'i kasada korunur; hırsızlar sadece fazlasını çalabilir.</small>
         <small>Kral sırtında en çok <b>${e.carry}</b> kılçık taşır. Depoyu yükseltince ikisi de artar.</small></div>
         <div class="sec"><b>Hızlandırma kartları</b><div class="row">${Object.entries(SPEEDUP).map(([k, v]) => `<span class="cost"><img src="img/i-hizlan.png">${v.ad} ×${e.item(k)}</span>`).join('')}</div>
         <small>Haftalık sandıktan, seferlerden ve gezgin tüccardan çıkar. İnşaat, araştırma ve eğitimde kullanılır.</small></div>`;

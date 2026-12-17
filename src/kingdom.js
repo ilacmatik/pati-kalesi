@@ -1,14 +1,14 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=104';
-import { B, SLOTS, slotXZ, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=104';
-import { LV, castleName, castleImg, era } from './levels.js?v=104';
-import { ERAS } from './data.js?v=104';
-import { Economy, newWorld, fmtTime } from './economy.js?v=104';
-import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=104';
-import { LEVELS, GATE_HALF } from './world.js?v=104';
-import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=104';
+import * as M from './models.js?v=105';
+import { B, SLOTS, slotXZ, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=105';
+import { LV, castleName, castleImg, era } from './levels.js?v=105';
+import { ERAS } from './data.js?v=105';
+import { Economy, newWorld, fmtTime } from './economy.js?v=105';
+import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=105';
+import { LEVELS, GATE_HALF } from './world.js?v=105';
+import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=105';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -213,7 +213,8 @@ export const Kingdom = {
     // v104: tabela çatının kameradan görünen yüzüne yaslanır, tam kameraya bakar (kamera yönü sabit)
     const cd = this.camDir.clone().normalize(), yatay = V(cd.x, 0, cd.z).normalize(), gx = m.parent.position.x, gz = m.parent.position.z;
     const cx = (bb.min.x + bb.max.x) / 2 - gx, cz = (bb.min.z + bb.max.z) / 2 - gz, yar = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) / 2, tepe = bb.max.y;
-    p.position.set(cx + yatay.x * yar * .32, tepe * .78, cz + yatay.z * yar * .32).addScaledVector(cd, .35);
+    // v105: çatıya gömülüp yarım kalmasın: tabela çatının tepesinin hemen önünde, kameraya doğru öne alınmış durur
+    p.position.set(cx, tepe + h * .15, cz).addScaledVector(cd, yar * .9 + .4);
     p.quaternion.setFromRotationMatrix(new THREE.Matrix4().lookAt(cd, V(0, 0, 0), V(0, 1, 0))); p.renderOrder = 3; p.material.depthTest = true; m.add(p);
   },
   buildLvTags() {

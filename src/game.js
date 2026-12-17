@@ -1,16 +1,16 @@
 // Pati Kalesi — oyun döngüsü
 import * as THREE from 'three';
-import * as M from './models.js?v=104';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=104';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=104';
-import { ENEMY, RAID, REGIONS } from './data.js?v=104';
-import { Kingdom } from './kingdom.js?v=104';
-import { Gather } from './gather.js?v=104';
-import { Army } from './army.js?v=104';
-import { Visitors } from './visitors.js?v=104';
-import { Patrol } from './patrol.js?v=104';
-import { Sahne } from './sahne.js?v=104';
-import { Savas2 } from './savas2.js?v=104';
+import * as M from './models.js?v=105';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=105';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=105';
+import { ENEMY, RAID, REGIONS } from './data.js?v=105';
+import { Kingdom } from './kingdom.js?v=105';
+import { Gather } from './gather.js?v=105';
+import { Army } from './army.js?v=105';
+import { Visitors } from './visitors.js?v=105';
+import { Patrol } from './patrol.js?v=105';
+import { Sahne } from './sahne.js?v=105';
+import { Savas2 } from './savas2.js?v=105';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -668,6 +668,7 @@ export class Game {
     const onDep = this.onTile(DEPOSIT), onCoin = this.onTile(COIN_TILE);
     this.depositMesh.scale.setScalar(onDep ? 1.06 + Math.sin(this.time * 12) * .03 : 1);
     this.coinMesh.scale.setScalar(onCoin ? 1.06 + Math.sin(this.time * 12) * .03 : (this.coinPile.length ? 1 + Math.sin(this.time * 5) * .03 : 1));
+    this.coinMesh.visible = this.coinPile.length > 0; // v105: konserve karesi artık sadece eski konserve kaldıysa görünür
     this.depT = (this.depT ?? 0) - dt; this.colT = (this.colT ?? 0) - dt;
     // v103: kılçıklar tezgaha peş peşe hızla uçar ve kılçık ambarına girer (konserve yerine)
     if (onDep && this.stack.length && this.depT <= 0) {
