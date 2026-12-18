@@ -1,6 +1,6 @@
 // Bulut kayıt (Firebase Authentication + Firestore).
 // firebase-config.js boşsa hiçbir şey yüklenmez; oyun telefondaki kayıtla çalışır.
-import { FIREBASE } from './firebase-config.js?v=131';
+import { FIREBASE } from './firebase-config.js?v=132';
 
 const VER = '11.0.2', BASE = `https://www.gstatic.com/firebasejs/${VER}/`;
 let ready = null;

@@ -1,12 +1,12 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=131';
-import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=131';
-import { Extras } from './extras.js?v=131';
-import { Yenilik } from './yenilik.js?v=131';
-import { Ekonomi2 } from './ekonomi2.js?v=131';
-import { Sezon } from './sezon.js?v=131';
-import { Binalar2 } from './binalar2.js?v=131';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=132';
+import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=132';
+import { Extras } from './extras.js?v=132';
+import { Yenilik } from './yenilik.js?v=132';
+import { Ekonomi2 } from './ekonomi2.js?v=132';
+import { Sezon } from './sezon.js?v=132';
+import { Binalar2 } from './binalar2.js?v=132';
 
 const STAR_NEED_1 = 10;
 const OFFLINE_MAX = 8 * 3600e3;
@@ -244,7 +244,7 @@ export class Economy {
     delete this.projeler[cat]; return { ok: true };
   }
   projeTick(now) {
-    for (const [cat, P] of Object.entries(this.projeler)) if (P.until && P.until <= now) { delete this.projeler[cat]; for (const b of this.w.bld) if (b.proje === cat) delete b.proje; this.emit('proje', { cat, bitti: true, n: P.ids.length }); }
+    for (const [cat, P] of Object.entries(this.projeler)) if (P.until && P.until <= now) { delete this.projeler[cat]; for (const b of this.w.bld) if (b.proje === cat) delete b.proje; this.emit('proje', { cat, bitti: true, n: P.ids.length, ids: P.ids }); }
   }
   finish(b, now) {
     b.lv = b.to; b.until = 0;
@@ -256,7 +256,7 @@ export class Economy {
     if (B[b.t].worker && this.free > 0 && (b.w || 0) < this.slotsOf(b)) b.w = (b.w || 0) + 1;
     if (B[b.t].farm && !b.crop) this.plant(b, 'havuc', now);
     this.autoAssign();
-    this.emit('done', { b });
+    this.emit('done', { b, proje: b.proje });
   }
   // boştaki işçiler: önce her binaya 1, sonra üretim binalarına sırayla dağıtılır (her işçi üretimi hızlandırır)
   autoAssign() {

@@ -1,6 +1,6 @@
 // Çevrimdışı çalışsın diye oyun dosyalarını önbelleğe alır.
 // Yeni sürüm yayınlanınca SURUM değişir, eski önbellek silinir.
-const SURUM = 'pk-v131b';
+const SURUM = 'pk-v132b';
 const DOSYALAR = [
   './', 'index.html', 'css/style.css', 'lib/three.module.min.js',
   'src/main.js', 'src/save.js', 'src/cloud.js', 'src/firebase-config.js', 'src/game.js', 'src/world.js', 'src/models.js', 'src/fx.js', 'src/efekt.js', 'src/savasSahne.js', 'src/audio.js', 'src/data.js', 'src/economy.js', 'src/kingdom.js', 'src/buildings3d.js', 'src/panels.js', 'src/gather.js', 'src/army.js', 'src/visitors.js', 'src/extras.js', 'src/levels.js', 'src/patrol.js', 'src/yenilik.js', 'src/sahne.js', 'src/ekonomi2.js', 'src/savas2.js', 'src/kilavuz.js', 'src/sezon.js', 'src/binalar2.js',

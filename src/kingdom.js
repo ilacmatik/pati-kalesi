@@ -1,14 +1,14 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=131';
-import { B, SLOTS, slotXZ, KEEP, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=131';
-import { LV, castleName, castleImg, era } from './levels.js?v=131';
-import { ERAS } from './data.js?v=131';
-import { Economy, newWorld, fmtTime } from './economy.js?v=131';
-import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=131';
-import { LEVELS, GATE_HALF } from './world.js?v=131';
-import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=131';
+import * as M from './models.js?v=132';
+import { B, SLOTS, slotXZ, KEEP, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=132';
+import { LV, castleName, castleImg, era } from './levels.js?v=132';
+import { ERAS } from './data.js?v=132';
+import { Economy, newWorld, fmtTime } from './economy.js?v=132';
+import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=132';
+import { LEVELS, GATE_HALF } from './world.js?v=132';
+import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=132';
 import { savasSahne } from './savasSahne.js?v=113';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -281,6 +281,21 @@ export const Kingdom = {
   ssGanimet(got) { return Object.entries(got || {}).filter(([, v]) => v).map(([k, v]) => k.startsWith('p:') ? { img: HEROES[k.slice(2)]?.img, n: v, ad: 'parça' } : { img: (ITEMS[k] || RES[k])?.img, n: v, ad: (ITEMS[k] || RES[k])?.ad || k }); },
   ssBiz(guc) { const T = this.eco.team; return { ad: 'Senin ordun', guc, yuzler: ['img/h-kral.jpg', ...T.sav.map((id) => HEROES[id]?.img)].filter(Boolean) }; },
   savasGoster(o) { savasSahne({ ...o, sfx: (n) => this.sfx.play(n) }); },
+  // v132: toplu yükseltme bitiş kutlaması: her binanın üstünde sırayla konfeti ve "+1" yazısı, ortada büyük afiş
+  projeKutla(e) {
+    const ids = e.ids || [], ad = { ev: 'Kedi Evleri', uretim: 'Üretim Yerleri', savas: 'Savaş Yerleri', krallik: 'Krallık Binaları' }[e.cat] || 'Binalar';
+    this.sfx.play('levelup'); setTimeout(() => this.sfx.play('win'), 500);
+    this.ui.banner?.(`🎉 ${ad} yükseldi!`, `${ids.length} bina birlikte bir seviye atladı`);
+    ids.forEach((id, i) => setTimeout(() => {
+      const r = this.bm?.get(id), b = this.eco.byId(id); if (!r || !b) return; const p = r.pos || r.group?.position; if (!p) return;
+      this.fx?.('konfeti', new THREE.Vector3(p.x, 2.6, p.z), { genis: 2.6, tekrar: 1, fps: 14, cy: .5 });
+      this.floaters.spawn(`⬆ Sv ${b.lv}`, new THREE.Vector3(p.x, 2.2, p.z), 'gain', { life: 1.8, rise: 70 });
+      if (i % 3 === 0) this.sfx.play('pop');
+    }, 400 + i * 160));
+    setTimeout(() => this.fx?.('konfeti', new THREE.Vector3(KEEP.x, 4.5, KEEP.z), { genis: 7, tekrar: 2, fps: 12, cy: .5 }), 300);
+    this.shake = Math.max(this.shake || 0, .25);
+    this.eco.gunlukYaz?.('🏗', `${ad}: ${ids.length} bina birlikte yükseldi`);
+  },
   // v112: uçan düşman (kuzgun, kartal, yarasa) gelecekse önceden söyle ve seçenek sun
   ucanUyari() {
     const L = (this._plan?.list || []).filter((q) => ENEMY[q.kind]?.fly); if (!L.length) return;
@@ -416,6 +431,7 @@ export const Kingdom = {
     for (const e of ev) {
       const r = e.b && this.bm.get(e.b.id), p = r ? V(r.pos.x, 2.2, r.pos.z) : V(this.king.pos.x, 2.4, this.king.pos.z);
       this.fxOlay?.(e, p);
+      if (e.type === 'done' && e.proje) { this.syncKingdom(); continue; }
       if (e.type === 'done') { this.syncKingdom(); this.floaters.spawn(`${B[e.b.t].ad} hazır!`, p, 'gain', { life: 1.6, rise: 50 }); this.sfx.play('win'); this.ui.toast(`${B[e.b.t].ad} ${e.b.lv > 1 ? e.b.lv + '. seviye oldu' : 'kuruldu'}!`, 'İnşaat bitti · dokun, binaya git', B[e.b.t].img, () => { const q = this.slotPos(e.b); this.focus(q.x, q.z); this.ui.panel?.('bina', e.b.id); }); this.ui.onBuilt?.(e.b); }
       else if (e.type === 'collect') { this.floaters.spawn(`+${e.n} ${RES[e.k].ad.toLowerCase()}`, p, 'gain', { life: 1 }); this.sfx.play('collect'); this.flyIcons(e.k, p, e.n); }
       else if (e.type === 'full') { if (this.time - this._fullMsgT > 3) { this._fullMsgT = this.time; this.floaters.spawn('Depo dolu! Depoyu yükselt', V(this.king.pos.x, 2.4, this.king.pos.z), 'gain', { life: 1.6 }); this.sfx.play('full'); } }
@@ -427,7 +443,7 @@ export const Kingdom = {
       else if (e.type === 'cartBack') { this.floaters.spawn(`+${e.value} konserve`, p, 'gain', { life: 1.6, rise: 60 }); this.sfx.play('cart'); this.flyIcons('konserve', p, e.value); this.ui.toast('At arabası döndü', `+${e.value} konserve getirdi`, 'img/konserve.png'); }
       else if (e.type === 'crafted') { /* sessiz */ }
       else if (e.type === 'yakala') { this.ui.toast(`⬆ ${B[e.b.t].ad} ${e.lv}. seviyeden başladı`, 'Yeni binalar diğerlerinden geride kalmaz', B[e.b.t].img); }
-      else if (e.type === 'proje') { if (e.bitti) { this.sfx.play('levelup'); this.ui.toast(`🏗 Toplu yükseltme bitti!`, `${e.n} bina birlikte bir seviye atladı`, 'img/i-insa.png'); } }
+      else if (e.type === 'proje') { if (e.bitti) this.projeKutla(e); }
       else if (e.type === 'takviye') { this.floaters.spawn(`🔁 Takviye +${e.n} ${UNITS[e.k].ad}`, p, '', { life: 1.6 }); }
       else if (e.type === 'trained') { this.floaters.spawn(`+${e.n} ${UNITS[e.k].ad}`, p, 'gain', { life: 1.4 }); this.sfx.play('happy'); this.ui.toast('Eğitim bitti', `+${e.n} ${UNITS[e.k].ad} orduya katıldı`, UNITS[e.k].img); }
       else if (e.type === 'tech') { this.ui.toast('Araştırma tamam!', `${RESEARCH[e.id].ad} ${e.lv}. seviye · dokun, Akademi'yi aç`, RESEARCH[e.id].img || 'img/b-akademi.jpg', () => { const a = this.eco.done('akademi')[0]; if (a) this.ui.panel?.('bina', a.id); }); this.sfx.play('levelup'); this.hpMax = this.gateHpMax(); }
