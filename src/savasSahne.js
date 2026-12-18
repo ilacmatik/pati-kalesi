@@ -3,7 +3,7 @@
 // vid/ klasöründe video varsa resim yerine sessiz döngü oynar; yoksa resim kullanılır. Kan ve vahşet yok.
 const VID = { carpisma: 'vid/savas-carpisma.mp4', zafer: 'vid/savas-zafer.mp4', yenilgi: 'vid/savas-yenilgi.mp4' };
 const IMG = { carpisma: 'img/savas-carpisma.jpg', zafer: 'img/zafer.jpg', yenilgi: 'img/yenilgi.jpg', yedek: 'img/ev-istila.jpg' };
-const medya = (k) => `<img class="ss-bg" src="${IMG[k]}" onerror="this.onerror=null;this.src='${IMG.yedek}'" alt=""><video class="ss-bg ss-vid" muted playsinline loop autoplay preload="auto" src="${VID[k]}?v=113" onloadeddata="this.classList.add('var')" onerror="this.remove()"></video>`;
+const medya = (k) => `<img class="ss-bg" src="${IMG[k]}" onerror="this.onerror=null;this.src='${IMG.yedek}'" alt=""><video class="ss-bg ss-vid" muted playsinline ${k === 'carpisma' ? 'loop' : ''} autoplay preload="auto" src="${VID[k]}?v=113" onloadeddata="this.classList.add('var')" onerror="this.remove()"></video>`;
 
 export function savasSahne(o) {
   // o: { baslik, biz: {ad, img, guc, yuzler[]}, onlar: {ad, img, guc}, win, ganimet: [{img, n, ad}], yarali, kayip, not, sfx, onClose }

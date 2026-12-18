@@ -1529,3 +1529,5 @@ body.buyuk-yazi .bb, body.buyuk-yazi .toast, body.buyuk-yazi .banner { zoom: 1.1
   #hud.wos .hud-right .counter b { font-size: 14px !important; }
   #hud.wos .hud-right .counter img { width: 20px !important; height: 20px !important; }
 }
+
+.ss-medya { aspect-ratio: 4 / 3 !important; max-height: 40vh; }

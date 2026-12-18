@@ -1,20 +1,21 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES } from './economy.js?v=115';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=115';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=115';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=115';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=115';
-import { YETENEK } from './savas2.js?v=115';
-import { KONULAR, panelKonu } from './kilavuz.js?v=115';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=115';
-import { Save } from './save.js?v=115';
-import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=115';
-import { fmtTime } from './economy.js?v=115';
+import { newWorld, CITY_HEROES } from './economy.js?v=116';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=116';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=116';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=116';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=116';
+import { YETENEK } from './savas2.js?v=116';
+import { KONULAR, panelKonu } from './kilavuz.js?v=116';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=116';
+import { Save } from './save.js?v=116';
+import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=116';
+import { fmtTime } from './economy.js?v=116';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
-export const YENILIK = { id: 'v115', list: [
+export const YENILIK = { id: 'v116', list: [
+  ['🏆', 'Zafer ve yenilgi videoları', 'Savaşı kazanınca kral kılıcını kaldırıyor, gökten altın yağıyor. Kaybedince kral üzülüyor, hemşire kedi ekmek getiriyor ve kral yeniden gülümsüyor.'],
   ['🎥', 'Savaş sahnesine video', 'Kule, sefer ve av savaşlarında artık kral ve ordusu fare ordusuyla hareketli olarak çarpışıyor. Yenilgi kartının resmi de yenilendi: yaralı kediler revirde dinleniyor, hemşire kedi ekmek getiriyor.'],
   ['📐', 'Üst şerit düzenlendi', 'Portre ve kaynaklar tek düzgün blokta; ordu gücü, kale hedefi ve saldırı sayacı aynı çizgide, eşit boyda; duraklat düğmesi altta solda. Her telefon genişliğinde aynı hizada durur.'],
   ['🎬', 'Savaş sahnesi', 'Sonsuz Kule, sefer ve canavar avı artık sahneli: iki ordu karşılaşır, çarpışır, sonra zafer ya da yenilgi kartı çıkar. Ganimet, yaralı ve kaçan sayısı tek tek görünür. Savaş videoları gelince burada oynayacak.'],
