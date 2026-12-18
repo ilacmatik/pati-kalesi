@@ -1,8 +1,8 @@
 // Pati Kalesi — ekonomi dengesi (Economy'ye karışır): konserve kasası ve Kraliyet Hazinesi, vergi ve bütçe,
 // fazla asker maaşı, depo uyarısı, ürün ustalığı, kervan seferleri, mini oyun ödülleri, kralın günlüğü.
-import { RES, B, UNITS, GOODS, MAX_CASTLE, MAX_LV } from './data.js?v=114';
-import { castleStep, LV } from './levels.js?v=114';
-import { gunNo } from './yenilik.js?v=114';
+import { RES, B, UNITS, GOODS, MAX_CASTLE, MAX_LV } from './data.js?v=115';
+import { castleStep, LV } from './levels.js?v=115';
+import { gunNo } from './yenilik.js?v=115';
 
 const SAAT = 3600e3;
 // Kraliyet Hazinesi: kasaya sığmayan konserve buraya akar; her seviye kalıcı +%0,5 üretim ve ordu gücü
