@@ -1,14 +1,14 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=125';
-import { B, SLOTS, slotXZ, KEEP, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=125';
-import { LV, castleName, castleImg, era } from './levels.js?v=125';
-import { ERAS } from './data.js?v=125';
-import { Economy, newWorld, fmtTime } from './economy.js?v=125';
-import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=125';
-import { LEVELS, GATE_HALF } from './world.js?v=125';
-import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=125';
+import * as M from './models.js?v=126';
+import { B, SLOTS, slotXZ, KEEP, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=126';
+import { LV, castleName, castleImg, era } from './levels.js?v=126';
+import { ERAS } from './data.js?v=126';
+import { Economy, newWorld, fmtTime } from './economy.js?v=126';
+import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=126';
+import { LEVELS, GATE_HALF } from './world.js?v=126';
+import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=126';
 import { savasSahne } from './savasSahne.js?v=113';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -492,7 +492,7 @@ export const Kingdom = {
     for (const [id, R] of Object.entries(REGIONS)) {
       let el = this.regionBadges[id];
       if (eco.regionOpen(id)) { if (el) { el.remove(); delete this.regionBadges[id]; } continue; }
-      if (!el) { el = this.regionBadges[id] = document.createElement('div'); el.className = 'bb bolge'; el.innerHTML = `<b>🔒 ${R.ad}</b>`; el.onpointerdown = (e) => { e.stopPropagation(); this.ui.panel?.('bolge', id); }; this.layer.appendChild(el); }
+      if (!el) { el = this.regionBadges[id] = document.createElement('div'); el.className = 'bb bolge'; el.innerHTML = `<b>🔒 ${R.ad}</b>${R.castle > this.eco.w.castle ? `<small>${castleName(R.castle)} gerekli</small>` : ''}`; el.onpointerdown = (e) => { e.stopPropagation(); this.ui.panel?.('bolge', id); }; this.layer.appendChild(el); }
       const s = this.project(V(R.sign[0], 2.4, R.sign[1])), vis = s.vis && s.x > -60 && s.x < this.W + 60 && s.y > -40 && s.y < this.H + 40;
       el.style.display = vis ? '' : 'none'; if (vis) el.style.transform = `translate3d(${s.x}px,${s.y}px,0)`;
     }
