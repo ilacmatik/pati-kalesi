@@ -1,20 +1,21 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=132';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=132';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=132';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=132';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=132';
-import { YETENEK } from './savas2.js?v=132';
-import { KONULAR, panelKonu } from './kilavuz.js?v=132';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=132';
-import { Save } from './save.js?v=132';
-import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=132';
-import { fmtTime } from './economy.js?v=132';
+import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=133';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=133';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=133';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=133';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=133';
+import { YETENEK } from './savas2.js?v=133';
+import { KONULAR, panelKonu } from './kilavuz.js?v=133';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=133';
+import { Save } from './save.js?v=133';
+import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=133';
+import { fmtTime } from './economy.js?v=133';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
-export const YENILIK = { id: 'v132', list: [
+export const YENILIK = { id: 'v133', list: [
+  ['👉', 'Pazardan üretime git', 'Pazarda bir ürünün adına ya da resmine dokun: seni o ürünün üretildiği binaya götürür (Kek → Fırın, Peynir → Süthane). Bina yoksa İnşa sayfasında gösterir.', 'bina:pazar'],
   ['🎉', 'Proje kutlaması', 'Toplu yükseltme bitince bütün binaların üstünde sırayla konfeti patlar ve "⬆ Sv 9" yazısı çıkar, ekranda büyük bir afiş belirir.'],
   ['🏗', 'Toplu yükseltme kısayolu', 'Ekranın solunda, kral düğmesinin üstünde 🏗 düğmesi var. Halkası süren projenin doluluğunu gösterir; kırmızı nokta yatırabileceğin kaynak ya da başlatabileceğin proje olduğunu söyler. Menüde ve Kale sayfasında da girişi var.', 'yer:proje'],
   ['😴', '"Sen yokken" kartı', 'Oyuna dönünce gelen özet yenilendi: kazandıkların ikonlu kutularda düzgün Türkçe adlarıyla, bekleyen ürünler ve Hamal Kedi ayrı satırlarda.'],
@@ -508,7 +509,7 @@ export class Panels {
           const ok2 = (p.fx > 1 ? '<i class="iyi">🎪</i>' : '') + (p.gf >= 1.12 ? `<i class="gf yuk">▲%${Math.round((p.gf - 1) * 100)}</i>` : p.gf <= .88 ? `<i class="gf dus">▼%${Math.round((1 - p.gf) * 100)}</i>` : '') + (p.m > 1.05 ? '<i class="kotu">▲</i>' : p.m < .95 ? '<i class="iyi">▼</i>' : '');
           const ns = q < 0 ? e.tradeMax(k, false, now) : Math.min(q, e.tradeMax(k, false, now)), nb = q < 0 ? e.tradeMax(k, true, now) : Math.min(q, e.tradeMax(k, true, now));
           const qs = e.quote(k, false, ns, now), qb = e.quote(k, true, nb, now);
-          return `<div class="tk"><img src="${RES[k].img}"><span><b>${RES[k].ad}</b> ${Math.floor(e.res[k])}${ok2}<small>${RES[k].use}</small></span>
+          return `<div class="tk"><img src="${RES[k].img}" data-act="kaynak" data-arg="${k}" role="button" class="git-ik"><span data-act="kaynak" data-arg="${k}" role="button"><b>${RES[k].ad} ›</b> ${Math.floor(e.res[k])}${ok2}<small>${RES[k].use}</small></span>
           <button class="btn kucuk2 ikincil tk-b" data-act="sat" data-arg="${k}:${qs.n}" ${ok && qs.n ? '' : 'disabled'}>Sat ${qs.n || ''}<small>+${qs.total || p.sell}</small></button>
           <button class="btn kucuk2 tk-b" data-act="al" data-arg="${k}:${qb.n}" ${ok && qb.n ? '' : 'disabled'}>Al ${qb.n || ''}<small>−${qb.total || p.buy}</small></button></div>`; }).join('')}</div>
         <small>10'ar adetlik partilerle işlem yapılır. Yetmeyen kısmı en yakın 10'a yuvarlanır.</small></div>`;
@@ -517,7 +518,7 @@ export class Panels {
         <small>Toptan götürür, pazar fiyatını düşürmez. ${sel ? 'Miktarları sen seçtin.' : 'Otomatik: ihtiyaç kadarı depoda kalır, fazlası satılır.'}</small>
         ${b.cart ? `<div class="row"><span>Yolda: <b>${fmtTime((b.cart.until - now) / 1000)}</b> sonra +${b.cart.value} konserve</span></div>`
         : `<div class="yuk">${GOODS.filter((k) => e.goodsKnown().includes(k)).map((k) => { const n = L?.load[k] || 0, have = Math.floor(e.res[k] || 0);
-            return `<div class="yk"><img src="${RES[k].img}" alt=""><span><b>${RES[k].ad}</b><small>Depoda ${have} · tanesi ${RES[k].fiyat}</small></span>
+            return `<div class="yk"><img src="${RES[k].img}" alt="" data-act="kaynak" data-arg="${k}" role="button"><span data-act="kaynak" data-arg="${k}" role="button"><b>${RES[k].ad} ›</b><small>Depoda ${have} · tanesi ${RES[k].fiyat}</small></span>
               <button class="btn kucuk" data-act="yuk" data-arg="${k}:-10" ${n ? '' : 'disabled'} aria-label="${RES[k].ad} azalt">−</button>
               <input class="yk-in" data-k="${k}" type="number" inputmode="numeric" min="0" value="${n}" aria-label="${RES[k].ad} miktarı">
               <button class="btn kucuk" data-act="yuk" data-arg="${k}:10" ${n < have && used < cap ? '' : 'disabled'} aria-label="${RES[k].ad} artır">+</button></div>`; }).join('')}</div>
