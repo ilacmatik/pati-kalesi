@@ -30,6 +30,9 @@ export class Economy {
     this.w = world || newWorld(now);
     this.events = []; // { type, ... } — oyun 3D tarafında okur
     for (const k in RES) this.w.res[k] ??= 0; // yeni eklenen kaynaklar eski kayıtlarda da olsun
+    // v126: bir bölgede binası olan ama bölgesi kapalı görünen kayıtlar (ör. Kristal Madeni var, mağara sisli) düzeltilir:
+    // bina oradaysa bölge açılmış sayılır, sis kalkar ve kale şartı doğru görünür
+    { const R = (this.w.regions ??= []); for (const b of this.w.bld || []) { const rg = B[b.t]?.region; if (rg && !R.includes(rg)) R.push(rg); } }
     this.away = null;
   }
   emit(type, o = {}) { this.events.push({ type, ...o }); }
