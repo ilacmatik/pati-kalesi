@@ -1,14 +1,14 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=124';
-import { Panels, YENILIK } from './panels.js?v=124';
-import { RAID, ENEMY, UNITS } from './data.js?v=124';
-import { castleName } from './levels.js?v=124';
-import { fmtTime } from './economy.js?v=124';
-import { Sfx } from './audio.js?v=124';
-import { Save } from './save.js?v=124';
-import { startOnline } from './online.js?v=124';
+import { Game } from './game.js?v=125';
+import { Panels, YENILIK } from './panels.js?v=125';
+import { RAID, ENEMY, UNITS } from './data.js?v=125';
+import { castleName } from './levels.js?v=125';
+import { fmtTime } from './economy.js?v=125';
+import { Sfx } from './audio.js?v=125';
+import { Save } from './save.js?v=125';
+import { startOnline } from './online.js?v=125';
 
-export const SURUM = 'v124'; window.PK_SURUM = SURUM;
+export const SURUM = 'v125'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -370,12 +370,12 @@ function oyunda() { return playing || !$('hud').classList.contains('hidden'); }
 function surumDugme() {
   if (!$('yeni-surum')) { const b = document.createElement('button'); b.id = 'yeni-surum'; b.className = 'yeni-surum'; b.textContent = `🔄 Yeni sürüm (${yeniSurum}) hazır · dokun, yenile`; b.onclick = () => { try { saveWorld(); } catch {} location.reload(); }; document.body.appendChild(b); }
 }
-setInterval(surumBak, 180000); setTimeout(surumBak, 20000);
+setInterval(surumBak, 600000); setTimeout(surumBak, 20000);
 // açılışta sürümü hemen kontrol et; bitene kadar (en çok 2,5 sn) giriş düğmesi bekler, böylece giriş sonrası yenileme olmaz
 { const b = $('btn-oyna'); b.disabled = true; const ac = () => { b.disabled = false; }; Promise.race([surumBak(), new Promise((r) => setTimeout(r, 2500))]).finally(ac); }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { gizliAt = Date.now(); return; }
-  if (yeniSurum && Date.now() - gizliAt > 30000 && game?.eco) { try { saveWorld(); } catch {} location.reload(); } else surumBak();
+  if (yeniSurum && Date.now() - gizliAt > 30000 && game?.eco) { try { saveWorld(); } catch {} location.reload(); } else if (Date.now() - gizliAt > 120000) surumBak();
   // uzun süre sonra dönünce: başka cihazda oynandıysa sor
   if (Date.now() - gizliAt > 120000 && !$('hud').classList.contains('hidden')) Save.bulutKontrol().then((d) => { if (!d) return; game.paused = true;
     ui.modal({ title: '☁️ Başka cihazda oynandı', img: 'img/cevrimdisi.jpg', text: `Bu hesapla başka bir cihazda daha yeni bir kayıt var (Seviye ${d.world.lvl}). Onu yükleyelim mi? Yüklemezsen bu telefondaki ilerleme buluta yazılır.`, btn: 'Buluttakini yükle', btn2: 'Bu telefondakiyle devam',
