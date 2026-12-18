@@ -1673,3 +1673,4 @@ body.buyuk-yazi .bb, body.buyuk-yazi .toast, body.buyuk-yazi .banner { zoom: 1.1
 .pj-adim span { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #4a2c12; }
 .pj-adim i { font-style: normal; width: 20px; height: 20px; border-radius: 50%; background: #c9772b; color: #fff; font-weight: 900; font-size: 12px; display: grid; place-items: center; flex: none; }
 .pj-git { margin-bottom: 8px; }
+.kh-kart .nokta, .kh-kart > i.nokta { position: absolute !important; top: 4px !important; right: 4px !important; left: auto !important; }
