@@ -1,20 +1,21 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES } from './economy.js?v=121';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=121';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=121';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=121';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=121';
-import { YETENEK } from './savas2.js?v=121';
-import { KONULAR, panelKonu } from './kilavuz.js?v=121';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=121';
-import { Save } from './save.js?v=121';
-import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=121';
-import { fmtTime } from './economy.js?v=121';
+import { newWorld, CITY_HEROES } from './economy.js?v=122';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=122';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=122';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=122';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=122';
+import { YETENEK } from './savas2.js?v=122';
+import { KONULAR, panelKonu } from './kilavuz.js?v=122';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=122';
+import { Save } from './save.js?v=122';
+import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=122';
+import { fmtTime } from './economy.js?v=122';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
-export const YENILIK = { id: 'v121', list: [
+export const YENILIK = { id: 'v122', list: [
+  ['🛠', 'Üretim ve pazar düzeldi', 'Üretim binalarında ve pazarda bozulan görünüm düzeltildi: hazır ürün resmi küçük, tarif kartları ve takas satırları düzgün.'],
   ['🚪', 'Giriş tek dokunuş', 'Oyunu açınca "Krallığa gir" bir kez yeter. Yeni sürüm varsa, giriş düğmesine basmadan önce sayfa kendini yeniler; oyun içindeyken gelirse sayfa yenilenmez, sadece "Yeni sürüm hazır" düğmesi çıkar.'],
   ['🐟', 'Balıktan yemek', 'Fırında iki yeni tarif: Fırında Balık (4 balık + 1 havuç) ve Balık Ekmek (2 balık + 1 ekmek + 1 marul). Biriken balıkları değerli yemeğe çevir.', 'bina:firin'],
   ['🍳', 'Üretim ekranı yenilendi', 'Sıra en üstte tek satır, elindeki malzemeler küçük çipler halinde, tarifler iki sütunlu kartlarda. Yazılar binmiyor, çok daha az kaydırma.'],
@@ -457,9 +458,9 @@ export class Panels {
       // v118: kompakt üretim ekranı. Sıra üstte, tarifler iki sütunlu kartlar; yazılar binmez, kaydırma azalır
       const tarif = Object.entries(d.craft).map(([k, v]) => {
         const kac = Math.min(bos, ...Object.entries(v.in).map(([a, n]) => Math.floor((e.res[a] || 0) / n))), ok = kac >= 1, cok = Math.min(5, kac);
-        return `<div class="tk ${ok ? '' : 'yok'}"><div class="tk-ust"><span class="tk-res"><img src="${RES[k].img}" alt=""><i>${kisaS(Math.floor(e.res[k] || 0))}</i></span><b>${RES[k].ad}</b></div>
-          <div class="tk-gir">${Object.entries(v.in).map(([a, n]) => `<span class="${(e.res[a] || 0) >= n ? '' : 'eksik'}"><img src="${RES[a].img}" alt="">${n}</span>`).join('')}<span class="tk-sure">⏱ ${fmtTime(CRAFT_K * v.time / wm)}</span></div>
-          <div class="tk-btn"><button class="btn kucuk2" data-act="yap" data-arg="${id}:${k}:1" ${ok ? '' : 'disabled'}>+1</button><button class="btn kucuk2 ikincil" data-act="yap" data-arg="${id}:${k}:${Math.max(2, cok)}" ${kac >= 2 ? '' : 'disabled'}>+${Math.max(2, cok)}</button></div></div>`;
+        return `<div class="tc ${ok ? '' : 'yok'}"><div class="tc-ust"><span class="tc-res"><img src="${RES[k].img}" alt=""><i>${kisaS(Math.floor(e.res[k] || 0))}</i></span><b>${RES[k].ad}</b></div>
+          <div class="tc-gir">${Object.entries(v.in).map(([a, n]) => `<span class="${(e.res[a] || 0) >= n ? '' : 'eksik'}"><img src="${RES[a].img}" alt="">${n}</span>`).join('')}<span class="tc-sure">⏱ ${fmtTime(CRAFT_K * v.time / wm)}</span></div>
+          <div class="tc-btn"><button class="btn kucuk2" data-act="yap" data-arg="${id}:${k}:1" ${ok ? '' : 'disabled'}>+1</button><button class="btn kucuk2 ikincil" data-act="yap" data-arg="${id}:${k}:${Math.max(2, cok)}" ${kac >= 2 ? '' : 'disabled'}>+${Math.max(2, cok)}</button></div></div>`;
       }).join('');
       const ilk = q[0], dur = ilk ? CRAFT_K * d.craft[ilk.k].time / wm * 1000 : 1, kf = ilk ? Math.min(1, Math.max(0, 1 - (ilk.until - now) / dur)) : 0;
       const slotlar = Array.from({ length: max }, (_, i) => { const it = q[i];
@@ -469,7 +470,7 @@ export class Panels {
         <div class="u2-sira"><div class="u2-sira-bas"><b>⏳ Sıra ${q.length}/${max}</b><small>${b.w > 0 ? `${b.w} usta çalışıyor` : '⚠ İşçi yok'}</small></div><div class="q-slotlar u2">${slotlar}</div></div>
         ${e.stock(b) ? `<div class="hazir-serit"><span>✅ Hazır: ${Object.entries(b.bag || {}).filter(([, v]) => Math.floor(v) > 0).map(([k, v]) => `<em><img src="${RES[k].img}">${Math.floor(v)}</em>`).join('')}</span><button class="btn kucuk2" data-act="topla" data-arg="${id}">Topla</button></div>` : ''}
         <div class="u2-elde"><small>Elindeki malzeme</small><div>${girdi.map((a) => `<em class="${(e.res[a] || 0) < 1 ? 'sifir' : ''}"><img src="${RES[a].img}" alt="">${kisaS(Math.floor(e.res[a] || 0))}</em>`).join('')}</div></div>
-        <div class="tk-izgara">${tarif}</div></div>`;
+        <div class="tc-izgara">${tarif}</div></div>`;
     }
     if (d.market) {
       const ok = !b.until && b.lv > 0, q = this.mq ?? MKT.lot;
