@@ -1,20 +1,25 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=133';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=133';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=133';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=133';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=133';
-import { YETENEK } from './savas2.js?v=133';
-import { KONULAR, panelKonu } from './kilavuz.js?v=133';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=133';
-import { Save } from './save.js?v=133';
-import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=133';
-import { fmtTime } from './economy.js?v=133';
+import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=134';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=134';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=134';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=134';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=134';
+import { YETENEK } from './savas2.js?v=134';
+import { MUSTERI, KAT, katOfRes, CARSI_SV_ACIK } from './carsi.js?v=134';
+import { KONULAR, panelKonu } from './kilavuz.js?v=134';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=134';
+import { Save } from './save.js?v=134';
+import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=134';
+import { fmtTime } from './economy.js?v=134';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
-export const YENILIK = { id: 'v133', list: [
+export const YENILIK = { id: 'v134', list: [
+  ['🏪', 'Büyük Çarşı', 'Pazar artık kocaman bir çarşı! Ürünleri rafa koy; Tekir Teyze, Usta Pati, Minnoşlar, Şef Bıyık, Seyyah Miyav, zengin Mırmır Bey ve Kontes Pamukpati gelip alır. Satış ün kazandırır, ün çarşıyı büyütür: daha çok raf, daha zengin müşteri, vitrin ve gece pazarı. Oyun kapalıyken de satış sürer.', 'bina:pazar'],
+  ['📈', 'Ne aranıyor?', 'Çarşıdaki "Ne aranıyor" sekmesi bugünün en kârlı ürününü ve hangi binada üretildiğini söyler. Ürüne dokununca o binaya gidersin.', 'bina:pazar'],
+  ['⭐', 'Günün yıldızı, vitrin, esnaf', 'Her gün bir ürün ×1,6 fiyatla satılır. Çarşı 5. seviyede bir rafı vitrin yapıp ×1,5 kazan. Boştaki kedileri esnaf yap: her biri müşteriyi %10 artırır.', 'bina:pazar'],
+  ['💰', 'Yeni fiyatlar', 'İşlenmiş ürünler artık daha değerli: köy ekmeği, simit, balık ekmek, börek, pasta, reçel, pekmez ve un zahmetine değiyor. Boştaki kedilerin ayak işi kirası kale büyüdükçe artar.'],
   ['👉', 'Pazardan üretime git', 'Pazarda bir ürünün adına ya da resmine dokun: seni o ürünün üretildiği binaya götürür (Kek → Fırın, Peynir → Süthane). Bina yoksa İnşa sayfasında gösterir.', 'bina:pazar'],
   ['🎉', 'Proje kutlaması', 'Toplu yükseltme bitince bütün binaların üstünde sırayla konfeti patlar ve "⬆ Sv 9" yazısı çıkar, ekranda büyük bir afiş belirir.'],
   ['🏗', 'Toplu yükseltme kısayolu', 'Ekranın solunda, kral düğmesinin üstünde 🏗 düğmesi var. Halkası süren projenin doluluğunu gösterir; kırmızı nokta yatırabileceğin kaynak ya da başlatabileceğin proje olduğunu söyler. Menüde ve Kale sayfasında da girişi var.', 'yer:proje'],
@@ -438,6 +443,60 @@ export class Panels {
   }
 
   // ---------------- Bina paneli
+  // ---------------- v134: Büyük Çarşı
+  vDukkan(b) {
+    const e = this.eco, c = e.carsi, sv = e.carsiSv, sonr = e.carsiSonrakiUn(), onc = e.carsiOncekiUn(), now = Date.now();
+    const hiz = e.musteriHizi(now);
+    const saat = new Date(now).getHours(), gece = saat >= 20 && saat < 23, fk = e.featured(now);
+    let h = `<div class="sec carsi-ust ${gece ? 'gece' : ''}"><div class="cu-bas"><img src="${gece ? 'img/carsi-gece.jpg' : 'img/b-carsi.jpg'}" alt=""><div><b>Büyük Çarşı · Sv ${sv}</b><span class="cu-yildiz">${'★'.repeat(Math.min(5, Math.ceil(sv / 2)))}${'☆'.repeat(5 - Math.min(5, Math.ceil(sv / 2)))}</span>
+      <small>${sonr ? `Ün ${kisaS(c.un)} / ${kisaS(sonr)} → Sv ${sv + 1}: ${CARSI_SV_ACIK[sv + 1] || 'daha çok müşteri'}` : 'En üst seviye!'}</small>${sonr ? `<div class="pbar"><i style="width:${Math.min(100, (c.un - onc) / (sonr - onc) * 100)}%"></i></div>` : ''}</div></div>
+      <div class="cu-sayi"><span>👥 Bugün <b>${c.mus || 0}</b></span><span>💰 <b>${kisaS(Math.round(c.gunKazanc || 0))}</b></span><span>🛒 <b>${hiz.toFixed(1)}</b>/dk</span><span>😻 ${c.mutlu || 0} · 😿 ${c.mutsuz || 0}</span></div>
+      ${gece ? `<div class="cu-gece">🏮 ${sv >= 8 ? '<b>Gece pazarı açık!</b> Fenerler yandı, müşteriler iki kat.' : 'Gece pazarı çarşı 8. seviyede açılır: akşam 20-23 arası çifte müşteri.'}</div>` : ''}</div>`;
+    if (fk && RES[fk]) h += `<button class="sec gun-yildiz" data-act="kaynak" data-arg="${fk}"><img src="img/i-gunyildiz.png" alt=""><div><b>Günün yıldızı: ${RES[fk].ad}</b><small>Bugün çarşıda, takasta ve arabada <b>×1,6</b> fiyat. Rafa koy, yoksa üret ›</small></div><img src="${RES[fk].img}" alt=""></button>`;
+    { const es = c.esnaf || 0; h += `<div class="sec esnaf"><span>👷 Esnaf <b>${es}/${e.esnafMax}</b><small>Boştaki kedileri tezgâha koy: her esnaf müşteriyi %10 artırır (boşta ${Math.max(0, e.free)})</small></span><button class="btn kucuk2 ikincil" data-act="esnaf" data-arg="-1" ${es ? '' : 'disabled'}>−</button><button class="btn kucuk2" data-act="esnaf" data-arg="1" ${e.free > 0 && es < e.esnafMax ? '' : 'disabled'}>＋</button></div>`; }
+    // raflar
+    const R = e.rafSayi, oto = c.oto !== false && sv >= 2;
+    h += `<div class="cu-h"><b>Raflar (${c.raf.filter((r) => r?.n > 0).length}/${R})</b><small>${sv >= 2 ? (oto ? '🔄 Depodan kendiliğinden doluyor' : '✋ Elle dolduruyorsun') : 'Sv 2\'de raflar kendiliğinden dolar'}</small></div><div class="raflar">`;
+    for (let i = 0; i < R; i++) {
+      const r = c.raf[i], sec = this.rafSec === i;
+      if (r?.k) { const kap = e.rafKap(i), [et, renk] = e.talepEtiket(r.k, now), f = e.carsiFiyat(r.k, now, 1, r.vit);
+        h += `<button class="raf ${r.n < kap * .2 ? 'az' : ''} ${sec ? 'secili' : ''} ${r.vit ? 'vitrin' : ''}" data-act="raf-sec" data-arg="${i}">${r.vit ? '<span class="vit">✨ Vitrin</span>' : ''}<span class="ates" style="background:${renk}">${et.split(' ')[0]}</span><img src="${RES[r.k].img}" alt=""><b>${RES[r.k].ad}</b><em>${f} / adet</em><div class="st"><i style="width:${Math.min(100, r.n / kap * 100)}%"></i></div><small>${r.n}/${kap}</small></button>`; }
+      else h += `<button class="raf bos ${sec ? 'secili' : ''}" data-act="raf-sec" data-arg="${i}">${r?.vit ? '✨ Vitrin<br>' : ''}＋ Ürün koy</button>`;
+    }
+    if (R < 12) h += `<div class="raf kilit">🔒<small>Çarşı seviyesi artınca yeni raf</small></div>`;
+    h += '</div>';
+    // seçili raf: ürün seç
+    if (this.rafSec != null && this.rafSec < R) {
+      const i = this.rafSec, r = c.raf[i], kat = this.rafKat || 'hepsi';
+      const L = Object.keys(RES).filter((k) => RES[k].fiyat && (e.res[k] || 0) >= 1 && (kat === 'hepsi' || katOfRes(k) === kat)).sort((a, b) => e.carsiFiyat(b, now) * e.talep(b, now) - e.carsiFiyat(a, now) * e.talep(a, now));
+      h += `<div class="sec raf-sec"><b>${i + 1}. raf: ${r?.k ? RES[r.k].ad + ` (${r.n})` : 'boş'}</b>${r?.k ? `<div class="pj-tus"><button class="btn kucuk2" data-act="raf-koy" data-arg="${i}:${r.k}">Depodan doldur</button><button class="btn kucuk2 ikincil" data-act="raf-bosalt" data-arg="${i}">Boşalt</button>${sv >= 5 && !r.vit ? `<button class="btn kucuk2 ikincil vitrin-btn" data-act="raf-vitrin" data-arg="${i}"><img src="img/i-vitrin.png" alt="">Vitrin yap (×1,5)</button>` : ''}</div>` : ''}
+        <small>Rafa koymak istediğin ürüne dokun (en kârlılar üstte):</small><div class="kat">${[['hepsi', 'Hepsi'], ...Object.entries(KAT).map(([k, v]) => [k, v.ikon + ' ' + v.ad])].map(([k, t]) => `<button class="${kat === k ? 'secili' : ''}" data-act="raf-kat" data-arg="${k}">${t}</button>`).join('')}</div>
+        <div class="raf-liste">${L.length ? L.slice(0, 18).map((k) => `<button data-act="raf-koy" data-arg="${i}:${k}"><img src="${RES[k].img}" alt=""><b>${RES[k].ad}</b><small>${e.carsiFiyat(k, now)} · elde ${kisaS(Math.floor(e.res[k]))}</small></button>`).join('') : '<small>Bu kategoride depoda ürün yok.</small>'}</div></div>`;
+    }
+    if (sv >= 2) h += `<div class="oto-tk ${oto ? 'acik' : ''}"><div><b>🔄 Otomatik raf doldurma: ${oto ? 'AÇIK' : 'KAPALI'}</b><small>Rafta satılan ürün depodan kendiliğinden yerine konur. Oyun kapalıyken de satış sürer.</small></div><button class="btn kucuk2 ${oto ? 'ikincil' : ''}" data-act="raf-oto">${oto ? 'Kapat' : 'Aç'}</button></div>`;
+    // müşteriler
+    const eksik = e.eksikIstek();
+    h += `<div class="cu-h"><b>Çarşıdakiler</b><small>son gelenler</small></div><div class="mus-liste">`;
+    for (const x of eksik.slice(0, 2)) { const M = MUSTERI[x.id]; h += `<div class="mus uzgun"><img src="${M.img}" alt=""><div><b>${M.ad} <i class="etk" style="background:${M.renk}">${M.etiket}</i></b><small>😿 Aradığını bulamadı: ${M.sev.slice(0, 3).map((k) => RES[k].ad).join(', ')}</small></div><button class="is" data-act="kaynak" data-arg="${x.k}">Üret ›</button></div>`; }
+    for (const x of c.log.slice(0, 5)) { const M = MUSTERI[x.id]; if (!M) continue; if (x.uzgun) { h += `<div class="mus uzgun"><img src="${M.img}" alt=""><div><b>${M.ad} <i class="etk" style="background:${M.renk}">${M.etiket}</i></b><small>😿 Sevdiği bir şey yoktu, eli boş çıktı (−1 ün)</small></div><button class="is" data-act="kaynak" data-arg="${x.k}">${RES[x.k].ad} ›</button></div>`; continue; } h += `<div class="mus ${M.cuz >= 1.5 ? 'zen' : ''}"><img src="${M.img}" alt=""><div><b>${M.ad} <i class="etk" style="background:${M.renk}">${M.etiket}</i></b><small>${x.adet} ${RES[x.k].ad} aldı${x.sevdi ? ' · bayıldı 😻' : ''}${x.bahsis ? ' · ' + x.bahsis : ''}</small></div><span class="is">+${kisaS(x.para)}</span></div>`; }
+    if (!c.log.length && !eksik.length) h += '<small>Rafa ürün koy, müşteriler gelmeye başlasın.</small>';
+    h += '</div>';
+    h += `<details class="sec mus-tanit"><summary><b>👥 Müşteriler kim, ne sever?</b></summary>${Object.values(MUSTERI).map((M) => `<div class="mus ${M.sv > sv ? 'kilit' : ''}"><img src="${M.img}" alt=""><div><b>${M.ad} <i class="etk" style="background:${M.renk}">${M.etiket}</i></b><small>"${M.soz}" Sever: ${M.sev.slice(0, 4).map((k) => RES[k].ad).join(', ')} · ${M.cuz > 1 ? `×${M.cuz} öder` : 'normal öder'}${M.bahsis ? ' · kristal bahşiş' : ''}${M.parca ? ' · kahraman parçası' : ''}</small></div>${M.sv > sv ? `<span class="is kilit">Sv ${M.sv}</span>` : ''}</div>`).join('')}</details>`;
+    return h;
+  }
+  vTalep() {
+    const e = this.eco, now = Date.now(), kat = this.talepKat || 'hepsi';
+    const L = e.nePuretmeli(now).filter((x) => kat === 'hepsi' || katOfRes(x.k) === kat);
+    const en = e.nePuretmeli(now).find((x) => (B[RES[x.k].from]?.craft) && e.done(RES[x.k].from).length);
+    let h = '';
+    if (en) { const R0 = RES[en.k], C = B[R0.from].craft[en.k], gir = Object.entries(C.in).map(([a, n]) => `${n} ${RES[a].ad.toLowerCase()}`).join(' + ');
+      h += `<div class="sec oneri"><b>💡 Bugün en kârlısı: ${R0.ad}</b><small>${B[R0.from].ad}'da ${fmtTime(CRAFT_K * C.time)}, malzemesi ${gir}. Çarşıda tanesi <b>${en.f}</b> konserve. ${e.talepEtiket(en.k, now)[0]}.</small><div class="pj-tus"><button class="btn kucuk2" data-act="kaynak" data-arg="${en.k}">${B[R0.from].ad}'a git ›</button></div></div>`; }
+    h += `<div class="kat">${[['hepsi', 'Hepsi'], ...Object.entries(KAT).map(([k, v]) => [k, v.ikon + ' ' + v.ad])].map(([k, t]) => `<button class="${kat === k ? 'secili' : ''}" data-act="talep-kat" data-arg="${k}">${t}</button>`).join('')}</div><div class="talep-liste">`;
+    for (const x of L) { const R0 = RES[x.k], [et, renk] = e.talepEtiket(x.k, now), yer = R0.from && B[R0.from] ? B[R0.from].ad : (Object.values(B).find((d) => d.prod?.res === x.k)?.ad || 'Tarla');
+      const kim = Object.values(MUSTERI).filter((M) => M.sev.includes(x.k)).map((M) => M.ad.split(' ')[0]).slice(0, 2).join(', ');
+      h += `<button class="talep" data-act="kaynak" data-arg="${x.k}"><img src="${R0.img}" alt=""><div><b>${R0.ad} <i class="etk" style="background:${renk}">${et}</i></b><small>${yer}${kim ? ' · ' + kim + ' sever' : ''}</small></div><em>${x.f}<small>elde ${kisaS(Math.floor(e.res[x.k] || 0))}</small></em></button>`; }
+    return h + `</div><small class="cu-not">Ürüne dokun: üretildiği binaya gidersin. Ham ürünü işleyince değeri 2-3 katına çıkar. Aynı ürünü çok satınca o gün fiyatı düşer; rafa çeşit koy.</small>`;
+  }
   vBina(id) {
     const e = this.eco, b = e.byId(id), d = B[b.t], now = Date.now();
     let h = `<button class="bina-goster" data-act="bina-goster" data-arg="${b.id}" aria-label="Haritada göster">📍</button><div class="bhead"><img src="${d.img}"><div><b>${d.ad}${e.ustaMi(b) ? ' <i class="usta-rozet">⭐ Usta</i>' : (d.prod || d.craft || d.farm) && b.ust ? ` <i class="usta-yol">⭐ ${Math.floor(Math.min(100, b.ust / 108))}%</i>` : ''}</b><small>Seviye ${b.lv}${b.lv < e.maxLv(b.t) ? ` / ${e.maxLv(b.t)}` : ' (en yüksek)'}</small><p class="desc">${d.desc}</p></div></div>`;
@@ -458,7 +517,7 @@ export class Panels {
     }
     if (d.worker) {
       const slots = e.slotsOf(b);
-      h += `<div class="sec"><div class="row"><span><img class="ic" src="img/i-isci.png">İşçi <b>${b.w || 0}/${slots}</b> <small>(boşta ${e.free})</small></span>
+      h += `<div class="sec"><div class="row"><span><img class="ic" src="img/i-isci.png">İşçi <b>${b.w || 0}/${slots}</b> <small>(boşta ${Math.max(0, e.free)})</small></span>
         <span><button class="btn kucuk" data-act="isci" data-arg="${id}:-1" ${b.w ? '' : 'disabled'}>−</button>
         <button class="btn kucuk" data-act="isci" data-arg="${id}:1" ${(b.w || 0) < slots && e.free > 0 ? '' : 'disabled'}>+</button></span></div>
         ${e.free <= 0 && (b.w || 0) < slots ? '<small class="why">Boşta işçi yok: Kedi Evi kur ya da yükselt.</small>' : ''}</div>`;
@@ -494,7 +553,11 @@ export class Panels {
         <div class="u2-elde"><small>Elindeki malzeme</small><div>${girdi.map((a) => `<em class="${(e.res[a] || 0) < 1 ? 'sifir' : ''}"><img src="${RES[a].img}" alt="">${kisaS(Math.floor(e.res[a] || 0))}</em>`).join('')}</div></div>
         <div class="tc-izgara">${tarif}</div></div>`;
     }
-    if (d.market) {
+    // v134: Büyük Çarşı sekmeleri
+    if (d.market && !b.until && b.lv > 0) { const T = this.pzTab || 'dukkan';
+      h += `<div class="sekme pz-sekme">${[['dukkan', '🏪 Dükkân'], ['talep', '📈 Ne aranıyor'], ['pazar', '⚖ Takas ve araba']].map(([k, t]) => `<button class="${T === k ? 'secili' : ''}" data-act="pz-tab" data-arg="${k}">${t}</button>`).join('')}</div>`;
+      if (T === 'dukkan') h += this.vDukkan(b); else if (T === 'talep') h += this.vTalep(); }
+    if (d.market && (this.pzTab || 'dukkan') === 'pazar') {
       const ok = !b.until && b.lv > 0, q = this.mq ?? MKT.lot;
       const chip = (v, t) => `<button class="btn kucuk2 ${q === v ? 'secili' : 'ikincil'}" data-act="mq" data-arg="${v}">${t}</button>`;
       const fk = e.featured(now), C = e.contract;
@@ -576,7 +639,7 @@ export class Panels {
         <div class="sec"><b>Hızlandırma kartları</b><div class="row">${Object.entries(SPEEDUP).map(([k, v]) => `<span class="cost"><img src="img/i-hizlan.png">${v.ad} ×${e.item(k)}</span>`).join('')}</div>
         <small>Haftalık sandıktan, seferlerden ve gezgin tüccardan çıkar. İnşaat, araştırma ve eğitimde kullanılır.</small></div>`;
     }
-    if (b.t === 'kedievi') h += `<div class="sec"><span>Bu evde <b>${LV.pop(b.lv)}</b> işçi yaşıyor · sonraki seviye ${LV.pop(b.lv + 1)}.</span></div>`;
+    if (b.t === 'kedievi') h += `<div class="sec"><span>Bu evde <b>${LV.pop(b.lv)}</b> işçi yaşıyor · sonraki seviye ${LV.pop(b.lv + 1)}.</span><small>Krallıkta ${e.pop} kedi var, ${e.used} tanesi binalarda çalışıyor. ${e.free > 0 ? `Boştaki ${e.free} kedi ayak işi yapıp kira öder: dakikada ${(e.free * e.ayakIsi).toFixed(1)} konserve. Kedi evi yükseltmek bu kirayı artırır; üretim binalarını yükseltirsen boştakiler daha kârlı işlere geçer.` : 'Hiç boşta kedi yok: yeni binalar ve yükseltmeler için kedi evini büyüt.'}</small></div>`;
     if (b.t === 'yardimci') h += `<div class="sec"><span><b>${LV.helpers(b.lv)}</b> yardımcı kedi kılçık topluyor.</span></div>`;
     if (d.army) h += this.vEgitim(b);
     if (b.t === 'akademi') h += this.vArastirma();
@@ -1157,7 +1220,7 @@ export class Panels {
       const L = e.w.bld.filter((b) => B[b.t].worker && b.lv >= 1).sort((a, c) => (B[c.t].prod ? 1 : 0) - (B[a.t].prod ? 1 : 0));
       h += `<div class="sec ozet3"><div><b class="iyi">${e.used}</b><small>👷 Çalışıyor</small></div><div><b>${e.free}</b><small>🧺 Ayak işinde</small></div><div><b>${e.pop}</b><small>🏠 Toplam</small></div></div>
         <div class="oto-satir"><span>${e.w.manuelIsci ? '✋ Elle dağıtım' : '🔄 Otomatik dağıtım açık'}</span>${e.w.manuelIsci ? `<button class="btn kucuk2" data-act="isci-dagit">Otomatiğe al${e.free ? ` (${e.free} boşta)` : ''}</button>` : ''}</div>
-        ${e.free ? `<small>🧺 Binalarda yer kalmayınca kediler ayak işi yapar: <b>+${(e.free * .5).toFixed(1).replace('.0', '')} konserve/dk</b>. Binaları yükselttikçe yeni iş yerleri açılır.</small>` : ''}
+        ${e.free ? `<small>🧺 Binalarda yer kalmayınca kediler ayak işi yapar: <b>+${(e.free * e.ayakIsi).toFixed(1).replace('.0', '')} konserve/dk</b> (saatte ~${kisaS(Math.round(e.free * e.ayakIsi * 60))}). Binaları yükselttikçe yeni iş yerleri açılır.</small>` : ''}
         <small>Her işçi üretimi hızlandırır: oduncu, taş ocağı, balıkçı, ahır ve madenlerde daha çok ürün; tarla, süthane ve fırında fazladan her işçi işi %30 kısaltır. Bina seviyesi arttıkça iş yeri de artar.</small>`;
       h += L.map((b) => { const d = B[b.t], s = e.slotsOf(b), w = b.w || 0, rate = d.prod && w ? `${(60 * w / e.every(b)).toFixed(1).replace('.', ',')}/dk` : d.prod ? 'durdu' : (w ? 'çalışıyor' : 'durdu');
         return `<div class="isci-row ${w ? '' : 'bos'}"><img src="${d.img}" alt=""><div><b>${d.ad}</b><small>Sv ${b.lv} · ${d.prod ? `<img class="mini" src="${RES[d.prod.res].img}">` : ''}${rate}</small><span class="kisiler">${'<i class="dolu">●</i>'.repeat(w)}${'<i>○</i>'.repeat(Math.max(0, s - w))}</span></div>
@@ -1534,6 +1597,15 @@ export class Panels {
     else if (a === 'pj-baslat') { const r = e.projeBaslat(arg, now); if (!r.ok) g.ui.toast(r.why); else { this.sfx.play('drop'); const y = e.projeYatir(arg, now); g.ui.toast(`${PROJELER[arg].ikon} ${PROJELER[arg].ad} projesi başladı`, 'Depodaki kaynak kumbaraya yatırıldı. Eksikleri biriktikçe yatır.', PROJELER[arg].img); g.hud(true); g.ui.save?.(); } }
     else if (a === 'pj-yatir') { const r = e.projeYatir(arg, now); if (!r.ok) g.ui.toast(r.why); else { this.sfx.play('coin'); if (r.doldu) g.ui.toast('🏗 Kumbara doldu!', `${PROJELER[arg].ad}: hepsi birlikte yükseliyor`, PROJELER[arg].img); g.hud(true); g.ui.save?.(); } }
     else if (a === 'pj-iptal') { const r = e.projeIptal(arg); if (!r.ok) g.ui.toast(r.why); else { this.sfx.play('drop'); g.ui.toast('Proje iptal edildi', 'Kumbaradaki kaynaklar depoya döndü', PROJELER[arg].img); g.hud(true); g.ui.save?.(); } }
+    else if (a === 'pz-tab') { this.pzTab = arg; this.rafSec = null; }
+    else if (a === 'raf-sec') { this.rafSec = this.rafSec === +arg ? null : +arg; }
+    else if (a === 'raf-kat') { this.rafKat = arg; }
+    else if (a === 'talep-kat') { this.talepKat = arg; }
+    else if (a === 'raf-koy') { const [i, k] = arg.split(':'), c = e.carsi, r = c.raf[+i]; if (r?.k && r.k !== k && r.n > 0) e.rafBosalt(+i); const x = e.rafKoy(+i, k, 999); if (!x.ok) g.ui.toast(x.why); else { this.sfx.play('drop'); g.ui.toast(`${RES[k].ad} rafa kondu`, `${x.n} adet · müşteriler gelmeye başlar`, RES[k].img); this.rafSec = null; g.ui.save?.(); } }
+    else if (a === 'raf-bosalt') { e.rafBosalt(+arg); this.sfx.play('drop'); g.ui.save?.(); }
+    else if (a === 'raf-vitrin') { const x = e.vitrinYap(+arg); if (!x.ok) g.ui.toast(x.why); else this.sfx.play('levelup'); }
+    else if (a === 'esnaf') { const x = e.esnafAyarla(+arg); if (!x.ok) g.ui.toast(x.why); else { this.sfx.play('pop'); g.hud(true); } }
+    else if (a === 'raf-oto') { e.carsi.oto = e.carsi.oto === false; this.sfx.play('drop'); }
     else if (a === 'oto-tk') { e.w.otoTakviye = e.w.otoTakviye === false; this.sfx.play('drop'); }
     else if (a === 'egit') { const [id, k, n] = arg.split(':'); const r = e.train(e.byId(+id), k, +n, now); if (r.ok) this.sfx.play('drop'); }
     else if (a === 'arastir') { const r = e.research(arg, now); if (r.ok) this.sfx.play('build'); }

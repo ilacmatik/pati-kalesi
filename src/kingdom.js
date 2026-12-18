@@ -1,14 +1,14 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=133';
-import { B, SLOTS, slotXZ, KEEP, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=133';
-import { LV, castleName, castleImg, era } from './levels.js?v=133';
-import { ERAS } from './data.js?v=133';
-import { Economy, newWorld, fmtTime } from './economy.js?v=133';
-import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=133';
-import { LEVELS, GATE_HALF } from './world.js?v=133';
-import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=133';
+import * as M from './models.js?v=134';
+import { B, SLOTS, slotXZ, KEEP, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=134';
+import { LV, castleName, castleImg, era } from './levels.js?v=134';
+import { ERAS } from './data.js?v=134';
+import { Economy, newWorld, fmtTime } from './economy.js?v=134';
+import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=134';
+import { LEVELS, GATE_HALF } from './world.js?v=134';
+import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=134';
 import { savasSahne } from './savasSahne.js?v=113';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -442,6 +442,11 @@ export const Kingdom = {
       else if (e.type === 'hamalBitti') { this.ui.toast('🎒 Hamal Kedi işini bitirdi', `${e.n} ürün taşıdı · askerler döndü. Menü › Hamal Kedi`, 'img/i-hamal.png', () => this.ui.panel?.('hamal')); }
       else if (e.type === 'cartBack') { this.floaters.spawn(`+${e.value} konserve`, p, 'gain', { life: 1.6, rise: 60 }); this.sfx.play('cart'); this.flyIcons('konserve', p, e.value); this.ui.toast('At arabası döndü', `+${e.value} konserve getirdi`, 'img/konserve.png'); }
       else if (e.type === 'crafted') { /* sessiz */ }
+      else if (e.type === 'musteri') {
+        if (e.uzgun) { this.floaters.spawn('😿 aradığı yoktu', p, '', { life: 1.2 }); continue; }
+        this.floaters.spawn(`🛍 +${e.para}`, p, 'gain', { life: 1.2, rise: 40 }); this.sfx.play('coin');
+        if (e.bahsis || e.id === 'mirmir' || e.id === 'kontes') this.ui.toast(e.id === 'kontes' ? '👑 Kontes Pamukpati çarşıda!' : e.id === 'mirmir' ? '🎩 Mırmır Bey çarşıda!' : 'Bahşiş!', `${e.adet} ${RES[e.k].ad.toLowerCase()} aldı · +${e.para} konserve${e.bahsis ? ' · ' + e.bahsis : ''}`, `img/m-${e.id}.jpg`, () => { const b = this.eco.done('pazar')[0]; if (b) this.ui.panel?.('bina', b.id); });
+      }
       else if (e.type === 'yakala') { this.ui.toast(`⬆ ${B[e.b.t].ad} ${e.lv}. seviyeden başladı`, 'Yeni binalar diğerlerinden geride kalmaz', B[e.b.t].img); }
       else if (e.type === 'proje') { if (e.bitti) this.projeKutla(e); }
       else if (e.type === 'takviye') { this.floaters.spawn(`🔁 Takviye +${e.n} ${UNITS[e.k].ad}`, p, '', { life: 1.6 }); }

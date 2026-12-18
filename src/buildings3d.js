@@ -1,6 +1,6 @@
 // Pati Kalesi — krallık binaları, işçi kediler, inek, at arabası (hepsi kodla)
 import * as THREE from 'three';
-import { merge, P, S, C, B, K, Cap, T, vcMat, mesh, buildCat, rockGeo, treeGeo, COL, blobShadow } from './models.js?v=133';
+import { merge, P, S, C, B, K, Cap, T, vcMat, mesh, buildCat, rockGeo, treeGeo, COL, blobShadow } from './models.js?v=134';
 
 const MAT = vcMat();
 const grp = (x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); return g; };
@@ -141,12 +141,29 @@ const BUILD = {
     return M(p);
   },
   pazar(lv) {
-    const p = [P(B(2.2, .7, 1.0), 0xc08a50, [0, .35, 0]), P(B(2.3, .08, 1.1), 0x8a5a35, [0, .72, 0])];
-    for (const [x, z] of [[-1.05, -.5], [1.05, -.5], [-1.05, .5], [1.05, .5]]) p.push(P(C(.05, .05, 1.8, 6), 0x7a4e2a, [x, .9, z]));
-    for (let i = 0; i < 6; i++) p.push(P(B(.4, .06, 1.4), i % 2 ? 0xffffff : 0xd9343c, [-1.0 + i * .4, 1.85, .1], [.18, 0, 0]));
-    p.push(P(S(.12, 6, 4), 0xf08a2c, [-.6, .85, .1]), P(S(.12, 6, 4), 0xf08a2c, [-.4, .85, .2]), P(S(.14, 8, 6), 0x6fbf4a, [0, .86, .1]), P(S(.14, 8, 6), 0x7fcf5a, [.2, .86, .25]), P(C(.15, .15, .14, 10), 0xffe08a, [.7, .86, .1]));
-    p.push(...crate(1.5, .6), ...crate(-1.5, .6), ...flag(-1.4, -.6, 2.2, 0xf2c14e));
-    if (lv > 1) p.push(...barrel(1.5, -.3), ...sack(-1.5, -.1));
+    // v134: Büyük Çarşı — sekizgen taş meydan, ortada havuzlu çeşme, çevresinde tenteli tezgâhlar
+    const R = 2.45, p = [P(C(R, R + .08, .1, 8), 0xd9c49a, [0, .05, 0], [0, Math.PI / 8, 0]), P(C(R - .5, R - .5, .02, 8), 0xe8d6ae, [0, .11, 0], [0, Math.PI / 8, 0])];
+    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; p.push(P(B(.06, .015, .7), 0xc4ad80, [Math.cos(a) * 1.15, .12, Math.sin(a) * 1.15], [0, -a, 0])); }
+    // çeşme
+    p.push(P(C(.55, .6, .22, 14), 0x9a9088, [0, .2, 0]), P(C(.46, .46, .05, 14), 0x5fb6d8, [0, .3, 0]), P(C(.08, .1, .5, 8), 0x9a9088, [0, .5, 0]), P(C(.2, .14, .08, 10), 0x9a9088, [0, .76, 0]), P(S(.1, 8, 6), 0x8fd3ef, [0, .86, 0]), P(C(.14, .14, .02, 8), 0x6fbf4a, [.2, .33, .1]), P(S(.06, 6, 4), 0xff9fc0, [.2, .36, .1]));
+    const tente = [[0xd9343c, 0xffffff], [0x2f6fb8, 0xffffff], [0xe0a030, 0xfff3d0], [0x3a9a4a, 0xffffff], [0x8a4ab8, 0xfff0ff], [0xd9343c, 0xfff3d0]];
+    const mal = [[0xf08a2c, 0x6fbf4a, 0xd9343c], [0xe8c07a, 0xc98a4a, 0xfff0d0], [0xf4f0e0, 0xffe08a, 0xf2c14e], [0x7fcf5a, 0xf08a2c, 0xb04a8a], [0xc98a4a, 0xe8c07a, 0xff9fc0], [0x6a2a6a, 0xffd84a, 0x6fbf4a]];
+    const n = Math.min(6, 3 + Math.floor((lv - 1) / 3));
+    for (let k = 0; k < 6; k++) { const a = -Math.PI / 2 + Math.PI / 6 + k * Math.PI / 3, x = Math.cos(a) * 1.75, z = Math.sin(a) * 1.75, ry = -a - Math.PI / 2;
+      if (k >= n) { p.push(...crate(x, z, .3)); continue; }
+      const loc = (dx, dy, dz) => [x + Math.cos(-ry) * dx + Math.sin(-ry) * dz, dy, z - Math.sin(-ry) * dx + Math.cos(-ry) * dz];
+      p.push(P(B(.9, .42, .38), 0xb07a45, loc(0, .21, 0), [0, ry, 0]), P(B(.96, .05, .44), 0x7a4e2a, loc(0, .44, 0), [0, ry, 0]));
+      for (const sx of [-.44, .44]) for (const sz of [-.2, .28]) p.push(P(C(.03, .03, 1.15, 5), 0x6e4325, loc(sx, .6, sz)));
+      for (let t = 0; t < 4; t++) p.push(P(B(.25, .04, .66), tente[k][t % 2], loc(-.36 + t * .24, 1.2, .05), [0, ry, 0]));
+      for (let m = 0; m < 3; m++) p.push(P(S(.08, 6, 4), mal[k][m], loc(-.28 + m * .28, .52, .02)), P(S(.07, 6, 4), mal[k][(m + 1) % 3], loc(-.2 + m * .28, .52, -.1)));
+      p.push(P(S(.07, 6, 5), 0xffc860, loc(.5, 1.05, .32)), P(S(.06, 6, 5), 0xff6a4a, loc(-.5, 1.05, .32)));
+    }
+    // giriş kemeri (yol tarafı)
+    p.push(P(B(.14, 1.6, .14), 0x8a5a35, [-.75, .8, R - .05]), P(B(.14, 1.6, .14), 0x8a5a35, [.75, .8, R - .05]), P(B(1.75, .22, .18), 0xb8342a, [0, 1.62, R - .05]), P(B(1.2, .14, .02), 0xf2c14e, [0, 1.62, R + .05]));
+    // fener direkleri ve bayraklar
+    for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * Math.PI / 2, x = Math.cos(a) * (R - .15), z = Math.sin(a) * (R - .15); p.push(P(C(.03, .04, 1.1, 6), 0x3a2a1a, [x, .55, z]), P(B(.13, .16, .13), 0xffd26a, [x, 1.15, z])); }
+    if (lv >= 5) p.push(...flag(-.9, -.9, 2.4, 0xf2c14e), ...flag(.9, -.9, 2.4, 0xd9343c));
+    if (lv > 1) p.push(...barrel(-2.05, .2), ...sack(2.05, .2));
     return M(p);
   },
   arici(lv) {
@@ -451,7 +468,7 @@ const BUILD = {
     return M(p);
   },
 };
-export const BUILD_SIZE = { kereste: 1.3, demirci: 1.3, tugla: 1.2, degirmen: 1.2, kumes: 1.2, cay: 1.4, meyve: 1.4, surlar: 1.3, talimhane: 1.3, gozcu: 1.1, kusatma: 1.3, vergid: 1.3, hamam: 1.3, kervansaray: 1.4, terzi: 1.2, postane: 1.2, arici: 1.3, bag: 1.6, kasap: 1.3, gozlem: 1.3, kedievi: 1.1, depo: 1.5, oduncu: 1.3, tasocagi: 1.4, balikci: 1.2, tarla: 1.8, pazar: 1.3, ahir: 1.6, suthane: 1.3, yardimci: 1.2, kule: .8, demir: 1.4, kisla: 1.6, okcu: 1.6, topcu: 1.5, akademi: 1.5, revir: 1.3, salon: 1.6, zindan: 1.2, firin: 1.3, iksir: 1.2, anit: 1.4, banka: 1.4, liman: 1.6, kmaden: 1.4 };
+export const BUILD_SIZE = { kereste: 1.3, demirci: 1.3, tugla: 1.2, degirmen: 1.2, kumes: 1.2, cay: 1.4, meyve: 1.4, surlar: 1.3, talimhane: 1.3, gozcu: 1.1, kusatma: 1.3, vergid: 1.3, hamam: 1.3, kervansaray: 1.4, terzi: 1.2, postane: 1.2, arici: 1.3, bag: 1.6, kasap: 1.3, gozlem: 1.3, kedievi: 1.1, depo: 1.5, oduncu: 1.3, tasocagi: 1.4, balikci: 1.2, tarla: 1.8, pazar: 1.25, ahir: 1.6, suthane: 1.3, yardimci: 1.2, kule: .8, demir: 1.4, kisla: 1.6, okcu: 1.6, topcu: 1.5, akademi: 1.5, revir: 1.3, salon: 1.6, zindan: 1.2, firin: 1.3, iksir: 1.2, anit: 1.4, banka: 1.4, liman: 1.6, kmaden: 1.4 };
 export const BUILD_ROT = { balikci: Math.PI, tarla: 0, ahir: 0 };
 
 // 2.5D: Flow'dan çizilmiş bina görselleri (seviye kademesine göre). Olmayan binalar 3D modelle kalır.

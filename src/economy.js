@@ -1,12 +1,13 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=133';
-import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=133';
-import { Extras } from './extras.js?v=133';
-import { Yenilik } from './yenilik.js?v=133';
-import { Ekonomi2 } from './ekonomi2.js?v=133';
-import { Sezon } from './sezon.js?v=133';
-import { Binalar2 } from './binalar2.js?v=133';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=134';
+import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=134';
+import { Extras } from './extras.js?v=134';
+import { Yenilik } from './yenilik.js?v=134';
+import { Ekonomi2 } from './ekonomi2.js?v=134';
+import { Carsi } from './carsi.js?v=134';
+import { Sezon } from './sezon.js?v=134';
+import { Binalar2 } from './binalar2.js?v=134';
 
 const STAR_NEED_1 = 10;
 const OFFLINE_MAX = 8 * 3600e3;
@@ -60,8 +61,9 @@ export class Economy {
   get pop() { return this.done('kedievi').reduce((s, b) => s + LV.pop(b.lv), 0) + (this.w.popBonus || 0); }
   tech(id) { return ((this.w.tech || {})[id] || 0) * RESEARCH[id].per + (this.perkTech ? this.perkTech(id) : 0); }
   lvOf(t) { return Math.max(0, ...this.done(t).map((b) => b.lv)); }
-  get used() { return this.w.bld.reduce((s, b) => s + (b.w || 0), 0); }
+  get used() { return this.w.bld.reduce((s, b) => s + (b.w || 0), 0) + (this.w.carsi?.esnaf || 0); }
   get free() { return this.pop - this.used; }
+  get ayakIsi() { return .5 + .06 * (this.w.castle || 1); } // boştaki kedi başı dakikada konserve
   get building() { return this.w.bld.filter((b) => b.until && !b.proje).length; }
   slotsOf(b) { return B[b.t].slots ? LV.slots(b.t, Math.max(1, b.lv)) : 0; }
   bufCap(b) { return B[b.t].buf ? LV.buf(b.t, Math.max(1, b.lv)) : 0; }
@@ -487,10 +489,11 @@ export class Economy {
     const hamalGot = (h?.n || 0) - n0;
     this.hamalBitir?.(now);
     this.yenilikTick(now); this.ekonomi2Tick(from, now);
+    this.carsiTick(from, now, offline);
     this.moraleTick?.(from, now);
     if (!this.w.manuelIsci && this.free > 0) this.autoAssign(); // boşta kedi kalmasın
-    // iş yeri kalmayan kediler ayak işi yapar: kedi başı dakikada 0,5 konserve
-    if (this.free > 0) this.res.konserve += this.free * .5 * (now - from) / 60000;
+    // iş yeri kalmayan kediler ayak işi yapar (kira). v134: kale büyüdükçe ayak işi de değerlenir
+    if (this.free > 0) this.res.konserve += this.free * this.ayakIsi * (now - from) / 60000;
     this.w.last = now;
     if (offline && now - from > 60e3) {
       const prev = JSON.parse(before); const gained = {};
@@ -909,5 +912,6 @@ export function fmtTime(s) {
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Extras));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Yenilik));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Ekonomi2));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Carsi));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Sezon));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Binalar2));
