@@ -1,14 +1,14 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=135';
-import { B, SLOTS, slotXZ, KEEP, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=135';
-import { LV, castleName, castleImg, era } from './levels.js?v=135';
-import { ERAS } from './data.js?v=135';
-import { Economy, newWorld, fmtTime } from './economy.js?v=135';
-import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=135';
-import { LEVELS, GATE_HALF } from './world.js?v=135';
-import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=135';
+import * as M from './models.js?v=136';
+import { B, SLOTS, slotXZ, KEEP, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=136';
+import { LV, castleName, castleImg, era } from './levels.js?v=136';
+import { ERAS } from './data.js?v=136';
+import { Economy, newWorld, fmtTime } from './economy.js?v=136';
+import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=136';
+import { LEVELS, GATE_HALF } from './world.js?v=136';
+import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=136';
 import { savasSahne } from './savasSahne.js?v=113';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -332,12 +332,19 @@ export const Kingdom = {
       for (const w of r.workers) this.workerAI(w, b, r, dt, !full);
       // ahırda inekler
       if (b.t === 'ahir') {
-        const cows = b.lv >= 1 && !b.until ? b.lv + 1 : 0;
-        while (r.cows.length < cows) { const c = buildCow(), i = r.cows.length, aa = i * 2.1; c.position.set(r.pos.x + 3 + Math.cos(aa) * 1.4, 0, r.pos.z + 2.2 + Math.sin(aa) * 1); c.rotation.y = rnd(-1, 1); c.userData.ph = rnd(0, 6); this.scene.add(c); r.cows.push(c); }
+        const cows = b.lv >= 1 && !b.until ? Math.min(6, b.lv + 1) : 0;
+        // v136: mera, ahırın çevresinde diğer binalardan (tarlalardan) en uzak boş çayıra kurulur
+        if (!r.mera || r.meraN !== this.bm.size) { r.meraN = this.bm.size; let en = null, enS = -1;
+          for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, x = r.pos.x + Math.cos(a) * 3.4, z = r.pos.z + Math.sin(a) * 3.4; let sk = 9;
+            for (const o of this.bm.values()) { if (o === r || !o.pos) continue; sk = Math.min(sk, Math.hypot(o.pos.x - x, o.pos.z - z) - 1.7 * (BUILD_SIZE[o.t] || 1)); }
+            if (sk > enS + .05) { enS = sk; en = { x, z }; } }
+          r.mera = en || { x: r.pos.x + 3, z: r.pos.z + 2.2 }; for (const c of r.cows) { c.userData.mera = r.mera; c.userData.t = 0; } }
+        while (r.cows.length > cows) this.scene.remove(r.cows.pop());
+        while (r.cows.length < cows) { const c = buildCow(), i = r.cows.length, aa = i * 2.1; c.position.set(r.mera.x + Math.cos(aa) * 1.2, 0, r.mera.z + Math.sin(aa) * .9); c.rotation.y = rnd(-1, 1); c.userData.ph = rnd(0, 6); this.scene.add(c); r.cows.push(c); }
         // v100: inekler ahırın önündeki çayırda ayrı ayrı dolaşıp otlar
         for (const c of r.cows) { const u = c.userData, M0 = (u.mera ??= { x: r.pos.x + 3, z: r.pos.z + 2.2 });
           u.t = (u.t ?? rnd(0, 3)) - dt;
-          if (u.t <= 0) { if (u.durum === 'yuru' || Math.random() < .35) { u.durum = 'otla'; u.t = rnd(4, 9); } else { u.durum = 'yuru'; const a = rnd(0, 6.28), rr = rnd(.3, 1.8); u.hx = M0.x + Math.cos(a) * rr; u.hz = M0.z + Math.sin(a) * rr * .8; u.t = 8; } }
+          if (u.t <= 0) { if (u.durum === 'yuru' || Math.random() < .35) { u.durum = 'otla'; u.t = rnd(4, 9); } else { u.durum = 'yuru'; const a = rnd(0, 6.28), rr = rnd(.3, 1.4); u.hx = M0.x + Math.cos(a) * rr; u.hz = M0.z + Math.sin(a) * rr * .8; u.t = 8; } }
           let yur = 0;
           if (u.durum === 'yuru') { const dx = u.hx - c.position.x, dz = u.hz - c.position.z, d = Math.hypot(dx, dz);
             if (d < .1) { u.durum = 'otla'; u.t = rnd(4, 9); } else { const hedefY = Math.atan2(dx, dz); let fark = hedefY - c.rotation.y; fark = Math.atan2(Math.sin(fark), Math.cos(fark)); c.rotation.y += fark * Math.min(1, dt * 2.5);
@@ -345,6 +352,7 @@ export const Kingdom = {
           const h = u.head; if (h) { const hx = u.durum === 'otla' ? .75 + Math.sin(this.time * 3 + u.ph) * .06 : Math.sin(this.time * .7 + u.ph) * .08; h.rotation.x += (hx - h.rotation.x) * Math.min(1, dt * 3); }
           if (u.tail) u.tail.rotation.z = Math.sin(this.time * 2.2 + u.ph) * .35;
           if (u.body) u.body.position.y = yur ? Math.abs(Math.sin(this.time * 6 + u.ph)) * .03 : 0;
+          for (const o of this.bm.values()) { if (o === r || !o.pos) continue; const ox = c.position.x - o.pos.x, oz = c.position.z - o.pos.z, od = Math.hypot(ox, oz), rr = 1.7 * (BUILD_SIZE[o.t] || 1); if (od < rr && od > 1e-3) { c.position.x += ox / od * (rr - od); c.position.z += oz / od * (rr - od); if (u.durum === 'yuru') { u.hx = M0.x; u.hz = M0.z; } } }
           for (const o of r.cows) { if (o === c) continue; const ox = c.position.x - o.position.x, oz = c.position.z - o.position.z, od = Math.hypot(ox, oz); if (od < 1.05 && od > 1e-3) { c.position.x += ox / od * (1.05 - od) * .5; c.position.z += oz / od * (1.05 - od) * .5; } } }
       }
       // tarla ürünleri
