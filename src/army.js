@@ -1,7 +1,7 @@
 // Pati Kalesi — savaşçı kediler: saldırıda kapıdan çıkıp kendi kendilerine savaşırlar
 import * as THREE from 'three';
-import { merge, P, C, S, B as BX, K, T, vcMat, mesh, buildCat } from './models.js?v=112';
-import { UNITS, ENEMY } from './data.js?v=112';
+import { merge, P, C, S, B as BX, K, T, vcMat, mesh, buildCat } from './models.js?v=113';
+import { UNITS, ENEMY } from './data.js?v=113';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -173,7 +173,9 @@ export const Army = {
       this.animCat(s, dt, sp / U.speed);
       s.flash = Math.max(0, (s.flash || 0) - dt);
       // can çubuğu
-      if (s.hp < s.maxHp) {
+      if (s.hp !== s._hpS) { if (s.hp < (s._hpS ?? s.maxHp)) s.hpT = this.time; s._hpS = s.hp; }
+      if (s.hpEl) s.hpEl.style.display = s.hp < s.maxHp && this.time - (s.hpT || 0) < 2.5 ? '' : 'none';
+      if (s.hp < s.maxHp && this.time - (s.hpT || 0) < 2.5) {
         if (!s.hpEl) { s.hpEl = document.createElement('div'); s.hpEl.className = 'hpbar mini dost'; s.hpEl.innerHTML = '<i></i>'; this.layer.appendChild(s.hpEl); }
         const p = this.project(V(s.pos.x, 1.3, s.pos.z)); s.hpEl.style.transform = `translate3d(${p.x}px,${p.y}px,0)`; s.hpEl.firstChild.style.width = Math.max(0, s.hp / s.maxHp * 100) + '%';
       }

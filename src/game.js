@@ -1,17 +1,17 @@
 // Pati Kalesi — oyun döngüsü
-import { Efekt } from './efekt.js?v=112';
+import { Efekt } from './efekt.js?v=113';
 import * as THREE from 'three';
-import * as M from './models.js?v=112';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=112';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=112';
-import { ENEMY, RAID, REGIONS } from './data.js?v=112';
-import { Kingdom } from './kingdom.js?v=112';
-import { Gather } from './gather.js?v=112';
-import { Army } from './army.js?v=112';
-import { Visitors } from './visitors.js?v=112';
-import { Patrol } from './patrol.js?v=112';
-import { Sahne } from './sahne.js?v=112';
-import { Savas2 } from './savas2.js?v=112';
+import * as M from './models.js?v=113';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=113';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=113';
+import { ENEMY, RAID, REGIONS } from './data.js?v=113';
+import { Kingdom } from './kingdom.js?v=113';
+import { Gather } from './gather.js?v=113';
+import { Army } from './army.js?v=113';
+import { Visitors } from './visitors.js?v=113';
+import { Patrol } from './patrol.js?v=113';
+import { Sahne } from './sahne.js?v=113';
+import { Savas2 } from './savas2.js?v=113';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -464,7 +464,7 @@ export class Game {
   insideWalls(p) { const F = this.world.F; return p.x > F.x0 && p.x < F.x1 && p.z > F.z0 && p.z < F.z1; }
 
   hurt(m, dmg, from, crit, kbScale) {
-    if (m.st.dodge && kbScale < 1 && Math.random() < m.st.dodge) { this.floaters.spawn('Iska!', V(m.pos.x, 1.1 * Math.max(1, m.s0 * .9), m.pos.z), ''); return false; } // tilki savuşturur
+    if (m.st.dodge && kbScale < 1 && Math.random() < m.st.dodge) { if (!(m._iskaT > this.time)) { m._iskaT = this.time + 1.5; this.floaters.spawn('ıska', V(m.pos.x, 1.1 * Math.max(1, m.s0 * .9), m.pos.z), 'iska', { life: .6, rise: 30 }); } return false; } // tilki savuşturur
     if (m.st.armor && kbScale < 1) dmg = Math.max(1, Math.round(dmg * m.st.armor));
     if (m.st.rArmor && kbScale < 1) dmg = Math.max(1, Math.round(dmg * m.st.rArmor));
     m.hp -= dmg; m.flash = .09; m.squash = .18;
@@ -472,7 +472,7 @@ export class Game {
     const kb = (crit ? 6.5 : 4.6) * kbScale * m.st.kb * (m.boss ? .12 : 1); m.vel.x += dx / d * kb; m.vel.z += dz / d * kb;
     const hp = V(m.pos.x - dx / d * .2, .65 * m.s0, m.pos.z - dz / d * .2);
     this.sparks.emit(hp, { count: crit ? 14 : 8, color: crit ? 0xffe27a : 0xffffff, speed: crit ? 7 : 5, life: .25, size: .16, gravity: 3, drag: 5, up: .3, dir: { x: dx / d * 1.2, z: dz / d * 1.2, y: 0 } });
-    this.floaters.spawn(String(dmg), V(m.pos.x, 1.15 * Math.max(1, m.s0 * .9), m.pos.z), crit ? 'crit' : '');
+    m.hpT = this.time; this.floaters.hasar(m, dmg, V(m.pos.x, 1.15 * Math.max(1, m.s0 * .9), m.pos.z), crit);
     if (m.hp <= 0) { this.killMouse(m, from); return true; }
     return false;
   }
@@ -856,7 +856,8 @@ export class Game {
         const s = this.project(V(m.pos.x, m.pos.y + 1.55 * m.s0, m.pos.z)); m.tagEl.style.display = m.hidden || !s.vis ? 'none' : '';
         m.tagEl.style.transform = `translate3d(${s.x}px,${s.y}px,0)`;
       }
-      if (m.hp < m.maxHp && !m.boss) {
+      if (m.hpEl) m.hpEl.style.display = m.hp < m.maxHp && this.time - (m.hpT || 0) < 3 ? '' : 'none';
+      if (m.hp < m.maxHp && !m.boss && this.time - (m.hpT || 0) < 3) {
         if (!m.hpEl) { m.hpEl = document.createElement('div'); m.hpEl.className = 'hpbar low mini'; m.hpEl.innerHTML = '<i></i>'; this.layer.appendChild(m.hpEl); }
         const s = this.project(V(m.pos.x, 1.35, m.pos.z));
         m.hpEl.style.transform = `translate3d(${s.x}px,${s.y}px,0)`; m.hpEl.firstChild.style.width = Math.max(0, m.hp / m.maxHp * 100) + '%';

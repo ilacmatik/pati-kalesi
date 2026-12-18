@@ -1,14 +1,14 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=112';
-import { Panels, YENILIK } from './panels.js?v=112';
-import { RAID, ENEMY, UNITS } from './data.js?v=112';
-import { castleName } from './levels.js?v=112';
-import { fmtTime } from './economy.js?v=112';
-import { Sfx } from './audio.js?v=112';
-import { Save } from './save.js?v=112';
-import { startOnline } from './online.js?v=112';
+import { Game } from './game.js?v=113';
+import { Panels, YENILIK } from './panels.js?v=113';
+import { RAID, ENEMY, UNITS } from './data.js?v=113';
+import { castleName } from './levels.js?v=113';
+import { fmtTime } from './economy.js?v=113';
+import { Sfx } from './audio.js?v=113';
+import { Save } from './save.js?v=113';
+import { startOnline } from './online.js?v=113';
 
-export const SURUM = 'v112'; window.PK_SURUM = SURUM;
+export const SURUM = 'v113'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -44,10 +44,14 @@ const ui = {
   },
   _tHide() { const el = $('toast'); el.classList.remove('in'); clearTimeout(ui._tt); ui._tt = setTimeout(ui._tNext, 260); },
   modal(o) {
-    $('modal-baslik').textContent = o.title; $('modal-img').src = o.img; $('modal-metin').textContent = o.text; $('modal-btn').textContent = o.btn;
+    // v113: yeni kart; resim sığar, uzun yazı kayar. o.video verilirse resim yerine 4-5 sn'lik sessiz döngü oynar (resim yedek)
+    $('modal-baslik').textContent = o.title; const mi = $('modal-img'), mv = $('modal-video'); mi.src = o.img || ''; mi.classList.toggle('hidden', !o.img && !o.video);
+    mv.classList.add('hidden'); mv.pause?.(); if (o.video) { mv.poster = o.img || ''; mv.src = o.video; mv.onloadeddata = () => { mv.classList.remove('hidden'); mi.classList.add('hidden'); mv.play?.().catch(() => {}); }; mv.onerror = () => mv.classList.add('hidden'); }
+    $('modal-metin').textContent = o.text; $('modal-btn').textContent = o.btn || 'Tamam'; $('modal').querySelector('.k2-govde').scrollTop = 0;
+    $('modal').classList.toggle('kisa', !o.img && !o.video);
     const b2 = $('modal-btn2'); b2.classList.toggle('hidden', !o.btn2); b2.textContent = o.btn2 || '';
     $('modal').classList.remove('hidden'); if (o.pause && game) game.paused = true;
-    const close = () => { $('modal').classList.add('hidden'); if (o.pause && game) { game.paused = false; game.last = performance.now(); } };
+    const close = () => { $('modal').classList.add('hidden'); mv.pause?.(); mv.removeAttribute('src'); if (o.pause && game) { game.paused = false; game.last = performance.now(); } };
     $('modal-btn').onclick = () => { close(); (o.onBtn || (o.restart ? () => go(o.lost ? 'devam' : 'menu') : null))?.(); };
     b2.onclick = () => { close(); o.onBtn2?.(); };
   },
@@ -70,7 +74,7 @@ const ui = {
   panel(kind, arg) { panels?.open(kind, arg); },
   miniOyun(id) { miniOyun(id); },
   // patron gelince ordu komutu: topçular ya da herkes patrona
-  komut(on, ad) { const el = $('komut'); el.classList.toggle('hidden', !on); if (on) { $('komut-ad').textContent = `🎯 ${ad} geldi!`; el.querySelectorAll('button').forEach((b) => b.classList.toggle('secili', (b.dataset.emir || '') === (game.emir || ''))); } },
+  komut(on, ad) { const el = $('komut'); el.classList.toggle('hidden', !on); if (on) { $('komut-ad').textContent = `🎯 ${ad} geldi! Emir ver:`; el.querySelectorAll('button').forEach((b) => b.classList.toggle('secili', (b.dataset.emir || '') === (game.emir || ''))); } },
   // krallık kaydı (telefona + buluta). Oyun hiç baştan başlamaz.
   save() { saveWorld(); },
 };

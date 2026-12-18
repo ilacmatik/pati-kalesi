@@ -1,14 +1,15 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=112';
-import { B, SLOTS, slotXZ, KEEP, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=112';
-import { LV, castleName, castleImg, era } from './levels.js?v=112';
-import { ERAS } from './data.js?v=112';
-import { Economy, newWorld, fmtTime } from './economy.js?v=112';
-import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=112';
-import { LEVELS, GATE_HALF } from './world.js?v=112';
-import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=112';
+import * as M from './models.js?v=113';
+import { B, SLOTS, slotXZ, KEEP, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=113';
+import { LV, castleName, castleImg, era } from './levels.js?v=113';
+import { ERAS } from './data.js?v=113';
+import { Economy, newWorld, fmtTime } from './economy.js?v=113';
+import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=113';
+import { LEVELS, GATE_HALF } from './world.js?v=113';
+import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=113';
+import { savasSahne } from './savasSahne.js?v=113';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -276,6 +277,10 @@ export const Kingdom = {
   },
 
   // her kare: işçiler, tarla, at arabası, baloncuklar
+  // v113: savaş sahnesi yardımcıları
+  ssGanimet(got) { return Object.entries(got || {}).filter(([, v]) => v).map(([k, v]) => k.startsWith('p:') ? { img: HEROES[k.slice(2)]?.img, n: v, ad: 'parça' } : { img: (ITEMS[k] || RES[k])?.img, n: v, ad: (ITEMS[k] || RES[k])?.ad || k }); },
+  ssBiz(guc) { const T = this.eco.team; return { ad: 'Senin ordun', guc, yuzler: ['img/h-kral.jpg', ...T.sav.map((id) => HEROES[id]?.img)].filter(Boolean) }; },
+  savasGoster(o) { savasSahne({ ...o, sfx: (n) => this.sfx.play(n) }); },
   // v112: uçan düşman (kuzgun, kartal, yarasa) gelecekse önceden söyle ve seçenek sun
   ucanUyari() {
     const L = (this._plan?.list || []).filter((q) => ENEMY[q.kind]?.fly); if (!L.length) return;
@@ -429,14 +434,18 @@ export const Kingdom = {
         this.sfx.play(r.win ? 'win' : 'lose');
         if (r.win) for (const [k, v] of Object.entries(r.got || {})) if (v) this.flyIcons(k, V(this.king.pos.x, 1.5, this.king.pos.z), v);
         const mo = { title: r.win ? 'Sefer kazanıldı!' : 'Sefer kaybedildi', img: CAMPS[r.id].img, text: (r.win ? `${CAMPS[r.id].ad} ${r.lvl} yenildi! Ganimet: ${Object.entries(r.got).filter(([, v]) => v).map(([k, v]) => `${v} ${RES[k].ad.toLowerCase()}`).join(', ')}. Sonraki kamp seviye ${r.lvl + 1}.${r.card ? ' Bonus: 1 hızlandırma kartı!' : ''}` : `Düşman çok güçlüydü (${r.cp} güç, sende ${r.ap}). Daha çok asker eğit ya da Akademi'de ordu araştırması yap.`) + ` Yaralı: ${hurt}, kayıp: ${lost}.`, btn: 'Tamam' };
-        this.ui.toast(mo.title, r.win ? `${CAMPS[r.id].ad} ${r.lvl} yenildi · dokun, raporu gör` : 'Düşman güçlüydü · dokun, raporu gör', CAMPS[r.id].img, () => this.ui.modal(mo));
+        const ss = () => this.savasGoster({ baslik: `⚔ Sefer: ${CAMPS[r.id].ad} ${r.lvl}`, biz: this.ssBiz(r.ap), onlar: { ad: `${CAMPS[r.id].ad} ${r.lvl}`, img: CAMPS[r.id].img, guc: r.cp }, win: r.win, ganimet: r.win ? this.ssGanimet(r.got) : [], yarali: hurt, kayip: lost,
+          alt: r.win ? `${CAMPS[r.id].ad} ${r.lvl} yenildi! Ordu ganimetle dönüyor.` : 'Düşman bu sefer güçlüydü. Ordu kaleye dönüyor.', not: r.win ? `Sonraki kamp seviye ${r.lvl + 1}.${r.card ? ' Bonus: 1 hızlandırma kartı!' : ''}` : 'Daha çok asker eğit, Akademi\'de ordu araştır ya da kahramanlarını güçlendir.' });
+        this.ui.toast(mo.title, r.win ? `${CAMPS[r.id].ad} ${r.lvl} yenildi · dokun, savaşı izle` : 'Düşman güçlüydü · dokun, savaşı izle', CAMPS[r.id].img, ss);
       }
       else if (e.type === 'hunt') {
         const r = e.rep, H = HUNT[r.id], hurt = Object.values(r.hurt).reduce((a, b) => a + b, 0), lost = Object.values(r.lost).reduce((a, b) => a + b, 0);
         const g = Object.entries(r.got).filter(([, v]) => v).map(([k, v]) => k.startsWith('p:') ? `${v} ${HEROES[k.slice(2)].ad} parçası` : `${v} ${(ITEMS[k] || RES[k]).ad.toLowerCase()}`).join(', ');
         this.sfx.play(r.kill ? 'win' : 'coin');
         const mo = { title: r.kill ? `${H.ad} yenildi!` : `${H.ad} yaralandı`, img: H.img, text: `Askerlerin ${r.dealt} hasar verdi.${r.kill ? ` Seviye ${r.lv + 1} ${H.ad} ortaya çıktı.` : ''} Ganimet: ${g}. Yaralı ${hurt}, kayıp ${lost}. Ordu kaleye dönüyor.`, btn: 'Tamam' };
-        this.ui.toast(mo.title, `${r.dealt} hasar · ganimet: ${g} · dokun, raporu gör`, H.img, () => this.ui.modal(mo));
+        const ss = () => this.savasGoster({ baslik: `🏹 Canavar avı: ${H.ad}`, biz: this.ssBiz(r.dealt), onlar: { ad: H.ad, img: H.img, guc: r.dealt * (r.kill ? .9 : 1.6) }, win: !!r.kill, ganimet: this.ssGanimet(r.got), yarali: hurt, kayip: lost,
+          alt: r.kill ? `${H.ad} yenildi! Askerlerin ${r.dealt} hasar verdi.` : `${H.ad} yaralanıp kaçtı. Askerlerin ${r.dealt} hasar verdi, ganimet yine geldi.`, not: r.kill ? `Seviye ${r.lv + 1} ${H.ad} ortaya çıktı.` : 'Tekrar saldır, canı kaldığı yerden devam eder.' });
+        this.ui.toast(mo.title, `${r.dealt} hasar · dokun, savaşı izle`, H.img, ss);
       }
       else if (e.type === 'brewed') { this.sfx.play('levelup'); this.ui.toast('İksir hazır!', `${POTIONS[e.id].ad} çantanda · İksirhane'den iç`, POTIONS[e.id].img, () => { const b = this.eco.done('iksir')[0]; if (b) this.ui.panel?.('bina', b.id); }); }
       else if (e.type === 'shipBack') { this.sfx.play('win'); const txt = Object.entries(e.got).filter(([, v]) => v).map(([k, v]) => k.startsWith('p:') ? `${v} parça` : `${v} ${(ITEMS[k] || RES[k]).ad.toLowerCase()}`).join(', '); this.ui.toast(`Gemi döndü: ${ISLANDS[e.id].ad}`, txt, ISLANDS[e.id].img); }

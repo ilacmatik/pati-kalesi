@@ -1,9 +1,9 @@
 // Pati Kalesi — savaş ve ana ekran yenilikleri (Game'e karışır): kahraman aktif yetenekleri, kuşatma makineleri,
 // savunma planı, "Bunu biliyor muydun?" ipuçları, kralın günlüğü kayıtları, mini oyunlar.
 import * as THREE from 'three';
-import { merge, P, S, C, B as BX, mesh, vcMat } from './models.js?v=112';
-import { HEROES, RES, ENEMY } from './data.js?v=112';
-import { fmtTime } from './economy.js?v=112';
+import { merge, P, S, C, B as BX, mesh, vcMat } from './models.js?v=113';
+import { HEROES, RES, ENEMY } from './data.js?v=113';
+import { fmtTime } from './economy.js?v=113';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const MAT = vcMat();
@@ -70,7 +70,7 @@ export const Savas2 = {
     el.classList.toggle('hidden', !on); if (!on) return;
     if (!this.eco.w.yetAnlat && !this._yetAnlatT) { this._yetAnlatT = 1; setTimeout(() => { this.eco.w.yetAnlat = 1; const L = this.yetenekler(); this.ui.modal({ title: '⚡ Kahraman yetenekleri', img: L[0].img, text: 'Sağdaki yuvarlak düğmeler savaşa seçtiğin kahramanların özel güçleri. Sadece saldırı sırasında çıkar. Altın halka dolunca bas: ' + L.map((Y) => `${YETENEK[Y.y].ikon} ${YETENEK[Y.y].ad}: ${YETENEK[Y.y].yazi.toLowerCase()}`).join(' · ') + '. Kullanınca halka boşalır, dolunca yine basabilirsin. Kral düşmanların ortasındayken basmak en etkilisi. Hangi kahramanların geleceğini alttaki Kahraman düğmesinden, Kahraman takımı bölümünde seçersin.', btn: 'Anladım' }); }, 1200); }
     const L = this.yetenekler(), now = this.time;
-    const html = L.map((Y, i) => { const kal = Math.max(0, (this.yetCd[i] || 0) - now), D = YETENEK[Y.y]; return `<button class="yet ${kal ? 'bekle' : 'hazir'}" data-i="${i}" style="--k:${kal ? (1 - kal / D.cd) * 360 : 360}deg" aria-label="${D.ad}"><img src="${Y.img}" alt=""><i>${D.ikon}</i>${kal ? `<b>${Math.ceil(kal)}</b>` : ''}<em class="yet-ad">${D.ad}<small>${kal ? 'doluyor…' : 'HAZIR · bas!'}</small></em></button>`; }).join('');
+    const html = L.map((Y, i) => { const kal = Math.max(0, (this.yetCd[i] || 0) - now), D = YETENEK[Y.y]; return `<button class="yet ${kal ? 'bekle' : 'hazir'}" data-i="${i}" style="--k:${kal ? (1 - kal / D.cd) * 360 : 360}deg" aria-label="${D.ad}"><img src="${Y.img}" alt=""><i>${D.ikon}</i>${kal ? `<b>${Math.ceil(kal)}</b>` : ''}<em class="yet-ad">${kal ? D.ad : 'BAS!'}</em></button>`; }).join('');
     if (zorla || el._h !== html) { el._h = html; el.innerHTML = html; }
   },
   // ---------- savunma planı: askerleri tek kapıya yığ ----------

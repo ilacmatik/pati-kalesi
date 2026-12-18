@@ -1,20 +1,24 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES } from './economy.js?v=112';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=112';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=112';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=112';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=112';
-import { YETENEK } from './savas2.js?v=112';
-import { KONULAR, panelKonu } from './kilavuz.js?v=112';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=112';
-import { Save } from './save.js?v=112';
-import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=112';
-import { fmtTime } from './economy.js?v=112';
+import { newWorld, CITY_HEROES } from './economy.js?v=113';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=113';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=113';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=113';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=113';
+import { YETENEK } from './savas2.js?v=113';
+import { KONULAR, panelKonu } from './kilavuz.js?v=113';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=113';
+import { Save } from './save.js?v=113';
+import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=113';
+import { fmtTime } from './economy.js?v=113';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
-export const YENILIK = { id: 'v112', list: [
+export const YENILIK = { id: 'v113', list: [
+  ['🎬', 'Savaş sahnesi', 'Sonsuz Kule, sefer ve canavar avı artık sahneli: iki ordu karşılaşır, çarpışır, sonra zafer ya da yenilgi kartı çıkar. Ganimet, yaralı ve kaçan sayısı tek tek görünür. Savaş videoları gelince burada oynayacak.'],
+  ['🪟', 'Yeni bildirim kartı', 'Bilgi pencereleri yenilendi: resim kartın içine tam sığar, uzun yazı kaydırılır, düğmeler hep görünür.'],
+  ['🎯', 'Savaş düğmeleri toparlandı', 'Kahraman yetenekleri sağ altta yan yana, adları altında. Emir çubuğu ekranın üst ortasına taşındı, artık üst üste binmiyorlar.'],
+  ['💥', 'Sade hasar sayıları', 'Aynı düşmana gelen vuruşlar tek sayıda toplanır, ekranda sayı yığını olmaz, oyun kasmaz. Can çubukları sadece vurulan birimde birkaç saniye görünür.'],
   ['📋', 'Menü yeniden düzenlendi', 'Menü artık bölümlere ayrıldı: Seni bekleyenler, Kahramanlar, Aile ve sıralamalar, Bugün, Savaş ve ordu, Krallık ve ekonomi, Macera ve Yardım. Her bölümün altında ne işe yaradığı yazıyor.', 'yer:menu'],
   ['🦸', 'Kahraman takımı kolaylaştı', 'Vali ve 3 savaşçı ne işe yarar artık yazıyor. Kutuya dokun, listeden kahramanı seç, tek dokunuşla vali yap ya da takıma al.', 'yer:karakter'],
   ['🏆', 'Ayrı ayrı sıralamalar', 'Genel, Kale, Ordu gücü, Kahraman gücü ve Dostluk düellosu sıralamaları artık ayrı sekmelerde. Menü › Aile ve sıralamalar.', 'yer:siralama'],
@@ -1343,13 +1347,11 @@ export class Panels {
     }
     else if (a === 'kule-sal') {
       if (this._kule?.anim) return; const r = e.towerFight(now); if (!r.ok) { g.ui.toast(r.why); return; }
-      const foe = e.towerFoe(r.f); this._kule = { anim: true, ...r, img: foe.img, ad: foe.ad }; this.sfx.play('wave');
-      setTimeout(() => {
-        this._kule = null; this.sfx.play(r.win ? 'win' : 'lose');
-        if (r.win) { g.ui.toast(`${r.f}. kat geçildi!`, Object.entries(r.got).map(([k, v]) => k.startsWith('p:') ? `${v} parça` : `${v} ${(ITEMS[k] || RES[k]).ad.toLowerCase()}`).join(', '), foe.img); g.hud(true); g.ui.save?.(); }
-        else g.ui.toast(`${r.f}. katta yenildin`, 'Ordunu güçlendirip tekrar dene', foe.img);
-        this.render();
-      }, 2200);
+      const foe = e.towerFoe(r.f); this.sfx.play('wave'); g.hud(true); g.ui.save?.();
+      // v113: Sonsuz Kule savaşı artık sahneli: karşılaşma, çarpışma, sonuç
+      g.savasGoster({ baslik: `🏰 Sonsuz Kule · ${r.f}. kat${foe.boss ? ' · BOSS' : ''}`, biz: g.ssBiz(r.mp), onlar: { ad: foe.ad, img: foe.img, guc: r.ep }, win: r.win, ganimet: r.win ? g.ssGanimet(r.got) : [], yarali: 0, kayip: 0,
+        alt: r.win ? `${r.f}. kat geçildi! ${foe.ad} kaçtı.` : `${r.f}. katta ${foe.ad} çok güçlüydü.`, not: r.win ? `Sıradaki kat ${r.f + 1}. Kulede askerlerin ölmez, sadece deneme hakkı harcanır.` : 'Kulede askerlerin ölmez. Asker eğit, terfi ettir, kahramanlarını geliştir, sonra tekrar dene.', onClose: () => this.render() });
+      this.render();
     }
     else if (a === 'demle') { const [id, p] = arg.split(':'); const r = e.brew(e.byId(+id), p, now); if (r.ok) this.sfx.play('drop'); else g.ui.toast(r.why); }
     else if (a === 'ic') { const r = e.drink(arg, now); if (r.ok) { this.sfx.play('levelup'); g.ui.toast(`${POTIONS[arg].ad} içildi!`, `${POTIONS[arg].desc} · 30 dakika`, POTIONS[arg].img); if (arg === 'kalkan') g.refreshGate?.(); g.ui.save?.(); } else g.ui.toast(r.why); }
