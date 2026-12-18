@@ -1576,3 +1576,10 @@ body.buyuk-yazi .bb, body.buyuk-yazi .toast, body.buyuk-yazi .banner { zoom: 1.1
 .tk-gir .tk-sure { border-style: dashed; color: #8a6a44; font-weight: 700; font-size: 11px; padding: 1px 5px; }
 .tk-btn { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: auto; }
 .tk-btn .btn { padding: 6px 0 !important; font-size: 14px !important; margin: 0 !important; min-height: 0 !important; }
+/* v119: kaynak ızgarası içeriğe göre: sütunlar sayının genişliği kadar, aradaki boşluk eşit; sayı kesilmez */
+#hud.wos .hud-right { grid-template-columns: repeat(4, max-content) !important; justify-content: space-between !important; column-gap: 4px !important; }
+#hud.wos .hud-right .counter { padding: 0 !important; gap: 2px !important; }
+#hud.wos .hud-right .counter b { font-size: 13px !important; overflow: visible !important; letter-spacing: -.2px; }
+#hud.wos .hud-right .counter img { width: 18px !important; height: 18px !important; }
+#hud.wos .hud-right .counter small { font-size: 9px !important; margin-left: 1px; }
+@media (max-width: 380px) { #hud.wos .hud-right .counter b { font-size: 12px !important; } #hud.wos .hud-right .counter img { width: 16px !important; height: 16px !important; } }
