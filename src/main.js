@@ -1,14 +1,14 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=128';
-import { Panels, YENILIK } from './panels.js?v=128';
-import { RAID, ENEMY, UNITS } from './data.js?v=128';
-import { castleName } from './levels.js?v=128';
-import { fmtTime } from './economy.js?v=128';
-import { Sfx } from './audio.js?v=128';
-import { Save } from './save.js?v=128';
-import { startOnline } from './online.js?v=128';
+import { Game } from './game.js?v=129';
+import { Panels, YENILIK } from './panels.js?v=129';
+import { RAID, ENEMY, UNITS } from './data.js?v=129';
+import { castleName } from './levels.js?v=129';
+import { fmtTime } from './economy.js?v=129';
+import { Sfx } from './audio.js?v=129';
+import { Save } from './save.js?v=129';
+import { startOnline } from './online.js?v=129';
 
-export const SURUM = 'v128'; window.PK_SURUM = SURUM;
+export const SURUM = 'v129'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -172,7 +172,7 @@ async function play2(kontrolEdildi) {
   else if (u && !u.tutorFull && !u.tutorSoruldu && (game.eco.w.lvl || 1) < 12) { Save.update((x) => { x.tutorSoruldu = true; }); setTimeout(() => ui.modal({ title: '🎓 Eğitim', img: 'img/portre-mutlu.jpg', text: 'Krallığı adım adım öğreten eğitimi başlatayım mı? Bildiğin adımları kendiliğinden atlar. İstediğin an "Geç" ile çıkabilir, Menü › Eğitim\'den devam edebilirsin.', btn: 'Başlat', btn2: 'Şimdi değil', onBtn: () => startTutor(u.name, true) }), 3000); }
   else if (away) showAway(away);
   else loginPopup();
-  setTimeout(hamalTanit, 4000); setTimeout(yenilikGoster, 2500);
+  setTimeout(hamalTanit, 4000); setTimeout(yenilikGoster, 2500); setTimeout(projeTanit, 6000);
 }
 // yenilikler: her sürüm paketinde en çok 2 kez kendiliğinden açılır
 function yenilikGoster(tekrar = 0) {
@@ -181,6 +181,17 @@ function yenilikGoster(tekrar = 0) {
   if (tutor || !$('modal').classList.contains('hidden') || document.body.classList.contains('panel-acik')) { if (tekrar < 12) setTimeout(() => yenilikGoster(tekrar + 1), 5000); return; }
   if (!otoIzin()) { setTimeout(() => yenilikGoster(tekrar + 1), 30000); return; }
   G[id] = (G[id] || 0) + 1; panels.open('yenilik');
+}
+// v129: toplu yükseltme tanıtımı: yeni ve önemli olduğu için bir kez ana ekranda, örnekle anlatılır
+function projeTanit(n = 0) {
+  const e = game.eco; if (!e || e.w.projeTanit || (e.w.castle || 1) < 2) return;
+  if (tutor || !$('modal').classList.contains('hidden') || document.body.classList.contains('panel-acik')) { if (n < 40) setTimeout(() => projeTanit(n + 1), 6000); return; }
+  e.w.projeTanit = true;
+  const ev = e.done('kedievi').length || 10;
+  ui.modal({ title: '✋ Dur, bu önemli: Toplu yükseltme', img: 'img/b-kedievi.jpg',
+    text: `Artık binaları tek tek yükseltmek zorunda değilsin! Örnek: ${ev} kedi evin var. Eskiden ${ev} kere ayrı ayrı yükseltiyordun. Şimdi Kale sayfasında "Kedi Evleri" projesini başlatıyorsun, kaynağı zamanla kumbaraya yatırıyorsun (odun 2.000/5.000 gibi dolar). Kumbara dolunca ${ev} evin hepsi aynı anda bir seviye atlar, hem de %10 ucuza. Aynısı Üretim Yerleri, Savaş Yerleri ve Krallık Binaları için de var. Kaynak depodan kumbaraya aktığı için depo dolmaz, üretim durmaz. Kaleyi yine sen yükseltirsin.`,
+    btn: 'Kale sayfasını aç', btn2: 'Sonra bakarım', onBtn: () => panels.open('kale') });
+  saveWorld();
 }
 // Hamal Kedi tanıtımı: kale 3'e gelince bir kez
 function hamalTanit() {

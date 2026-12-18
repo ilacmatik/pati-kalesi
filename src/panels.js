@@ -1,20 +1,23 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=128';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=128';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=128';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=128';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=128';
-import { YETENEK } from './savas2.js?v=128';
-import { KONULAR, panelKonu } from './kilavuz.js?v=128';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=128';
-import { Save } from './save.js?v=128';
-import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=128';
-import { fmtTime } from './economy.js?v=128';
+import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=129';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=129';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=129';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=129';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=129';
+import { YETENEK } from './savas2.js?v=129';
+import { KONULAR, panelKonu } from './kilavuz.js?v=129';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=129';
+import { Save } from './save.js?v=129';
+import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=129';
+import { fmtTime } from './economy.js?v=129';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
-export const YENILIK = { id: 'v128', list: [
+export const YENILIK = { id: 'v129', list: [
+  ['🏛', 'Krallık Binaları projesi', 'Toplu yükseltmeye dördüncü grup geldi: depo, pazar, akademi, banka, liman, anıt ve diğerleri. Artık hiçbir bina dışarıda kalmıyor; ileride eklenecek binalar da kendiliğinden bir gruba girecek.', 'yer:kale'],
+  ['⬆', 'Yeni binalar geride kalmaz', 'Yeni kurduğun bina 1. seviyede kalmaz; aynı gruptaki binaların orta seviyesinden başlar.'],
+  ['👑', 'Kralın pelerini', 'Pelerin artık belli ki sırtında: daha uzun, önü açık, yürürken arkaya doğru dalgalanıyor. Kral yürürken ayağının altında altın bir halka görünür.'],
   ['🏗', 'Toplu yükseltme', 'Kale sayfasında üç proje var: Kedi Evleri, Üretim Yerleri ve Savaş Yerleri. Projeyi başlat, kaynağı zamanla kumbaraya yatır; kumbara dolunca o gruptaki bütün binalar tek seferde bir seviye atlar (%10 ucuz). Normal inşaat hakkını yemez. Tek tek yükseltme de durur; kaleyi her zaman sen yükseltirsin.', 'yer:kale'],
   ['📦', 'Depo uyarısı', 'Bir yükseltme ya da inşaat, deponun alabileceğinden fazla odun, taş veya demir istiyorsa maliyetin altında uyarı çıkar: "Depon en çok … alıyor, önce Depoyu yükselt". Dokununca Depo açılır.'],
   ['💎', 'Kristal Madeni düzeltmesi', 'Bazı kayıtlarda Kristal Madeni kurulu olduğu halde mağaranın üstündeki sis kalkmıyordu ve kale şartında madene tik görünüyordu. Artık binası olan bölge açık sayılır; sis kalkar, maden görünür ve çalışır.'],

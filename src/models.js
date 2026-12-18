@@ -143,8 +143,9 @@ export function buildCat(o) {
     cape = grp(0, .78, 0);
     const cm = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     cape.add(mesh(merge([
-      P(C(.2, .46, .66, 22, true, .45 * Math.PI, 1.1 * Math.PI), o.cape, [0, -.33, -.02], [0, 0, 0], [1, 1, .95]),
-      P(C(.455, .465, .06, 22, true, .45 * Math.PI, 1.1 * Math.PI), COL.gold, [0, -.64, -.02], [0, 0, 0], [1, 1, .95]),
+      // v129: pelerin sadece sırtta (ön açık), daha uzun ve arkaya doğru açılan
+      P(C(.19, .5, .84, 22, true, .62 * Math.PI, .76 * Math.PI), o.cape, [0, -.42, -.07], [0, 0, 0], [1, 1, 1.05]),
+      P(C(.495, .505, .06, 22, true, .62 * Math.PI, .76 * Math.PI), COL.gold, [0, -.82, -.07], [0, 0, 0], [1, 1, 1.05]),
       P(T(.21, .045, 6, 16), COL.gold, [0, 0, 0], [Math.PI / 2, 0, 0]),
       // kürklü yaka (ak kürk, kara benekli) ve altın zincir
       ...Array.from({ length: 9 }, (_, i) => { const a = (.2 + i / 8 * .6) * Math.PI * 2 - Math.PI / 2 + Math.PI; return P(S(.075, 8, 6), i % 3 === 1 ? 0x2a2420 : 0xfaf7f0, [Math.cos(a) * .22, .02, Math.sin(a) * .22]); }),

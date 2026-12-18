@@ -1,17 +1,17 @@
 // Pati Kalesi — oyun döngüsü
-import { Efekt } from './efekt.js?v=128';
+import { Efekt } from './efekt.js?v=129';
 import * as THREE from 'three';
-import * as M from './models.js?v=128';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=128';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=128';
-import { ENEMY, RAID, REGIONS } from './data.js?v=128';
-import { Kingdom } from './kingdom.js?v=128';
-import { Gather } from './gather.js?v=128';
-import { Army } from './army.js?v=128';
-import { Visitors } from './visitors.js?v=128';
-import { Patrol } from './patrol.js?v=128';
-import { Sahne } from './sahne.js?v=128';
-import { Savas2 } from './savas2.js?v=128';
+import * as M from './models.js?v=129';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=129';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=129';
+import { ENEMY, RAID, REGIONS } from './data.js?v=129';
+import { Kingdom } from './kingdom.js?v=129';
+import { Gather } from './gather.js?v=129';
+import { Army } from './army.js?v=129';
+import { Visitors } from './visitors.js?v=129';
+import { Patrol } from './patrol.js?v=129';
+import { Sahne } from './sahne.js?v=129';
+import { Savas2 } from './savas2.js?v=129';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -212,6 +212,9 @@ export class Game {
     if (K.speed > .05 && K.dirX !== undefined) { K.pos.x += K.dirX * K.speed * dt; K.pos.z += K.dirZ * K.speed * dt; }
     this.collide(K.pos, .38);
     K.moving = K.speed > .4;
+    // v129: kral yürürken ayağının altında altın seçim halkası (kim olduğu belli olsun)
+    if (!this._kHalka) { const g = new THREE.RingGeometry(.58, .72, 40); g.rotateX(-Math.PI / 2); this._kHalka = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffd23c, transparent: true, opacity: 0, depthWrite: false })); this._kHalka.renderOrder = 2; this.scene.add(this._kHalka); }
+    { const h = this._kHalka, hedef = K.speed > .2 && !K.down ? .85 : 0; h.material.opacity = damp(h.material.opacity, hedef, 8, dt); h.visible = h.material.opacity > .02; h.position.set(K.pos.x, .04, K.pos.z); const sc = 1 + Math.sin(this.time * 6) * .05; h.scale.set(sc, 1, sc); }
 
     K.cd -= dt;
     if (K.atk < 0 && K.cd <= 0 && !(K.down > 0)) {
@@ -273,7 +276,7 @@ export class Game {
     c.body.rotation.z = Math.sin(w) * .06 * a;
     if (c.arms[1]) c.arms[1].rotation.x = -Math.sin(w) * .5 * a - .2;
     c.tail.rotation.y = Math.sin(this.time * 2.5) * .35; c.tail.rotation.x = -a * .4;
-    if (c.cape) { c.cape.rotation.x = damp(c.cape.rotation.x, -a * .55 - Math.sin(w * 2) * .05 * a, 6, dt || .016); c.cape.rotation.z = Math.sin(this.time * 2) * .03; }
+    if (c.cape) { c.cape.rotation.x = damp(c.cape.rotation.x, a * .6 + Math.sin(w * 2) * .05 * a, 6, dt || .016); c.cape.rotation.z = Math.sin(this.time * 2) * .03; }
   }
 
   // ======================================================== çarpışma

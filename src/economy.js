@@ -1,12 +1,12 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=128';
-import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=128';
-import { Extras } from './extras.js?v=128';
-import { Yenilik } from './yenilik.js?v=128';
-import { Ekonomi2 } from './ekonomi2.js?v=128';
-import { Sezon } from './sezon.js?v=128';
-import { Binalar2 } from './binalar2.js?v=128';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=129';
+import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=129';
+import { Extras } from './extras.js?v=129';
+import { Yenilik } from './yenilik.js?v=129';
+import { Ekonomi2 } from './ekonomi2.js?v=129';
+import { Sezon } from './sezon.js?v=129';
+import { Binalar2 } from './binalar2.js?v=129';
 
 const STAR_NEED_1 = 10;
 const OFFLINE_MAX = 8 * 3600e3;
@@ -17,7 +17,10 @@ export const PROJELER = {
   ev: { ad: 'Kedi Evleri', ikon: '🏠', img: 'img/b-kedievi.jpg', t: (t) => t === 'kedievi', acik: 'Bütün kedi evleri birlikte bir seviye atlar: daha çok işçi.' },
   uretim: { ad: 'Üretim Yerleri', ikon: '🌾', img: 'img/b-firin.jpg', t: (t) => !!(B[t].prod || B[t].craft || B[t].farm) && t !== 'kedievi', acik: 'Tarla, oduncu, ocak, fırın, süthane, değirmen… hepsi birlikte yükselir.' },
   savas: { ad: 'Savaş Yerleri', ikon: '⚔', img: 'img/b-kisla.jpg', t: (t) => SAVAS_B.includes(t), acik: 'Kışla, okçu, topçu, revir, kuleler, surlar… hepsi birlikte yükselir.' },
+  // geri kalan her şey (depo, pazar, akademi, banka, liman…). Yeni eklenen binalar da kendiliğinden buraya ya da üstteki gruplara düşer
+  krallik: { ad: 'Krallık Binaları', ikon: '🏛', img: 'img/b-akademi.jpg', t: (t) => t !== 'kedievi' && !(B[t].prod || B[t].craft || B[t].farm) && !SAVAS_B.includes(t), acik: 'Depo, pazar, akademi, banka, liman, anıt ve diğer bütün binalar birlikte yükselir.' },
 };
+export const projeGrubu = (t) => Object.keys(PROJELER).find((k) => PROJELER[k].t(t));
 const sec = (ms) => ms / 1000;
 
 export function newWorld(now) {
@@ -244,7 +247,11 @@ export class Economy {
     for (const [cat, P] of Object.entries(this.projeler)) if (P.until && P.until <= now) { delete this.projeler[cat]; for (const b of this.w.bld) if (b.proje === cat) delete b.proje; this.emit('proje', { cat, bitti: true, n: P.ids.length }); }
   }
   finish(b, now) {
-    b.lv = b.to; b.until = 0; this.yeniBinaBitti?.(b); this.evPts('insaat', 25 * b.lv); this.w.stats.builds = (this.w.stats.builds || 0) + 1;
+    b.lv = b.to; b.until = 0;
+    // v129: yeni kurulan bina geride kalmasın: aynı gruptaki binaların orta seviyesinden başlar (kale izin verdiği kadar)
+    if (b.to === 1 && !b.proje) { const g = projeGrubu(b.t), L = this.w.bld.filter((x) => x !== b && x.lv >= 1 && !x.until && projeGrubu(x.t) === g).map((x) => x.lv).sort((p, q) => p - q);
+      if (L.length >= 2) { let hedef = Math.min(this.maxLv(b.t), L[Math.floor((L.length - 1) / 2)]); while (hedef > 1 && (LV.info(b.t, hedef).castle || 1) > this.w.castle) hedef--; if (hedef > 1) { b.lv = hedef; this.emit('yakala', { b, lv: hedef }); } } }
+    this.yeniBinaBitti?.(b); this.evPts('insaat', 25 * b.lv); this.w.stats.builds = (this.w.stats.builds || 0) + 1;
     this.gainXp(10 + b.lv * 8);
     if (B[b.t].worker && this.free > 0 && (b.w || 0) < this.slotsOf(b)) b.w = (b.w || 0) + 1;
     if (B[b.t].farm && !b.crop) this.plant(b, 'havuc', now);
