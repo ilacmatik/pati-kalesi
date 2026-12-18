@@ -1,20 +1,21 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES } from './economy.js?v=113';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=113';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=113';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=113';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=113';
-import { YETENEK } from './savas2.js?v=113';
-import { KONULAR, panelKonu } from './kilavuz.js?v=113';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=113';
-import { Save } from './save.js?v=113';
-import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=113';
-import { fmtTime } from './economy.js?v=113';
+import { newWorld, CITY_HEROES } from './economy.js?v=114';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=114';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=114';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=114';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=114';
+import { YETENEK } from './savas2.js?v=114';
+import { KONULAR, panelKonu } from './kilavuz.js?v=114';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=114';
+import { Save } from './save.js?v=114';
+import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=114';
+import { fmtTime } from './economy.js?v=114';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
-export const YENILIK = { id: 'v113', list: [
+export const YENILIK = { id: 'v114', list: [
+  ['📐', 'Üst şerit düzenlendi', 'Portre ve kaynaklar tek düzgün blokta; ordu gücü, kale hedefi ve saldırı sayacı aynı çizgide, eşit boyda; duraklat düğmesi altta solda. Her telefon genişliğinde aynı hizada durur.'],
   ['🎬', 'Savaş sahnesi', 'Sonsuz Kule, sefer ve canavar avı artık sahneli: iki ordu karşılaşır, çarpışır, sonra zafer ya da yenilgi kartı çıkar. Ganimet, yaralı ve kaçan sayısı tek tek görünür. Savaş videoları gelince burada oynayacak.'],
   ['🪟', 'Yeni bildirim kartı', 'Bilgi pencereleri yenilendi: resim kartın içine tam sığar, uzun yazı kaydırılır, düğmeler hep görünür.'],
   ['🎯', 'Savaş düğmeleri toparlandı', 'Kahraman yetenekleri sağ altta yan yana, adları altında. Emir çubuğu ekranın üst ortasına taşındı, artık üst üste binmiyorlar.'],

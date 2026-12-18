@@ -1479,3 +1479,53 @@ body.buyuk-yazi .bb, body.buyuk-yazi .toast, body.buyuk-yazi .banner { zoom: 1.1
 .ss-durum b { font-size: 20px; } .ss-durum em { font-style: normal; font-size: 10.5px; color: #8a6a44; font-weight: 700; }
 .ss-not { margin: 0; font-size: 13px; color: #6a4a2c; line-height: 1.35; text-align: center; }
 .ss-kart .big-btn { margin: 8px 16px 14px; font-size: 19px !important; padding: 11px !important; }
+
+/* ===== v114: ÜST ŞERİT YENİDEN. Üç düzgün sıra, her genişlikte aynı hizada =====
+   1. sıra: portre + kaynaklar (2 satır, 4 sütun ızgara)
+   2. sıra: ordu gücü | kale hedefi | saldırı sayacı (eşit yükseklik, aynı çizgi)
+   3. sıra: duraklat + hava (solda), patron çubuğu (sağda) */
+#hud.wos { --T: calc(env(safe-area-inset-top) + 6px); --S: 30px; }
+#hud.wos .hud-band { height: calc(var(--T) + 104px) !important; background: linear-gradient(rgba(40,22,10,.92), rgba(40,22,10,.8) 75%, rgba(40,22,10,0)) !important; }
+#hud.wos .hud-left, #hud.wos .hud-center { display: contents !important; }
+#hud.wos #seviye { position: absolute !important; left: calc(env(safe-area-inset-left) + 8px) !important; top: var(--T) !important; width: 56px !important; height: 56px !important; margin: 0 !important; transform: none !important; }
+#hud.wos #seviye img { width: 100% !important; height: 100% !important; }
+#hud.wos .hud-right { position: absolute !important; left: calc(env(safe-area-inset-left) + 72px) !important; right: calc(env(safe-area-inset-right) + 6px) !important; top: var(--T) !important; height: 56px !important;
+  display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; grid-auto-rows: 27px !important; gap: 2px 4px !important; align-items: center !important; justify-items: start !important; margin: 0 !important; padding: 0 !important; transform: none !important; flex-wrap: nowrap !important; }
+#hud.wos .hud-right .counter { position: static !important; margin: 0 !important; height: 27px !important; min-width: 0 !important; max-width: 100% !important; padding: 0 4px 0 0 !important; gap: 3px !important; display: flex !important; align-items: center !important; background: none !important; border: 0 !important; box-shadow: none !important; transform: none !important; }
+#hud.wos .hud-right .counter.hidden { display: none !important; }
+#hud.wos .hud-right .counter img { width: 22px !important; height: 22px !important; flex: none !important; margin: 0 !important; position: static !important; }
+#hud.wos .hud-right .counter b { font-size: 15px !important; line-height: 1 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: clip !important; color: #fff !important; text-shadow: 0 1px 2px #000 !important; }
+#hud.wos .hud-right .counter small { font-size: 10px !important; color: #d8c8a8 !important; white-space: nowrap; }
+/* 2. sıra */
+#hud.wos .guc-chip { position: absolute !important; left: calc(env(safe-area-inset-left) + 8px) !important; top: calc(var(--T) + 62px) !important; height: var(--S) !important; width: 74px !important; margin: 0 !important; padding: 0 6px !important; justify-content: center !important; box-sizing: border-box !important; transform: none !important; border-radius: 10px !important; }
+#hud.wos .guc-chip b { font-size: 14px !important; }
+#hud.wos #hedef { position: absolute !important; left: calc(env(safe-area-inset-left) + 88px) !important; width: calc(50% - 94px) !important; top: calc(var(--T) + 62px) !important; height: var(--S) !important; margin: 0 !important; padding: 0 6px !important; box-sizing: border-box !important; transform: none !important;
+  display: flex !important; align-items: center !important; gap: 5px !important; border-radius: 10px !important; background: rgba(0,0,0,.35) !important; border: 1px solid rgba(242,193,78,.5) !important; }
+#hud.wos #hedef.hidden { display: none !important; }
+#hud.wos #hedef > span { font-size: 15px !important; flex: none; }
+#hud.wos #hedef > div { flex: 1 !important; min-width: 0 !important; display: flex !important; flex-direction: column !important; gap: 1px !important; }
+#hud.wos #hedef small { font-size: 10.5px !important; line-height: 1.1 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; color: #ffe9b8 !important; text-align: left !important; }
+#hud.wos #hedef .bar { height: 7px !important; width: 100% !important; margin: 0 !important; }
+#hud.wos #hedef > b { font-size: 11.5px !important; flex: none !important; position: static !important; color: #ffd25a !important; }
+#hud.wos #dalga { position: absolute !important; left: calc(50% + 0px) !important; right: calc(env(safe-area-inset-right) + 8px) !important; width: auto !important; top: calc(var(--T) + 62px) !important; height: var(--S) !important; margin: 0 !important; padding: 0 8px !important; box-sizing: border-box !important; transform: none !important;
+  display: flex !important; flex-direction: column !important; justify-content: center !important; gap: 2px !important; border-radius: 10px !important; background: rgba(0,0,0,.35) !important; border: 1px solid rgba(242,193,78,.5) !important; }
+#hud.wos #dalga #dalga-txt { order: 2 !important; font-size: 11.5px !important; line-height: 1.1 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; text-align: left !important; position: static !important; margin: 0 !important; }
+#hud.wos #dalga > .bar { order: 1 !important; height: 7px !important; width: 100% !important; margin: 0 !important; position: static !important; }
+#hud.wos #dalga .kale-row { display: none !important; }
+/* 3. sıra */
+#hud.wos #btn-menu { position: absolute !important; left: calc(env(safe-area-inset-left) + 8px) !important; top: calc(var(--T) + 98px) !important; width: 34px !important; height: 34px !important; margin: 0 !important; transform: none !important; }
+#hud.wos #hava { position: absolute !important; left: calc(env(safe-area-inset-left) + 48px) !important; top: calc(var(--T) + 100px) !important; height: 30px !important; margin: 0 !important; padding: 0 9px !important; font-size: 14px !important; transform: none !important; }
+#hud.wos #boss { position: absolute !important; left: calc(50% + 0px) !important; right: calc(env(safe-area-inset-right) + 8px) !important; width: auto !important; top: calc(var(--T) + 98px) !important; margin: 0 !important; transform: none !important; }
+#hud.wos .yer { top: calc(var(--T) + 140px) !important; }
+.komut { top: calc(env(safe-area-inset-top) + 146px) !important; }
+.hud-zoom { top: calc(env(safe-area-inset-top) + 146px) !important; }
+#hud.wos .hud-right .counter { grid-column: auto !important; grid-row: auto !important; }
+#hud.wos .hud-center .pill::before { position: absolute !important; left: 6px; top: 50%; transform: translateY(-50%); font-size: 13px !important; }
+#hud.wos #dalga { padding-left: 24px !important; }
+@media (max-width: 380px) {
+  #hud.wos .guc-chip { width: 62px !important; padding: 0 4px !important; }
+  #hud.wos #hedef { left: calc(env(safe-area-inset-left) + 76px) !important; width: calc(50% - 80px) !important; }
+  #hud.wos #hedef > span { display: none !important; }
+  #hud.wos .hud-right .counter b { font-size: 14px !important; }
+  #hud.wos .hud-right .counter img { width: 20px !important; height: 20px !important; }
+}

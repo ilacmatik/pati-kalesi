@@ -1,14 +1,14 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=113';
-import { B, SLOTS, slotXZ, KEEP, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=113';
-import { LV, castleName, castleImg, era } from './levels.js?v=113';
-import { ERAS } from './data.js?v=113';
-import { Economy, newWorld, fmtTime } from './economy.js?v=113';
-import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=113';
-import { LEVELS, GATE_HALF } from './world.js?v=113';
-import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=113';
+import * as M from './models.js?v=114';
+import { B, SLOTS, slotXZ, KEEP, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=114';
+import { LV, castleName, castleImg, era } from './levels.js?v=114';
+import { ERAS } from './data.js?v=114';
+import { Economy, newWorld, fmtTime } from './economy.js?v=114';
+import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=114';
+import { LEVELS, GATE_HALF } from './world.js?v=114';
+import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=114';
 import { savasSahne } from './savasSahne.js?v=113';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
