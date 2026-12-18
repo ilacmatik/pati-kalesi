@@ -1,11 +1,11 @@
 // Pati Kalesi — görsel yenilikler (Game'e karışır): mevsim ve hava (kar, yağmur, yaprak, sis), gece baskını ışığı,
 // festival bayrakları, tüccar gemisi, hazine X'i ve kazı, yavru kediler, kale terasları, kral kostümü.
 import * as THREE from 'three';
-import * as M from './models.js?v=111';
-import { merge, P, S, C, B as BX, K, mesh, vcMat, buildCat } from './models.js?v=111';
-import { SLOTS, RES } from './data.js?v=111';
-import { MEVSIM, HAVA } from './yenilik.js?v=111';
-import { SUS_YER } from './sezon.js?v=111';
+import * as M from './models.js?v=112';
+import { merge, P, S, C, B as BX, K, mesh, vcMat, buildCat } from './models.js?v=112';
+import { SLOTS, RES } from './data.js?v=112';
+import { MEVSIM, HAVA } from './yenilik.js?v=112';
+import { SUS_YER, susYer } from './sezon.js?v=112';
 
 // süs modelleri (birleştirilmiş tek mesh)
 function susModel(t) {
@@ -60,9 +60,9 @@ export const Sahne = {
   },
   // ---------- kale süsleri ----------
   susKur(zorla) {
-    const S = this.eco?.w?.sus || {}, imza = JSON.stringify(S); if (!zorla && imza === this._susImza) return; this._susImza = imza;
+    const S = this.eco?.w?.sus || {}, imza = JSON.stringify(S) + (this.eco?.w.castle >= 4); if (!zorla && imza === this._susImza) return; this._susImza = imza;
     (this._susM || []).forEach((m) => this.scene.remove(m)); this._susM = [];
-    for (const [yer, t] of Object.entries(S)) { const q = SUS_YER[+yer], m = q && susModel(t); if (!m) continue; m.position.set(q[0], 0, q[1]); m.rotation.y = (+yer * 1.7) % 6.28; m.castShadow = true; this.scene.add(m); this._susM.push(m); }
+    for (const [yer, t] of Object.entries(S)) { const q = susYer(+yer, this.eco?.w.castle || 1), m = q && susModel(t); if (!m) continue; m.position.set(q[0], 0, q[1]); m.rotation.y = (+yer * 1.7) % 6.28; m.castShadow = true; this.scene.add(m); this._susM.push(m); }
   },
   // ---------- kral kostümü ----------
   kostumUygula() {

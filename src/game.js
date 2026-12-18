@@ -1,17 +1,17 @@
 // Pati Kalesi — oyun döngüsü
-import { Efekt } from './efekt.js?v=111';
+import { Efekt } from './efekt.js?v=112';
 import * as THREE from 'three';
-import * as M from './models.js?v=111';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=111';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=111';
-import { ENEMY, RAID, REGIONS } from './data.js?v=111';
-import { Kingdom } from './kingdom.js?v=111';
-import { Gather } from './gather.js?v=111';
-import { Army } from './army.js?v=111';
-import { Visitors } from './visitors.js?v=111';
-import { Patrol } from './patrol.js?v=111';
-import { Sahne } from './sahne.js?v=111';
-import { Savas2 } from './savas2.js?v=111';
+import * as M from './models.js?v=112';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=112';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=112';
+import { ENEMY, RAID, REGIONS } from './data.js?v=112';
+import { Kingdom } from './kingdom.js?v=112';
+import { Gather } from './gather.js?v=112';
+import { Army } from './army.js?v=112';
+import { Visitors } from './visitors.js?v=112';
+import { Patrol } from './patrol.js?v=112';
+import { Sahne } from './sahne.js?v=112';
+import { Savas2 } from './savas2.js?v=112';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -354,13 +354,14 @@ export class Game {
     });
     this.mice.push(m); this.kusatmaGiydir?.(m);
     if (st.fly || st.dig) this.makeRaider(m);
+    if (st.fly && !this._ucanKomut && this.soldiers?.length && !this.bossM) { this._ucanKomut = true; this.ui.komut?.(true, 'Uçanlar'); }
     if (m.boss) { $('boss').classList.remove('hidden'); $('boss').firstElementChild.textContent = st.ad; this.bossM = m; if (this.soldiers?.length) this.ui.komut?.(true, st.ad); }
     this.ui.newEnemy?.(kind);
   }
 
   // uçan kuzgun havadayken yakın dövüşle vurulamaz, kazan köstebek toprak altındayken hiç vurulamaz
   // yer altındakini sadece kral ve kazmacı vurur; havadakini yakın dövüş vuramaz (kral da)
-  canHit(m, melee, who) { return !m.dead && !(who === 'kule' && m.st.siege && !this.eco?.kusatmaVar?.()) && !(m.hidden && who !== 'kral' && who !== 'kazmaci') && !(melee && m.st.fly && m.pos.y > .7); }
+  canHit(m, melee, who) { return !m.dead && !(who === 'kule' && m.st.siege && !this.eco?.kusatmaVar?.()) && !(m.hidden && who !== 'kral' && who !== 'kazmaci') && !(melee && m.st.fly && m.pos.y > (who === 'kral' ? 2.6 : .7)); }
 
   updateMice(dt) {
     if (!dt) return;

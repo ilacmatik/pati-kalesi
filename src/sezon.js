@@ -49,6 +49,9 @@ export const SUS = {
   sampiyon: { ad: 'Şampiyon anıtı', ikon: '🏆', bonus: { ordu: .03, uretim: .03, moral: 3 }, yazi: 'Sezon ödülü: ordu ve üretim +%3, moral +3', ozel: true },
 };
 export const SUS_YER = [[-4.5, -2.5], [-6, 1], [-7.5, 3.5], [-3, 8.5], [4.5, 8], [9, 8.5], [12.5, 8], [-6.5, 12.5], [-6, 15], [-9.5, 15.5]];
+// v112: Büyük Kale'de süsler kale meydanında, kalenin çevresinde düzgün bir halka (yollar boş kalır)
+const SUS_BUYUK = (() => { const K = { x: 1.8, z: -5.4 }, L = []; for (const [sx, sz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) for (const a of [28, 62]) { const t = a * Math.PI / 180; L.push([+(K.x + sx * Math.cos(t) * 5).toFixed(2), +(K.z + sz * Math.sin(t) * 5).toFixed(2)]); } L.push([K.x - 2.6, K.z + 7.8], [K.x + 2.6, K.z + 7.8]); return L; })();
+export const susYer = (i, castle) => (castle >= 4 ? SUS_BUYUK : SUS_YER)[i];
 const TAVAN = { uretim: .05, ordu: .05, moral: 10 };
 
 export const Sezon = {

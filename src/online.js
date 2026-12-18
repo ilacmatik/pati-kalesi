@@ -1,7 +1,7 @@
 // Online: aile sıralaması ve günlük hediyeler (Firebase varsa)
-import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox, cloudBoss, cloudBossHit, cloudPazar, cloudPazarYaz } from './cloud.js?v=111';
-import { B, UNITS, HEROES, RES } from './data.js?v=111';
-import { castleName } from './levels.js?v=111';
+import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox, cloudBoss, cloudBossHit, cloudPazar, cloudPazarYaz } from './cloud.js?v=112';
+import { B, UNITS, HEROES, RES } from './data.js?v=112';
+import { castleName } from './levels.js?v=112';
 
 let G = null, SAVE = null, timer = null;
 const dayNo = (t) => Math.floor((t + 3 * 3600e3) / 86400e3); // Türkiye günü
@@ -12,7 +12,7 @@ export function onlineOn() { return cloudEnabled() && !!SAVE?.user?.uid; }
 const tumOrdu = (e) => { const o = {}; for (const [k, n] of Object.entries(e.army)) if (n > 0) o[k] = n; for (const [k, n] of Object.entries(e.wounded || {})) if (n > 0) o[k] = (o[k] || 0) + n; return o; };
 export function profileOf(game, user) {
   const e = game.eco, w = e.w, guc = e.towerMyPower(true) || 0; w.gucRekor = Math.max(w.gucRekor || 0, guc);
-  return { ad: user.name, surum: window.PK_SURUM, gucR: w.gucRekor, kale: w.castle, kaleAd: castleName(w.castle), lvl: w.lvl || 1, guc, kule: e.tower.best || 0, hukum: (e.prestige.n || 0) + 1, altin: e.prestige.total || 0,
+  return { ad: user.name, surum: window.PK_SURUM, gucR: w.gucRekor, kahG: Object.keys(HEROES).reduce((a, id) => a + (e.heroLv(id) ? Math.round(e.heroLv(id) * 25 * (1 + .25 * e.star(id)) + e.gearSum(id) * 12) : 0), 0), kale: w.castle, kaleAd: castleName(w.castle), lvl: w.lvl || 1, guc, kule: e.tower.best || 0, hukum: (e.prestige.n || 0) + 1, altin: e.prestige.total || 0,
     etk: { key: w.event?.key, pts: w.event?.pts || 0 }, etkPrev: w.etkPrev || null,
     // ziyaret ve dostluk düellosu için: ordu, birim güçleri, takım, binalar
     ordu: tumOrdu(e), bp: Object.fromEntries(Object.keys(UNITS).map((k) => [k, Math.round(e.unitPower(k, 'fare') * 10) / 10])),

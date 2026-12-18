@@ -1,12 +1,12 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=111';
-import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=111';
-import { Extras } from './extras.js?v=111';
-import { Yenilik } from './yenilik.js?v=111';
-import { Ekonomi2 } from './ekonomi2.js?v=111';
-import { Sezon } from './sezon.js?v=111';
-import { Binalar2 } from './binalar2.js?v=111';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=112';
+import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=112';
+import { Extras } from './extras.js?v=112';
+import { Yenilik } from './yenilik.js?v=112';
+import { Ekonomi2 } from './ekonomi2.js?v=112';
+import { Sezon } from './sezon.js?v=112';
+import { Binalar2 } from './binalar2.js?v=112';
 
 const STAR_NEED_1 = 10;
 const OFFLINE_MAX = 8 * 3600e3;
@@ -554,6 +554,20 @@ export class Economy {
     b.tq.push({ k, n, until: Math.max(start, now) + c.time * 1000 });
     return { ok: true };
   }
+  // v112: otomatik takviye. Hedef = ulaşılan en yüksek asker sayısı. Savaşta düşen asker
+  // kendi binasında kaynak harcanarak kendiliğinden yeniden eğitilir; ordu hiç bitmez.
+  disarida() { const o = {}, ek = (u) => { for (const [k, v] of Object.entries(u || {})) o[k] = (o[k] || 0) + v; }; const w = this.w; ek(w.march?.units); ek(w.huntMarch?.units); ek(w.kervan?.esc); ek(w.hamal?.escort); return o; }
+  get hedef() { const h = (this.w.hedefOrdu ??= {}); return h; }
+  hedefGuncelle() { const d = this.disarida(), h = this.hedef; for (const k in UNITS) { const v = (this.army[k] || 0) + (this.wounded[k] || 0) + (d[k] || 0); if (v > (h[k] || 0)) h[k] = v; } }
+  eksikAsker(k) { const d = this.disarida(), b = this.w.bld.filter((x) => x.tq).reduce((s, x) => s + x.tq.filter((q) => q.k === k).reduce((a, q) => a + q.n, 0), 0); return Math.max(0, (this.hedef[k] || 0) - (this.army[k] || 0) - (this.wounded[k] || 0) - (d[k] || 0) - b); }
+  takviye(now) {
+    if (this.w.otoTakviye === false) return; this.hedefGuncelle();
+    if ((this._tkT || 0) > now) return; this._tkT = now + 4000;
+    for (const b of this.w.bld) {
+      const L = B[b.t]?.army; if (!L || b.lv < 1 || b.until || (b.tq && b.tq.length >= 2)) continue;
+      for (const k of L) { let n = Math.min(5, this.eksikAsker(k)); while (n > 0 && !this.canTrain(b, k, n).ok) n--; if (n > 0) { this.train(b, k, n, now); this.emit('takviye', { b, k, n }); break; } }
+    }
+  }
   get revirCap() { const l = this.lvOf('revir'); return l ? 20 + 15 * (l - 1) : 0; }
   // savaşta yaralanan asker: revir varsa yaralı olur, yoksa kaybolur
   hurtUnit(k) {
@@ -615,6 +629,7 @@ export class Economy {
     for (const b of w.bld) if (b.tq && b.tq.length) {
       while (b.tq.length && b.tq[0].until <= now) { const q = b.tq.shift(); this.army[q.k] += q.n; this.emit('trained', { b, k: q.k, n: q.n }); }
     }
+    this.takviye(now);
     const rl = this.lvOf('revir');
     if (rl && this.armyCount(this.wounded)) {
       w.healAcc = (w.healAcc || 0) + (now - from) / 1000 / Math.max(1.5, 8 / rl) * (this.res.balik >= 1 ? 1 : .35) * (1 + 2 * this.hero('minnos') + (this.hamamSifa?.() || 0));

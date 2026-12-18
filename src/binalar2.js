@@ -1,6 +1,6 @@
 // Pati Kalesi — v90 yeni binaların etkileri, bir seferlik seviye eşitleme, terzi ve postane. Economy'ye karışır.
-import { B, RES, MAX_LV, UNITS } from './data.js?v=111';
-import { KOSTUM, gunNo } from './yenilik.js?v=111';
+import { B, RES, MAX_LV, UNITS } from './data.js?v=112';
+import { KOSTUM, gunNo } from './yenilik.js?v=112';
 
 export const YENI_BINA = Object.keys(B).filter((t) => B[t].yeni);
 const lvx = (e, t) => e.lvOf(t) || 0;
@@ -44,7 +44,7 @@ export const Binalar2 = {
   terhisIade(k, n) { const U = UNITS[k], r = {}; if (!U) return r; for (const [a, v] of Object.entries(U.cost || {})) { const x = Math.floor(v * n * .5); if (x > 0) r[a] = x; } return r; },
   terhis(k, n) {
     n = Math.min(Math.floor(n), this.army[k] || 0); if (n <= 0) return { ok: false, why: 'Bu birlikte asker yok' };
-    const r = this.terhisIade(k, n); this.army[k] -= n; this.give(r); this.w.stats.terhis = (this.w.stats.terhis || 0) + n;
+    const r = this.terhisIade(k, n); this.army[k] -= n; if (this.w.hedefOrdu?.[k]) this.w.hedefOrdu[k] = Math.max(0, this.w.hedefOrdu[k] - n); this.give(r); this.w.stats.terhis = (this.w.stats.terhis || 0) + n;
     return { ok: true, n, r };
   },
   // terhis düğmesi için: sınırı aşan asker sayısı

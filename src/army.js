@@ -1,7 +1,7 @@
 // Pati Kalesi — savaşçı kediler: saldırıda kapıdan çıkıp kendi kendilerine savaşırlar
 import * as THREE from 'three';
-import { merge, P, C, S, B as BX, K, T, vcMat, mesh, buildCat } from './models.js?v=111';
-import { UNITS, ENEMY } from './data.js?v=111';
+import { merge, P, C, S, B as BX, K, T, vcMat, mesh, buildCat } from './models.js?v=112';
+import { UNITS, ENEMY } from './data.js?v=112';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -44,7 +44,7 @@ export const Army = {
   initArmy() { this.soldiers = []; this.arrows = []; },
   // saldırı başlarken ordu kapılara çıkar
   deploySoldiers(sidesCount) {
-    this.recallSoldiers(true);
+    const em = this.emir; this.recallSoldiers(true); if (em === 'ucan') this.emir = em;
     const eco = this.eco, army = eco.army, total = eco.armyCount();
     if (!total) return;
     const rigs = Math.min(MAX_RIGS, total), rep = total / rigs;
@@ -141,7 +141,9 @@ export const Army = {
       let target = null, td = 1e9;
       const melee = U.range < 2 || s.k === 'topcu';
       const bz = this.bossM && !this.bossM.dead ? this.bossM : null;
-      if (!s.back && bz && (this.emir === 'hepsi' || (this.emir === 'topcu' && s.k === 'topcu'))) { target = bz; td = Math.hypot(bz.pos.x - s.pos.x, bz.pos.z - s.pos.z); }
+      const ucan = this.emir === 'ucan' && !s.back && !s.toRevir && U.range >= 2 ? this.mice.filter((m) => !m.dead && m.st.fly).sort((a, b) => Math.hypot(a.pos.x - s.pos.x, a.pos.z - s.pos.z) - Math.hypot(b.pos.x - s.pos.x, b.pos.z - s.pos.z))[0] : null;
+      if (ucan) { target = ucan; td = Math.hypot(ucan.pos.x - s.pos.x, ucan.pos.z - s.pos.z) * .6; }
+      else if (!s.back && bz && (this.emir === 'hepsi' || (this.emir === 'topcu' && s.k === 'topcu'))) { target = bz; td = Math.hypot(bz.pos.x - s.pos.x, bz.pos.z - s.pos.z); }
       else if (!s.toRevir) for (const m of this.mice) { if (s.back && Math.hypot(m.pos.x - s.pos.x, m.pos.z - s.pos.z) > U.range + 1.5) continue; if (!this.canHit(m, melee, U.digger ? 'kazmaci' : '')) continue; const d = Math.hypot(m.pos.x - s.post.x, m.pos.z - s.post.z); const ds = Math.hypot(m.pos.x - s.pos.x, m.pos.z - s.pos.z), sky = m.st.fly && !melee ? ds * .6 : ds; if ((d < 9 || (m.st.fly && !melee && ds < U.range + 8)) && sky < td) { td = sky; target = m; } }
       let goal = null, sp = 0;
       if (s.bekle > 0) { s.bekle -= dt; this.animCat(s, dt, 0); continue; }

@@ -1,14 +1,14 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=111';
-import { B, SLOTS, slotXZ, KEEP, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=111';
-import { LV, castleName, castleImg, era } from './levels.js?v=111';
-import { ERAS } from './data.js?v=111';
-import { Economy, newWorld, fmtTime } from './economy.js?v=111';
-import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=111';
-import { LEVELS, GATE_HALF } from './world.js?v=111';
-import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=111';
+import * as M from './models.js?v=112';
+import { B, SLOTS, slotXZ, KEEP, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=112';
+import { LV, castleName, castleImg, era } from './levels.js?v=112';
+import { ERAS } from './data.js?v=112';
+import { Economy, newWorld, fmtTime } from './economy.js?v=112';
+import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=112';
+import { LEVELS, GATE_HALF } from './world.js?v=112';
+import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=112';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -113,6 +113,10 @@ export const Kingdom = {
     if (ei >= 3) for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; parts.push(P(M.B(.7, .06, .5), i % 2 ? 0xb9b2a6 : 0xa39c90, [KEEP.x + Math.cos(a) * 2.6, .03, KEEP.z + Math.sin(a) * 2.6], [0, -a, 0])); }
     if (ei >= 4) for (const [dx, dz] of [[2.2, 2.2], [-2.2, 2.2], [2.2, -2.2], [-2.2, -2.2]]) parts.push(P(M.C(.12, .18, 1.1, 8), 0x5f6570, [KEEP.x + dx, .55, KEEP.z + dz]), P(M.C(.22, .14, .2, 8), 0x3a3a3a, [KEEP.x + dx, 1.2, KEEP.z + dz]), P(M.K(.16, .4, 7), 0xff9a2c, [KEEP.x + dx, 1.45, KEEP.z + dz]));
     if (ei >= 5) for (const dx of [-3.4, 3.4]) parts.push(P(M.B(.7, .6, .7), 0xe8dcc6, [KEEP.x + dx, .3, KEEP.z + 3]), P(M.Cap(.22, .35), 0xf2c14e, [KEEP.x + dx, 1.05, KEEP.z + 3]), P(M.S(.2, 10, 8), 0xf2c14e, [KEEP.x + dx, 1.5, KEEP.z + 3]), P(M.K(.12, .2, 5), 0xf2c14e, [KEEP.x + dx, 1.75, KEEP.z + 3]));
+    if (this.world.level >= 3) { // kale meydanından dört kapıya taş yol
+      const yol = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(x1 - x0, z1 - z0); for (let k = 0; k < L; k += .9) { const t = k / L; parts.push(P(M.B(1.3, .025, .75), (k / .9) % 2 < 1 ? 0xcdb68a : 0xc2a97a, [x0 + (x1 - x0) * t, .016, z0 + (z1 - z0) * t], [0, a, 0])); } };
+      yol(KEEP.x, KEEP.z - 3.4, 2, F.z0 + .4); yol(KEEP.x + 3.4, KEEP.z, F.x1 - .4, KEEP.z + .4); yol(KEEP.x - 3.4, KEEP.z, F.x0 + .4, KEEP.z + .4); yol(KEEP.x - .2, KEEP.z + 3.4, .5, F.z1 - .4);
+    }
     if (!parts.length) { this.decor = null; return; }
     this.decor = new THREE.Mesh(M.merge(parts), this.mat.vc); this.decor.castShadow = true; this.scene.add(this.decor);
   },
@@ -128,6 +132,11 @@ export const Kingdom = {
       this.hpMax = this.gateHpMax(); this.hp = this.hpMax;
       this.refreshPaths(); for (const g of this.world.gates) g.hitT = -9;
     }
+    // v112: Büyük Kale'de kale ortaya taşınır; binalar ve süsler yeni düzene geçer
+    { const ox = KEEP.x, oz = KEEP.z; keepAyarla(lv);
+      if (ox !== KEEP.x || oz !== KEEP.z) { this.keepLv = null; this._eraI = null; this.keepGround?.position.set(KEEP.x, 0, KEEP.z); if (this._keepCol) { this._keepCol.x = KEEP.x; this._keepCol.z = KEEP.z; }
+        if (this.bm?.size) { for (const r of this.bm.values()) this.dropRec(r); this.bm.clear(); setTimeout(() => this.syncKingdom?.(true), 0); }
+        this.susKur?.(true); } }
     if (this.keepLv !== lv) {
       if (this.keep) { this.scene.remove(this.keep); }
       // v103: kale daha iri (iç model büyütülür, dış grup büyüme animasyonu için)
@@ -267,6 +276,17 @@ export const Kingdom = {
   },
 
   // her kare: işçiler, tarla, at arabası, baloncuklar
+  // v112: uçan düşman (kuzgun, kartal, yarasa) gelecekse önceden söyle ve seçenek sun
+  ucanUyari() {
+    const L = (this._plan?.list || []).filter((q) => ENEMY[q.kind]?.fly); if (!L.length) return;
+    const say = {}; for (const q of L) say[q.kind] = (say[q.kind] || 0) + 1;
+    const e = this.eco, uzak = ['okcu', 'avci', 'topcu'].reduce((a, k) => a + (e.army[k] || 0), 0), ilk = Object.keys(say)[0];
+    const ne = Object.entries(say).map(([k, n]) => `${n} ${ENEMY[k].ad}`).join(', ');
+    setTimeout(() => this.ui.modal({ title: '🦅 Uçan düşman geliyor!', img: ENEMY[ilk].img,
+      text: `${ne} havadan geliyor. Uçanlar yüksekte durur: kılıçlı, kalkanlı ve mızraklı askerler onlara yetişemez. Onları okçular, avcılar, topçular ve kuleler vurur. Kral da alçaldıklarında zıplayıp vurabilir.` + (uzak ? ` Sende ${uzak} uzak menzilli asker var. "Uçanlara ateş" dersen saldırıda önce uçanları hedeflerler.` : ' Hiç okçun yok! Okçu Menzili\'nde okçu eğit, yoksa uçanlar depodan ürün çalar.'),
+      btn: uzak ? '🏹 Uçanlara ateş' : 'Tamam', onBtn: uzak ? () => { this.emir = 'ucan'; this.ui.toast('🏹 Emir verildi', 'Okçu ve topçular önce uçanları vuracak', 'img/u-okcu.jpg'); } : null,
+      btn2: uzak ? 'Normal savun' : (e.done('okcu')[0] ? 'Okçu eğit' : 'Okçu Menzili kur'), onBtn2: uzak ? () => { this.emir = null; } : () => { const b = e.done('okcu')[0]; b ? this.ui.panel?.('bina', b.id) : this.ui.panel?.('insa', 'okcu'); } }), 2600);
+  },
   updateKingdom(dt) {
     const eco = this.eco; if (!eco) return;
     const now = Date.now();
@@ -401,6 +421,7 @@ export const Kingdom = {
       else if (e.type === 'hamalBitti') { this.ui.toast('🎒 Hamal Kedi işini bitirdi', `${e.n} ürün taşıdı · askerler döndü. Menü › Hamal Kedi`, 'img/i-hamal.png', () => this.ui.panel?.('hamal')); }
       else if (e.type === 'cartBack') { this.floaters.spawn(`+${e.value} konserve`, p, 'gain', { life: 1.6, rise: 60 }); this.sfx.play('cart'); this.flyIcons('konserve', p, e.value); this.ui.toast('At arabası döndü', `+${e.value} konserve getirdi`, 'img/konserve.png'); }
       else if (e.type === 'crafted') { /* sessiz */ }
+      else if (e.type === 'takviye') { this.floaters.spawn(`🔁 Takviye +${e.n} ${UNITS[e.k].ad}`, p, '', { life: 1.6 }); }
       else if (e.type === 'trained') { this.floaters.spawn(`+${e.n} ${UNITS[e.k].ad}`, p, 'gain', { life: 1.4 }); this.sfx.play('happy'); this.ui.toast('Eğitim bitti', `+${e.n} ${UNITS[e.k].ad} orduya katıldı`, UNITS[e.k].img); }
       else if (e.type === 'tech') { this.ui.toast('Araştırma tamam!', `${RESEARCH[e.id].ad} ${e.lv}. seviye · dokun, Akademi'yi aç`, RESEARCH[e.id].img || 'img/b-akademi.jpg', () => { const a = this.eco.done('akademi')[0]; if (a) this.ui.panel?.('bina', a.id); }); this.sfx.play('levelup'); this.hpMax = this.gateHpMax(); }
       else if (e.type === 'march') {
@@ -628,6 +649,7 @@ export const Kingdom = {
         R.warned = true; const plan = this.eco.raidPlan(); this._plan = this.buildRaid(plan);
         R.sides = plan.sides; if (this.eco.w.plan && this.eco.w.plan !== 'oto') setTimeout(() => this.ui.toast('🛡 Savunma planın: ' + ({ n: 'Kuzey', e: 'Doğu', w: 'Batı' })[this.eco.w.plan] + ' kapı', `Düşman ${plan.sides.map((q) => ({ n: 'kuzeyden', e: 'doğudan', w: 'batıdan' })[q]).join(', ')} geliyor · değiştirmek için dokun`, 'img/i-ordu.png', () => this.ui.panel?.('plan')), 2600);
         if (this.eco.lvOf('gozcu')) { const say = {}; for (const q of this._plan.list) say[q.kind] = (say[q.kind] || 0) + 1; setTimeout(() => this.ui.toast(`🔭 Gözcü: ${this._plan.list.length} düşman geliyor`, Object.entries(say).sort((x, y) => y[1] - x[1]).slice(0, 4).map(([k, n]) => `${n} ${ENEMY[k]?.ad || k}`).join(', '), 'img/b-gozcu.jpg'), 5200); }
+        this.ucanUyari();
         for (const s of plan.sides) { this.activateSide(s, true); this.alertFlash[s] = 5; } // yön kısa süre gösterilir, sonra kaybolur
         const tipTxt = `İpucu: ${UNITS[this._plan.tip].ad} iyi gelir`;
         this.ui.banner(this._plan.gang ? `${this._plan.gang.ad} geliyor!` : RAID.kingBoss(plan.n, this.eco.w.castle) ? 'Köpekler geliyor!' : 'Düşman geliyor!', this._plan.gang ? tipTxt : RAID.kingBoss(plan.n, this.eco.w.castle) ? 'Kral Buldok da aralarında!' : (plan.boss ? 'Fare Kaptan da aralarında!' : tipTxt));
@@ -739,7 +761,7 @@ export const Kingdom = {
         this.startRaid({ list, gang: g, tip: g.tip }); return;
       }
     }
-    R.state = 'calm'; R.warned = false; this.recallSoldiers(false);
+    R.state = 'calm'; R.warned = false; this.recallSoldiers(false); this._ucanKomut = false;
     if (!R.bonusWon || R.bonus) this.eco.zorAfter(hpR, !!this.breach, R.bonus);
     const extra = R.bonus ? this.eco.bonusLoot() : null; R.bonusWon = false;
     if (this.breach) this.eco.w.raid.seri = 0;

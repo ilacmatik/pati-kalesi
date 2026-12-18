@@ -360,11 +360,18 @@ export const SLOTS = {
 // kale içi merkezdeki ana yapı (dokununca Kale paneli)
 // Büyük Kale'de (kale 4+) kuleler kapılara ve duvarlara yaklaşır; çakışan kedi evleri kayar
 export const SLOT_BUYUK = {
-  kule: [[-2.2, -15], [6.2, -15], [15, -9.5], [15, -0.5], [-12, -10.5], [-11.5, -0.5], [10, -15]],
-  kedievi: { 8: [-6.5, -15.5], 9: [12, 3] },
+  // v112: Büyük Kale düzeni: kale tam ortada, dört kapıya giden yollar boş; evler dört köşede düzgün sıralı,
+  // kuleler duvar diplerinde kapıların iki yanında. İki ev yeri ileriki seviyeler için boş kalır.
+  kule: [[-0.2, -16.4], [4.2, -16.4], [16.5, -7.4], [16.5, -2.6], [-13, -7.4], [-13, -2.6], [16.5, 5.9]],
+  kedievi: [[7.4, -10.8], [-3.4, -10.8], [11, -0.2], [-7, -0.2], [7.2, -14.4], [-3.4, -14.4], [11, -10.8], [-7, -10.8], [11, 3.9], [-10.6, -0.2],
+    [10.8, -14.4], [-7, -14.4], [14.2, -10.8], [14.4, -0.2], [-10.6, 3.9], [14.2, -14.4], [-10.6, -14.4]],
+  depo: [[7, 4.4]],
+  yardimci: [[-10.8, -10.4]],
 };
+export const KEEP_BUYUK = { x: 1.8, z: -5.4 };
 export function slotXZ(t, i, castle) { const o = castle >= 4 && SLOT_BUYUK[t]?.[i]; const s = SLOTS[t][i]; return o || [s[0], s[1]]; }
-export const KEEP = { x: 1.2, z: -1.2 }; // kalenin merkezindeki ana yapı
+export const KEEP = { x: 1.2, z: -1.2 }; // kalenin merkezindeki ana yapı (Büyük Kale'de KEEP_BUYUK'a taşınır)
+export function keepAyarla(castle) { const k = castle >= 4 ? KEEP_BUYUK : { x: 1.2, z: -1.2 }; KEEP.x = k.x; KEEP.z = k.z; return KEEP; }
 
 // Düşmanlar (yeni türler buraya eklenir; ileride online savaşta da kullanılacak)
 export const ENEMY = {
