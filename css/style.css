@@ -1590,3 +1590,20 @@ body.buyuk-yazi .bb, body.buyuk-yazi .toast, body.buyuk-yazi .banner { zoom: 1.1
 .tc, .tc * { text-align: left; }
 .tc .btn { text-align: center !important; justify-content: center !important; }
 .tk i.gf { display: inline-block !important; width: auto !important; padding: 0 5px; border-radius: 6px; font-size: 11px; vertical-align: middle; }
+
+/* v123: üretim sırası çubuğu */
+.u2-cubuk { display: flex; gap: 3px; height: 14px; margin: 2px 0 7px; }
+.u2-cubuk i { flex: 1; border-radius: 4px; background: #efe2c6; border: 1px solid #e0c896; overflow: hidden; position: relative; }
+.u2-cubuk i.dolu { background: linear-gradient(#f6c24e, #e09a20); border-color: #c98516; }
+.u2-cubuk i.su { background: #efe2c6; border-color: #4caf50; }
+.u2-cubuk i.su::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: var(--k); background: linear-gradient(#7fd35a, #3f9a2c); }
+.u2-simdi { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13.5px; color: #3a2410; }
+.u2-simdi span { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.u2-simdi img { width: 26px; height: 26px; object-fit: contain; flex: none; }
+.u2-simdi em { font-style: normal; font-weight: 900; color: #fff; background: #3f9a2c; border-radius: 9px; padding: 2px 8px; font-size: 12.5px; flex: none; }
+.u2-simdi.bos { color: #8a6a44; font-size: 12.5px; }
+.u2-sirada { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 5px; }
+.u2-sirada small { font-size: 12px; color: #8a6a44; font-weight: 700; }
+.u2-sirada em { font-style: normal; display: inline-flex; align-items: center; gap: 2px; font-weight: 800; font-size: 12.5px; padding: 1px 7px 1px 2px; border-radius: 9px; background: #fff; border: 1px solid #ecd3a0; color: #4a2c12; }
+.u2-sirada em img { width: 20px; height: 20px; object-fit: contain; }
+.tc-q { display: block; font-size: 11px; font-weight: 800; color: #c47a12; }
