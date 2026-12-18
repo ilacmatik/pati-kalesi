@@ -1,20 +1,21 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES, CAPM } from './economy.js?v=126';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=126';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=126';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=126';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=126';
-import { YETENEK } from './savas2.js?v=126';
-import { KONULAR, panelKonu } from './kilavuz.js?v=126';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=126';
-import { Save } from './save.js?v=126';
-import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=126';
-import { fmtTime } from './economy.js?v=126';
+import { newWorld, CITY_HEROES, CAPM } from './economy.js?v=127';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=127';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=127';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=127';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=127';
+import { YETENEK } from './savas2.js?v=127';
+import { KONULAR, panelKonu } from './kilavuz.js?v=127';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=127';
+import { Save } from './save.js?v=127';
+import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=127';
+import { fmtTime } from './economy.js?v=127';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
-export const YENILIK = { id: 'v126', list: [
+export const YENILIK = { id: 'v127', list: [
+  ['📦', 'Depo uyarısı', 'Bir yükseltme ya da inşaat, deponun alabileceğinden fazla odun, taş veya demir istiyorsa maliyetin altında uyarı çıkar: "Depon en çok … alıyor, önce Depoyu yükselt". Dokununca Depo açılır.'],
   ['💎', 'Kristal Madeni düzeltmesi', 'Bazı kayıtlarda Kristal Madeni kurulu olduğu halde mağaranın üstündeki sis kalkmıyordu ve kale şartında madene tik görünüyordu. Artık binası olan bölge açık sayılır; sis kalkar, maden görünür ve çalışır.'],
   ['🔓', 'Bölge şartları net', 'Kilitli bölgeye (ör. Kristal Mağaraları) dokununca ne gerektiği tek tek yazar: hangi kale çağı, kaç kale yükseltmesi kaldı, her kaynakta eldeki/gereken ve ilerleme çubuğu. Depon o sayıyı alamıyorsa depoyu kaçıncı seviyeye çıkarman gerektiğini söyler. Haritadaki tabelada da gereken kale yazar.'],
   ['📶', 'Daha az internet, hata yok', 'Oyun açılırken yüzlerce resmi her seferinde yeniden indirmiyor; bir kez indirip telefonda saklıyor. Böylece "Rate limit exceeded" hatası çıkmaz, oyun daha hızlı açılır ve daha az internet harcar.'],
@@ -169,7 +170,10 @@ export class Panels {
   back() { const p = this.stack?.pop(); if (p) this.open(p.kind, p.arg, true); else this.close(); }
   close() { this.cur = null; this.stack = []; document.body.classList.remove('panel-acik'); this.el.classList.add('hidden'); }
   cost(c, mult = 1) {
-    return Object.entries(c).map(([k, v]) => { const n = Math.ceil(v * mult), ok = (this.eco.res[k] || 0) >= n; return `<span class="cost ${ok ? '' : 'eksik'}" data-act="kaynak" data-arg="${k}" role="button"><img src="${RES[k].img}">${n}</span>`; }).join('') || '<span class="cost">Bedava</span>';
+    // v127: istenen miktar depo sınırını aşıyorsa uyarır (yoksa oyuncu hiç ulaşamayacağı sayıyı bekler)
+    const asan = Object.entries(c).filter(([k, v]) => k !== 'konserve' && RES[k] && Math.ceil(v * mult) > this.eco.capOf(k)).map(([k]) => `${this.eco.capOf(k).toLocaleString('tr-TR')} ${RES[k].ad.toLowerCase()}`);
+    return (Object.entries(c).map(([k, v]) => { const n = Math.ceil(v * mult), ok = (this.eco.res[k] || 0) >= n; return `<span class="cost ${ok ? '' : 'eksik'}" data-act="kaynak" data-arg="${k}" role="button"><img src="${RES[k].img}">${n}</span>`; }).join('') || '<span class="cost">Bedava</span>')
+      + (asan.length ? `<small class="depo-uyari" data-act="ac" data-arg="depo" role="button">⚠ Depon en çok ${asan.join(', ')} alıyor; bu kadarını biriktirmek için önce Depoyu yükselt ›</small>` : '');
   }
   odulYazi(r) { return Object.entries(r || {}).filter(([, v]) => v).map(([k, v]) => k === 'anahtar' ? `${v} 🗝 anahtar (Karakterler'de sandık açar)` : k === 'parca' ? `${v} kahraman parçası` : `${v} ${(ITEMS[k] || RES[k])?.ad?.toLowerCase() || k}`).join(', '); }
   odul(r) {
