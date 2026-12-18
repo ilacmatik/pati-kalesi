@@ -1,21 +1,22 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=134';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=134';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=134';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=134';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=134';
-import { YETENEK } from './savas2.js?v=134';
-import { MUSTERI, KAT, katOfRes, CARSI_SV_ACIK } from './carsi.js?v=134';
-import { KONULAR, panelKonu } from './kilavuz.js?v=134';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=134';
-import { Save } from './save.js?v=134';
-import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=134';
-import { fmtTime } from './economy.js?v=134';
+import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=135';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=135';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=135';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=135';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=135';
+import { YETENEK } from './savas2.js?v=135';
+import { MUSTERI, KAT, katOfRes, CARSI_SV_ACIK } from './carsi.js?v=135';
+import { KONULAR, panelKonu } from './kilavuz.js?v=135';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=135';
+import { Save } from './save.js?v=135';
+import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=135';
+import { fmtTime } from './economy.js?v=135';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
-export const YENILIK = { id: 'v134', list: [
+export const YENILIK = { id: 'v135', list: [
+  ['⚖️', 'Takas ve araba toparlandı', 'Çarşının Takas ve araba sekmesi artık iki bölüm: Takas ve At arabası. Ürünler kategorilere ayrıldı (Fırsat, Yapı, Ham, Fırın, Süthane...). Upuzun liste yok.', 'bina:pazar'],
   ['🏪', 'Büyük Çarşı', 'Pazar artık kocaman bir çarşı! Ürünleri rafa koy; Tekir Teyze, Usta Pati, Minnoşlar, Şef Bıyık, Seyyah Miyav, pazarlıkçı Kurnaz Fıstık, zengin Mırmır Bey ve Kontes Pamukpati gelip alır. Satış ün kazandırır, ün çarşıyı büyütür: daha çok raf, daha zengin müşteri, vitrin ve gece pazarı. Oyun kapalıyken de satış sürer. Soldaki çarşı düğmesiyle tek dokunuşla açılır.', 'bina:pazar'],
   ['📈', 'Ne aranıyor?', 'Çarşıdaki "Ne aranıyor" sekmesi bugünün en kârlı ürününü ve hangi binada üretildiğini söyler. Ürüne dokununca o binaya gidersin.', 'bina:pazar'],
   ['⭐', 'Günün yıldızı, vitrin, esnaf', 'Her gün bir ürün ×1,6 fiyatla satılır. Çarşı 5. seviyede bir rafı vitrin yapıp ×1,5 kazan. Boştaki kedileri esnaf yap: her biri müşteriyi %10 artırır.', 'bina:pazar'],
@@ -564,23 +565,38 @@ export class Panels {
       if (fk) h += `<div class="sec pazar-gunu"><b>🎪 Bugün pazar günü: ${RES[fk].ad}</b><small>${RES[fk].ad} bugün <b>%60 fazla</b> para ediyor (takas ve at arabası). Her gün başka ürün.</small></div>`;
       if (C && !C.wait) { const has = Math.floor(e.res[C.k] || 0); h += `<div class="sec sozlesme"><b>📜 Toptancı sözleşmesi</b><div class="row"><img src="${RES[C.k].img}" class="mini"><span><b>${C.n} ${RES[C.k].ad}</b> ${has}/${C.n}</span></div><small>Ödeme: <b>${C.pay} konserve</b> + ${this.odulYazi(C.bonus)} · ${fmtTime((C.until - now) / 1000)} kaldı</small>${has >= C.n ? `<button class="btn" data-act="sozlesme">Teslim et</button>` : `<small class="why">Ürün eksik: araba bu ürünü sözleşme için saklar</small>`}</div>`; }
       else if (C?.wait) h += `<div class="sec"><small>📜 Yeni toptancı ${fmtTime((C.wait - now) / 1000)} sonra gelir.</small></div>`;
-      h += `<div class="sec"><b>⚖️ Takas</b>
-        <small>Fiyatlar her gün değişir: <b style="color:#2d7a1f">▲</b> bugün pahalı (sat!), <b style="color:#b3361f">▼</b> bugün ucuz (al!). Çok satınca fiyat düşer, çok alınca yükselir.${e.mevsim(now).id === 'sonbahar' ? ' 🍂 Sonbahar: satışlar %10 kârlı.' : ''}${e.festival(now) ? ' 🎪 Festival: satışlar %20 kârlı.' : ''}</small>
+      const alt = this.pzAlt || 'takas';
+      h += `<div class="pz-alt"><button class="${alt === 'takas' ? 'secili' : ''}" data-act="pz-alt" data-arg="takas">⚖️ Takas</button><button class="${alt === 'araba' ? 'secili' : ''}" data-act="pz-alt" data-arg="araba">🐴 At arabası${b.cart ? ' · yolda' : ''}</button></div>`;
+      const tkKatOf = (k) => ['odun', 'tas', 'demir'].includes(k) ? 'yapi' : katOfRes(k);
+      const TK = { firsat: { ad: 'Fırsat', ikon: '🔥' }, yapi: { ad: 'Yapı', ikon: '🪵' }, ...KAT };
+      const firsat = (k) => { const p = e.mkt(k, now); return p.fx > 1 || p.gf >= 1.12 || p.gf <= .88; };
+      const tumu = TRADE.filter((k) => !GOODS.includes(k) || e.goodsKnown().includes(k));
+      const say = (c) => tumu.filter((k) => c === 'firsat' ? firsat(k) : tkKatOf(k) === c).length;
+      let tk = this.tkKat || (say('firsat') ? 'firsat' : 'yapi'); if (!say(tk)) tk = 'yapi';
+      const tkListe = tumu.filter((k) => tk === 'firsat' ? firsat(k) : tkKatOf(k) === tk);
+      const tkKatBar = `<div class="kat tk-kat">${Object.entries(TK).filter(([c]) => say(c)).map(([c, K]) => `<button class="${c === tk ? 'secili' : ''}" data-act="tk-kat" data-arg="${c}">${K.ikon} ${K.ad} <small>${say(c)}</small></button>`).join('')}</div>`;
+      if (alt === 'takas') h += `<div class="sec"><b>⚖️ Takas</b>
+        <small><b style="color:#2d7a1f">▲</b> bugün pahalı, sat · <b style="color:#b3361f">▼</b> bugün ucuz, al.${e.mevsim(now).id === 'sonbahar' ? ' 🍂 Sonbahar: satışlar %10 kârlı.' : ''}${e.festival(now) ? ' 🎪 Festival: satışlar %20 kârlı.' : ''}</small>
         <div class="miktar"><span>Miktar</span>${chip(10, '10')}${chip(50, '50')}${chip(100, '100')}${chip(-1, 'Hepsi')}
           <input id="mq-in" type="number" inputmode="numeric" min="10" step="10" placeholder="Yaz" value="${q > 0 && ![10, 50, 100].includes(q) ? q : ''}" aria-label="Elle miktar"></div>
-        <div class="takas">${TRADE.filter((k) => !GOODS.includes(k) || e.goodsKnown().includes(k)).map((k) => { const p = e.mkt(k, now);
+        ${tkKatBar}
+        <div class="takas">${tkListe.map((k) => { const p = e.mkt(k, now);
           const ok2 = (p.fx > 1 ? '<i class="iyi">🎪</i>' : '') + (p.gf >= 1.12 ? `<i class="gf yuk">▲%${Math.round((p.gf - 1) * 100)}</i>` : p.gf <= .88 ? `<i class="gf dus">▼%${Math.round((1 - p.gf) * 100)}</i>` : '') + (p.m > 1.05 ? '<i class="kotu">▲</i>' : p.m < .95 ? '<i class="iyi">▼</i>' : '');
           const ns = q < 0 ? e.tradeMax(k, false, now) : Math.min(q, e.tradeMax(k, false, now)), nb = q < 0 ? e.tradeMax(k, true, now) : Math.min(q, e.tradeMax(k, true, now));
           const qs = e.quote(k, false, ns, now), qb = e.quote(k, true, nb, now);
           return `<div class="tk"><img src="${RES[k].img}" data-act="kaynak" data-arg="${k}" role="button" class="git-ik"><span data-act="kaynak" data-arg="${k}" role="button"><b>${RES[k].ad} ›</b> ${Math.floor(e.res[k])}${ok2}<small>${RES[k].use}</small></span>
           <button class="btn kucuk2 ikincil tk-b" data-act="sat" data-arg="${k}:${qs.n}" ${ok && qs.n ? '' : 'disabled'}>Sat ${qs.n || ''}<small>+${qs.total || p.sell}</small></button>
           <button class="btn kucuk2 tk-b" data-act="al" data-arg="${k}:${qb.n}" ${ok && qb.n ? '' : 'disabled'}>Al ${qb.n || ''}<small>−${qb.total || p.buy}</small></button></div>`; }).join('')}</div>
-        <small>10'ar adetlik partilerle işlem yapılır. Yetmeyen kısmı en yakın 10'a yuvarlanır.</small></div>`;
+        <small class="cu-not">10'ar adetlik partilerle işlem yapılır.</small></div>`;
       const cap = LV.mcap(b.lv), sel = this.cartSel, L = e.cartLoadOf(sel), used = Object.values(L?.load || {}).reduce((x, y) => x + y, 0);
-      h += `<div class="sec"><b>🐴 At arabası · en çok ${cap} ürün · ${fmtTime(LV.trip(b.lv))}</b>
+      const yG = GOODS.filter((k) => e.goodsKnown().includes(k)), yKat = Object.keys(KAT).filter((c) => yG.some((k) => katOfRes(k) === c));
+      let yk = this.ykKat || 'yuklu'; if (yk !== 'yuklu' && !yKat.includes(yk)) yk = 'yuklu';
+      const yListe = yk === 'yuklu' ? yG.filter((k) => (L?.load[k] || 0) > 0 || (e.res[k] || 0) >= 10) : yG.filter((k) => katOfRes(k) === yk);
+      const ykBar = `<div class="kat tk-kat"><button class="${yk === 'yuklu' ? 'secili' : ''}" data-act="yk-kat" data-arg="yuklu">📦 Depoda olan</button>${yKat.map((c) => `<button class="${c === yk ? 'secili' : ''}" data-act="yk-kat" data-arg="${c}">${KAT[c].ikon} ${KAT[c].ad}</button>`).join('')}</div>`;
+      if (alt === 'araba') h += `<div class="sec"><b>🐴 At arabası · en çok ${cap} ürün · ${fmtTime(LV.trip(b.lv))}</b>
         <small>Toptan götürür, pazar fiyatını düşürmez. ${sel ? 'Miktarları sen seçtin.' : 'Otomatik: ihtiyaç kadarı depoda kalır, fazlası satılır.'}</small>
         ${b.cart ? `<div class="row"><span>Yolda: <b>${fmtTime((b.cart.until - now) / 1000)}</b> sonra +${b.cart.value} konserve</span></div>`
-        : `<div class="yuk">${GOODS.filter((k) => e.goodsKnown().includes(k)).map((k) => { const n = L?.load[k] || 0, have = Math.floor(e.res[k] || 0);
+        : `${ykBar}<div class="yuk">${(yListe.length ? yListe : yG).map((k) => { const n = L?.load[k] || 0, have = Math.floor(e.res[k] || 0);
             return `<div class="yk"><img src="${RES[k].img}" alt="" data-act="kaynak" data-arg="${k}" role="button"><span data-act="kaynak" data-arg="${k}" role="button"><b>${RES[k].ad} ›</b><small>Depoda ${have} · tanesi ${RES[k].fiyat}</small></span>
               <button class="btn kucuk" data-act="yuk" data-arg="${k}:-10" ${n ? '' : 'disabled'} aria-label="${RES[k].ad} azalt">−</button>
               <input class="yk-in" data-k="${k}" type="number" inputmode="numeric" min="0" value="${n}" aria-label="${RES[k].ad} miktarı">
@@ -1597,6 +1613,9 @@ export class Panels {
     else if (a === 'pj-baslat') { const r = e.projeBaslat(arg, now); if (!r.ok) g.ui.toast(r.why); else { this.sfx.play('drop'); const y = e.projeYatir(arg, now); g.ui.toast(`${PROJELER[arg].ikon} ${PROJELER[arg].ad} projesi başladı`, 'Depodaki kaynak kumbaraya yatırıldı. Eksikleri biriktikçe yatır.', PROJELER[arg].img); g.hud(true); g.ui.save?.(); } }
     else if (a === 'pj-yatir') { const r = e.projeYatir(arg, now); if (!r.ok) g.ui.toast(r.why); else { this.sfx.play('coin'); if (r.doldu) g.ui.toast('🏗 Kumbara doldu!', `${PROJELER[arg].ad}: hepsi birlikte yükseliyor`, PROJELER[arg].img); g.hud(true); g.ui.save?.(); } }
     else if (a === 'pj-iptal') { const r = e.projeIptal(arg); if (!r.ok) g.ui.toast(r.why); else { this.sfx.play('drop'); g.ui.toast('Proje iptal edildi', 'Kumbaradaki kaynaklar depoya döndü', PROJELER[arg].img); g.hud(true); g.ui.save?.(); } }
+    else if (a === 'pz-alt') { this.pzAlt = arg; }
+    else if (a === 'tk-kat') { this.tkKat = arg; }
+    else if (a === 'yk-kat') { this.ykKat = arg; }
     else if (a === 'pz-tab') { this.pzTab = arg; this.rafSec = null; }
     else if (a === 'raf-sec') { this.rafSec = this.rafSec === +arg ? null : +arg; }
     else if (a === 'raf-kat') { this.rafKat = arg; }
