@@ -1,14 +1,14 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=129';
-import { Panels, YENILIK } from './panels.js?v=129';
-import { RAID, ENEMY, UNITS } from './data.js?v=129';
-import { castleName } from './levels.js?v=129';
-import { fmtTime } from './economy.js?v=129';
-import { Sfx } from './audio.js?v=129';
-import { Save } from './save.js?v=129';
-import { startOnline } from './online.js?v=129';
+import { Game } from './game.js?v=130';
+import { Panels, YENILIK } from './panels.js?v=130';
+import { RAID, ENEMY, UNITS, RES } from './data.js?v=130';
+import { castleName } from './levels.js?v=130';
+import { fmtTime } from './economy.js?v=130';
+import { Sfx } from './audio.js?v=130';
+import { Save } from './save.js?v=130';
+import { startOnline } from './online.js?v=130';
 
-export const SURUM = 'v129'; window.PK_SURUM = SURUM;
+export const SURUM = 'v130'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -49,7 +49,7 @@ const ui = {
     // v113: yeni kart; resim sığar, uzun yazı kayar. o.video verilirse resim yerine 4-5 sn'lik sessiz döngü oynar (resim yedek)
     $('modal-baslik').textContent = o.title; const mi = $('modal-img'), mv = $('modal-video'); mi.src = o.img || ''; mi.classList.toggle('hidden', !o.img && !o.video);
     mv.classList.add('hidden'); mv.pause?.(); if (o.video) { mv.poster = o.img || ''; mv.src = o.video; mv.onloadeddata = () => { mv.classList.remove('hidden'); mi.classList.add('hidden'); mv.play?.().catch(() => {}); }; mv.onerror = () => mv.classList.add('hidden'); }
-    $('modal-metin').textContent = o.text; $('modal-btn').textContent = o.btn || 'Tamam'; $('modal').querySelector('.k2-govde').scrollTop = 0;
+    if (o.html) $('modal-metin').innerHTML = o.html; else $('modal-metin').textContent = o.text; $('modal').classList.toggle('kapla', !!o.kapla); $('modal-btn').textContent = o.btn || 'Tamam'; $('modal').querySelector('.k2-govde').scrollTop = 0;
     $('modal').classList.toggle('kisa', !o.img && !o.video);
     const b2 = $('modal-btn2'); b2.classList.toggle('hidden', !o.btn2); b2.textContent = o.btn2 || '';
     $('modal').classList.remove('hidden'); if (o.pause && game) game.paused = true;
@@ -207,11 +207,18 @@ const acilis = { t: Date.now(), n: 0 };
 document.body.classList.toggle('buyuk-yazi', localStorage.getItem('pk_yazi') === 'buyuk');
 function otoIzin() { if (Date.now() - acilis.t > 60000) return true; if (acilis.n >= 2) return false; acilis.n++; return true; }
 function loginPopup() { if (game.eco?.loginReady(Date.now())) { if (!otoIzin()) { setTimeout(loginPopup, 30000); return; } setTimeout(() => panels.open('giris'), 600); } }
+window.__showAway = (a) => showAway(a);
 function showAway(a) {
-  const parts = Object.entries(a.gained).filter(([, n]) => n > 0).map(([k, n]) => `+${n} ${k === 'tas' ? 'taş' : k}`);
-  const txt = `${fmtTime(a.ms / 1000)} yoktun. Kediler çalışmaya devam etti!` + (parts.length ? ` ${parts.join(', ')}.` : '') + (a.stocked ? ` Binalarda ${a.stocked} ürün toplanmayı bekliyor.` : '') + (a.hamal ? ` 🎒 Hamal Kedi ${a.hamal} ürünü depoya taşıdı.` : '') + (a.hamalBitti ? ' Hamal Kedi\'nin işi bitti, muhafızlar döndü. Menü › Hamal Kedi\'den yeniden çağırabilirsin.' : '');
+  // v130: düz yazı yerine düzenli kart: süre, kazanılanlar ikonlu ızgarada, bekleyenler ve hamal ayrı satırlarda
+  const kaz = Object.entries(a.gained).filter(([k, n]) => n > 0 && RES[k]).sort((x, y) => (y[0] === 'konserve') - (x[0] === 'konserve') || y[1] - x[1]);
+  const sayi = (n) => Math.floor(n).toLocaleString('tr-TR');
+  let h = `<div class="yok-ust">⏱ <b>${fmtTime(a.ms / 1000)}</b> yoktun, kediler çalışmaya devam etti!</div>`;
+  if (a.hamal) h += `<div class="yok-satir">🎒 Hamal Kedi <b>${sayi(a.hamal)}</b> ürünü depoya taşıdı</div>`;
+  if (a.stocked) h += `<div class="yok-satir">📦 Binalarda <b>${sayi(a.stocked)}</b> ürün toplanmayı bekliyor</div>`;
+  if (kaz.length) h += `<div class="yok-baslik">Depoya gelenler</div><div class="yok-izgara">${kaz.map(([k, n]) => `<span><img src="${RES[k].img}" alt=""><b>+${sayi(n)}</b><em>${RES[k].ad}</em></span>`).join('')}</div>`;
+  if (a.hamalBitti) h += `<div class="yok-satir uyari">Hamal Kedi'nin işi bitti, muhafızlar döndü. Menü › Hamal Kedi'den yeniden çağırabilirsin.</div>`;
   acilis.t = Date.now(); acilis.n = 1;
-  ui.modal({ title: 'Sen yokken…', img: 'img/cevrimdisi.jpg', text: txt, btn: 'Topla!', pause: true, onBtn: loginPopup });
+  ui.modal({ title: '😴 Sen yokken…', img: 'img/cevrimdisi.jpg', kapla: true, html: h, btn: 'Topla!', pause: true, onBtn: loginPopup });
 }
 $('btn-oyna').onclick = () => play();
 $('btn-devam').onclick = () => play();

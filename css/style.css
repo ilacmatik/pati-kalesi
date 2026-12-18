@@ -1645,3 +1645,19 @@ body.buyuk-yazi .bb, body.buyuk-yazi .toast, body.buyuk-yazi .banner { zoom: 1.1
 .pj-k em { font-style: normal; font-size: 11.5px; font-weight: 800; color: #8a5a2a; min-width: 74px; text-align: right; }
 .pj-k.tamam em { color: #2d7a1f; }
 .pj-tus { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* v130: "Sen yokken" kartı */
+#modal.kapla .k2-medya img { object-fit: cover !important; }
+#modal.kapla .k2-medya { aspect-ratio: 16 / 9; max-height: 24vh; background: #fff; }
+.yok-ust { font-size: 15px; font-weight: 700; color: #4a2c12; text-align: center; margin-bottom: 8px; }
+.yok-izgara { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-bottom: 8px; }
+.yok-izgara span { display: flex; flex-direction: column; align-items: center; padding: 5px 2px 4px; border-radius: 11px; background: #fff; border: 1.5px solid #ecd3a0; min-width: 0; }
+.yok-izgara img { width: 28px; height: 28px; object-fit: contain; }
+.yok-izgara b { font-size: 13px; color: #2d7a1f; line-height: 1.1; white-space: nowrap; }
+.yok-izgara em { font-style: normal; font-size: 10.5px; color: #8a6a44; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.yok-satir { font-size: 13.5px; font-weight: 600; color: #4a2c12; padding: 6px 9px; border-radius: 10px; background: #f6ead2; margin-top: 5px; }
+.yok-satir.uyari { background: #fff0e6; color: #b3361f; }
+#modal .yok-izgara img { border: 0 !important; border-radius: 0 !important; width: 28px !important; height: 28px !important; max-height: none !important; }
+#modal.kapla .k2-medya { max-height: 20vh !important; }
+.yok-baslik { font-size: 12px; font-weight: 800; color: #8a6a44; margin: 8px 0 4px; }
+.yok-satir { margin: 0 0 5px !important; }
