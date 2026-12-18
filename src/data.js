@@ -36,9 +36,11 @@ export const RES = {
   cay: { ad: 'Çay', img: 'img/r-cay.png', fiyat: 5, from: 'cay', use: 'Çay Bahçesi\'nde yetişir. Ziyaretçilere ikram edilir, kahvaltıya girer.' },
   elma: { ad: 'Elma', img: 'img/r-elma.png', fiyat: 5, from: 'meyve', use: 'Meyve Bahçesi\'nde yetişir. Fırında reçel olur.' },
   recel: { ad: 'Elma Reçeli', img: 'img/r-recel.png', fiyat: 32, from: 'firin', use: 'Fırında kaynar. Kahvaltının tatlısı.' },
+  balikekmek: { ad: 'Balık Ekmek', img: 'img/r-balikekmek.png', fiyat: 30, from: 'firin', use: 'Fırında hazırlanır (2 balık + 1 ekmek + 1 marul). Liman usulü; siparişlerde ve pazarda iyi gider.' },
+  firinbalik: { ad: 'Fırında Balık', img: 'img/r-firinbalik.png', fiyat: 26, from: 'firin', use: 'Fırında pişer (4 balık + 1 havuç). Bol balığı değerli yemeğe çevirmenin en kolay yolu.' },
   simit: { ad: 'Simit', img: 'img/r-simit.png', fiyat: 34, from: 'firin', use: 'Fırında pişer (un ve yumurta). Kahvaltının başı.' },
 };
-export const GOODS = ['havuc', 'marul', 'balik', 'sut', 'peynir', 'yogurt', 'kek', 'borek', 'et', 'bugday', 'misir', 'cilek', 'ekmek', 'pasta', 'bal', 'uzum', 'pekmez', 'lokum', 'sofra', 'un', 'yumurta', 'cay', 'elma', 'recel', 'simit', 'kalas', 'tugla', 'celik'];
+export const GOODS = ['havuc', 'marul', 'balik', 'sut', 'peynir', 'yogurt', 'kek', 'borek', 'et', 'bugday', 'misir', 'cilek', 'ekmek', 'pasta', 'bal', 'uzum', 'pekmez', 'lokum', 'sofra', 'un', 'yumurta', 'cay', 'elma', 'recel', 'simit', 'balikekmek', 'firinbalik', 'kalas', 'tugla', 'celik'];
 // Pazar takası: AoE gibi; aldıkça fiyat artar, sattıkça düşer, zamanla normale döner
 export const TRADE = ['odun', 'tas', 'demir', ...GOODS];
 export const MKT = { lot: 10, buyMul: 1.6, step: .04, min: .4, max: 3, back: .97 };
@@ -182,8 +184,8 @@ export const B = {
   },
   firin: {
     ad: 'Fırın', img: 'img/b-firin.jpg', castle: 3, worker: 'sutcu', needs: 'suthane',
-    desc: 'Havuçlu kek ve balıklı börek pişirir: siparişlerin ve pazarın en değerli ürünleri.',
-    craft: { kek: { in: { sut: 2, havuc: 3 }, time: 90 }, borek: { in: { balik: 3, peynir: 1 }, time: 140 }, ekmek: { in: { bugday: 4 }, time: 70 }, pasta: { in: { cilek: 3, sut: 2, bugday: 2 }, time: 200 }, pekmez: { in: { uzum: 5 }, time: 120 }, simit: { in: { un: 2, yumurta: 1 }, time: 60 }, recel: { in: { elma: 4 }, time: 80 }, sofra: { in: { peynir: 2, ekmek: 2, et: 2 }, time: 300 } }, slots: [1, 2, 2], buf: [10, 20, 40],
+    desc: 'Havuçlu kek, balıklı börek, fırında balık ve balık ekmek pişirir: siparişlerin ve pazarın en değerli ürünleri.',
+    craft: { kek: { in: { sut: 2, havuc: 3 }, time: 90 }, borek: { in: { balik: 3, peynir: 1 }, time: 140 }, ekmek: { in: { bugday: 4 }, time: 70 }, pasta: { in: { cilek: 3, sut: 2, bugday: 2 }, time: 200 }, pekmez: { in: { uzum: 5 }, time: 120 }, simit: { in: { un: 2, yumurta: 1 }, time: 60 }, recel: { in: { elma: 4 }, time: 80 }, firinbalik: { in: { balik: 4, havuc: 1 }, time: 100 }, balikekmek: { in: { balik: 2, ekmek: 1, marul: 1 }, time: 75 }, sofra: { in: { peynir: 2, ekmek: 2, et: 2 }, time: 300 } }, slots: [1, 2, 2], buf: [10, 20, 40],
     lv: [{ cost: { konserve: 600, odun: 300, tas: 250 }, time: 400 }, { cost: { konserve: 1000, odun: 500, tas: 400 }, time: 900 }, { cost: { konserve: 1700, odun: 800, tas: 650, demir: 40 }, time: 1800 }],
   },
   iksir: {
