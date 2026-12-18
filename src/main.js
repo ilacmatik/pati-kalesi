@@ -1,14 +1,14 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=136';
-import { Panels, YENILIK } from './panels.js?v=136';
-import { RAID, ENEMY, UNITS, RES } from './data.js?v=136';
-import { castleName } from './levels.js?v=136';
-import { fmtTime } from './economy.js?v=136';
-import { Sfx } from './audio.js?v=136';
-import { Save } from './save.js?v=136';
-import { startOnline } from './online.js?v=136';
+import { Game } from './game.js?v=137';
+import { Panels, YENILIK } from './panels.js?v=137';
+import { RAID, ENEMY, UNITS, RES } from './data.js?v=137';
+import { castleName } from './levels.js?v=137';
+import { fmtTime } from './economy.js?v=137';
+import { Sfx } from './audio.js?v=137';
+import { Save } from './save.js?v=137';
+import { startOnline } from './online.js?v=137';
 
-export const SURUM = 'v136'; window.PK_SURUM = SURUM;
+export const SURUM = 'v137'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -278,6 +278,7 @@ let installEvt = null;
 const standalone = matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; $('btn-yukle').classList.remove('hidden'); });
+if (ios && standalone) document.documentElement.classList.add('ios-pwa'); // iOS ana ekran: üst/alt kenar düzeltmesi
 if (ios && !standalone) $('btn-yukle').classList.remove('hidden');
 $('btn-yukle').onclick = async () => {
   if (installEvt) { installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('btn-yukle').classList.add('hidden'); return; }

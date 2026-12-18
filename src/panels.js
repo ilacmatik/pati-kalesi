@@ -1,21 +1,22 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=136';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=136';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=136';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=136';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=136';
-import { YETENEK } from './savas2.js?v=136';
-import { MUSTERI, KAT, katOfRes, CARSI_SV_ACIK } from './carsi.js?v=136';
-import { KONULAR, panelKonu } from './kilavuz.js?v=136';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=136';
-import { Save } from './save.js?v=136';
-import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=136';
-import { fmtTime } from './economy.js?v=136';
+import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=137';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=137';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=137';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=137';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=137';
+import { YETENEK } from './savas2.js?v=137';
+import { MUSTERI, KAT, katOfRes, CARSI_SV_ACIK } from './carsi.js?v=137';
+import { KONULAR, panelKonu } from './kilavuz.js?v=137';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=137';
+import { Save } from './save.js?v=137';
+import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=137';
+import { fmtTime } from './economy.js?v=137';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
-export const YENILIK = { id: 'v136', list: [
+export const YENILIK = { id: 'v137', list: [
+  ['📱', 'iPhone ana ekran düzeltmesi', 'Ana ekrana eklenen oyunda üstte ve altta görünen bulanıklık ve alttaki yeşil boşluk giderildi.'],
   ['🐄', 'İnekler çayırda', 'Ahırın inekleri artık tarlaların üstüne çıkmıyor: ahırın yanındaki en boş çayırda otluyorlar.', 'bina:ahir'],
   ['⚖️', 'Takas ve araba toparlandı', 'Çarşının Takas ve araba sekmesi artık iki bölüm: Takas ve At arabası. Ürünler kategorilere ayrıldı (Fırsat, Yapı, Ham, Fırın, Süthane...). Upuzun liste yok.', 'bina:pazar'],
   ['🏪', 'Büyük Çarşı', 'Pazar artık kocaman bir çarşı! Ürünleri rafa koy; Tekir Teyze, Usta Pati, Minnoşlar, Şef Bıyık, Seyyah Miyav, pazarlıkçı Kurnaz Fıstık, zengin Mırmır Bey ve Kontes Pamukpati gelip alır. Satış ün kazandırır, ün çarşıyı büyütür: daha çok raf, daha zengin müşteri, vitrin ve gece pazarı. Oyun kapalıyken de satış sürer. Soldaki çarşı düğmesiyle tek dokunuşla açılır.', 'bina:pazar'],
