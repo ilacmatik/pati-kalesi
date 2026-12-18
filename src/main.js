@@ -1,14 +1,14 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=120';
-import { Panels, YENILIK } from './panels.js?v=120';
-import { RAID, ENEMY, UNITS } from './data.js?v=120';
-import { castleName } from './levels.js?v=120';
-import { fmtTime } from './economy.js?v=120';
-import { Sfx } from './audio.js?v=120';
-import { Save } from './save.js?v=120';
-import { startOnline } from './online.js?v=120';
+import { Game } from './game.js?v=121';
+import { Panels, YENILIK } from './panels.js?v=121';
+import { RAID, ENEMY, UNITS } from './data.js?v=121';
+import { castleName } from './levels.js?v=121';
+import { fmtTime } from './economy.js?v=121';
+import { Sfx } from './audio.js?v=121';
+import { Save } from './save.js?v=121';
+import { startOnline } from './online.js?v=121';
 
-export const SURUM = 'v120'; window.PK_SURUM = SURUM;
+export const SURUM = 'v121'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -135,7 +135,13 @@ $('btn-cikis').onclick = () => { Save.logout(); showMenu(); };
 // ---------------------------------------------------------------- oyun başlatma
 // oynama süresi: ekran açıkken ve oyun ekranındayken 5 sn'de bir sayılır
 setInterval(() => { if (document.visibilityState === 'visible' && game?.eco && !$('hud').classList.contains('hidden')) game.eco.oyunSay(5); }, 5000);
+let playing = false;
 async function play(kontrolEdildi) {
+  if (playing && !kontrolEdildi) return; playing = true;
+  const pb = $('btn-oyna'), pbT = pb.textContent; pb.disabled = true; pb.textContent = 'Yükleniyor…';
+  try { await play2(kontrolEdildi); } catch (err) { playing = false; throw err; } finally { pb.disabled = false; pb.textContent = pbT; }
+}
+async function play2(kontrolEdildi) {
   // başka telefonda daha yeni kayıt varsa sor (yanlışlıkla eski kaydın üstüne yazılmasın)
   if (!kontrolEdildi && Save.user?.uid) {
     const d = await Save.bulutKontrol();
@@ -345,7 +351,8 @@ document.addEventListener('visibilitychange', () => {
 });
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   const hadCtrl = !!navigator.serviceWorker.controller; let reloaded = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadCtrl && !reloaded) { reloaded = true; location.reload(); } });
+  // v121: oyuna girildikten sonra sayfa kendiliğinden yenilenmez (iki kez "Krallığa gir" sorunu); menüdeyken yenilenir
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadCtrl || reloaded) return; if (oyunda()) { yeniSurum = yeniSurum || 'yeni'; surumDugme(); return; } reloaded = true; location.reload(); });
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => r.update());
 }
 $('surum').textContent = SURUM;
@@ -354,10 +361,16 @@ let yeniSurum = null, gizliAt = 0;
 async function surumBak() {
   try { const v = (await (await fetch('surum.txt?t=' + Date.now(), { cache: 'no-store' })).text()).trim(); if (/^v\d+$/.test(v) && +v.slice(1) > +SURUM.slice(1)) yeniSurum = v; } catch { return; }
   if (!yeniSurum) return;
-  if (!$('menu').classList.contains('hidden') || !game?.eco) { location.reload(); return; }
+  if (!oyunda()) { location.reload(); return; }
+  surumDugme();
+}
+function oyunda() { return playing || !$('hud').classList.contains('hidden'); }
+function surumDugme() {
   if (!$('yeni-surum')) { const b = document.createElement('button'); b.id = 'yeni-surum'; b.className = 'yeni-surum'; b.textContent = `🔄 Yeni sürüm (${yeniSurum}) hazır · dokun, yenile`; b.onclick = () => { try { saveWorld(); } catch {} location.reload(); }; document.body.appendChild(b); }
 }
 setInterval(surumBak, 180000); setTimeout(surumBak, 20000);
+// açılışta sürümü hemen kontrol et; bitene kadar (en çok 2,5 sn) giriş düğmesi bekler, böylece giriş sonrası yenileme olmaz
+{ const b = $('btn-oyna'); b.disabled = true; const ac = () => { b.disabled = false; }; Promise.race([surumBak(), new Promise((r) => setTimeout(r, 2500))]).finally(ac); }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { gizliAt = Date.now(); return; }
   if (yeniSurum && Date.now() - gizliAt > 30000 && game?.eco) { try { saveWorld(); } catch {} location.reload(); } else surumBak();
