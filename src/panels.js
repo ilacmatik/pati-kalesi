@@ -1,20 +1,21 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES, CAPM } from './economy.js?v=127';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=127';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=127';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=127';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=127';
-import { YETENEK } from './savas2.js?v=127';
-import { KONULAR, panelKonu } from './kilavuz.js?v=127';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=127';
-import { Save } from './save.js?v=127';
-import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=127';
-import { fmtTime } from './economy.js?v=127';
+import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=128';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=128';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=128';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=128';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=128';
+import { YETENEK } from './savas2.js?v=128';
+import { KONULAR, panelKonu } from './kilavuz.js?v=128';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=128';
+import { Save } from './save.js?v=128';
+import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=128';
+import { fmtTime } from './economy.js?v=128';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
-export const YENILIK = { id: 'v127', list: [
+export const YENILIK = { id: 'v128', list: [
+  ['🏗', 'Toplu yükseltme', 'Kale sayfasında üç proje var: Kedi Evleri, Üretim Yerleri ve Savaş Yerleri. Projeyi başlat, kaynağı zamanla kumbaraya yatır; kumbara dolunca o gruptaki bütün binalar tek seferde bir seviye atlar (%10 ucuz). Normal inşaat hakkını yemez. Tek tek yükseltme de durur; kaleyi her zaman sen yükseltirsin.', 'yer:kale'],
   ['📦', 'Depo uyarısı', 'Bir yükseltme ya da inşaat, deponun alabileceğinden fazla odun, taş veya demir istiyorsa maliyetin altında uyarı çıkar: "Depon en çok … alıyor, önce Depoyu yükselt". Dokununca Depo açılır.'],
   ['💎', 'Kristal Madeni düzeltmesi', 'Bazı kayıtlarda Kristal Madeni kurulu olduğu halde mağaranın üstündeki sis kalkmıyordu ve kale şartında madene tik görünüyordu. Artık binası olan bölge açık sayılır; sis kalkar, maden görünür ve çalışır.'],
   ['🔓', 'Bölge şartları net', 'Kilitli bölgeye (ör. Kristal Mağaraları) dokununca ne gerektiği tek tek yazar: hangi kale çağı, kaç kale yükseltmesi kaldı, her kaynakta eldeki/gereken ve ilerleme çubuğu. Depon o sayıyı alamıyorsa depoyu kaçıncı seviyeye çıkarman gerektiğini söyler. Haritadaki tabelada da gereken kale yazar.'],
@@ -812,9 +813,29 @@ export class Panels {
   }
 
   // ---------------- Kale (çağ atlama)
+  // v128: toplu yükseltme projeleri (kumbara)
+  vProjeler() {
+    const e = this.eco, now = Date.now();
+    let h = `<div class="sec projeler"><b>🏗 Toplu yükseltme</b><small class="pj-acik">Bir gruptaki bütün binalar tek seferde 1 seviye atlar (%10 ucuz). Kaynağı zamanla kumbaraya yatır; kumbara dolunca hepsi birlikte inşaata girer. Kaleyi her zaman sen yükseltirsin.</small>`;
+    for (const [cat, D] of Object.entries(PROJELER)) {
+      const P = e.projeler[cat];
+      if (P?.until) { const kal = Math.max(0, (P.until - now) / 1000), top = P.until - (P.until - P.time * 1000 * e.bspeed); h += `<div class="pj insa"><img src="${D.img}" alt=""><div><b>${D.ikon} ${D.ad} · ${P.ids.length} bina</b><small>🔨 Hepsi yükseliyor · ${fmtTime(kal)} kaldı</small><div class="pbar"><i style="width:${Math.min(100, 100 - kal * 1000 / Math.max(1, top) * 100)}%"></i></div></div></div>`; continue; }
+      if (P) {
+        const satir = Object.entries(P.need).map(([k, v]) => { const g = P.kasa[k] || 0; return `<div class="pj-k ${g >= v ? 'tamam' : ''}"><img src="${RES[k].img}" alt=""><div class="pbar"><i style="width:${Math.min(100, g / v * 100)}%"></i></div><em>${kisaS(g)}/${kisaS(v)}</em></div>`; }).join('');
+        const yuzde = Math.round(Object.entries(P.need).reduce((a, [k, v]) => a + Math.min(1, (P.kasa[k] || 0) / v), 0) / Object.keys(P.need).length * 100);
+        h += `<div class="pj"><img src="${D.img}" alt=""><div><b>${D.ikon} ${D.ad} · ${P.ids.length} bina · %${yuzde}</b><small>Kumbara dolunca ${fmtTime(P.time * e.bspeed)} inşaat</small>${satir}
+          <div class="pj-tus"><button class="btn kucuk2" data-act="pj-yatir" data-arg="${cat}">💰 Depodan yatır</button><button class="btn kucuk2 ikincil" data-act="pj-iptal" data-arg="${cat}">İptal (geri al)</button></div></div></div>`;
+        continue;
+      }
+      const T = e.projeTeklif(cat);
+      h += `<div class="pj ${T ? '' : 'yok'}"><img src="${D.img}" alt=""><div><b>${D.ikon} ${D.ad}</b><small>${D.acik}</small>${T ? `<small><b>${T.ids.length} bina</b> yükselecek · inşaat ${fmtTime(T.time * e.bspeed)}</small><div class="costs">${Object.entries(T.need).map(([k, v]) => `<span class="cost"><img src="${RES[k].img}">${kisaS(v)}</span>`).join('')}</div>
+        <div class="pj-tus"><button class="btn kucuk2" data-act="pj-baslat" data-arg="${cat}">Projeyi başlat</button></div>` : '<small>Yükseltilecek bina yok (hepsi en üst seviyede, inşaatta ya da kale yetmiyor).</small>'}</div></div>`;
+    }
+    return h + '</div>';
+  }
   vKale() {
     const e = this.eco, w = e.w, cur = { ad: castleName(w.castle), img: castleImg(w.castle) }, now = Date.now();
-    let h = `<div class="bhead"><img src="${cur.img}"><div><b>${cur.ad}</b><small>Krallık seviyesi ${w.lvl} · ${w.stats.raids} saldırı püskürtüldü · ${w.stats.kills} fare</small>
+    let h = this.vProjeler() + `<div class="bhead"><img src="${cur.img}"><div><b>${cur.ad}</b><small>Krallık seviyesi ${w.lvl} · ${w.stats.raids} saldırı püskürtüldü · ${w.stats.kills} fare</small>
       <div class="pbar xp"><i style="width:${Math.min(100, w.xp / xpNeed(w.lvl) * 100)}%"></i></div></div></div>`;
     if (w.castleUp) {
       const k = Math.min(1, (now - w.castleUp.start) / (w.castleUp.until - w.castleUp.start));
@@ -1501,6 +1522,9 @@ export class Panels {
     else if (a === 'bolgeac') { const r = e.openRegion(arg); if (r.ok) this.close(); }
     else if (a === 'gunlukal') { const t = e.claimDaily(+arg, now); if (t) { this.sfx.play('levelup'); for (const [k, v] of Object.entries(t.reward)) g.flyIcons(k, g.king.pos.clone().setY(1.5), v); } }
     else if (a === 'sandik') { const got = e.openChest(now); if (got) { this.sfx.play('levelup'); for (const [k, v] of Object.entries(got)) if (v) g.flyIcons(k, g.king.pos.clone().setY(1.5), v); g.ui.modal({ title: 'Haftalık sandık!', img: 'img/sandik-acik.png', text: 'Sandıktan çıkanlar: ' + Object.entries(got).filter(([, v]) => v).map(([k, v]) => `${v} ${RES[k].ad.toLowerCase()}`).join(', ') + ', 3 tane 5 dk ve 1 tane 1 saat hızlandırma kartı.', btn: 'Harika!' }); } }
+    else if (a === 'pj-baslat') { const r = e.projeBaslat(arg, now); if (!r.ok) g.ui.toast(r.why); else { this.sfx.play('drop'); const y = e.projeYatir(arg, now); g.ui.toast(`${PROJELER[arg].ikon} ${PROJELER[arg].ad} projesi başladı`, 'Depodaki kaynak kumbaraya yatırıldı. Eksikleri biriktikçe yatır.', PROJELER[arg].img); g.hud(true); g.ui.save?.(); } }
+    else if (a === 'pj-yatir') { const r = e.projeYatir(arg, now); if (!r.ok) g.ui.toast(r.why); else { this.sfx.play('coin'); if (r.doldu) g.ui.toast('🏗 Kumbara doldu!', `${PROJELER[arg].ad}: hepsi birlikte yükseliyor`, PROJELER[arg].img); g.hud(true); g.ui.save?.(); } }
+    else if (a === 'pj-iptal') { const r = e.projeIptal(arg); if (!r.ok) g.ui.toast(r.why); else { this.sfx.play('drop'); g.ui.toast('Proje iptal edildi', 'Kumbaradaki kaynaklar depoya döndü', PROJELER[arg].img); g.hud(true); g.ui.save?.(); } }
     else if (a === 'oto-tk') { e.w.otoTakviye = e.w.otoTakviye === false; this.sfx.play('drop'); }
     else if (a === 'egit') { const [id, k, n] = arg.split(':'); const r = e.train(e.byId(+id), k, +n, now); if (r.ok) this.sfx.play('drop'); }
     else if (a === 'arastir') { const r = e.research(arg, now); if (r.ok) this.sfx.play('build'); }

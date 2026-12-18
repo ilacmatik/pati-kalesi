@@ -1,16 +1,23 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=127';
-import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=127';
-import { Extras } from './extras.js?v=127';
-import { Yenilik } from './yenilik.js?v=127';
-import { Ekonomi2 } from './ekonomi2.js?v=127';
-import { Sezon } from './sezon.js?v=127';
-import { Binalar2 } from './binalar2.js?v=127';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=128';
+import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=128';
+import { Extras } from './extras.js?v=128';
+import { Yenilik } from './yenilik.js?v=128';
+import { Ekonomi2 } from './ekonomi2.js?v=128';
+import { Sezon } from './sezon.js?v=128';
+import { Binalar2 } from './binalar2.js?v=128';
 
 const STAR_NEED_1 = 10;
 const OFFLINE_MAX = 8 * 3600e3;
 const BUILDERS = 2; // aynı anda kaç inşaat
+export const PROJE_INDIRIM = .9; // toplu yükseltme %10 ucuz
+const SAVAS_B = ['kisla', 'okcu', 'topcu', 'revir', 'talimhane', 'kusatma', 'gozcu', 'surlar', 'kule', 'zindan', 'salon'];
+export const PROJELER = {
+  ev: { ad: 'Kedi Evleri', ikon: '🏠', img: 'img/b-kedievi.jpg', t: (t) => t === 'kedievi', acik: 'Bütün kedi evleri birlikte bir seviye atlar: daha çok işçi.' },
+  uretim: { ad: 'Üretim Yerleri', ikon: '🌾', img: 'img/b-firin.jpg', t: (t) => !!(B[t].prod || B[t].craft || B[t].farm) && t !== 'kedievi', acik: 'Tarla, oduncu, ocak, fırın, süthane, değirmen… hepsi birlikte yükselir.' },
+  savas: { ad: 'Savaş Yerleri', ikon: '⚔', img: 'img/b-kisla.jpg', t: (t) => SAVAS_B.includes(t), acik: 'Kışla, okçu, topçu, revir, kuleler, surlar… hepsi birlikte yükselir.' },
+};
 const sec = (ms) => ms / 1000;
 
 export function newWorld(now) {
@@ -52,7 +59,7 @@ export class Economy {
   lvOf(t) { return Math.max(0, ...this.done(t).map((b) => b.lv)); }
   get used() { return this.w.bld.reduce((s, b) => s + (b.w || 0), 0); }
   get free() { return this.pop - this.used; }
-  get building() { return this.w.bld.filter((b) => b.until).length; }
+  get building() { return this.w.bld.filter((b) => b.until && !b.proje).length; }
   slotsOf(b) { return B[b.t].slots ? LV.slots(b.t, Math.max(1, b.lv)) : 0; }
   bufCap(b) { return B[b.t].buf ? LV.buf(b.t, Math.max(1, b.lv)) : 0; }
   maxLv(t) { return LV.max(t); }
@@ -193,6 +200,48 @@ export class Economy {
     b.to = b.lv + 1; b.start = now; b.until = now + Math.round(c.time * this.bspeed) * 1000;
     this.emit('build', { b });
     return { ok: true };
+  }
+  // ---------- v128: toplu yükseltme projeleri (kumbara usulü) ----------
+  // Bir kategorideki bütün binalar tek seferde 1 seviye atlar. Önce proje kumbarasına zamanla kaynak yatırılır
+  // (depo sınırı engel olmaz), kumbara dolunca hepsi birlikte inşaata girer. Kale (ana bina) hep elle yükseltilir.
+  projeBinalar(cat) {
+    const P = PROJELER[cat]; if (!P) return [];
+    return this.w.bld.filter((b) => P.t(b.t) && b.lv >= 1 && !b.until && b.lv < this.maxLv(b.t) && (LV.info(b.t, b.lv + 1).castle || 1) <= this.w.castle);
+  }
+  projeTeklif(cat) {
+    const L = this.projeBinalar(cat); if (!L.length) return null;
+    const need = {}; let time = 0;
+    for (const b of L) { const I = LV.info(b.t, b.lv + 1); for (const [k, v] of Object.entries(I.cost)) need[k] = (need[k] || 0) + v; time = Math.max(time, I.time); }
+    for (const k in need) need[k] = Math.ceil(need[k] * PROJE_INDIRIM / 10) * 10;
+    return { ids: L.map((b) => b.id), need, time: Math.round(time * 1.2) };
+  }
+  get projeler() { return (this.w.proje ??= {}); }
+  projeBaslat(cat, now) {
+    if (this.projeler[cat]) return { ok: false, why: 'Bu proje zaten sürüyor' };
+    const T = this.projeTeklif(cat); if (!T) return { ok: false, why: 'Yükseltilecek bina yok' };
+    this.projeler[cat] = { ids: T.ids, need: T.need, kasa: {}, time: T.time, start: now };
+    return { ok: true };
+  }
+  projeYatir(cat, now) {
+    const P = this.projeler[cat]; if (!P || P.until) return { ok: false, why: 'Proje yok' };
+    let n = 0; const giden = {};
+    for (const [k, v] of Object.entries(P.need)) { const eksik = v - (P.kasa[k] || 0), ver = Math.min(eksik, Math.floor(this.res[k] || 0)); if (ver > 0) { this.res[k] -= ver; P.kasa[k] = (P.kasa[k] || 0) + ver; giden[k] = ver; n += ver; } }
+    if (!n) return { ok: false, why: 'Depoda yatıracak kaynak yok' };
+    if (Object.entries(P.need).every(([k, v]) => (P.kasa[k] || 0) >= v)) this.projeInsa(cat, now);
+    return { ok: true, giden, doldu: !!P.until };
+  }
+  projeInsa(cat, now) {
+    const P = this.projeler[cat]; P.until = now + Math.round(P.time * this.bspeed) * 1000;
+    for (const id of P.ids) { const b = this.byId(id); if (!b || b.until || b.lv >= this.maxLv(b.t)) continue; b.to = b.lv + 1; b.start = now; b.until = P.until; b.proje = cat; this.emit('build', { b }); }
+    this.emit('proje', { cat, basladi: true });
+  }
+  projeIptal(cat) {
+    const P = this.projeler[cat]; if (!P || P.until) return { ok: false, why: 'İnşaat başladı, iptal edilemez' };
+    for (const [k, v] of Object.entries(P.kasa)) this.res[k] = (this.res[k] || 0) + v;
+    delete this.projeler[cat]; return { ok: true };
+  }
+  projeTick(now) {
+    for (const [cat, P] of Object.entries(this.projeler)) if (P.until && P.until <= now) { delete this.projeler[cat]; for (const b of this.w.bld) if (b.proje === cat) delete b.proje; this.emit('proje', { cat, bitti: true, n: P.ids.length }); }
   }
   finish(b, now) {
     b.lv = b.to; b.until = 0; this.yeniBinaBitti?.(b); this.evPts('insaat', 25 * b.lv); this.w.stats.builds = (this.w.stats.builds || 0) + 1;
@@ -447,6 +496,7 @@ export class Economy {
     const dt = sec(now - from);
     // bitmiş inşaatlar (zamana göre sırayla)
     for (const b of [...this.w.bld].filter((b) => b.until && b.until <= now).sort((a, c) => a.until - c.until)) this.finish(b, now);
+    this.projeTick(now);
     this.advanceExtra(from, now);
     if (this.w.castleUp && this.w.castleUp.until <= now) {
       this.w.castle = this.w.castleUp.to; this.w.castleUp = null; this.evPts('insaat', 400);
