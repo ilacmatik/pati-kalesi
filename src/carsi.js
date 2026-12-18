@@ -21,11 +21,12 @@ export const MUSTERI = {
   sef: { ad: 'Şef Bıyık', etiket: 'Aşçıbaşı', renk: '#3a7f8a', img: 'img/m-sef.jpg', sev: ['un', 'peynir', 'et', 'yumurta', 'sut', 'bugday', 'balik'], cuz: .95, adet: [8, 20], agirlik: 2, sv: 2, soz: 'Mutfağa toptan malzeme lazım!' },
   seyyah: { ad: 'Seyyah Miyav', etiket: 'Gezgin', renk: '#3a7fd9', img: 'img/m-seyyah.jpg', sev: ['balikekmek', 'recel', 'pekmez', 'lokum', 'firinbalik', 'simit'], cuz: 1.15, adet: [1, 4], agirlik: 2, sv: 3, un: 3, soz: 'Bu kasabanın meşhur lezzeti ne?' },
   mirmir: { ad: 'Mırmır Bey', etiket: 'Zengin', renk: '#c99a1a', img: 'img/m-mirmir.jpg', sev: ['sofra', 'pasta', 'lokum', 'borek', 'peynir'], cuz: 1.6, adet: [1, 3], agirlik: 1.4, sv: 3, bahsis: .12, soz: 'Paranın lafı olmaz, en iyisini isterim.' },
+  fistik: { ad: 'Kurnaz Fıstık', etiket: 'Tüccar', renk: '#d9662a', img: 'img/m-fistik.jpg', sev: [], kurnaz: true, cuz: .85, adet: [8, 18], agirlik: 1.6, sv: 2, soz: 'Rafta yığılanı alırım, ama pazarlıkla!' },
   kontes: { ad: 'Kontes Pamukpati', etiket: 'Soylu', renk: '#9a4ad9', img: 'img/m-kontes.jpg', sev: ['sofra', 'lokum', 'pasta'], cuz: 2, adet: [1, 2], agirlik: .7, sv: 4, parca: .18, soz: 'Sadece en zarif lezzetler, şekerim.' },
 };
 
 const UN_SV = [0, 150, 500, 1100, 2000, 3300, 5000, 7500, 11000, 16000]; // ün eşikleri (seviye 1-10)
-export const CARSI_SV_ACIK = { 2: 'Raflar depodan kendiliğinden dolar · Yavrular ve Şef Bıyık gelir', 3: 'Gezgin ve Mırmır Bey (zengin) gelir', 4: 'Kontes Pamukpati gelir (kahraman parçası öder)', 5: 'Vitrin: 1 raf ×1,5 fiyat', 6: 'Müşteri +%20', 8: 'Gece pazarı: akşam 20-23 arası çifte müşteri', 10: 'Efsanevi çarşı: tüm satışlar +%15' };
+export const CARSI_SV_ACIK = { 2: 'Raflar depodan kendiliğinden dolar · Yavrular, Şef Bıyık ve Kurnaz Fıstık gelir', 3: 'Gezgin ve Mırmır Bey (zengin) gelir', 4: 'Kontes Pamukpati gelir (kahraman parçası öder)', 5: 'Vitrin: 1 raf ×1,5 fiyat', 6: 'Müşteri +%20', 8: 'Gece pazarı: akşam 20-23 arası çifte müşteri', 10: 'Efsanevi çarşı: tüm satışlar +%15' };
 const RAF_ADET = 20; // bir rafa sığan ürün
 const SAAT = 3600e3;
 
@@ -95,13 +96,15 @@ export const Carsi = {
     // önce sevdiği, rafta olan ürünler; yoksa rafta olan herhangi bir ürün (daha az alır)
     const raflar = c.raf.map((r, i) => ({ r, i })).filter((x) => x.r && x.r.k && x.r.n > 0);
     if (!raflar.length) return null;
-    let sec = raflar.filter((x) => M.sev.includes(x.r.k)), sevdi = true;
+    // Kurnaz Fıstık: en çok yığılmış rafı toptan alır, pazarlıkla (×0,85)
+    if (M.kurnaz) raflar.sort((a, b) => b.r.n - a.r.n);
+    let sec = M.kurnaz ? raflar.slice(0, 1) : raflar.filter((x) => M.sev.includes(x.r.k)), sevdi = true;
     if (!sec.length) {
       if (Math.random() < .5) { c.un = Math.max(0, c.un - 1); const kayit = { id, k: M.sev[0], adet: 0, para: 0, uzgun: true, t: now }; c.log.unshift(kayit); c.log.length = Math.min(c.log.length, 12); c.mutsuz = (c.mutsuz || 0) + 1; if (!sessiz) this.emit('musteri', { ...kayit, b: this.done('pazar')[0] }); return kayit; }
       sec = raflar; sevdi = false; }
     // pahalı ve talepli ürünü tercih eder
-    sec.sort((a, b) => this.carsiFiyat(b.r.k, now) * this.talep(b.r.k, now) - this.carsiFiyat(a.r.k, now) * this.talep(a.r.k, now));
-    const x = sec[Math.random() < .7 ? 0 : Math.floor(Math.random() * sec.length)];
+    if (!M.kurnaz) sec.sort((a, b) => this.carsiFiyat(b.r.k, now) * this.talep(b.r.k, now) - this.carsiFiyat(a.r.k, now) * this.talep(a.r.k, now));
+    const x = M.kurnaz ? sec[0] : sec[Math.random() < .7 ? 0 : Math.floor(Math.random() * sec.length)];
     const [a0, a1] = M.adet, ist = Math.max(1, Math.round((a0 + Math.random() * (a1 - a0)) * (sevdi ? 1 : .5)));
     const adet = Math.min(ist, x.r.n), fiyat = this.carsiFiyat(x.r.k, now, sevdi ? M.cuz : 1, x.r.vit), para = fiyat * adet;
     x.r.n -= adet; c.satilan[x.r.k] = (c.satilan[x.r.k] || 0) + adet;
@@ -123,7 +126,7 @@ export const Carsi = {
   // istediğini bulamayan müşteri (gösterim için): rafta sevdiği hiçbir şey yoksa
   eksikIstek() {
     const sv = this.carsiSv, rafta = new Set(this.carsi.raf.filter((r) => r?.n > 0).map((r) => r.k)), L = [];
-    for (const [id, M] of Object.entries(MUSTERI)) if (M.sv <= sv && !M.sev.some((k) => rafta.has(k))) L.push({ id, k: M.sev[0] });
+    for (const [id, M] of Object.entries(MUSTERI)) if (M.sv <= sv && M.sev.length && !M.sev.some((k) => rafta.has(k))) L.push({ id, k: M.sev[0] });
     return L;
   },
   // "ne üretmeli": rafta satılabilecek ürünleri kârına göre sıralar
