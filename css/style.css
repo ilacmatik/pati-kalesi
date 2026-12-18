@@ -1531,3 +1531,16 @@ body.buyuk-yazi .bb, body.buyuk-yazi .toast, body.buyuk-yazi .banner { zoom: 1.1
 }
 
 .ss-medya { aspect-ratio: 4 / 3 !important; max-height: 40vh; }
+
+/* v117: üst şerit dengesi: küçük yazılar, ordu gücü ızgarada, kale hedefi ve saldırı yarı yarıya */
+#hud.wos .hud-right .counter b { font-size: 13.5px !important; }
+#hud.wos .hud-right .counter img { width: 19px !important; height: 19px !important; }
+#hud.wos .hud-right .counter small { font-size: 9.5px !important; }
+#hud.wos .hud-right .guc-ic { position: static !important; left: auto !important; top: auto !important; width: auto !important; height: 27px !important; border: 0 !important; background: none !important; padding: 0 !important; justify-content: flex-start !important; }
+#hud.wos .hud-right .guc-ic span { font-size: 15px !important; width: 19px; text-align: center; color: #ffd25a !important; }
+#hud.wos #hedef { left: calc(env(safe-area-inset-left) + 8px) !important; width: calc(50% - 12px) !important; }
+#hud.wos #hedef > span { display: block !important; }
+#hud.wos #hedef small { font-size: 11px !important; }
+#hud.wos #dalga { left: calc(50% + 4px) !important; }
+#hud.wos #dalga #dalga-txt { font-size: 12px !important; text-align: center !important; }
+@media (max-width: 380px) { #hud.wos .hud-right .counter b { font-size: 12.5px !important; } #hud.wos .hud-right .counter img { width: 17px !important; height: 17px !important; } }

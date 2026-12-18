@@ -1,19 +1,21 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=116';
-import { Panels, YENILIK } from './panels.js?v=116';
-import { RAID, ENEMY, UNITS } from './data.js?v=116';
-import { castleName } from './levels.js?v=116';
-import { fmtTime } from './economy.js?v=116';
-import { Sfx } from './audio.js?v=116';
-import { Save } from './save.js?v=116';
-import { startOnline } from './online.js?v=116';
+import { Game } from './game.js?v=117';
+import { Panels, YENILIK } from './panels.js?v=117';
+import { RAID, ENEMY, UNITS } from './data.js?v=117';
+import { castleName } from './levels.js?v=117';
+import { fmtTime } from './economy.js?v=117';
+import { Sfx } from './audio.js?v=117';
+import { Save } from './save.js?v=117';
+import { startOnline } from './online.js?v=117';
 
-export const SURUM = 'v116'; window.PK_SURUM = SURUM;
+export const SURUM = 'v117'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
 
 let game, panels, moved = false, panned = false, hintTxt = null, tutor = null, saveTimer = null;
+// v117: ordu gücü kaynak ızgarasındaki boş yere taşınır (üst şerit dengeli dursun)
+{ const g = document.querySelector('.guc-chip'), r = document.querySelector('.hud-right'); if (g && r) { g.classList.add('counter', 'sm', 'guc-ic'); r.appendChild(g); } }
 const ui = {
   img: {},
   movedOnce() { if (!moved) { moved = true; $('egitim').classList.add('hidden'); } },
