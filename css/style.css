@@ -1734,3 +1734,8 @@ body.buyuk-yazi .bb, body.buyuk-yazi .toast, body.buyuk-yazi .banner { zoom: 1.1
 .talep img { width: 36px; height: 36px; object-fit: contain; flex: none; } .talep > div { flex: 1; min-width: 0; }
 .talep b { font-size: 13.5px; } .talep small { display: block; font-size: 11px; color: #7a5a34; }
 .talep em { font-style: normal; font-weight: 900; font-size: 14px; color: #2d7a1f; text-align: right; flex: none; } .talep em small { color: #7a5a34; font-weight: 700; }
+
+/* v134: çarşı kısayolu */
+#hud.wos .hud-cam .carsi-btn { margin-bottom: 14px; }
+.carsi-btn > span { overflow: hidden; padding: 0; }
+.carsi-btn > span img { width: 100%; height: 100%; object-fit: cover; }

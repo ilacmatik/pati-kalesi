@@ -106,7 +106,12 @@ export const Carsi = {
     if (!M.kurnaz) sec.sort((a, b) => this.carsiFiyat(b.r.k, now) * this.talep(b.r.k, now) - this.carsiFiyat(a.r.k, now) * this.talep(a.r.k, now));
     const x = M.kurnaz ? sec[0] : sec[Math.random() < .7 ? 0 : Math.floor(Math.random() * sec.length)];
     const [a0, a1] = M.adet, ist = Math.max(1, Math.round((a0 + Math.random() * (a1 - a0)) * (sevdi ? 1 : .5)));
-    const adet = Math.min(ist, x.r.n), fiyat = this.carsiFiyat(x.r.k, now, sevdi ? M.cuz : 1, x.r.vit), para = fiyat * adet;
+    const adet = Math.min(ist, x.r.n), fiyat = this.carsiFiyat(x.r.k, now, sevdi ? M.cuz : 1, x.r.vit);
+    // takastan satın alınıp rafa konan mal çarşıda kâr getirmez (al-sat döngüsü olmasın): ilk o mal satılır, takas satış fiyatından
+    const tAl = this.w.tAl, stok = (this.res[x.r.k] || 0) + c.raf.reduce((s, r) => s + (r && r.k === x.r.k ? r.n : 0), 0);
+    let al = 0; if (tAl?.[x.r.k]) { tAl[x.r.k] = Math.min(tAl[x.r.k], stok); al = Math.min(adet, tAl[x.r.k]); tAl[x.r.k] -= al; if (!tAl[x.r.k]) delete tAl[x.r.k]; }
+    const ucuz = al ? Math.max(1, Math.round((RES[x.r.k]?.fiyat || 1) * (this.gunFiyat?.(x.r.k, now) || 1))) : 0;
+    const para = fiyat * (adet - al) + Math.min(fiyat, ucuz) * al;
     x.r.n -= adet; c.satilan[x.r.k] = (c.satilan[x.r.k] || 0) + adet;
     this.res.konserve += para; c.kazanc += para; c.gunKazanc = (c.gunKazanc || 0) + para; c.satis += adet; c.mus++;
     this.butce && (this.butce.gelir = (this.butce.gelir || 0) + para);

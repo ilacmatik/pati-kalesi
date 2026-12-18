@@ -293,6 +293,11 @@ async function boot() {
   $('a-kale').onclick = () => panels.open('kale');
   $('a-depo').onclick = () => panels.open('depo');
   // v131: toplu yükseltme kısayolu: halka = süren projenin doluluğu, kırmızı nokta = yatırılabilir kaynak var ya da başlatılabilir proje
+  $('btn-carsi').onclick = () => { sfx.play('pop'); const b = game?.eco.done('pazar')[0]; if (b) { panels.pzTab = 'dukkan'; panels.open('bina', b.id); } else panels.open('insa'); };
+  setInterval(() => { const e = game?.eco, b = $('btn-carsi'); if (!e || !b) return; const p = e.done('pazar')[0]; b.classList.toggle('hidden', !e.list('pazar').length && (e.w.castle || 1) < 2);
+    if (!p) { $('carsi-y').textContent = 'Çarşı'; b.classList.remove('dikkat'); return; }
+    const c = e.carsi, bos = Math.max(0, e.rafSayi - c.raf.filter((r) => r && r.k && r.n > 0).length); b.classList.toggle('dikkat', bos > 0 && c.oto === false || !c.raf.some((r) => r && r.n > 0));
+    $('carsi-y').textContent = c.gunKazanc ? '+' + (c.gunKazanc >= 1000 ? (c.gunKazanc / 1000).toFixed(1).replace('.0', '') + 'B' : Math.round(c.gunKazanc)) : 'Çarşı'; }, 1500);
   $('btn-proje').onclick = () => { sfx.play('pop'); panels.open('proje'); };
   setInterval(() => { const e = game?.eco, b = $('btn-proje'); if (!e || !b) return; const P = Object.entries(e.projeler);
     let yuzde = 0, dikkat = false, insa = false;
@@ -303,7 +308,6 @@ async function boot() {
     b.classList.toggle('hidden', (e.w.castle || 1) < 2); }, 2000);
   $('z-in').onclick = () => game.setZoom(game.zoom / 1.25);
   $('z-out').onclick = () => game.setZoom(game.zoom * 1.25);
-  $('z-kral').onclick = () => game.recenter();
   $('btn-aile').onclick = () => panels.open('aile');
   // v124: emir verince küçülüp yetenek düğmelerinin yanına iner; küçük düğmeye basınca solda yeniden açılır
   $('komut').onclick = (ev) => { const el = $('komut'); if (el.classList.contains('kucuk')) { el.classList.remove('kucuk'); sfx.play('pop'); return; }

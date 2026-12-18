@@ -377,7 +377,7 @@ export class Economy {
     if (buy) {
       if (this.res.konserve < p.buy) return { ok: false, why: 'Konserve yetmiyor', cost: true };
       if (this.res[k] + n > this.capOf(k)) return { ok: false, why: 'Depo dolu' };
-      this.res.konserve -= p.buy; this.res[k] += n;
+      this.res.konserve -= p.buy; this.res[k] += n; (this.w.tAl ??= {})[k] = (this.w.tAl[k] || 0) + n; // takastan alınan: çarşıda kârla satılmaz
     } else {
       if (this.res[k] < n) return { ok: false, why: `${n} ${RES[k].ad.toLowerCase()} yok` };
       this.res[k] -= n; this.res.konserve += p.sell;
