@@ -1,20 +1,21 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=130';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=130';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=130';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=130';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=130';
-import { YETENEK } from './savas2.js?v=130';
-import { KONULAR, panelKonu } from './kilavuz.js?v=130';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=130';
-import { Save } from './save.js?v=130';
-import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=130';
-import { fmtTime } from './economy.js?v=130';
+import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=131';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=131';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=131';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=131';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=131';
+import { YETENEK } from './savas2.js?v=131';
+import { KONULAR, panelKonu } from './kilavuz.js?v=131';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=131';
+import { Save } from './save.js?v=131';
+import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=131';
+import { fmtTime } from './economy.js?v=131';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
-export const YENILIK = { id: 'v130', list: [
+export const YENILIK = { id: 'v131', list: [
+  ['🏗', 'Toplu yükseltme kısayolu', 'Ekranın solunda, kral düğmesinin üstünde 🏗 düğmesi var. Halkası süren projenin doluluğunu gösterir; kırmızı nokta yatırabileceğin kaynak ya da başlatabileceğin proje olduğunu söyler. Menüde ve Kale sayfasında da girişi var.', 'yer:proje'],
   ['😴', '"Sen yokken" kartı', 'Oyuna dönünce gelen özet yenilendi: kazandıkların ikonlu kutularda düzgün Türkçe adlarıyla, bekleyen ürünler ve Hamal Kedi ayrı satırlarda.'],
   ['🏛', 'Krallık Binaları projesi', 'Toplu yükseltmeye dördüncü grup geldi: depo, pazar, akademi, banka, liman, anıt ve diğerleri. Artık hiçbir bina dışarıda kalmıyor; ileride eklenecek binalar da kendiliğinden bir gruba girecek.', 'yer:kale'],
   ['⬆', 'Yeni binalar geride kalmaz', 'Yeni kurduğun bina 1. seviyede kalmaz; aynı gruptaki binaların orta seviyesinden başlar.'],
@@ -192,6 +193,7 @@ export class Panels {
     let title = '', html = '';
     if (c.kind === 'insa') [title, html] = this.vInsa();
     else if (c.kind === 'kale') [title, html] = this.vKale();
+    else if (c.kind === 'proje') [title, html] = ['Toplu Yükseltme', this.vProjeler(true)];
     else if (c.kind === 'depo') [title, html] = this.vBina(this.eco.list('depo')[0].id);
     else if (c.kind === 'tezgah') [title, html] = ['Tezgah', '<p class="desc">Farelerden düşen kılçıkları yeşil kareye bırak. Yavru kediler alır, karşılığında konserve öder. Yardımcı Kedi Evi kurarsan kılçıkları onlar da toplar.</p>'];
     else if (c.kind === 'bolge') [title, html] = this.vBolge(c.arg);
@@ -818,9 +820,9 @@ export class Panels {
 
   // ---------------- Kale (çağ atlama)
   // v128: toplu yükseltme projeleri (kumbara)
-  vProjeler() {
+  vProjeler(tam) {
     const e = this.eco, now = Date.now();
-    let h = `<div class="sec projeler"><b>🏗 Toplu yükseltme</b><small class="pj-acik">Bir gruptaki bütün binalar tek seferde 1 seviye atlar (%10 ucuz). Kaynağı zamanla kumbaraya yatır; kumbara dolunca hepsi birlikte inşaata girer. Kaleyi her zaman sen yükseltirsin.</small>`;
+    let h = `<div class="sec projeler"><b>🏗 Toplu yükseltme</b><div class="pj-adim"><span><i>1</i>Projeyi başlat</span><span><i>2</i>Kaynak biriktikçe <b>Depodan yatır</b></span><span><i>3</i>Kumbara dolunca hepsi birlikte yükselir</span></div><small class="pj-acik">Bir gruptaki bütün binalar tek seferde 1 seviye atlar, %10 ucuza. Normal 2 inşaat hakkını yemez. Kaleyi her zaman sen yükseltirsin.</small>`;
     for (const [cat, D] of Object.entries(PROJELER)) {
       const P = e.projeler[cat];
       if (P?.until) { const kal = Math.max(0, (P.until - now) / 1000), top = P.until - (P.until - P.time * 1000 * e.bspeed); h += `<div class="pj insa"><img src="${D.img}" alt=""><div><b>${D.ikon} ${D.ad} · ${P.ids.length} bina</b><small>🔨 Hepsi yükseliyor · ${fmtTime(kal)} kaldı</small><div class="pbar"><i style="width:${Math.min(100, 100 - kal * 1000 / Math.max(1, top) * 100)}%"></i></div></div></div>`; continue; }
@@ -839,7 +841,7 @@ export class Panels {
   }
   vKale() {
     const e = this.eco, w = e.w, cur = { ad: castleName(w.castle), img: castleImg(w.castle) }, now = Date.now();
-    let h = this.vProjeler() + `<div class="bhead"><img src="${cur.img}"><div><b>${cur.ad}</b><small>Krallık seviyesi ${w.lvl} · ${w.stats.raids} saldırı püskürtüldü · ${w.stats.kills} fare</small>
+    let h = `<button class="btn ikincil genis-btn pj-git" data-act="ac" data-arg="proje">🏗 Toplu yükseltme projeleri ›</button>` + `<div class="bhead"><img src="${cur.img}"><div><b>${cur.ad}</b><small>Krallık seviyesi ${w.lvl} · ${w.stats.raids} saldırı püskürtüldü · ${w.stats.kills} fare</small>
       <div class="pbar xp"><i style="width:${Math.min(100, w.xp / xpNeed(w.lvl) * 100)}%"></i></div></div></div>`;
     if (w.castleUp) {
       const k = Math.min(1, (now - w.castleUp.start) / (w.castleUp.until - w.castleUp.start));
@@ -1122,12 +1124,13 @@ export class Panels {
       ['siralama:ordu', 'img/i-ordu.png', 'Ordu gücü', 'En güçlü ordu kimde?', false],
       ['siralama:kahraman', 'img/i-kahraman.png', 'Kahraman gücü', 'En güçlü kahramanlar kimde?', false],
       ['siralama:duello', 'img/i-aile.png', 'Dostluk düellosu', 'Ailene meydan oku, kimse kaybetmez', false]);
+    T.push(['proje', 'img/i-insa.png', 'Toplu yükseltme', Object.keys(e.projeler).length ? 'Proje sürüyor' : 'Hepsini birlikte yükselt', false]);
     const M = Object.fromEntries(T.map((t) => [t[0], t]));
     const tile = (t, genis) => { const [k, img, ad, sub, on, n, kilit] = t; return `<button class="menu-tile ${genis ? 'genis' : ''} ${on ? 'dikkat' : ''} ${kilit ? 'kilitli' : ''}" data-act="ac-menu" data-arg="${k}"><img src="${img}" alt="">${dot(on, n || undefined)}<b>${ad}</b><small>${sub}</small></button>`; };
     const BOL = [
       ['⭐', 'Bugün', 'Her gün yenilenen ödüller ve görevler. Önce buraya bak.', ['gunluk', 'giris', 'cark', 'siparis', 'etkinlik', 'sezon', 'festival', 'tgemi', 'tuccar']],
       ['⚔', 'Savaş ve ordu', 'Asker eğit, sefere çık, kaleyi savun, canavar avla.', ['sefer', 'plan', 'av:', 'kule', 'terhis']],
-      ['🏘', 'Krallık ve ekonomi', 'Üretim, kaynaklar, para, ticaret ve kale görünümü.', ['koy', 'canta', 'hazine', 'kervan', 'hamal', 'ustalik', 'ziyafet', 'sus', 'kostum']],
+      ['🏘', 'Krallık ve ekonomi', 'Üretim, kaynaklar, para, ticaret ve kale görünümü.', ['proje', 'koy', 'canta', 'hazine', 'kervan', 'hamal', 'ustalik', 'ziyafet', 'sus', 'kostum']],
       ['🗺', 'Macera ve eğlence', 'Hikâye, hazine haritası, mini oyunlar ve rozetler.', ['hikaye', 'harita', 'oyunlar', 'basarim', 'kgunluk', 'krallik']],
       ['❓', 'Yardım ve ayarlar', 'Ne neye yarar, yenilikler ve oyun ayarları.', ['kilavuz', 'egitim', 'yenilik', 'ayarlar', 'admin']]];
     const bekleyen = T.filter((t) => t[4] && !t[6]);

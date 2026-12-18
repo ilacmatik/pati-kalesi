@@ -1661,3 +1661,15 @@ body.buyuk-yazi .bb, body.buyuk-yazi .toast, body.buyuk-yazi .banner { zoom: 1.1
 #modal.kapla .k2-medya { max-height: 20vh !important; }
 .yok-baslik { font-size: 12px; font-weight: 800; color: #8a6a44; margin: 8px 0 4px; }
 .yok-satir { margin: 0 0 5px !important; }
+
+/* v131: toplu yükseltme kısayolu (solda, kral düğmesinin üstünde) */
+#hud.wos .hud-cam .proje-btn { position: relative; width: 44px !important; height: 44px !important; padding: 0; border: 0 !important; background: conic-gradient(#ffd25a var(--pj, 0deg), rgba(40,22,10,.85) 0) !important; display: grid; place-items: center; }
+.proje-btn > span { width: 36px; height: 36px; border-radius: 50%; background: #5a3416; display: grid; place-items: center; font-size: 19px; border: 2px solid #f2c14e; }
+.proje-btn > em { position: absolute; top: calc(100% + 1px); left: 50%; transform: translateX(-50%); font-style: normal; font-size: 10px; font-weight: 900; color: #fff; background: rgba(40,22,10,.85); border-radius: 7px; padding: 0 5px; white-space: nowrap; }
+.proje-btn.dikkat::after { content: ''; position: absolute; right: -2px; top: -2px; width: 12px; height: 12px; border-radius: 50%; background: #e8301e; border: 2px solid #fff; }
+.proje-btn.insa > span { animation: pjInsa 1.2s ease-in-out infinite; } @keyframes pjInsa { 50% { transform: rotate(-12deg) scale(1.08); } }
+#hud.wos .hud-cam { gap: 16px !important; }
+.pj-adim { display: flex; flex-direction: column; gap: 3px; margin: 2px 0 3px; }
+.pj-adim span { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #4a2c12; }
+.pj-adim i { font-style: normal; width: 20px; height: 20px; border-radius: 50%; background: #c9772b; color: #fff; font-weight: 900; font-size: 12px; display: grid; place-items: center; flex: none; }
+.pj-git { margin-bottom: 8px; }

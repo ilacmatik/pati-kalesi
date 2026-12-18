@@ -1,14 +1,14 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=130';
-import { Panels, YENILIK } from './panels.js?v=130';
-import { RAID, ENEMY, UNITS, RES } from './data.js?v=130';
-import { castleName } from './levels.js?v=130';
-import { fmtTime } from './economy.js?v=130';
-import { Sfx } from './audio.js?v=130';
-import { Save } from './save.js?v=130';
-import { startOnline } from './online.js?v=130';
+import { Game } from './game.js?v=131';
+import { Panels, YENILIK } from './panels.js?v=131';
+import { RAID, ENEMY, UNITS, RES } from './data.js?v=131';
+import { castleName } from './levels.js?v=131';
+import { fmtTime } from './economy.js?v=131';
+import { Sfx } from './audio.js?v=131';
+import { Save } from './save.js?v=131';
+import { startOnline } from './online.js?v=131';
 
-export const SURUM = 'v130'; window.PK_SURUM = SURUM;
+export const SURUM = 'v131'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -189,8 +189,8 @@ function projeTanit(n = 0) {
   e.w.projeTanit = true;
   const ev = e.done('kedievi').length || 10;
   ui.modal({ title: '✋ Dur, bu önemli: Toplu yükseltme', img: 'img/b-kedievi.jpg',
-    text: `Artık binaları tek tek yükseltmek zorunda değilsin! Örnek: ${ev} kedi evin var. Eskiden ${ev} kere ayrı ayrı yükseltiyordun. Şimdi Kale sayfasında "Kedi Evleri" projesini başlatıyorsun, kaynağı zamanla kumbaraya yatırıyorsun (odun 2.000/5.000 gibi dolar). Kumbara dolunca ${ev} evin hepsi aynı anda bir seviye atlar, hem de %10 ucuza. Aynısı Üretim Yerleri, Savaş Yerleri ve Krallık Binaları için de var. Kaynak depodan kumbaraya aktığı için depo dolmaz, üretim durmaz. Kaleyi yine sen yükseltirsin.`,
-    btn: 'Kale sayfasını aç', btn2: 'Sonra bakarım', onBtn: () => panels.open('kale') });
+    text: `Artık binaları tek tek yükseltmek zorunda değilsin! Örnek: ${ev} kedi evin var. Eskiden ${ev} kere ayrı ayrı yükseltiyordun. Şimdi ekranın solundaki 🏗 düğmesine basıp "Kedi Evleri" projesini başlatıyorsun, kaynağı zamanla kumbaraya yatırıyorsun (odun 2.000/5.000 gibi dolar). Kumbara dolunca ${ev} evin hepsi aynı anda bir seviye atlar, hem de %10 ucuza. Aynısı Üretim Yerleri, Savaş Yerleri ve Krallık Binaları için de var. Kaynak depodan kumbaraya aktığı için depo dolmaz, üretim durmaz. Kaleyi yine sen yükseltirsin.`,
+    btn: 'Projelere bak', btn2: 'Sonra bakarım', onBtn: () => panels.open('proje') });
   saveWorld();
 }
 // Hamal Kedi tanıtımı: kale 3'e gelince bir kez
@@ -292,6 +292,15 @@ async function boot() {
   $('a-insa').onclick = () => panels.open('insa');
   $('a-kale').onclick = () => panels.open('kale');
   $('a-depo').onclick = () => panels.open('depo');
+  // v131: toplu yükseltme kısayolu: halka = süren projenin doluluğu, kırmızı nokta = yatırılabilir kaynak var ya da başlatılabilir proje
+  $('btn-proje').onclick = () => { sfx.play('pop'); panels.open('proje'); };
+  setInterval(() => { const e = game?.eco, b = $('btn-proje'); if (!e || !b) return; const P = Object.entries(e.projeler);
+    let yuzde = 0, dikkat = false, insa = false;
+    for (const [, p] of P) { if (p.until) { insa = true; continue; } const y = Object.entries(p.need).reduce((a, [k, v]) => a + Math.min(1, (p.kasa[k] || 0) / v), 0) / Object.keys(p.need).length; yuzde = Math.max(yuzde, y); if (Object.entries(p.need).some(([k, v]) => (p.kasa[k] || 0) < v && (e.res[k] || 0) >= Math.min(v - (p.kasa[k] || 0), v * .1))) dikkat = true; }
+    if (!P.length && (e.w.castle || 1) >= 2) dikkat = ['ev', 'uretim', 'savas', 'krallik'].some((c) => e.projeTeklif(c));
+    b.style.setProperty('--pj', (yuzde * 360).toFixed(0) + 'deg'); b.classList.toggle('insa', insa); b.classList.toggle('dikkat', dikkat);
+    $('proje-y').textContent = insa ? '🔨' : P.length ? `%${Math.round(yuzde * 100)}` : 'Proje';
+    b.classList.toggle('hidden', (e.w.castle || 1) < 2); }, 2000);
   $('z-in').onclick = () => game.setZoom(game.zoom / 1.25);
   $('z-out').onclick = () => game.setZoom(game.zoom * 1.25);
   $('z-kral').onclick = () => game.recenter();
