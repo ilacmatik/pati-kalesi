@@ -1607,3 +1607,12 @@ body.buyuk-yazi .bb, body.buyuk-yazi .toast, body.buyuk-yazi .banner { zoom: 1.1
 .u2-sirada em { font-style: normal; display: inline-flex; align-items: center; gap: 2px; font-weight: 800; font-size: 12.5px; padding: 1px 7px 1px 2px; border-radius: 9px; background: #fff; border: 1px solid #ecd3a0; color: #4a2c12; }
 .u2-sirada em img { width: 20px; height: 20px; object-fit: contain; }
 .tc-q { display: block; font-size: 11px; font-weight: 800; color: #c47a12; }
+
+/* v124: emir paneli: açıkken solda, küçülünce yetenek düğmelerinin solunda yuvarlak düğme */
+.komut { left: calc(env(safe-area-inset-left) + 8px) !important; transform: none !important; max-width: 210px !important; flex-direction: column !important; flex-wrap: nowrap !important; align-items: stretch !important; top: calc(env(safe-area-inset-top) + 152px) !important; }
+.komut button { text-align: left !important; }
+.komut.kucuk { top: auto !important; left: auto !important; right: calc(env(safe-area-inset-right) + 222px) !important; bottom: calc(env(safe-area-inset-bottom) + 118px) !important; width: 58px !important; height: 58px !important; padding: 0 !important; border-radius: 50% !important; justify-content: center !important; align-items: center !important; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,.45); }
+.komut.kucuk button { display: none !important; }
+.komut.kucuk b { font-size: 0 !important; width: auto !important; }
+.komut.kucuk b::before { content: '🎯'; font-size: 24px; display: block; line-height: 1; }
+.komut.kucuk b::after { content: 'Emir'; font-size: 10.5px; display: block; color: #ffe27a; margin-top: 1px; }

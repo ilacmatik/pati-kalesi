@@ -1,14 +1,14 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=123';
-import { Panels, YENILIK } from './panels.js?v=123';
-import { RAID, ENEMY, UNITS } from './data.js?v=123';
-import { castleName } from './levels.js?v=123';
-import { fmtTime } from './economy.js?v=123';
-import { Sfx } from './audio.js?v=123';
-import { Save } from './save.js?v=123';
-import { startOnline } from './online.js?v=123';
+import { Game } from './game.js?v=124';
+import { Panels, YENILIK } from './panels.js?v=124';
+import { RAID, ENEMY, UNITS } from './data.js?v=124';
+import { castleName } from './levels.js?v=124';
+import { fmtTime } from './economy.js?v=124';
+import { Sfx } from './audio.js?v=124';
+import { Save } from './save.js?v=124';
+import { startOnline } from './online.js?v=124';
 
-export const SURUM = 'v123'; window.PK_SURUM = SURUM;
+export const SURUM = 'v124'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -62,8 +62,8 @@ const ui = {
   showcase(title, list, tip) {
     const el = $('gelis'); clearTimeout(ui._gt);
     const main = list[0], rest = list.slice(1, 4);
-    el.innerHTML = `<div class="gelis-sahne">${rest.map((q, i) => `<img class="yan y${i}" src="img/g-${q.k}.webp" alt="">`).join('')}<img class="ana" src="img/g-${main.k}.webp" alt=""></div>
-      <b>${title}</b><div class="gelis-liste">${list.slice(0, 6).map((q) => `<span><img src="${ENEMY[q.k].img || `img/g-${q.k}.webp`}" alt=""><i>${q.n}</i>${ENEMY[q.k].ad}</span>`).join('')}${list.length > 6 ? `<span>+${list.length - 6} çeşit daha</span>` : ''}</div>${tip ? `<em class="gelis-ipucu"><img src="${UNITS[tip].img}" alt="">İpucu: ${UNITS[tip].ad} iyi gelir</em>` : ''}`;
+    el.innerHTML = `<div class="gelis-sahne">${rest.map((q, i) => `<img class="yan y${i}" src="img/g-${q.k}.webp?v=123" alt="">`).join('')}<img class="ana" src="img/g-${main.k}.webp?v=123" alt=""></div>
+      <b>${title}</b><div class="gelis-liste">${list.slice(0, 6).map((q) => `<span><img src="img/g-${q.k}.webp?v=123" onerror="this.src='${ENEMY[q.k].img}'" alt=""><i>${q.n}</i>${ENEMY[q.k].ad}</span>`).join('')}${list.length > 6 ? `<span>+${list.length - 6} çeşit daha</span>` : ''}</div>${tip ? `<em class="gelis-ipucu"><img src="${UNITS[tip].img}" alt="">İpucu: ${UNITS[tip].ad} iyi gelir</em>` : ''}`;
     el.classList.remove('hidden'); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
     ui._gt = setTimeout(() => el.classList.add('hidden'), 3200);
   },
@@ -76,7 +76,7 @@ const ui = {
   panel(kind, arg) { panels?.open(kind, arg); },
   miniOyun(id) { miniOyun(id); },
   // patron gelince ordu komutu: topçular ya da herkes patrona
-  komut(on, ad) { const el = $('komut'); el.classList.toggle('hidden', !on); if (on) { $('komut-ad').textContent = `🎯 ${ad} geldi! Emir ver:`; el.querySelectorAll('button').forEach((b) => b.classList.toggle('secili', (b.dataset.emir || '') === (game.emir || ''))); } },
+  komut(on, ad) { const el = $('komut'); el.classList.toggle('hidden', !on); if (!on) el.dataset.ad = ''; if (on && ad && el.dataset.ad !== ad) { el.dataset.ad = ad; el.classList.remove('kucuk'); } if (on) { $('komut-ad').textContent = `🎯 ${ad} geldi! Emir ver:`; el.querySelectorAll('button').forEach((b) => b.classList.toggle('secili', (b.dataset.emir || '') === (game.emir || ''))); } },
   // krallık kaydı (telefona + buluta). Oyun hiç baştan başlamaz.
   save() { saveWorld(); },
 };
@@ -278,7 +278,9 @@ async function boot() {
   $('z-out').onclick = () => game.setZoom(game.zoom * 1.25);
   $('z-kral').onclick = () => game.recenter();
   $('btn-aile').onclick = () => panels.open('aile');
-  $('komut').onclick = (ev) => { const b = ev.target.closest('button'); if (!b) return; game.emir = b.dataset.emir || null; $('komut').querySelectorAll('button').forEach((x) => x.classList.toggle('secili', x === b)); sfx.play('pop'); };
+  // v124: emir verince küçülüp yetenek düğmelerinin yanına iner; küçük düğmeye basınca solda yeniden açılır
+  $('komut').onclick = (ev) => { const el = $('komut'); if (el.classList.contains('kucuk')) { el.classList.remove('kucuk'); sfx.play('pop'); return; }
+    const b = ev.target.closest('button'); if (!b) { el.classList.add('kucuk'); return; } game.emir = b.dataset.emir || null; el.querySelectorAll('button').forEach((x) => x.classList.toggle('secili', x === b)); el.classList.add('kucuk'); sfx.play('pop'); };
   $('seviye').onclick = () => panels.open('karakter', 'kral');
   $('gorev').onclick = () => game.questTap();
   $('btn-gunluk').onclick = () => panels.open('gunluk');

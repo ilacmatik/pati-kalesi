@@ -1,20 +1,22 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES } from './economy.js?v=123';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=123';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=123';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=123';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=123';
-import { YETENEK } from './savas2.js?v=123';
-import { KONULAR, panelKonu } from './kilavuz.js?v=123';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=123';
-import { Save } from './save.js?v=123';
-import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=123';
-import { fmtTime } from './economy.js?v=123';
+import { newWorld, CITY_HEROES } from './economy.js?v=124';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=124';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=124';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=124';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=124';
+import { YETENEK } from './savas2.js?v=124';
+import { KONULAR, panelKonu } from './kilavuz.js?v=124';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=124';
+import { Save } from './save.js?v=124';
+import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=124';
+import { fmtTime } from './economy.js?v=124';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
-export const YENILIK = { id: 'v123', list: [
+export const YENILIK = { id: 'v124', list: [
+  ['🎯', 'Emir paneli küçülüyor', 'Savaşta emir verince panel küçülüp yetenek düğmelerinin yanında yuvarlak bir "Emir" düğmesi olur. Ona basınca solda yeniden açılır; ekranın ortasını kapatmaz.'],
+  ['🐭', 'Saldırı ekranında yeni resimler', '"Düşmanlar geliyor" ekranındaki tilki, kaplumbağa, fare ve diğer düşmanlar artık yeni çizimleriyle çıkıyor.'],
   ['⏳', 'Üretim sırası sade', 'Sıra artık kaydırılan kutular değil: bölmeli bir çubuk (9/9 gibi), şu an pişen ürün ve kalan süresi, sıradakilerin toplu sayısı (Un ×8). Tarif kartında da "sırada 3" yazar.'],
   ['🛠', 'Üretim ve pazar düzeldi', 'Üretim binalarında ve pazarda bozulan görünüm düzeltildi: hazır ürün resmi küçük, tarif kartları ve takas satırları düzgün.'],
   ['🚪', 'Giriş tek dokunuş', 'Oyunu açınca "Krallığa gir" bir kez yeter. Yeni sürüm varsa, giriş düğmesine basmadan önce sayfa kendini yeniler; oyun içindeyken gelirse sayfa yenilenmez, sadece "Yeni sürüm hazır" düğmesi çıkar.'],
