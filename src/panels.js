@@ -1,21 +1,22 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=140';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=140';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=140';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=140';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=140';
-import { YETENEK } from './savas2.js?v=140';
-import { MUSTERI, KAT, katOfRes, CARSI_SV_ACIK } from './carsi.js?v=140';
-import { KONULAR, panelKonu } from './kilavuz.js?v=140';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=140';
-import { Save } from './save.js?v=140';
-import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=140';
-import { fmtTime } from './economy.js?v=140';
+import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=141';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=141';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=141';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=141';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=141';
+import { YETENEK } from './savas2.js?v=141';
+import { MUSTERI, KAT, katOfRes, CARSI_SV_ACIK } from './carsi.js?v=141';
+import { KONULAR, panelKonu } from './kilavuz.js?v=141';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=141';
+import { Save } from './save.js?v=141';
+import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=141';
+import { fmtTime } from './economy.js?v=141';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
-export const YENILIK = { id: 'v140', list: [
+export const YENILIK = { id: 'v141', list: [
+  ['⚡', 'Takas hızlandı', 'Takas sayfası artık çok daha hızlı; her kategoride depoda en çok olan ürün en üstte.', 'bina:pazar'],
   ['⚖️', 'Hızlı al-sat', 'Takasta seri alıp satarken her tıkta bildirim çıkmıyor, donma bitti. Çarşıya dokununca önce çarşı sayfası açılır; içine girmek için üstteki "Çarşının içine gir" düğmesine bas.', 'bina:pazar'],
   ['🛠', 'Çarşı düzeltmeleri', 'Çarşıda kartlar ve Raflar / Köye dön düğmeleri artık çalışıyor; kart üste taşındı, joystick ile çakışmıyor. Ortada Pati Kalesi logosu açıkta, iki küçük çeşme yanlara alındı. Kediler saksılara takılmıyor.', 'bina:pazar'],
   ['🏪', 'Çarşının içine gir!', 'Çarşıya dokununca artık içine giriyorsun: kral iki muhafızıyla yürüyerek gezer. Her üretim yerinin bir dükkânı var, balıkçı gölün başında, at arabaları Kervan Durağı\'nda, takas Takas Borsası\'nda. Dükkânın önüne gel, kartı açılsın; Üretim ve Rafa koy çarşının içinde açılır. Köye "Köye dön" ile dönersin.', 'bina:pazar'],
@@ -575,18 +576,19 @@ export class Panels {
       h += `<div class="pz-alt"><button class="${alt === 'takas' ? 'secili' : ''}" data-act="pz-alt" data-arg="takas">⚖️ Takas</button><button class="${alt === 'araba' ? 'secili' : ''}" data-act="pz-alt" data-arg="araba">🐴 At arabası${b.cart ? ' · yolda' : ''}</button></div>`;
       const tkKatOf = (k) => ['odun', 'tas', 'demir'].includes(k) ? 'yapi' : katOfRes(k);
       const TK = { firsat: { ad: 'Fırsat', ikon: '🔥' }, yapi: { ad: 'Yapı', ikon: '🪵' }, ...KAT };
-      const firsat = (k) => { const p = e.mkt(k, now); return p.fx > 1 || p.gf >= 1.12 || p.gf <= .88; };
-      const tumu = TRADE.filter((k) => !GOODS.includes(k) || e.goodsKnown().includes(k));
-      const say = (c) => tumu.filter((k) => c === 'firsat' ? firsat(k) : tkKatOf(k) === c).length;
-      let tk = this.tkKat || (say('firsat') ? 'firsat' : 'yapi'); if (!say(tk)) tk = 'yapi';
-      const tkListe = tumu.filter((k) => tk === 'firsat' ? firsat(k) : tkKatOf(k) === tk);
+      const tumu = TRADE.filter((k) => !GOODS.includes(k) || e.goodsKnown().includes(k)), MK = {}; for (const k of tumu) MK[k] = e.mkt(k, now); // fiyat bir kez hesaplanır
+      const firsat = (k) => { const p = MK[k]; return p.fx > 1 || p.gf >= 1.12 || p.gf <= .88; };
+      const KS = {}; for (const k of tumu) KS[k] = k === 'firsat' ? 0 : tkKatOf(k);
+      const say = (c) => tumu.filter((k) => c === 'firsat' ? firsat(k) : KS[k] === c).length;
+      let tk = this.tkKat || 'yapi'; if (!say(tk)) tk = 'yapi';
+      const tkListe = tumu.filter((k) => tk === 'firsat' ? firsat(k) : KS[k] === tk).sort((a, b) => (e.res[b] || 0) - (e.res[a] || 0)); // en çok olan üstte
       const tkKatBar = `<div class="kat tk-kat">${Object.entries(TK).filter(([c]) => say(c)).map(([c, K]) => `<button class="${c === tk ? 'secili' : ''}" data-act="tk-kat" data-arg="${c}">${K.ikon} ${K.ad} <small>${say(c)}</small></button>`).join('')}</div>`;
       if (alt === 'takas') h += `<div class="sec"><b>⚖️ Takas</b>
         <small><b style="color:#2d7a1f">▲</b> bugün pahalı, sat · <b style="color:#b3361f">▼</b> bugün ucuz, al.${e.mevsim(now).id === 'sonbahar' ? ' 🍂 Sonbahar: satışlar %10 kârlı.' : ''}${e.festival(now) ? ' 🎪 Festival: satışlar %20 kârlı.' : ''}</small>
         <div class="miktar"><span>Miktar</span>${chip(10, '10')}${chip(50, '50')}${chip(100, '100')}${chip(-1, 'Hepsi')}
           <input id="mq-in" type="number" inputmode="numeric" min="10" step="10" placeholder="Yaz" value="${q > 0 && ![10, 50, 100].includes(q) ? q : ''}" aria-label="Elle miktar"></div>
         ${tkKatBar}
-        <div class="takas">${tkListe.map((k) => { const p = e.mkt(k, now);
+        <div class="takas">${tkListe.map((k) => { const p = MK[k];
           const ok2 = (p.fx > 1 ? '<i class="iyi">🎪</i>' : '') + (p.gf >= 1.12 ? `<i class="gf yuk">▲%${Math.round((p.gf - 1) * 100)}</i>` : p.gf <= .88 ? `<i class="gf dus">▼%${Math.round((1 - p.gf) * 100)}</i>` : '') + (p.m > 1.05 ? '<i class="kotu">▲</i>' : p.m < .95 ? '<i class="iyi">▼</i>' : '');
           const ns = q < 0 ? e.tradeMax(k, false, now) : Math.min(q, e.tradeMax(k, false, now)), nb = q < 0 ? e.tradeMax(k, true, now) : Math.min(q, e.tradeMax(k, true, now));
           const qs = e.quote(k, false, ns, now), qb = e.quote(k, true, nb, now);
