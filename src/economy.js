@@ -1,13 +1,13 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=139';
-import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=139';
-import { Extras } from './extras.js?v=139';
-import { Yenilik } from './yenilik.js?v=139';
-import { Ekonomi2 } from './ekonomi2.js?v=139';
-import { Carsi } from './carsi.js?v=139';
-import { Sezon } from './sezon.js?v=139';
-import { Binalar2 } from './binalar2.js?v=139';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=140';
+import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=140';
+import { Extras } from './extras.js?v=140';
+import { Yenilik } from './yenilik.js?v=140';
+import { Ekonomi2 } from './ekonomi2.js?v=140';
+import { Carsi } from './carsi.js?v=140';
+import { Sezon } from './sezon.js?v=140';
+import { Binalar2 } from './binalar2.js?v=140';
 
 const STAR_NEED_1 = 10;
 const OFFLINE_MAX = 8 * 3600e3;

@@ -1,21 +1,22 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=139';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=139';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=139';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=139';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=139';
-import { YETENEK } from './savas2.js?v=139';
-import { MUSTERI, KAT, katOfRes, CARSI_SV_ACIK } from './carsi.js?v=139';
-import { KONULAR, panelKonu } from './kilavuz.js?v=139';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=139';
-import { Save } from './save.js?v=139';
-import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=139';
-import { fmtTime } from './economy.js?v=139';
+import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=140';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=140';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=140';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=140';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=140';
+import { YETENEK } from './savas2.js?v=140';
+import { MUSTERI, KAT, katOfRes, CARSI_SV_ACIK } from './carsi.js?v=140';
+import { KONULAR, panelKonu } from './kilavuz.js?v=140';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=140';
+import { Save } from './save.js?v=140';
+import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=140';
+import { fmtTime } from './economy.js?v=140';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
-export const YENILIK = { id: 'v139', list: [
+export const YENILIK = { id: 'v140', list: [
+  ['⚖️', 'Hızlı al-sat', 'Takasta seri alıp satarken her tıkta bildirim çıkmıyor, donma bitti. Çarşıya dokununca önce çarşı sayfası açılır; içine girmek için üstteki "Çarşının içine gir" düğmesine bas.', 'bina:pazar'],
   ['🛠', 'Çarşı düzeltmeleri', 'Çarşıda kartlar ve Raflar / Köye dön düğmeleri artık çalışıyor; kart üste taşındı, joystick ile çakışmıyor. Ortada Pati Kalesi logosu açıkta, iki küçük çeşme yanlara alındı. Kediler saksılara takılmıyor.', 'bina:pazar'],
   ['🏪', 'Çarşının içine gir!', 'Çarşıya dokununca artık içine giriyorsun: kral iki muhafızıyla yürüyerek gezer. Her üretim yerinin bir dükkânı var, balıkçı gölün başında, at arabaları Kervan Durağı\'nda, takas Takas Borsası\'nda. Dükkânın önüne gel, kartı açılsın; Üretim ve Rafa koy çarşının içinde açılır. Köye "Köye dön" ile dönersin.', 'bina:pazar'],
   ['📱', 'iPhone ana ekran düzeltmesi', 'Ana ekrana eklenen oyunda üstte ve altta görünen bulanıklık ve alttaki yeşil boşluk giderildi.'],
@@ -183,7 +184,7 @@ export class Panels {
     setInterval(() => { if (this.cur && !this._typing && !this.el.classList.contains('hidden')) this.render(); }, 500);
   }
   get eco() { return this.g.eco; }
-  open(kind, arg, back) { if (kind === 'bina' && !this._avmGec && !this.g.avm?.acik && this.g.eco?.w.bld.find((b) => b.id === arg)?.t === 'pazar') { this.g.avm.ac(); return; } if (kind === 'aile') this._aile = null; if (kind === 'siralama' && arg) this.siraTab = arg; if (kind === 'duello') this._duelSonuc = null; if (!back) { if (this.cur && this.cur.kind !== kind) (this.stack ??= []).push(this.cur); else if (!this.cur) this.stack = []; } if (kind === 'siralama' && !back) this._board = null; if (kind === 'insa') { this.insaTab = arg === 'yuksel' ? 'yuksel' : 'yeni'; this.insaKat = arg && arg !== 'yuksel' ? katOf(arg) || null : null; } this.cur = { kind, arg }; document.body.classList.add('panel-acik'); this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.body.scrollTop = 0; this.render(); this.sfx.play('pop');
+  open(kind, arg, back) { if (kind === 'aile') this._aile = null; if (kind === 'siralama' && arg) this.siraTab = arg; if (kind === 'duello') this._duelSonuc = null; if (!back) { if (this.cur && this.cur.kind !== kind) (this.stack ??= []).push(this.cur); else if (!this.cur) this.stack = []; } if (kind === 'siralama' && !back) this._board = null; if (kind === 'insa') { this.insaTab = arg === 'yuksel' ? 'yuksel' : 'yeni'; this.insaKat = arg && arg !== 'yuksel' ? katOf(arg) || null : null; } this.cur = { kind, arg }; document.body.classList.add('panel-acik'); this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.body.scrollTop = 0; this.render(); this.sfx.play('pop');
     if (kind === 'insa' && arg) setTimeout(() => document.getElementById('ins-' + arg)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 280); }
   back() { const p = this.stack?.pop(); if (p) this.open(p.kind, p.arg, true); else this.close(); }
   close() { this.cur = null; this.stack = []; document.body.classList.remove('panel-acik'); this.el.classList.add('hidden'); }
@@ -560,6 +561,7 @@ export class Panels {
     }
     // v134: Büyük Çarşı sekmeleri
     if (d.market && !b.until && b.lv > 0) { const T = this.pzTab || 'dukkan';
+      if (!this.g.avm?.acik) h += `<button class="btn avm-gir" data-act="avm-gir">🏪 Çarşının içine gir <small>kralla dükkân dükkân gez</small></button>`;
       h += `<div class="sekme pz-sekme">${[['dukkan', '🏪 Dükkân'], ['talep', '📈 Ne aranıyor'], ['pazar', '⚖ Takas ve araba']].map(([k, t]) => `<button class="${T === k ? 'secili' : ''}" data-act="pz-tab" data-arg="${k}">${t}</button>`).join('')}</div>`;
       if (T === 'dukkan') h += this.vDukkan(b); else if (T === 'talep') h += this.vTalep(); }
     if (d.market && (this.pzTab || 'dukkan') === 'pazar') {
@@ -1472,7 +1474,7 @@ export class Panels {
     else if (a === 'hasat') e.harvest(e.byId(+arg), now);
     else if (a === 'ek') { const [id, k] = arg.split(':'); const b = e.byId(+id); if (!b.crop || e.cropReady(b, now) || confirm('Ekili ürün sökülsün mü?')) { if (b.crop && e.cropReady(b, now)) e.harvest(b, now); e.plant(b, k, now); this.sfx.play('drop'); } }
     else if (a === 'yap') { const [id, k, n] = arg.split(':'); let ok = 0; for (let i = 0; i < (+n || 1); i++) { if (!e.craft(e.byId(+id), k, now).ok) break; ok++; } if (ok) this.sfx.play('drop'); }
-    else if (a === 'al' || a === 'sat') { const [k, n] = arg.split(':'); const r = e.tradeN(k, a === 'al', +n, now); if (r.ok) { this.sfx.play('coin'); g.hud(true); g.ui.toast(`${a === 'al' ? 'Alındı' : 'Satıldı'}: ${r.n} ${RES[k].ad.toLowerCase()}`, `${a === 'al' ? '−' : '+'}${r.money} konserve${r.short ? ' · kalanına yetmedi' : ''}`, RES[k].img); } else g.ui.toast(r.why, '', RES[k].img); }
+    else if (a === 'al' || a === 'sat') { const [k, n] = arg.split(':'); const r = e.tradeN(k, a === 'al', +n, now); if (r.ok) { this.sfx.play('coin'); g.hud(true); if (r.short) g.ui.toast('Kalanına yetmedi', `${r.n} ${RES[k].ad.toLowerCase()} işlendi`, RES[k].img); } else g.ui.toast(r.why, '', RES[k].img); } // seri al-sat: her tıkta bildirim yok (donma yapıyordu)
     else if (a === 'sip-ver') { const r = e.deliver(+arg, now); if (r.ok) { this.sfx.play('levelup'); const C = CUSTOMERS.find((c) => c.id === r.o.c); g.flyIcons('konserve', g.king.pos.clone().setY(1.5), r.o.r.konserve); g.ui.toast(`${C?.ad || 'Müşteri'} çok mutlu!`, `+${r.o.r.konserve} konserve, +${r.o.xp} XP${r.got ? ' · Sürpriz: ' + this.odulYazi(r.got) : ''}`, C?.img); g.handleEvents(); g.hud(true); g.ui.save?.(); } }
     else if (a === 'mektup') { const r = e.deliverLetter(now); if (r.ok) { this.sfx.play('win'); g.ui.toast('Saray çok memnun!', `+${r.L.r.konserve} konserve, 2 anahtar, 4 parça, 1 sa hızlandırma`, 'img/z-posta.jpg'); g.hud(true); g.ui.save?.(); } else g.ui.toast(r.why); }
     else if (a === 'sip-sil') { e.trashOrder(+arg, now); this.sfx.play('drop'); }
@@ -1617,6 +1619,7 @@ export class Panels {
     else if (a === 'pj-baslat') { const r = e.projeBaslat(arg, now); if (!r.ok) g.ui.toast(r.why); else { this.sfx.play('drop'); const y = e.projeYatir(arg, now); g.ui.toast(`${PROJELER[arg].ikon} ${PROJELER[arg].ad} projesi başladı`, 'Depodaki kaynak kumbaraya yatırıldı. Eksikleri biriktikçe yatır.', PROJELER[arg].img); g.hud(true); g.ui.save?.(); } }
     else if (a === 'pj-yatir') { const r = e.projeYatir(arg, now); if (!r.ok) g.ui.toast(r.why); else { this.sfx.play('coin'); if (r.doldu) g.ui.toast('🏗 Kumbara doldu!', `${PROJELER[arg].ad}: hepsi birlikte yükseliyor`, PROJELER[arg].img); g.hud(true); g.ui.save?.(); } }
     else if (a === 'pj-iptal') { const r = e.projeIptal(arg); if (!r.ok) g.ui.toast(r.why); else { this.sfx.play('drop'); g.ui.toast('Proje iptal edildi', 'Kumbaradaki kaynaklar depoya döndü', PROJELER[arg].img); g.hud(true); g.ui.save?.(); } }
+    else if (a === 'avm-gir') { this.close(); g.avm.ac(); return; }
     else if (a === 'pz-alt') { this.pzAlt = arg; }
     else if (a === 'tk-kat') { this.tkKat = arg; }
     else if (a === 'yk-kat') { this.ykKat = arg; }
