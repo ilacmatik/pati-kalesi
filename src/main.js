@@ -1,14 +1,14 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=138';
-import { Panels, YENILIK } from './panels.js?v=138';
-import { RAID, ENEMY, UNITS, RES } from './data.js?v=138';
-import { castleName } from './levels.js?v=138';
-import { fmtTime } from './economy.js?v=138';
-import { Sfx } from './audio.js?v=138';
-import { Save } from './save.js?v=138';
-import { startOnline } from './online.js?v=138';
+import { Game } from './game.js?v=139';
+import { Panels, YENILIK } from './panels.js?v=139';
+import { RAID, ENEMY, UNITS, RES } from './data.js?v=139';
+import { castleName } from './levels.js?v=139';
+import { fmtTime } from './economy.js?v=139';
+import { Sfx } from './audio.js?v=139';
+import { Save } from './save.js?v=139';
+import { startOnline } from './online.js?v=139';
 
-export const SURUM = 'v138'; window.PK_SURUM = SURUM;
+export const SURUM = 'v139'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -289,7 +289,7 @@ $('btn-yukle').onclick = async () => {
 async function boot() {
   await load();
   game = new Game($('c'), sfx, ui);
-  panels = new Panels(game, sfx); window.__panels = panels;
+  panels = new Panels(game, sfx); window.__panels = panels; game.panels = panels;
   $('a-insa').onclick = () => panels.open('insa');
   $('a-kale').onclick = () => panels.open('kale');
   $('a-depo').onclick = () => panels.open('depo');

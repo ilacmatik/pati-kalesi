@@ -1,10 +1,10 @@
 // v138: Büyük Çarşı'nın içi — köyden ayrı, kralın muhafızlarıyla yürüyerek gezdiği kapalı çarşı.
 // Her üretim yeri bir dükkân; dükkânın önüne gelince kartı açılır, sayfalar çarşının içinde açılır.
 import * as THREE from 'three';
-import { buildingMesh } from './buildings3d.js?v=138';
-import { buildCat, buildKing, buildKitten } from './models.js?v=138';
-import { buildSoldier } from './army.js?v=138';
-import { B as BINA } from './data.js?v=138';
+import { buildingMesh } from './buildings3d.js?v=139';
+import { buildCat, buildKing, buildKitten } from './models.js?v=139';
+import { buildSoldier } from './army.js?v=139';
+import { B as BINA, RES } from './data.js?v=139';
 
 const X = 20, Z = 14;
 // [tür, ad, renk, mallar] — kuzey, doğu, batı, güney sıraları
@@ -125,26 +125,27 @@ export class Avm {
 
   orta() {
     const { add } = this;
-    // çeşme
-    this.cyl(2.1, 2.25, .55, 0xcfc4b0, 0, .28, 0, 32); this.su = this.cyl(1.85, 1.85, .1, new THREE.MeshStandardMaterial({ color: 0x5fb6d8, emissive: 0x153a5a, roughness: .2 }), 0, .55, 0, 32);
-    this.cyl(.22, .3, 1.5, 0xcfc4b0, 0, 1.1, 0); this.cyl(.9, .5, .25, 0xcfc4b0, 0, 1.85, 0, 24); this.cyl(.8, .8, .06, new THREE.MeshStandardMaterial({ color: 0x8fd3ef, emissive: 0x204060 }), 0, 1.96, 0, 24);
-    this.cyl(.12, .16, .7, 0xcfc4b0, 0, 2.3, 0); this.top(.22, 0xf2c14e, 0, 2.7, 0);
-    for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; add(new THREE.CircleGeometry(.3, 10), 0x6fbf4a, Math.cos(a) * 1.3, .61, Math.sin(a) * 1.3).rotation.x = -Math.PI / 2; }
+    // iki küçük çeşme (ortadaki logo açık kalsın)
+    const cesme = (x, z) => { this.cyl(1.2, 1.3, .45, 0xcfc4b0, x, .22, z, 28); const su = this.cyl(1.02, 1.02, .08, new THREE.MeshStandardMaterial({ color: 0x5fb6d8, emissive: 0x153a5a, roughness: .2 }), x, .46, z, 28);
+      this.cyl(.14, .2, 1, x === 0 ? 0 : 0xcfc4b0, x, .85, z, 10); this.cyl(.5, .3, .16, 0xcfc4b0, x, 1.38, z, 18); this.top(.14, 0xf2c14e, x, 1.6, z);
+      for (let i = 0; i < 3; i++) { const a = i * 2.1; add(new THREE.CircleGeometry(.2, 8), 0x6fbf4a, x + Math.cos(a) * .7, .51, z + Math.sin(a) * .7).rotation.x = -Math.PI / 2; } return su; };
+    this.sular = [cesme(-9.5, 1.5), cesme(9, 4.6)];
     // banklar ve oturan vatandaşlar
     const bank = (x, z, ry) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; this.sc.add(g);
       this.rbox(2.2, .14, .7, .05, 0x9c6a3c, 0, .48, 0, g); this.rbox(2.2, .55, .12, .05, 0x9c6a3c, 0, .85, -.32, g); for (const sx of [-.95, .95]) this.rbox(.12, .5, .6, .03, 0x3a2a1a, sx, .24, 0, g);
       this.rbox(1.9, .1, .55, .05, 0xb8342a, 0, .58, 0, g); return g; };
     this.oturan = [];
-    [[0, -3.7, 0], [3.7, 0, -Math.PI / 2], [-3.7, 0, Math.PI / 2]].forEach(([x, z, ry], i) => { const g = bank(x, z, ry);
+    [[-9.5, -1.2, 0], [-9.5, 4.2, Math.PI], [11.6, 4.6, -Math.PI / 2]].forEach(([x, z, ry], i) => { const g = bank(x, z, ry);
       for (const s of [-1, 1]) { const [fur, furD] = RENK[(i * 2 + (s > 0)) % 8], c = buildCat({ fur, furD, stripes: s < 0 }); c.root.position.set(s * .5, .32, .05); g.add(c.root); c.legs.forEach((l) => { l.rotation.x = -1.3; }); this.oturan.push(c); } });
     // saksılar
     const saksi = (x, z, s = 1) => { this.cyl(.55 * s, .42 * s, .7 * s, 0xc86a3a, x, .35 * s, z, 12); this.top(.62 * s, 0x4a9a3a, x, 1.05 * s, z); this.top(.42 * s, 0x5aae45, x + .25 * s, 1.4 * s, z + .1); this.top(.12 * s, 0xff9fc0, x - .3 * s, 1.35 * s, z + .3 * s); };
-    for (const [x, z, s] of [[-6.5, -4.5, 1], [6.5, -4.5, 1], [-6.5, 4.5, 1], [9.8, 3, .9], [-9.5, -1, .8], [3.8, 11.6, .7], [8.2, 11.6, .7]]) saksi(x, z, s);
-    this.engel = [{ x: 0, z: 0, r: 2.5 }, { x: 0, z: -3.7, r: 1.2 }, { x: 3.7, z: 0, r: 1.2 }, { x: -3.7, z: 0, r: 1.2 }, { x: -6.5, z: -4.5, r: .7 }, { x: 6.5, z: -4.5, r: .7 }, { x: -6.5, z: 4.5, r: .7 }, { x: 9.8, z: 3, r: .7 }, { x: -9.5, z: -1, r: .6 }, { x: 5, z: -3.2, r: 1 }, { x: 10.5, z: -1, r: 1.8 }];
+    const SK = [[-6.8, -6.2, .9], [6.8, -6.2, .9], [-6.4, 6.7, .9], [12.6, 7.2, .8], [3.8, 11.6, .7], [8.2, 11.6, .7]];
+    for (const [x, z, s] of SK) saksi(x, z, s);
+    this.engel = [{ x: -9.5, z: 1.5, r: 1.4 }, { x: 9, z: 4.6, r: 1.4 }, { x: -9.5, z: -1.2, r: 1.1 }, { x: -9.5, z: 4.2, r: 1.1 }, { x: 11.6, z: 4.6, r: 1.1 }, ...SK.map(([x, z, s]) => ({ x, z, r: .6 * s })), { x: 0, z: -6.9, r: 1 }, { x: 10.5, z: -1, r: 1.8 }];
     // vitrin: günün yıldızı
-    this.rbox(1.5, .8, 1.5, .08, 0xb8862a, 5, .4, -3.2); const cam = add(new THREE.BoxGeometry(1.25, 1.1, 1.25), new THREE.MeshStandardMaterial({ color: 0xe0f4ff, transparent: true, opacity: .3, roughness: .05 }), 5, 1.35, -3.2); cam.castShadow = false;
-    this.cyl(.36, .4, .38, 0xfff0e0, 5, 1, -3.2); this.cyl(.26, .3, .26, 0xffc0d0, 5, 1.32, -3.2);
-    this.D.push({ t: 'vitrin', ad: 'Günün Yıldızı', renk: 0xb8862a, x: 5, z: -1.9, sp: null });
+    this.rbox(1.5, .8, 1.5, .08, 0xb8862a, 0, .4, -6.9); const cam = add(new THREE.BoxGeometry(1.25, 1.1, 1.25), new THREE.MeshStandardMaterial({ color: 0xe0f4ff, transparent: true, opacity: .3, roughness: .05 }), 0, 1.35, -6.9); cam.castShadow = false;
+    this.cyl(.36, .4, .38, 0xfff0e0, 0, 1, -6.9); this.cyl(.26, .3, .26, 0xffc0d0, 0, 1.32, -6.9);
+    this.D.push({ t: 'vitrin', ad: 'Günün Yıldızı', renk: 0xb8862a, x: 0, z: -5.6, sp: null });
     // takas borsası
     { const g = new THREE.Group(); g.position.set(10.5, 0, -1); this.sc.add(g); this.rbox(3.4, .95, 1.4, .12, 0x8a5a35, 0, .48, 0, g); this.rbox(3.6, .12, 1.6, .05, 0xf2c14e, 0, 1, 0, g);
       this.cyl(.06, .08, 1.6, 0xb8862a, 0, 1.8, 0, 8, g); add(new THREE.BoxGeometry(2, .07, .07), 0xb8862a, 0, 2.6, 0, g); for (const sx of [-.95, .95]) this.cyl(.35, .25, .06, 0xb8862a, sx, 2.05, 0, 14, g);
@@ -168,8 +169,8 @@ export class Avm {
     this.halka = this.add(new THREE.RingGeometry(.62, .8, 32), new THREE.MeshBasicMaterial({ color: 0xffd23c }), 0, .06, 0); this.halka.rotation.x = -Math.PI / 2; this.halka.castShadow = false;
     this.muh = [-1, 1].map((s) => { const m = buildSoldier('kalkanli'); m.root.scale.setScalar(1.1); this.sc.add(m.root); m.s = s; m.walk = m.walk || 0; return m; });
     // yavrular
-    this.yavru = [[-3.5, 5.6, .6], [-2.4, 6.4, 2.6], [-4.2, 6.7, -1.2], [2.6, -6.4, 1.2]].map(([x, z, ry], i) => { const k = buildKitten(i); k.root.position.set(x, 0, z); k.root.rotation.y = ry; this.sc.add(k.root); k.walk = 0; return k; });
-    this.top(.22, 0xff6a9a, -3.3, .22, 6.5); this.top(.2, 0x6ad0ff, 2.1, .2, -6.9);
+    this.yavru = [[-4.2, 7.2, .6], [-3.1, 7.6, 2.6], [-12.4, -2.6, -1.2], [5.2, -6.6, 1.2]].map(([x, z, ry], i) => { const k = buildKitten(i); k.root.position.set(x, 0, z); k.root.rotation.y = ry; this.sc.add(k.root); k.walk = 0; return k; });
+    this.top(.22, 0xff6a9a, -3.6, .22, 7.4); this.top(.2, 0x6ad0ff, 4.6, .2, -6.9);
     // gezen müşteriler
     this.gezen = Array.from({ length: 12 }, (_, i) => { const [fur, furD] = RENK[i % 8], c = buildCat({ fur, furD, stripes: i % 2 === 0 }); this.sc.add(c.root); c.walk = 0;
       if (i % 2 === 0) { const p = new THREE.Mesh(new THREE.BoxGeometry(.26, .3, .12), L([0xd9343c, 0x3a8ee0, 0xf2c14e][i % 3])); p.position.set(.3, .45, .1); c.root.add(p); }
@@ -224,7 +225,7 @@ export class Avm {
     let alt = '', btn = '';
     if (d.t === 'kervan') { alt = 'Fazla ürününü at arabasıyla uzak pazara gönder'; btn = `<button data-a="araba">🐴 Arabalar</button><button class="y" data-a="takas">⚖️ Takas</button>`; }
     else if (d.t === 'takas') { alt = 'Bugünün fiyatlarıyla al, sat'; btn = `<button data-a="takas">⚖️ Takas yap</button><button class="y" data-a="talep">📈 Ne aranıyor?</button>`; }
-    else if (d.t === 'vitrin') { const k = e.featured?.(Date.now()); alt = k ? `Bugün ${k} ×1,6 fiyatla satılıyor` : 'Günün yıldızı ürünü'; btn = `<button data-a="satis">📋 Raflar</button><button class="y" data-a="talep">📈 Ne aranıyor?</button>`; }
+    else if (d.t === 'vitrin') { const k = e.featured?.(Date.now()); alt = k ? `Bugün ${RES[k]?.ad || k} ×1,6 fiyatla satılıyor` : 'Günün yıldızı ürünü'; btn = `<button data-a="satis">📋 Raflar</button><button class="y" data-a="talep">📈 Ne aranıyor?</button>`; }
     else if (!d.var) { alt = 'Köyde henüz kurulmadı, dükkânı kapalı'; btn = `<button class="y" data-a="kur" data-v="${d.t}">🏗 Köyde kur</button>`; }
     else { const b = e.done(d.t)[0]; alt = `Seviye ${b?.lv || 1} · ürünleri çarşıda satılır`; btn = `<button class="y" data-a="uret" data-v="${d.t}">🔨 Üretim</button><button data-a="satis">📦 Rafa koy</button>`; }
     this.$kart.innerHTML = `<img src="img/b-${img}.jpg" alt=""><div><b>${d.ad}</b><small>${alt}</small></div><div class="avm-btn">${btn}</div>`;
@@ -246,15 +247,17 @@ export class Avm {
     const ry = K.root.rotation.y, fx = Math.sin(ry), fz = Math.cos(ry);
     for (const m of this.muh) { const P = m.root.position, tx = R.x - fx * 1.35 + fz * m.s * .95, tz = R.z - fz * 1.35 - fx * m.s * .95, ddx = tx - P.x, ddz = tz - P.z, d = Math.hypot(ddx, ddz);
       const sp = d > .15 ? Math.min(6, d * 3.2) : 0; if (sp) { P.x += ddx / d * sp * dt; P.z += ddz / d * sp * dt; m.root.rotation.y = Math.atan2(ddx, ddz); } else m.root.rotation.y = THREE.MathUtils.damp(m.root.rotation.y, ry, 6, dt);
-      this.carp(P, .35); g.animCat(m, dt, sp / 5); }
+      this.carp(P, .35, true); g.animCat(m, dt, sp / 5); }
     // müşteriler dükkândan dükkâna gezer
     for (const c of this.gezen) { const P = c.root.position;
       if (!c.hedef) { if ((c.bekle -= dt) > 0) { g.animCat(c, dt, 0); continue; } const d = this.D[(Math.random() * this.D.length) | 0]; c.hedef = { x: d.x * .92 + (Math.random() - .5), z: d.z * .92 + (Math.random() - .5) }; }
       const ddx = c.hedef.x - P.x, ddz = c.hedef.z - P.z, d = Math.hypot(ddx, ddz);
       if (d < .3) { c.hedef = null; c.bekle = 1.5 + Math.random() * 3; continue; }
-      P.x += ddx / d * 1.3 * dt; P.z += ddz / d * 1.3 * dt; this.carp(P, .3); c.root.rotation.y = Math.atan2(ddx, ddz); g.animCat(c, dt, .3); }
+      const ox = P.x, oz = P.z; P.x += ddx / d * 1.3 * dt; P.z += ddz / d * 1.3 * dt; this.carp(P, .3);
+      if (Math.hypot(P.x - ox, P.z - oz) < .5 * 1.3 * dt) { if ((c.takil = (c.takil || 0) + dt) > .4) { c.takil = 0; c.hedef = null; c.bekle = .3; } } else c.takil = 0;
+      c.root.rotation.y = Math.atan2(ddx, ddz); g.animCat(c, dt, .3); }
     for (const k of this.yavru) { k.root.rotation.y += dt * .6; g.animCat(k, dt, .05); }
-    this.su.rotation.y += dt * .3;
+    this.sular.forEach((u) => { u.rotation.y += dt * .3; });
     // en yakın dükkân
     let en = null, ed = 2.6; for (const d of this.D) { const dd = Math.hypot(d.x - R.x, d.z - R.z); if (dd < ed) { ed = dd; en = d; } }
     if (!g.panels?.cur) this.kart(en);
@@ -266,8 +269,8 @@ export class Avm {
     const r = g.renderer; if (++this._sf > 20) { this._sf = 0; r.shadowMap.needsUpdate = true; }
     r.render(this.sc, this.cam);
   }
-  carp(P, rr) {
-    P.x = Math.max(-X + 4.5, Math.min(X - 4.5, P.x)); P.z = Math.max(-Z + 4.3, Math.min(Z - 4.3, P.z));
+  carp(P, rr, sadeceSinir) {
+    P.x = Math.max(-X + 4.5, Math.min(X - 4.5, P.x)); P.z = Math.max(-Z + 4.3, Math.min(Z - 4.3, P.z)); if (sadeceSinir) return;
     for (const o of this.engel.concat(GOL)) { const dx = P.x - o.x, dz = P.z - o.z, d = Math.hypot(dx, dz), m = o.r + rr; if (d < m && d > 1e-4) { P.x = o.x + dx / d * m; P.z = o.z + dz / d * m; } }
   }
 }

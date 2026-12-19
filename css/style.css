@@ -1758,17 +1758,17 @@ html.ios-pwa #hud.wos .tabbar { padding-bottom: max(env(safe-area-inset-bottom),
 /* v138: çarşının içi */
 body.avm-acik #fx-layer, body.avm-acik .hud-cam, body.avm-acik .hud-actions, body.avm-acik #gorev, body.avm-acik .yer, body.avm-acik .hud-zoom,
 body.avm-acik #hud .hud-center, body.avm-acik #hud .guc-chip, body.avm-acik #hud .hedef-cubuk, body.avm-acik .hava-cip, body.avm-acik .yetenek, body.avm-acik .anlatici, body.avm-acik .egitim, body.avm-acik .ipucu { display: none !important; }
-#avm-hud { position: fixed; inset: 0; pointer-events: none; z-index: 12; }
+#avm-hud { position: fixed; inset: 0; pointer-events: none; z-index: 30; }
 #avm-hud.hidden { display: none; }
 .avm-ust { position: absolute; left: 8px; right: 8px; top: calc(env(safe-area-inset-top) + 66px); display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 16px; background: rgba(40,22,10,.88); border: 2px solid #c9953e; pointer-events: auto; color: #fff; }
 .avm-ust img { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; border: 2px solid #f2c14e; flex: none; }
 .avm-ust > div { flex: 1; min-width: 0; } .avm-ust b { font-size: 15px; display: block; } .avm-ust small { display: block; font-size: 11.5px; color: #f3d8a0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .avm-ust button { font: inherit; font-weight: 900; font-size: 12.5px; border: 0; border-radius: 12px; padding: 8px 9px; white-space: nowrap; flex: none; }
 .avm-geri { background: #f0a020; color: #3a2410; box-shadow: 0 3px 0 #a86a10; } .avm-raf { background: #3a8ee0; color: #fff; box-shadow: 0 3px 0 #1f5fa0; }
-.avm-kart { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 76px); transform: translateX(-50%); width: min(92vw, 400px); display: grid; grid-template-columns: 48px 1fr; gap: 6px 10px; align-items: center;
+.avm-kart { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 128px); transform: translateX(-50%); width: min(92vw, 400px); display: grid; grid-template-columns: 48px 1fr; gap: 6px 10px; align-items: center;
   padding: 9px 11px; border-radius: 18px; background: #fff8ea; border: 3px solid #f0a020; box-shadow: 0 10px 28px rgba(0,0,0,.45); color: #3a2410; pointer-events: auto; animation: avmKart .25s cubic-bezier(.2,1.3,.4,1); }
 .avm-kart.hidden { display: none; }
-@keyframes avmKart { from { transform: translate(-50%, 30px); opacity: 0; } }
+@keyframes avmKart { from { transform: translate(-50%, -20px); opacity: 0; } }
 .avm-kart img { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; border: 2px solid #e0b25c; }
 .avm-kart b { font-size: 16px; display: block; } .avm-kart small { font-size: 12px; color: #7a5a34; line-height: 1.3; display: block; }
 .avm-btn { grid-column: 1 / -1; display: flex; gap: 6px; } .avm-btn button { flex: 1; font: inherit; font-weight: 900; font-size: 13.5px; color: #fff; border: 0; border-radius: 12px; padding: 10px 4px; background: #3a8ee0; box-shadow: 0 3px 0 #1f5fa0; }

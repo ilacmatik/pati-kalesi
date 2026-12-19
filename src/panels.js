@@ -1,21 +1,22 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=138';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=138';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=138';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=138';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=138';
-import { YETENEK } from './savas2.js?v=138';
-import { MUSTERI, KAT, katOfRes, CARSI_SV_ACIK } from './carsi.js?v=138';
-import { KONULAR, panelKonu } from './kilavuz.js?v=138';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=138';
-import { Save } from './save.js?v=138';
-import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=138';
-import { fmtTime } from './economy.js?v=138';
+import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=139';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=139';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=139';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=139';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=139';
+import { YETENEK } from './savas2.js?v=139';
+import { MUSTERI, KAT, katOfRes, CARSI_SV_ACIK } from './carsi.js?v=139';
+import { KONULAR, panelKonu } from './kilavuz.js?v=139';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=139';
+import { Save } from './save.js?v=139';
+import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=139';
+import { fmtTime } from './economy.js?v=139';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
-export const YENILIK = { id: 'v138', list: [
+export const YENILIK = { id: 'v139', list: [
+  ['🛠', 'Çarşı düzeltmeleri', 'Çarşıda kartlar ve Raflar / Köye dön düğmeleri artık çalışıyor; kart üste taşındı, joystick ile çakışmıyor. Ortada Pati Kalesi logosu açıkta, iki küçük çeşme yanlara alındı. Kediler saksılara takılmıyor.', 'bina:pazar'],
   ['🏪', 'Çarşının içine gir!', 'Çarşıya dokununca artık içine giriyorsun: kral iki muhafızıyla yürüyerek gezer. Her üretim yerinin bir dükkânı var, balıkçı gölün başında, at arabaları Kervan Durağı\'nda, takas Takas Borsası\'nda. Dükkânın önüne gel, kartı açılsın; Üretim ve Rafa koy çarşının içinde açılır. Köye "Köye dön" ile dönersin.', 'bina:pazar'],
   ['📱', 'iPhone ana ekran düzeltmesi', 'Ana ekrana eklenen oyunda üstte ve altta görünen bulanıklık ve alttaki yeşil boşluk giderildi.'],
   ['🐄', 'İnekler çayırda', 'Ahırın inekleri artık tarlaların üstüne çıkmıyor: ahırın yanındaki en boş çayırda otluyorlar.', 'bina:ahir'],

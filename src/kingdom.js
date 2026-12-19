@@ -1,14 +1,14 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=138';
-import { B, SLOTS, slotXZ, KEEP, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=138';
-import { LV, castleName, castleImg, era } from './levels.js?v=138';
-import { ERAS } from './data.js?v=138';
-import { Economy, newWorld, fmtTime } from './economy.js?v=138';
-import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=138';
-import { LEVELS, GATE_HALF } from './world.js?v=138';
-import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=138';
+import * as M from './models.js?v=139';
+import { B, SLOTS, slotXZ, KEEP, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=139';
+import { LV, castleName, castleImg, era } from './levels.js?v=139';
+import { ERAS } from './data.js?v=139';
+import { Economy, newWorld, fmtTime } from './economy.js?v=139';
+import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=139';
+import { LEVELS, GATE_HALF } from './world.js?v=139';
+import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=139';
 import { savasSahne } from './savasSahne.js?v=113';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -905,6 +905,7 @@ export const Kingdom = {
       const onJoy = joyEl.contains(e.target);
       if (e.target !== this.canvas && !onJoy) return;
       if (onJoy) e.preventDefault();
+      if (this.avm?.acik && !onJoy && !inJoyZone(e.clientX, e.clientY)) return; // çarşıda köye dokunma/kaydırma yok
       this.sfx.unlock();
       this.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now() });
       if (this.ptrs.size === 1 && !this.joy && inJoyZone(e.clientX, e.clientY)) {
