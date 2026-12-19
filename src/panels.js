@@ -1,21 +1,22 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=141';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=141';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=141';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=141';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=141';
-import { YETENEK } from './savas2.js?v=141';
-import { MUSTERI, KAT, katOfRes, CARSI_SV_ACIK } from './carsi.js?v=141';
-import { KONULAR, panelKonu } from './kilavuz.js?v=141';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=141';
-import { Save } from './save.js?v=141';
-import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=141';
-import { fmtTime } from './economy.js?v=141';
+import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=142';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=142';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=142';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=142';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=142';
+import { YETENEK } from './savas2.js?v=142';
+import { MUSTERI, KAT, katOfRes, CARSI_SV_ACIK } from './carsi.js?v=142';
+import { KONULAR, panelKonu } from './kilavuz.js?v=142';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=142';
+import { Save } from './save.js?v=142';
+import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=142';
+import { fmtTime } from './economy.js?v=142';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
-export const YENILIK = { id: 'v141', list: [
+export const YENILIK = { id: 'v142', list: [
+  ['✋', 'Takas satırları sabit', 'Al-sat yaparken ürünlerin sırası artık değişmiyor; düğme parmağının altından kaçmıyor. Sıralama kategoriyi açtığında yapılır.', 'bina:pazar'],
   ['⚡', 'Takas hızlandı', 'Takas sayfası artık çok daha hızlı; her kategoride depoda en çok olan ürün en üstte.', 'bina:pazar'],
   ['⚖️', 'Hızlı al-sat', 'Takasta seri alıp satarken her tıkta bildirim çıkmıyor, donma bitti. Çarşıya dokununca önce çarşı sayfası açılır; içine girmek için üstteki "Çarşının içine gir" düğmesine bas.', 'bina:pazar'],
   ['🛠', 'Çarşı düzeltmeleri', 'Çarşıda kartlar ve Raflar / Köye dön düğmeleri artık çalışıyor; kart üste taşındı, joystick ile çakışmıyor. Ortada Pati Kalesi logosu açıkta, iki küçük çeşme yanlara alındı. Kediler saksılara takılmıyor.', 'bina:pazar'],
@@ -185,7 +186,7 @@ export class Panels {
     setInterval(() => { if (this.cur && !this._typing && !this.el.classList.contains('hidden')) this.render(); }, 500);
   }
   get eco() { return this.g.eco; }
-  open(kind, arg, back) { if (kind === 'aile') this._aile = null; if (kind === 'siralama' && arg) this.siraTab = arg; if (kind === 'duello') this._duelSonuc = null; if (!back) { if (this.cur && this.cur.kind !== kind) (this.stack ??= []).push(this.cur); else if (!this.cur) this.stack = []; } if (kind === 'siralama' && !back) this._board = null; if (kind === 'insa') { this.insaTab = arg === 'yuksel' ? 'yuksel' : 'yeni'; this.insaKat = arg && arg !== 'yuksel' ? katOf(arg) || null : null; } this.cur = { kind, arg }; document.body.classList.add('panel-acik'); this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.body.scrollTop = 0; this.render(); this.sfx.play('pop');
+  open(kind, arg, back) { this.tkSira = null; if (kind === 'aile') this._aile = null; if (kind === 'siralama' && arg) this.siraTab = arg; if (kind === 'duello') this._duelSonuc = null; if (!back) { if (this.cur && this.cur.kind !== kind) (this.stack ??= []).push(this.cur); else if (!this.cur) this.stack = []; } if (kind === 'siralama' && !back) this._board = null; if (kind === 'insa') { this.insaTab = arg === 'yuksel' ? 'yuksel' : 'yeni'; this.insaKat = arg && arg !== 'yuksel' ? katOf(arg) || null : null; } this.cur = { kind, arg }; document.body.classList.add('panel-acik'); this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.body.scrollTop = 0; this.render(); this.sfx.play('pop');
     if (kind === 'insa' && arg) setTimeout(() => document.getElementById('ins-' + arg)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 280); }
   back() { const p = this.stack?.pop(); if (p) this.open(p.kind, p.arg, true); else this.close(); }
   close() { this.cur = null; this.stack = []; document.body.classList.remove('panel-acik'); this.el.classList.add('hidden'); }
@@ -581,7 +582,9 @@ export class Panels {
       const KS = {}; for (const k of tumu) KS[k] = k === 'firsat' ? 0 : tkKatOf(k);
       const say = (c) => tumu.filter((k) => c === 'firsat' ? firsat(k) : KS[k] === c).length;
       let tk = this.tkKat || 'yapi'; if (!say(tk)) tk = 'yapi';
-      const tkListe = tumu.filter((k) => tk === 'firsat' ? firsat(k) : KS[k] === tk).sort((a, b) => (e.res[b] || 0) - (e.res[a] || 0)); // en çok olan üstte
+      // sıra kategori açılınca bir kez belirlenir: al-sat yaparken satırlar yer değiştirip parmağın altından kaçmasın
+      if (!this.tkSira || this.tkSira.k !== tk) this.tkSira = { k: tk, l: tumu.filter((k) => tk === 'firsat' ? firsat(k) : KS[k] === tk).sort((a, b) => (e.res[b] || 0) - (e.res[a] || 0)) };
+      const tkListe = this.tkSira.l;
       const tkKatBar = `<div class="kat tk-kat">${Object.entries(TK).filter(([c]) => say(c)).map(([c, K]) => `<button class="${c === tk ? 'secili' : ''}" data-act="tk-kat" data-arg="${c}">${K.ikon} ${K.ad} <small>${say(c)}</small></button>`).join('')}</div>`;
       if (alt === 'takas') h += `<div class="sec"><b>⚖️ Takas</b>
         <small><b style="color:#2d7a1f">▲</b> bugün pahalı, sat · <b style="color:#b3361f">▼</b> bugün ucuz, al.${e.mevsim(now).id === 'sonbahar' ? ' 🍂 Sonbahar: satışlar %10 kârlı.' : ''}${e.festival(now) ? ' 🎪 Festival: satışlar %20 kârlı.' : ''}</small>
@@ -1623,7 +1626,7 @@ export class Panels {
     else if (a === 'pj-iptal') { const r = e.projeIptal(arg); if (!r.ok) g.ui.toast(r.why); else { this.sfx.play('drop'); g.ui.toast('Proje iptal edildi', 'Kumbaradaki kaynaklar depoya döndü', PROJELER[arg].img); g.hud(true); g.ui.save?.(); } }
     else if (a === 'avm-gir') { this.close(); g.avm.ac(); return; }
     else if (a === 'pz-alt') { this.pzAlt = arg; }
-    else if (a === 'tk-kat') { this.tkKat = arg; }
+    else if (a === 'tk-kat') { this.tkKat = arg; this.tkSira = null; }
     else if (a === 'yk-kat') { this.ykKat = arg; }
     else if (a === 'pz-tab') { this.pzTab = arg; this.rafSec = null; }
     else if (a === 'raf-sec') { this.rafSec = this.rafSec === +arg ? null : +arg; }
