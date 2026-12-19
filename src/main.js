@@ -1,14 +1,14 @@
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=137';
-import { Panels, YENILIK } from './panels.js?v=137';
-import { RAID, ENEMY, UNITS, RES } from './data.js?v=137';
-import { castleName } from './levels.js?v=137';
-import { fmtTime } from './economy.js?v=137';
-import { Sfx } from './audio.js?v=137';
-import { Save } from './save.js?v=137';
-import { startOnline } from './online.js?v=137';
+import { Game } from './game.js?v=138';
+import { Panels, YENILIK } from './panels.js?v=138';
+import { RAID, ENEMY, UNITS, RES } from './data.js?v=138';
+import { castleName } from './levels.js?v=138';
+import { fmtTime } from './economy.js?v=138';
+import { Sfx } from './audio.js?v=138';
+import { Save } from './save.js?v=138';
+import { startOnline } from './online.js?v=138';
 
-export const SURUM = 'v137'; window.PK_SURUM = SURUM;
+export const SURUM = 'v138'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -294,7 +294,7 @@ async function boot() {
   $('a-kale').onclick = () => panels.open('kale');
   $('a-depo').onclick = () => panels.open('depo');
   // v131: toplu yükseltme kısayolu: halka = süren projenin doluluğu, kırmızı nokta = yatırılabilir kaynak var ya da başlatılabilir proje
-  $('btn-carsi').onclick = () => { sfx.play('pop'); const b = game?.eco.done('pazar')[0]; if (b) { panels.pzTab = 'dukkan'; panels.open('bina', b.id); } else panels.open('insa'); };
+  $('btn-carsi').onclick = () => { sfx.play('pop'); const b = game?.eco.done('pazar')[0]; if (b) game.avm.ac(); else panels.open('insa'); };
   setInterval(() => { const e = game?.eco, b = $('btn-carsi'); if (!e || !b) return; const p = e.done('pazar')[0]; b.classList.toggle('hidden', !e.list('pazar').length && (e.w.castle || 1) < 2);
     if (!p) { $('carsi-y').textContent = 'Çarşı'; b.classList.remove('dikkat'); return; }
     const c = e.carsi, bos = Math.max(0, e.rafSayi - c.raf.filter((r) => r && r.k && r.n > 0).length); b.classList.toggle('dikkat', bos > 0 && c.oto === false || !c.raf.some((r) => r && r.n > 0));

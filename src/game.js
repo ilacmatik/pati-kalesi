@@ -1,17 +1,18 @@
 // Pati Kalesi — oyun döngüsü
-import { Efekt } from './efekt.js?v=137';
+import { Efekt } from './efekt.js?v=138';
 import * as THREE from 'three';
-import * as M from './models.js?v=137';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=137';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=137';
-import { ENEMY, RAID, REGIONS } from './data.js?v=137';
-import { Kingdom } from './kingdom.js?v=137';
-import { Gather } from './gather.js?v=137';
-import { Army } from './army.js?v=137';
-import { Visitors } from './visitors.js?v=137';
-import { Patrol } from './patrol.js?v=137';
-import { Sahne } from './sahne.js?v=137';
-import { Savas2 } from './savas2.js?v=137';
+import * as M from './models.js?v=138';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=138';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=138';
+import { ENEMY, RAID, REGIONS } from './data.js?v=138';
+import { Kingdom } from './kingdom.js?v=138';
+import { Gather } from './gather.js?v=138';
+import { Army } from './army.js?v=138';
+import { Visitors } from './visitors.js?v=138';
+import { Patrol } from './patrol.js?v=138';
+import { Sahne } from './sahne.js?v=138';
+import { Avm } from './avm.js?v=138';
+import { Savas2 } from './savas2.js?v=138';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -61,7 +62,7 @@ export class Game {
     this.world = new World(s);
     this.parts = new Particles(s, 900, false); this.sparks = new Particles(s, 500, true);
     this.slashes = new Slashes(s); this.rings = new Rings(s);
-    this.layer = $('fx-layer'); this._pv = V();
+    this.layer = $('fx-layer'); this._pv = V(); this.avm = new Avm(this);
     this.floaters = new Floaters(this.layer, (p) => this.project(p));
     this.geo = { kilcik: M.kilcikGeo(), coin: M.coinGeo(), yarn: M.yarnGeo(.15) };
     this.mat = { vc: M.vcMat(), coin: M.coinMat() };
@@ -118,6 +119,7 @@ export class Game {
 
   // ======================================================== giriş: kingdom.js
   readKeys() {
+    if (this.avm?.acik && !this._avmOku) return { x: 0, y: 0 }; // çarşıdayken köydeki kral durur
     const k = this.keys; let x = 0, y = 0;
     if (k.KeyA || k.ArrowLeft) x--; if (k.KeyD || k.ArrowRight) x++; if (k.KeyW || k.ArrowUp) y--; if (k.KeyS || k.ArrowDown) y++;
     if (x || y) { const l = Math.hypot(x, y); this.ui.movedOnce(); return { x: x / l, y: y / l }; }
@@ -163,6 +165,7 @@ export class Game {
     const raw = (t - this.last) / 1000, dt = Math.min(.05, raw); this.last = t;
     this.autoQuality(raw);
     if (!this.paused) this.update(dt);
+    if (this.avm?.acik) { this.avm.frame(dt); return; } // v138: çarşının içi
     this.updateCamera(dt);
     // gölge haritası her karede değil (ışık kayarsa hemen) güncellenir
     const sp = this.sun.position, moved = sp.x !== this._sx || sp.z !== this._sz;
