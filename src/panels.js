@@ -19,6 +19,7 @@ import { fmtTime } from './economy.js?v=144';
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
+const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', demir: 'madenci', kmaden: 'madenci', tugla: 'madenci', tarla: 'ciftci', bag: 'ciftci', cay: 'ciftci', meyve: 'ciftci', degirmen: 'ciftci', kumes: 'ciftci', arici: 'ciftci', balikci: 'balikci', ahir: 'sutcu', suthane: 'sutcu', kule: 'yumakci' };
 export const YENILIK = { id: 'v145', list: [
   ['☁️', 'Kaydın daha güvende', 'İki telefonda farklı kayıt varsa oyun sana soruyor, seçmediğin de Yedekler\'de duruyor.', 'yer:ayarlar'],
   ['🕸', 'Kapı bekçileri ağ atıyor', 'Ağa takılan hırsız yavaşlar. Düşmanların da yeni huyları var: başlarındaki simgeye bak!', ''],
@@ -550,7 +551,7 @@ export class Panels {
     }
     if (d.worker) {
       const slots = e.slotsOf(b);
-      h += `<div class="sec"><div class="row"><span><img class="ic" src="img/i-isci.png">İşçi <b>${b.w || 0}/${slots}</b> <small>(boşta ${Math.max(0, e.free)})</small></span>
+      h += `<div class="sec"><div class="row"><span><img class="ic isci-yuz" src="${ISCI_YUZ[b.t] ? `img/isci/${ISCI_YUZ[b.t]}.webp` : 'img/i-isci.png'}">İşçi <b>${b.w || 0}/${slots}</b> <small>(boşta ${Math.max(0, e.free)})</small></span>
         <span><button class="btn kucuk" data-act="isci" data-arg="${id}:-1" ${b.w ? '' : 'disabled'}>−</button>
         <button class="btn kucuk" data-act="isci" data-arg="${id}:1" ${(b.w || 0) < slots && e.free > 0 ? '' : 'disabled'}>+</button></span></div>
         ${e.free <= 0 && (b.w || 0) < slots ? '<small class="why">Boşta işçi yok: Kedi Evi kur ya da yükselt.</small>' : ''}</div>`;
@@ -898,7 +899,7 @@ export class Panels {
     HIKAYE.forEach(([ad, yazi, ikon], i) => {
       if (i > acik) { if (i === acik + 1) h += `<div class="hk kilitli"><span class="hk-ikon">🔒</span><div><b>${i + 1}. ${ad}</b><small>Önceki bölümü geç</small></div></div>`; return; }
       const y = H.yildiz[i] || 0, g = hikayeGuc(i), oran = guc / g;
-      h += `<div class="hk ${y ? 'gecti' : 'sira'}"><span class="hk-ikon">${ikon}</span><div><b>${i + 1}. ${ad} <span class="hk-y">${'⭐'.repeat(y)}${'☆'.repeat(3 - y)}</span></b><small>${yazi}</small>
+      h += `<div class="hk hk-sahne ${y ? 'gecti' : 'sira'}"><img class="hk-res" src="img/hk/${i + 1}.webp" alt="" loading="lazy"><div><b>${ikon} ${i + 1}. ${ad} <span class="hk-y">${'⭐'.repeat(y)}${'☆'.repeat(3 - y)}</span></b><small>${yazi}</small>
         <small>Düşman gücü <b style="color:${oran >= 1.2 ? '#5fae4a' : oran >= .95 ? '#d89a2a' : '#d9534f'}">${g.toLocaleString('tr-TR')}</b>${y ? '' : ` · Ödül: ${this.odulYazi(hikayeOdul(i, c))}`}</small></div>
         ${y < 3 ? `<button class="btn kucuk2 ${y ? 'ikincil' : ''}" data-act="hikaye" data-arg="${i}">${y ? 'Tekrar' : 'Savaş'}</button>` : '<span class="sz-ok">✓</span>'}</div>`;
     });
@@ -1337,7 +1338,7 @@ export class Panels {
     }
     const Y = e.w.yavru || [];
     h += `<div class="sec yavru-sec"><b>🐱 Yavru kediler (${Y.length}/${Math.min(4, e.done('kedievi').length)})</b><small>Kedi evlerinde 4 saatte bir yavru doğar, 12 saatte büyür: kalıcı işçi ya da Kılıçlı Kedi olur. İsmine dokun, değiştir.</small>
-      ${Y.map((y, i) => { const k = Math.min(1, (now - y.at) / (12 * 3600e3)); return `<div class="yavru-row"><span>🐱</span><button class="link-btn dark" data-act="yavru-ad" data-arg="${i}">${y.ad} ✏️</button><div class="pbar"><i style="width:${k * 100}%"></i></div><small>${fmtTime((12 * 3600e3 - (now - y.at)) / 1000)}</small></div>`; }).join('') || '<small>Henüz yavru yok.</small>'}${e.w.popBonus ? `<small>Büyüyen yavrulardan gelen işçi: +${e.w.popBonus}</small>` : ''}</div>`;
+      ${Y.map((y, i) => { const k = Math.min(1, (now - y.at) / (12 * 3600e3)); return `<div class="yavru-row"><img src="img/isci/yavru${[...y.ad].reduce((t, c) => t + c.codePointAt(0), 0) % 4}.webp" alt=""><button class="link-btn dark" data-act="yavru-ad" data-arg="${i}">${y.ad} ✏️</button><div class="pbar"><i style="width:${k * 100}%"></i></div><small>${fmtTime((12 * 3600e3 - (now - y.at)) / 1000)}</small></div>`; }).join('') || '<small>Henüz yavru yok.</small>'}${e.w.popBonus ? `<small>Büyüyen yavrulardan gelen işçi: +${e.w.popBonus}</small>` : ''}</div>`;
     return ['Köy durumu', tabs + h];
   }
   // ---------------- Ailenin krallığını ziyaret
@@ -1634,7 +1635,7 @@ export class Panels {
     else if (a === 'sezon-al') { const r = e.sezonAl(+arg); if (!r.ok) return; g.sfx?.play?.('coin'); g.ui.toast('🎟 Sezon ödülü', [r.got.kostum ? 'Şampiyon kostümü açıldı!' : '', r.got.sus ? 'Şampiyon anıtı: Kale süsleri\'nden koy' : '', this.odulYazi(Object.fromEntries(Object.entries(r.got).filter(([k]) => k !== 'kostum' && k !== 'sus')))].filter(Boolean).join(' · '), 'img/i-festival.png'); g.ui.save?.(); g.hud?.(true); }
     else if (a === 'hikaye') { const r = e.hikayeSavas(+arg, now); if (!r.ok) { g.ui.toast(r.why); return; } const [ad, , ikon] = HIKAYE[+arg];
       g.sfx?.play?.(r.kazandi ? 'win' : 'lose'); g.ui.save?.(); g.hud?.(true);
-      g.ui.modal({ title: r.kazandi ? `${ikon} ${ad}: Zafer! ${'⭐'.repeat(r.yildiz)}` : `${ikon} ${ad}: Yenildik 😿`, img: 'img/i-gunluk.png',
+      g.ui.modal({ title: r.kazandi ? `${ikon} ${ad}: Zafer! ${'⭐'.repeat(r.yildiz)}` : `${ikon} ${ad}: Yenildik 😿`, img: `img/hk/${+arg + 1}.webp`,
         text: r.kazandi ? `Ordun düşmandan ${r.oran.toFixed(1).replace('.', ',')} kat güçlüydü.${r.got ? ` Ödül: ${this.odulYazi(r.got)}.` : ''}${r.yarali ? ` ${r.yarali} asker yaralandı, Şifahane'de iyileşir.` : ''}${+arg === HIKAYE.length - 1 && r.ilk ? ' 🎉 Yumak kurtarıldı, hikâye tamamlandı!' : ''}`
           : `Düşman çok güçlüydü (ordun %${Math.round(r.oran * 100)}). ${r.yarali} asker yaralandı. Asker eğit, kahramanları geliştir, 10 dakika sonra tekrar dene.`, btn: 'Tamam' });
       if (r.kazandi && r.ilk) e.gunlukYaz?.(`📖 Hikâye: "${ad}" bölümü geçildi ${'⭐'.repeat(r.yildiz)}`); }
