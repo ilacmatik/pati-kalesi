@@ -23,7 +23,8 @@ const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
 const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', demir: 'madenci', kmaden: 'madenci', tugla: 'madenci', tarla: 'ciftci', bag: 'ciftci', cay: 'ciftci', meyve: 'ciftci', degirmen: 'ciftci', kumes: 'ciftci', arici: 'ciftci', balikci: 'balikci', ahir: 'sutcu', suthane: 'sutcu', kule: 'yumakci' };
-export const YENILIK = { id: 'v148', list: [
+export const YENILIK = { id: 'v149', list: [
+  ['🎬', 'Sahneler canlandı', 'Düşman gelişi, zafer, kırılan kapı, vergi ve polis artık kısa videolu.', ''],
   ['🏹', 'Canavar avı ve Sonsuz Kule savaşı', 'Dev canavara karşı bütün takımın, kulede meşaleli salonda savaş. Askerlerini izle.', 'yer:kule'],
   ['⚔', 'Savaşa gir', 'Ordun kampa varınca solda "Savaşa gir" düğmesi çıkar. Bas, takımının savaşını izle.', 'yer:sefer'],
   ['🏆', 'Sıralama yenilendi', 'Madalyalar, kahraman portreleri ve altta senin sıran.', 'yer:siralama'],

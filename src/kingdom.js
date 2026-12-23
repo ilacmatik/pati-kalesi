@@ -536,7 +536,7 @@ export const Kingdom = {
     this.sfx.play('build'); this.shake = .5;
     for (const s of this.eco.raidPlan().sides) this.activateSide(s, true);
     this.hpMax = this.gateHpMax(); this.hp = this.hpMax;
-    setTimeout(() => { this.sfx.play('win'); this.ui.modal({ title: `${castleName(lv)}!`, img: castleImg(lv), text: `Kale büyüdü! İçeride yeni alanlar açıldı, daha çok kule ve yeni binalar kurabilirsin. Kale canı ${this.hpMax}.`, btn: 'Harika!', pause: true }); }, 2200);
+    setTimeout(() => { this.sfx.play('win'); this.ui.modal({ title: `${castleName(lv)}!`, vid: 'zafer', text: `Kale büyüdü! İçeride yeni alanlar açıldı, daha çok kule ve yeni binalar kurabilirsin. Kale canı ${this.hpMax}.`, btn: 'Harika!', pause: true }); }, 2200);
     this.ui.save?.();
   },
 
@@ -715,13 +715,13 @@ export const Kingdom = {
       if (w.raid.next < now - 10e3) w.raid.next = now + 120e3;
       const left = (w.raid.next - now) / 1000;
       if (left <= RAID.warn && !R.warned) {
-        R.warned = true; const plan = this.eco.raidPlan(); this._plan = this.buildRaid(plan); setTimeout(() => { if (this._plan && this.raid.state === 'calm') this.gucKart(this._plan); }, 2300);
+        R.warned = true; const plan = this.eco.raidPlan(); this._plan = this.buildRaid(plan); setTimeout(() => { if (this._plan && this.raid.state === 'calm') this.gucKart(this._plan); }, 3500);
         R.sides = plan.sides; if (this.eco.w.plan && this.eco.w.plan !== 'oto') setTimeout(() => this.ui.toast('🛡 Savunma planın: ' + ({ n: 'Kuzey', e: 'Doğu', w: 'Batı' })[this.eco.w.plan] + ' kapı', `Düşman ${plan.sides.map((q) => ({ n: 'kuzeyden', e: 'doğudan', w: 'batıdan' })[q]).join(', ')} geliyor · değiştirmek için dokun`, 'img/i-ordu.png', () => this.ui.panel?.('plan')), 2600);
         if (this.eco.lvOf('gozcu')) { const say = {}; for (const q of this._plan.list) say[q.kind] = (say[q.kind] || 0) + 1; setTimeout(() => this.ui.toast(`🔭 Gözcü: ${this._plan.list.length} düşman geliyor`, Object.entries(say).sort((x, y) => y[1] - x[1]).slice(0, 4).map(([k, n]) => `${n} ${ENEMY[k]?.ad || k}`).join(', '), 'img/m3/gozcu.webp'), 5200); }
         this.ucanUyari();
         for (const s of plan.sides) { this.activateSide(s, true); this.alertFlash[s] = 5; } // yön kısa süre gösterilir, sonra kaybolur
         const tipTxt = `İpucu: ${UNITS[this._plan.tip].ad} iyi gelir`;
-        this.ui.banner(this._plan.guclu ? '⚠️ Güçlü akın geliyor!' : this._plan.gang ? `${this._plan.gang.ad} geliyor!` : RAID.kingBoss(plan.n, this.eco.w.castle) ? 'Köpekler geliyor!' : 'Düşman geliyor!', this._plan.gang ? tipTxt : RAID.kingBoss(plan.n, this.eco.w.castle) ? 'Kral Buldok da aralarında!' : (plan.boss ? 'Fare Kaptan da aralarında!' : tipTxt));
+        this.ui.vidKart('dusman', this._plan.guclu ? '⚠️ Güçlü akın geliyor!' : this._plan.gang ? `${this._plan.gang.ad} geliyor!` : RAID.kingBoss(plan.n, this.eco.w.castle) ? 'Köpekler geliyor!' : 'Düşman geliyor!', this._plan.gang ? tipTxt : RAID.kingBoss(plan.n, this.eco.w.castle) ? 'Kral Buldok da aralarında!' : (plan.boss ? 'Fare Kaptan da aralarında!' : tipTxt), { sinif: this._plan.guclu ? 'guclu' : '' });
         this.sfx.play('wave');
       }
       // patron varsa saldırıdan 5 sn önce: kim, neye karşı iyi
@@ -852,12 +852,13 @@ export const Kingdom = {
     if (this.eco.w.raid.huzur === now) setTimeout(() => this.ui.toast('🕊 Huzur zamanı', '3 zafer üst üste! Düşman toparlanıyor, sonraki saldırı geç gelecek', 'img/i-iksir-kalkan.png'), 3200);
     if (extra) setTimeout(() => this.ui.toast('Ek dalga da püskürtüldü! 🏆', 'Ödül: ' + Object.entries(extra).map(([k, v]) => `${v} ${(ITEMS[k] || RES[k])?.ad?.toLowerCase() || k}`).join(', '), 'img/i-buyuk-sandik.png'), 1600);
     this.handleEvents();
+    let kutla = false; // zafer kartı bitince bilanço açılır
     if (this.breach) {
       this.breach = null;
       this.world.buildFence(this.world.level, true); this.updateWalls();
       this.refreshPaths(); this.ui.banner('Kapı onarıldı', R.stolen ? `Fareler ${R.stolen} ürün kaçırdı` : 'Çalınanlar geri alındı!');
-    } else this.ui.banner('Saldırı püskürtüldü!', `+${reward} konserve · sonraki saldırı ${fmtTime((this.eco.w.raid.next - now) / 1000)} sonra${this.eco.w.raid.rest > .15 ? ' (ordun toparlanıyor)' : ''}`);
-    if (R.bil) { R.bil.kirik = R.bil.kirik || !!this._kirikOldu; this.bilanco(R, reward, extra); } this._kirikOldu = false;
+    } else kutla = true;
+    if (R.bil) { R.bil.kirik = R.bil.kirik || !!this._kirikOldu; const B1 = { ...R }, ac = () => this.bilanco(B1, reward, extra); if (kutla) this.ui.vidKart('zafer', 'Saldırı püskürtüldü!', `+${reward} konserve kazandın`, { son: ac }); else ac(); } else if (kutla) this.ui.vidKart('zafer', 'Saldırı püskürtüldü!', `+${reward} konserve kazandın`); this._kirikOldu = false;
     this.hp = this.hpMax; this.sfx.play('win');
     this.ui.save?.();
   },
@@ -869,7 +870,7 @@ export const Kingdom = {
     g.leaves.forEach((h) => { this.debris.push({ m: h, v: V(rnd(-2, 2) - g.nx * 3, 6, rnd(-2, 2) - g.nz * 3), spin: V(rnd(-6, 6), rnd(-3, 3), rnd(-6, 6)), t: 0, life: 2.5 }); });
     this.dust(V(g.cx, .5, g.cz), 30, 1, 0xcbb89a); this.shake = .9; this.freeze = .12;
     this.sfx.play('lose');
-    this.ui.banner('Kapı kırıldı!', 'Fareler depoya koşuyor, yakala onları!');
+    this.ui.vidKart('kapi', 'Kapı kırıldı!', 'Fareler depoya koşuyor, yakala!', { sinif: 'savas guclu', sure: 3100 });
     for (const m of this.mice) if (!m.dead) this.makeThief(m);
   },
   // kuzgun ve köstebek kapıya uğramaz: doğrudan depoya

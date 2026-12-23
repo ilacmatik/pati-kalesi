@@ -115,7 +115,7 @@ export const Visitors = {
     const e = this.eco;
     if (g.kind === 'vergi') {
       const n = e.taxAmount();
-      this.ui.modal({ title: 'Vergi zamanı!', img: VISITOR.vergi.sahne, text: `Gelir Uzmanı kedi krallığın hesaplarını inceledi. Bu dönemin vergisi ${n} konserve. Vergisini zamanında ödeyen krallığa teşvik var: 10 dakika boyunca tüm üretim %10 hızlı!`,
+      this.ui.modal({ title: 'Vergi zamanı!', vid: 'vergi', tek: true, text: `Gelir Uzmanı kedi krallığın hesaplarını inceledi. Bu dönemin vergisi ${n} konserve. Vergisini zamanında ödeyen krallığa teşvik var: 10 dakika boyunca tüm üretim %10 hızlı!`,
         btn: `Öde (${n} konserve)`, onBtn: () => { const p = e.payTax(Date.now()); this.sfx.play('pay'); this.floaters.spawn(`-${p} konserve`, V(this.king.pos.x, 1.8, this.king.pos.z), 'crit', { life: 1.4 }); this.ui.banner('Vergi ödendi', 'Teşvik: 10 dk üretim +%10'); this.hud(true); this.visitLeave(g); this.ui.save?.(); },
         btn2: 'İtiraz et 😼', onBtn2: () => { const p = Math.min(e.res.konserve, Math.round(e.taxAmount() * 1.5)); e.res.konserve -= p; e.yaz('konserve', p, 'Ceza'); this.sfx.play('lose'); this.ui.banner('İtiraz reddedildi!', `Gecikme cezasıyla ${p} konserve alındı`); this.hud(true); this.visitLeave(g); this.ui.save?.(); } });
     } else if (g.kind === 'posta') {
@@ -131,7 +131,7 @@ export const Visitors = {
         btn2: 'Teşekkürler', onBtn2: () => this.visitLeave(g) });
     } else {
       const n = e.fineAmount();
-      this.ui.modal({ title: 'Polis uyarısı!', img: VISITOR.polis.sahne, text: `Kral Tekir, işçilerin uzun zamandır hiç dinlenmeden çalışıyor! Bu seferlik uyarı cezası ${n} konserve. İşçilerine mola ver: işçilerin en az %10'u boşta dinlensin (Kedi Evi kur ya da yükselt, bazı binalardan işçi çek).`,
+      this.ui.modal({ title: 'Polis uyarısı!', vid: 'polis', text: `Kral Tekir, işçilerin uzun zamandır hiç dinlenmeden çalışıyor! Bu seferlik uyarı cezası ${n} konserve. İşçilerine mola ver: işçilerin en az %10'u boşta dinlensin (Kedi Evi kur ya da yükselt, bazı binalardan işçi çek).`,
         btn: `Cezayı öde (${n})`, onBtn: () => { const p = e.payFine(); this.sfx.play('pay'); this.floaters.spawn(`-${p} konserve`, V(this.king.pos.x, 1.8, this.king.pos.z), 'crit', { life: 1.4 }); this.hud(true); this.visitLeave(g); this.ui.save?.(); } });
     }
   },

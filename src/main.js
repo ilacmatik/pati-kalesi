@@ -1,5 +1,6 @@
 import { sim, simYaz } from './simge.js?v=148';
 import { SEF } from './sef.js?v=148';
+import { vidKart, vidHazirla, vidAcik, vidYol, vidResim } from './vidKart.js?v=148';
 import { miniOyunAc, OYUNLAR } from './oyunlar.js?v=148';
 // Açılış: yükleme → giriş/hesap → menü → oyun
 import { Game } from './game.js?v=148';
@@ -52,10 +53,12 @@ const ui = {
     clearTimeout(ui._tt); ui._tt = setTimeout(ui._tHide, q.length ? 1800 : 3000);
   },
   _tHide() { const el = $('toast'); el.classList.remove('in'); clearTimeout(ui._tt); ui._tt = setTimeout(ui._tNext, 260); },
+  vidKart,
   modal(o) {
+    if (o.vid) o = { ...o, img: vidResim(o.vid), video: vidAcik() ? vidYol(o.vid) : null }; $('modal').classList.toggle('videolu', !!o.vid); $('modal-video').loop = !o.tek;
     // v113: yeni kart; resim sığar, uzun yazı kayar. o.video verilirse resim yerine 4-5 sn'lik sessiz döngü oynar (resim yedek)
     simYaz($('modal-baslik'), o.title); const mi = $('modal-img'), mv = $('modal-video'); mi.src = o.img || ''; mi.classList.toggle('hidden', !o.img && !o.video);
-    mv.classList.add('hidden'); mv.pause?.(); if (o.video) { mv.poster = o.img || ''; mv.src = o.video; mv.onloadeddata = () => { mv.classList.remove('hidden'); mi.classList.add('hidden'); mv.play?.().catch(() => {}); }; mv.onerror = () => mv.classList.add('hidden'); }
+    mv.classList.add('hidden'); mv.pause?.(); if (o.video) { mv.poster = o.img || ''; mv.src = o.video; const goster = () => { mv.style.opacity = 1; }; mv.style.opacity = 0; mv.classList.remove('hidden'); mv.onloadeddata = () => mv.play?.().catch(() => {}); if (mv.requestVideoFrameCallback) mv.requestVideoFrameCallback(goster); else mv.onplaying = goster; mv.onerror = () => mv.classList.add('hidden'); }
     if (o.html) { $('modal-metin')._y = null; $('modal-metin').innerHTML = sim(o.html); } else simYaz($('modal-metin'), o.text); $('modal').classList.toggle('kapla', !!o.kapla); simYaz($('modal-btn'), o.btn || 'Tamam'); $('modal').querySelector('.k2-govde').scrollTop = 0;
     $('modal').classList.toggle('kisa', !o.img && !o.video);
     const b2 = $('modal-btn2'); b2.classList.toggle('hidden', !o.btn2); simYaz(b2, o.btn2);
@@ -184,7 +187,7 @@ async function play2(kontrolEdildi) {
   else if (u && !u.tutorFull && !u.tutorSoruldu && (game.eco.w.lvl || 1) < 12) { Save.update((x) => { x.tutorSoruldu = true; }); setTimeout(() => ui.modal({ title: '🎓 Eğitim', img: 'img/portre-mutlu.jpg', text: 'Krallığı adım adım öğreten eğitimi başlatayım mı? Bildiğin adımları kendiliğinden atlar. İstediğin an "Geç" ile çıkabilir, Menü › Eğitim\'den devam edebilirsin.', btn: 'Başlat', btn2: 'Şimdi değil', onBtn: () => startTutor(u.name, true) }), 3000); }
   else if (away) showAway(away);
   else loginPopup();
-  setTimeout(oyunEviTanit, 1500); setTimeout(hamalTanit, 4000); setTimeout(yenilikGoster, 2500); setTimeout(projeTanit, 6000);
+  setTimeout(() => vidHazirla(['dusman', 'zafer', 'kapi', 'vergi', 'polis']), 12000); setTimeout(oyunEviTanit, 1500); setTimeout(hamalTanit, 4000); setTimeout(yenilikGoster, 2500); setTimeout(projeTanit, 6000);
 }
 // v146: Oyun Evi kurulana kadar her girişte bir kez arsasına götürüp kurdurur
 function oyunEviTanit(n = 0) {
