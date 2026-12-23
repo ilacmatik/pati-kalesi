@@ -554,6 +554,7 @@ export const Kingdom = {
           // v101: hammadde binalarında baloncuk sadece ambar dolunca; v103: işleme binalarında (süthane, fırın…) 1 ürün bile hazırsa
           else if (d.craft || st >= eco.bufCap(b)) { html = `<img src="${RES[k].img}"><b>${st}</b>`; cls = st >= eco.bufCap(b) ? 'hazir dolu' : 'hazir'; }
         }
+        else if ((html = eco.binaIsi(b, now))) cls = 'hazir';
         else if (d.craft && !(b.q && b.q.length) && b.w > 0) { html = '<b>💤</b><span>Üretim yok</span>'; cls = 'bosta'; } else if (d.worker && !(b.w > 0)) { html = '<img src="img/i-isci.png"><b>İşçi yok</b>'; cls = 'uyari'; }
         else if (d.market && b.cart) { html = `<img src="img/r-saat.png"><span>${fmtTime((b.cart.until - now) / 1000)}</span>`; }
         else if (d.market && eco.cartLoad()?.value) { html = '<b>🐴 Gönder</b>'; cls = 'hazir'; }
@@ -775,6 +776,15 @@ export const Kingdom = {
       text: `Yeni binalar geldi! Bir seferlik hediye: bütün binaların kalenin istediği seviyeye (sv. ${h}) çıkıyor${az ? ` — ${az} bina yükselecek` : ''}. Yeni binaları kurunca onlar da doğrudan ${h}. seviyede açılır.`,
       btn: '🎁 Hediyeyi al', onBtn: () => { const n = e.esitleBir(); this.syncKingdom(true); this.hud?.(true); this.ui.save?.(); this.sfx?.play?.('win'); this.ui.banner('🎁 Hediye alındı!', n ? `${n} bina ${h}. seviyeye çıktı` : `Binaların zaten ${h}. seviyede`); } });
   },
+  // v143: kayıptan sonra ne yapmalı: iksirhane, surlar/kale, uygun asker
+  yenilgiRehberi(Bl, cal) {
+    const e = this.eco, L = [], ik = e.done('iksir')[0], sur = e.done('surlar')[0], ks = e.done('kisla')[0], rv = e.done('revir')[0];
+    L.push(ik ? ['🧪', 'İksirhane', e.item('ik') > 0 ? `${e.item('ik')} Kalkan iksirin var: saldırıdan önce iç` : 'Kalkan iksiri demle: kapı canı +%50', `bina:${ik.id}`] : ['🧪', 'İksirhane kur', 'Kalkan iksiri kapıyı %50 sağlamlaştırır', 'insa:iksir']);
+    if (Bl.kirik) L.push(sur ? ['🏰', 'Surları yükselt', `Kapı canı şu an +%${Math.round(e.surBonus() * 100)}`, `bina:${sur.id}`] : ['🏰', 'Kaleyi güçlendir', 'Kapı canı ve tuzaklar kaleyle büyür', 'kale:']);
+    else if (cal) { const d = e.done('depo')[0]; if (d) L.push(['📦', 'Depoyu yükselt', 'Kasada korunan pay artar', `bina:${d.id}`]); }
+    if (e.armyCount() < e.armyCap * .8 && ks) L.push(['⚔', 'Asker eğit', `Ordu ${e.armyCount()}/${e.armyCap}`, `bina:${ks.id}`]); else if (rv && e.armyCount(e.wounded) > 0) L.push(['🩹', 'Yaralıları iyileştir', `${e.armyCount(e.wounded)} asker Revir'de`, `bina:${rv.id}`]);
+    return `<div class="bl-rehber"><b>Bir dahaki sefere</b>${L.slice(0, 3).map(([i, t, a, g]) => `<button data-git="${g}"><span>${i}</span><div><b>${t}</b><small>${a}</small></div><em>›</em></button>`).join('')}</div>`;
+  },
   bilanco(R, reward, extra) {
     const Bl = R.bil, top = (o) => Object.values(o).reduce((a, b) => a + b, 0), kayip = top(Bl.kayip), yarali = top(Bl.yarali), cal = top(Bl.calinan), kur = top(Bl.kurtarilan);
     if (!kayip && !yarali && !cal && !Bl.kirik && !Bl.kral) return;
@@ -790,9 +800,11 @@ export const Kingdom = {
       ${kur ? satir('✅', 'Geri alınan', kur, cip(Bl.kurtarilan, 'iyi')) : ''}
       ${Bl.kral ? satir('😵', 'Kral bayıldı', `${Bl.kral} kez`) : ''}
       <small class="bl-not">${kayip ? 'Kayıpları azaltmak için: Revir\'i yükselt, doğru askerleri eğit, kahraman yeteneklerini kullan.' : yarali ? 'Yaralılar Revir\'de iyileşip orduya döner.' : cal ? 'Hırsızları kaçmadan yakalarsan ürünler geri gelir.' : ''}</small>
+      ${Bl.kirik || cal > 0 || kayip > 3 ? this.yenilgiRehberi(Bl, cal) : ''}
       <div class="bl-tus">${kayip ? '<button class="btn ikincil" data-bl="egit">⚔ Kayıpları yeniden eğit</button>' : ''}<button class="btn" data-bl="tamam">Tamam</button></div></div>`;
     el.classList.remove('hidden'); clearTimeout(this._blT);
-    const kapat = () => el.classList.add('hidden'); el.querySelector('[data-bl=tamam]').onclick = kapat; this._blT = setTimeout(kapat, 15000);
+    el.querySelectorAll('[data-git]').forEach((b) => { b.onclick = () => { el.classList.add('hidden'); const [k, a] = b.dataset.git.split(':'); this.ui.panel?.(k, k === 'bina' ? +a : a); }; });
+    const kapat = () => el.classList.add('hidden'); el.querySelector('[data-bl=tamam]').onclick = kapat; this._blT = setTimeout(kapat, 30000);
     const eg = el.querySelector('[data-bl=egit]'); if (eg) eg.onclick = () => { const now = Date.now(); let n = 0, eksik = 0; for (const [k, c] of Object.entries(Bl.kayip)) { const t = this.eco.unitHome(k), b = this.eco.done(t)[0]; if (!b) { eksik += c; continue; } const r = this.eco.train(b, k, c, now); if (r.ok) n += c; else eksik += c; } this.ui.toast(n ? `⚔ ${n} asker eğitime girdi` : 'Eğitilemedi', eksik ? `${eksik} asker için kaynak ya da yer yetmedi` : 'Kışlalarda sıraya girdiler', 'img/i-ordu.png'); kapat(); this.hud(true); };
   },
   endRaid() {

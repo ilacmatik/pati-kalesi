@@ -32,7 +32,7 @@ export const Binalar2 = {
   gozcuBonus() { return Math.min(.3, .02 * lvx(this, 'gozcu')); },
   kusatmaVar() { return lvx(this, 'kusatma') > 0; },
   kusatmaBonus() { return Math.min(.5, .02 * lvx(this, 'kusatma')); },
-  vergiDaireGelir() { return Math.min(.3, .02 * lvx(this, 'vergid')); },
+  vergiDaireGelir() { return Math.min(.3, .02 * lvx(this, 'vergid')) + (this.uniforma?.()?.id === 'esnaf' ? .1 : 0); },
   hamamMoral() { const l = lvx(this, 'hamam'); return l ? Math.min(10, 2 + Math.floor(l / 2)) : 0; },
   hamamSifa() { return Math.min(1, .05 * lvx(this, 'hamam')); },
   kervanBonus() { return Math.min(.5, .04 * lvx(this, 'kervansaray')); },
@@ -78,6 +78,7 @@ export const Binalar2 = {
     const mallar = ['peynir', 'kek', 'borek', 'yumurta', 'cay', 'bal', 'et'].filter((k) => RES[k]), k = mallar[Math.floor(Math.random() * mallar.length)];
     r[k] = 3 + Math.floor(l / 2);
     if (Math.random() < Math.min(.5, .1 + .02 * l)) r.anahtar = 1; else if (Math.random() < .5) r.parca = 1 + Math.floor(l / 8);
-    this.give(r); return { ok: true, r };
+    this.give(r); const M = MEKTUP[Math.floor(Math.random() * MEKTUP.length)]; (this.w.postaLog ??= []).unshift({ t: now, kim: M[0], yazi: M[1], r }); this.w.postaLog.length = Math.min(7, this.w.postaLog.length); return { ok: true, r, kim: M[0], yazi: M[1] };
   },
 };
+const MEKTUP = [['Pamuk Nine', 'Kedilerin karnı tok mu? Sepete biraz yiyecek koydum.'], ['Liman Kaptanı', 'Deniz sakin, yeni yük hazır. Selamlar krala!'], ['Komşu Köy', 'Yolları temizlediğiniz için teşekkürler. Küçük bir hediye yolladık.'], ['Aşçı Mırmır', 'Yeni tarifimi denedim, bütün hanı kokusu sardı!'], ['Eski Muhafız', 'Kapıda durduğum günleri özledim. Askerlere selam.'], ['Dağdaki Bilge', 'Sabırla kazılan taş, sağlam sur olur.']];

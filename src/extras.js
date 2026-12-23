@@ -116,6 +116,7 @@ export const Extras = {
     if (this.buff('ozan', now) && ['orman', 'maden', 'tarim'].includes(id)) v += .25;
     if (['orman', 'maden', 'tarim'].includes(id)) v += this.feastProd(now) + this.moralBonus();
     if (['saldiri', 'zirh'].includes(id)) v += this.feastArmy(now);
+    v += this.uniTech?.(id) || 0; // terzinin diktiği üniforma
     return v;
   },
   get bspeed() { return Math.max(.4, 1 - this.perkLv('usta') * PRESTIGE.perks.usta.per); },
@@ -318,7 +319,7 @@ export const Extras = {
   eventAt(t) { const d = dayNo(t), key = Math.floor(d / EVENT_DAYS), idx = key % EVENTS.length; const st = new Date(key * EVENT_DAYS * DAY), nd = new Date((key + 1) * EVENT_DAYS * DAY); return { ...EVENTS[idx], key, start: new Date(st.getUTCFullYear(), st.getUTCMonth(), st.getUTCDate()).getTime(), ends: new Date(nd.getUTCFullYear(), nd.getUTCMonth(), nd.getUTCDate()).getTime() }; },
   rankReward(r) { const c = Math.max(1, this.w.castle); return [{ konserve: 1500 * c, anahtar: 3, h60: 2, parca: 10 }, { konserve: 1000 * c, anahtar: 2, h60: 1, parca: 6 }, { konserve: 600 * c, anahtar: 1, h5: 3, parca: 3 }][r - 1]; },
   eventTiers() { const c = Math.max(1, this.w.castle); return EVENT_TIERS.map((v) => Math.round(v * (1 + .35 * (c - 1)) / 10) * 10); },
-  eventReward(i) { const c = Math.max(1, this.w.castle); return [{ konserve: 200 * c, h5: 1 }, { odun: 300 * c, tas: 250 * c, anahtar: 1 }, { demir: 30 * c, peynir: 12 * c, h5: 2 }, { konserve: 600 * c, anahtar: 2, parca: 5 }, { anahtar: 4, parca: 15, h60: 2, konserve: 1200 * c }][i]; },
+  eventReward(i) { const c = Math.max(1, this.w.castle); return [{ konserve: 200 * c, h5: 1 }, { odun: 300 * c, tas: 250 * c, anahtar: 1 }, { demir: 30 * c, peynir: 12 * c, h5: 2 }, { konserve: 600 * c, anahtar: 2, parca: 5 }, { anahtar: 4, parca: 15, h60: 2, konserve: 1200 * c }, { kristal: 25 + 2 * c, parca: 20, konserve: 2200 * c }, { anahtar: 8, parca: 35, h60: 4, kristal: 50 + 3 * c }][i]; },
   evPts(id, n) { const E = this.event; if (E.id !== id || !n) return; this.w.event.pts += n; },
   eventClaimable() { const E = this.event, t = this.eventTiers(); return t.some((v, i) => E.pts >= v && !E.claimed.includes(i)); },
   claimEvent(i) {

@@ -524,18 +524,26 @@ export const REGIONS = {
 };
 
 // Günlük görev şablonları (her gün 3 tanesi seçilir)
+// v143: günlük görevler daha uzun soluklu ve her birinin ayrı ödülü var. zor: konserve çarpanı, git: dokununca açılan sayfa
+const topla = (...L) => (w) => L.reduce((a, k) => a + (w.stats.got?.[k] || 0), 0);
+const ISLENMIS = ['ekmek', 'kek', 'borek', 'peynir', 'yogurt', 'pasta', 'lokum', 'simit', 'pekmez', 'balikekmek', 'firinbalik', 'kalas', 'tugla', 'celik'];
 export const DAILY = [
-  { id: 'odun', t: (n) => `${n} odun topla`, stat: (w) => w.stats.got?.odun || 0, need: (c) => 80 + c * 40 },
-  { id: 'tas', t: (n) => `${n} taş topla`, stat: (w) => w.stats.got?.tas || 0, need: (c) => 30 + c * 20, ok: (e) => e.done('tasocagi').length || e.w.castle >= 2 },
-  { id: 'balik', t: (n) => `${n} balık topla`, stat: (w) => w.stats.got?.balik || 0, need: (c) => 12 + c * 6 },
-  { id: 'havuc', t: (n) => `${n} havuç hasat et`, stat: (w) => w.stats.got?.havuc || 0, need: (c) => 25 + c * 15, ok: (e) => e.done('tarla').length },
-  { id: 'kill', t: (n) => `${n} düşman yen`, stat: (w) => w.stats.kills || 0, need: (c) => 25 + c * 15 },
-  { id: 'raid', t: (n) => `${n} saldırı püskürt`, stat: (w) => w.stats.raids || 0, need: () => 3 },
-  { id: 'cart', t: (n) => `Pazara ${n} araba gönder`, stat: (w) => w.stats.carts || 0, need: () => 2, ok: (e) => e.done('pazar').length },
-  { id: 'build', t: (n) => `${n} bina kur ya da yükselt`, stat: (w) => w.stats.builds || 0, need: () => 2 },
-  { id: 'kral', t: (n) => `Kral olarak ${n} kaynak topla`, stat: (w) => w.stats.king || 0, need: (c) => 60 + c * 20 },
+  { id: 'odun', t: (n) => `${n} odun topla`, stat: topla('odun'), need: (c) => 250 + c * 130, ek: (c) => ({ tas: 60 + c * 45 }), git: 'koy' },
+  { id: 'tas', t: (n) => `${n} taş topla`, stat: topla('tas'), need: (c) => 120 + c * 90, ek: (c) => ({ odun: 60 + c * 60 }), git: 'koy', ok: (e) => e.done('tasocagi').length || e.w.castle >= 2 },
+  { id: 'balik', t: (n) => `${n} balık topla`, stat: topla('balik'), need: (c) => 30 + c * 12, ek: () => ({ h5: 2 }), git: 'oyunlar' },
+  { id: 'hasat', t: (n) => `Tarlalardan ${n} ürün hasat et`, stat: topla('havuc', 'marul', 'bugday', 'misir', 'cilek'), need: (c) => 90 + c * 55, ek: () => ({ h5: 2 }), git: 'koy', ok: (e) => e.done('tarla').length },
+  { id: 'islenmis', t: (n) => `${n} işlenmiş ürün üret`, stat: topla(...ISLENMIS), need: (c) => 10 + c * 5, zor: 1.4, ek: () => ({ parca: 2 }), git: 'koy', ok: (e) => ['firin', 'suthane', 'kereste', 'tugla'].some((t) => e.done(t).length) },
+  { id: 'siparis', t: (n) => `${n} sipariş teslim et`, stat: (w) => w.stats.orders || 0, need: (c) => Math.min(8, 3 + Math.floor(c / 3)), zor: 1.4, ek: () => ({ anahtar: 1 }), git: 'siparis', ok: (e) => e.ordersOpen?.() },
+  { id: 'kill', t: (n) => `${n} düşman yen`, stat: (w) => w.stats.kills || 0, need: (c) => 50 + c * 14, zor: 1.2, ek: () => ({ parca: 2 }), git: 'sefer' },
+  { id: 'raid', t: (n) => `${n} saldırı püskürt`, stat: (w) => w.stats.raids || 0, need: () => 5, zor: 1.3, ek: (c) => ({ demir: 6 + c * 3 }), git: 'plan' },
+  { id: 'cart', t: (n) => `Pazara ${n} araba gönder`, stat: (w) => w.stats.carts || 0, need: () => 4, ek: () => ({ h5: 3 }), git: 'koy', ok: (e) => e.done('pazar').length },
+  { id: 'build', t: (n) => `${n} bina kur ya da yükselt`, stat: (w) => w.stats.builds || 0, need: () => 4, zor: 1.3, ek: () => ({ h60: 1 }), git: 'proje' },
+  { id: 'kral', t: (n) => `Kral olarak ${n} kaynak topla`, stat: (w) => w.stats.king || 0, need: (c) => 120 + c * 30, ek: () => ({ kristal: 3 }) },
+  { id: 'mini', t: (n) => `${n} mini oyun oyna`, stat: (w) => w.stats.mini || 0, need: () => 3, ek: () => ({ parca: 2 }), git: 'oyunlar' },
+  // eski günlük kayıtları bozulmasın (yeni günlerde seçilmez)
+  { id: 'havuc', t: (n) => `${n} havuç hasat et`, stat: topla('havuc'), need: (c) => 25 + c * 15, ok: () => false },
 ];
-export const WEEKLY = { need: 70, perTask: 10 };
+export const WEEKLY = { need: 250, perTask: 10 };
 
 // ---------------- Sonsuz ilerleme: kale çağları ----------------
 export const ERAS = [
@@ -698,7 +706,7 @@ export const EVENTS = [
   { id: 'insaat', ad: 'Usta İnşaatçı', img: 'img/ev-insaat.jpg', desc: 'Biten her yükseltme seviyesi × 25 puan, kale büyütmek 400 puan.', unit: 'inşaat' },
 ];
 export const EVENT_DAYS = 3;
-export const EVENT_TIERS = [120, 350, 800, 1600, 3000];   // kale seviyesiyle büyür
+export const EVENT_TIERS = [120, 350, 800, 1600, 3000, 5200, 8500];   // kale seviyesiyle büyür
 
 // ---------------- Sipariş panosu ----------------
 // Müşteri kediler (görseller Flow'dan gelecek; şimdilik yer tutucu)

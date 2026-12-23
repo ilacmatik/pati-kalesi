@@ -107,9 +107,12 @@ export const Ekonomi2 = {
   },
   // ---------- mini oyunlar ----------
   miniHazir(id, now = Date.now()) { return now - ((this.w.mini || {})[id] || 0) >= 30 * 60e3; },
-  miniOdul(id, puan, now) {
-    (this.w.mini ??= {})[id] = now; const c = Math.max(1, this.w.castle);
-    const od = id === 'balik' ? { balik: 5 + puan * 4, konserve: puan * 30 * c, ...(puan >= 5 ? { parca: 1 } : {}) } : { konserve: puan * 12 * c, ...(puan >= 15 ? { anahtar: 1 } : {}), ...(puan >= 8 ? { parca: 1 } : {}) };
+  miniOdul(id, puan, now, ek = {}) {
+    (this.w.mini ??= {})[id] = now; const c = Math.max(1, this.w.castle), od = { ...ek }, art = (k, n) => { od[k] = (od[k] || 0) + n; };
+    if (id === 'balik') { art('balik', 4 + Math.min(60, puan)); art('konserve', Math.min(60, puan) * 9 * c); if (puan >= 12) art('parca', 2); if (puan >= 26) art('anahtar', 1); }
+    else if (id === 'yemek') { art('konserve', Math.min(110, puan) * 6 * c); if (puan >= 15) art('h5', 2); if (puan >= 30) art('parca', 2); if (puan >= 60) art('anahtar', 1); }
+    else { art('konserve', Math.min(110, puan) * 5 * c); if (puan >= 30) art('parca', 2); if (puan >= 60) art('anahtar', 1); }
+    const R = (this.w.miniRekor ??= {}); R[id] = Math.max(R[id] || 0, puan);
     this.w.stats.mini = (this.w.stats.mini || 0) + 1; return this.give(od);
   },
   // ---------- kralın günlüğü ----------

@@ -8,6 +8,7 @@ import { Ekonomi2 } from './ekonomi2.js?v=142';
 import { Carsi } from './carsi.js?v=142';
 import { Sezon } from './sezon.js?v=142';
 import { Binalar2 } from './binalar2.js?v=142';
+import { Islev } from './islev.js?v=142';
 import { Denge, DEGERLI, kaleIhtiyac } from './denge.js?v=142';
 
 const STAR_NEED_1 = 10;
@@ -141,28 +142,30 @@ export class Economy {
     const rnd = () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296);
     const pool = DAILY.filter((d) => !d.ok || d.ok(this));
     const pick = [];
-    while (pick.length < 3 && pool.length) pick.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+    while (pick.length < 5 && pool.length) pick.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
     w.daily = { day, list: pick.map((d) => ({ id: d.id, need: d.need(w.castle), base: d.stat(w), claimed: false })) };
     return w.daily;
   }
   dailyTasks(now) {
     const D = this.ensureDaily(now), c = this.w.castle;
-    const reward = { konserve: 10, odun: 20 + c * 15, ...(c >= 2 ? { tas: 10 + c * 8 } : {}) };
-    return D.list.map((q, i) => { const d = DAILY.find((x) => x.id === q.id), got = Math.max(0, d.stat(this.w) - q.base); return { i, t: d.t(q.need), need: q.need, got: Math.min(got, q.need), done: got >= q.need, claimed: q.claimed, reward }; });
+    // v143: ödül görevin zorluğuna göre: konserve + her görevin kendi eşyası
+    const odul = (d) => ({ konserve: Math.round((90 + 70 * c) * (d.zor || 1)), ...(d.ek ? d.ek(c) : { odun: 40 + c * 40 }) });
+    return D.list.map((q, i) => { const d = DAILY.find((x) => x.id === q.id), got = Math.max(0, d.stat(this.w) - q.base); return { i, t: d.t(q.need), need: q.need, got: Math.min(got, q.need), done: got >= q.need, claimed: q.claimed, reward: odul(d), git: d.git }; });
   }
   claimDaily(i, now) {
     const t = this.dailyTasks(now)[i]; if (!t || !t.done || t.claimed) return null;
     this.w.daily.list[i].claimed = true;
-    for (const [k, v] of Object.entries(t.reward)) this.add(k, v, true); this.gainXp(10);
+    this.give(t.reward); this.gainXp(25);
+    t.hepsi = this.w.daily.list.length >= 5 && this.w.daily.list.every((q) => q.claimed) ? this.give({ anahtar: 1, parca: 3, h60: 1 }) : null; // beşi de bitince günün büyük ödülü
     this.w.weekly.pts = Math.min(WEEKLY.need, this.w.weekly.pts + WEEKLY.perTask);
     return t;
   }
-  chestReward() { const c = this.w.castle; return { konserve: 60 * c, odun: 150 + 100 * c, tas: 60 + 80 * c, balik: 20, havuc: 30 }; }
+  chestReward() { const c = this.w.castle; return { konserve: 700 * c, odun: 150 + 200 * c, tas: 60 + 160 * c, kristal: 10 + c, anahtar: 2, parca: 8 }; }
   openChest(now) {
     this.ensureDaily(now); const W = this.w.weekly;
     if (W.opened || W.pts < WEEKLY.need) return null;
     W.opened = true; const r = this.chestReward(), got = {};
-    for (const [k, v] of Object.entries(r)) got[k] = this.add(k, v, true);
+    Object.assign(got, this.give(r));
     this.addItem('h5', 3); this.addItem('h60', 1);
     this.gainXp(50); return got;
   }
@@ -924,3 +927,4 @@ Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Cars
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Sezon));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Binalar2));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Denge));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Islev));

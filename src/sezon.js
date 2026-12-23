@@ -2,11 +2,14 @@
 // Economy'ye karışır.
 
 // ---------------- Sezon kartı: her ay 30 basamak; deneyim kazandıkça sezon puanı dolar ----------------
-export const SEZON = { basamak: 30, puan: (i) => 150 + i * 8 };
+// v143: 30. basamaktan sonra kart bitmez: 31–60 arası Usta yolu, basamaklar uzar (ilk 30 aynı, kayıtlı ilerleme bozulmaz)
+export const SEZON = { basamak: 60, usta: 30, puan: (i) => (i < 30 ? 150 + i * 8 : 420 + (i - 30) * 24) };
 export const sezonKey = (t = Date.now()) => { const d = new Date(t + 3 * 3600e3); return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`; };
 export function sezonOdul(i, c) {
   if (i === 29) return { kostum: 'sampiyon', anahtar: 3, kristal: 30 };
   if (i === 14) return { sus: 'sampiyon', anahtar: 1 };
+  if (i === 59) return { anahtar: 8, kristal: 100, parca: 30, konserve: 3000 * c };
+  if (i >= 30) return (i + 1) % 5 === 0 ? { anahtar: 2, parca: 6, konserve: 600 * c } : [{ konserve: 350 * c }, { parca: 4 }, { h60: 1 }, { kristal: 12 + (i - 30) }][i % 4];
   if ((i + 1) % 5 === 0) return { anahtar: 1, konserve: 300 * c };
   return [{ konserve: 150 * c }, { parca: 2 }, { h5: 2 }, { kristal: 5 + i }][i % 4];
 }
