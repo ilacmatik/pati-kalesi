@@ -45,8 +45,8 @@ const pick = (u) => Object.fromEntries(SYNC.map((k) => [k, u[k] ?? null]));
 // bu telefonun kimliği: iki cihaz aynı hesapla oynayınca hangisinin daha yeni olduğunu anlamak için
 const CIHAZ = localStorage.getItem('pk_cihaz') || (() => { const x = 'c' + Math.random().toString(36).slice(2, 10); try { localStorage.setItem('pk_cihaz', x); } catch {} return x; })();
 let syncT = 0, bekle = false, sonBulut = 0, suruyor = null; const ARA = 45000; // buluta en sık 45 sn'de bir (çıkarken hemen)
-// buluttaki kaydın sahibi biz miyiz: aynı cihaz, ya da en son gördüğümüz kayıt. İlk kez (eski sürümden geçiş) açılış anıyla karşılaştırılır
-const benimMi = (u) => (v) => !v.world || !v.cihaz || v.cihaz === CIHAZ || (u.bulutT ? v.updated === u.bulutT : (v.updated || 0) <= (acilisTaban[db.current] || 0) + 5000);
+// buluttaki kaydın sahibi biz miyiz: aynı cihaz, ya da en son gördüğümüz kayıt. Buluta hiç yazılmadıysa bile başka cihazın kaydı sorulmadan ezilmez
+const benimMi = (u) => (v) => !v.world || !v.cihaz || v.cihaz === CIHAZ || (v.updated || 0) === (u.bulutT || acilisTaban[db.current] || 0);
 async function gonder(u) {
   if (!u?.uid || bekle) return false; if (suruyor) await suruyor;
   const t = u.updated, is = cloudSave(u.uid, { v: V, ...pick(u) }, benimMi(u)); suruyor = is; let r; try { r = await is; } finally { suruyor = null; } sonBulut = Date.now();

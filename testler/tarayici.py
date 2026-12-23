@@ -67,11 +67,12 @@ with sync_playwright() as p:
   for _ in range(2): pg.reload(); pg.wait_for_timeout(3000); oyna(); pg.wait_for_timeout(6000); L.append(e(sofra))
   ok(L==[10,10],f'hediye bir kez verildi {L}')
   # --- yavaş internette başka cihazın kaydı ezilmiyor
-  e("__pk.ui.save()"); pg.wait_for_timeout(300); pg.goto(U+'surum.txt'); e("""(()=>{const u=JSON.parse(localStorage.getItem('pk_db')); const x=u.users[u.current]; localStorage.setItem('mock_bulut',JSON.stringify({world:{...x.world,castle:12},updated:Date.now()-9e5,cihaz:'baska'})); localStorage.setItem('mock_gecikme','5000')})()"""); pg.goto(U+'index.html'); pg.wait_for_timeout(3000); oyna()
+  e("__pk.ui.save()"); pg.wait_for_timeout(300); pg.goto(U+'surum.txt'); e("""(()=>{const u=JSON.parse(localStorage.getItem('pk_db')); const x=u.users[u.current]; delete x.bulutT; localStorage.setItem('pk_db',JSON.stringify(u)); localStorage.setItem('mock_bulut',JSON.stringify({world:{...x.world,castle:12},updated:Date.now()-9e5,cihaz:'baska'})); localStorage.setItem('mock_gecikme','5000')})()"""); pg.goto(U+'index.html'); pg.wait_for_timeout(3000); oyna()
   for _ in range(45):
     if 'İki farklı' in modal(): break
     if modal(): pg.click('#modal-btn',force=True)
     pg.wait_for_timeout(1000)
+  if 'İki farklı' not in modal(): print('  teşhis: pencere=',modal()[:80].replace(chr(10),' '),'bulut=',e("(()=>{const d=JSON.parse(localStorage.getItem('mock_bulut'));return [d.world.castle,d.cihaz,__pk?.paused,document.querySelector('#hud').className].join()})()"))
   ok('İki farklı' in modal() and e("JSON.parse(localStorage.getItem('mock_bulut')).world.castle")==12,'yavaş internette bulut kaydı korunuyor, soru çıkıyor')
   ok(not errs,'sayfa hatası yok '+' | '.join(errs[:4])); b.close()
 sys.exit(1 if kotu else 0)
