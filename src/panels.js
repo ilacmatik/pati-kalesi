@@ -24,7 +24,7 @@ const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'paz
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
 const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', demir: 'madenci', kmaden: 'madenci', tugla: 'madenci', tarla: 'ciftci', bag: 'ciftci', cay: 'ciftci', meyve: 'ciftci', degirmen: 'ciftci', kumes: 'ciftci', arici: 'ciftci', balikci: 'balikci', ahir: 'sutcu', suthane: 'sutcu', kule: 'yumakci' };
 export const YENILIK = { id: 'v147', list: [
-  ['⚔', 'Sefer savaşını izle', 'Ordun kampa varınca gönderdiğin takım düşmanla karşı karşıya gelir ve savaşır.', 'yer:sefer'],
+  ['⚔', 'Savaşa gir', 'Ordun kampa varınca solda "Savaşa gir" düğmesi çıkar. Bas, takımının savaşını izle.', 'yer:sefer'],
   ['🏆', 'Sıralama yenilendi', 'Madalyalar, kahraman portreleri ve altta senin sıran.', 'yer:siralama'],
   ['🎣', 'Balık defteri oyunun içinde', 'Oltanı balık oyununun girişinde geliştir, tuttuğun balıklara oradan bak.', 'yer:oyunlar'],
   ['🎪', 'Oyun Evi', 'Mini oyunların kendi binası var. Güney kapısının önünde, dokun ve oyna.', 'yer:oyunlar'],

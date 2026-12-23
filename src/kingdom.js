@@ -283,10 +283,18 @@ export const Kingdom = {
   ssGanimet(got) { return Object.entries(got || {}).filter(([, v]) => v).map(([k, v]) => k.startsWith('p:') ? { img: HEROES[k.slice(2)]?.img, n: v, ad: 'parça' } : { img: (ITEMS[k] || RES[k])?.img, n: v, ad: (ITEMS[k] || RES[k])?.ad || k }); },
   ssBiz(guc) { const T = this.eco.team; return { ad: 'Senin ordun', guc, yuzler: ['img/h-kral.jpg', ...T.sav.map((id) => HEROES[id]?.img)].filter(Boolean) }; },
   // sefer raporunu savaş alanında oynatır, ardından sonuç kartını gösterir
+  // bekleyen savaş varsa solda düğme
+  savasGirCiz() {
+    const r = this.eco?.w.reports?.find((q) => q.yeni); let b = document.getElementById('btn-savas');
+    if (!r) { b?.remove(); return; } if (!b) { b = document.createElement('button'); b.id = 'btn-savas'; b.className = 'savas-gir'; document.getElementById('hud').appendChild(b); }
+    if (b._r === r) return; b._r = r; b.setAttribute('aria-label', `Savaşa gir: ${CAMPS[r.id].ad} ${r.lvl}`); b.innerHTML = `<span><img src="${CAMPS[r.id].img}" alt=""><img class="sg-k" src="img/mn/ordu.webp" alt=""></span><em>Savaşa gir</em>`; b.onclick = () => { this.sfx.play('pop'); this.seferIzle(r); };
+  },
   seferIzle(r) {
-    const top = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0), son = (yalniz) => this.savasGoster({ yalnizSonuc: yalniz, baslik: `⚔ Sefer: ${CAMPS[r.id].ad} ${r.lvl}`, biz: this.ssBiz(r.ap), onlar: { ad: `${CAMPS[r.id].ad} ${r.lvl}`, img: CAMPS[r.id].img, guc: r.cp }, win: r.win, ganimet: r.win ? this.ssGanimet(r.got) : [], yarali: top(r.hurt), kayip: top(r.lost),
+    const top = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0); let son = (yalniz) => this.savasGoster({ yalnizSonuc: yalniz, baslik: `⚔ Sefer: ${CAMPS[r.id].ad} ${r.lvl}`, biz: this.ssBiz(r.ap), onlar: { ad: `${CAMPS[r.id].ad} ${r.lvl}`, img: CAMPS[r.id].img, guc: r.cp }, win: r.win, ganimet: r.win ? this.ssGanimet(r.got) : [], yarali: top(r.hurt), kayip: top(r.lost),
       alt: r.win ? `${CAMPS[r.id].ad} ${r.lvl} yenildi! Ordu ganimetle dönüyor.` : 'Düşman bu sefer güçlüydü. Ordu kaleye dönüyor.', not: r.win ? `Sonraki kamp seviye ${r.lvl + 1}.${r.card ? ' Bonus: 1 hızlandırma kartı!' : ''}` : 'Daha çok asker eğit, Akademi\'de ordu araştır ya da kahramanlarını güçlendir.' });
-    if (this.alan || this.mini || this.avm?.acik || this.raid?.state === 'raid') return son(false);
+    if (this.alan) return;
+    if (r.yeni) { r.yeni = 0; this.savasGirCiz(); this.ui.save?.(); const son0 = son; son = (y) => { son0(y); if (r.win) for (const [k, v] of Object.entries(r.got || {})) if (v) this.flyIcons(k, V(this.king.pos.x, 1.5, this.king.pos.z), v); }; }
+    if (this.mini || this.avm?.acik || this.raid?.state === 'raid') return son(false);
     this.panels?.close?.(); try { new SavasAlani(this, r, () => son(true)); } catch (e) { window.pkHata?.(e, 'savaş alanı'); this.alan?.kapat?.(); if (!document.querySelector('.ss')) son(false); }
   },
   savasGoster(o) { savasSahne({ ...o, sfx: (n) => this.sfx.play(n) }); },
@@ -475,13 +483,9 @@ export const Kingdom = {
       else if (e.type === 'tech') { this.ui.toast('Araştırma tamam!', `${RESEARCH[e.id].ad} ${e.lv}. seviye · dokun, Akademi'yi aç`, RESEARCH[e.id].img || 'img/m3/akademi.webp', () => { const a = this.eco.done('akademi')[0]; if (a) this.ui.panel?.('bina', a.id); }); this.sfx.play('levelup'); this.hpMax = this.gateHpMax(); }
       else if (e.type === 'seri') this.ui.toast('🔁 Seri sefer', e.neden, 'img/i-ordu.png', () => this.ui.panel?.('sefer'));
       else if (e.type === 'march') {
-        const r = e.rep, hurt = Object.values(r.hurt).reduce((a, b) => a + b, 0), lost = Object.values(r.lost).reduce((a, b) => a + b, 0);
-        this.sfx.play(r.win ? 'win' : 'lose');
-        if (r.win) for (const [k, v] of Object.entries(r.got || {})) if (v) this.flyIcons(k, V(this.king.pos.x, 1.5, this.king.pos.z), v);
-        const mo = { title: r.win ? 'Sefer kazanıldı!' : 'Sefer kaybedildi', img: CAMPS[r.id].img, text: (r.win ? `${CAMPS[r.id].ad} ${r.lvl} yenildi! Ganimet: ${Object.entries(r.got).filter(([, v]) => v).map(([k, v]) => `${v} ${RES[k].ad.toLowerCase()}`).join(', ')}. Sonraki kamp seviye ${r.lvl + 1}.${r.card ? ' Bonus: 1 hızlandırma kartı!' : ''}` : `Düşman çok güçlüydü (${r.cp} güç, sende ${r.ap}). Daha çok asker eğit ya da Akademi'de ordu araştırması yap.`) + ` Yaralı: ${hurt}, kayıp: ${lost}.`, btn: 'Tamam' };
-        // v147: oyuncu müsaitse savaş alanı kendiliğinden açılır; seri seferde ya da meşgulken bildirime dokununca
-        const mesgul = this.eco.w.seri || Date.now() - r.at > 15e3 || this.mini || this.alan || this.avm?.acik || this.raid.state === 'raid' || this.eco.w.raid.next - Date.now() < 25e3 || document.querySelector('#modal:not(.hidden), .ss') || (document.body.classList.contains('panel-acik') && this.panels?.cur?.kind !== 'sefer');
-        if (!mesgul) this.seferIzle(r); else this.ui.toast(mo.title, r.win ? `${CAMPS[r.id].ad} ${r.lvl} yenildi · dokun, savaşı izle` : 'Düşman güçlüydü · dokun, savaşı izle', CAMPS[r.id].img, () => this.seferIzle(r));
+        // v148: savaş kendiliğinden açılmaz ve sonucu söylenmez: solda "Savaşa gir" düğmesi bekler
+        const r = e.rep; for (const q of this.eco.w.reports) q.yeni = q === r ? 1 : 0;
+        this.sfx.play('wave'); this.ui.toast('⚔ Ordun kampa vardı!', 'Savaşa gir, sonucu gör', CAMPS[r.id].img, () => this.seferIzle(r)); this.savasGirCiz();
       }
       else if (e.type === 'hunt') {
         const r = e.rep, H = HUNT[r.id], hurt = Object.values(r.hurt).reduce((a, b) => a + b, 0), lost = Object.values(r.lost).reduce((a, b) => a + b, 0);
@@ -533,7 +537,7 @@ export const Kingdom = {
   // ======================================================== binaların üstündeki baloncuklar
   updateBadges() {
     const eco = this.eco, now = Date.now();
-    this.regionBadges ??= {}; this.oyunEviBalon();
+    this.regionBadges ??= {}; this.oyunEviBalon(); this.savasGirCiz();
     for (const [id, R] of Object.entries(REGIONS)) {
       let el = this.regionBadges[id];
       if (eco.regionOpen(id)) { if (el) { el.remove(); delete this.regionBadges[id]; } continue; }
