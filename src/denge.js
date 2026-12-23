@@ -1,7 +1,7 @@
 // Pati Kalesi — v143: depo güvenliği (defter, emanet, ayrılan mal), kilit tutarlılığı, sipariş ihtiyacı,
 // çeşitli kahraman/aksesuar maliyetleri, nüfus dengesi, onaylı inşaat bitişi ve eski kayıt düzeltmesi. Economy'ye karışır.
-import { RES, B, GOODS, HEROES, MAX_CASTLE } from './data.js?v=142';
-import { castleStep, LV } from './levels.js?v=142';
+import { RES, B, GOODS, HEROES, MAX_CASTLE } from './data.js?v=143';
+import { castleStep, LV } from './levels.js?v=143';
 
 const GUN = 864e5, gunu = (t) => Math.floor((t + 3 * 3600e3) / GUN);
 const deg = (k) => RES[k]?.fiyat || RES[k]?.deger || 1;
@@ -75,7 +75,7 @@ export const Denge = {
   nufusAsker() { return Math.floor(this.pop / 10); },
 
   // ---------------- inşaat bitince oyuncu onaylar; onaya kadar bina eski seviyesiyle üretmeye devam eder
-  get otoOnay() { return !!this.w.otoOnay; },
+  get otoOnay() { return this.w.otoOnay ?? (this.w.castle || 1) < 2; }, // ilk kalede (öğretici) kendiliğinden tamamlanır, sonra oyuncu onaylar
   bitenler() { const L = this.w.bld.filter((b) => b.bitti && !b.proje).map((b) => ({ tur: 'bina', b })); for (const [cat, P] of Object.entries(this.projeler)) if (P.bitti) L.push({ tur: 'proje', cat, P }); if (this.w.castleUp?.bitti) L.push({ tur: 'kale' }); return L; },
   onaylaBina(b, now) { if (!b?.bitti || b.proje) return false; delete b.bitti; this.finish(b, now); return true; },
   onaylaProje(cat, now) {

@@ -1,8 +1,8 @@
 // Pati Kalesi — ekonomi dengesi (Economy'ye karışır): konserve kasası ve Kraliyet Hazinesi, vergi ve bütçe,
 // fazla asker maaşı, depo uyarısı, ürün ustalığı, kervan seferleri, mini oyun ödülleri, kralın günlüğü.
-import { RES, B, UNITS, GOODS, MAX_CASTLE, MAX_LV } from './data.js?v=142';
-import { castleStep, LV } from './levels.js?v=142';
-import { gunNo } from './yenilik.js?v=142';
+import { RES, B, UNITS, GOODS, MAX_CASTLE, MAX_LV } from './data.js?v=143';
+import { castleStep, LV } from './levels.js?v=143';
+import { gunNo } from './yenilik.js?v=143';
 
 const SAAT = 3600e3;
 // Kraliyet Hazinesi: kasaya sığmayan konserve buraya akar; her seviye kalıcı +%0,5 üretim ve ordu gücü
@@ -110,7 +110,7 @@ export const Ekonomi2 = {
   miniOdul(id, puan, now, ek = {}) {
     (this.w.mini ??= {})[id] = now; const c = Math.max(1, this.w.castle), od = { ...ek }, art = (k, n) => { od[k] = (od[k] || 0) + n; };
     if (id === 'balik') { art('balik', 4 + Math.min(60, puan)); art('konserve', Math.min(60, puan) * 9 * c); if (puan >= 12) art('parca', 2); if (puan >= 26) art('anahtar', 1); }
-    else if (id === 'yemek') { art('konserve', Math.min(110, puan) * 6 * c); if (puan >= 15) art('h5', 2); if (puan >= 30) art('parca', 2); if (puan >= 60) art('anahtar', 1); }
+    else if (id === 'yemek') { art('konserve', Math.min(110, puan) * 6 * c); if (puan >= 20) art('h5', 2); if (puan >= 45) art('parca', 2); if (puan >= 95) art('anahtar', 1); }
     else { art('konserve', Math.min(110, puan) * 5 * c); if (puan >= 30) art('parca', 2); if (puan >= 60) art('anahtar', 1); }
     const R = (this.w.miniRekor ??= {}); R[id] = Math.max(R[id] || 0, puan);
     this.w.stats.mini = (this.w.stats.mini || 0) + 1; return this.give(od);

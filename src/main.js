@@ -1,15 +1,15 @@
-import { miniOyunAc, OYUNLAR } from './oyunlar.js?v=142';
+import { miniOyunAc, OYUNLAR } from './oyunlar.js?v=143';
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=142';
-import { Panels, YENILIK } from './panels.js?v=142';
-import { RAID, ENEMY, UNITS, RES } from './data.js?v=142';
-import { castleName } from './levels.js?v=142';
-import { fmtTime } from './economy.js?v=142';
-import { Sfx } from './audio.js?v=142';
-import { Save } from './save.js?v=142';
-import { startOnline } from './online.js?v=142';
+import { Game } from './game.js?v=143';
+import { Panels, YENILIK } from './panels.js?v=143';
+import { RAID, ENEMY, UNITS, RES } from './data.js?v=143';
+import { castleName } from './levels.js?v=143';
+import { fmtTime } from './economy.js?v=143';
+import { Sfx } from './audio.js?v=143';
+import { Save } from './save.js?v=143';
+import { startOnline } from './online.js?v=143';
 
-export const SURUM = 'v142'; window.PK_SURUM = SURUM;
+export const SURUM = 'v143'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -179,14 +179,14 @@ async function play2(kontrolEdildi) {
 function yenilikGoster(tekrar = 0) {
   const e = game.eco; if (!e) return; const G = (e.w.yenilikGor ??= {}), id = YENILIK.id;
   if ((G[id] || 0) >= 2) return;
-  if (tutor || !$('modal').classList.contains('hidden') || document.body.classList.contains('panel-acik')) { if (tekrar < 12) setTimeout(() => yenilikGoster(tekrar + 1), 5000); return; }
+  if (tutor || game.raid?.state === 'raid' || !$('modal').classList.contains('hidden') || document.body.classList.contains('panel-acik')) { if (tekrar < 12) setTimeout(() => yenilikGoster(tekrar + 1), 5000); return; }
   if (!otoIzin()) { setTimeout(() => yenilikGoster(tekrar + 1), 30000); return; }
   G[id] = (G[id] || 0) + 1; panels.open('yenilik');
 }
 // v129: toplu yükseltme tanıtımı: yeni ve önemli olduğu için bir kez ana ekranda, örnekle anlatılır
 function projeTanit(n = 0) {
   const e = game.eco; if (!e || e.w.projeTanit || (e.w.castle || 1) < 2) return;
-  if (tutor || !$('modal').classList.contains('hidden') || document.body.classList.contains('panel-acik')) { if (n < 40) setTimeout(() => projeTanit(n + 1), 6000); return; }
+  if (tutor || game.raid?.state === 'raid' || !$('modal').classList.contains('hidden') || document.body.classList.contains('panel-acik')) { if (n < 40) setTimeout(() => projeTanit(n + 1), 6000); return; }
   e.w.projeTanit = true;
   const ev = e.done('kedievi').length || 10;
   ui.modal({ title: '✋ Dur, bu önemli: Toplu yükseltme', img: 'img/b-kedievi.jpg',

@@ -1,11 +1,11 @@
 // Pati Kalesi — v143 mini oyunlar: gölde sandalla balık tutma, yumak yakalama, aşçı kedi. Hepsi tek ekran, tek parmak.
-import { RES, CUSTOMERS } from './data.js?v=142';
+import { RES, CUSTOMERS } from './data.js?v=143';
 
 const rnd = (a, b) => a + Math.random() * (b - a), sec = (L) => L[Math.floor(Math.random() * L.length)], kis = (v, a, b) => Math.max(a, Math.min(b, v));
 export const OYUNLAR = {
   balik: { ad: 'Balık tutma', ikon: '🎣', sure: 135, yazi: 'Oltayı at, balık vurunca dokun, çektiği yönün tersine asıl.', esik: [12, 26] },
   yumak: { ad: 'Yumak yakalama', ikon: '🧶', sure: 90, yazi: 'Düşen yumaklara dokun, seri yap. Bombaya dokunma!', esik: [30, 60] },
-  yemek: { ad: 'Aşçı kedi', ikon: '👩‍🍳', sure: 160, yazi: 'Müşterinin istediğini hazırla, tam kıvamında pişir, sabrı bitmeden sun.', esik: [30, 60] },
+  yemek: { ad: 'Aşçı kedi', ikon: '👩‍🍳', sure: 160, yazi: 'Müşterinin istediğini hazırla, tam kıvamında pişir, sabrı bitmeden sun.', esik: [45, 95] },
 };
 const BALIK = [ // kac: çekiş gücü, uzak: en az atış uzaklığı
   { ad: 'Hamsi', p: 1, renk: '#8fb7d6', kac: .75, boy: .7, pay: 30, uzak: 0 }, { ad: 'Sazan', p: 2, renk: '#c99a4a', kac: .95, boy: 1, pay: 26, uzak: 0 },
@@ -130,7 +130,7 @@ export function miniOyunAc(id, { game, sfx, ui, bitti }) {
     ov.innerHTML = `<div class="as"><div class="mo-ust"><button data-m="son" aria-label="Oyunu bitir">✕</button><div class="mo-sure"><i></i><b></b></div><span class="mo-puan">0</span></div><div class="as-mus"></div><div class="as-tez"><div class="as-tarif"></div><div class="as-tabak"></div><button class="as-ocak"></button></div><div class="as-mal"></div><div class="mo-mesaj"></div></div>`;
     const q = (s) => ov.querySelector(s), ms = q('.mo-mesaj'); let mT = 0; const mesaj = (s, k) => { ms.textContent = s; ms.className = 'mo-mesaj alt ' + (k || ''); mT = 1.6; };
     ov._son = () => bitir(puan, {}, `${sunulan} tabak sundun, ${mukemmel} tanesi tam kıvamındaydı`); q('[data-m=son]').onclick = ov._son;
-    const malz = [...new Set(TARIF.flatMap((t) => t.k))]; q('.as-mal').innerHTML = malz.map((k) => `<button data-k="${k}"><img src="${RES[k].img}" alt=""><b>${RES[k].ad.split(' ').pop()}</b></button>`).join('');
+    const malz = [...new Set(TARIF.flatMap((t) => t.k))]; q('.as-mal').innerHTML = malz.map((k) => `<button data-k="${k}"><img src="${RES[k].img}" alt=""><b>${k === 'ekmek' ? 'Ekmek' : RES[k].ad.split(' ').pop()}</b></button>`).join('');
     const yeni = (i) => { const z = Math.min(TARIF.length, 2 + Math.floor(T / 18)); M[i] = { c: sec((CUSTOMERS || []).filter((c) => !M.some((m) => m?.c === c))) || CUSTOMERS[0], t: TARIF[Math.floor(Math.random() * z)], s: 34 - Math.min(10, T / 16), max: 34 - Math.min(10, T / 16) }; };
     const ciz = () => { // sadece değişince
       const mus = M.map((m, i) => m ? `<button class="as-m ${i === secili ? 'secili' : ''}" data-i="${i}"><img src="${m.c.img}" alt="${m.c.ad}"><span class="as-is"><img src="${RES[m.t.ikon].img}" alt=""><b>${m.t.ad}</b></span><i class="as-sab"><u></u></i></button>` : '<div class="as-m bos"><small>🐾 yolda</small></div>').join(''); if (q('.as-mus')._h !== mus) { q('.as-mus')._h = mus; q('.as-mus').innerHTML = mus; }

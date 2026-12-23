@@ -1,6 +1,6 @@
 // Pati Kalesi — v143 binaların gerçek işi (Economy'ye karışır): Terzi üniforması, Vergi Dairesi tahsilatı,
 // Kervansaray misafirleri, Postane kutusu, bina tavsiyeleri, etkinlik ipuçları ve günlük görev bonusu.
-import { B, RES, RESEARCH } from './data.js?v=142';
+import { B, RES, RESEARCH } from './data.js?v=143';
 
 const SAAT = 3600e3;
 export const UNIFORMA = {
@@ -33,7 +33,7 @@ export const Islev = {
     const l = this.lvo('kervansaray'); if (!l) return null; const blk = Math.floor(now / KONAK), M = this.w.konuk;
     if (!M || M.blk !== blk) {
       let s = (blk * 2654435761) >>> 0; const r = () => ((s = (s * 1103515245 + 12345) >>> 0) / 4294967296), c = Math.max(1, this.w.castle), g = Math.sqrt(l), sec = (L) => L[Math.floor(r() * L.length)];
-      r(); r(); const yemek = Object.keys(RES).filter((k) => B.firin?.craft?.[k] || B.suthane?.craft?.[k]).filter((k) => k !== 'sofra' && this.acikMi(k) && this.w.bld.some((b) => b.lv >= 1 && B[b.t].craft?.[k])), ham = ['odun', 'tas', 'havuc'];
+      r(); r(); const yemek = Object.keys(RES).filter((k) => B.firin?.craft?.[k] || B.suthane?.craft?.[k]).filter((k) => k !== 'sofra' && this.acikMi(k) && this.w.bld.some((b) => b.lv >= 1 && B[b.t].craft?.[k])), ham = ['odun', 'tas', 'havuc'].filter((k) => this.acikMi(k)); if (!ham.length) ham.push('odun');
       const tur = yemek.length ? Math.floor(r() * 4) : 0, y = yemek.length ? sec(yemek) : null, h = sec(ham), n = 2 + Math.floor(c / 3);
       const T = [
         { ad: 'Gezgin tüccar', img: 'img/i-tuccar.jpg', soz: 'Yükümü hafifletmem lazım. Bana biraz malzeme ver, sana şehirden getirdiklerimi bırakayım.', ver: { [h]: 60 * c }, al: c >= 3 ? { demir: Math.round(8 * c * g / 2) } : { konserve: Math.round(120 * c * g) } },

@@ -1,24 +1,32 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=142';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=142';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=142';
-import { ozelHediye, duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=142';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=142';
-import { YETENEK } from './savas2.js?v=142';
-import { OYUNLAR } from './oyunlar.js?v=142';
-import { UNIFORMA } from './islev.js?v=142';
-import { uretenBina } from './denge.js?v=142';
-import { MUSTERI, KAT, katOfRes, CARSI_MAX, carsiAcik } from './carsi.js?v=142';
-import { KONULAR, panelKonu } from './kilavuz.js?v=142';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=142';
-import { Save } from './save.js?v=142';
-import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=142';
-import { fmtTime } from './economy.js?v=142';
+import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=143';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=143';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=143';
+import { ozelHediye, duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=143';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=143';
+import { YETENEK } from './savas2.js?v=143';
+import { OYUNLAR } from './oyunlar.js?v=143';
+import { UNIFORMA } from './islev.js?v=143';
+import { uretenBina } from './denge.js?v=143';
+import { MUSTERI, KAT, katOfRes, CARSI_MAX, carsiAcik } from './carsi.js?v=143';
+import { KONULAR, panelKonu } from './kilavuz.js?v=143';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=143';
+import { Save } from './save.js?v=143';
+import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=143';
+import { fmtTime } from './economy.js?v=143';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
-export const YENILIK = { id: 'v142', list: [
+export const YENILIK = { id: 'v143', list: [
+  ['⚔', 'Komutan sahada', 'Saldırıda seçtiğin kahraman sahaya çıkar. Düşmana dokun: askerleri arkasına alıp saldırır, o bitince yakındakine geçer.', 'yer:karakter'],
+  ['📒', 'Depo defteri', 'Depoda ürünlerin altında bugün nereye gittikleri yazıyor. Kral Sofrası artık kendiliğinden satılmaz, çalınmaz.', 'bina:depo'],
+  ['🏰', 'Renkli kale ve büyük depo', 'Kale, surlar ve evler her çağda başka renkte. Depo üç ambarlı büyük bir avlu oldu.', ''],
+  ['🏗', 'İnşaat takibi tek yerde', 'Soldaki düğmede bütün inşaatlar var. Bina yükselirken üretim durmaz; bitince sen tamamlarsın.', 'yer:proje'],
+  ['🎣', 'Yeni mini oyunlar', 'Sandaldan balık tut, yumak yakala, aşçı kedi ol. Hepsi yeniden yapıldı.', 'yer:oyunlar'],
+  ['🦸', 'Kahraman sayfası yenilendi', 'Güç, saldırı ve can açıkça yazıyor; aksesuarlar kahramanın çevresinde.', 'yer:karakter'],
+  ['🧵', 'Terzi, Postane, Kervansaray, Vergi Dairesi', 'Üniforma dik, mektup aç, konuk ağırla, vergi topla. İş olunca binanın üstünde simge çıkar.', ''],
+  ['📅', 'Günlük görevler ve sezon', 'Günde beş görev ve büyük ödül. Sezon kartı 60 basamak oldu.', 'yer:gunluk'],
   ['✋', 'Takas satırları sabit', 'Al-sat yaparken ürünlerin sırası artık değişmiyor; düğme parmağının altından kaçmıyor. Sıralama kategoriyi açtığında yapılır.', 'bina:pazar'],
   ['⚡', 'Takas hızlandı', 'Takas sayfası artık çok daha hızlı; her kategoride depoda en çok olan ürün en üstte.', 'bina:pazar'],
   ['⚖️', 'Hızlı al-sat', 'Takasta seri alıp satarken her tıkta bildirim çıkmıyor, donma bitti. Çarşıya dokununca önce çarşı sayfası açılır; içine girmek için üstteki "Çarşının içine gir" düğmesine bas.', 'bina:pazar'],
@@ -842,7 +850,7 @@ export class Panels {
       h += `<div class="adm ${cls}"><div class="adm-ust"><b>${p.ad || '?'}</b><small>${s}</small></div>
         <div class="adm-cip"><span>Bugün <b>${dk(O.bugun || 0)}</b></span><span>7 gün <b>${dk(O.hafta || 0)}</b></span><span>Toplam <b>${dk(O.top || 0)}</b></span><span>Giriş <b>${O.giris || 0}</b></span></div>
         ${O.g7 ? `<div class="adm-graf">${O.g7.map((m, i) => `<div title="${m} dk"><i style="height:${Math.round(m / mx * 100)}%"></i><small>${gunAd[i]}</small></div>`).join('')}</div>` : '<small class="adm-yok">Süre bilgisi yok (eski sürümde oynuyor)</small>'}
-        <small class="adm-alt">🏰 ${p.kaleAd || ''} · Sv ${p.lvl || 1} · ⚔ ${(p.guc || 0).toLocaleString('tr-TR')} · 📱 ${p.cihazTur || '?'} · sürüm ${p.surum || '?'}${p.surum && p.surum !== window.PK_SURUM ? ' ⚠' : ''}</small>${p.uid === A.me ? '' : this.eco.w.abiHediye?.[p.uid] ? '<small class="adm-alt">🎁 Kral Sofrası hediyesi gönderildi ✓</small>' : `<button class="btn kucuk2" data-act="abi-hediye" data-arg="${p.uid}">🎁 Abisinden 10 Kral Sofrası gönder</button>`}</div>`; }
+        <small class="adm-alt">🏰 ${p.kaleAd || ''} · Sv ${p.lvl || 1} · ⚔ ${(p.guc || 0).toLocaleString('tr-TR')} · 📱 ${p.cihazTur || '?'} · sürüm ${p.surum || '?'}${p.surum && p.surum !== window.PK_SURUM ? ' ⚠' : ''}</small>${p.uid === A.me ? '' : this.eco.w.abiHediye?.[p.uid] ? '<small class="adm-alt">🎁 Kral Sofrası hediyesi gönderildi ✓</small>' : (parseInt(String(p.surum || '').replace(/\D/g, ''), 10) || 0) < 143 ? '<small class="adm-alt">🎁 Hediye için önce oyununu bir kez açıp güncellemeli</small>' : `<button class="btn kucuk2" data-act="abi-hediye" data-arg="${p.uid}">🎁 Abisinden 10 Kral Sofrası gönder</button>`}</div>`; }
     return ['📊 Yönetici paneli', h + '</div><small class="adm-not">Süre yalnızca oyun ekranı açıkken sayılır. Bilgiler en geç 1,5 dakikada bir güncellenir. Süre sayımı v97 ile başladı.</small>'];
   }
   vTerhis() {
@@ -1594,7 +1602,7 @@ export class Panels {
     else if (a === 'komutan') { e.w.komutan = arg; if (!e.inTeam(arg)) e.setTeam(arg); this.sfx.play('levelup'); g.ui.toast(`⚔ Komutan: ${HEROES[arg].ad}`, 'Saldırıda sahaya o çıkar', HEROES[arg].img); g.ui.save?.(); }
     else if (a === 'defter') { this._defter = !this._defter; }
     else if (a === 'onayla') { const [tur, x] = arg.split(':'); const ok = tur === 'hepsi' ? e.hepsiniOnayla(now) : tur === 'proje' ? e.onaylaProje(x, now) : tur === 'kale' ? e.onaylaKale() : e.onaylaBina(e.byId(+x), now); if (ok) { g.handleEvents(); g.hud(true); g.ui.save?.(); if (tur === 'kale') { this.close(); return; } } }
-    else if (a === 'oto-onay') { e.w.otoOnay = !e.w.otoOnay; this.sfx.play('pop'); }
+    else if (a === 'oto-onay') { e.w.otoOnay = !e.otoOnay; this.sfx.play('pop'); }
     else if (a === 'abi-hediye') {
       const p = this._admin?.list?.find((q) => q.uid === arg); if (!p) return;
       g.ui.modal({ title: '🎁 Hediye kime gidiyor?', img: 'img/r-sofra.png', text: `${p.ad} (Seviye ${p.lvl || 1}) hesabına 10 Kral Sofrası gidecek. Oyunu açınca "Abin sana hediye etti" yazısını görecek. Bu hediye bir hesaba bir kez verilir.`, btn: 'Evet, gönder', btn2: 'Vazgeç',
