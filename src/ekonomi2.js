@@ -92,7 +92,7 @@ export const Ekonomi2 = {
     const mallar = Object.entries(yuk).filter(([, n]) => n > 0); if (!mallar.length) return { ok: false, why: 'Kervana mal yükle' };
     for (const [k, n] of mallar) if ((this.res[k] || 0) < n) return { ok: false, why: `${RES[k].ad} yetmiyor` };
     if (eskort > this.armyCount()) return { ok: false, why: 'Yeterli asker yok' };
-    for (const [k, n] of mallar) this.res[k] -= n;
+    for (const [k, n] of mallar) { this.res[k] -= n; this.yaz(k, n, 'Kervan'); }
     const esc = {}; for (let i = 0; i < eskort; i++) { const u = Object.keys(this.army).sort((a, b) => this.army[b] - this.army[a])[0]; this.army[u]--; esc[u] = (esc[u] || 0) + 1; }
     const deg = Math.round(mallar.reduce((s, [k, n]) => s + deger(k) * n, 0) * K.carpan * this.vergi().gelir * (1 + (this.kervanBonus?.() || 0))), risk = Math.max(.02, K.risk * (1 - .12 * eskort) * (1 - (this.kervanRiskAz?.() || 0)));
     this.w.kervan = { id, yuk: Object.fromEntries(mallar), deg, risk, esc, at: now, until: now + K.saat * SAAT };

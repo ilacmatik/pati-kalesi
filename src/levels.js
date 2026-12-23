@@ -10,7 +10,9 @@ export const LV = {
   max(t) { return t === 'kule' ? 1 : MAX_LV; },
   // v93: oyuncular yoruluyordu → üretim yavaşladı; hızlı olanlar daha çok (en hızlı binalar en az 6 sn'de bir)
   every(t, lv) { const a = B[t].prod.every, v = lv <= a.length ? a[lv - 1] : Math.max(2, +(a[a.length - 1] * Math.pow(.97, lv - a.length)).toFixed(1)); return +Math.max(6, v * (v < 8 ? 1.6 : v < 15 ? 1.45 : 1.3)).toFixed(1); },
-  slots(t, lv) { const a = B[t].slots; if (!a) return 0; return Math.min(8, a[Math.min(lv, a.length) - 1] + Math.floor(lv / 2)); },
+  slots(t, lv) { const a = B[t].slots; if (!a) return 0; return Math.min(12, a[Math.min(lv, a.length) - 1] + Math.floor(lv / 2)); },
+  // 8. işçiden sonrası yarım verimle çalışır
+  verim(w) { return w <= 8 ? w : 8 + (w - 8) * .5; },
   buf(t, lv) { const a = B[t].buf; return a ? grow(a, lv - 1, 1.22) : 0; },
   pop(lv) { const a = B.kedievi.pop; return lv <= a.length ? a[lv - 1] : a[a.length - 1] + 2 * (lv - a.length); },
   cap(depoLv) { return grow(STORE_CAP, depoLv, 1.35); },

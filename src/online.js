@@ -194,7 +194,7 @@ export async function pazarEkle(k, n, fiyat) {
   const e = G.eco; n = Math.floor(n); fiyat = Math.floor(fiyat);
   if (!(n > 0) || !(fiyat > 0)) return { ok: false, why: 'Adet ve fiyat yaz' };
   if ((e.res[k] || 0) < n) return { ok: false, why: `${RES[k].ad} yetmiyor` };
-  e.res[k] -= n; // emanet: satılınca alıcıya gider, iptalde geri gelir
+  e.res[k] -= n; e.yaz?.(k, n, 'Aile pazarı'); // emanet: satılınca alıcıya gider, iptalde geri gelir
   const r = await cloudPazarYaz((ilan, me) => { if (Object.values(ilan).filter((x) => x.uid === me).length >= 3) return 'dolu'; const id = String(Date.now()); ilan[id] = { uid: me, ad: SAVE.user.name, k, n, fiyat, at: Date.now() }; return id; });
   if (!r.ok || r.sonuc === 'dolu') { e.res[k] += n; return { ok: false, why: r.sonuc === 'dolu' ? 'En çok 3 ilanın olabilir' : 'Bağlantı sorunu' }; }
   G.ui.save?.(); return { ok: true };

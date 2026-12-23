@@ -100,7 +100,7 @@ export const Yenilik = {
   ustaIlerle(b, dt) { if (b.w > 0 && !this.ustaMi(b)) { b.ust = (b.ust || 0) + dt * Math.min(3, b.w); if (this.ustaMi(b)) this.emit('usta', { b }); } },
   kaliteSans(b, k) { return .07 + (k ? this.uuSeviye(k) * .02 : 0) + (this.ustaMi(b) ? .05 : 0) + ((this.moral?.mut ?? 50) >= 70 ? .03 : 0); },
   // ---------- Kral Sofrası ikramı ----------
-  sofraIkram(now) { if ((this.res.sofra || 0) < 1) return { ok: false, why: 'Kral Sofrası yok: Fırın\'da hazırla' }; this.res.sofra--; this.w.sofraUntil = Math.max(now, this.w.sofraUntil || 0) + 3600e3; return { ok: true }; },
+  sofraIkram(now) { if ((this.res.sofra || 0) < 1) return { ok: false, why: 'Kral Sofrası yok: Fırın\'da hazırla' }; this.res.sofra--; this.yaz('sofra', 1, 'Kahramanlara ikram'); this.w.sofraUntil = Math.max(now, this.w.sofraUntil || 0) + 3600e3; return { ok: true }; },
   sofraAktif(now = Date.now()) { return (this.w.sofraUntil || 0) > now; },
   // ---------- festival: her ayın ilk 3 günü ----------
   festival(now = Date.now()) { const d = new Date(now + 3 * 3600e3).getUTCDate(); return d <= 3; },
@@ -122,7 +122,7 @@ export const Yenilik = {
     const G = this.tuccarGemi(now); if (!G) return { ok: false, why: 'Gemi limanda değil' };
     const i = G.offers[j]; if (i == null || G.bought.includes(i)) return { ok: false, why: 'Bu satıldı' };
     const T = this.tgemiTeklif(i); if (!this.canAfford(T.fiyat)) return { ok: false, why: 'Yetmiyor', cost: true };
-    this.pay(T.fiyat); G.bought.push(i); this.w.stats.tgemi = (this.w.stats.tgemi || 0) + 1;
+    this.pay(T.fiyat, 'Tüccar gemisi'); G.bought.push(i); this.w.stats.tgemi = (this.w.stats.tgemi || 0) + 1;
     if (T.k === 'harita') this.haritaParca(1); else this.give({ [T.k]: T.n });
     return { ok: true, T };
   },

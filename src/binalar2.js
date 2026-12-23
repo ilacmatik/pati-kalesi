@@ -66,7 +66,7 @@ export const Binalar2 = {
     if (!lvx(this, 'terzi')) return { ok: false, why: 'Önce Terzi kur' };
     const i = KOSTUM.findIndex((k) => k.id === id), K = KOSTUM[i]; if (!K || K.sart(this)) return { ok: false };
     const c = this.dikMaliyet(i); if (!this.canAfford(c)) return { ok: false, why: 'Kaynak yetmiyor' };
-    this.pay(c); (this.w.dikildi ??= {})[id] = 1; return { ok: true, K };
+    this.pay(c, 'Terzi'); (this.w.dikildi ??= {})[id] = 1; return { ok: true, K };
   },
 
   // ---------- postane ----------
