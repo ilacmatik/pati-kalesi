@@ -1,0 +1,77 @@
+# Yayın öncesi tarayıcı testi: açılış, bütün paneller, bulut çakışması, hediye, bellek, çizim yükü. Çalıştırma: tools/test.sh
+import os, sys, threading, functools, http.server
+from playwright.sync_api import sync_playwright
+KOK=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+class S(http.server.SimpleHTTPRequestHandler):
+  def log_message(self,*a): pass
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(S,directory=KOK)); threading.Thread(target=srv.serve_forever,daemon=True).start()
+U=f'http://127.0.0.1:{srv.server_port}/'; kotu=0
+def ok(c,m):
+  global kotu; kotu+=0 if c else 1; print('OK  ' if c else 'HATA',m,flush=True)
+KINDS=['admin', 'aile', 'apazar', 'av', 'ayarlar', 'basarim', 'butce', 'canta', 'cark', 'depo', 'duello', 'etkinlik', 'festival', 'giris', 'gunluk', 'hamal', 'harita', 'hazine', 'hikaye', 'insa', 'ittifak', 'kale', 'karakter', 'kervan', 'kgunluk', 'kilavuz', 'kostum', 'koy', 'krallik', 'kule', 'kurtkral', 'menu', 'oyunlar', 'plan', 'proje', 'sefer', 'seviye', 'sezon', 'siparis', 'siralama', 'sus', 'terhis', 'tezgah', 'tgemi', 'tuccar', 'ustalik', 'yenilik', 'ziyafet', 'ziyaret']
+mock='''
+const oku=()=>{try{return JSON.parse(localStorage.getItem('mock_bulut'))}catch{return null}}, yaz=(d)=>localStorage.setItem('mock_bulut',JSON.stringify(d)), bek=()=>new Promise(r=>setTimeout(r,+(localStorage.getItem('mock_gecikme')||0)));
+export const cloudEnabled=()=>true; export function emailOf(n){return n}
+export async function cloudRegister(){return {uid:'u1'}} export async function cloudLogin(){return {uid:'u1',data:oku()}}
+export async function cloudSave(uid,data,benim){ await bek(); const v=oku(); if(v&&benim&&!benim(v)) return {cakisma:v}; yaz({...(v||{}),...JSON.parse(JSON.stringify(data))}); (window.__yaz??=[]).push(Object.keys(data).length); return true}
+export async function cloudPeek(){ await bek(); return oku()}
+export async function cloudInbox(){return JSON.parse(localStorage.getItem('mock_kutu')||'[]')} export async function cloudInboxSil(ids){ if(localStorage.getItem('mock_silme')==='bozuk') return; const L=JSON.parse(localStorage.getItem('mock_kutu')||'[]').filter(g=>!ids.includes(g._id)); localStorage.setItem('mock_kutu',JSON.stringify(L)); }
+export async function cloudLogout(){} export async function cloudProfile(){return true} export async function cloudBoard(){return {error:'x'}} export async function cloudGift(){return true} export async function cloudBoss(){return {error:'x'}} export async function cloudBossHit(){} export async function cloudPazar(){return {error:'x'}} export async function cloudPazarYaz(){return {ok:false}}
+'''
+
+with sync_playwright() as p:
+  yol=next((x for x in ('/usr/bin/google-chrome','/usr/bin/chromium') if os.path.exists(x)),None)
+  b=p.chromium.launch(executable_path=yol); pg=b.new_page(viewport={'width':390,'height':844},service_workers='block'); errs=[]; pg.on('pageerror',lambda x:errs.append(str(x))); pg.route('**/cloud.js*',lambda r:r.fulfill(content_type='text/javascript',body=mock)); e=pg.evaluate
+  modal=lambda: pg.inner_text('#modal') if pg.is_visible('#modal') else ''
+  def closem():
+    for _ in range(8):
+      if not modal(): return
+      pg.click('#modal-btn',force=True); pg.wait_for_timeout(250)
+  def oyna(): pg.click('#btn-oyna',force=True); pg.wait_for_timeout(2500)
+  pg.goto(U+'index.html'); pg.wait_for_timeout(3000)
+  pg.fill('#g-ad','Test'); pg.fill('#g-sifre','123456'); pg.click('#g-giris',force=True); pg.wait_for_timeout(1500); closem(); oyna(); pg.wait_for_timeout(1500)
+  if pg.is_visible('#anl-gec'): pg.click('#anl-gec',force=True)
+  closem(); ok(e("!!__pk.eco"),'oyun açıldı')
+  e("""(()=>{const g=__pk,e=g.eco; e.w.castle=9; g.setCastle(9,true); for(const k of Object.keys(e.res)) e.res[k]=0; Object.assign(e.res,{konserve:9e6,odun:9e5,tas:9e5,demir:9e4,havuc:300,marul:300,sut:200,et:50,ekmek:20,misir:40,pasta:5,borek:5,kek:5,bugday:60,cilek:20}); e.w.raid.next=Date.now()+1e9;
+    e.w.regions=['orman','gol','dag']; e.w.heroes={karabas:5,tarcin:3,pamuk:4,demirpati:2,cark:1};
+    for(const t of ['oduncu','tasocagi','tarla','tarla','tarla','tarla','tarla','ahir','pazar','kasap','firin','suthane','kisla','okcu','topcu','salon','akademi']){ const r=e.build(t,Date.now()); if(r.ok){r.b.lv=3;r.b.until=0;} else console.log('no',t,r.why); }
+    e.w.seen=['mizrakci','kilicli','kaptan','kopek','buldok','kralbuldok','kuzgun','kostebek','kurtkral','rakun','tilki','kartal','sapanci','davulcu','kirpi','ayi','ejder']; e.army.kilicli=20; e.army.okcu=20; e.army.topcu=5;
+    g.syncKingdom(true);})()""")
+  pg.wait_for_timeout(3000); closem()
+  e("__panels.close?.()"); closem()
+  e("(()=>{const x=__pk.eco; for(const t of ['kedievi','kedievi','kedievi','kedievi','kedievi','firin','kule','kule']){const r=x.build(t,Date.now()); if(r.ok){r.b.until=0;r.b.lv=5}} for(const b of x.w.bld){b.until=0;b.lv=Math.max(5,b.lv)} __pk.syncKingdom(true); document.querySelector('#layer')&&0})()"); pg.wait_for_timeout(1500); closem()
+
+  e("(()=>{const x=__pk.eco; x.w.projeTanit=1; x.w.castle=9; for(const t of Object.keys({firin:1,degirmen:1,kumes:1,arici:1,bag:1,akademi:1,revir:1,surlar:1,iksir:1,postane:1,vergid:1,hamam:1,terzi:1,kervansaray:1,banka:1,liman:1})){const r=x.build(t,Date.now()); if(r.ok){r.b.until=0;r.b.lv=6}} __pk.syncKingdom(true); document.querySelector('#modal').classList.add('hidden'); __panels.close(); __pk.paused=false})()"); pg.wait_for_timeout(2500)
+  ONAR="(()=>{document.querySelector('#modal').classList.add('hidden')})()"
+  yuk=e("(()=>{const g=__pk,r=g.renderer; r.info.autoReset=false; r.info.reset(); r.shadowMap.needsUpdate=false; r.setRenderTarget(null); r.render(g.scene,g.camera); const a=r.info.render.triangles; r.info.reset(); r.shadowMap.needsUpdate=true; r.render(g.scene,g.camera); const t=r.info.render.triangles; r.info.autoReset=true; return [a,t]})()"); ok(yuk[0]<200000 and yuk[1]<650000,f'çizim yükü {yuk[0]} üçgen, gölgeyle {yuk[1]}')
+  bozuk=[]
+  for k in KINDS:
+    n=len(errs)
+    try: e(f"__panels.open('{k}')")
+    except Exception as x: bozuk.append(k+': '+str(x)[:90]); continue
+    pg.wait_for_timeout(150); t=pg.inner_text('#sheet') if pg.query_selector('#sheet') else ''
+    if len(errs)>n or 'undefined' in t or 'NaN' in t: bozuk.append(k)
+  ids=e("__pk.eco.w.bld.map(b=>[b.id,b.t])"); gor=set()
+  for i,t in ids:
+    if t in gor: continue
+    gor.add(t)
+    try: e(f"__panels.open('bina',{i})"); x=e("document.querySelector('#sheet')?.innerText||''")
+    except Exception as z: bozuk.append(t+': '+str(z)[:90]); continue
+    if 'undefined' in x or 'NaN' in x: bozuk.append('bina '+t)
+  ok(not bozuk,f'{len(KINDS)} panel ve {len(gor)} bina ekranı '+' | '.join(bozuk)); e("__panels.close()"); e(ONAR)
+  g=lambda:e("__pk.renderer.info.memory.geometries"); say="for(const r of [...__pk.bm.values()]) __pk.dropRec(r); __pk.bm.clear(); __pk.syncKingdom(true);"
+  e("(()=>{for(let i=0;i<3;i++){"+say+"}})()"); pg.wait_for_timeout(1200); a=g(); e("(()=>{for(let i=0;i<8;i++){"+say+"}})()"); pg.wait_for_timeout(1200); c=g(); ok(c<=a+40,f'bellek birikmiyor {a} > {c}')
+  # --- hediye: silme yarıda kalırsa ikinci kez verilmez
+  n0=e("__pk.eco.res.konserve=1000"); e("(()=>{localStorage.setItem('mock_silme','bozuk');localStorage.setItem('mock_kutu',JSON.stringify([{_id:'a1',ad:'Abi',ozel:{id:'t1',baslik:'Hediye',r:{sofra:10}}}]))})()")
+  sofra="__pk.eco.res.sofra+(__pk.eco.w.emanet?.sofra||0)"; e("__pk.eco.res.sofra=0;__pk.eco.w.emanet={}"); e("__pk.ui.save()"); L=[]
+  for _ in range(2): pg.reload(); pg.wait_for_timeout(3000); oyna(); pg.wait_for_timeout(6000); L.append(e(sofra))
+  ok(L==[10,10],f'hediye bir kez verildi {L}')
+  # --- yavaş internette başka cihazın kaydı ezilmiyor
+  e("__pk.ui.save()"); pg.wait_for_timeout(300); pg.goto(U+'surum.txt'); e("""(()=>{const u=JSON.parse(localStorage.getItem('pk_db')); const x=u.users[u.current]; localStorage.setItem('mock_bulut',JSON.stringify({world:{...x.world,castle:12},updated:Date.now()-9e5,cihaz:'baska'})); localStorage.setItem('mock_gecikme','5000')})()"""); pg.goto(U+'index.html'); pg.wait_for_timeout(3000); oyna()
+  for _ in range(45):
+    if 'İki farklı' in modal(): break
+    if modal(): pg.click('#modal-btn',force=True)
+    pg.wait_for_timeout(1000)
+  ok('İki farklı' in modal() and e("JSON.parse(localStorage.getItem('mock_bulut')).world.castle")==12,'yavaş internette bulut kaydı korunuyor, soru çıkıyor')
+  ok(not errs,'sayfa hatası yok '+' | '.join(errs[:4])); b.close()
+sys.exit(1 if kotu else 0)

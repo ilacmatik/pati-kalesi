@@ -48,7 +48,7 @@ export class Game {
     const Q = localStorage.getItem('pk_kalite') || 'orta'; this.kalite = Q;
     const az = Q === 'dusuk' || Q === 'endusuk'; this.hafif = az; this.fpsCap = Q === 'endusuk' ? 30 : Q === 'dusuk' ? 40 : 0;
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !hiDpr && !az, powerPreference: az ? 'low-power' : 'high-performance' });
-    this.pr = Math.min(devicePixelRatio, Q === 'endusuk' ? .7 : Q === 'dusuk' ? 1 : Q === 'yuksek' ? 2 : (hiDpr ? 1.5 : 1.75)); r.setPixelRatio(this.pr); this._ft = []; this.shadowEvery = 2; this._sf = 0;
+    this.pr = Math.min(devicePixelRatio, Q === 'endusuk' ? .7 : Q === 'dusuk' ? 1 : Q === 'yuksek' ? 2 : (hiDpr ? 1.5 : 1.75)); r.setPixelRatio(this.pr); this._ft = []; this.shadowEvery = Q === 'yuksek' ? 2 : 3; this._sf = 0;
     r.shadowMap.enabled = !az; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true;
     r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = PARLAK ? .74 : 1.05;
     const s = this.scene = new THREE.Scene();
@@ -58,7 +58,7 @@ export class Game {
     s.add(new THREE.HemisphereLight(0xfff0d6, 0x5f8a48, 1.55));
     if (PARLAK) { s.environment = ortam(r); s.environmentIntensity = .42; s.children[0].color.set(0xbfd8ff); s.children[0].groundColor.set(0x7d9a4a); s.children[0].intensity = .5; this.son = new SonIslem(r); r.shadowMap.type = THREE.PCFSoftShadowMap; }
     const sun = this.sun = new THREE.DirectionalLight(PARLAK ? 0xffdca8 : 0xffd9a0, PARLAK ? 3.5 : 2.75);
-    sun.castShadow = true; const ms = PARLAK ? 2048 : 1024; sun.shadow.mapSize.set(ms, ms);
+    sun.castShadow = true; const ms = Q === 'yuksek' ? 2048 : PARLAK ? 1536 : 1024; sun.shadow.mapSize.set(ms, ms);
     Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 75 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02;
     s.add(sun, sun.target);
 

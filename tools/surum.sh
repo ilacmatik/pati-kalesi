@@ -5,9 +5,10 @@
 set -e
 N="$1"; [ -n "$N" ] || { echo "kullanım: $0 <sürüm-no>"; exit 1; }
 cd "$(dirname "$0")/.."
-sed -i -E "s#from '\./([a-z0-9-]+)\.js(\?v=[0-9]+)?'#from './\1.js?v=$N'#g" src/*.js
+sed -i -E "s#from '\./([A-Za-z0-9-]+)\.js(\?v=[0-9]+)?'#from './\1.js?v=$N'#g" src/*.js
 sed -i -E "s/SURUM = 'v[0-9]+'/SURUM = 'v$N'/" src/main.js
 sed -i -E "s/pk-v[0-9]+/pk-v$N/" sw.js
 sed -i -E "s/\?v=[0-9]+/?v=$N/g" index.html
 echo "v$N" > surum.txt
 echo "sürüm v$N hazır"
+echo "yayından önce: tools/test.sh"

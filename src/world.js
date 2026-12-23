@@ -215,11 +215,11 @@ export class World {
     if (PARLAK) { const yol = [...keep, ...this.roadPts.map(([x, z]) => [{ x, z }, 1.3]), ...[[.5, 7.2], [-.4, 8.8], [-2.6, 10.2], [-3.2, 13.2], [-2.8, 16.4], [-1.4, 20.2], [1.5, 21]].map(([x, z]) => [{ x, z }, 1.3])], L = this.lakeC || { x: 1, z: 43.5, rx: 12.5, rz: 7.6 };
       s.add(this.cimler = cimTutam((x, z) => !(x > -14.6 && x < 18.2 && z > -18.2 && z < 7.6 && !(Math.sin(x * 3.1) * Math.sin(z * 2.7) > .8 && x > -13 && x < 16.5 && z > -16.5 && z < 2 && Math.abs(z + 5.2) > 1.5 && Math.abs(x - 1.8) > 3.2)) && z < 47 && !(((x - L.x) / (L.rx + 2)) ** 2 + ((z - L.z) / (L.rz + 2)) ** 2 < 1) && !yol.some(([p, c]) => Math.hypot(p.x - x, p.z - z) < c * .82))); }
     this.buildSinir();
-    // çalılar sabit: tek parça çizilir (daha az çizim çağrısı); ağaçlar rüzgârda sallandığı için ayrı kalır
-    if (this._calilar?.length) { const gs = this._calilar.map((m) => { m.updateMatrix(); const g = m.geometry.clone(); g.applyMatrix4(m.matrix); s.remove(m); return g; }); const birlestir = (L) => { const A = L.map((g) => (g.index ? g.toNonIndexed() : g)); const n = A.reduce((t, g) => t + g.attributes.position.count, 0), out = new THREE.BufferGeometry();
+    // çalılar sabit: 16 birimlik bölgeler hâlinde birleşir, ekranda görünmeyen bölge çizilmez; ağaçlar rüzgârda sallandığı için ayrı kalır
+    if (this._calilar?.length) { const H = {}; for (const m of this._calilar) { m.updateMatrix(); const g = m.geometry.clone(); g.applyMatrix4(m.matrix); s.remove(m); m.geometry.dispose(); (H[Math.floor(m.position.x / 16) + ',' + Math.floor(m.position.z / 16)] ??= []).push(g); } const birlestir = (L) => { const A = L.map((g) => (g.index ? g.toNonIndexed() : g)); const n = A.reduce((t, g) => t + g.attributes.position.count, 0), out = new THREE.BufferGeometry();
       for (const ad of ['position', 'normal', 'color']) { if (!A.every((g) => g.attributes[ad])) continue; const arr = new Float32Array(n * 3); let o = 0; for (const g of A) { arr.set(g.attributes[ad].array, o); o += g.attributes[ad].count * 3; } out.setAttribute(ad, new THREE.BufferAttribute(arr, 3)); }
       return out; };
-      const tek = new THREE.Mesh(birlestir(gs), mat); tek.receiveShadow = true; s.add(tek); this._calilar = null; }
+      for (const gs of Object.values(H)) { const tek = new THREE.Mesh(birlestir(gs), mat); tek.receiveShadow = true; s.add(tek); } this._calilar = null; }
   }
 
   // bir binanın çevresindeki ağaç ve kayaları kaldırır (bina görünsün, yol tıkanmasın)

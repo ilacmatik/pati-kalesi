@@ -5,7 +5,7 @@ export const PARLAK = (() => { try { const q = localStorage.getItem('pk_kalite')
 
 // ---------- pahlı kutu: köşeler ışığı yakalar ----------
 export function pahli(w, h, d) {
-  const m = Math.min(w, h, d), b = Math.min(.05, m * .22); if (b < .008) return new THREE.BoxGeometry(w, h, d);
+  const m = Math.min(w, h, d), b = Math.min(.05, m * .22); if (b < .016) return new THREE.BoxGeometry(w, h, d);
   const X = w / 2, Y = h / 2, Z = d / 2, x = X - b, y = Y - b, z = Z - b, pos = [], nor = [], ix = [];
   // her köşenin üç noktası (x, y, z yüzünde); normaller yüze yakın ama hafif yuvarlak
   const V = {}, ek = (k, p, n) => { V[k] = pos.length / 3; pos.push(...p); const l = Math.hypot(...n); nor.push(n[0] / l, n[1] / l, n[2] / l); };
@@ -18,7 +18,7 @@ export function pahli(w, h, d) {
 }
 // ---------- yaprak öbeği: yumuşak gölgeli, hafif girintili çıkıntılı ----------
 export function yaprak(r) {
-  const g = new THREE.IcosahedronGeometry(r, 3), p = g.attributes.position, n = g.attributes.normal, v = new THREE.Vector3();
+  const g = new THREE.IcosahedronGeometry(r, r < .5 ? 2 : 3), p = g.attributes.position, n = g.attributes.normal, v = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); const k = 1 + .07 * Math.sin(v.x * 9 + r * 7) * Math.sin(v.y * 8 + 1) + .06 * Math.sin(v.z * 11 + v.x * 5); n.setXYZ(i, v.x, v.y, v.z); p.setXYZ(i, v.x * r * k, v.y * r * k, v.z * r * k); }
   return g;
 }
@@ -69,14 +69,16 @@ export function suMat(R = 4, deniz = false) {
 #include <colorspace_fragment>
 }` });
 }
-// ---------- çim tutamları: rüzgârda sallanır, tek çizim ----------
+// ---------- çim tutamları: rüzgârda sallanır, 22 birimlik parçalar hâlinde; ekranda görünmeyen parça çizilmez ----------
 export function cimTutam(uygun, n = 9000) {
   const v = [], nr = [], k = []; for (let i = 0; i < 5; i++) { const a = i * 1.26, r = .05 + (i % 2) * .05, h = .2 + (i % 3) * .06, x = Math.cos(a) * r, z = Math.sin(a) * r, g = .032, dx = Math.cos(a + 1.57) * g, dz = Math.sin(a + 1.57) * g; v.push(x - dx, 0, z - dz, x + dx, 0, z + dz, x * 2.1, h, z * 2.1); for (let j = 0; j < 3; j++) nr.push(x, 1, z); k.push(0, 0, 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nr, 3)); g.setAttribute('uc', new THREE.Float32BufferAttribute(k, 1));
   const m = new THREE.MeshStandardMaterial({ roughness: .9, side: THREE.DoubleSide }); m.onBeforeCompile = (sh) => { sh.uniforms.rz = suZaman; sh.vertexShader = 'uniform float rz; attribute float uc; varying float vU;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vU=uc; transformed.xz+=uc*.05*sin(rz*1.7+instanceMatrix[3].x*.6+instanceMatrix[3].z*.4+vec2(0.,1.3));'); sh.fragmentShader = 'varying float vU;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb*=.4+1.15*vU;').replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);'); };
   const im = new THREE.InstancedMesh(g, m, n), M = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), c = new THREE.Color(), yk = new THREE.Vector3(0, 1, 0); let i = 0, d = 0, sd = 5; const R = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
   while (i < n && d++ < n * 8) { const x = -44 + R() * 88, z = -44 + R() * 88; if (!uygun(x, z)) continue; const kum = 1 + (R() < .5 ? 0 : 4); for (let j = 0; j < kum && i < n; j++) { q.setFromAxisAngle(yk, R() * 6.28); s.setScalar(.9 + R() * .9); M.compose(new THREE.Vector3(x + (R() - .5) * .7, 0, z + (R() - .5) * .7), q, s); im.setMatrixAt(i, M); im.setColorAt(i++, c.setHSL(.25 + R() * .06, .55,   .22 + R() * .13)); } }
-  im.count = i; im.receiveShadow = true; im.frustumCulled = false; return im;
+  const H = new Map(), kok = new THREE.Group(), p = im.instanceMatrix.array; for (let a = 0; a < i; a++) { const an = Math.floor(p[a * 16 + 12] / 22) + ',' + Math.floor(p[a * 16 + 14] / 22); if (!H.has(an)) H.set(an, []); H.get(an).push(a); }
+  for (const L of H.values()) { const t = new THREE.InstancedMesh(g, m, L.length); L.forEach((a, b) => { im.getMatrixAt(a, M); t.setMatrixAt(b, M); im.getColorAt(a, c); t.setColorAt(b, c); }); t.computeBoundingSphere(); t.receiveShadow = true; kok.add(t); }
+  im.dispose(); return kok;
 }
 // ---------- gökyüzü yansıması ----------
 export function ortam(r) {

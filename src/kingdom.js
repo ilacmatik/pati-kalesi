@@ -9,7 +9,7 @@ import { Economy, newWorld, fmtTime } from './economy.js?v=144';
 import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, depoKutu, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=144';
 import { PAL, LEVELS, GATE_HALF } from './world.js?v=144';
 import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=144';
-import { savasSahne } from './savasSahne.js?v=113';
+import { savasSahne } from './savasSahne.js?v=144';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -1006,7 +1006,13 @@ export const Kingdom = {
     this.camera.lookAt(this.camTarget);
     // gölge kamerası 2 birimlik adımlarla kayar: titreme olmaz, gölge haritası her karede yeniden çizilmez
     const gx = Math.round(this.camTarget.x / 2) * 2, gz = Math.round(this.camTarget.z / 2) * 2;
-    this.sun.position.set(gx - 15, 15, gz + 6); this.sun.target.position.set(gx, 0, gz);
+    this.sun.position.set(gx - 15, 15, gz + 6); this.sun.target.position.set(gx, 0, gz); this.golgeAlan();
+  },
+  // gölge yalnız ekranda görünen alan kadar hesaplanır (uzaklaşınca büyür)
+  golgeAlan() {
+    const an = Math.round(this._cz) + '|' + this.camera.aspect.toFixed(2); if (an === this._gAn) return; this._gAn = an;
+    this.camera.updateMatrixWorld(); let r = 0; for (const [x, y] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) { const d = V(x, y, .5).unproject(this.camera).sub(this.camera.position), t = -this.camera.position.y / d.y, p = d.multiplyScalar(t).add(this.camera.position); r = Math.max(r, t > 0 ? Math.hypot(p.x - this.camTarget.x, p.z - this.camTarget.z) : 22); }
+    r = Math.min(22, Math.max(10, Math.ceil(r + 3))); const c = this.sun.shadow.camera; if (c.right === r) return; c.left = c.bottom = -r; c.right = c.top = r; c.updateProjectionMatrix(); this.renderer.shadowMap.needsUpdate = true;
   },
   readKeysAny() { const k = this.keys; return k && (k.KeyA || k.KeyD || k.KeyW || k.KeyS || k.ArrowLeft || k.ArrowRight || k.ArrowUp || k.ArrowDown); },
 
