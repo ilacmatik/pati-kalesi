@@ -75,8 +75,14 @@ export const Carsi = {
     return { ok: true, n: ver };
   },
   rafBosalt(i) { const c = this.carsi, r = c.raf[i]; if (!r) return; if (r.n > 0) this.res[r.k] = (this.res[r.k] || 0) + r.n; c.raf[i] = r.vit ? { vit: true, n: 0 } : null; },
-  rafDoldurHepsi(oto = false) { // her rafı kendi ürünüyle doldurur
-    let top = 0; this.carsi.raf.forEach((r, i) => { if (r?.k) { const x = this.rafKoy(i, r.k, oto ? Math.floor((this.res[r.k] || 0) - this.ayrilan(r.k)) : 999); if (x.ok) top += x.n; } }); return top;
+  rafDoldurHepsi(oto = false) { // her rafı kendi ürünüyle doldurur; otomatikte boş ya da ürünü biten rafa depodaki en kârlı ürün konur
+    const c = this.carsi, bol = (k) => Math.floor((this.res[k] || 0) - this.ayrilan(k)); let top = 0;
+    if (oto && c.bosOto !== false) for (let i = 0; i < this.rafSayi; i++) {
+      const r = c.raf[i]; if (c.elBos?.[i] || (r?.k && (r.n > 0 || bol(r.k) >= 1))) continue;
+      const rafta = new Set(c.raf.filter((x, j) => j !== i && x?.k).map((x) => x.k)), k = Object.keys(RES).filter((q) => RES[q].fiyat && !rafta.has(q) && bol(q) >= 5).sort((a, b) => this.carsiFiyat(b) - this.carsiFiyat(a))[0];
+      if (k) c.raf[i] = { k, n: 0, vit: r?.vit };
+    }
+    c.raf.forEach((r, i) => { if (r?.k) { const x = this.rafKoy(i, r.k, oto ? bol(r.k) : 999); if (x.ok) top += x.n; } }); return top;
   },
   vitrinYap(i) { if (this.carsiSv < 5) return { ok: false, why: 'Vitrin çarşı 5. seviyede açılır' }; this.carsi.raf.forEach((r) => r && (r.vit = false)); const r = (this.carsi.raf[i] ??= { n: 0 }); r.vit = true; return { ok: true }; },
   // ---- müşteri gelişi: dt kadar sürede gelen müşterileri işler (oyun kapalıyken yarı hız)

@@ -23,7 +23,8 @@ const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
 const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', demir: 'madenci', kmaden: 'madenci', tugla: 'madenci', tarla: 'ciftci', bag: 'ciftci', cay: 'ciftci', meyve: 'ciftci', degirmen: 'ciftci', kumes: 'ciftci', arici: 'ciftci', balikci: 'balikci', ahir: 'sutcu', suthane: 'sutcu', kule: 'yumakci' };
-export const YENILIK = { id: 'v149', list: [
+export const YENILIK = { id: 'v150', list: [
+  ['🐴', 'Araba her ürünü yüklüyor', 'Otomatik yük artık et, süthane ve fırın ürünlerini de alır. Türleri ve depoda kalacak miktarı sen seç.', 'bina:pazar'],
   ['🎬', 'Sahneler canlandı', 'Düşman gelişi, zafer, kırılan kapı, vergi ve polis artık kısa videolu.', ''],
   ['🏹', 'Canavar avı ve Sonsuz Kule savaşı', 'Dev canavara karşı bütün takımın, kulede meşaleli salonda savaş. Askerlerini izle.', 'yer:kule'],
   ['⚔', 'Savaşa gir', 'Ordun kampa varınca solda "Savaşa gir" düğmesi çıkar. Bas, takımının savaşını izle.', 'yer:sefer'],
@@ -507,6 +508,7 @@ export class Panels {
         <div class="raf-liste">${L.length ? L.slice(0, 18).map((k) => `<button data-act="raf-koy" data-arg="${i}:${k}"><img src="${RES[k].img}" alt=""><b>${RES[k].ad}</b><small>${e.carsiFiyat(k, now)} · elde ${kisaS(Math.floor(e.res[k]))}</small></button>`).join('') : '<small>Bu kategoride depoda ürün yok.</small>'}</div></div>`;
     }
     if (sv >= 2) h += `<div class="oto-tk ${oto ? 'acik' : ''}"><div><b>🔄 Otomatik raf doldurma: ${oto ? 'AÇIK' : 'KAPALI'}</b><small>Rafta satılan ürün depodan kendiliğinden yerine konur. Oyun kapalıyken de satış sürer.</small></div><button class="btn kucuk2 ${oto ? 'ikincil' : ''}" data-act="raf-oto">${oto ? 'Kapat' : 'Aç'}</button></div>`;
+    if (oto) { const bo = c.bosOto !== false; h += `<div class="oto-tk ${bo ? 'acik' : ''}"><div><b>🧺 Boş rafa ürün koy: ${bo ? 'AÇIK' : 'KAPALI'}</b><small>Boş kalan ya da ürünü biten rafa depodaki en kârlı ürün kendiliğinden konur. Et, süt, peynir, fırın ürünleri dahil. Elle boşalttığın raf boş kalır.</small></div><button class="btn kucuk2 ${bo ? 'ikincil' : ''}" data-act="raf-bos-oto">${bo ? 'Kapat' : 'Aç'}</button></div>`; }
     // müşteriler
     const eksik = e.eksikIstek();
     h += `<div class="cu-h"><b>Çarşıdakiler</b><small>son gelenler</small></div><div class="mus-liste">`;
@@ -629,18 +631,19 @@ export class Panels {
       const cap = LV.mcap(b.lv), sel = this.cartSel, L = e.cartLoadOf(sel), used = Object.values(L?.load || {}).reduce((x, y) => x + y, 0);
       const yG = GOODS.filter((k) => e.goodsKnown().includes(k)), yKat = Object.keys(KAT).filter((c) => yG.some((k) => katOfRes(k) === c));
       let yk = this.ykKat || 'yuklu'; if (yk !== 'yuklu' && !yKat.includes(yk)) yk = 'yuklu';
-      const yListe = yk === 'yuklu' ? yG.filter((k) => (L?.load[k] || 0) > 0 || (e.res[k] || 0) >= 10) : yG.filter((k) => katOfRes(k) === yk);
+      const yListe = yk === 'yuklu' ? yG.filter((k) => (L?.load[k] || 0) > 0 || (e.res[k] || 0) >= 10).sort((a, b) => sel ? 0 : (L?.load[b] || 0) - (L?.load[a] || 0)) : yG.filter((k) => katOfRes(k) === yk);
       const ykBar = `<div class="kat tk-kat"><button class="${yk === 'yuklu' ? 'secili' : ''}" data-act="yk-kat" data-arg="yuklu">📦 Depoda olan</button>${yKat.map((c) => `<button class="${c === yk ? 'secili' : ''}" data-act="yk-kat" data-arg="${c}">${KAT[c].ikon} ${KAT[c].ad}</button>`).join('')}</div>`;
       if (alt === 'araba') h += `<div class="sec"><b>🐴 At arabası · en çok ${cap} ürün · ${fmtTime(LV.trip(b.lv))}</b>
-        <small>Toptan götürür, pazar fiyatını düşürmez. ${sel ? 'Miktarları sen seçtin.' : 'Otomatik: ihtiyaç kadarı depoda kalır, fazlası satılır.'}</small>
+        <small>Toptan götürür, pazar fiyatını düşürmez. </small>
         ${b.cart ? `<div class="row"><span>Yolda: <b>${fmtTime((b.cart.until - now) / 1000)}</b> sonra +${b.cart.value} konserve</span></div>`
-        : `${ykBar}<div class="yuk">${(yListe.length ? yListe : yG).map((k) => { const n = L?.load[k] || 0, have = Math.floor(e.res[k] || 0);
+        : `<div class="ar-oto ${sel ? '' : 'acik'}"><div class="ar-bas"><b>🔄 Otomatik yük${sel ? '' : ': açık'}</b>${sel ? '<button class="btn kucuk2" data-act="yuk-oto">Aç</button>' : ''}</div><small>${sel ? 'Şu an miktarları sen seçtin.' : 'Fazlası olan her üründen yükler, değerlilerden daha çok. Siparişlerin istediği depoda kalır.'}</small>
+            <div class="ar-chip">${[['ham', 'Ham ve et'], ['sut', 'Süthane'], ['firin', 'Fırın'], ['malzeme', 'Malzeme']].map(([c, t]) => `<button class="${e.araba.kat[c] ? 'secili' : ''}" data-act="ar-kat" data-arg="${c}" aria-pressed="${!!e.araba.kat[c]}">${e.araba.kat[c] ? '✓ ' : ''}${KAT[c].ikon} ${t}</button>`).join('')}</div>
+            <div class="ar-kal"><span>Depoda kalsın</span>${[[.1, 'Az'], [.25, 'Orta'], [.5, 'Yarısı']].map(([v, t]) => `<button class="${e.araba.kal === v ? 'secili' : ''}" data-act="ar-kal" data-arg="${v}">${t}</button>`).join('')}</div></div>${ykBar}<div class="yuk">${(yListe.length ? yListe : yG).map((k) => { const n = L?.load[k] || 0, have = Math.floor(e.res[k] || 0);
             return `<div class="yk"><img src="${RES[k].img}" alt="" data-act="kaynak" data-arg="${k}" role="button"><span data-act="kaynak" data-arg="${k}" role="button"><b>${RES[k].ad} ›</b><small>Depoda ${have} · tanesi ${RES[k].fiyat}</small></span>
               <button class="btn kucuk" data-act="yuk" data-arg="${k}:-10" ${n ? '' : 'disabled'} aria-label="${RES[k].ad} azalt">−</button>
               <input class="yk-in" data-k="${k}" type="number" inputmode="numeric" min="0" value="${n}" aria-label="${RES[k].ad} miktarı">
               <button class="btn kucuk" data-act="yuk" data-arg="${k}:10" ${n < have && used < cap ? '' : 'disabled'} aria-label="${RES[k].ad} artır">+</button></div>`; }).join('')}</div>
           <div class="row"><span>Yük <b>${used}/${cap}</b></span>
-            <button class="btn kucuk2 ikincil" data-act="yuk-oto" ${sel ? '' : 'disabled'}>Otomatik</button>
             <button class="btn kucuk2 ikincil" data-act="yuk-sifir">Boşalt</button></div>
           <div class="row"><span>Kazanç: <b>${L?.value || 0}</b> konserve</span><button class="btn" data-act="gonder" ${L?.value ? '' : 'disabled'}>🐴 Gönder</button></div>`}</div>`;
     }
@@ -1533,6 +1536,8 @@ export class Panels {
       else if (a === 'yuk-sifir') this.cartSel = {};
       else { const [k, d] = arg.split(':'); const cur = { ...(e.cartLoadOf(this.cartSel)?.load || {}) }; cur[k] = Math.max(0, (cur[k] || 0) + +d); this.cartSel = cur; }
     }
+    else if (a === 'ar-kat') { e.araba.kat[arg] = !e.araba.kat[arg]; this.cartSel = null; this.sfx.play('pop'); g.ui.save?.(); }
+    else if (a === 'ar-kal') { e.araba.kal = +arg; this.cartSel = null; this.sfx.play('pop'); g.ui.save?.(); }
     else if (a === 'gonder') { const r = e.sendCart(now, this.cartSel); if (r.ok) { this.cartSel = null; g.ui.toast('Araba yola çıktı!', `${r.value} konserve getirecek`); this.close(); const p = e.done('pazar')[0]; const q = g.slotPos(p); g.focus(q.x + 4, q.z); } }
     else if (a === 'yukselt') { const r = e.upgrade(e.byId(+arg), now); if (r.ok) { this.sfx.play('build'); g.syncKingdom(); if (this.cur?.kind === 'insa') g.ui.toast(`${B[e.byId(+arg).t].ad} yükseliyor`, 'İnşaat başladı', B[e.byId(+arg).t].img); } else g.ui.toast(r.why); }
     else if (['sel', 'sel1', 'sefer', 'or-hedef', 'or-mod', 'or-kaydet', 'or-ad', 'seri-dur', 'or-asker', 'or-izle'].includes(a)) this.seferEylem(a, arg, now);
@@ -1646,8 +1651,9 @@ export class Panels {
     else if (a === 'raf-sec') { this.rafSec = this.rafSec === +arg ? null : +arg; }
     else if (a === 'raf-kat') { this.rafKat = arg; }
     else if (a === 'talep-kat') { this.talepKat = arg; }
-    else if (a === 'raf-koy') { const [i, k] = arg.split(':'), c = e.carsi, r = c.raf[+i]; if (r?.k && r.k !== k && r.n > 0) e.rafBosalt(+i); const x = e.rafKoy(+i, k, 999); if (!x.ok) g.ui.toast(x.why); else { this.sfx.play('drop'); g.ui.toast(`${RES[k].ad} rafa kondu`, `${x.n} adet · müşteriler gelmeye başlar`, RES[k].img); this.rafSec = null; g.ui.save?.(); } }
-    else if (a === 'raf-bosalt') { e.rafBosalt(+arg); this.sfx.play('drop'); g.ui.save?.(); }
+    else if (a === 'raf-koy') { const [i, k] = arg.split(':'), c = e.carsi, r = c.raf[+i]; if (r?.k && r.k !== k && r.n > 0) e.rafBosalt(+i); const x = e.rafKoy(+i, k, 999); if (c.elBos) delete c.elBos[+i]; if (!x.ok) g.ui.toast(x.why); else { this.sfx.play('drop'); g.ui.toast(`${RES[k].ad} rafa kondu`, `${x.n} adet · müşteriler gelmeye başlar`, RES[k].img); this.rafSec = null; g.ui.save?.(); } }
+    else if (a === 'raf-bos-oto') { e.carsi.bosOto = e.carsi.bosOto === false; if (e.carsi.bosOto) e.carsi.elBos = {}; this.sfx.play('drop'); }
+    else if (a === 'raf-bosalt') { e.rafBosalt(+arg); (e.carsi.elBos ??= {})[+arg] = 1; this.sfx.play('drop'); g.ui.save?.(); }
     else if (a === 'raf-vitrin') { const x = e.vitrinYap(+arg); if (!x.ok) g.ui.toast(x.why); else this.sfx.play('levelup'); }
     else if (a === 'esnaf') { const x = e.esnafAyarla(+arg); if (!x.ok) g.ui.toast(x.why); else { this.sfx.play('pop'); g.hud(true); } }
     else if (a === 'raf-oto') { e.carsi.oto = e.carsi.oto === false; this.sfx.play('drop'); }

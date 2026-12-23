@@ -5,7 +5,7 @@ import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=149'
 import { Extras } from './extras.js?v=149';
 import { Yenilik } from './yenilik.js?v=149';
 import { Ekonomi2 } from './ekonomi2.js?v=149';
-import { Carsi } from './carsi.js?v=149';
+import { Carsi, katOfRes } from './carsi.js?v=149';
 import { Sezon } from './sezon.js?v=149';
 import { Binalar2 } from './binalar2.js?v=149';
 import { SefEko } from './sef.js?v=149';
@@ -13,7 +13,7 @@ import { GucEco, calinacak, degerli } from './savasGucu.js?v=149';
 import { Birlik } from './birlik.js?v=149';
 import { Islev } from './islev.js?v=149';
 import { Arastirma, ON_LV } from './arastirma.js?v=149';
-import { Denge, DEGERLI, kaleIhtiyac } from './denge.js?v=149';
+import { Denge, kaleIhtiyac } from './denge.js?v=149';
 
 const STAR_NEED_1 = 10;
 // v143: kahraman ve aksesuarlar hep peynir istemesin: her seviyede sıradaki ürün
@@ -354,29 +354,23 @@ export class Economy {
   // ---------- pazar ----------
   cartLoad() {
     const p = this.done('pazar')[0]; if (!p) return null;
-    let room = LV.mcap(p.lv); const load = {}; let value = 0;
-    const order = [...GOODS].sort((a, b) => RES[b].fiyat - RES[a].fiyat);
-    for (const k of order) {
-      const keep = this.keep(k);
-      const n = Math.min(room, Math.floor((this.res[k] || 0) - keep)); if (n <= 0) continue;
-      load[k] = n; room -= n; value += n * RES[k].fiyat * (k === this.featured?.(Date.now()) ? 1.6 : 1);
-    }
+    // v150: fazlası olan her üründen pay alınır; çok biriken ve değerli olanın payı büyük. Artan yer değerliden doldurulur
+    const kap = LV.mcap(p.lv), load = {}, L = GOODS.map((k) => ({ k, f: Math.floor((this.res[k] || 0) - this.keep(k)) })).filter((x) => x.f > 0).sort((a, b) => RES[b.k].fiyat - RES[a.k].fiyat);
+    const top = L.reduce((a, x) => a + (x.w = Math.sqrt(x.f) * Math.sqrt(RES[x.k].fiyat)), 0); let room = kap, value = 0;
+    for (const x of L) { const n = Math.min(x.f, room, Math.floor(kap * x.w / top)); if (n > 0) { load[x.k] = n; room -= n; } }
+    for (const x of L) { const n = Math.min(room, x.f - (load[x.k] || 0)); if (n > 0) { load[x.k] = (load[x.k] || 0) + n; room -= n; } }
+    for (const [k, n] of Object.entries(load)) value += n * RES[k].fiyat * (k === this.featured?.(Date.now()) ? 1.6 : 1);
     value = Math.round(value * (1 + this.tech('ticaret')));
     return { load, value, p };
   }
+  // v150: otomatik yük ayarı: hangi tür ürünler kendiliğinden binsin, deponun ne kadarı dokunulmadan kalsın
+  get araba() { const a = (this.w.araba ??= {}); a.kat ??= { ham: true, sut: true, firin: true, malzeme: false }; a.kal ??= .25; return a; }
   // ihtiyaç kadar ürün depoda kalsın: arabaya sadece fazlası biner
   keep(k) {
-    if (DEGERLI.includes(k)) return Infinity; // v143: emek isteyen mal ve inşaat malzemesi arabaya kendiliğinden binmez
-    const army = ['kisla', 'okcu', 'topcu'].some((t) => this.done(t).length);
-    const ord0 = Object.values(this.w.orders || {}).reduce((a, o) => a + (o?.items?.[k] || 0), 0);
-    if (k === 'havuc' || k === 'marul' || k === 'balik') return Math.max(ord0, army || (k === 'balik' && this.done('revir').length) ? 30 : 0);
-    if (k === 'sut') return Math.max(ord0, this.done('suthane').length || this.done('firin').length ? 20 : 0);
-    const ord = Object.values(this.w.orders || {}).reduce((a, o) => a + (o?.items?.[k] || 0), 0) + (this.w.mektup?.items?.[k] || 0);
-    if (k === 'kek' || k === 'borek' || k === 'pasta') return Infinity; // fırın ürünleri sadece elle satılır
-    if (k === 'et' || k === 'ekmek' || k === 'bugday' || k === 'misir' || k === 'cilek') return Math.max(ord + (this.w.contract?.k === k ? this.w.contract.n || 0 : 0), Math.ceil((this.res[k] || 0) * .5));
-    if (k === 'peynir') return Math.max(ord, this.done('akademi').length ? 30 : 0, Math.ceil((this.res[k] || 0) * .5));
-    if (k === 'yogurt') return Math.max(ord, army ? 20 : 0, Math.ceil((this.res[k] || 0) * .5));
-    return ord;
+    const kat = katOfRes(k); if (kat === 'solen' || !this.araba.kat[kat]) return Infinity; // Kral Sofrası hep elle satılır
+    const var1 = (...L) => L.some((t) => this.done(t).length), ordu = var1('kisla', 'okcu', 'topcu');
+    const taban = { havuc: ordu ? 30 : 0, marul: ordu ? 30 : 0, balik: ordu || var1('revir') ? 30 : 0, sut: var1('suthane', 'firin') ? 20 : 0, peynir: var1('akademi') ? 30 : 0, yogurt: ordu ? 20 : 0 }[k] || 0;
+    return Math.max(this.ihtiyac(k), taban, Math.ceil(this.capOf(k) * this.araba.kal));
   }
   // ---------- takas (AoE pazarı) ----------
   mkt(k, now) {
