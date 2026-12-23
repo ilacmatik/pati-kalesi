@@ -199,7 +199,7 @@ function projeTanit(n = 0) {
   if (tutor || game.raid?.state === 'raid' || !$('modal').classList.contains('hidden') || document.body.classList.contains('panel-acik')) { if (n < 40) setTimeout(() => projeTanit(n + 1), 6000); return; }
   e.w.projeTanit = true;
   const ev = e.done('kedievi').length || 10;
-  ui.modal({ title: '✋ Dur, bu önemli: Toplu yükseltme', img: 'img/b-kedievi.jpg',
+  ui.modal({ title: '✋ Dur, bu önemli: Toplu yükseltme', img: 'img/m3/kedievi.webp',
     text: `Artık binaları tek tek yükseltmek zorunda değilsin! Örnek: ${ev} kedi evin var. Eskiden ${ev} kere ayrı ayrı yükseltiyordun. Şimdi ekranın solundaki 🏗 düğmesine basıp "Kedi Evleri" projesini başlatıyorsun, kaynağı zamanla kumbaraya yatırıyorsun (odun 2.000/5.000 gibi dolar). Kumbara dolunca ${ev} evin hepsi aynı anda bir seviye atlar, hem de %10 ucuza. Aynısı Üretim Yerleri, Savaş Yerleri ve Krallık Binaları için de var. Kaynak depodan kumbaraya aktığı için depo dolmaz, üretim durmaz. Kaleyi yine sen yükseltirsin.`,
     btn: 'Projelere bak', btn2: 'Sonra bakarım', onBtn: () => panels.open('proje') });
   saveWorld();

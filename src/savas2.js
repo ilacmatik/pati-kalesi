@@ -31,7 +31,7 @@ export const IPUCU = [
   ['⚖️', 'Vergiyi yükseltirsen satıştan çok kazanırsın ama kediler huysuzlanır.', 'yer:butce'],
   ['🛡', 'Saldırı uyarısı gelince Savunma planı ile askerleri tek kapıya yığabilirsin: doğru kapıysa +%20 güç!', 'yer:plan'],
   ['⚡', 'Saldırıda sağ alttaki kahraman yeteneklerine bas: donma, ok yağmuru, bomba, şifa.', ''],
-  ['🎣', 'Menü › Mini oyunlar: balık tut ya da yumak yakala, ödül kazan.', 'yer:oyunlar'],
+  ['🎣', 'Menü › Mini oyunlar: balık tut ya da yumak eşleştir, ödül kazan.', 'yer:oyunlar'],
   ['📖', 'Kralın günlüğünde krallığında olan her önemli olay yazıyor.', 'yer:kgunluk'],
   ['🐱', 'Kedi evlerinde yavrular doğar, 12 saatte işçi ya da asker olur.', 'yer:koy'],
   ['🌙', 'Gece baskınları zor ama ödülü %50 fazla.', ''],

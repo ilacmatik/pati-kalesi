@@ -22,11 +22,11 @@ const BUILDERS = 2; // aynı anda kaç inşaat
 export const PROJE_INDIRIM = .9; // toplu yükseltme %10 ucuz
 const SAVAS_B = ['kisla', 'okcu', 'topcu', 'revir', 'talimhane', 'kusatma', 'gozcu', 'surlar', 'kule', 'zindan', 'salon'];
 export const PROJELER = {
-  ev: { ad: 'Kedi Evleri', ikon: '🏠', img: 'img/b-kedievi.jpg', t: (t) => t === 'kedievi', acik: 'Bütün kedi evleri birlikte bir seviye atlar: daha çok işçi.' },
-  uretim: { ad: 'Üretim Yerleri', ikon: '🌾', img: 'img/b-firin.jpg', t: (t) => !!(B[t].prod || B[t].craft || B[t].farm) && t !== 'kedievi', acik: 'Tarla, oduncu, ocak, fırın, süthane, değirmen… hepsi birlikte yükselir.' },
-  savas: { ad: 'Savaş Yerleri', ikon: '⚔', img: 'img/b-kisla.jpg', t: (t) => SAVAS_B.includes(t), acik: 'Kışla, okçu, topçu, revir, kuleler, surlar… hepsi birlikte yükselir.' },
+  ev: { ad: 'Kedi Evleri', ikon: '🏠', img: 'img/m3/kedievi.webp', t: (t) => t === 'kedievi', acik: 'Bütün kedi evleri birlikte bir seviye atlar: daha çok işçi.' },
+  uretim: { ad: 'Üretim Yerleri', ikon: '🌾', img: 'img/m3/firin.webp', t: (t) => !!(B[t].prod || B[t].craft || B[t].farm) && t !== 'kedievi', acik: 'Tarla, oduncu, ocak, fırın, süthane, değirmen… hepsi birlikte yükselir.' },
+  savas: { ad: 'Savaş Yerleri', ikon: '⚔', img: 'img/m3/kisla.webp', t: (t) => SAVAS_B.includes(t), acik: 'Kışla, okçu, topçu, revir, kuleler, surlar… hepsi birlikte yükselir.' },
   // geri kalan her şey (depo, pazar, akademi, banka, liman…). Yeni eklenen binalar da kendiliğinden buraya ya da üstteki gruplara düşer
-  krallik: { ad: 'Krallık Binaları', ikon: '🏛', img: 'img/b-akademi.jpg', t: (t) => t !== 'kedievi' && !(B[t].prod || B[t].craft || B[t].farm) && !SAVAS_B.includes(t), acik: 'Depo, pazar, akademi, banka, liman, anıt ve diğer bütün binalar birlikte yükselir.' },
+  krallik: { ad: 'Krallık Binaları', ikon: '🏛', img: 'img/m3/akademi.webp', t: (t) => t !== 'kedievi' && !(B[t].prod || B[t].craft || B[t].farm) && !SAVAS_B.includes(t), acik: 'Depo, pazar, akademi, banka, liman, anıt ve diğer bütün binalar birlikte yükselir.' },
 };
 export const projeGrubu = (t) => Object.keys(PROJELER).find((k) => PROJELER[k].t(t));
 const sec = (ms) => ms / 1000;

@@ -5,7 +5,7 @@ import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer }
 import { ozelHediye, duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=144';
 import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=144';
 import { YETENEK } from './savas2.js?v=144';
-import { OYUNLAR } from './oyunlar.js?v=144';
+import { BALIK, OLTA, oltaUcret, OYUNLAR } from './oyunlar.js?v=144';
 import { UNIFORMA } from './islev.js?v=144';
 import { DALLAR, ON_LV, UZ_LV } from './arastirma.js?v=144';
 import { uretenBina } from './denge.js?v=144';
@@ -19,7 +19,11 @@ import { fmtTime } from './economy.js?v=144';
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
-export const YENILIK = { id: 'v144', list: [
+export const YENILIK = { id: 'v145', list: [
+  ['☁️', 'Kaydın daha güvende', 'İki telefonda farklı kayıt varsa oyun sana soruyor, seçmediğin de Yedekler\'de duruyor.', 'yer:ayarlar'],
+  ['🕸', 'Kapı bekçileri ağ atıyor', 'Ağa takılan hırsız yavaşlar. Düşmanların da yeni huyları var: başlarındaki simgeye bak!', ''],
+  ['🎓', 'Akademi artık bir ağaç', 'Üç dal, sırayla açılan araştırmalar ve her dalda bir uzmanlık seçimi.', 'bina:akademi'],
+  ['🧶', 'Yumak eşleştirme ve balık defteri', 'Yan yana yumakları patlat, hedefleri bitir. Yeni balık türleri topla, oltanı geliştir.', 'yer:oyunlar'],
   ['✨', 'Yepyeni görüntü', 'Güneş ışığı, yumuşak gölgeler, dalgalı su, rüzgârda sallanan çimen. Telefonun zorlanırsa Ayarlar\'dan Düşük\'ü seç.', 'yer:ayarlar'],
   ['👩‍🍳', 'Aşçı kedi baştan yapıldı', 'Tezgâhta birleştir, üç ocakta pişir, yanmadan sun. Seri yap, tarif parçalarıyla özel yemekler aç.', 'yer:oyunlar'],
   ['🏪', 'Çarşı ve menüler tazelendi', 'Ürünler ahşap raflarda, düğmeler ve kartlar daha okunaklı.', 'bina:pazar'],
@@ -130,7 +134,7 @@ export const YENILIK = { id: 'v144', list: [
   ['🪵', 'Kuşatma makineleri', 'Koçbaşı ve Mancınık! Kuleler vuramaz, askerlerin ve kralın işi.', ''],
   ['🛡', 'Savunma planı', 'Orduyu tek kapıya yığ: doğru kapıysa +%20 güç.', 'yer:plan'],
   ['⚔', 'İttifak savaşı ve aile pazarı', 'Hafta sonu ailece ortak düşmana saldırın; fazla ürününüzü birbirinize satın.', 'yer:aile'],
-  ['🎮', 'Mini oyunlar ve kralın günlüğü', 'Balık tut, yumak yakala; krallığın hikâyesi günlükte.', 'yer:oyunlar'],
+  ['🎮', 'Mini oyunlar ve kralın günlüğü', 'Balık tut, yumak eşleştir; krallığın hikâyesi günlükte.', 'yer:oyunlar'],
   ['👑', 'Kraliyet Ziyafeti', 'Kral Sofrası, lokum, pekmez ve balla 3 saat büyük güç. Lokum, pekmez ve bal siparişlerde de istenir.', 'yer:ziyafet'],
   ['🚜', 'Traktör, arılar, balıklar', 'Traktörlü kedi ahırdan süthaneye süt, bağdan fırına üzüm taşır. Arıcıda arılar uçar, gölde ve denizde balıklar zıplar.', ''],
   ['🌫', 'Keşfedilmemiş topraklar', 'Harita kenarındaki tahta çit kalktı; uzaklar artık sisli ve daha çok ağaç, kaya var.', ''],
@@ -154,10 +158,10 @@ export const YENILIK = { id: 'v144', list: [
 const yoneticiMi = () => { try { return localStorage.getItem('pk_admin') === '1'; } catch { return false; } };
 const kisaS = (v) => { v = Math.floor(v || 0); return v >= 1e6 ? (v / 1e6).toFixed(1).replace('.0', '') + 'M' : v >= 1e4 ? Math.round(v / 1000) + 'B' : String(v); };
 const KATLAR = [
-  { id: 'hammadde', ad: 'Hammadde', ikon: '🪵', alt: 'Odun, taş, demir, kristal', img: 'img/b-oduncu.jpg', renk: '#7a9a3a', list: ['oduncu', 'tasocagi', 'demir', 'kereste', 'tugla', 'demirci', 'kmaden', 'gozlem'] },
+  { id: 'hammadde', ad: 'Hammadde', ikon: '🪵', alt: 'Odun, taş, demir, kristal', img: 'img/m3/oduncu.webp', renk: '#7a9a3a', list: ['oduncu', 'tasocagi', 'demir', 'kereste', 'tugla', 'demirci', 'kmaden', 'gozlem'] },
   { id: 'gida', ad: 'Gıda & Mutfak', ikon: '🥕', alt: 'Tarla, ahır, fırın, süthane', img: 'img/b-tarla.jpg', renk: '#d8862a', list: ['tarla', 'balikci', 'ahir', 'kumes', 'kasap', 'arici', 'bag', 'cay', 'meyve', 'degirmen', 'suthane', 'firin'] },
-  { id: 'savas', ad: 'Savaş', ikon: '⚔️', alt: 'Kule, kışla, okçu, topçu', img: 'img/b-kisla.jpg', renk: '#c2412b', list: ['kule', 'kisla', 'okcu', 'topcu', 'revir', 'surlar', 'talimhane', 'gozcu', 'kusatma', 'salon', 'zindan'] },
-  { id: 'koy', ad: 'Köy & Ticaret', ikon: '🏘️', alt: 'Kedi evi, pazar, banka, liman', img: 'img/b-kedievi.jpg', renk: '#3d8fd8', list: ['kedievi', 'yardimci', 'pazar', 'postane', 'vergid', 'hamam', 'banka', 'kervansaray', 'liman', 'akademi', 'iksir', 'terzi', 'anit'] },
+  { id: 'savas', ad: 'Savaş', ikon: '⚔️', alt: 'Kule, kışla, okçu, topçu', img: 'img/m3/kisla.webp', renk: '#c2412b', list: ['kule', 'kisla', 'okcu', 'topcu', 'revir', 'surlar', 'talimhane', 'gozcu', 'kusatma', 'salon', 'zindan'] },
+  { id: 'koy', ad: 'Köy & Ticaret', ikon: '🏘️', alt: 'Kedi evi, pazar, banka, liman', img: 'img/m3/kedievi.webp', renk: '#3d8fd8', list: ['kedievi', 'yardimci', 'pazar', 'postane', 'vergid', 'hamam', 'banka', 'kervansaray', 'liman', 'akademi', 'iksir', 'terzi', 'anit'] },
 ];
 const katOf = (t) => KATLAR.find((k) => k.list.includes(t))?.id;
 // listede unutulan bina olmasın: B'de olup burada olmayanlar sona eklenir
@@ -372,9 +376,15 @@ export class Panels {
   }
   vOyunlar() {
     const e = this.eco, now = Date.now(), R = e.w.miniRekor || {};
-    return ['🎮 Mini oyunlar', `<p class="desc">Üç kısa oyun, toplam 5-6 dakika. Her biri yarım saatte bir ödüllü oynanır.</p>` + Object.entries(OYUNLAR).map(([id, O]) => { const h = e.miniHazir(id, now), kal = 30 * 60e3 - (now - ((e.w.mini || {})[id] || 0));
-      return `<div class="mo-kart mo-${id}"><span>${O.ikon}</span><div><b>${O.ad}</b><small>${O.yazi}</small><small class="mo-rek">${(id === 'yemek' ? e.w.sef?.rekor : R[id]) ? `Rekorun ${id === 'yemek' ? e.w.sef.rekor : R[id]} · ` : ''}${id === 'yemek' && e.w.sef?.parca ? `📜 ${e.w.sef.parca}/5 · ` : ''}${O.esik[0]} puanda parça, ${O.esik[1]} puanda anahtar</small></div><button class="btn kucuk2" data-act="mini" data-arg="${id}" ${h ? '' : 'disabled'}>${h ? 'Oyna' : fmtTime(kal / 1000)}</button></div>`; }).join('')];
+    return ['🎮 Mini oyunlar', `<p class="desc">Üç kısa oyun. Her biri yarım saatte bir ödüllü oynanır.</p>` + Object.entries(OYUNLAR).map(([id, O]) => { const h = e.miniHazir(id, now), kal = 30 * 60e3 - (now - ((e.w.mini || {})[id] || 0));
+      return `<div class="mo-kart mo-${id}"><span>${O.ikon}</span><div><b>${O.ad}</b><small>${O.yazi}</small><small class="mo-rek">${(id === 'yemek' ? e.w.sef?.rekor : R[id]) ? `Rekorun ${id === 'yemek' ? e.w.sef.rekor : R[id]} · ` : ''}${id === 'yemek' && e.w.sef?.parca ? `📜 ${e.w.sef.parca}/5 · ` : ''}${O.esik[0]} puanda parça, ${O.esik[1]} puanda anahtar</small></div><button class="btn kucuk2" data-act="mini" data-arg="${id}" ${h ? '' : 'disabled'}>${h ? 'Oyna' : fmtTime(kal / 1000)}</button></div>`; }).join('') + this.vBalikDefteri()];
   }
+  vBalikDefteri() {
+    const e = this.eco, D = e.w.balik || { d: {}, olta: 0 }, lv = D.olta || 0, son = lv >= OLTA.length - 1, c = son ? null : oltaUcret(lv), L = BALIK.filter((b) => !b.cizme), var1 = L.filter((b) => D.d[b.ad]).length, kg = (k) => (k < 1 ? Math.round(k * 1000) + ' g' : k.toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' kg');
+    return `<div class="sec"><b>🎣 ${OLTA[lv]} <small>(olta sv. ${lv})</small></b><small>${lv ? `İp %${lv * 7} sağlam, balık %${lv * 8} hızlı gelir, nadir balık artar.` : 'Oltanı geliştir: ip sağlamlaşır, büyük balıklar açılır.'}</small>${son ? '<small>En iyi olta sende!</small>' : `<div class="costs">${this.cost(c)}</div><button class="btn kucuk2" data-act="olta" ${e.canAfford(c) ? '' : 'disabled'}>⬆ ${OLTA[lv + 1]} yap</button>`}</div>
+      <div class="sec"><b>📖 Balık defteri <small>${var1}/${L.length}</small></b><small>Her yeni tür 2 kristal kazandırır.</small><div class="balik-def">${L.map((b) => { const x = D.d[b.ad]; return `<div class="${x ? '' : 'yok'}">${this.balikSvg(b, !!x)}<b>${x ? b.ad : '???'}</b><small>${x ? `${x.n} kez${x.kg ? ` · en büyük ${kg(x.kg)}` : ''}` : lv < (b.olta || 0) ? `${OLTA[b.olta]} ister` : b.uzak >= .6 ? 'Derin suda' : b.uzak >= .3 ? 'Orta suda' : 'Kıyıda'}</small></div>`; }).join('')}</div></div>`;
+  }
+  balikSvg(b, acik) { const r = acik ? b.renk : '#b9a88c'; return b.sandik ? `<svg viewBox="0 0 80 44" aria-hidden="true"><rect x="16" y="8" width="48" height="30" rx="5" fill="${r}"/><path d="M16 21h48v4H16zM36 16h8v13h-8z" fill="${acik ? '#f2c14e' : '#d8cab0'}"/></svg>` : `<svg viewBox="0 0 80 44" aria-hidden="true"><path d="M20 22L4 8v28zM36 11l12-9 8 10z" fill="${r}"/><ellipse cx="44" cy="22" rx="28" ry="13" fill="${r}"/><ellipse cx="46" cy="28" rx="19" ry="5" fill="#fff" opacity=".45"/><circle cx="61" cy="18" r="4.5" fill="#fff"/><circle cx="62" cy="18" r="2.2" fill="#222"/></svg>`; }
   vKgunluk() {
     const L = this.eco.w.kgunluk || [];
     return ['📖 Kralın günlüğü', L.length ? `<div class="gunluk-liste">${L.map((x) => { const d = new Date(x.t); return `<div class="gl"><span>${x.ikon}</span><div><b>${x.yazi}</b><small>${d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })} ${d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</small></div></div>`; }).join('')}</div>` : '<div class="sec"><small>Günlük henüz boş: krallığında önemli bir şey olunca buraya yazılır.</small></div>'];
@@ -1604,9 +1614,9 @@ export class Panels {
     else if (a === 'admin-yenile') { this._admin = null; }
     else if (a === 'tavsiye') { const i = arg.indexOf(':'), k = arg.slice(0, i), v = arg.slice(i + 1); this.open(k, k === 'bina' ? +v : v); return; }
     else if (a === 'esya-sec') { this.esyaSec = arg; this.sfx.play('pop'); }
-    else if (a === 'tahsil') { const r = e.tahsilEt(now); if (!r.ok) g.ui.toast(r.why); else { this.sfx.play('coin'); g.ui.toast(`💰 ${r.n} konserve vergi toplandı`, 'Kasa 6 saatte yeniden dolar', 'img/b-vergid.jpg'); g.hud(true); g.ui.save?.(); } }
-    else if (a === 'konuk') { const r = e.konukAgirla(now); if (!r.ok) { if (r.why) g.ui.toast(r.why); } else { this.sfx.play('levelup'); g.ui.toast(`🐫 ${r.ad} memnun ayrıldı`, this.odulYazi(r.got) + (r.asker ? `, ${r.asker} asker` : ''), 'img/b-kervansaray.jpg'); g.hud(true); g.ui.save?.(); } }
-    else if (a === 'uniforma') { const r = e.uniformaDik(arg, now); if (!r.ok) g.ui.toast(r.why); else { this.sfx.play('levelup'); g.ui.toast(`🧵 ${r.U.ad} dikildi`, r.U.yazi, 'img/b-terzi.jpg'); g.hud(true); g.ui.save?.(); } }
+    else if (a === 'tahsil') { const r = e.tahsilEt(now); if (!r.ok) g.ui.toast(r.why); else { this.sfx.play('coin'); g.ui.toast(`💰 ${r.n} konserve vergi toplandı`, 'Kasa 6 saatte yeniden dolar', 'img/m3/vergid.webp'); g.hud(true); g.ui.save?.(); } }
+    else if (a === 'konuk') { const r = e.konukAgirla(now); if (!r.ok) { if (r.why) g.ui.toast(r.why); } else { this.sfx.play('levelup'); g.ui.toast(`🐫 ${r.ad} memnun ayrıldı`, this.odulYazi(r.got) + (r.asker ? `, ${r.asker} asker` : ''), 'img/m3/kervansaray.webp'); g.hud(true); g.ui.save?.(); } }
+    else if (a === 'uniforma') { const r = e.uniformaDik(arg, now); if (!r.ok) g.ui.toast(r.why); else { this.sfx.play('levelup'); g.ui.toast(`🧵 ${r.U.ad} dikildi`, r.U.yazi, 'img/m3/terzi.webp'); g.hud(true); g.ui.save?.(); } }
     else if (a === 'komutan') { e.w.komutan = arg; if (!e.inTeam(arg)) e.setTeam(arg); this.sfx.play('levelup'); g.ui.toast(`⚔ Komutan: ${HEROES[arg].ad}`, 'Saldırıda sahaya o çıkar', HEROES[arg].img); g.ui.save?.(); }
     else if (a === 'hata-kopya') { const t = localStorage.getItem('pk_hata') || ''; navigator.clipboard?.writeText(t).then(() => g.ui.toast('Kopyalandı', 'Mesaja yapıştırabilirsin'), () => g.ui.toast('Kopyalanamadı')); }
     else if (a === 'hata-sil') { localStorage.removeItem('pk_hata'); }
@@ -1715,7 +1725,8 @@ export class Panels {
     else if (a === 'oto-tk') { e.w.otoTakviye = e.w.otoTakviye === false; this.sfx.play('drop'); }
     else if (a === 'egit') { const [id, k, n] = arg.split(':'); const r = e.train(e.byId(+id), k, +n, now); if (r.ok) this.sfx.play('drop'); }
     else if (a === 'dal') this.dal = arg;
-    else if (a === 'uzman') { const [d, u] = arg.split(':'), sec = () => { const r = e.uzmanSec(d, u); if (r.ok) { this.sfx.play('levelup'); g.ui.toast('⭐ Uzmanlık seçildi', DALLAR[d].uz[u].yazi, 'img/b-akademi.jpg'); } else if (r.why) g.ui.toast(r.why); g.hud(true); g.ui.save?.(); this.render?.(); }; if (e.uzmanUcret(d) && e.w.uzman[d] !== u) { g.ui.modal({ title: 'Uzmanlığı değiştir?', img: 'img/b-akademi.jpg', text: `${DALLAR[d].uz[u].ad}: ${DALLAR[d].uz[u].yazi}. Ücreti ${e.uzmanUcret(d)} konserve.`, btn: 'Değiştir', btn2: 'Vazgeç', onBtn: sec }); return; } sec(); }
+    else if (a === 'olta') { const D = (e.w.balik ??= { d: {}, olta: 0 }), c = oltaUcret(D.olta || 0); if ((D.olta || 0) < OLTA.length - 1 && e.canAfford(c)) { e.pay(c, 'Olta'); D.olta = (D.olta || 0) + 1; this.sfx.play('levelup'); g.ui.toast('🎣 ' + OLTA[D.olta], 'Yeni oltan hazır!'); g.ui.save?.(); } }
+    else if (a === 'uzman') { const [d, u] = arg.split(':'), sec = () => { const r = e.uzmanSec(d, u); if (r.ok) { this.sfx.play('levelup'); g.ui.toast('⭐ Uzmanlık seçildi', DALLAR[d].uz[u].yazi, 'img/m3/akademi.webp'); } else if (r.why) g.ui.toast(r.why); g.hud(true); g.ui.save?.(); this.render?.(); }; if (e.uzmanUcret(d) && e.w.uzman[d] !== u) { g.ui.modal({ title: 'Uzmanlığı değiştir?', img: 'img/m3/akademi.webp', text: `${DALLAR[d].uz[u].ad}: ${DALLAR[d].uz[u].yazi}. Ücreti ${e.uzmanUcret(d)} konserve.`, btn: 'Değiştir', btn2: 'Vazgeç', onBtn: sec }); return; } sec(); }
     else if (a === 'arastir') { const r = e.research(arg, now); if (r.ok) this.sfx.play('build'); }
     else if (a === 'sefer') { const r = e.sendMarch(arg, { ...this.seferSel() }, now); if (!r.ok) g.ui.toast(r.why); else this._sel = null; if (r.ok) { this.sfx.play('wave'); g.ui.toast('Ordu yola çıktı!', `${fmtTime(r.time)} sonra döner`); } }
     else if (a === 'hizlan') { const [k, what, id] = arg.split(':'); const r = e.speedUp(k, what, id, now); if (r.ok) { this.sfx.play('levelup'); e.tick(now); g.syncKingdom(); } }

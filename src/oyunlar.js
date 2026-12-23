@@ -1,24 +1,30 @@
-// Pati Kalesi — v143 mini oyunlar: gölde sandalla balık tutma, yumak yakalama, aşçı kedi. Hepsi tek ekran, tek parmak.
+// Pati Kalesi — v143 mini oyunlar: gölde sandalla balık tutma, yumak eşleştirme, aşçı kedi. Hepsi tek ekran, tek parmak.
 import { SEF, sefBaslat, sefYildiz } from './sef.js?v=144';
+import { YUMAK_ESIK, yumakBaslat } from './yumakOyun.js?v=144';
 
 const rnd = (a, b) => a + Math.random() * (b - a), sec = (L) => L[Math.floor(Math.random() * L.length)], kis = (v, a, b) => Math.max(a, Math.min(b, v));
 export const OYUNLAR = {
   balik: { ad: 'Balık tutma', ikon: '🎣', sure: 135, yazi: 'Oltayı at, balık vurunca dokun, çektiği yönün tersine asıl.', esik: [12, 26] },
-  yumak: { ad: 'Yumak yakalama', ikon: '🧶', sure: 90, yazi: 'Düşen yumaklara dokun, seri yap. Bombaya dokunma!', esik: [30, 60] },
+  yumak: { ad: 'Yumak eşleştirme', ikon: '🧶', sure: 90, yazi: 'Yan yana aynı renk yumakları patlat, aşama aşama hedefleri tamamla.', esik: YUMAK_ESIK },
   yemek: { ad: 'Aşçı kedi', ikon: '👩‍🍳', sure: SEF.sure, yazi: 'Tezgâhta birleştir, ocakta pişir, yanmadan sun. Seri yaptıkça puan katlanır.', esik: SEF.esik },
 };
-const BALIK = [ // kac: çekiş gücü, uzak: en az atış uzaklığı
-  { ad: 'Hamsi', p: 1, renk: '#8fb7d6', kac: .75, boy: .7, pay: 30, uzak: 0 }, { ad: 'Sazan', p: 2, renk: '#c99a4a', kac: .95, boy: 1, pay: 26, uzak: 0 },
-  { ad: 'Levrek', p: 3, renk: '#7f9a8a', kac: 1.1, boy: 1.1, pay: 18, uzak: .3 }, { ad: 'Turna', p: 4, renk: '#5f8f5a', kac: 1.3, boy: 1.4, pay: 11, uzak: .5 },
-  { ad: 'Altın balık', p: 6, renk: '#ffb52a', kac: 1.25, boy: .9, pay: 5, uzak: .6, ek: { kristal: 2 } }, { ad: 'Batık sandık', p: 5, renk: '#8a5a2a', kac: 1.0, boy: 1.2, pay: 4, uzak: .75, ek: { parca: 1 }, sandik: 1 },
+export const BALIK = [ // kac: çekiş gücü, uzak: en az atış uzaklığı, kg: en küçük ve en büyük
+  { ad: 'Hamsi', p: 1, renk: '#8fb7d6', kac: .75, boy: .7, pay: 30, uzak: 0, kg: [.02, .09] }, { ad: 'Sazan', p: 2, renk: '#c99a4a', kac: .95, boy: 1, pay: 26, uzak: 0, kg: [.6, 6] },
+  { ad: 'Alabalık', p: 2, renk: '#d58a86', kac: 1, boy: .95, pay: 18, uzak: .2, kg: [.3, 3] }, { ad: 'Levrek', p: 3, renk: '#7f9a8a', kac: 1.1, boy: 1.1, pay: 18, uzak: .3, kg: [.5, 5] },
+  { ad: 'Yılan balığı', p: 3, renk: '#4f6a5e', kac: 1.2, boy: 1.15, pay: 10, uzak: .4, kg: [.4, 3.5] }, { ad: 'Turna', p: 4, renk: '#5f8f5a', kac: 1.3, boy: 1.4, pay: 11, uzak: .5, kg: [1, 11] },
+  { ad: 'Yayın', p: 5, renk: '#6b6472', kac: 1.45, boy: 1.7, pay: 6, uzak: .65, kg: [5, 60], olta: 2 }, { ad: 'Altın balık', p: 6, renk: '#ffb52a', kac: 1.25, boy: .9, pay: 5, uzak: .6, kg: [.1, 1.2], ek: { kristal: 2 } },
+  { ad: 'Ay balığı', p: 8, renk: '#b9d4ff', kac: 1.5, boy: 1.5, pay: 3, uzak: .8, kg: [8, 90], olta: 4, ek: { kristal: 3 } }, { ad: 'Batık sandık', p: 5, renk: '#8a5a2a', kac: 1.0, boy: 1.2, pay: 4, uzak: .75, ek: { parca: 1 }, sandik: 1 },
   { ad: 'Eski çizme', p: 0, renk: '#6a5a4a', kac: .5, boy: .9, pay: 6, uzak: 0, cizme: 1 },
 ];
+export const OLTA = ['Söğüt dalı', 'Kamış olta', 'Usta oltası', 'Demir makara', 'Gümüş olta', 'Kral oltası'];
+export const oltaUcret = (l) => ({ konserve: Math.round(300 * Math.pow(2.6, l)), odun: Math.round(80 * Math.pow(2, l)), ...(l >= 2 ? { demir: 20 * (l - 1) } : {}), ...(l >= 4 ? { kristal: 8 } : {}) });
+const kgYaz = (k) => (k < 1 ? Math.round(k * 1000) + ' g' : k.toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' kg');
 export function miniOyunAc(id, { game, sfx, ui, bitti }) {
   const D = OYUNLAR[id]; if (!D) return; game.paused = true; game.mini = true;
   const ov = document.createElement('div'); ov.className = 'mo'; document.body.appendChild(ov); let calis = false, raf = 0, bitirildi = false;
   const temizle = () => { cancelAnimationFrame(raf); removeEventListener('resize', olcu); ov.remove(); game.paused = false; game.mini = false; game.last = performance.now(); };
   let olcu = () => {};
-  ov.innerHTML = `<div class="mo-gir"><span>${D.ikon}</span><b>${D.ad}</b><p>${D.yazi}</p><div class="mo-ders">${{ balik: '<i>1</i><small>Düğmeyi basılı tut, bırak: uzağa atarsan nadir balık gelir.</small><i>2</i><small>Şamandıra batınca hemen dokun.</small><i>3</i><small>Balık sağa çekerse ekranın soluna, sola çekerse sağına bas. İp kızarırsa bırak.</small>', yumak: '<i>1</i><small>Yumağa dokun: +1. Altın yumak +3, saat +4 sn.</small><i>2</i><small>Üst üste 5 yakalarsan puanlar ikiye katlanır.</small><i>3</i><small>Bomba seriyi bozar ve 3 puan götürür.</small>', yemek: '<i>1</i><small>Balondaki yemeğin malzemelerini tepsiden seç, tezgâhta birleşsin.</small><i>2</i><small>Tezgâha dokun: ocağa gider. Halka dolunca hazırdır, bekletirsen <b>yanar</b>.</small><i>3</i><small>Hazır yemeğe dokun ya da müşteriye sürükle. Üst üste servis puanı katlar.</small><i>4</i><small>Malzemeler mutfaktan gelir, deponu eksiltmez.</small>' }[id]}</div><small>Süre: ${Math.floor(D.sure / 60) ? `${Math.floor(D.sure / 60)} dk ` : ''}${D.sure % 60 ? `${D.sure % 60} sn` : ''}</small><button class="btn buyuk" data-m="basla">Başla</button><button class="btn ikincil" data-m="cik">Vazgeç</button></div>`;
+  ov.innerHTML = `<div class="mo-gir"><span>${D.ikon}</span><b>${D.ad}</b><p>${D.yazi}</p><div class="mo-ders">${{ balik: '<i>1</i><small>Düğmeyi basılı tut, bırak: uzağa atarsan nadir balık gelir.</small><i>2</i><small>Şamandıra batınca hemen dokun.</small><i>3</i><small>Balık sağa çekerse ekranın soluna, sola çekerse sağına bas. İp kızarırsa bırak.</small>', yumak: '<i>1</i><small>Yan yana en az 3 aynı yumağa dokun, patlasın. Grup büyüdükçe puan artar.</small><i>2</i><small>Üstteki hedefi bitir: sıradaki aşama gelir, +14 saniye kazanırsın.</small><i>3</i><small>6 ve üstü grup bomba bırakır: dokun, çevresini temizler.</small><i>4</i><small>Düğümlü yumak, yanındaki grup patlayınca çözülür.</small>', yemek: '<i>1</i><small>Balondaki yemeğin malzemelerini tepsiden seç, tezgâhta birleşsin.</small><i>2</i><small>Tezgâha dokun: ocağa gider. Halka dolunca hazırdır, bekletirsen <b>yanar</b>.</small><i>3</i><small>Hazır yemeğe dokun ya da müşteriye sürükle. Üst üste servis puanı katlar.</small><i>4</i><small>Malzemeler mutfaktan gelir, deponu eksiltmez.</small>' }[id]}</div><small>Süre: ${Math.floor(D.sure / 60) ? `${Math.floor(D.sure / 60)} dk ` : ''}${D.sure % 60 ? `${D.sure % 60} sn` : ''}</small><button class="btn buyuk" data-m="basla">Başla</button><button class="btn ikincil" data-m="cik">Vazgeç</button></div>`;
   ov.querySelector('[data-m=cik]').onclick = temizle;
   const bitir = (puan, ek = {}, liste = '') => { if (bitirildi) return; bitirildi = true; calis = false; cancelAnimationFrame(raf); sfx.play('win'); const got = bitti(id, puan, ek), yz = D.esik.filter((e) => puan >= e).length + 1;
     ov.innerHTML = `<div class="mo-gir"><span class="mo-yz">${'★'.repeat(yz)}<s>${'★'.repeat(3 - yz)}</s></span><b>${['Güzel deneme!', 'Harika!', 'Usta işi!'][yz - 1]}</b><p>Puan: <b>${puan}</b></p>${liste ? `<small>${liste}</small>` : ''}<div class="mo-odul">${got}</div>${yz < 3 ? `<small>${D.esik[yz - 1]} puanda ödül büyür.</small>` : ''}<button class="btn buyuk" data-m="tamam">Topla</button></div>`;
@@ -40,6 +46,7 @@ export function miniOyunAc(id, { game, sfx, ui, bitti }) {
   function balik() {
     const E = kur('<div class="mo-mesaj"></div><button class="mo-at">🎣 Basılı tut, at</button>'), { x } = E, at = ov.querySelector('.mo-at'), ms = ov.querySelector('.mo-mesaj');
     let kalan = D.sure, puan = 0, t = 0, hal = 'bos', guc = 0, uz = 0, bekle = 0, F = null, yon = 1, yonT = 0, ip = .3, yol = 0, bas = 0, sonra = 0, ek = {}; const tut = {}, dal = [], parca = [];
+    const BD = (game.eco.w.balik ??= { d: {}, olta: 0 }), lv = BD.olta || 0, ipK = 1 - .07 * lv, hizK = 1 + .08 * lv; let kg = 0, yeniTur = 0;
     const mesaj = (s, k = '') => { ms.textContent = s; ms.className = 'mo-mesaj ' + k; };
     const golge = Array.from({ length: 7 }, () => ({ x: Math.random(), y: rnd(.42, .74), v: rnd(.02, .05) * sec([1, -1]), b: rnd(.6, 1.4) }));
     ov._son = () => bitir(puan, ek, Object.entries(tut).map(([a, n]) => `${n} ${a}`).join(' · '));
@@ -48,7 +55,7 @@ export function miniOyunAc(id, { game, sfx, ui, bitti }) {
     E.c.onpointerdown = (e) => { if (hal === 'vur') { hal = 'cek'; ip = .35; yol = .15; yonT = 0; sfx.play('hit'); mesaj(''); } else if (hal === 'bekle') { mesaj('Erken çektin, balık ürktü', 'kotu'); sifirla(); } else if (hal === 'cek') bas = e.clientX < E.W / 2 ? -1 : 1; };
     E.c.onpointermove = (e) => { if (bas) bas = e.clientX < E.W / 2 ? -1 : 1; }; E.c.onpointerup = E.c.onpointercancel = () => { bas = 0; };
     const sifirla = () => { hal = 'ara'; sonra = 1.1; F = null; bas = 0; };
-    const baligiSec = () => { const L = BALIK.filter((b) => uz >= b.uzak), top = L.reduce((a, b) => a + b.pay * (1 + uz * b.p * .12), 0); let r = Math.random() * top; for (const b of L) { r -= b.pay * (1 + uz * b.p * .12); if (r <= 0) return b; } return L[0]; };
+    const baligiSec = () => { const L = BALIK.filter((b) => uz + lv * .03 >= b.uzak && lv >= (b.olta || 0)), pay = (b) => b.pay * (1 + uz * b.p * .12) * (b.p >= 4 ? 1 + lv * .1 : 1), top = L.reduce((a, b) => a + pay(b), 0); let r = Math.random() * top; for (const b of L) { r -= pay(b); if (r <= 0) return b; } return L[0]; };
     const yer = () => { const W = E.W, H = E.H, by = H * .8, ucX = W * .5 + 62, ucY = by - 118; let sx = W * (.5 + (uz - .5) * .3), sy = H * (.72 - uz * .34); if (hal === 'cek') { sx += yon * Math.sin(Math.min(1, (yonT0 - yonT) * 2) * 1.57) * W * .2; sy = sy + (by - 40 - sy) * yol; } return { W, H, by, ucX, ucY, sx, sy }; };
     let yonT0 = 1;
     dongu((dt) => {
@@ -57,11 +64,13 @@ export function miniOyunAc(id, { game, sfx, ui, bitti }) {
       else if (hal === 'bekle' && t > bekle) { hal = 'vur'; t = 0; F = baligiSec(); mesaj('VURDU! Dokun!', 'iyi'); sfx.play('pop'); navigator.vibrate?.(60); } else if (hal === 'vur' && t > 1.3) { mesaj('Kaçtı!', 'kotu'); sifirla(); }
       else if (hal === 'cek') {
         yonT -= dt; if (yonT <= 0) { yon = Math.random() < .75 ? -yon : yon; yonT = yonT0 = rnd(1, 2.1) / (.7 + F.kac * .3); }
-        const dogru = bas === -yon, yanlis = bas === yon; yol += dt * (dogru ? .24 / F.kac : -.05); ip += dt * (dogru ? .1 * F.kac : yanlis ? .95 : -.38);
+        const dogru = bas === -yon, yanlis = bas === yon; yol += dt * (dogru ? .24 / F.kac * hizK : -.05); ip += dt * (dogru ? .1 * F.kac * ipK : yanlis ? .95 * ipK : -.38);
         mesaj(yon > 0 ? '➡ Sağa çekiyor: SOLA asıl' : '⬅ Sola çekiyor: SAĞA asıl', dogru ? 'iyi' : yanlis ? 'kotu' : '');
         if (Math.random() < dt * 9) { const p = yer(); parca.push({ x: p.sx + rnd(-8, 8), y: p.sy, vx: rnd(-40, 40), vy: rnd(-90, -30), t: .5 }); }
         if (ip >= 1) { mesaj('İp koptu!', 'kotu'); sfx.play('lose', .2); sifirla(); } else if (ip < 0) ip = 0;
-        if (yol >= 1) { puan += F.p; tut[F.ad] = (tut[F.ad] || 0) + 1; for (const [k, v] of Object.entries(F.ek || {})) ek[k] = (ek[k] || 0) + v; mesaj(F.cizme ? 'Eski çizme çıktı 😹' : `${F.ad}! +${F.p}${F.ek ? ' ve sürpriz ödül' : ''}`, 'iyi'); sfx.play(F.p >= 4 ? 'levelup' : 'coin'); const b = F; sifirla(); sonra = 1.5; F = b; }
+        if (yol >= 1) { puan += F.p; tut[F.ad] = (tut[F.ad] || 0) + 1; for (const [k, v] of Object.entries(F.ek || {})) ek[k] = (ek[k] || 0) + v; { const E0 = BD.d[F.ad], ilk = !E0, rek = F.kg && E0 && (kg = F.kg[0] + (F.kg[1] - F.kg[0]) * Math.pow(Math.random(), 2.2 - lv * .15)) > (E0.kg || 0); if (F.kg && ilk) kg = F.kg[0] + (F.kg[1] - F.kg[0]) * Math.pow(Math.random(), 2.2 - lv * .15); if (!F.kg) kg = 0;
+          BD.d[F.ad] = { n: (E0?.n || 0) + 1, kg: Math.max(E0?.kg || 0, +kg.toFixed(3)) }; if (ilk) { yeniTur++; ek.kristal = (ek.kristal || 0) + 2; } else if (rek) puan += 1;
+          mesaj(F.cizme ? 'Eski çizme çıktı 😹' : `${F.ad}${kg ? ' · ' + kgYaz(kg) : ''} +${F.p}${ilk ? ' · 📖 YENİ TÜR!' : rek ? ' · 🏅 REKOR!' : F.ek ? ' ve sürpriz ödül' : ''}`, 'iyi'); } sfx.play(F.p >= 4 ? 'levelup' : 'coin'); const b = F; sifirla(); sonra = 1.5; F = b; }
       } else if (hal === 'ara') { sonra -= dt; if (sonra <= 0) { hal = 'bos'; F = null; at.classList.remove('gizli'); mesaj(''); t = 0; } }
       // ---- çizim
       const { W, H, by, ucX, ucY, sx, sy } = yer(), uf = H * .3; let g = x.createLinearGradient(0, 0, 0, uf); g.addColorStop(0, '#ffb36b'); g.addColorStop(1, '#ffe7b0'); x.fillStyle = g; x.fillRect(0, 0, W, uf);
@@ -101,26 +110,6 @@ export function miniOyunAc(id, { game, sfx, ui, bitti }) {
       x.fillStyle = '#9a5c2a'; x.beginPath(); x.moveTo(a - 122, b - 6); x.quadraticCurveTo(a, b + 18, a + 122, b - 6); x.quadraticCurveTo(a + 96, b + 44, a, b + 46); x.quadraticCurveTo(a - 96, b + 44, a - 122, b - 6); x.fill(); x.strokeStyle = '#d9a25e'; x.lineWidth = 6; x.beginPath(); x.moveTo(a - 122, b - 6); x.quadraticCurveTo(a, b + 18, a + 122, b - 6); x.stroke(); x.strokeStyle = '#74421c'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(a - 106, b + 14); x.quadraticCurveTo(a, b + 34, a + 106, b + 14); x.stroke(); }
   }
 
-  // ==================================================== yumak
-  function yumak() {
-    const E = kur('<div class="mo-seri"></div>'), { x } = E, seriEl = ov.querySelector('.mo-seri'); let kalan = D.sure, puan = 0, seri = 0, enSeri = 0, T = 0, dog = .6; const L = [], efk = [], yild = Array.from({ length: 26 }, () => [Math.random(), Math.random() * .6, rnd(1, 2.6)]);
-    ov._son = () => bitir(puan, {}, `En uzun seri: ${enSeri}`); const RENK = ['#e0483a', '#3f86e0', '#8a4fd0', '#4aa84a', '#ef8ab0', '#f08a2c'];
-    E.c.onpointerdown = (e) => { let b = null, bd = 1e9; for (const q of L) { const d = Math.hypot(q.x - e.clientX, q.y - e.clientY); if (d < q.r + 20 && d < bd) { bd = d; b = q; } } if (!b) return; L.splice(L.indexOf(b), 1);
-      if (b.t === 'bomba') { seri = 0; puan = Math.max(0, puan - 3); sfx.play('lose', .2); efk.push({ x: b.x, y: b.y, t: 0, s: '−3', c: '#ff5a3a' }); navigator.vibrate?.(90); } else { seri++; enSeri = Math.max(enSeri, seri); const k = seri >= 5 ? 2 : 1, p = (b.t === 'altin' ? 3 : b.t === 'saat' ? 0 : 1) * k; puan += p; if (b.t === 'saat') kalan = Math.min(D.sure, kalan + 4); sfx.play(b.t === 'yumak' ? 'pop' : 'coin', .08); efk.push({ x: b.x, y: b.y, t: 0, s: b.t === 'saat' ? '+4 sn' : `+${p}`, c: b.t === 'altin' ? '#ffe23a' : '#fff', r: b.c }); }
-      seriEl.textContent = seri >= 5 ? `🔥 Seri ${seri} · puan ×2` : seri >= 2 ? `Seri ${seri}` : ''; };
-    dongu((dt) => {
-      T += dt; kalan -= dt; ust(kalan, puan); if (kalan <= 0) return ov._son(); const { W, H } = E, zor = Math.min(1, T / D.sure);
-      dog -= dt; if (dog <= 0) { dog = rnd(.62, .95) - zor * .22; const r = Math.random(), t = r < .1 + zor * .06 ? 'bomba' : r < .22 ? 'altin' : r < .27 ? 'saat' : 'yumak'; L.push({ t, x: rnd(44, W - 44), y: -40, v: rnd(95, 135) + zor * 70 + (t === 'altin' ? 35 : 0), r: t === 'altin' ? 27 : 31, a: rnd(0, 6), d: rnd(-1.6, 1.6), sal: rnd(0, 6), c: sec(RENK) }); }
-      let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2b2560'); g.addColorStop(.6, '#6a4a9a'); g.addColorStop(1, '#e89a7a'); x.fillStyle = g; x.fillRect(0, 0, W, H); for (const [a, b, r] of yild) { x.fillStyle = `rgba(255,255,255,${.5 + .4 * Math.sin(T * 2 + a * 30)})`; x.beginPath(); x.arc(a * W, b * H, r, 0, 7); x.fill(); }
-      x.fillStyle = '#fff3c4'; x.beginPath(); x.arc(W * .8, 150, 32, 0, 7); x.fill(); x.fillStyle = '#3a2a5a'; for (let i = 0; i < 7; i++) { const w = W / 6, a = i * w - w / 2, h = 60 + (i * 53 % 50); x.fillRect(a, H - h, w * .82, h); x.beginPath(); x.moveTo(a - 8, H - h); x.lineTo(a + w * .41, H - h - 38); x.lineTo(a + w * .82 + 8, H - h); x.fill(); x.fillStyle = '#ffd76a'; x.fillRect(a + w * .3, H - h + 18, 13, 16); x.fillStyle = '#3a2a5a'; }
-      for (let i = L.length - 1; i >= 0; i--) { const q = L[i]; q.y += q.v * dt; q.a += q.d * dt; const xx = q.x + Math.sin(T * 1.6 + q.sal) * 14; if (q.y > H + 50) { L.splice(i, 1); if (q.t === 'yumak' || q.t === 'altin') { if (seri >= 5) efk.push({ x: q.x, y: H - 60, t: 0, s: 'seri bitti', c: '#ffc9a0' }); seri = 0; seriEl.textContent = ''; } continue; } topCiz(q, xx); }
-      for (let i = efk.length - 1; i >= 0; i--) { const f = efk[i]; f.t += dt; if (f.t > .7) { efk.splice(i, 1); continue; } const k = f.t / .7; x.globalAlpha = 1 - k; if (f.r) { x.strokeStyle = f.r; x.lineWidth = 5; x.beginPath(); x.arc(f.x, f.y, 26 + k * 40, 0, 7); x.stroke(); } x.font = '900 28px sans-serif'; x.textAlign = 'center'; x.lineWidth = 6; x.strokeStyle = 'rgba(40,10,40,.8)'; x.strokeText(f.s, f.x, f.y - k * 46); x.fillStyle = f.c; x.fillText(f.s, f.x, f.y - k * 46); x.globalAlpha = 1; }
-    });
-    function topCiz(q, a) { x.save(); x.translate(a, q.y); x.fillStyle = 'rgba(0,0,0,.2)'; x.beginPath(); x.arc(3, 5, q.r, 0, 7); x.fill();
-      if (q.t === 'bomba') { x.fillStyle = '#23232c'; x.beginPath(); x.arc(0, 0, q.r, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.35)'; x.beginPath(); x.arc(-9, -10, 8, 0, 7); x.fill(); x.strokeStyle = '#c99a5e'; x.lineWidth = 5; x.beginPath(); x.moveTo(8, -q.r + 2); x.quadraticCurveTo(18, -q.r - 14, 28, -q.r - 6); x.stroke(); x.fillStyle = Math.sin(T * 30) > 0 ? '#ffe23a' : '#ff6a1e'; x.beginPath(); x.arc(29, -q.r - 6, 7, 0, 7); x.fill(); x.strokeStyle = '#ff5a3a'; x.lineWidth = 3; x.beginPath(); x.arc(0, 0, q.r + 5, 0, 7); x.stroke(); }
-      else if (q.t === 'saat') { x.fillStyle = '#fff'; x.beginPath(); x.arc(0, 0, q.r, 0, 7); x.fill(); x.strokeStyle = '#3f9ae8'; x.lineWidth = 6; x.stroke(); x.strokeStyle = '#223'; x.lineWidth = 4; x.lineCap = 'round'; x.beginPath(); x.moveTo(0, -15); x.lineTo(0, 0); x.lineTo(11, 6); x.stroke(); }
-      else { const al = q.t === 'altin', c = al ? '#ffc21a' : q.c; if (al) { x.fillStyle = 'rgba(255,226,58,.35)'; x.beginPath(); x.arc(0, 0, q.r + 11 + Math.sin(T * 6) * 3, 0, 7); x.fill(); } x.rotate(q.a); const g = x.createRadialGradient(-9, -10, 3, 0, 0, q.r); g.addColorStop(0, '#fff'); g.addColorStop(.28, c); g.addColorStop(1, c); x.fillStyle = g; x.beginPath(); x.arc(0, 0, q.r, 0, 7); x.fill(); x.save(); x.clip(); x.strokeStyle = 'rgba(0,0,0,.24)'; x.lineWidth = 2.6; for (let i = -3; i <= 3; i++) { x.beginPath(); x.ellipse(i * 9, 0, q.r * .9, q.r * 1.25, .5, 0, 7); x.stroke(); } x.strokeStyle = 'rgba(255,255,255,.35)'; for (let i = -2; i <= 2; i++) { x.beginPath(); x.ellipse(0, i * 11, q.r * 1.25, q.r * .7, -.3, 0, 7); x.stroke(); } x.restore(); x.strokeStyle = c; x.lineWidth = 4; x.lineCap = 'round'; x.beginPath(); x.moveTo(q.r * .7, q.r * .6); x.quadraticCurveTo(q.r + 14, q.r + 2, q.r + 6, q.r + 16); x.stroke(); }
-      x.restore(); }
-  }
-
+  // ==================================================== yumak (yumakOyun.js)
+  function yumak() { yumakBaslat({ ov, kur, dongu, ust, sfx, sure: D.sure, bitir }); }
 }

@@ -110,7 +110,8 @@ export const Ekonomi2 = {
   miniOdul(id, puan, now, ek = {}) {
     (this.w.mini ??= {})[id] = now; const c = Math.max(1, this.w.castle), od = { ...ek }, art = (k, n) => { od[k] = (od[k] || 0) + n; };
     if (id === 'balik') { art('balik', 4 + Math.min(60, puan)); art('konserve', Math.min(60, puan) * 9 * c); if (puan >= 12) art('parca', 2); if (puan >= 26) art('anahtar', 1); }
-    else { art('konserve', Math.min(110, puan) * 5 * c); if (puan >= 30) art('parca', 2); if (puan >= 60) art('anahtar', 1); }
+    else { art('konserve', Math.round(Math.min(240, puan) * 2.4) * c); if (puan >= 60) art('parca', 2); if (puan >= 130) art('anahtar', 1); }
+    if (id === 'yumak' && !this.w.yumakYeni) { this.w.yumakYeni = 1; if (this.w.miniRekor) this.w.miniRekor.yumak = 0; } // oyun değişti: eski rekor sayılmaz
     const R = (this.w.miniRekor ??= {}); R[id] = Math.max(R[id] || 0, puan);
     this.w.stats.mini = (this.w.stats.mini || 0) + 1; return this.give(od);
   },
