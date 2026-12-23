@@ -1,3 +1,4 @@
+import { sim, simYaz } from './simge.js?v=144';
 import { SEF } from './sef.js?v=144';
 import { miniOyunAc, OYUNLAR } from './oyunlar.js?v=144';
 // Açılış: yükleme → giriş/hesap → menü → oyun
@@ -31,7 +32,7 @@ const ui = {
     if (!t || !moved) { e.classList.add('hidden'); if (!moved) hintTxt = null; return; }
     e.textContent = t; e.classList.remove('hidden');
   },
-  banner(t, sub, img, small) { const b = $('banner'); b.innerHTML = (img ? `<img class="banner-img${small ? ' yuvarlak' : ''}" src="${img}" alt="">` : '') + t + (sub ? `<small>${sub}</small>` : ''); b.classList.remove('hidden'); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; clearTimeout(ui._bt); ui._bt = setTimeout(() => b.classList.add('hidden'), 2200); },
+  banner(t, sub, img, small) { const b = $('banner'); b.innerHTML = (img ? `<img class="banner-img${small ? ' yuvarlak' : ''}" src="${img}" alt="">` : '') + sim(t + (sub ? `<small>${sub}</small>` : '')); b.classList.remove('hidden'); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; clearTimeout(ui._bt); ui._bt = setTimeout(() => b.classList.add('hidden'), 2200); },
   // küçük bildirim: üstten kayar, kendiliğinden gider; dokununca detay
   toast(t, sub, img, onTap) {
     const q = (ui._tq ??= []);
@@ -45,7 +46,7 @@ const ui = {
     if (!q.length) { ui._tOn = false; el.classList.remove('in'); return; }
     ui._tOn = true; const o = q.shift();
     el.innerHTML = (o.img ? `<img src="${o.img}" alt="">` : '<i>✔</i>') + `<span><b></b><small></small></span>` + (o.onTap ? '<em>›</em>' : '');
-    el.querySelector('b').textContent = o.t; el.querySelector('small').textContent = o.sub || '';
+    simYaz(el.querySelector('b'), o.t); simYaz(el.querySelector('small'), o.sub);
     el.classList.toggle('tikla', !!o.onTap); el._o = o;
     el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
     clearTimeout(ui._tt); ui._tt = setTimeout(ui._tHide, q.length ? 1800 : 3000);
@@ -53,11 +54,11 @@ const ui = {
   _tHide() { const el = $('toast'); el.classList.remove('in'); clearTimeout(ui._tt); ui._tt = setTimeout(ui._tNext, 260); },
   modal(o) {
     // v113: yeni kart; resim sığar, uzun yazı kayar. o.video verilirse resim yerine 4-5 sn'lik sessiz döngü oynar (resim yedek)
-    $('modal-baslik').textContent = o.title; const mi = $('modal-img'), mv = $('modal-video'); mi.src = o.img || ''; mi.classList.toggle('hidden', !o.img && !o.video);
+    simYaz($('modal-baslik'), o.title); const mi = $('modal-img'), mv = $('modal-video'); mi.src = o.img || ''; mi.classList.toggle('hidden', !o.img && !o.video);
     mv.classList.add('hidden'); mv.pause?.(); if (o.video) { mv.poster = o.img || ''; mv.src = o.video; mv.onloadeddata = () => { mv.classList.remove('hidden'); mi.classList.add('hidden'); mv.play?.().catch(() => {}); }; mv.onerror = () => mv.classList.add('hidden'); }
-    if (o.html) $('modal-metin').innerHTML = o.html; else $('modal-metin').textContent = o.text; $('modal').classList.toggle('kapla', !!o.kapla); $('modal-btn').textContent = o.btn || 'Tamam'; $('modal').querySelector('.k2-govde').scrollTop = 0;
+    if (o.html) { $('modal-metin')._y = null; $('modal-metin').innerHTML = sim(o.html); } else simYaz($('modal-metin'), o.text); $('modal').classList.toggle('kapla', !!o.kapla); simYaz($('modal-btn'), o.btn || 'Tamam'); $('modal').querySelector('.k2-govde').scrollTop = 0;
     $('modal').classList.toggle('kisa', !o.img && !o.video);
-    const b2 = $('modal-btn2'); b2.classList.toggle('hidden', !o.btn2); b2.textContent = o.btn2 || '';
+    const b2 = $('modal-btn2'); b2.classList.toggle('hidden', !o.btn2); simYaz(b2, o.btn2);
     $('modal').classList.remove('hidden'); if (o.pause && game) game.paused = true;
     const close = () => { $('modal').classList.add('hidden'); mv.pause?.(); mv.removeAttribute('src'); if (o.pause && game) { game.paused = false; game.last = performance.now(); } };
     $('modal-btn').onclick = () => { close(); (o.onBtn || (o.restart ? () => go(o.lost ? 'devam' : 'menu') : null))?.(); };
@@ -115,7 +116,7 @@ function showMenu() {
   const w = u.world;
   $('btn-devam').classList.add('hidden');
   $('btn-oyna').textContent = w ? 'KRALLIĞA GİR' : 'OYNA'; $('btn-oyna').classList.remove('ikincil');
-  $('rekor').innerHTML = w ? `<span>👑 Sv ${w.lvl}</span><span>🏰 ${castleName(w.castle)}</span>` : '<span>Yeni krallık seni bekliyor</span>';
+  $('rekor').innerHTML = w ? sim(`<span>👑 Sv ${w.lvl}</span><span>🏰 ${castleName(w.castle)}</span>`) : '<span>Yeni krallık seni bekliyor</span>';
   const gift = Save.daily();
   if (gift) setTimeout(() => ui.modal({ title: 'Günlük ödül!', img: 'img/gunluk.jpg', text: `${Save.user.streak}. gün: +${gift} konserve! Oyuna başlayınca cebinde olacak. Yarın yine gel, ödül büyüsün.`, btn: 'Al!' }), 300);
 }

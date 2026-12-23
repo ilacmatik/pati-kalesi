@@ -1,4 +1,5 @@
 // v145: düşman tavırları (kule bozan, asker avcısı, toparlanan) ve kapı bekçilerinin ağ atması. Game'e karışır.
+import { sim } from './simge.js?v=144';
 import * as THREE from 'three';
 import { P, S, merge, mesh, vcMat, ortak } from './models.js?v=144';
 import { buildSoldier } from './army.js?v=144';
@@ -82,7 +83,7 @@ export const Zeka = {
     for (const m of this.mice) {
       if (m.agT > 0) { m.agT -= dt; if (m.agT <= 0 && m.ag) m.ag.visible = false; }
       if (!m.tavir || m.dead) continue;
-      if (!m.tavEl) { m.tavEl = document.createElement('div'); m.tavEl.className = 'tavir'; m.tavEl.textContent = TAVIR[m.tavir].ikon; this.layer.appendChild(m.tavEl); }
+      if (!m.tavEl) { m.tavEl = document.createElement('div'); m.tavEl.className = 'tavir'; m.tavEl.innerHTML = sim(TAVIR[m.tavir].ikon); this.layer.appendChild(m.tavEl); }
       const s = this.project(V(m.pos.x, 1.75 * m.s0, m.pos.z)); m.tavEl.style.display = s.vis && !m.thief ? '' : 'none'; m.tavEl.style.transform = `translate3d(${s.x}px,${s.y}px,0)`;
     }
   },

@@ -1,4 +1,5 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
+import { sim, simYaz } from './simge.js?v=144';
 import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=144';
 import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=144';
 import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=144';
@@ -23,6 +24,7 @@ const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', dem
 export const YENILIK = { id: 'v145', list: [
   ['☁️', 'Kaydın daha güvende', 'İki telefonda farklı kayıt varsa oyun sana soruyor, seçmediğin de Yedekler\'de duruyor.', 'yer:ayarlar'],
   ['🕸', 'Kapı bekçileri ağ atıyor', 'Ağa takılan hırsız yavaşlar. Düşmanların da yeni huyları var: başlarındaki simgeye bak!', ''],
+  ['🎣', 'Mini oyunlar baştan resimlendi', 'Teknede kral, gerçek yumaklar, 18 yemek. Menülerdeki simgeler de yenilendi.', 'yer:oyunlar'],
   ['🎓', 'Akademi artık bir ağaç', 'Üç dal, sırayla açılan araştırmalar ve her dalda bir uzmanlık seçimi.', 'bina:akademi'],
   ['🧶', 'Yumak eşleştirme ve balık defteri', 'Yan yana yumakları patlat, hedefleri bitir. Yeni balık türleri topla, oltanı geliştir.', 'yer:oyunlar'],
   ['✨', 'Yepyeni görüntü', 'Güneş ışığı, yumuşak gölgeler, dalgalı su, rüzgârda sallanan çimen. Telefonun zorlanırsa Ayarlar\'dan Düşük\'ü seç.', 'yer:ayarlar'],
@@ -276,7 +278,7 @@ export class Panels {
     else if (c.kind === 'aile') [title, html] = this.vAile();
     else if (c.kind === 'karakter') [title, html] = c.arg ? this.vKarakter(c.arg) : this.vKarakterler();
     else if (c.kind === 'bina') { const b = this.eco.byId(+c.arg); if (!b) return this.close(); [title, html] = this.vBina(b.id); }
-    $('sh-title').textContent = title; $('sh-back').classList.toggle('hidden', !this.stack?.length); $('sh-info').classList.toggle('hidden', c.kind === 'kilavuz');
+    simYaz($('sh-title'), title); html = sim(html); $('sh-back').classList.toggle('hidden', !this.stack?.length); $('sh-info').classList.toggle('hidden', c.kind === 'kilavuz');
     if (html !== this._last) {
       // aynı paneldeyken sadece değişen yazı/özellikleri güncelle: görseller yeniden yüklenmez, ekran yanıp sönmez
       const same = this._key === c.kind + ':' + c.arg;

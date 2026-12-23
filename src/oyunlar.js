@@ -1,4 +1,5 @@
 // Pati Kalesi — v143 mini oyunlar: gölde sandalla balık tutma, yumak eşleştirme, aşçı kedi. Hepsi tek ekran, tek parmak.
+import { sim } from './simge.js?v=144';
 import { SEF, sefBaslat, sefYildiz } from './sef.js?v=144';
 import { res, onYukle, yildizlar, kapla } from './moResim.js?v=144';
 import { YUMAK_ESIK, yumakBaslat } from './yumakOyun.js?v=144';
@@ -29,7 +30,7 @@ export function miniOyunAc(id, { game, sfx, ui, bitti }) {
   ov.innerHTML = `<div class="mo-gir kapakli"><img class="mo-kapak" src="img/mo/kapak-${id}.webp" alt=""><b>${D.ad}</b><p>${D.yazi}</p><div class="mo-ders">${{ balik: '<i>1</i><small>Düğmeyi basılı tut, bırak: uzağa atarsan nadir balık gelir.</small><i>2</i><small>Şamandıra batınca hemen dokun.</small><i>3</i><small>Balık sağa çekerse ekranın soluna, sola çekerse sağına bas. İp kızarırsa bırak.</small>', yumak: '<i>1</i><small>Yan yana en az 3 aynı yumağa dokun, patlasın. Grup büyüdükçe puan artar.</small><i>2</i><small>Üstteki hedefi bitir: sıradaki aşama gelir, +14 saniye kazanırsın.</small><i>3</i><small>6 ve üstü grup bomba bırakır: dokun, çevresini temizler.</small><i>4</i><small>Düğümlü yumak, yanındaki grup patlayınca çözülür.</small>', yemek: '<i>1</i><small>Balondaki yemeğin malzemelerini tepsiden seç, tezgâhta birleşsin.</small><i>2</i><small>Tezgâha dokun: ocağa gider. Halka dolunca hazırdır, bekletirsen <b>yanar</b>.</small><i>3</i><small>Hazır yemeğe dokun ya da müşteriye sürükle. Üst üste servis puanı katlar.</small><i>4</i><small>Malzemeler mutfaktan gelir, deponu eksiltmez.</small>' }[id]}</div><small>Süre: ${Math.floor(D.sure / 60) ? `${Math.floor(D.sure / 60)} dk ` : ''}${D.sure % 60 ? `${D.sure % 60} sn` : ''}</small><button class="btn buyuk" data-m="basla">Başla</button><button class="btn ikincil" data-m="cik">Vazgeç</button></div>`;
   ov.querySelector('[data-m=cik]').onclick = temizle;
   const bitir = (puan, ek = {}, liste = '') => { if (bitirildi) return; bitirildi = true; calis = false; cancelAnimationFrame(raf); sfx.play('win'); const got = bitti(id, puan, ek), yz = D.esik.filter((e) => puan >= e).length + 1;
-    ov.innerHTML = `<div class="mo-gir"><span class="mo-yz">${yildizlar(yz)}</span><b>${['Güzel deneme!', 'Harika!', 'Usta işi!'][yz - 1]}</b><p>Puan: <b>${puan}</b></p>${liste ? `<small>${liste}</small>` : ''}<div class="mo-odul">${got}</div>${yz < 3 ? `<small>${D.esik[yz - 1]} puanda ödül büyür.</small>` : ''}<button class="btn buyuk" data-m="tamam">Topla</button></div>`;
+    ov.innerHTML = `<div class="mo-gir"><span class="mo-yz">${yildizlar(yz)}</span><b>${['Güzel deneme!', 'Harika!', 'Usta işi!'][yz - 1]}</b><p>Puan: <b>${puan}</b></p>${liste ? `<small>${liste}</small>` : ''}<div class="mo-odul">${sim(got)}</div>${yz < 3 ? `<small>${D.esik[yz - 1]} puanda ödül büyür.</small>` : ''}<button class="btn buyuk" data-m="tamam">Topla</button></div>`;
     ov.querySelector('[data-m=tamam]').onclick = () => { temizle(); game.hud(true); ui.save?.(); }; };
   ov.querySelector('[data-m=basla]').onclick = () => { sfx.play('pop'); calis = true; ({ balik, yumak, yemek })[id](); };
   // ortak: tuval ve üst bilgi
@@ -46,7 +47,7 @@ export function miniOyunAc(id, { game, sfx, ui, bitti }) {
   }
   // ==================================================== balık
   function balik() {
-    const E = kur('<div class="mo-mesaj"></div><button class="mo-at">🎣 Basılı tut, at</button>'), { x } = E, at = ov.querySelector('.mo-at'), ms = ov.querySelector('.mo-mesaj');
+    const E = kur('<div class="mo-mesaj"></div><button class="mo-at">' + sim('🎣 Basılı tut, at') + '</button>'), { x } = E, at = ov.querySelector('.mo-at'), ms = ov.querySelector('.mo-mesaj');
     let kalan = D.sure, puan = 0, t = 0, hal = 'bos', guc = 0, uz = 0, bekle = 0, F = null, yon = 1, yonT = 0, ip = .3, yol = 0, bas = 0, sonra = 0, ek = {}; const tut = {}, dal = [], parca = [];
     const BD = (game.eco.w.balik ??= { d: {}, olta: 0 }), lv = BD.olta || 0, ipK = 1 - .07 * lv, hizK = 1 + .08 * lv; let kg = 0, yeniTur = 0;
     const mesaj = (s, k = '') => { ms.textContent = s; ms.className = 'mo-mesaj ' + k; };

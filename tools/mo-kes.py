@@ -24,6 +24,7 @@ def izgara(q,c,r,adlar,b,cevir=()):
         l,L=parca(h,.0002); kn=np.zeros(l.shape,bool); hh,ww=l.shape
         for (j,a,bb,w,g) in L:
             if (a<=1 or a+w>=ww-1) and w<ww*.15: continue
+            if (bb<=1 or bb+g>=hh-1) and g<hh*.12: continue
             kn|=l==j
         h[...,3]=np.where(kn,h[...,3],0)
         if ad in cevir: h=h[:,::-1]

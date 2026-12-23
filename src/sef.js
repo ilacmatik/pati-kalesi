@@ -3,6 +3,7 @@
 //           yuva    bos → pisiyor → hazir → (sunuldu) bos | yanik → (çöpe) bos
 //           müşteri geliyor → bekliyor → mutlu | kizgin → bos
 // Malzemeler mutfaktan gelir (∞): ana depodan hiçbir şey düşmez, bu yüzden ürün kaybı olamaz. Ödül tur sonunda tek seferde yazılır.
+import { sim, simYaz } from './simge.js?v=144';
 import { RES, CUSTOMERS } from './data.js?v=144';
 
 const rnd = (a, b) => a + Math.random() * (b - a), kis = (v, a, b) => Math.max(a, Math.min(b, v)), sec = (L) => L[Math.floor(Math.random() * L.length)];
@@ -19,7 +20,7 @@ export const TARIFLER = [
   { id: 'cilekkek', ad: 'Çilekli kek', k: ['un', 'yumurta', 'sut', 'cilek'], pisir: 5.6, p: 25 },
   { id: 'guvec', ad: 'Saray güveci', k: ['et', 'havuc', 'marul'], pisir: 5.4, p: 26, ozel: 1 }, { id: 'altincorba', ad: 'Altın balık çorbası', k: ['balik', 'sut', 'havuc'], pisir: 5, p: 25, ozel: 1 }, { id: 'padisah', ad: 'Padişah tatlısı', k: ['un', 'bal', 'elma'], pisir: 5, p: 28, ozel: 1 },
 ];
-export const KATEGORI = [['ekmek', '🍞 Ekmek ve hamur', ['ekmek', 'un', 'yumurta']], ['sebze', '🥕 Sebze ve et', ['havuc', 'marul', 'balik', 'et', 'misir']], ['ek', '🍯 Süt, sos, ek', ['sut', 'peynir', 'bal', 'elma', 'cilek', 'cay']]];
+export const KATEGORI = [['ekmek', '🍞 Ekmek ve hamur', ['ekmek', 'un', 'yumurta']], ['sebze', '🧺 Sebze ve et', ['havuc', 'marul', 'balik', 'et', 'misir']], ['ek', '🍯 Süt, sos, ek', ['sut', 'peynir', 'bal', 'elma', 'cilek', 'cay']]];
 const KAT = KATEGORI.flatMap(([, , L]) => L);
 
 export const sefKilit = (e, k) => { const x = e.kilit(k); return x?.kale ? x.kale : 0; };
@@ -49,10 +50,10 @@ export function sefBaslat({ ov, game, sfx, dongu, bitti }) {
     <div class="sf-sahne"><div class="sf-duvar"></div><div class="sf-mus">${M.map((_, i) => `<div class="sf-m" data-m="${i}"></div>`).join('')}</div><div class="sf-banko"></div>
       <div class="sf-ocaklar">${Y.map((_, i) => `<button class="sf-o" data-o="${i}"><span class="sf-tava"></span><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35"/><circle class="d" cx="40" cy="40" r="35" pathLength="100"/></svg><b></b></button>`).join('')}</div>
       <div class="sf-tezgah"><button class="sf-tahta" data-s="pisir"></button><button class="sf-cop" data-s="cop" aria-label="Tezgâhı temizle"><img src="img/mo/cop.webp" alt=""><em>Temizle</em></button></div></div>
-    <div class="sf-alt"><div class="sf-kat">${KATEGORI.map(([, ad], i) => `<button data-kat="${i}">${ad}</button>`).join('')}</div><div class="sf-tepsi"></div></div><div class="sf-fx"></div><div class="sf-msj"></div></div>`;
+    <div class="sf-alt"><div class="sf-kat">${KATEGORI.map(([, ad], i) => sim(`<button data-kat="${i}">${ad}</button>`)).join('')}</div><div class="sf-tepsi"></div></div><div class="sf-fx"></div><div class="sf-msj"></div></div>`;
   const q = (s) => ov.querySelector(s), kok = q('.sf'), fx = q('.sf-fx'), ms = q('.sf-msj'); let mT = 0;
-  const mesaj = (s, k = '') => { ms.textContent = s; ms.className = 'sf-msj var ' + k; mT = 1.4; };
-  const yaz = (el, h) => { if (el && el._h !== h) { el._h = h; el.innerHTML = h; } };
+  const mesaj = (s, k = '') => { simYaz(ms, s); ms.className = 'sf-msj var ' + k; mT = 1.4; };
+  const yaz = (el, h) => { if (el && el._h !== h) { el._h = h; el.innerHTML = sim(h); } };
   const uc = (el, s, k = '') => { const r = el.getBoundingClientRect(), d = document.createElement('span'); d.className = 'sf-uc ' + k; d.textContent = s; d.style.left = r.left + r.width / 2 + 'px'; d.style.top = r.top + r.height * .3 + 'px'; fx.appendChild(d); setTimeout(() => d.remove(), 1000); };
   const carpan = () => 1 + Math.min(8, Math.max(0, combo - 1)) * .25;
   // ---------- tezgâh

@@ -1,5 +1,6 @@
 // Pati Kalesi — v143 savaş düzeni (Game'e karışır): komutan (kahraman) ve arkasındaki birlik, dokunarak hedef seçme,
 // kaçan hırsızı kovalama, düşmanların farklı yerlerden gelmesi, uçanların kale çevresinde tur atması.
+import { sim } from './simge.js?v=144';
 import * as THREE from 'three';
 import * as M from './models.js?v=144';
 import { HEROES, UNITS, ENEMY } from './data.js?v=144';
@@ -130,7 +131,7 @@ export const Komutan = {
     el.classList.remove('hidden'); this._kmtT = (this._kmtT || 0); if (!zorla && this.time - this._kmtT < .25) return; this._kmtT = this.time;
     const K = this.kmt, H = HEROES[K.id], E = this.emirH, yok = K.dead || K.back, n = this.soldiers.filter((s) => s.birlik != null).length;
     const h = `<img src="${H.img}" alt="${H.ad}" class="${yok ? 'yok' : ''}"><div class="kk-ic"><b>${H.ad}</b><div class="kk-can"><i style="width:${Math.max(0, K.hp / K.maxHp * 100).toFixed(0)}%"></i></div><small>${yok ? 'Yaralandı, çekildi' : E?.m ? `Hedef: ${ENEMY[E.m.kind].ad}${n ? ` · ${n} asker` : ''}` : E?.p && !E.bitti ? 'Yürüyor' : 'Düşmana dokun'}</small></div>${yok ? '' : E ? '<button data-k="don" aria-label="Kapıya dön">↩<em>Kapıya</em></button>' : '<button data-k="yakin" aria-label="En yakın düşmana saldır">⚔<em>Saldır</em></button>'}`;
-    if (zorla || el._h !== h) { el._h = h; el.innerHTML = h; }
+    if (zorla || el._h !== h) { el._h = h; el.innerHTML = sim(h); }
     // hedef işareti
     if (!this._hdf) { this._hdf = new THREE.Mesh(new THREE.RingGeometry(.7, .9, 4, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff3a1e, transparent: true, opacity: .9, depthWrite: false })); this.scene.add(this._hdf); }
   },

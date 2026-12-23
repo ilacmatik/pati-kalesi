@@ -1,5 +1,6 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
+import { sim } from './simge.js?v=144';
 import * as THREE from 'three';
 import * as M from './models.js?v=144';
 import { B, SLOTS, slotXZ, KEEP, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=144';
@@ -527,7 +528,7 @@ export const Kingdom = {
     for (const [id, R] of Object.entries(REGIONS)) {
       let el = this.regionBadges[id];
       if (eco.regionOpen(id)) { if (el) { el.remove(); delete this.regionBadges[id]; } continue; }
-      if (!el) { el = this.regionBadges[id] = document.createElement('div'); el.className = 'bb bolge'; el.innerHTML = `<b>🔒 ${R.ad}</b>${R.castle > this.eco.w.castle ? `<small>${castleName(R.castle)} gerekli</small>` : ''}`; el.onpointerdown = (e) => { e.stopPropagation(); this.ui.panel?.('bolge', id); }; this.layer.appendChild(el); }
+      if (!el) { el = this.regionBadges[id] = document.createElement('div'); el.className = 'bb bolge'; el.innerHTML = `${sim('<b>🔒 ' + R.ad + '</b>')}${R.castle > this.eco.w.castle ? `<small>${castleName(R.castle)} gerekli</small>` : ''}`; el.onpointerdown = (e) => { e.stopPropagation(); this.ui.panel?.('bolge', id); }; this.layer.appendChild(el); }
       const s = this.project(V(R.sign[0], 2.4, R.sign[1])), vis = s.vis && s.x > -60 && s.x < this.W + 60 && s.y > -40 && s.y < this.H + 40;
       el.style.display = vis ? '' : 'none'; if (vis) el.style.transform = `translate3d(${s.x}px,${s.y}px,0)`;
     }
@@ -561,7 +562,7 @@ export const Kingdom = {
       }
       if (!html) { if (r.badge) r.badge.style.display = 'none'; continue; }
       if (!r.badge) { r.badge = document.createElement('div'); r.badge.className = 'bb'; this.layer.appendChild(r.badge); r.badge.onpointerdown = (e) => { e.stopPropagation(); this.tapBuilding(b.id, true); }; }
-      if (r._html !== html) { r.badge.innerHTML = html; r._html = html; }
+      if (r._html !== html) { r.badge.innerHTML = sim(html); r._html = html; }
       r.badge.className = 'bb ' + cls;
       const s = this.project(V(r.pos.x, b.t === 'tarla' ? 1.2 : 2.6 + (b.t === 'depo' ? .4 : 0), r.pos.z));
       const vis = s.vis && s.x > -40 && s.x < this.W + 40 && s.y > -40 && s.y < this.H + 40;
@@ -791,7 +792,7 @@ export const Kingdom = {
     const cip = (o, sinif) => Object.entries(o).filter(([, n]) => n > 0).map(([k, n]) => `<span class="bl-cip ${sinif}"><img src="${(UNITS[k] || RES[k])?.img}" alt="">${n}</span>`).join('');
     const satir = (ikon, ad, deger, ic = '') => `<div class="bl-satir"><span>${ikon}</span><b>${ad}</b><em>${deger}</em>${ic ? `<div class="bl-cipler">${ic}</div>` : ''}</div>`;
     const el = document.getElementById('bilanco'); if (!el) return; if (el.parentElement !== document.body) document.body.appendChild(el); // HUD'un içinde kalınca açık paneller üstüne biniyordu
-    el.innerHTML = `<div class="bl-kart"><div class="bl-bas ${Bl.kirik ? 'kotu' : 'iyi'}">${Bl.kirik ? '🔥 Kapı kırıldı ama saldırı bitti' : '🛡 Saldırı püskürtüldü'}<small>${R.n + 1}. saldırı · ${R.killed} düşman yenildi</small></div>
+    el.innerHTML = sim(`<div class="bl-kart"><div class="bl-bas ${Bl.kirik ? 'kotu' : 'iyi'}">${Bl.kirik ? '🔥 Kapı kırıldı ama saldırı bitti' : '🛡 Saldırı püskürtüldü'}<small>${R.n + 1}. saldırı · ${R.killed} düşman yenildi</small></div>
       ${satir('🪙', 'Kazanç', `+${reward}${extra?.konserve ? ' +' + extra.konserve : ''} konserve`)}
       ${kayip ? satir('💀', 'Kayıp asker', kayip, cip(Bl.kayip, 'kotu')) : ''}
       ${yarali ? satir('🩹', 'Yaralı (Revir\'de)', yarali, cip(Bl.yarali, '')) : ''}
@@ -801,7 +802,7 @@ export const Kingdom = {
       ${Bl.kral ? satir('😵', 'Kral bayıldı', `${Bl.kral} kez`) : ''}
       <small class="bl-not">${kayip ? 'Kayıpları azaltmak için: Revir\'i yükselt, doğru askerleri eğit, kahraman yeteneklerini kullan.' : yarali ? 'Yaralılar Revir\'de iyileşip orduya döner.' : cal ? 'Hırsızları kaçmadan yakalarsan ürünler geri gelir.' : ''}</small>
       ${Bl.kirik || cal > 0 || kayip > 3 ? this.yenilgiRehberi(Bl, cal) : ''}
-      <div class="bl-tus">${kayip ? '<button class="btn ikincil" data-bl="egit">⚔ Kayıpları yeniden eğit</button>' : ''}<button class="btn" data-bl="tamam">Tamam</button></div></div>`;
+      <div class="bl-tus">${kayip ? '<button class="btn ikincil" data-bl="egit">⚔ Kayıpları yeniden eğit</button>' : ''}<button class="btn" data-bl="tamam">Tamam</button></div></div>`);
     el.classList.remove('hidden'); clearTimeout(this._blT);
     el.querySelectorAll('[data-git]').forEach((b) => { b.onclick = () => { el.classList.add('hidden'); const [k, a] = b.dataset.git.split(':'); this.ui.panel?.(k, k === 'bina' ? +a : a); }; });
     const kapat = () => el.classList.add('hidden'); el.querySelector('[data-bl=tamam]').onclick = kapat; this._blT = setTimeout(kapat, 30000);

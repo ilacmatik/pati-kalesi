@@ -1,4 +1,5 @@
 // Görsel efektler: parçacıklar, kılıç izi, şok halkası, uçan yazılar
+import { simYaz } from './simge.js?v=144';
 import * as THREE from 'three';
 
 // ---------- Parçacık sistemi (tek çizim çağrısı) ----------
@@ -141,7 +142,7 @@ export class Floaters {
   spawn(text, wpos, cls = '', o = {}) {
     if (this.list.length >= 22) { const o0 = this.list.shift(); o0.el.remove(); this.pool.push(o0.el); }
     const el = this.pool.pop() || document.createElement('div');
-    el.className = 'dmg ' + cls; el.textContent = text; this.layer.appendChild(el);
+    el.className = 'dmg ' + cls; el._y = null; simYaz(el, text); this.layer.appendChild(el);
     this.list.push({ el, p: wpos.clone(), t: 0, life: o.life ?? .75, dx: (Math.random() - .5) * 30, rise: o.rise ?? 55 });
   }
   update(dt) {

@@ -1,5 +1,6 @@
 // Pati Kalesi — görsel yenilikler (Game'e karışır): mevsim ve hava (kar, yağmur, yaprak, sis), gece baskını ışığı,
 // festival bayrakları, tüccar gemisi, hazine X'i ve kazı, yavru kediler, kale terasları, kral kostümü.
+import { simYaz } from './simge.js?v=144';
 import * as THREE from 'three';
 import * as M from './models.js?v=144';
 import { merge, P, S, C, B as BX, K, mesh, vcMat, buildCat } from './models.js?v=144';
@@ -115,7 +116,7 @@ export const Sahne = {
   },
   havaCip(now, mev, hava) {
     const el = $('hava'); if (!el) return; const M0 = MEVSIM.find((m) => m.id === mev), H = HAVA[hava], txt = `${M0.ikon} ${H.ikon}`;
-    if (el.textContent !== txt) { el.textContent = txt; el.onclick = () => this.ui.toast(`${M0.ad} · ${H.ad}`, `${M0.etki} ${hava !== 'acik' ? H.etki : ''}`, 'img/i-gunluk.png'); }
+    if (el._y !== txt) { simYaz(el, txt); el.onclick = () => this.ui.toast(`${M0.ad} · ${H.ad}`, `${M0.etki} ${hava !== 'acik' ? H.etki : ''}`, 'img/i-gunluk.png'); }
   },
 
   // ---------- festival bayrakları (ayın ilk 3 günü) ----------
@@ -214,7 +215,7 @@ export const Sahne = {
       const s = this.project(V(q.x, q.kale ? 7 : 3.9, q.z)); el.style.display = s.vis ? '' : 'none'; el.style.transform = `translate3d(${s.x}px,${s.y}px,0)`;
       if (yaz) { const tot = Math.max(1, q.until - q.start), k = Math.min(1, Math.max(0, (now - q.start) / tot)), kal = Math.ceil((q.until - now) / 1000);
         const sure = kal >= 3600 ? `${Math.floor(kal / 3600)}s ${Math.floor(kal % 3600 / 60)}dk` : kal >= 60 ? `${Math.floor(kal / 60)}:${String(kal % 60).padStart(2, '0')}` : `${kal} sn`;
-        el.firstChild.textContent = `${q.kale ? '🏰' : '🔨'} Sv ${q.lv} · ${sure}`; el.querySelector('i').style.width = (k * 100).toFixed(1) + '%'; }
+        simYaz(el.firstChild, `${q.kale ? '🏰' : '🔨'} Sv ${q.lv} · ${sure}`); el.querySelector('i').style.width = (k * 100).toFixed(1) + '%'; }
     }
     for (const [id, el] of L) if (!canli.has(id)) { el.remove(); L.delete(id); }
   },

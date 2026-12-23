@@ -1,4 +1,5 @@
 // Pati Kalesi — kral toplar (ağaç/kaya/göl), işçiler işine yürür, yer seçerek inşa, görevler
+import { sim } from './simge.js?v=144';
 import * as THREE from 'three';
 import { merge, P, C, S, B as BX, vcMat, mesh } from './models.js?v=144';
 import { B, RES } from './data.js?v=144';
@@ -168,7 +169,7 @@ export const Gather = {
     el.classList.remove('hidden');
     const rw = Object.entries(q.r).map(([k, v]) => `+${v} ${RES[k].ad.toLowerCase()}`).join(', ');
     const html = q.done ? `<b>✅ ${q.t}</b><small>Ödülü al: ${rw}</small>` : `<b>🎯 ${q.t}</b><small>${q.why}</small>`;
-    if (html !== this._qh) { el.innerHTML = html; this._qh = html; }
+    if (html !== this._qh) { el.innerHTML = sim(html); this._qh = html; }
     el.classList.toggle('bitti', q.done);
   },
   questTap() {
