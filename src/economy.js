@@ -1,19 +1,19 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=148';
-import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=148';
-import { Extras } from './extras.js?v=148';
-import { Yenilik } from './yenilik.js?v=148';
-import { Ekonomi2 } from './ekonomi2.js?v=148';
-import { Carsi } from './carsi.js?v=148';
-import { Sezon } from './sezon.js?v=148';
-import { Binalar2 } from './binalar2.js?v=148';
-import { SefEko } from './sef.js?v=148';
-import { GucEco, calinacak, degerli } from './savasGucu.js?v=148';
-import { Birlik } from './birlik.js?v=148';
-import { Islev } from './islev.js?v=148';
-import { Arastirma, ON_LV } from './arastirma.js?v=148';
-import { Denge, DEGERLI, kaleIhtiyac } from './denge.js?v=148';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=149';
+import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=149';
+import { Extras } from './extras.js?v=149';
+import { Yenilik } from './yenilik.js?v=149';
+import { Ekonomi2 } from './ekonomi2.js?v=149';
+import { Carsi } from './carsi.js?v=149';
+import { Sezon } from './sezon.js?v=149';
+import { Binalar2 } from './binalar2.js?v=149';
+import { SefEko } from './sef.js?v=149';
+import { GucEco, calinacak, degerli } from './savasGucu.js?v=149';
+import { Birlik } from './birlik.js?v=149';
+import { Islev } from './islev.js?v=149';
+import { Arastirma, ON_LV } from './arastirma.js?v=149';
+import { Denge, DEGERLI, kaleIhtiyac } from './denge.js?v=149';
 
 const STAR_NEED_1 = 10;
 // v143: kahraman ve aksesuarlar hep peynir istemesin: her seviyede sıradaki ürün
