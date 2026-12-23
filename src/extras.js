@@ -372,7 +372,9 @@ export const Extras = {
   // ---------- Pazar günü + toptancı sözleşmesi ----------
   // üretebildiğin ürünler (binası olanlar)
   goodsKnown() { return GOODS.filter((k) => (this.res[k] || 0) > 0 || this.acikMi(k) || (BLD.tarla.crops[k] && (BLD.tarla.crops[k].castle || 1) > this.w.castle ? false : RES[k].from ? this.done(RES[k].from).length : ['havuc', 'marul'].includes(k) ? this.done('tarla').length : k === 'balik' ? this.done('balikci').length : k === 'sut' ? this.done('ahir').length : (k === 'peynir' || k === 'yogurt') ? this.done('suthane').length : false)); },
-  featured(now) { const L = this.goodsKnown().filter((k) => this.acikMi(k) && (!['havuc', 'marul'].includes(k) || this.goodsKnown().length < 4)); return L.length ? L[dayNo(now) % L.length] : null; },
+  // v152: günün ürünü her satırda ve her partide soruluyor; bir saniye hatırlanır
+  featured(now) { const a = `${Math.floor(now / 1000)}:${this.w.castle}:${this.w.bld.length}`; if (this._fkA !== a) { this._fkA = a; this._fk = this.featured0(now); } return this._fk; },
+  featured0(now) { const L = this.goodsKnown().filter((k) => this.acikMi(k) && (!['havuc', 'marul'].includes(k) || this.goodsKnown().length < 4)); return L.length ? L[dayNo(now) % L.length] : null; },
   get contract() { return this.w.contract || null; },
   contractTick(now) {
     const C = this.w.contract;

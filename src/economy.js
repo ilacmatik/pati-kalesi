@@ -401,21 +401,22 @@ export class Economy {
     return { ok: true, n, price: buy ? p.buy : p.sell };
   }
   // çok parti al-sat: n adet (10'un katı). Her partide fiyat biraz kayar.
-  quote(k, buy, n, now) {
-    const lots = Math.floor(n / MKT.lot); let m = (this.mkt(k, now), this.w.mkt[k] || 1), tot = 0;
-    const base = (RES[k].fiyat || RES[k].deger) * this.gunFiyat(k, now), tc = (1 + this.tech('ticaret')) * (k === this.featured?.(now) ? 1.6 : 1) * this.satisCarpan(k, now) / this.gunFiyat(k, now);
-    for (let i = 0; i < lots; i++) {
-      tot += buy ? Math.max(2, Math.round(base * MKT.lot * m * MKT.buyMul)) : Math.max(1, Math.round(base * MKT.lot * m * tc));
-      m = Math.max(MKT.min, Math.min(MKT.max, m * (buy ? 1 + MKT.step : 1 - MKT.step)));
-    }
-    return { n: lots * MKT.lot, total: tot };
+  // v152: parti parti fiyat; satış trade() gibi alışın %85'ini geçmez (yazan tutar = ele geçen tutar)
+  partiFiyat(k, buy, now) {
+    this.mkt(k, now); let m = this.w.mkt[k] || 1; const g = this.gunFiyat(k, now), base = (RES[k].fiyat || RES[k].deger) * g;
+    const tc = buy ? 1 : (1 + this.tech('ticaret')) * (k === this.featured?.(now) ? 1.6 : 1) * this.satisCarpan(k, now) / g;
+    return () => { const al = Math.max(2, Math.round(base * MKT.lot * m * MKT.buyMul)), f = buy ? al : Math.max(1, Math.min(Math.round(al * .85), Math.round(base * MKT.lot * m * tc))); m = Math.max(MKT.min, Math.min(MKT.max, m * (buy ? 1 + MKT.step : 1 - MKT.step))); return f; };
   }
-  // alınabilecek / satılabilecek en çok adet
-  tradeMax(k, buy, now) {
+  quote(k, buy, n, now) {
+    const lots = Math.floor(n / MKT.lot); let tot = 0; if (lots > 0) { const f = this.partiFiyat(k, buy, now); for (let i = 0; i < lots; i++) tot += f(); }
+    return { n: Math.max(0, lots) * MKT.lot, total: tot };
+  }
+  // alınabilecek / satılabilecek en çok adet. v152: tek geçiş (eskiden her adet için baştan toplanıyordu, büyük depoda ekranı kilitliyordu)
+  tradeMax(k, buy, now, sinir = Infinity) {
     if (!buy) return Math.floor((this.res[k] || 0) / MKT.lot) * MKT.lot;
-    let n = Math.floor(Math.max(0, this.capOf(k) - (this.res[k] || 0)) / MKT.lot) * MKT.lot;
-    while (n > 0 && this.quote(k, true, n, now).total > this.res.konserve) n -= MKT.lot;
-    return n;
+    const lots = Math.floor(Math.min(sinir, Math.max(0, this.capOf(k) - (this.res[k] || 0))) / MKT.lot), f = this.partiFiyat(k, true, now);
+    let n = 0, para = this.res.konserve; while (n < lots && (para -= f()) >= 0) n++;
+    return n * MKT.lot;
   }
   tradeN(k, buy, n, now) {
     const lots = Math.floor(n / MKT.lot); if (lots < 1) return { ok: false, why: `En az ${MKT.lot} adet` };

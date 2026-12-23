@@ -617,7 +617,7 @@ export class Panels {
       let tk = this.tkKat || 'yapi'; if (!say(tk)) tk = 'yapi';
       // sıra kategori açılınca bir kez belirlenir: al-sat yaparken satırlar yer değiştirip parmağın altından kaçmasın
       if (!this.tkSira || this.tkSira.k !== tk) this.tkSira = { k: tk, l: tumu.filter((k) => tk === 'firsat' ? firsat(k) : KS[k] === tk).sort((a, b) => (e.res[b] || 0) - (e.res[a] || 0)) };
-      const tkListe = this.tkSira.l;
+      const tkListe = this.tkSira.l; for (const k of tkListe) MK[k] ??= e.mkt(k, now); // v152: hepsi satılan ürün listeden düşse de satırı kalır, sayfa donmaz
       const tkKatBar = `<div class="kat tk-kat">${Object.entries(TK).filter(([c]) => say(c)).map(([c, K]) => `<button class="${c === tk ? 'secili' : ''}" data-act="tk-kat" data-arg="${c}">${K.ikon} ${K.ad} <small>${say(c)}</small></button>`).join('')}</div>`;
       if (alt === 'takas') h += `<div class="sec"><b>⚖️ Takas</b>
         <small><b style="color:#2d7a1f">▲</b> bugün pahalı, sat · <b style="color:#b3361f">▼</b> bugün ucuz, al.${e.mevsim(now).id === 'sonbahar' ? ' 🍂 Sonbahar: satışlar %10 kârlı.' : ''}${e.festival(now) ? ' 🎪 Festival: satışlar %20 kârlı.' : ''}</small>
@@ -626,7 +626,7 @@ export class Panels {
         ${tkKatBar}
         <div class="takas">${tkListe.map((k) => { const p = MK[k];
           const ok2 = (p.fx > 1 ? '<i class="iyi">🎪</i>' : '') + (p.gf >= 1.12 ? `<i class="gf yuk">▲%${Math.round((p.gf - 1) * 100)}</i>` : p.gf <= .88 ? `<i class="gf dus">▼%${Math.round((1 - p.gf) * 100)}</i>` : '') + (p.m > 1.05 ? '<i class="kotu">▲</i>' : p.m < .95 ? '<i class="iyi">▼</i>' : '');
-          const ns = q < 0 ? e.tradeMax(k, false, now) : Math.min(q, e.tradeMax(k, false, now)), nb = q < 0 ? e.tradeMax(k, true, now) : Math.min(q, e.tradeMax(k, true, now));
+          const ns = q < 0 ? e.tradeMax(k, false, now) : Math.min(q, e.tradeMax(k, false, now)), nb = e.tradeMax(k, true, now, q < 0 ? Infinity : q);
           const qs = e.quote(k, false, ns, now), qb = e.quote(k, true, nb, now);
           return `<div class="tk"><img src="${RES[k].img}" data-act="kaynak" data-arg="${k}" role="button" class="git-ik"><span data-act="kaynak" data-arg="${k}" role="button"><b>${RES[k].ad} ›</b> ${Math.floor(e.res[k])}${ok2}<small>${RES[k].use}</small></span>
           <button class="btn kucuk2 ikincil tk-b" data-act="sat" data-arg="${k}:${qs.n}" ${ok && qs.n ? '' : 'disabled'}>Sat ${qs.n || ''}<small>+${qs.total || p.sell}</small></button>
