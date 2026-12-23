@@ -188,6 +188,7 @@ export class Game {
     const raw = (t - this.last) / 1000, dt = Math.min(.05, raw); this.last = t;
     this.autoQuality(raw);
     if (this.mini) return; // mini oyun açıkken arkadaki krallık çizilmez: telefon ısınmaz
+    if (this.alan) { this.alan.frame(dt); return; } // sefer savaşı: köy bekler
     if (!this.paused) this.update(dt);
     if (this.avm?.acik) { this.avm.frame(dt); return; } // v138: çarşının içi
     this.updateCamera(dt);

@@ -61,9 +61,9 @@ export const MenuSayfa = {
     const { T, Y, esk } = this.kvHesap(), mal = GOODS.filter((k) => (e.res[k] || 0) >= 1).sort((a, b) => (RES[b].fiyat || 1) * e.res[b] - (RES[a].fiyat || 1) * e.res[a]);
     return ['🐫 Kervan seferi', `<div class="kv-sehir">${KERVAN.map((x) => `<button class="${T.id === x.id ? 'secili' : ''}" data-act="kv-sec" data-arg="${x.id}"><img src="${RS[x.id]}" alt=""><b>${x.ad}</b><small>${x.saat} saat</small><em>×${String(x.carpan).replace('.', ',')} fiyat</em></button>`).join('')}</div>
       <div class="sec"><div class="hizli-sec"><b>Yük</b><button class="btn kucuk2 ikincil" data-act="kv-hepsi" data-arg="1">Hepsi</button><button class="btn kucuk2 ikincil" data-act="kv-hepsi" data-arg=".5">Yarısı</button><button class="btn kucuk2 ikincil" data-act="kv-hepsi" data-arg="0">Sıfırla</button></div>
-      ${mal.length ? mal.map((k) => { const max = Math.floor(e.res[k]); return `<label class="kv-mal"><img src="${RES[k].img}" alt=""><span><b>${RES[k].ad}</b><em id="kv-n-${k}">${say(Y[k] || 0)} / ${say(max)}</em></span><input class="kay" type="range" min="0" max="${max}" value="${Y[k] || 0}" data-kv="${k}" aria-label="${RES[k].ad} miktarı"></label>`; }).join('') : '<small>Depoda ürün yok.</small>'}</div>
+      ${mal.length ? mal.map((k) => { const max = Math.floor(e.res[k]); return `<label class="kv-mal"><img src="${RES[k].img}" alt=""><span><b>${RES[k].ad}</b><em id="kv-n-${k}">${say(Y[k] || 0)} / ${say(max)}</em></span><input class="kay" type="range" min="0" max="${max}" value="${Y[k] || 0}" data-kv="${k}" style="--d:${(Y[k] || 0) / max * 100}%" aria-label="${RES[k].ad} miktarı"></label>`; }).join('') : '<small>Depoda ürün yok.</small>'}</div>
       <div class="sec kv-muh"><span><b>⚔ Muhafız asker</b><small>Her biri riski %12 azaltır</small></span><button class="btn" data-act="kv-esk" data-arg="-1" aria-label="Muhafız azalt">−</button><b>${esk}</b><button class="btn" data-act="kv-esk" data-arg="1" aria-label="Muhafız artır">+</button></div>
-      <small>Haydut saldırırsa malın %40'ı kadar konserveyle döner, muhafızlar geri gelir.</small><div class="sf-alt" id="kv-alt">${this.kvAlt()}</div>`];
+      <small>Haydut saldırırsa malın %40'ı kadar konserveyle döner, muhafızlar geri gelir.</small><div class="or-alt" id="kv-alt">${this.kvAlt()}</div>`];
   },
   // ---------- savunma planı: kapılar pusula gibi dizili ----------
   vPlan() {
@@ -74,14 +74,14 @@ export const MenuSayfa = {
   },
   vHikaye() {
     const e = this.eco, H = e.hikaye, acik = H.yildiz.length, guc = e.towerMyPower(false), c = Math.max(1, e.w.castle), now = Date.now();
-    let h = `<div class="sf-ozet hk-ozet"><div><b>${Math.min(HIKAYE.length, acik)}/${HIKAYE.length}</b><small>Bölüm</small></div><div><b>${H.yildiz.reduce((a, b) => a + b, 0)}</b><small>Yıldız</small></div><div><b>${say(guc)}</b><small>Ordu gücün</small></div></div>
+    let h = `<div class="hk-ozet"><div><b>${Math.min(HIKAYE.length, acik)}/${HIKAYE.length}</b><small>Bölüm</small></div><div><b>${H.yildiz.reduce((a, b) => a + b, 0)}</b><small>Yıldız</small></div><div><b>${say(guc)}</b><small>Ordu gücün</small></div></div>
       ${H.bekle && now < H.bekle ? `<div class="sec"><small>😿 Ordu yenilgiden sonra dinleniyor: ${fmtTime(Math.ceil((H.bekle - now) / 1000))}</small></div>` : ''}<div class="hk-liste">`;
     const kart = ([ad, yazi], i) => { const y = H.yildiz[i] || 0, g = hikayeGuc(i), o = guc / g;
       return `<div class="hk hk-sahne ${y ? 'gecti' : 'sira'}"><img class="hk-res" src="img/hk/${i + 1}.webp" alt="" loading="lazy"><div class="hk-govde"><b>${i + 1}. ${ad}</b><span class="hk-y">${'⭐'.repeat(y)}${'☆'.repeat(3 - y)}</span><small>${yazi}</small>
         <div class="hk-guc"><span>Düşman gücü <strong class="${o >= 1.2 ? 'iyi' : o >= .95 ? 'orta' : 'kotu'}">${say(g)}</strong></span>${y ? '' : `<div class="ok-satir">${this.odulKare(hikayeOdul(i, c))}</div>`}</div>
         ${y < 3 ? `<button class="btn ${y ? 'ikincil' : ''}" data-act="hikaye" data-arg="${i}">${y ? 'Daha çok yıldız için tekrar' : '⚔ Savaş'} · ${40 * c} konserve</button>` : ''}</div></div>`; };
     if (acik < HIKAYE.length) h += kart(HIKAYE[acik], acik) + (HIKAYE[acik + 1] ? `<div class="hk kilitli"><span class="hk-ikon">🔒</span><div><b>${acik + 2}. ${HIKAYE[acik + 1][0]}</b><small>Önceki bölümü geç</small></div></div>` : '');
-    if (acik) h += `<div class="sf-bas"><b>Geçtiğin bölümler</b></div>` + HIKAYE.slice(0, acik).map(kart).reverse().join('');
+    if (acik) h += `<div class="or-bas"><b>Geçtiğin bölümler</b></div>` + HIKAYE.slice(0, acik).map(kart).reverse().join('');
     return ['📖 Kayıp Yumak', h + '</div><details class="nasil"><summary>Nasıl oynanır?</summary><small>Ordun bölümün gücünü geçerse kazanırsın. 1,4 kat güçlüysen 2, 1,9 kat güçlüysen 3 yıldız alırsın. 3 yıldız ekstra kristal verir. Her savaş birkaç askeri yaralar.</small></details>'];
   },
   menuEylem(a, arg) {

@@ -9,7 +9,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const uz = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // kahramanların savaş alanındaki kürk ve pelerin renkleri
-const GORUNUM = {
+export const GORUNUM = {
   karabas: { fur: 0x2c2a2e, furD: 0x1c1a1e, belly: 0xffffff, cape: 0x3b5fae }, tarcin: { fur: 0xb5682f, furD: 0x7a4220, stripes: true, cape: 0x2f7a3a },
   demirpati: { fur: 0x8a8d96, furD: 0x5a5d66, stripes: true, cape: 0x8a4a22 }, minnos: { fur: 0xfaf3e8, furD: 0xe0d2be, belly: 0xffffff, cape: 0xe86a9a },
   golge: { fur: 0x34323c, furD: 0x1e1c26, eye: 0xe8c542, cape: 0x3a2a5a }, pirlanta: { fur: 0xd8d4ea, furD: 0xa8a2c8, belly: 0xffffff, cape: 0x7a3ab8 },

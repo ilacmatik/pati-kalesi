@@ -10,6 +10,7 @@ import { Economy, newWorld, fmtTime } from './economy.js?v=146';
 import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, depoKutu, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=146';
 import { PAL, LEVELS, GATE_HALF } from './world.js?v=146';
 import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=146';
+import { SavasAlani } from './savasAlani.js?v=146';
 import { savasSahne } from './savasSahne.js?v=146';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -281,6 +282,13 @@ export const Kingdom = {
   // v113: savaş sahnesi yardımcıları
   ssGanimet(got) { return Object.entries(got || {}).filter(([, v]) => v).map(([k, v]) => k.startsWith('p:') ? { img: HEROES[k.slice(2)]?.img, n: v, ad: 'parça' } : { img: (ITEMS[k] || RES[k])?.img, n: v, ad: (ITEMS[k] || RES[k])?.ad || k }); },
   ssBiz(guc) { const T = this.eco.team; return { ad: 'Senin ordun', guc, yuzler: ['img/h-kral.jpg', ...T.sav.map((id) => HEROES[id]?.img)].filter(Boolean) }; },
+  // sefer raporunu savaş alanında oynatır, ardından sonuç kartını gösterir
+  seferIzle(r) {
+    const top = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0), son = (yalniz) => this.savasGoster({ yalnizSonuc: yalniz, baslik: `⚔ Sefer: ${CAMPS[r.id].ad} ${r.lvl}`, biz: this.ssBiz(r.ap), onlar: { ad: `${CAMPS[r.id].ad} ${r.lvl}`, img: CAMPS[r.id].img, guc: r.cp }, win: r.win, ganimet: r.win ? this.ssGanimet(r.got) : [], yarali: top(r.hurt), kayip: top(r.lost),
+      alt: r.win ? `${CAMPS[r.id].ad} ${r.lvl} yenildi! Ordu ganimetle dönüyor.` : 'Düşman bu sefer güçlüydü. Ordu kaleye dönüyor.', not: r.win ? `Sonraki kamp seviye ${r.lvl + 1}.${r.card ? ' Bonus: 1 hızlandırma kartı!' : ''}` : 'Daha çok asker eğit, Akademi\'de ordu araştır ya da kahramanlarını güçlendir.' });
+    if (this.alan || this.mini || this.avm?.acik || this.raid?.state === 'raid') return son(false);
+    this.panels?.close?.(); try { new SavasAlani(this, r, () => son(true)); } catch (e) { window.pkHata?.(e, 'savaş alanı'); this.alan?.kapat?.(); if (!document.querySelector('.ss')) son(false); }
+  },
   savasGoster(o) { savasSahne({ ...o, sfx: (n) => this.sfx.play(n) }); },
   // v132: toplu yükseltme bitiş kutlaması: her binanın üstünde sırayla konfeti ve "+1" yazısı, ortada büyük afiş
   projeKutla(e) {
@@ -471,9 +479,9 @@ export const Kingdom = {
         this.sfx.play(r.win ? 'win' : 'lose');
         if (r.win) for (const [k, v] of Object.entries(r.got || {})) if (v) this.flyIcons(k, V(this.king.pos.x, 1.5, this.king.pos.z), v);
         const mo = { title: r.win ? 'Sefer kazanıldı!' : 'Sefer kaybedildi', img: CAMPS[r.id].img, text: (r.win ? `${CAMPS[r.id].ad} ${r.lvl} yenildi! Ganimet: ${Object.entries(r.got).filter(([, v]) => v).map(([k, v]) => `${v} ${RES[k].ad.toLowerCase()}`).join(', ')}. Sonraki kamp seviye ${r.lvl + 1}.${r.card ? ' Bonus: 1 hızlandırma kartı!' : ''}` : `Düşman çok güçlüydü (${r.cp} güç, sende ${r.ap}). Daha çok asker eğit ya da Akademi'de ordu araştırması yap.`) + ` Yaralı: ${hurt}, kayıp: ${lost}.`, btn: 'Tamam' };
-        const ss = () => this.savasGoster({ baslik: `⚔ Sefer: ${CAMPS[r.id].ad} ${r.lvl}`, biz: this.ssBiz(r.ap), onlar: { ad: `${CAMPS[r.id].ad} ${r.lvl}`, img: CAMPS[r.id].img, guc: r.cp }, win: r.win, ganimet: r.win ? this.ssGanimet(r.got) : [], yarali: hurt, kayip: lost,
-          alt: r.win ? `${CAMPS[r.id].ad} ${r.lvl} yenildi! Ordu ganimetle dönüyor.` : 'Düşman bu sefer güçlüydü. Ordu kaleye dönüyor.', not: r.win ? `Sonraki kamp seviye ${r.lvl + 1}.${r.card ? ' Bonus: 1 hızlandırma kartı!' : ''}` : 'Daha çok asker eğit, Akademi\'de ordu araştır ya da kahramanlarını güçlendir.' });
-        this.ui.toast(mo.title, r.win ? `${CAMPS[r.id].ad} ${r.lvl} yenildi · dokun, savaşı izle` : 'Düşman güçlüydü · dokun, savaşı izle', CAMPS[r.id].img, ss);
+        // v147: oyuncu müsaitse savaş alanı kendiliğinden açılır; seri seferde ya da meşgulken bildirime dokununca
+        const mesgul = this.eco.w.seri || Date.now() - r.at > 15e3 || this.mini || this.alan || this.avm?.acik || this.raid.state === 'raid' || this.eco.w.raid.next - Date.now() < 25e3 || document.querySelector('#modal:not(.hidden), .ss') || (document.body.classList.contains('panel-acik') && this.panels?.cur?.kind !== 'sefer');
+        if (!mesgul) this.seferIzle(r); else this.ui.toast(mo.title, r.win ? `${CAMPS[r.id].ad} ${r.lvl} yenildi · dokun, savaşı izle` : 'Düşman güçlüydü · dokun, savaşı izle', CAMPS[r.id].img, () => this.seferIzle(r));
       }
       else if (e.type === 'hunt') {
         const r = e.rep, H = HUNT[r.id], hurt = Object.values(r.hurt).reduce((a, b) => a + b, 0), lost = Object.values(r.lost).reduce((a, b) => a + b, 0);

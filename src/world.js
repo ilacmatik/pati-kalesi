@@ -49,7 +49,7 @@ function edgeAlpha() {
   g.addColorStop(0, '#000'); g.addColorStop(.3, '#fff'); g.addColorStop(.7, '#fff'); g.addColorStop(1, '#000');
   x.fillStyle = g; x.fillRect(0, 0, 64, 4); return new THREE.CanvasTexture(c);
 }
-function ribbon(points, width, mat, y = .015) {
+export function ribbon(points, width, mat, y = .015) {
   const curve = new THREE.CatmullRomCurve3(points.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal');
   const n = Math.max(20, Math.round(curve.getLength() * 2)), pos = [], uv = [], idx = [];
   let dist = 0, prev = curve.getPoint(0);
@@ -140,7 +140,7 @@ export class World {
     const L = new THREE.TextureLoader();
     const grass = tex(L, 'img/cim.jpg', 72);
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), PARLAK ? cimMat(grass, 0xffffff) : new THREE.MeshLambertMaterial({ map: grass, color: 0xe4f2cf }));
-    ground.rotation.x = -Math.PI / 2; ground.position.set(0, 0, -12); ground.receiveShadow = true; scene.add(ground);
+    ground.rotation.x = -Math.PI / 2; ground.position.set(0, 0, -12); ground.receiveShadow = true; scene.add(ground); this.ground = ground;
     this.yardTex = tex(L, 'img/cim.jpg', 4);
     this.yard = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), PARLAK ? cimMat(this.yardTex, 0xffffff, 1) : new THREE.MeshLambertMaterial({ map: this.yardTex, color: 0xbff59a }));
     this.yard.rotation.x = -Math.PI / 2; this.yard.position.y = .008; this.yard.receiveShadow = true; scene.add(this.yard);

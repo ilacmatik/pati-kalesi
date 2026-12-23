@@ -24,11 +24,11 @@ export function savasSahne(o) {
       ${o.not ? `<p class="ss-not">${o.not}</p>` : ''}</div>
       <button class="big-btn small ss-tamam">Tamam</button></div></div>`;
   document.body.appendChild(el);
-  const zaman = [];
+  const zaman = []; if (o.yalnizSonuc) setTimeout(() => sonuc(), 0);
   const sonuc = () => { zaman.forEach(clearTimeout); el.className = 'ss faz3'; o.sfx?.(o.win ? 'win' : 'lose'); };
-  zaman.push(setTimeout(() => { el.className = 'ss faz2'; o.sfx?.('hit'); }, 1500));
-  zaman.push(setTimeout(() => { el.classList.add(o.win ? 'biz-kazan' : 'onlar-kazan'); }, 2600));
-  zaman.push(setTimeout(sonuc, 3900));
+  if (!o.yalnizSonuc) zaman.push(setTimeout(() => { el.className = 'ss faz2'; o.sfx?.('hit'); }, 1500));
+  if (!o.yalnizSonuc) zaman.push(setTimeout(() => { el.classList.add(o.win ? 'biz-kazan' : 'onlar-kazan'); }, 2600));
+  if (!o.yalnizSonuc) zaman.push(setTimeout(sonuc, 3900));
   el.querySelector('.ss-gec').onclick = sonuc;
   el.querySelector('.ss-tamam').onclick = () => { el.classList.add('kapan'); setTimeout(() => el.remove(), 250); o.onClose?.(); };
   return el;

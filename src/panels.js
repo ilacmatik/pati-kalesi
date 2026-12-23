@@ -23,7 +23,10 @@ const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
 const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', demir: 'madenci', kmaden: 'madenci', tugla: 'madenci', tarla: 'ciftci', bag: 'ciftci', cay: 'ciftci', meyve: 'ciftci', degirmen: 'ciftci', kumes: 'ciftci', arici: 'ciftci', balikci: 'balikci', ahir: 'sutcu', suthane: 'sutcu', kule: 'yumakci' };
-export const YENILIK = { id: 'v146', list: [
+export const YENILIK = { id: 'v147', list: [
+  ['⚔', 'Sefer savaşını izle', 'Ordun kampa varınca gönderdiğin takım düşmanla karşı karşıya gelir ve savaşır.', 'yer:sefer'],
+  ['🏆', 'Sıralama yenilendi', 'Madalyalar, kahraman portreleri ve altta senin sıran.', 'yer:siralama'],
+  ['🎣', 'Balık defteri oyunun içinde', 'Oltanı balık oyununun girişinde geliştir, tuttuğun balıklara oradan bak.', 'yer:oyunlar'],
   ['🎪', 'Oyun Evi', 'Mini oyunların kendi binası var. Güney kapısının önünde, dokun ve oyna.', 'yer:oyunlar'],
   ['⚔', 'Ordu ve sefer baştan yapıldı', 'Üç birlik kaydet, ⚡ Otomatik ile düşmana göre seç, istersen 5 seferi arka arkaya gönder.', 'yer:sefer'],
   ['📋', 'Menü beş sekme oldu', 'Bugün, Savaş, Krallık, Eğlence, Aile. Seni bekleyenler en üstte, simgeler yeni.', 'yer:menu'],
@@ -204,8 +207,8 @@ export class Panels {
     this.body.addEventListener('input', (e) => {
       const t = e.target;
       if (t.id === 'mq-in') { const v = Math.floor(+t.value / MKT.lot) * MKT.lot; if (v >= MKT.lot) { this.mq = v; this.render(); } }
-      else if (t.classList.contains('kay') && t.dataset.k) { const S = this.seferElle(); S[t.dataset.k] = +t.value; const sa = document.getElementById('sf-alt'); if (sa) sa.innerHTML = sim(this.seferAlt(S)); const el = document.getElementById('as-n-' + t.dataset.k); if (el) el.textContent = `${(+t.value).toLocaleString('tr-TR')} / ${(this.eco.army[t.dataset.k] || 0).toLocaleString('tr-TR')}`; }
-      else if (t.dataset.kv) { const k = t.dataset.kv; (this.kvYuk ??= {})[k] = +t.value; const n = document.getElementById('kv-n-' + k), al = document.getElementById('kv-alt'); if (n) n.textContent = `${(+t.value).toLocaleString('tr-TR')} / ${Math.floor(this.eco.res[k]).toLocaleString('tr-TR')}`; if (al) al.innerHTML = sim(this.kvAlt()); }
+      else if (t.classList.contains('kay') && t.dataset.k) { const S = this.seferElle(); S[t.dataset.k] = +t.value; const sa = document.getElementById('or-alt'); if (sa) sa.innerHTML = sim(this.seferAlt(S)); t.style.setProperty('--d', t.value / t.max * 100 + '%'); const el = document.getElementById('as-n-' + t.dataset.k); if (el) { el.textContent = t.value; el.parentElement.classList.toggle('var', +t.value > 0); } }
+      else if (t.dataset.kv) { const k = t.dataset.kv; (this.kvYuk ??= {})[k] = +t.value; t.style.setProperty('--d', t.value / t.max * 100 + '%'); const n = document.getElementById('kv-n-' + k), al = document.getElementById('kv-alt'); if (n) n.textContent = `${(+t.value).toLocaleString('tr-TR')} / ${Math.floor(this.eco.res[k]).toLocaleString('tr-TR')}`; if (al) al.innerHTML = sim(this.kvAlt()); }
       else if (t.id === 'ses-vol') { this.sfx.setVol(+t.value); }
       else if (t.classList.contains('yk-in')) { const cur = { ...(this.eco.cartLoadOf(this.cartSel)?.load || {}) }; cur[t.dataset.k] = Math.max(0, Math.floor(+t.value || 0)); this.cartSel = cur; }
     });
@@ -368,12 +371,21 @@ export class Panels {
   vOyunlar() {
     const e = this.eco, now = Date.now(), R = e.w.miniRekor || {};
     return ['🎮 Mini oyunlar', `<p class="desc">Oyununu seç. Ödül yarım saatte bir verilir, arada antrenman yapabilirsin.</p>` + Object.entries(OYUNLAR).map(([id, O]) => { const h = e.miniHazir(id, now), kal = 30 * 60e3 - (now - ((e.w.mini || {})[id] || 0));
-      return `<div class="mo-kart mo-${id}"><div><b>${O.ad}</b><small>${O.yazi}</small><small class="mo-rek">${(id === 'yemek' ? e.w.sef?.rekor : R[id]) ? `Rekorun ${id === 'yemek' ? e.w.sef.rekor : R[id]} · ` : ''}${id === 'yemek' && e.w.sef?.parca ? `📜 ${e.w.sef.parca}/5 · ` : ''}${O.esik[0]} puanda parça, ${O.esik[1]} puanda anahtar</small></div><button class="btn ${h ? '' : 'ikincil'}" data-act="mini" data-arg="${id}">${h ? '▶ Oyna' : 'Antrenman'}</button>${h ? '' : `<small class="mo-bekle">Ödül ${fmtTime(kal / 1000)} sonra</small>`}</div>`; }).join('') + this.vBalikDefteri()];
+      return `<div class="mo-kart mo-${id}"><div><b>${O.ad}</b><small>${O.yazi}</small><small class="mo-rek">${(id === 'yemek' ? e.w.sef?.rekor : R[id]) ? `Rekorun ${id === 'yemek' ? e.w.sef.rekor : R[id]} · ` : ''}${id === 'yemek' && e.w.sef?.parca ? `📜 ${e.w.sef.parca}/5 · ` : ''}${O.esik[0]} puanda parça, ${O.esik[1]} puanda anahtar</small></div><button class="btn ${h ? '' : 'ikincil'}" data-act="mini" data-arg="${id}">${h ? '▶ Oyna' : 'Antrenman'}</button>${h ? '' : `<small class="mo-bekle">Ödül ${fmtTime(kal / 1000)} sonra</small>`}</div>`; }).join('')];
   }
-  vBalikDefteri() {
-    const e = this.eco, D = e.w.balik || { d: {}, olta: 0 }, lv = D.olta || 0, son = lv >= OLTA.length - 1, c = son ? null : oltaUcret(lv), L = BALIK.filter((b) => !b.cizme), var1 = L.filter((b) => D.d[b.ad]).length, kg = (k) => (k < 1 ? Math.round(k * 1000) + ' g' : k.toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' kg');
-    return `<div class="sec olta-kart"><img src="img/mo/olta${lv}.webp" alt=""><b>${OLTA[lv]} <small>(olta sv. ${lv})</small></b><small>${lv ? `İp %${lv * 7} sağlam, balık %${lv * 8} hızlı gelir, nadir balık artar.` : 'Oltanı geliştir: ip sağlamlaşır, büyük balıklar açılır.'}</small>${son ? '<small>En iyi olta sende!</small>' : `<div class="costs">${this.cost(c)}</div><button class="btn kucuk2" data-act="olta" ${e.canAfford(c) ? '' : 'disabled'}>⬆ ${OLTA[lv + 1]} yap</button>`}</div>
-      <div class="sec"><b>📖 Balık defteri <small>${var1}/${L.length}</small></b><small>Her yeni tür 2 kristal kazandırır.</small><div class="balik-def">${L.map((b) => { const x = D.d[b.ad]; return `<div class="${x ? '' : 'yok'}">${this.balikSvg(b, !!x)}<b>${x ? b.ad : '???'}</b><small>${x ? `${x.n} kez${x.kg ? ` · en büyük ${kg(x.kg)}` : ''}` : lv < (b.olta || 0) ? `${OLTA[b.olta]} ister` : b.uzak >= .6 ? 'Derin suda' : b.uzak >= .3 ? 'Orta suda' : 'Kıyıda'}</small></div>`; }).join('')}</div></div>`;
+  // balık oyununun giriş ekranındaki olta kartı ve defter (oyunlar.js çağırır)
+  balikOlta() {
+    const e = this.eco, lv = e.w.balik?.olta || 0, son = lv >= OLTA.length - 1, c = son ? null : oltaUcret(lv);
+    return sim(`<img src="img/mo/olta${lv}.webp" alt=""><div><b>${OLTA[lv]}</b><small>${lv ? `İp %${lv * 7} sağlam, balık %${lv * 8} hızlı` : 'Geliştir: ip sağlamlaşır, büyük balık gelir'}</small>${son ? '<small>En iyi olta sende!</small>' : `<div class="costs">${this.cost(c)}</div>`}</div>${son ? '' : `<button class="btn kucuk2" data-m="olta" ${e.canAfford(c) ? '' : 'disabled'}>⬆ Geliştir</button>`}`);
+  }
+  oltaYap() {
+    const e = this.eco, D = (e.w.balik ??= { d: {}, olta: 0 }), c = oltaUcret(D.olta || 0); if ((D.olta || 0) >= OLTA.length - 1 || !e.canAfford(c)) return false;
+    e.pay(c, 'Olta'); D.olta = (D.olta || 0) + 1; this.sfx.play('levelup'); this.g.ui.save?.(); return true;
+  }
+  balikSay() { const D = this.eco.w.balik?.d || {}, L = BALIK.filter((b) => !b.cizme); return `${L.filter((b) => D[b.ad]).length}/${L.length}`; }
+  balikDefter() {
+    const D = this.eco.w.balik || { d: {}, olta: 0 }, lv = D.olta || 0, kg = (k) => (k < 1 ? Math.round(k * 1000) + ' g' : k.toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' kg');
+    return `<div class="bd-izgara">${BALIK.filter((b) => !b.cizme).map((b) => { const x = D.d[b.ad]; return `<div class="${x ? '' : 'yok'}">${this.balikSvg(b, !!x)}<b>${x ? b.ad : '???'}</b><small>${x ? (x.kg ? kg(x.kg) : `${x.n} kez`) : lv < (b.olta || 0) ? `${OLTA[b.olta]} ister` : b.uzak >= .6 ? 'Derin suda' : b.uzak >= .3 ? 'Orta suda' : 'Kıyıda'}</small>${x ? `<i>×${x.n}</i>` : ''}</div>`; }).join('')}</div>`;
   }
   balikSvg(b, acik) { return `<img src="img/mo/${b.r}.webp" alt="" loading="lazy" ${acik ? '' : 'class="golge"'}>`; }
   vKgunluk() {
@@ -733,8 +745,9 @@ export class Panels {
   defterHtml() {
     const e = this.eco, L = Object.keys(RES).map((k) => ({ k, b: e.defterOku(k).bugun })).filter((x) => x.b.length).map((x) => ({ ...x, d: x.b.reduce((a, [, n]) => a + n, 0) * (RES[x.k].fiyat || RES[x.k].deger || 1) })).sort((a, b) => (b.k === 'sofra') - (a.k === 'sofra') || b.d - a.d);
     if (!L.length) return '<div class="sec"><b>📒 Depo defteri</b><small>Bugün depodan henüz bir şey çıkmadı.</small></div>';
-    const hep = this._defter, G = hep ? L : L.slice(0, 5);
-    return `<div class="sec defter"><b>📒 Bugün depodan çıkanlar</b>${G.map(({ k, b }) => `<div class="df"><img src="${RES[k].img}" alt=""><div><b>${RES[k].ad}</b><small>${b.slice(0, 5).map(([ne, n]) => `${ne} <em>−${kisaS(Math.ceil(n))}</em>`).join(' · ')}</small></div></div>`).join('')}${L.length > 5 ? `<button class="btn kucuk2 ikincil" data-act="defter">${hep ? 'Kısalt' : `Hepsini göster (${L.length})`}</button>` : ''}</div>`;
+    const hep = this._defter, G = hep ? L : L.slice(0, 5), RENK = ['#e08a1e', '#3b82c4', '#4c9a3a', '#a052b8', '#c4483a', '#7d6c4c'];
+    return `<div class="sec defter"><div class="df-bas"><b>📒 Bugün depodan çıkanlar</b><small>${L.length} ürün</small></div>${G.map(({ k, b }) => { const top = b.reduce((a, [, n]) => a + n, 0), D = b.length > 6 ? [...b.slice(0, 5), ['Diğer', b.slice(5).reduce((a, [, n]) => a + n, 0)]] : b;
+      return `<details class="df"><summary><img src="${RES[k].img}" alt=""><span><b>${RES[k].ad}</b><i class="df-cub">${D.map(([, n], i) => `<u style="flex:${Math.max(.03, n / top).toFixed(3)};background:${RENK[i]}"></u>`).join('')}</i></span><em>−${kisaS(Math.ceil(top))}</em></summary><div>${D.map(([ne, n], i) => `<p><u style="background:${RENK[i]}"></u><span>${ne}</span><b>${kisaS(Math.ceil(n))}</b><small>%${Math.max(1, Math.round(n / top * 100))}</small></p>`).join('')}</div></details>`; }).join('')}${L.length > 5 ? `<button class="df-hep" data-act="defter">${hep ? 'Kısalt' : `Hepsini göster (${L.length})`}</button>` : ''}</div>`;
   }
   upNote(b) {
     const d = B[b.t], n = b.lv;
@@ -1346,33 +1359,32 @@ export class Panels {
   }
   // ---------------- Aile sıralaması (online)
   vSiralama() {
-    if (!onlineOn()) return ['Aile sıralaması', '<div class="sec"><small>Sıralama için internete bağlı bir hesapla (☁️) giriş yapmalısın.</small></div>'];
+    if (!onlineOn() && !this._board) return ['Aile sıralaması', '<div class="sec"><small>Sıralama için internete bağlı bir hesapla (☁️) giriş yapmalısın.</small></div>'];
     const B = this._board;
     if (!B || B.loading) { if (!B) { this._board = { loading: true }; loadBoard().then((r) => { this._board = r; if (this.cur?.kind === 'siralama') this.render(); }); } return ['Aile sıralaması', '<div class="sec"><small>Krallıklar yükleniyor…</small></div>']; }
     if (B.error) return ['Aile sıralaması', `<div class="sec"><b>Sıralama açılamadı</b><small>${B.error === 'izin' ? 'Firebase güvenlik kuralları henüz güncellenmemiş. Oyunu kuran kişi yeni kuralları Firebase konsoluna yapıştırmalı.' : B.error}</small><button class="btn" data-act="sira-yenile">Tekrar dene</button></div>`];
-    const madal = ['🥇', '🥈', '🥉'], TABS = ['genel', 'kale', 'ordu', 'kahraman', 'duello'], tab = TABS.includes(this.siraTab) ? this.siraTab : 'genel', wk = Math.floor((Date.now() + 3 * 3600e3 - 4 * 86400e3) / (7 * 86400e3));
+    const TABS = ['genel', 'kale', 'ordu', 'kahraman', 'duello'], tab = TABS.includes(this.siraTab) ? this.siraTab : 'genel', wk = Math.floor((Date.now() + 3 * 3600e3 - 4 * 86400e3) / (7 * 86400e3));
     const puan = (p) => ((p.hukum || 1) - 1) * 10000 + (p.kale || 1) * 1000 + (p.lvl || 1) * 100 + (p.kule || 0) * 50 + Math.max(p.guc || 0, p.gucR || 0);
     const kahG = (p) => p.kahG ?? ((p.takim || []).reduce((a, x) => a + (x.lv || 0) * 25 * (1 + .25 * (x.st || 0)), 0) + (p.vali?.lv || 0) * 25);
     // v112: sıralama türleri ayrı ayrı: genel, kale, ordu gücü, kahraman gücü, düello
-    const DEG = { genel: [(p) => p.puan, 'puan', 'Genel puan: hükümdarlık, kale çağı, seviye, kule ve ordu gücünün toplamı.'],
-      kale: [(p) => (p.kale || 1) * 1000 + (p.lvl || 1), 'kale', 'Kimin kalesi en büyük? Önce kale çağı, eşitse krallık seviyesi.'],
-      ordu: [(p) => Math.max(p.guc || 0, p.gucR || 0), 'güç', 'Ordunun ulaştığı en yüksek güç. Daha çok asker eğit, terfi ettir, Akademi\'de ordu araştır.'],
-      kahraman: [(p) => Math.round(kahG(p)), 'güç', 'Bütün kahramanların toplam gücü: seviye, yıldız ve ekipman. Kahramanlar sayfasından güçlendir.'],
-      duello: [(p) => p.dp, 'düello', 'Ailene meydan oku! Ordun onun ordusuyla tatlı tatlı çarpışır; kimse bir şey kaybetmez. Kazanan 10, kaybeden 3 puan alır. Günde 3 düello, puanlar pazartesi sıfırlanır.'] };
+    const DEG = { genel: [(p) => p.puan, 'puan', 'Hükümdarlık, kale, seviye, kule ve ordu gücünün toplamı'],
+      kale: [(p) => (p.kale || 1) * 1000 + (p.lvl || 1), 'kale', 'Önce kale çağı, eşitse krallık seviyesi'],
+      ordu: [(p) => Math.max(p.guc || 0, p.gucR || 0), 'güç', 'Ordunun ulaştığı en yüksek güç'],
+      kahraman: [(p) => Math.round(kahG(p)), 'güç', 'Kahramanların seviye, yıldız ve ekipman gücü'],
+      duello: [(p) => p.dp, 'düello', 'Kazanan 10, kaybeden 3 puan alır. Günde 3 düello, pazartesi sıfırlanır'] };
     B.list.forEach((p) => { p.puan = puan(p); p.dp = p.duelW === wk ? p.duel || 0 : 0; });
     const [deg, birim, acik] = DEG[tab], L = [...B.list].sort((a, b) => deg(b) - deg(a) || b.puan - a.puan);
-    let h = `<div class="sekme sira-sekme">${[['genel', '🏆 Genel'], ['kale', '🏰 Kale'], ['ordu', '⚔ Ordu'], ['kahraman', '🦸 Kahraman'], ['duello', '🤝 Düello']].map(([k, t]) => `<button class="${tab === k ? 'secili' : ''}" data-act="sira-tab" data-arg="${k}">${t}</button>`).join('')}</div>`;
-    h += `<p class="desc">${acik} İsme dokun, krallığını ziyaret et. 🎁 hediye, ⚔ düello.</p>`;
-    h += '<div class="sira">';
-    L.forEach((p, i) => {
-      const me = p.uid === B.me, sent = !me && giftSentToday(p.uid);
-      const alt = tab === 'kale' ? `🏰 ${p.kaleAd || ''} · Sv ${p.lvl || 1}` : tab === 'kahraman' ? `${(p.takim || []).filter((x) => HEROES[x.id]).map((x) => `${HEROES[x.id].ad.split(' ').pop()} ${x.lv}`).join(' · ') || 'Takım yok'}` : tab === 'ordu' ? `⚔ şimdi ${(p.guc || 0).toLocaleString('tr-TR')} · rekor ${(p.gucR || 0).toLocaleString('tr-TR')}` : `${p.unvan ? `📜 ${p.unvan} · ` : ''}🏰 ${p.kaleAd || ''} · Sv ${p.lvl || 1}${p.hukum > 1 ? ` · 👑 ${p.hukum}` : ''}`;
-      h += `<div class="sira-row ${me ? 'ben' : ''} ${i < 3 ? 'r' + (i + 1) : ''}"><span class="no">${madal[i] || i + 1}</span><span class="sira-av">${['🦁', '🐯', '🐱', '😺', '🐈', '😸'][i % 6]}</span><div class="sr-in" ${me ? '' : `data-act="ziyaret" data-arg="${p.uid}" role="button"`}><b>${p.ad || 'Kedi'}${me ? ' (sen)' : ' 👁'}</b>
-        <small>${alt}</small>${p.surum !== window.PK_SURUM ? `<i class="eski-surum">⚠ ${p.surum ? 'Eski sürüm ' + p.surum : 'Eski sürüm'}: sayfayı yenilemeli</i>` : ''}</div>
-        <div class="sr-guc"><b>${tab === 'kale' ? (p.kale || 1) + '. çağ' : deg(p).toLocaleString('tr-TR')}</b><small>${birim}</small></div>
-        ${me ? '<span></span>' : `<div class="sr-tus"><button class="btn kucuk2 kirmizi" data-act="duello-ac" data-arg="${p.uid}" aria-label="${p.ad} ile düello">⚔</button><button class="btn kucuk2 ${sent ? 'ikincil' : ''}" data-act="hediye" data-arg="${p.uid}" ${sent ? 'disabled' : ''} aria-label="${p.ad} kişisine hediye gönder">${sent ? '✓' : '🎁'}</button></div>`}</div>`;
-    });
-    return ['Aile sıralaması', h + `</div><button class="btn ikincil" data-act="sira-yenile">↻ Yenile</button>`];
+    const deger = (p) => tab === 'kale' ? `${p.kale || 1}. çağ` : deg(p).toLocaleString('tr-TR'), yuz = (p) => tab === 'kale' ? castleImg(p.kale || 1) : HEROES[(p.takim || [])[0]?.id]?.img || 'img/h-kral.jpg';
+    const altY = (p) => tab === 'kahraman' ? (p.takim || []).filter((x) => HEROES[x.id]).map((x) => `${HEROES[x.id].ad.split(' ').pop()} ${x.lv}`).join(', ') || 'Takım yok' : tab === 'ordu' ? `Şu an ${(p.guc || 0).toLocaleString('tr-TR')}` : tab === 'duello' ? `Ordu gücü ${Math.max(p.guc || 0, p.gucR || 0).toLocaleString('tr-TR')}` : `${p.kaleAd || 'Kale'}${p.hukum > 1 ? `, ${p.hukum}. hükümdarlık` : ''}`;
+    const no = (i) => i < 3 ? `<span class="sl-mad m${i + 1}"><i>${i + 1}</i></span>` : `<span class="sl-no">${i + 1}</span>`;
+    const kisi = (p, i, me) => `${no(i)}<span class="sl-yuz"><img src="${yuz(p)}" alt=""><i>${p.lvl || 1}</i></span><span class="sl-ad"><b>${p.ad || 'Kedi'}${me ? ' <u>Sen</u>' : ''}</b><strong>${deger(p)} <small>${tab === 'kale' ? '' : birim}</small></strong><small>${altY(p)}</small></span>`;
+    let h = `<div class="sekme alt-sekme mn-sek sl-sek">${[['genel', 'siralama', 'Genel'], ['kale', 'kale', 'Kale'], ['ordu', 'ordu', 'Ordu'], ['kahraman', 'kahraman', 'Kahraman'], ['duello', 'duello', 'Düello']].map(([k, r, t]) => `<button class="${tab === k ? 'secili' : ''}" data-act="sira-tab" data-arg="${k}"><img src="img/mn/${r}.webp" alt="">${t}</button>`).join('')}</div>
+      <div class="sl-ust"><img src="img/mn/${tab === 'genel' ? 'siralama' : tab}.webp" alt=""><small>${acik}.</small><button data-act="sira-yenile" aria-label="Yenile">↻</button></div><div class="sl">`;
+    L.forEach((p, i) => { const me = p.uid === B.me, sent = !me && giftSentToday(p.uid), eski = p.surum !== window.PK_SURUM;
+      h += `<div class="sl-sat ${i < 3 ? 's' + (i + 1) : ''} ${me ? 'ben' : ''}"><button class="sl-kisi" ${me ? 'disabled' : `data-act="ziyaret" data-arg="${p.uid}" aria-label="${p.ad} krallığını ziyaret et"`}>${kisi(p, i, me)}</button>${me ? '' : `<div class="sl-tus"><button class="duel" data-act="duello-ac" data-arg="${p.uid}" aria-label="${p.ad} ile düello"><img src="img/mn/duello.webp" alt=""></button><button data-act="hediye" data-arg="${p.uid}" ${sent ? 'disabled' : ''} aria-label="${p.ad} kişisine hediye gönder">${sent ? '<em>✓</em>' : '<img src="img/i-hediye.png" alt="">'}</button></div>`}${eski ? `<i class="sl-eski">⚠ Oyunu eski (${p.surum || 'çok eski'}), sayfayı yenilesin</i>` : ''}</div>`; });
+    const bi = L.findIndex((p) => p.uid === B.me), ben = L[bi], ust = L[bi - 1], fark = ust && tab !== 'kale' ? deg(ust) - deg(ben) : 0;
+    h += `</div>${ben ? `<div class="sl-ben"><div class="sl-kisi">${kisi({ ...ben }, bi, true)}</div><small>${!ust ? 'Zirvedesin!' : fark > 0 ? `${ust.ad} için ${kisaS(fark)} kaldı` : `Sırada ${ust.ad}`}</small></div>` : ''}`;
+    return ['Aile sıralaması', h];
   }
   // ---------------- Sonsuz Kule
   vKule() {
@@ -1519,7 +1531,7 @@ export class Panels {
     }
     else if (a === 'gonder') { const r = e.sendCart(now, this.cartSel); if (r.ok) { this.cartSel = null; g.ui.toast('Araba yola çıktı!', `${r.value} konserve getirecek`); this.close(); const p = e.done('pazar')[0]; const q = g.slotPos(p); g.focus(q.x + 4, q.z); } }
     else if (a === 'yukselt') { const r = e.upgrade(e.byId(+arg), now); if (r.ok) { this.sfx.play('build'); g.syncKingdom(); if (this.cur?.kind === 'insa') g.ui.toast(`${B[e.byId(+arg).t].ad} yükseliyor`, 'İnşaat başladı', B[e.byId(+arg).t].img); } else g.ui.toast(r.why); }
-    else if (['sel', 'sel1', 'sefer', 'sf-hedef', 'sf-mod', 'sf-kaydet', 'sf-ad', 'seri-dur'].includes(a)) this.seferEylem(a, arg, now);
+    else if (['sel', 'sel1', 'sefer', 'or-hedef', 'or-mod', 'or-kaydet', 'or-ad', 'seri-dur', 'or-asker', 'or-izle'].includes(a)) this.seferEylem(a, arg, now);
     else if (a === 'canta-tab') { this.cantaTab = arg; this.body.scrollTop = 0; }
     else if (a === 'ses-ac') { this.sfx.toggle(); if (!this.sfx.muted) this.sfx.setVol(this.sfx.vol); }
     else if (a === 'kalite') { g.setQuality(arg); }
@@ -1638,7 +1650,6 @@ export class Panels {
     else if (a === 'oto-tk') { e.w.otoTakviye = e.w.otoTakviye === false; this.sfx.play('drop'); }
     else if (a === 'egit') { const [id, k, n] = arg.split(':'); const r = e.train(e.byId(+id), k, +n, now); if (r.ok) this.sfx.play('drop'); }
     else if (a === 'dal') this.dal = arg;
-    else if (a === 'olta') { const D = (e.w.balik ??= { d: {}, olta: 0 }), c = oltaUcret(D.olta || 0); if ((D.olta || 0) < OLTA.length - 1 && e.canAfford(c)) { e.pay(c, 'Olta'); D.olta = (D.olta || 0) + 1; this.sfx.play('levelup'); g.ui.toast('🎣 ' + OLTA[D.olta], 'Yeni oltan hazır!'); g.ui.save?.(); } }
     else if (a === 'uzman') { const [d, u] = arg.split(':'), sec = () => { const r = e.uzmanSec(d, u); if (r.ok) { this.sfx.play('levelup'); g.ui.toast('⭐ Uzmanlık seçildi', DALLAR[d].uz[u].yazi, 'img/m3/akademi.webp'); } else if (r.why) g.ui.toast(r.why); g.hud(true); g.ui.save?.(); this.render?.(); }; if (e.uzmanUcret(d) && e.w.uzman[d] !== u) { g.ui.modal({ title: 'Uzmanlığı değiştir?', img: 'img/m3/akademi.webp', text: `${DALLAR[d].uz[u].ad}: ${DALLAR[d].uz[u].yazi}. Ücreti ${e.uzmanUcret(d)} konserve.`, btn: 'Değiştir', btn2: 'Vazgeç', onBtn: sec }); return; } sec(); }
     else if (a === 'arastir') { const r = e.research(arg, now); if (r.ok) this.sfx.play('build'); }
     else if (a === 'hizlan') { const [k, what, id] = arg.split(':'); const r = e.speedUp(k, what, id, now); if (r.ok) { this.sfx.play('levelup'); e.tick(now); g.syncKingdom(); } }

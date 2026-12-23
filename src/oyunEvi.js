@@ -22,7 +22,7 @@ export const OyunEvi = {
     this.focus(OX, OZ); this.oyunEviCiz(true); this.sfx.play('build'); setTimeout(() => this.sfx.play('win'), 500);
     this.ui.banner('🎪 Oyun Evi kuruldu!', 'Binaya dokun, oyununu seç'); this.ui.save?.();
   },
-  oyunEviDokun() { this.sfx.unlock(); if (this.eco.w.oyunEvi) this.ui.panel?.('oyunlar'); else this.oyunEviSor(); },
+  oyunEviDokun() { this.sfx.unlock(); if (this.eco.w.oyunEvi) this._oeH = { bas: Date.now() + 30 * 60e3 }; if (this.eco.w.oyunEvi) this.ui.panel?.('oyunlar'); else this.oyunEviSor(); },
   oyunEviSor() {
     this.focus(OX, OZ);
     this.ui.modal({ title: '🎪 Oyun Evi', img: 'img/m3/oyunevi.webp', text: 'Mini oyunların artık kendi binası var! Güney kapısının önündeki boş arsaya kur, sonra binaya dokunup balık tut, yumak patlat ya da aşçı kedi ol. Kurması bedava, yükseltme istemez.', btn: '🎪 Kur', btn2: 'Sonra', onBtn: () => this.oyunEviKur() });
@@ -30,7 +30,9 @@ export const OyunEvi = {
   // binanın üstündeki balon: kurulmadıysa çağırır, ödüllü oyun hazırsa söyler
   oyunEviBalon() {
     if (!this._oe) return; const e = this.eco, now = Date.now(), savas = this.raid?.state === 'raid', kur = !!e.w.oyunEvi, n = kur ? ['balik', 'yumak', 'yemek'].filter((k) => e.miniHazir(k, now)).length : 0;
-    const html = savas ? '' : !kur ? '<b>🎪 Oyun Evi kur</b>' : n ? `<b>🎮 ${n} oyun hazır</b>` : ''; let el = this._oeEl;
+    // hazır oyun hatırlatması: beş dakikada bir 10 sn görünür; dokununca yarım saat susar
+    const h = (this._oeH ??= { bas: now + 8e3 }); if (now > h.bas + 10e3) h.bas = now + 5 * 60e3;
+    const html = savas ? '' : !kur ? '<b>🎪 Oyun Evi kur</b>' : n && now >= h.bas ? `<b>🎮 ${n} oyun hazır</b>` : ''; let el = this._oeEl;
     if (!html) { if (el) el.style.display = 'none'; return; }
     if (!el) { el = this._oeEl = document.createElement('div'); this.layer.appendChild(el); el.className = 'bb hazir'; el.onpointerdown = (ev) => { ev.stopPropagation(); this.oyunEviDokun(); }; }
     if (el._h !== html) { el._h = html; el.innerHTML = sim(html); }
