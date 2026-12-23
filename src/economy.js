@@ -1,20 +1,20 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=150';
-import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=150';
-import { Extras } from './extras.js?v=150';
-import { Yenilik } from './yenilik.js?v=150';
-import { Ekonomi2 } from './ekonomi2.js?v=150';
-import { Carsi, katOfRes } from './carsi.js?v=150';
-import { Sezon } from './sezon.js?v=150';
-import { Binalar2 } from './binalar2.js?v=150';
-import { SefEko } from './sef.js?v=150';
-import { GucEco, calinacak, degerli } from './savasGucu.js?v=150';
-import { Birlik } from './birlik.js?v=150';
-import { EfsaneEko } from './efsane.js?v=150';
-import { Islev } from './islev.js?v=150';
-import { Arastirma, ON_LV } from './arastirma.js?v=150';
-import { Denge, kaleIhtiyac } from './denge.js?v=150';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=151';
+import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=151';
+import { Extras } from './extras.js?v=151';
+import { Yenilik } from './yenilik.js?v=151';
+import { Ekonomi2 } from './ekonomi2.js?v=151';
+import { Carsi, katOfRes } from './carsi.js?v=151';
+import { Sezon } from './sezon.js?v=151';
+import { Binalar2 } from './binalar2.js?v=151';
+import { SefEko } from './sef.js?v=151';
+import { GucEco, calinacak, degerli } from './savasGucu.js?v=151';
+import { Birlik } from './birlik.js?v=151';
+import { EfsaneEko } from './efsane.js?v=151';
+import { Islev } from './islev.js?v=151';
+import { Arastirma, ON_LV } from './arastirma.js?v=151';
+import { Denge, kaleIhtiyac } from './denge.js?v=151';
 
 const STAR_NEED_1 = 10;
 // v143: kahraman ve aksesuarlar hep peynir istemesin: her seviyede sıradaki ürün

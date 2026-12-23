@@ -1,17 +1,17 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
-import { sim } from './simge.js?v=150';
+import { sim } from './simge.js?v=151';
 import * as THREE from 'three';
-import * as M from './models.js?v=150';
-import { B, SLOTS, slotXZ, KEEP, OYUN_YERI, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=150';
-import { LV, castleName, castleImg, era } from './levels.js?v=150';
-import { ERAS } from './data.js?v=150';
-import { Economy, newWorld, fmtTime } from './economy.js?v=150';
-import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, depoKutu, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=150';
-import { PAL, LEVELS, GATE_HALF } from './world.js?v=150';
-import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=150';
-import { SavasAlani } from './savasAlani.js?v=150';
-import { savasSahne } from './savasSahne.js?v=150';
+import * as M from './models.js?v=151';
+import { B, SLOTS, slotXZ, KEEP, OYUN_YERI, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=151';
+import { LV, castleName, castleImg, era } from './levels.js?v=151';
+import { ERAS } from './data.js?v=151';
+import { Economy, newWorld, fmtTime } from './economy.js?v=151';
+import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, depoKutu, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=151';
+import { PAL, LEVELS, GATE_HALF } from './world.js?v=151';
+import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=151';
+import { SavasAlani } from './savasAlani.js?v=151';
+import { savasSahne } from './savasSahne.js?v=151';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
