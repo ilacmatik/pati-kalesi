@@ -1,17 +1,17 @@
-import { sim, simYaz } from './simge.js?v=144';
-import { SEF } from './sef.js?v=144';
-import { miniOyunAc, OYUNLAR } from './oyunlar.js?v=144';
+import { sim, simYaz } from './simge.js?v=145';
+import { SEF } from './sef.js?v=145';
+import { miniOyunAc, OYUNLAR } from './oyunlar.js?v=145';
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=144';
-import { Panels, YENILIK } from './panels.js?v=144';
-import { RAID, ENEMY, UNITS, RES } from './data.js?v=144';
-import { castleName } from './levels.js?v=144';
-import { fmtTime } from './economy.js?v=144';
-import { Sfx } from './audio.js?v=144';
-import { Save } from './save.js?v=144';
-import { startOnline } from './online.js?v=144';
+import { Game } from './game.js?v=145';
+import { Panels, YENILIK } from './panels.js?v=145';
+import { RAID, ENEMY, UNITS, RES } from './data.js?v=145';
+import { castleName } from './levels.js?v=145';
+import { fmtTime } from './economy.js?v=145';
+import { Sfx } from './audio.js?v=145';
+import { Save } from './save.js?v=145';
+import { startOnline } from './online.js?v=145';
 
-export const SURUM = 'v144'; window.PK_SURUM = SURUM;
+export const SURUM = 'v145'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };

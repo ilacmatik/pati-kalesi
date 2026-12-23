@@ -1,9 +1,9 @@
 // Dünya: zemin, fare yolları, seviyeyle büyüyen kale (3 kapı + kedi kapısı), bahçe süsleri
 import * as THREE from 'three';
-import { PARLAK, cimMat, suMat, cimTutam } from './grafik.js?v=144';
-import { copeAt, merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=144';
+import { PARLAK, cimMat, suMat, cimTutam } from './grafik.js?v=145';
+import { copeAt, merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=145';
 const BX = B;
-import { SLOTS, REGIONS } from './data.js?v=144';
+import { SLOTS, REGIONS } from './data.js?v=145';
 
 // Kale seviyeleri: güney duvarı (tezgah tarafı) sabit, diğer kenarlar genişler
 export const LEVELS = [

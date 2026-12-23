@@ -1,17 +1,17 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=144';
-import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=144';
-import { Extras } from './extras.js?v=144';
-import { Yenilik } from './yenilik.js?v=144';
-import { Ekonomi2 } from './ekonomi2.js?v=144';
-import { Carsi } from './carsi.js?v=144';
-import { Sezon } from './sezon.js?v=144';
-import { Binalar2 } from './binalar2.js?v=144';
-import { SefEko } from './sef.js?v=144';
-import { Islev } from './islev.js?v=144';
-import { Arastirma, ON_LV } from './arastirma.js?v=144';
-import { Denge, DEGERLI, kaleIhtiyac } from './denge.js?v=144';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=145';
+import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=145';
+import { Extras } from './extras.js?v=145';
+import { Yenilik } from './yenilik.js?v=145';
+import { Ekonomi2 } from './ekonomi2.js?v=145';
+import { Carsi } from './carsi.js?v=145';
+import { Sezon } from './sezon.js?v=145';
+import { Binalar2 } from './binalar2.js?v=145';
+import { SefEko } from './sef.js?v=145';
+import { Islev } from './islev.js?v=145';
+import { Arastirma, ON_LV } from './arastirma.js?v=145';
+import { Denge, DEGERLI, kaleIhtiyac } from './denge.js?v=145';
 
 const STAR_NEED_1 = 10;
 // v143: kahraman ve aksesuarlar hep peynir istemesin: her seviyede sıradaki ürün
