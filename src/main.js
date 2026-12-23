@@ -305,8 +305,10 @@ async function boot() {
     for (const [, p] of P) { if (p.until) { insa = true; continue; } const y = Object.entries(p.need).reduce((a, [k, v]) => a + Math.min(1, (p.kasa[k] || 0) / v), 0) / Object.keys(p.need).length; yuzde = Math.max(yuzde, y); if (Object.entries(p.need).some(([k, v]) => (p.kasa[k] || 0) < v && (e.res[k] || 0) >= Math.min(v - (p.kasa[k] || 0), v * .1))) dikkat = true; }
     if (!P.length && (e.w.castle || 1) >= 2) dikkat = ['ev', 'uretim', 'savas', 'krallik'].some((c) => e.projeTeklif(c));
     b.style.setProperty('--pj', (yuzde * 360).toFixed(0) + 'deg'); b.classList.toggle('insa', insa); b.classList.toggle('dikkat', dikkat);
-    $('proje-y').textContent = insa ? '🔨' : P.length ? `%${Math.round(yuzde * 100)}` : 'Proje';
-    b.classList.toggle('hidden', (e.w.castle || 1) < 2); }, 2000);
+    const biten = e.bitenler().length, now = Date.now(), sur = [e.w.castleUp?.until, ...Object.values(e.projeler).map((p) => p.until), ...e.w.bld.map((x) => x.until)].filter((t) => t > now), son = sur.length ? Math.min(...sur) - now : 0;
+    if (biten) dikkat = true; b.classList.toggle('biten', biten > 0); b.classList.toggle('dikkat', dikkat); $('proje-n').classList.toggle('hidden', !biten && !sur.length); $('proje-n').textContent = biten || sur.length;
+    $('proje-y').textContent = biten ? '✅ Bitti' : son ? (son >= 36e5 ? `${Math.floor(son / 36e5)}s ${Math.floor(son % 36e5 / 6e4)}dk` : son >= 6e4 ? `${Math.ceil(son / 6e4)} dk` : `${Math.ceil(son / 1e3)} sn`) : P.length ? `%${Math.round(yuzde * 100)}` : 'Proje';
+    b.classList.toggle('hidden', (e.w.castle || 1) < 2 && !sur.length && !biten); }, 1000);
   $('z-in').onclick = () => game.setZoom(game.zoom / 1.25);
   $('z-out').onclick = () => game.setZoom(game.zoom * 1.25);
   $('btn-aile').onclick = () => panels.open('aile');

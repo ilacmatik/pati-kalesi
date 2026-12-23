@@ -271,7 +271,7 @@ export class Economy {
   }
   // boştaki işçiler: önce her binaya 1, sonra üretim binalarına sırayla dağıtılır (her işçi üretimi hızlandırır)
   autoAssign() {
-    const L = this.w.bld.filter((b) => B[b.t].worker && b.lv >= 1 && !b.until);
+    const L = this.w.bld.filter((b) => B[b.t].worker && b.lv >= 1);
     for (const b of L) if (this.free > 0 && !(b.w > 0) && this.slotsOf(b) > 0) b.w = 1;
     const P = L.filter((b) => B[b.t].prod || B[b.t].farm || B[b.t].craft); let moved = 0, go = true;
     while (this.free > 0 && go) { go = false; for (const b of P) if (this.free > 0 && (b.w || 0) < this.slotsOf(b)) { b.w++; moved++; go = true; } }
@@ -317,7 +317,7 @@ export class Economy {
 
   // ---------- tarla ----------
   plant(b, crop, now) {
-    if (b.lv < 1 || b.until) return false;
+    if (b.lv < 1) return false;
     if ((B.tarla.crops[crop].castle || 1) > this.w.castle) return false;
     b.crop = { k: crop, at: now };
     this.emit('plant', { b });
@@ -611,7 +611,7 @@ export class Economy {
     return { ...U, hp: Math.round(U.hp * m * h * (1 + this.hero('minnos')) * (1 + this.tech('zirh'))), dmg: +(U.dmg * m * h * (1 + this.tech('saldiri'))).toFixed(1) };
   }
   canTrain(b, k, n) {
-    if (b.lv < 1 || b.until) return { ok: false, why: 'Bina hazır değil' };
+    if (b.lv < 1) return { ok: false, why: 'Bina hazır değil' };
     if ((UNITS[k].castle || 1) > this.w.castle) return { ok: false, why: `Kale ${UNITS[k].castle}. seviyede açılır` };
     if (this.armyCount() + this.trainingCount() + n > this.armyCap) return { ok: false, why: `Ordu dolu (${this.armyCap})` };
     const U = UNITS[k], c = {}; for (const [r, v] of Object.entries(U.cost)) c[r] = v * n;
@@ -635,7 +635,7 @@ export class Economy {
     if (this.w.otoTakviye === false) return; this.hedefGuncelle();
     if ((this._tkT || 0) > now) return; this._tkT = now + 4000;
     for (const b of this.w.bld) {
-      const L = B[b.t]?.army; if (!L || b.lv < 1 || b.until || (b.tq && b.tq.length >= 2)) continue;
+      const L = B[b.t]?.army; if (!L || b.lv < 1 || (b.tq && b.tq.length >= 2)) continue;
       for (const k of L) { let n = Math.min(5, this.eksikAsker(k)); while (n > 0 && !this.canTrain(b, k, n).ok) n--; if (n > 0) { this.train(b, k, n, now); this.emit('takviye', { b, k, n }); break; } }
     }
   }

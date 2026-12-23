@@ -26,6 +26,7 @@ async function checkInbox() {
   if (!onlineOn()) return;
   const list = await cloudInbox(); if (!list.length) return;
   for (const g of list) {
+    if (g.ozel) { const x = G.eco.ozelAl(g.ozel); if (x) ozelGoster(g.ozel, x.r); continue; }
     if (g.duello) { // biri bizimle dostluk düellosu yaptı
       const sav = g.duello.kazanan === 'sen', c = Math.max(1, G.eco.w.castle);
       if (sav) { G.eco.give({ konserve: 60 * c }); duelHafta(G.eco.w).pts += 5; }
@@ -58,6 +59,17 @@ export function startOnline(game, save) {
 export async function loadBoard() { await pushProfile(); return cloudBoard(); }
 // hediye: kişi başı günde 1
 export function giftSentToday(uid) { const g = G.eco.w.gifts; return !!g && g.day === dayNo(Date.now()) && g.to.includes(uid); }
+// yönetici panelinden tek seferlik özel hediye. Alıcı kimliği (uid) Firebase hesabıdır: kutuyu sadece o hesap okuyabilir
+export const OZEL_SOFRA = { id: 'abi-sofra-2026', baslik: 'Abin sana hediye etti', r: { sofra: 10 } };
+export async function ozelHediye(uid) {
+  const w = G.eco.w; if (w.abiHediye?.[uid]) return { ok: false, why: 'Bu hediye zaten gönderildi' };
+  if (!await cloudGift(uid, { ad: SAVE.user.name, ozel: OZEL_SOFRA })) return { ok: false, why: 'Gönderilemedi, internet bağlantını kontrol et' };
+  (w.abiHediye ??= {})[uid] = Date.now(); G.ui.save?.(); return { ok: true };
+}
+function ozelGoster(o, r) {
+  if (document.querySelector('#modal:not(.hidden)') || G.raid?.state === 'raid') { setTimeout(() => ozelGoster(o, r), 3000); return; }
+  G.sfx?.play?.('win'); G.ui.modal({ title: `🎁 ${o.baslik || 'Sana özel hediye'}`, img: 'img/r-sofra.png', text: `${Object.entries(r).map(([k, v]) => `${v} ${RES[k].ad}`).join(', ')} deposuna kondu. Kahramanlara ikram edersen 1 saat %20 güçlenirler. Afiyet olsun!`, btn: 'Teşekkürler!' });
+}
 export async function sendGift(uid) {
   if (giftSentToday(uid)) return { ok: false, why: 'Bugün zaten hediye gönderdin' };
   const c = Math.max(1, G.eco.w.castle), r = Math.random();

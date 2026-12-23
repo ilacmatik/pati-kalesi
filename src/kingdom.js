@@ -318,7 +318,7 @@ export const Kingdom = {
       const r = this.bm.get(b.id); if (!r) continue;
       const d = B[b.t];
       // işçi kediler
-      const want = d.worker && b.lv >= 1 && !b.until ? (b.w || 0) : 0;
+      const want = d.worker && b.lv >= 1 ? this.gorunenIsci(b) : 0;
       while (r.workers.length < want) {
         const kind = d.worker, rig = buildWorker(kind), spots = WSPOT[b.t] || [[1, 1]], sp = spots[r.workers.length % spots.length];
         const lp = V(sp[0], 0, sp[1]).applyAxisAngle(V(0, 1, 0), r.group.rotation.y);
@@ -332,7 +332,7 @@ export const Kingdom = {
       for (const w of r.workers) this.workerAI(w, b, r, dt, !full);
       // ahırda inekler
       if (b.t === 'ahir') {
-        const cows = b.lv >= 1 && !b.until ? Math.min(6, b.lv + 1) : 0;
+        const cows = b.lv >= 1 ? Math.min(6, b.lv + 1) : 0;
         // v136: mera, ahırın çevresinde diğer binalardan (tarlalardan) en uzak boş çayıra kurulur
         if (!r.mera || r.meraN !== this.bm.size) { r.meraN = this.bm.size; let en = null, enS = -1;
           for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, x = r.pos.x + Math.cos(a) * 3.4, z = r.pos.z + Math.sin(a) * 3.4; let sk = 9;
@@ -356,13 +356,13 @@ export const Kingdom = {
           for (const o of r.cows) { if (o === c) continue; const ox = c.position.x - o.position.x, oz = c.position.z - o.position.z, od = Math.hypot(ox, oz); if (od < 1.05 && od > 1e-3) { c.position.x += ox / od * (1.05 - od) * .5; c.position.z += oz / od * (1.05 - od) * .5; } } }
       }
       // tarla ürünleri
-      if (b.t === 'tarla' && b.lv >= 1 && !b.until) {
+      if (b.t === 'tarla' && b.lv >= 1) {
         const k = b.crop?.k;
         if (r.cropKind !== k + b.lv) { if (r.crop) r.group.remove(r.crop); r.crop = k ? cropField(k, b.lv) : null; if (r.crop) r.group.add(r.crop); r.cropKind = k + b.lv; }
         if (r.crop) { r._ct = (r._ct || 0) - dt; if (r._ct <= 0) { r._ct = this.hafif ? .25 : .05; cropAnim(r.crop, eco.cropProgress(b, now), this.time); } }
       }
       // at arabası
-      if (b.t === 'pazar' && b.lv >= 1 && !b.until) {
+      if (b.t === 'pazar' && b.lv >= 1) {
         if (!r.cart) { r.cart = buildCart(); this.scene.add(r.cart); }
         this.animCart(r, b, now, dt);
       }
@@ -383,6 +383,8 @@ export const Kingdom = {
     this.updateBadges();
     this.updatePlace();
   },
+  // v143: tarlada tek çiftçi görünür (iş gücü aynı); diğer binalarda en çok 3 kedi
+  gorunenIsci(b) { const n = b.w || 0; return n <= 0 ? 0 : b.t === 'tarla' ? 1 : Math.min(n, 3); },
   animWorker(w, dt, busy, t) {
     w.phase += dt * (busy ? 1 : .2);
     const a = w.arms[0], ph = w.phase * 5;
@@ -445,6 +447,8 @@ export const Kingdom = {
       else if (e.type === 'full') { if (this.time - this._fullMsgT > 3) { this._fullMsgT = this.time; this.floaters.spawn('Depo dolu! Depoyu yükselt', V(this.king.pos.x, 2.4, this.king.pos.z), 'gain', { life: 1.6 }); this.sfx.play('full'); } }
       else if (e.type === 'level') { this.eco.gunlukYaz('👑', `Krallık ${e.lvl}. seviyeye ulaştı`); this.ui.banner(`Seviye ${e.lvl}!`, `+${e.bonus} konserve ödül`, 'img/seviye.png'); this.sfx.play('levelup'); this.flyIcons('konserve', V(this.king.pos.x, 1.5, this.king.pos.z), e.bonus); this.sparks.emit(V(this.king.pos.x, 1.6, this.king.pos.z), { count: 30, color: 0xffe27a, speed: 6, life: 1, size: .25, gravity: 3, up: 2 }); }
       else if (e.type === 'age') this.onAge(e.castle);
+      else if (e.type === 'insaatBitti') { this.sfx.play('win'); const ad = e.kale ? castleName(e.kale) : e.proje ? `${e.n} binalık proje` : B[e.b.t].ad; this.ui.toast(`🎉 ${ad} hazır!`, 'Dokun, tamamla', e.kale ? castleImg(e.kale) : e.b ? B[e.b.t].img : 'img/i-insa.png', () => this.ui.panel?.('proje')); }
+      else if (e.type === 'acildi') { this.sfx.play('levelup'); const L = e.L; this.ui.toast(`🔓 ${L.length > 1 ? `${L.length} yeni ürün açıldı` : `${RES[L[0]].ad} açıldı`}!`, L.slice(0, 4).map((k) => RES[k].ad).join(', ') + ' artık üretilebilir', RES[L[0]].img, () => this.ui.panel?.('koy')); this.eco.gunlukYaz('🔓', `Yeni ürün: ${L.map((k) => RES[k].ad).join(', ')}`); }
       else if (e.type === 'ageStart') { this.sfx.play('build'); this.ui.banner('Kale yükseliyor!', 'İşçiler çalışıyor…', 'img/i-kale.png'); }
       else if (e.type === 'cartGo') { this.sfx.play('cart'); }
       else if (e.type === 'hamalBitti') { this.ui.toast('🎒 Hamal Kedi işini bitirdi', `${e.n} ürün taşıdı · askerler döndü. Menü › Hamal Kedi`, 'img/i-hamal.png', () => this.ui.panel?.('hamal')); }
@@ -539,7 +543,7 @@ export const Kingdom = {
     for (const b of eco.w.bld) {
       const r = this.bm.get(b.id); if (!r) continue;
       let html = null, cls = '';
-      if (b.until) { /* inşaat: üstteki yeşil inşaat çubuğu gösteriyor (sahne.js) */ }
+      if (b.bitti) { html = `<b>${b.lv ? '⬆ Seviyeyi al' : '✅ Tamamla'}</b>`; cls = 'hazir'; }
       else if (b.lv >= 1) {
         const st = eco.stock(b), d = B[b.t];
         if (b.t === 'revir' && eco.revirCap && eco.armyCount(eco.wounded) >= eco.revirCap) { html = '<b>🩹 Revir dolu</b>'; cls = 'uyari depodolu'; }
@@ -577,7 +581,8 @@ export const Kingdom = {
   tapBuilding(id, quick) {
     const eco = this.eco, b = eco.byId(id), now = Date.now(); if (!b) return;
     this.sfx.unlock();
-    if (quick && b.lv >= 1 && !b.until) {
+    if (quick && b.bitti) { if (b.proje ? eco.onaylaProje(b.proje, now) : eco.onaylaBina(b, now)) { this.handleEvents(); this.hud(true); this.ui.save?.(); } return; }
+    if (quick && b.lv >= 1) {
       if (B[b.t].farm && !(b.w > 0) && eco.cropReady(b, now)) { if (eco.res[b.crop.k] >= eco.capOf(b.crop.k)) { this.openSell(b.crop.k); return; } eco.harvest(b, now); this.handleEvents(); return; }
       if (eco.stock(b) >= 1) {
         const k = b.bag ? Object.keys(b.bag).find((q) => b.bag[q] >= 1) : B[b.t].prod?.res;
