@@ -7,6 +7,7 @@ import { Particles, Slashes, Rings, Floaters } from './fx.js?v=142';
 import { ENEMY, RAID, REGIONS } from './data.js?v=142';
 import { Kingdom } from './kingdom.js?v=142';
 import { Gather } from './gather.js?v=142';
+import { Komutan } from './komutan.js?v=142';
 import { Army } from './army.js?v=142';
 import { Visitors } from './visitors.js?v=142';
 import { Patrol } from './patrol.js?v=142';
@@ -181,7 +182,7 @@ export class Game {
     this.updateDrops(g); this.updateStack(dt); this.updateFliers(g); this.updateDebris(g);
     this.updateTezgah(g); this.updateKittens(g); this.updateGates(g); this.updateRaids(g); this.updateKingdom(g); this.updateGrowers(dt);
     this.world.update(g, (p) => this.dust(p, 6, .5)); this.world.gemi(this.eco?.w.ship, Date.now());
-    this.updateInsaat?.(g); this.updateGather(g); this.updateSoldiers(g); this.updateTraps(g); this.updateVisitors(g); this.updatePatrol(g); this.updateSahne(g); this.savas2Tick(g);
+    this.updateInsaat?.(g); this.updateGather(g); this.updateSoldiers(g); this.updateTraps(g); this.updateVisitors(g); this.updatePatrol(g); this.updateSahne(g); this.savas2Tick(g); this.kmtTick(g);
     this.parts.update(dt); this.sparks.update(dt); this.slashes.update(dt); this.rings.update(dt); this.floaters.update(dt);
     this.updateGuide(dt); this.updateAlerts(dt); this.updateOverlays();
   }
@@ -358,6 +359,7 @@ export class Game {
       kind, st, side, hp, maxHp: hp, pos: rig.root.position, vel: V(), yaw: 0, pi: 1, state: 'walk', atkT: rnd(0, .8), flash: 0, squash: 0,
       walk: rnd(0, 6), r: st.r || .3, slot: rnd(-1.05, 1.05), poke: 0, dead: false, boss: !!(boss || kind === 'kralbuldok' || kind === 'kurtkral' || kind === 'ejder' || kind === 'ayi'), hpEl: null, s0: (st.scale || 1) * VIS,
     });
+    { const q = this.cikisYeri(m, p0); rig.root.position.set(q.x, 0, q.z); }
     this.mice.push(m); this.kusatmaGiydir?.(m);
     if (st.fly || st.dig) this.makeRaider(m);
     if (st.fly && !this._ucanKomut && this.soldiers?.length && !this.bossM) { this._ucanKomut = true; this.ui.komut?.(true, 'Uçanlar'); }
@@ -382,7 +384,7 @@ export class Game {
       if (m.thief) { this.thiefMove(m, dt); continue; }
       if (this.mouseFight(m, dt)) continue;
       let tx, tz;
-      if (m.pi < pts.length) { const p = pts[m.pi]; tx = p.x; tz = p.z; if (Math.hypot(tx - m.pos.x, tz - m.pos.z) < 1.0) m.pi++; }
+      if (m.pi < pts.length) { const p = pts[m.pi], sk = Math.pow(Math.max(0, 1 - m.pi / (pts.length * .75)), 1.4); tx = p.x + (m.sx || 0) * sk; tz = p.z + (m.sz || 0) * sk; if (Math.hypot(tx - m.pos.x, tz - m.pos.z) < 1.0) m.pi++; }
       else { tx = g.cx + g.nx * (.8 + m.r) + g.tx * m.slot; tz = g.cz + g.nz * (.8 + m.r) + g.tz * m.slot; }
       const dx = tx - m.pos.x, dz = tz - m.pos.z, d = Math.hypot(dx, dz) || 1;
       let vx = 0, vz = 0;
@@ -427,6 +429,7 @@ export class Game {
 
   thiefMove(m, dt) {
     const v = this.thiefStep(m, dt) || { vx: 0, vz: 0 };
+    if (m.tutT > this.time) { v.vx *= .4; v.vz *= .4; }
     for (const o of this.mice) {
       if (o === m || o.dead) continue;
       const ox = m.pos.x - o.pos.x, oz = m.pos.z - o.pos.z, od = Math.hypot(ox, oz), mm = m.r + o.r + .08;
@@ -944,4 +947,4 @@ export class Game {
 
 function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 
-Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Sahne, Savas2, Efekt);
+Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Sahne, Savas2, Efekt, Komutan);

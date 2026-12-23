@@ -90,21 +90,38 @@ function flag(x, z, h, col) { return [P(C(.03, .03, h, 6), 0x7a4e2a, [x, h / 2, 
 
 // ---- binalar ----
 const BUILD = {
+  // v143: evler 5 aşamalı ve her aşamanın kendi çatı rengi var (gri çatı kalktı)
   kedievi(lv) {
-    const wall = [0xfbe6c8, 0xffe1b0, 0xf2f0ea][lv - 1], rc = [0xf08a2c, 0xd96b2a, 0x6f7a8a][lv - 1];
-    const p = house(1.7 + lv * .15, 1.4, 1.0 + lv * .15, wall, rc, { base: lv > 2 ? 0x9a9ca3 : 0xb48a5c });
-    p.push(P(C(.06, .06, .5, 6), 0xd8d0c8, [.5, 2.1 + lv * .15, -.2]), ...flag(-1.1, .7, .9, 0x7fc7ff));
-    // pencerede kedi yüzü
-    p.push(P(S(.1, 8, 6), 0xf08a2c, [-.5, .95 + lv * .08, .76]), P(K(.05, .09, 4), 0xf08a2c, [-.56, 1.06 + lv * .08, .76]), P(K(.05, .09, 4), 0xf08a2c, [-.44, 1.06 + lv * .08, .76]));
+    const s = lv < 4 ? 0 : lv < 8 ? 1 : lv < 15 ? 2 : lv < 28 ? 3 : 4, wall = [0xfbe6c8, 0xffe3b4, 0xfffaf0, 0xf8e4ea, 0xfff6da][s], rc = [0xe9a23c, 0xd8532f, 0x2f93a6, 0x7d45b8, 0x1f8f5c][s];
+    const w = 1.75 + Math.min(s, 3) * .12, h = [1.05, 1.15, 1.6, 1.65, 1.75][s], d = 1.45, y0 = .18, p = house(w, d, h, wall, rc, { base: [0xb48a5c, 0xc79a66, 0xd8c8a8, 0xe0d2c0, 0xf2c14e][s], roofH: .95 });
+    p.push(...flag(-w / 2 - .25, .7, .9, rc));
+    p.push(P(S(.1, 8, 6), 0xf08a2c, [-.5, y0 + h * .62, .79]), P(K(.05, .09, 4), 0xf08a2c, [-.56, y0 + h * .62 + .11, .79]), P(K(.05, .09, 4), 0xf08a2c, [-.44, y0 + h * .62 + .11, .79]));
+    if (s >= 1) for (const sx of [-1, 1]) p.push(P(B(.44, .16, .2), 0x8a5a35, [sx * (w / 2 - .1), .26, d / 2 + .24]), P(S(.09, 6, 4), 0xff6f9f, [sx * (w / 2 - .22), .4, d / 2 + .24]), P(S(.09, 6, 4), 0xffd84a, [sx * (w / 2 + .02), .4, d / 2 + .24]));
+    if (s >= 2) { // ikinci kat balkonu
+      p.push(P(B(w * .8, .07, .34), 0x9a6236, [0, y0 + h * .5, d / 2 + .18])); for (let i = 0; i < 5; i++) p.push(P(B(.05, .24, .05), 0xffffff, [-w * .36 + i * w * .18, y0 + h * .5 + .15, d / 2 + .33])); p.push(P(B(w * .8, .05, .07), 0xffffff, [0, y0 + h * .5 + .28, d / 2 + .33])); }
+    if (s >= 3) p.push(P(C(.36, .4, h + .55, 12), wall, [w / 2 + .1, (h + .55) / 2 + .1, -.2]), P(K(.52, .85, 12), rc, [w / 2 + .1, h + 1.05, -.2]), P(S(.08, 8, 6), COL.gold, [w / 2 + .1, h + 1.5, -.2]), P(B(.2, .26, .06), 0xffd25a, [w / 2 + .28, h * .8, .14], [0, .5, 0]));
+    if (s >= 4) p.push(P(B(w + .5, .06, .12), COL.gold, [0, y0 + h + .02, d / 2 + .28]), P(S(.12, 8, 6), COL.gold, [0, y0 + h + 1.12, 0]));
     return M(p);
   },
-  depo(lv) {
-    const w = 2.2 + lv * .2, d = 1.8 + lv * .1, h = 1.2 + lv * .12;
-    const wall = lv >= 3 ? 0xb9b4aa : 0xb27a45, rc = lv >= 4 ? 0x3b5fae : 0x8a3b2a;
-    const p = house(w, d, h, wall, rc, { windows: [], base: lv >= 3 ? 0x7f8189 : 0x9a7652, roofH: 1.0, ears: true });
-    p.push(P(B(1.0, 1.0, .07), 0x6e4325, [0, .68, d / 2 + .03]), P(B(1.0, .08, .09), 0xd6a35f, [0, .68, d / 2 + .05], [0, 0, .78]), P(B(1.0, .08, .09), 0xd6a35f, [0, .68, d / 2 + .05], [0, 0, -.78]));
-    p.push(...crate(w / 2 + .35, .5), ...crate(w / 2 + .35, .5, .34, .4), ...sack(-w / 2 - .3, .5), ...sack(-w / 2 - .3, .05, 0xd9c08a), ...barrel(w / 2 + .3, -.3));
-    for (let i = 1; i < lv; i++) p.push(...crate(-w / 2 - .35, -.5 + i * .02, .36, (i - 1) * .36));
+  // v143: 4. kale seviyesinden sonra depo tek kulübe değil, bitişik üç ambarlı bir avlu
+  depo(lv, buyuk) {
+    const s = lv < 4 ? 0 : lv < 8 ? 1 : lv < 15 ? 2 : lv < 28 ? 3 : 4, rc = [buyuk ? 0x3a6fd0 : 0x8a5a35, 0x2f63c8, 0x2456b8, 0x1f4aa8, 0x1a3f98][s], wall = [0xc98f55, 0xf0d9ac, 0xf7e6c4, 0xfff4dc, 0xfffaf0][s], taban = 0xcdb083;
+    const kapi = (x, z, w = 1) => [P(B(w, 1.0, .07), 0x7a4a24, [x, .68, z + .03]), P(B(w, .08, .09), 0xe0b070, [x, .68, z + .05], [0, 0, .78]), P(B(w, .08, .09), 0xe0b070, [x, .68, z + .05], [0, 0, -.78]), P(B(w + .16, .1, .1), 0x5a3a20, [x, 1.22, z + .05])];
+    const kay = (L, x, z, r = 0) => L.map((q) => ({ ...q, pos: [q.pos[0] + x, q.pos[1], q.pos[2] + z] }));
+    if (!buyuk) { const w = 2.4 + s * .15, d = 1.9 + s * .08, h = 1.25 + s * .12, p = house(w, d, h, wall, rc, { windows: [], base: taban, roofH: 1 }); p.push(...kapi(0, d / 2), ...crate(w / 2 + .35, .5), ...crate(w / 2 + .35, .5, .34, .4), ...sack(-w / 2 - .3, .5), ...sack(-w / 2 - .3, .05, 0xd9c08a), ...barrel(w / 2 + .3, -.3)); return M(p); }
+    const h = 1.5 + s * .13, p = [P(B(8.2, .1, 3.5), 0xc9ab7a, [0, .05, .1])];
+    for (let i = 0; i < 9; i++) p.push(P(B(.03, .012, 3.4), 0xa88a5c, [-3.7 + i * .92, .106, .1]));
+    p.push(...house(3.0, 2.2, h + .35, wall, rc, { windows: [], base: taban, roofH: 1.25 }), ...kapi(0, 1.1, 1.3));                                     // orta ambar
+    for (const sx of [-1, 1]) { p.push(...kay(house(2.1, 1.8, h - .15, wall, rc, { windows: [], base: taban, roofH: .95, ears: false, chimney: false }), sx * 2.55, -.15), ...kapi(sx * 2.55, .75, .95)); } // yan ambarlar
+    // ortadaki pati armalı tente ve flamalar
+    p.push(P(C(.3, .3, .06, 16), COL.gold, [0, h + .28, 1.16], [Math.PI / 2, 0, 0]), P(S(.1, 8, 6), 0x8a4a1a, [0, h + .24, 1.2], [0, 0, 0], [1.2, .9, .4])); for (const [x, y] of [[-.12, .36], [0, .41], [.12, .36]]) p.push(P(S(.045, 6, 4), 0x8a4a1a, [x, h + y, 1.2], [0, 0, 0], [1, 1, .4]));
+    p.push(...kay(flag(0, 0, 1.0, 0xffd25a), -1.72, 1.25), ...kay(flag(0, 0, 1.0, 0xffd25a), 1.72, 1.25));
+    // avlu: seviye arttıkça dolan malzeme yığınları
+    p.push(...crate(-3.75, 1.2), ...crate(-3.35, 1.25, .34), ...crate(-3.72, 1.2, .34, .4), ...sack(3.3, 1.3), ...sack(3.65, 1.15, 0xd9c08a), ...barrel(3.75, .7), ...barrel(1.2, 1.55, 0x4f7fb0));
+    if (s >= 1) p.push(...sack(3.5, 1.5, 0xf0dcae), ...crate(-1.3, 1.55, .3), ...barrel(-3.85, .7));
+    if (s >= 2) for (let i = 0; i < 3; i++) p.push(P(C(.12, .12, 1.0, 8), 0x9c6a3c, [-2.4 + (i % 2) * .26, .22 + (i > 1 ? .22 : 0), 1.45], [0, 0, Math.PI / 2]));
+    if (s >= 3) p.push(P(C(.55, .6, 2.3, 14), 0xf0d9ac, [-3.75, 1.2, -.6]), P(K(.72, .8, 14), rc, [-3.75, 2.75, -.6]), P(S(.1, 8, 6), COL.gold, [-3.75, 3.2, -.6])); // tahıl kulesi
+    if (s >= 4) p.push(P(C(.55, .6, 2.3, 14), 0xf0d9ac, [3.75, 1.2, -.6]), P(K(.72, .8, 14), rc, [3.75, 2.75, -.6]), P(S(.1, 8, 6), COL.gold, [3.75, 3.2, -.6]), P(B(3.4, .07, .1), COL.gold, [0, h + .52, 1.27]));
     return M(p);
   },
   oduncu(lv) {
@@ -468,7 +485,7 @@ const BUILD = {
     return M(p);
   },
 };
-export const BUILD_SIZE = { kereste: 1.3, demirci: 1.3, tugla: 1.2, degirmen: 1.2, kumes: 1.2, cay: 1.4, meyve: 1.4, surlar: 1.3, talimhane: 1.3, gozcu: 1.1, kusatma: 1.3, vergid: 1.3, hamam: 1.3, kervansaray: 1.4, terzi: 1.2, postane: 1.2, arici: 1.3, bag: 1.6, kasap: 1.3, gozlem: 1.3, kedievi: 1.1, depo: 1.5, oduncu: 1.3, tasocagi: 1.4, balikci: 1.2, tarla: 1.8, pazar: 1.25, ahir: 1.6, suthane: 1.3, yardimci: 1.2, kule: .8, demir: 1.4, kisla: 1.6, okcu: 1.6, topcu: 1.5, akademi: 1.5, revir: 1.3, salon: 1.6, zindan: 1.2, firin: 1.3, iksir: 1.2, anit: 1.4, banka: 1.4, liman: 1.6, kmaden: 1.4 };
+export const BUILD_SIZE = { kereste: 1.3, demirci: 1.3, tugla: 1.2, degirmen: 1.2, kumes: 1.2, cay: 1.4, meyve: 1.4, surlar: 1.3, talimhane: 1.3, gozcu: 1.1, kusatma: 1.3, vergid: 1.3, hamam: 1.3, kervansaray: 1.4, terzi: 1.2, postane: 1.2, arici: 1.3, bag: 1.6, kasap: 1.3, gozlem: 1.3, kedievi: 1.1, depo: 2, oduncu: 1.3, tasocagi: 1.4, balikci: 1.2, tarla: 1.8, pazar: 1.25, ahir: 1.6, suthane: 1.3, yardimci: 1.2, kule: .8, demir: 1.4, kisla: 1.6, okcu: 1.6, topcu: 1.5, akademi: 1.5, revir: 1.3, salon: 1.6, zindan: 1.2, firin: 1.3, iksir: 1.2, anit: 1.4, banka: 1.4, liman: 1.6, kmaden: 1.4 };
 export const BUILD_ROT = { balikci: Math.PI, tarla: 0, ahir: 0 };
 
 // 2.5D: Flow'dan çizilmiş bina görselleri (seviye kademesine göre). Olmayan binalar 3D modelle kalır.
@@ -492,7 +509,23 @@ export function spriteMesh(t, lv) {
   m.rotation.y = Math.PI / 4; m.position.set(S.front * Math.SQRT1_2, 0, S.front * Math.SQRT1_2);
   const g = new THREE.Group(); g.add(m); return g;
 }
-export function buildingMesh(t, lv) { return BUILD[t](Math.max(1, Math.min(lv, t === 'depo' ? 5 : 3))); }
+export function buildingMesh(t, lv, castle = 1) {
+  if (t === 'kedievi') return BUILD.kedievi(lv); if (t === 'depo') return BUILD.depo(lv, castle >= 4);
+  const m = BUILD[t](Math.max(1, Math.min(lv, 3))), r = lv < 8 ? 0 : lv < 15 ? 1 : lv < 28 ? 2 : 3; if (r && !ALAN.has(t)) m.add(rutbe(t, r)); return m;
+}
+// v143: bina yükseldikçe önüne rütbe süsü: 8+ mavi bayrak ve çiçek, 15+ mor bayrak ve fener, 28+ altın
+const ALAN = new Set(['tarla', 'balikci', 'liman', 'kule', 'bag', 'cay', 'meyve']);
+function rutbe(t, r) {
+  const s = BUILD_SIZE[t] || 1.2, c = [0, 0x2f7fe0, 0x8a3fc8, 0xf2b52e][r], p = [];
+  for (const sx of [-1, 1]) {
+    p.push(P(C(.035, .045, 1.5, 6), r === 3 ? COL.gold : 0x7a4e2a, [sx * s * .95, .75, s * .95]), P(B(.3, .52, .03), c, [sx * s * .95 + .18, 1.2, s * .95]), P(K(.15, .14, 4), c, [sx * s * .95 + .18, .88, s * .95], [Math.PI, Math.PI / 4, 0], [1, 1, .15]), P(S(.07, 8, 6), COL.gold, [sx * s * .95, 1.54, s * .95]));
+    p.push(P(B(.5, .16, .22), 0x9a6236, [sx * s * .55, .08, s * 1.02])); for (let i = 0; i < 3; i++) p.push(P(S(.08, 6, 4), [0xff6f9f, 0xffd84a, 0xffffff][i], [sx * s * .55 - .16 + i * .16, .22, s * 1.02]));
+    if (r >= 2) p.push(P(B(.16, .22, .16), 0xffe08a, [sx * s * .95, .55, s * .95 + .12]), P(K(.14, .12, 4), 0x5a3a20, [sx * s * .95, .72, s * .95 + .12], [0, Math.PI / 4, 0]));
+  }
+  if (r >= 3) p.push(P(B(s * 1.9, .05, .08), COL.gold, [0, .03, s * 1.18]));
+  return M(p);
+}
+export const depoKutu = (castle) => castle >= 4 ? [4.1, 1.55] : null; // yarı genişlik, yarı derinlik
 
 // inşaat iskelesi (ilerleme ile yükselir)
 export function scaffold(size = 1.2) {
@@ -505,8 +538,36 @@ export function scaffold(size = 1.2) {
   return M(p);
 }
 
+// v143: 3. seviyeden sonra kale çağın renklerini giyer: dört köşe kuleli, sıcak taşlı, ışıklı pencereli; seviye arttıkça kat ve kule eklenir
+function kaleCag(level, Q) {
+  const W = Q.w[0], W2 = Q.w[1], T0 = Q.t, R0 = Q.r, G = COL.gold, kat = level < 6 ? 0 : level < 10 ? 1 : level < 15 ? 2 : 3, H = 1.75 + kat * .22, p = [];
+  const isik = (x, y, z, ry, w = .17, h = .34) => p.push(P(B(w + .09, h + .09, .05), T0, [x, y, z], [0, ry, 0]), P(B(w, h, .07), 0xffdf7a, [x, y, z], [0, ry, 0]));
+  const kule = (x, z, r, h, k = 1) => { p.push(P(C(r, r * 1.12, h, 14), W, [x, h / 2, z]), P(C(r * 1.2, r * 1.05, .16, 14), T0, [x, h + .06, z]), P(K(r * 1.38, 1.0 * k, 14), R0, [x, h + .14 + .5 * k, z]), P(T(r * 1.3, .035, 5, 18), G, [x, h + .16, z], [Math.PI / 2, 0, 0]), P(S(.08, 8, 6), G, [x, h + .2 + 1.0 * k, z]));
+    for (let i = 0; i < 3; i++) p.push(P(C(r * 1.09, r * 1.11, .05, 14), T0, [x, h * (.25 + i * .25), z])); const a = Math.atan2(x, z); isik(x + Math.sin(a) * r * 1.02, h * .66, z + Math.cos(a) * r * 1.02, a, .13, .28); };
+  p.push(P(C(1.75, 1.85, .22, 8), T0, [0, .11, 0]), P(C(1.6, 1.7, .1, 8), W2, [0, .27, 0]));
+  p.push(P(B(2.1, H, 2.1), W, [0, .3 + H / 2, 0])); // ana gövde
+  for (let y = .62; y < H; y += .42) p.push(P(B(2.13, .045, 2.13), T0, [0, y, 0]));
+  for (let i = 0; i < 5; i++) for (const [ax, sg] of [['x', 1], ['x', -1], ['z', 1], ['z', -1]]) { const u = -.84 + i * .42; p.push(P(B(ax === 'x' ? .24 : .2, .24, ax === 'x' ? .2 : .24), W2, ax === 'x' ? [u, H + .42, sg * .98] : [sg * .98, H + .42, u])); }
+  for (const [x, z] of [[1.08, 1.08], [-1.08, 1.08], [1.08, -1.08], [-1.08, -1.08]]) kule(x, z, .36, H + .55 + (z < 0 ? .3 : 0));
+  // orta kule: çağ ilerledikçe yükselir
+  const h2 = H + .95 + kat * .3; p.push(P(C(.72, .8, h2 - H + .4, 16), W2, [0, H + (h2 - H) / 2 + .1, 0]), P(C(.86, .76, .16, 16), T0, [0, h2 + .3, 0]), P(K(1.0, 1.25 + kat * .12, 16), R0, [0, h2 + 1.0 + kat * .06, 0]), P(T(.93, .05, 6, 22), G, [0, h2 + .4, 0], [Math.PI / 2, 0, 0]));
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; isik(Math.sin(a) * .77, H + .72, Math.cos(a) * .77, a, .14, .3); }
+  const tepe = h2 + 1.65 + kat * .12; p.push(P(S(.12, 10, 8), G, [0, tepe, 0]), P(C(.028, .028, .8, 6), 0x7a4e2a, [0, tepe + .4, 0]), P(B(.58, .34, .02), Q.f, [.3, tepe + .62, 0]), P(S(.05, 6, 4), G, [0, tepe + .82, 0]));
+  // kapı: kemer, demir kuşak, pati arması, merdiven
+  p.push(P(B(.98, 1.2, .12), T0, [0, .86, 1.07]), P(C(.49, .49, .12, 16, 1, false, 0, Math.PI), T0, [0, 1.46, 1.07], [Math.PI / 2, 0, Math.PI / 2]), P(B(.78, 1.08, .14), Q.d, [0, .84, 1.09]), P(C(.39, .39, .14, 16, 1, false, 0, Math.PI), Q.d, [0, 1.38, 1.09], [Math.PI / 2, 0, Math.PI / 2]), P(B(.8, .07, .16), Q.b, [0, .62, 1.1]), P(B(.8, .07, .16), Q.b, [0, 1.14, 1.1]), P(S(.05, 6, 4), G, [.14, .88, 1.18]));
+  for (let i = 0; i < 3; i++) p.push(P(B(1.2 - i * .1, .1, .22), W2, [0, .28 - i * .1, 1.28 + i * .2]));
+  p.push(P(C(.25, .25, .05, 18), G, [0, 1.98, 1.09], [Math.PI / 2, 0, 0]), P(S(.09, 8, 6), 0x8a3a14, [0, 1.95, 1.13], [0, 0, 0], [1.2, .9, .4])); for (const [x, y] of [[-.1, 2.05], [0, 2.09], [.1, 2.05]]) p.push(P(S(.04, 6, 4), 0x8a3a14, [x, y, 1.13], [0, 0, 0], [1, 1, .4]));
+  // sancaklar
+  for (const [x, z, ry] of [[.68, 1.09, 0], [-.68, 1.09, 0], [1.09, .5, Math.PI / 2], [1.09, -.4, Math.PI / 2]]) p.push(P(B(.32, .82, .03), R0, [x, H - .28, z], [0, ry, 0]), P(K(.165, .16, 4), R0, [x, H - .76, z], [Math.PI, Math.PI / 4 + ry, 0], ry ? [.12, 1, 1] : [1, 1, .12]), P(B(.38, .05, .06), G, [x, H + .14, z], [0, ry, 0]), P(C(.08, .08, .03, 10), G, [x + (ry ? .02 : 0), H - .2, z + (ry ? 0 : .02)], ry ? [0, 0, Math.PI / 2] : [Math.PI / 2, 0, 0]));
+  isik(1.07, 1.3, .05, Math.PI / 2);
+  if (kat >= 1) for (const sx of [-1, 1]) p.push(P(C(.05, .06, .8, 8), 0x5a3a20, [sx * .85, .5, 1.62]), P(S(.12, 8, 6), 0xffd25a, [sx * .85, .98, 1.62]), P(K(.12, .12, 6), G, [sx * .85, 1.12, 1.62]));
+  if (kat >= 2) for (const a of [Math.PI / 2, -Math.PI / 2, Math.PI]) kule(Math.sin(a) * 1.32, Math.cos(a) * 1.32, .26, H + 1.15, .8);
+  if (level >= 15) { p.push(P(C(.36, .32, .22, 10), G, [0, tepe - .12, 0])); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; p.push(P(K(.07, .24, 6), G, [Math.sin(a) * .32, tepe + .1, Math.cos(a) * .32])); } }
+  return M(p);
+}
 // kalenin ortasındaki kale binası (seviyeye göre karton / tahta / taş)
-export function keepMesh(level) {
+export function keepMesh(level, Q) {
+  if (level >= 3 && Q) return kaleCag(level, Q);
   const big = level, L = Math.max(1, Math.min(3, level));
   const wall = [0xd8b48a, 0xb27a45, 0xb9b4aa][L - 1], top = [0xc49a6c, 0x8a5a35, 0x8e909a][L - 1], rc = [0x3b6fd0, 0x2b4fa8, 0x1d3a80][L - 1];
   const p = [P(C(1.5, 1.6, .2, 16), top, [0, .1, 0]), P(C(1.15, 1.25, 1.8 + L * .35, 14), wall, [0, 1.0 + L * .17, 0])];

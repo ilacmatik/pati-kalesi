@@ -76,7 +76,7 @@ const ui = {
   panel(kind, arg) { panels?.open(kind, arg); },
   miniOyun(id) { miniOyun(id); },
   // patron gelince ordu komutu: topçular ya da herkes patrona
-  komut(on, ad) { const el = $('komut'); el.classList.toggle('hidden', !on); if (!on) el.dataset.ad = ''; if (on && ad && el.dataset.ad !== ad) { el.dataset.ad = ad; el.classList.remove('kucuk'); } if (on) { $('komut-ad').textContent = `🎯 ${ad} geldi! Emir ver:`; el.querySelectorAll('button').forEach((b) => b.classList.toggle('secili', (b.dataset.emir || '') === (game.emir || ''))); } },
+  komut(on, ad) { const el = $('komut'); el.classList.toggle('hidden', !on); if (!on) el.dataset.ad = ''; if (on && ad && el.dataset.ad !== ad) { el.dataset.ad = ad; el.classList.toggle('kucuk', !!game.kmt); if (game.kmt) ui.toast(`🎯 ${ad} geldi!`, 'Düşmana dokun ya da 🎯 ile emir ver', 'img/i-ordu.png'); } if (on) { $('komut-ad').textContent = `🎯 ${ad} geldi! Emir ver:`; el.querySelectorAll('button').forEach((b) => b.classList.toggle('secili', (b.dataset.emir || '') === (game.emir || ''))); } },
   // krallık kaydı (telefona + buluta). Oyun hiç baştan başlamaz.
   save() { saveWorld(); },
 };

@@ -1804,3 +1804,13 @@ body.avm-acik #hud.wos #hedef, body.avm-acik #hud.wos #btn-menu, body.avm-acik #
 .u2-simdi { min-height: 28px; align-items: center; }
 .tkp.bitti > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .takip > small, .takip > .btn { display: block; margin-top: 7px; }
 .takip > .btn.buyuk { width: 100%; }
+
+/* v143: savaş ekranı. Joystick küçülür ve saydamlaşır, savaşla ilgisiz düğmeler çekilir */
+.savasta .joy { transform: scale(.84); transform-origin: left bottom; } .savasta .joy.idle { opacity: .34; }
+.savasta #btn-carsi, .savasta #btn-proje, .savasta #gorev, .savasta .hud-zoom { display: none !important; }
+.kmt-kart { position: fixed; left: calc(env(safe-area-inset-left) + 8px); top: calc(env(safe-area-inset-top) + 152px); z-index: 34; display: flex; align-items: center; gap: 8px; width: 214px; padding: 6px; border-radius: 16px; background: linear-gradient(180deg, rgba(70,40,18,.95), rgba(40,22,10,.95)); border: 2px solid #f2c14e; color: #fff; pointer-events: auto; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+.kmt-kart.hidden, .panel-acik .kmt-kart { display: none; } .kmt-kart > img { width: 46px; height: 46px; border-radius: 12px; object-fit: cover; border: 2px solid #4ad0ff; flex: none; } .kmt-kart > img.yok { filter: grayscale(1); }
+.kk-ic { flex: 1; min-width: 0; } .kk-ic b { display: block; font-size: 13px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .kk-ic small { font-size: 11.5px; color: #ffe9b8; line-height: 1.15; display: block; }
+.kk-can { height: 7px; border-radius: 4px; background: #1c1008; margin: 3px 0; overflow: hidden; } .kk-can i { display: block; height: 100%; background: linear-gradient(#8fe06a, #4aa82e); }
+.kmt-kart button { font: inherit; width: 48px; height: 48px; flex: none; border: 0; border-radius: 12px; background: linear-gradient(#ffb03a, #e07a14); color: #fff; font-size: 19px; font-weight: 900; line-height: 1; } .kmt-kart button em { display: block; font-size: 10.5px; font-style: normal; margin-top: 2px; }
+.kmt-ders p { display: flex; gap: 9px; align-items: flex-start; text-align: left; margin: 7px 0; } .kmt-ders p > b { width: 24px; height: 24px; border-radius: 50%; background: #d9801e; color: #fff; display: grid; place-items: center; flex: none; font-size: 14px; }

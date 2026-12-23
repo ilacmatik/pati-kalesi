@@ -6,8 +6,8 @@ import { B, SLOTS, slotXZ, KEEP, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, R
 import { LV, castleName, castleImg, era } from './levels.js?v=142';
 import { ERAS } from './data.js?v=142';
 import { Economy, newWorld, fmtTime } from './economy.js?v=142';
-import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=142';
-import { LEVELS, GATE_HALF } from './world.js?v=142';
+import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, depoKutu, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=142';
+import { PAL, LEVELS, GATE_HALF } from './world.js?v=142';
 import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=142';
 import { savasSahne } from './savasSahne.js?v=113';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
@@ -141,7 +141,7 @@ export const Kingdom = {
     if (this.keepLv !== lv) {
       if (this.keep) { this.scene.remove(this.keep); }
       // v103: kale daha iri (iç model büyütülür, dış grup büyüme animasyonu için)
-      { const km = keepMesh(lv); km.scale.setScalar((this.eco?.w.castle || 1) >= 4 ? 1.55 : 1.3); this.keep = new THREE.Group(); this.keep.add(km); }
+      { const km = keepMesh(lv, PAL[era]); km.scale.setScalar((this.eco?.w.castle || 1) >= 4 ? 1.55 : 1.3); this.keep = new THREE.Group(); this.keep.add(km); }
       this.keep.position.set(KEEP.x, 0, KEEP.z); this.keep.rotation.y = Math.PI / 4; this.scene.add(this.keep);
       if (!this.keepGround) { this.keepGround = groundPatch('suthane', 1.7); this.keepGround.position.set(KEEP.x, 0, KEEP.z); this.scene.add(this.keepGround); }
       if (!this._keepCol) { this._keepCol = { x: KEEP.x, z: KEEP.z, r: 2.2 }; this.world.colliders.push(this._keepCol); }
@@ -194,13 +194,13 @@ export const Kingdom = {
       if (b.lv < 1) { const sc = scaffold(.8); g.add(sc); r.scaf = sc; if (!instant) { sc.scale.set(1, .01, 1); this.grow(sc); } }
     } else {
       if (b.lv >= 1) {
-        const m = (spr && spriteMesh(t, b.lv)) || buildingMesh(t, b.lv); g.add(m); r.mesh = m;
+        const m = (spr && spriteMesh(t, b.lv)) || buildingMesh(t, b.lv, this.eco.w.castle); g.add(m); r.mesh = m;
         if (!spr && !['kedievi', 'kule', 'tarla', 'liman', 'balikci'].includes(t)) this.tabelaEkle(m, t);
         if (!instant) { m.scale.set(1, .01, 1); this.grow(m, .05); }
       }
       if (b.until) { const sc = scaffold(BUILD_SIZE[t] || 1.2); g.add(sc); r.scaf = sc; if (!instant) { sc.scale.set(1, .01, 1); this.grow(sc); } }
       if (t === 'tarla' && b.lv >= 1) { r.crop = null; }
-      if (!r.col && t !== 'tarla') { r.col = { x, z, r: (BUILD_SIZE[t] || 1) * .95 }; this.world.colliders.push(r.col); }
+      if (!r.col && t !== 'tarla') { const dk = t === 'depo' && depoKutu(this.eco.w.castle); r.col = dk ? { x, z, r: 9, box: [x - dk[0], z - dk[1], x + dk[0], z + dk[1] - .3] } : { x, z, r: (BUILD_SIZE[t] || 1) * .95 }; this.world.colliders.push(r.col); }
     }
     if (!instant) { this.dust(V(x, .3, z), 14, .7); this.rings.spawn(V(x, 0, z), 0xffe27a, 2.4, .5); }
     this._lvDirty = true;
@@ -593,15 +593,17 @@ export const Kingdom = {
     }
     this.ui.panel?.('bina', id);
   },
-  tap(x, y) {
+  tap(x, y, joy) {
     const v = new THREE.Vector2(x / this.W * 2 - 1, -(y / this.H) * 2 + 1);
     this.ray.setFromCamera(v, this.camera);
     const p = this.ray.ray.intersectPlane(this.groundPlane, V()); if (!p) return;
+    if (this.savasDokun(x, y, p, joy)) return;
+    if (joy) return;
     if (this.placing) return this.placeTap(p);
     let best = null, bd = 1e9;
     for (const b of this.eco.w.bld) {
       const r = this.bm.get(b.id); if (!r) continue;
-      const d = Math.hypot(p.x - r.pos.x, p.z - r.pos.z) - ((BUILD_SIZE[b.t] || 1) + .6);
+      const dk = b.t === 'depo' && depoKutu(this.eco.w.castle), d = dk ? Math.max(Math.abs(p.x - r.pos.x) - dk[0], Math.abs(p.z - r.pos.z) - dk[1]) - .4 : Math.hypot(p.x - r.pos.x, p.z - r.pos.z) - ((BUILD_SIZE[b.t] || 1) + .6);
       if (d < 0 && d < bd) { bd = d; best = b; }
     }
     if (Math.hypot(p.x - KEEP.x, p.z - KEEP.z) < 2.2) return this.ui.panel?.('kale');
@@ -842,7 +844,7 @@ export const Kingdom = {
     m.raider = true; m.thief = 'in'; m.state = 'thief'; m.inside = false; m.depoPos = dp;
     m.home = V(m.pos.x, 0, m.pos.z); m.route = [V(dp.x + rnd(-.8, .8), 0, dp.z + 1.6)]; m.ri = 0;
     if (m.st.dig) { m.hidden = true; m.pos.y = -.5 * m.s0; }
-    if (m.st.fly) m.pos.y = 1.5;
+    if (m.st.fly) { m.pos.y = 2.2; this.ucusYolu(m, dp); m.home = V(m.pos.x, 0, m.pos.z); }
   },
   // kapı tuzakları: yağ kazanı ara ara kapı önüne döker
   updateTraps(dt) {
@@ -872,10 +874,10 @@ export const Kingdom = {
   thiefStep(m, dt) {
     const tgt = m.route[m.ri];
     if (!tgt) return;
-    const dx = tgt.x - m.pos.x, dz = tgt.z - m.pos.z, d = Math.hypot(dx, dz) || 1, sp = m.st.speed * (m.thief === 'out' ? 1.25 : 1.1);
+    const dx = tgt.x - m.pos.x, dz = tgt.z - m.pos.z, d = Math.hypot(dx, dz) || 1, sp = m.st.speed * (m.st.fly ? (m.thief === 'out' ? .95 : m.ri > 0 && m.ri < (m.turSon || 0) ? .72 : 1) : m.thief === 'out' ? 1.15 : 1.1);
     let vx = dx / d * sp, vz = dz / d * sp;
     const atDepo = m.thief === 'in' && m.ri === m.route.length - 1 && m.depoPos && Math.hypot(m.pos.x - m.depoPos.x, m.pos.z - m.depoPos.z) < 2.6;
-    if (d < .5 || atDepo) {
+    if (d < (m.st.fly && m.ri < (m.turSon || 0) ? 1.2 : .5) || atDepo) {
       m.ri = atDepo ? m.route.length : m.ri + 1;
       if (m.thief === 'in' && m.ri >= m.route.length) {
         const got = this.eco.steal(m.raider ? .02 : .05);
@@ -914,7 +916,7 @@ export const Kingdom = {
       this.sfx.unlock();
       this.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now() });
       if (this.ptrs.size === 1 && !this.joy && inJoyZone(e.clientX, e.clientY)) {
-        const c = center(); this.joy = { id: e.pointerId, bx: c.x, by: c.y };
+        const c = center(); this.joy = { id: e.pointerId, bx: c.x, by: c.y, t: performance.now(), x: e.clientX, y: e.clientY, yol: 0 };
         joyEl.classList.remove('idle'); knob.style.transform = '';
         return;
       }
@@ -930,6 +932,7 @@ export const Kingdom = {
       const j = this.joy;
       if (j && e.pointerId === j.id) {
         let dx = e.clientX - j.bx, dy = e.clientY - j.by; const l = Math.hypot(dx, dy);
+        j.yol = Math.max(j.yol, Math.hypot(e.clientX - j.x, e.clientY - j.y));
         const ll = Math.hypot(dx, dy), s = ll > R ? R / ll : 1;
         knob.style.transform = `translate(${dx * s}px,${dy * s}px)`;
         const m = Math.min(1, ll / R); this.input.x = ll > 4 ? dx / ll * m : 0; this.input.y = ll > 4 ? dy / ll * m : 0;
@@ -948,7 +951,7 @@ export const Kingdom = {
     };
     const up = (e) => {
       const p = this.ptrs.get(e.pointerId); this.ptrs.delete(e.pointerId);
-      if (this.joy && e.pointerId === this.joy.id) { this.joy = null; this.input.x = this.input.y = 0; joyEl.classList.add('idle'); knob.style.transform = ''; home(); return; }
+      if (this.joy && e.pointerId === this.joy.id) { const j = this.joy; if (j.yol < 8 && performance.now() - j.t < 260 && e.type === 'pointerup' && this.raid?.state === 'raid' && !this.paused) this.tap(j.x, j.y, true); this.joy = null; this.input.x = this.input.y = 0; joyEl.classList.add('idle'); knob.style.transform = ''; home(); return; }
       if (this.pinch && this.ptrs.size < 2) { this.pinch = null; this.pan = null; return; }
       if (this.pan && e.pointerId === this.pan.id) {
         if (!this.pan.moved && p && performance.now() - p.t < 450 && e.type === 'pointerup' && !this.paused) this.tap(p.x, p.y);

@@ -3,7 +3,7 @@
 const SURUM = 'pk-v142b';
 const DOSYALAR = [
   './', 'index.html', 'css/style.css', 'lib/three.module.min.js',
-  'src/main.js', 'src/save.js', 'src/cloud.js', 'src/firebase-config.js', 'src/game.js', 'src/world.js', 'src/models.js', 'src/fx.js', 'src/efekt.js', 'src/savasSahne.js', 'src/carsi.js', 'src/denge.js', 'src/avm.js', 'src/audio.js', 'src/data.js', 'src/economy.js', 'src/kingdom.js', 'src/buildings3d.js', 'src/panels.js', 'src/gather.js', 'src/army.js', 'src/visitors.js', 'src/extras.js', 'src/levels.js', 'src/patrol.js', 'src/yenilik.js', 'src/sahne.js', 'src/ekonomi2.js', 'src/savas2.js', 'src/kilavuz.js', 'src/sezon.js', 'src/binalar2.js',
+  'src/main.js', 'src/save.js', 'src/cloud.js', 'src/firebase-config.js', 'src/game.js', 'src/world.js', 'src/models.js', 'src/fx.js', 'src/efekt.js', 'src/savasSahne.js', 'src/carsi.js', 'src/denge.js', 'src/komutan.js', 'src/avm.js', 'src/audio.js', 'src/data.js', 'src/economy.js', 'src/kingdom.js', 'src/buildings3d.js', 'src/panels.js', 'src/gather.js', 'src/army.js', 'src/visitors.js', 'src/extras.js', 'src/levels.js', 'src/patrol.js', 'src/yenilik.js', 'src/sahne.js', 'src/ekonomi2.js', 'src/savas2.js', 'src/kilavuz.js', 'src/sezon.js', 'src/binalar2.js',
   'img/cim.jpg', 'img/toprak.jpg', 'img/konserve.png', 'img/kilcik.png', 'img/yumak.png', 'img/logo.png', 'img/menu.jpg', 'img/yukleme.jpg',
   'img/panel.png', 'img/pati.png', 'img/zafer.jpg', 'img/yenilgi.jpg', 'img/kale-karton.jpg', 'img/kale-tahta.jpg', 'img/kale-tas.jpg',
   'img/portre-mutlu.jpg', 'img/portre-saskin.jpg', 'img/portre-kararli.jpg', 'img/portre-uzgun.jpg', 'img/gunluk.jpg', 'img/yeni-alan.jpg',

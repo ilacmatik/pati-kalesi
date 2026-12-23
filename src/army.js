@@ -63,7 +63,8 @@ export const Army = {
       const rp = Math.max(1, Math.round(rep));
       this.soldiers.push(Object.assign(rig, { k, st, rep: rp, hp: st.hp * rp, maxHp: st.hp * rp, pos: rig.root.position, post, gate: g, route: [V(g.cx - g.nx * 1.5 + g.tx * off * .8, 0, g.cz - g.nz * 1.5 + g.tz * off * .8), V(g.cx + g.tx * off * .5, 0, g.cz + g.tz * off * .5), post], ri: 0, cd: rnd(0, .5), yaw: 0, atk: 0, dead: false, hpEl: null, bekle: i * .09 }));
     });
-    this.ui.banner('Ordu savaşa çıktı!', `${total} asker kapılarda`);
+    this.komutanCikar(sidesCount);
+    this.ui.banner('Ordu savaşa çıktı!', this.kmt ? `${total} asker ve ${this.kmt.U.ad}` : `${total} asker kapılarda`);
   },
   // duvarın içinden geçmesinler: kapıdan geç ya da surun köşesinden dolan
   segHitsBox(a, b, F) {
@@ -92,12 +93,16 @@ export const Army = {
   },
   homeOf(k) { const b = this.eco.done(this.eco.unitHome(k))[0]; if (!b) return V(1.2, 0, -1.2); const p = this.slotPos(b); return V(p.x + rnd(-.8, .8), 0, p.z + 1.6); },
   recallSoldiers(instant) {
-    for (const s of this.soldiers || []) { if (instant || s.dead) { this.scene.remove(s.root); s.hpEl?.remove(); } else if (!s.back) { s.back = true; s.route = this.routeTo(s.pos, this.homeOf(s.k), s.gate); s.ri = 0; } }
-    if (instant) this.soldiers = [];
-    this.emir = null; this.ui.komut?.(false);
+    for (const s of this.soldiers || []) { if (instant || s.dead) { this.scene.remove(s.root); s.hpEl?.remove(); } else if (s.kmt && !s.back) { s.back = true; s.route = this.routeTo(s.pos, V(1.2, 0, 2), s.gate); s.ri = 0; } else if (!s.back) { s.back = true; s.route = this.routeTo(s.pos, this.homeOf(s.k), s.gate); s.ri = 0; } }
+    if (instant) { this.soldiers = []; this.kmt = null; }
+    this.emirH = null; this.emir = null; this.ui.komut?.(false);
   },
   soldierHurt(s, dmg) {
     s.hp -= dmg; s.flash = .1;
+    if (s.kmt) { // komutan ölmez: ağır yaralanınca kaleye çekilir
+      if (!s.back && s.hp < s.maxHp * .15) { s.back = true; s.ri = 0; s.hp = Math.max(1, s.hp); s.route = this.routeTo(s.pos, V(1.2, 0, 2), s.gate); this.emirH = null; this.ui.toast(`${s.U.ad} yaralandı`, 'Kaleye çekiliyor, askerler kapıya dönüyor', 'img/i-kahraman.png'); }
+      if (s.hp <= 0) s.hp = 1; return;
+    }
     // ağır yaralı asker ölmeden önce kaleye çekilir: ordu tek baskında erimesin
     if (!s.back && s.hp > 0 && s.hp < s.maxHp * .3) {
       const e = this.eco, rv = e.done('revir')[0], room = rv ? e.revirCap - e.armyCount(e.wounded) : 0;
@@ -119,7 +124,7 @@ export const Army = {
     m.slowF = 1;
     if (!this.soldiers?.length) return false;
     let best = null, bd = 1e9;
-    for (const s of this.soldiers) { if (s.dead || s.back) continue; const d = Math.hypot(s.pos.x - m.pos.x, s.pos.z - m.pos.z) - (UNITS[s.k].tank ? -.6 : 0); if (d < bd) { bd = d; best = s; } }
+    for (const s of this.soldiers) { if (s.dead || s.back) continue; const d = Math.hypot(s.pos.x - m.pos.x, s.pos.z - m.pos.z) - ((s.U || UNITS[s.k]).tank ? -.6 : 0); if (d < bd) { bd = d; best = s; } }
     if (!best || bd > 1.0 + m.r) return false;
     if (m.boss) { const dx = best.pos.x - m.pos.x, dz = best.pos.z - m.pos.z, d = Math.hypot(dx, dz) || 1; if (d < m.r + .5) { best.pos.x += dx / d * (m.r + .5 - d); best.pos.z += dz / d * (m.r + .5 - d); } }
     m.yaw = angDamp(m.yaw, Math.atan2(best.pos.x - m.pos.x, best.pos.z - m.pos.z), 10, dt); m.root.rotation.y = m.yaw;
@@ -135,23 +140,33 @@ export const Army = {
   },
   updateSoldiers(dt) {
     if (!dt || !this.soldiers?.length) return;
+    this.savasPlani(dt); const E = this.emirH;
     for (const s of this.soldiers) {
       if (s.dead) continue;
-      const U = UNITS[s.k];
+      const U = s.U || UNITS[s.k];
       let target = null, td = 1e9;
       const melee = U.range < 2 || s.k === 'topcu';
       const bz = this.bossM && !this.bossM.dead ? this.bossM : null;
-      const ucan = this.emir === 'ucan' && !s.back && !s.toRevir && U.range >= 2 ? this.mice.filter((m) => !m.dead && m.st.fly).sort((a, b) => Math.hypot(a.pos.x - s.pos.x, a.pos.z - s.pos.z) - Math.hypot(b.pos.x - s.pos.x, b.pos.z - s.pos.z))[0] : null;
+      const birlikte = E && !s.back && s.ri >= s.route.length && (s.kmt || s.birlik != null);
+      if (s.av) { target = s.av; td = Math.hypot(target.pos.x - s.pos.x, target.pos.z - s.pos.z); if (!this.canHit(target, melee, U.digger ? 'kazmaci' : '')) td += 50; }
+      else if (birlikte) {
+        if (s.kmt) { if (E.m && this.canHit(E.m, melee, 'kazmaci')) { target = E.m; td = Math.hypot(E.m.pos.x - s.pos.x, E.m.pos.z - s.pos.z); } }
+        else for (const m of this.mice) { if (!this.canHit(m, melee, U.digger ? 'kazmaci' : '')) continue; let d = Math.hypot(m.pos.x - s.pos.x, m.pos.z - s.pos.z); const kd = Math.hypot(m.pos.x - this.kmt.pos.x, m.pos.z - this.kmt.pos.z); if (kd > U.range + 4.5) continue; if (m === E.m) d *= .6; if (d < td) { td = d; target = m; } }
+        if (target) td = Math.hypot(target.pos.x - s.pos.x, target.pos.z - s.pos.z);
+      }
+      const ucan = !target && !birlikte && this.emir === 'ucan' && !s.back && !s.toRevir && U.range >= 2 ? this.mice.filter((m) => !m.dead && m.st.fly).sort((a, b) => Math.hypot(a.pos.x - s.pos.x, a.pos.z - s.pos.z) - Math.hypot(b.pos.x - s.pos.x, b.pos.z - s.pos.z))[0] : null;
       if (ucan) { target = ucan; td = Math.hypot(ucan.pos.x - s.pos.x, ucan.pos.z - s.pos.z) * .6; }
-      else if (!s.back && bz && (this.emir === 'hepsi' || (this.emir === 'topcu' && s.k === 'topcu'))) { target = bz; td = Math.hypot(bz.pos.x - s.pos.x, bz.pos.z - s.pos.z); }
-      else if (!s.toRevir) for (const m of this.mice) { if (s.back && Math.hypot(m.pos.x - s.pos.x, m.pos.z - s.pos.z) > U.range + 1.5) continue; if (!this.canHit(m, melee, U.digger ? 'kazmaci' : '')) continue; const d = Math.hypot(m.pos.x - s.post.x, m.pos.z - s.post.z); const ds = Math.hypot(m.pos.x - s.pos.x, m.pos.z - s.pos.z), sky = m.st.fly && !melee ? ds * .6 : ds; if ((d < 9 || (m.st.fly && !melee && ds < U.range + 8)) && sky < td) { td = sky; target = m; } }
+      else if (!target && !birlikte && !s.back && bz && (this.emir === 'hepsi' || (this.emir === 'topcu' && s.k === 'topcu'))) { target = bz; td = Math.hypot(bz.pos.x - s.pos.x, bz.pos.z - s.pos.z); }
+      else if (!target && !birlikte && !s.toRevir) for (const m of this.mice) { if (s.back && Math.hypot(m.pos.x - s.pos.x, m.pos.z - s.pos.z) > U.range + 1.5) continue; if (!this.canHit(m, melee, U.digger ? 'kazmaci' : '')) continue; const d = Math.hypot(m.pos.x - s.post.x, m.pos.z - s.post.z); const ds = Math.hypot(m.pos.x - s.pos.x, m.pos.z - s.pos.z), sky = m.st.fly && !melee ? ds * .6 : ds; if ((d < 9 || (m.st.fly && !melee && ds < U.range + 8)) && sky < td) { td = sky; target = m; } }
       let goal = null, sp = 0;
       if (s.bekle > 0) { s.bekle -= dt; this.animCat(s, dt, 0); continue; }
       if (s.ri < s.route.length) { goal = s.route[s.ri]; if (Math.hypot(goal.x - s.pos.x, goal.z - s.pos.z) < .4) { s.ri++; if (s.back && s.ri >= s.route.length) { if (s.toRevir) { let n = 0; for (let i = 0; i < s.rep; i++) if (this.eco.army[s.k] > 0 && this.eco.armyCount(this.eco.wounded) < this.eco.revirCap) { this.eco.army[s.k]--; this.eco.wounded[s.k]++; n++; } if (n < s.rep) this._revirDolu = Date.now(); } s.dead = true; this.scene.remove(s.root); s.hpEl?.remove(); continue; } } }
-      else if (target && !s.back && td > U.range * .9 + target.r) goal = target.pos;
-      else if (!target && Math.hypot(s.post.x - s.pos.x, s.post.z - s.pos.z) > .4) goal = s.post;
+      else if (s.av && td > U.range * .9 + target.r) goal = this.yoldan(s, this.kesmeNoktasi(s.av));
+      else if (birlikte && !target) { const q = s.kmt ? (E.m ? E.m.pos : E.p) : this.birlikYeri(s); if (Math.hypot(q.x - s.pos.x, q.z - s.pos.z) > (s.kmt ? .4 : .5)) goal = this.yoldan(s, q); }
+      else if (target && !s.back && td > U.range * .9 + target.r) goal = this.yoldan(s, target.pos);
+      else if (!target && Math.hypot(s.post.x - s.pos.x, s.post.z - s.pos.z) > .4) goal = this.yoldan(s, s.post);
       if (goal) {
-        const dx = goal.x - s.pos.x, dz = goal.z - s.pos.z, d = Math.hypot(dx, dz) || 1; sp = Math.min(U.speed, d / dt);
+        const dx = goal.x - s.pos.x, dz = goal.z - s.pos.z, d = Math.hypot(dx, dz) || 1; sp = Math.min(U.speed * (s.kmt && birlikte ? .8 : s.av ? 1.5 : birlikte && !s.kmt ? 1.35 : 1), d / dt);
         s.pos.x += dx / d * sp * dt; s.pos.z += dz / d * sp * dt; s.yaw = angDamp(s.yaw, Math.atan2(dx, dz), 10, dt);
       }
       // askerler birbirinin içine girmesin
@@ -159,6 +174,7 @@ export const Army = {
       if (!kapida) for (const o of this.soldiers) { if (o === s || o.dead || o.bekle > 0) continue; const ox = s.pos.x - o.pos.x, oz = s.pos.z - o.pos.z, od = Math.hypot(ox, oz); if (od < .55 && od > 1e-4) { s.pos.x += ox / od * (.55 - od) * .5; s.pos.z += oz / od * (.55 - od) * .5; } }
       s.cd -= dt;
       if (target && td <= U.range + target.r) {
+        if (target.thief && !target.boss) target.tutT = this.time + .35; // yakalanan hırsız yavaşlar
         if (!goal) s.yaw = angDamp(s.yaw, Math.atan2(target.pos.x - s.pos.x, target.pos.z - s.pos.z), 14, dt);
         if (s.cd <= 0) {
           s.cd = U.cd * rnd(.9, 1.1); s.atk = .3;
@@ -169,6 +185,7 @@ export const Army = {
       s.atk = Math.max(0, s.atk - dt);
       const a = s.arms[0];
       a.rotation.x = s.atk > 0 ? (U.range > 2 ? -1.5 : -1.6 + (1 - s.atk / .3) * 2.2) : angDamp(a.rotation.x, -.5, 8, dt);
+      if (s.sword) s.sword.rotation.x = s.atk > 0 ? 0 : -1.4;
       s.root.rotation.y = s.yaw;
       this.animCat(s, dt, sp / U.speed);
       s.flash = Math.max(0, (s.flash || 0) - dt);
@@ -190,7 +207,7 @@ export const Army = {
     if (topcu) mesh0.scale.setScalar(2.2);
     const from = V(s.pos.x, 1.0, s.pos.z), to = V(m.pos.x, .4, m.pos.z), d = from.distanceTo(to);
     mesh0.position.copy(from); this.scene.add(mesh0);
-    this.arrows.push({ mesh: mesh0, from, to, t: 0, dur: topcu ? .9 : Math.max(.15, d / 18), h: topcu ? 2.5 + d * .15 : .4 + d * .05, dmg, target: m, splash: UNITS[s.k].splash, k: s.k });
+    this.arrows.push({ mesh: mesh0, from, to, t: 0, dur: topcu ? .9 : Math.max(.15, d / 18), h: topcu ? 2.5 + d * .15 : .4 + d * .05, dmg, target: m, splash: UNITS[s.k]?.splash, k: s.k });
     this.sfx.play(topcu ? 'throw' : 'swing', .08);
   },
   updateArrows(dt) {
