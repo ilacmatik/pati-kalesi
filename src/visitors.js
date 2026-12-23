@@ -105,7 +105,7 @@ export const Visitors = {
     }
     if (!arrived) return;
     if (g.state === 'in') { g.state = 'talk'; for (const m of g.members) { m.yaw = Math.atan2(this.king.pos.x - m.pos.x, this.king.pos.z - m.pos.z); m.root.rotation.y = m.yaw; } this.visitTalk(g); }
-    else if (g.state === 'out') { for (const m of g.members) this.scene.remove(m.root); g.gone = true; this.visitBusy = false; }
+    else if (g.state === 'out') { for (const m of g.members) this.sil(m.root); g.gone = true; this.visitBusy = false; }
   },
   visitLeave(g) {
     g.state = 'out';
@@ -117,7 +117,7 @@ export const Visitors = {
       const n = e.taxAmount();
       this.ui.modal({ title: 'Vergi zamanı!', img: VISITOR.vergi.sahne, text: `Gelir Uzmanı kedi krallığın hesaplarını inceledi. Bu dönemin vergisi ${n} konserve. Vergisini zamanında ödeyen krallığa teşvik var: 10 dakika boyunca tüm üretim %10 hızlı!`,
         btn: `Öde (${n} konserve)`, onBtn: () => { const p = e.payTax(Date.now()); this.sfx.play('pay'); this.floaters.spawn(`-${p} konserve`, V(this.king.pos.x, 1.8, this.king.pos.z), 'crit', { life: 1.4 }); this.ui.banner('Vergi ödendi', 'Teşvik: 10 dk üretim +%10'); this.hud(true); this.visitLeave(g); this.ui.save?.(); },
-        btn2: 'İtiraz et 😼', onBtn2: () => { const p = Math.min(e.res.konserve, Math.round(e.taxAmount() * 1.5)); e.res.konserve -= p; this.sfx.play('lose'); this.ui.banner('İtiraz reddedildi!', `Gecikme cezasıyla ${p} konserve alındı`); this.hud(true); this.visitLeave(g); this.ui.save?.(); } });
+        btn2: 'İtiraz et 😼', onBtn2: () => { const p = Math.min(e.res.konserve, Math.round(e.taxAmount() * 1.5)); e.res.konserve -= p; e.yaz('konserve', p, 'Ceza'); this.sfx.play('lose'); this.ui.banner('İtiraz reddedildi!', `Gecikme cezasıyla ${p} konserve alındı`); this.hud(true); this.visitLeave(g); this.ui.save?.(); } });
     } else if (g.kind === 'posta') {
       const L = e.newLetter(Date.now()), list = Object.entries(L.items).map(([k, n]) => `${n} ${RES[k].ad.toLowerCase()}`).join(', ');
       this.ui.modal({ title: 'Kraliyet mektubu!', img: VISITOR.posta.sahne, text: `Komşu krallığın sarayı acil sipariş veriyor: ${list}. 2 saatin var! Ödül: ${L.r.konserve} konserve, 2 altın anahtar, 4 kahraman parçası ve 1 saatlik hızlandırma. Sipariş panosunda en üstte durur.`,
@@ -127,7 +127,7 @@ export const Visitors = {
       const tip = 50 * Math.max(1, e.w.castle);
       this.sfx.play('happy');
       this.ui.modal({ title: 'Gezgin Ozan Mırnav', img: VISITOR.ozan.sahne, text: `Ozan bağlamasını akort etti: "Krallığın şanına bir türkü çalayım mı?" Bahşiş verirsen türkü bütün krallığa yayılır: işçiler 10 dakika boyunca %25 daha hızlı çalışır!`,
-        btn: `Bahşiş ver (${tip} konserve)`, onBtn: () => { if (e.res.konserve < tip) { this.ui.toast('Konserve yetmiyor'); this.visitLeave(g); return; } e.res.konserve -= tip; (e.w.buffs ??= {}).ozan = Date.now() + 10 * 60e3; this.sfx.play('win'); this.ui.toast('Türkü başladı! 🎶', '10 dakika boyunca üretim +%25', VISITOR.ozan.img); this.hud(true); this.visitLeave(g); this.ui.save?.(); },
+        btn: `Bahşiş ver (${tip} konserve)`, onBtn: () => { if (e.res.konserve < tip) { this.ui.toast('Konserve yetmiyor'); this.visitLeave(g); return; } e.res.konserve -= tip; e.yaz('konserve', tip, 'Ozana bahşiş'); (e.w.buffs ??= {}).ozan = Date.now() + 10 * 60e3; this.sfx.play('win'); this.ui.toast('Türkü başladı! 🎶', '10 dakika boyunca üretim +%25', VISITOR.ozan.img); this.hud(true); this.visitLeave(g); this.ui.save?.(); },
         btn2: 'Teşekkürler', onBtn2: () => this.visitLeave(g) });
     } else {
       const n = e.fineAmount();

@@ -73,7 +73,7 @@ export const Kingdom = {
     const now = Date.now();
     for (const [, r] of this.bm) this.dropRec(r);
     this.bm.clear();
-    for (const h of this.helpers) this.scene.remove(h.root); this.helpers = [];
+    for (const h of this.helpers) this.sil(h.root); this.helpers = [];
     this.eco = new Economy(data && data.v ? data : newWorld(now), now);
     this.eco.tick(now, true);
     this.eco.events.length = 0;
@@ -104,7 +104,7 @@ export const Kingdom = {
     const ei = ERAS.indexOf(era(lv));
     if (this._eraI === ei && this._eraF === this.world.level) return;
     this._eraI = ei; this._eraF = this.world.level;
-    if (this.decor) this.scene.remove(this.decor);
+    if (this.decor) this.sil(this.decor);
     const P = M.P, parts = [], F = this.world.F, col = [0xc49a6c, 0xc4322c, 0x3b5fae, 0x2f7a3a, 0x7b3fb0, 0xf2c14e, 0x7fe3ff, 0xffe27a, 0x8fd0ff, 0xd94a2a, 0xfff3c2][ei] ?? 0xf2c14e;
     if (ei >= 1) {
       const pts = [[F.x0, F.z0], [F.x1, F.z0], [F.x0, F.z1], [F.x1, F.z1]];
@@ -139,7 +139,7 @@ export const Kingdom = {
         if (this.bm?.size) { for (const r of this.bm.values()) this.dropRec(r); this.bm.clear(); setTimeout(() => this.syncKingdom?.(true), 0); }
         this.susKur?.(true); } }
     if (this.keepLv !== lv) {
-      if (this.keep) { this.scene.remove(this.keep); }
+      if (this.keep) { this.sil(this.keep); }
       // v103: kale daha iri (iç model büyütülür, dış grup büyüme animasyonu için)
       { const km = keepMesh(lv, PAL[era]); km.scale.setScalar((this.eco?.w.castle || 1) >= 4 ? 1.55 : 1.3); this.keep = new THREE.Group(); this.keep.add(km); }
       this.keep.position.set(KEEP.x, 0, KEEP.z); this.keep.rotation.y = Math.PI / 4; this.scene.add(this.keep);
@@ -184,7 +184,7 @@ export const Kingdom = {
   buildRec(r, b, instant) {
     const { x, z } = this.slotPos(b), t = b.t;
     r.pos = V(x, 0, z); r.lv = b.lv; r.site = !!b.until;
-    if (r.group) this.scene.remove(r.group);
+    if (r.group) this.sil(r.group);
     const g = r.group = new THREE.Group(); g.position.set(x, 0, z); this.scene.add(g);
     const spr = b.lv >= 1 && SPRITES[t];
     if (!spr) g.add(groundPatch(t, BUILD_SIZE[t] || 1.2));
@@ -262,11 +262,11 @@ export const Kingdom = {
     this._fullSet = full;
   },
   dropRec(r) {
-    if (r.group) this.scene.remove(r.group);
+    if (r.group) this.sil(r.group);
     this._lvDirty = true;
-    for (const w of r.workers) this.scene.remove(w.root);
-    for (const c of r.cows) this.scene.remove(c);
-    if (r.cart) this.scene.remove(r.cart);
+    for (const w of r.workers) this.sil(w.root);
+    for (const c of r.cows) this.sil(c);
+    if (r.cart) this.sil(r.cart);
     if (r.badge) r.badge.remove();
     if (r.col) { const i = this.world.colliders.indexOf(r.col); if (i >= 0) this.world.colliders.splice(i, 1); }
   },
@@ -327,7 +327,7 @@ export const Kingdom = {
         rig.phase = rnd(0, 6); this.scene.add(rig.root); r.workers.push(rig);
         rig.root.scale.setScalar(.01); this.grow(rig.root, 0, .4);
       }
-      while (r.workers.length > want) this.scene.remove(r.workers.pop().root);
+      while (r.workers.length > want) this.sil(r.workers.pop().root);
       const full = eco.stock(b) >= eco.bufCap(b) - .01 && eco.bufCap(b) > 0;
       for (const w of r.workers) this.workerAI(w, b, r, dt, !full);
       // ahırda inekler
@@ -339,7 +339,7 @@ export const Kingdom = {
             for (const o of this.bm.values()) { if (o === r || !o.pos) continue; sk = Math.min(sk, Math.hypot(o.pos.x - x, o.pos.z - z) - 1.7 * (BUILD_SIZE[o.t] || 1)); }
             if (sk > enS + .05) { enS = sk; en = { x, z }; } }
           r.mera = en || { x: r.pos.x + 3, z: r.pos.z + 2.2 }; for (const c of r.cows) { c.userData.mera = r.mera; c.userData.t = 0; } }
-        while (r.cows.length > cows) this.scene.remove(r.cows.pop());
+        while (r.cows.length > cows) this.sil(r.cows.pop());
         while (r.cows.length < cows) { const c = buildCow(), i = r.cows.length, aa = i * 2.1; c.position.set(r.mera.x + Math.cos(aa) * 1.2, 0, r.mera.z + Math.sin(aa) * .9); c.rotation.y = rnd(-1, 1); c.userData.ph = rnd(0, 6); this.scene.add(c); r.cows.push(c); }
         // v100: inekler ahırın önündeki çayırda ayrı ayrı dolaşıp otlar
         for (const c of r.cows) { const u = c.userData, M0 = (u.mera ??= { x: r.pos.x + 3, z: r.pos.z + 2.2 });
@@ -616,7 +616,7 @@ export const Kingdom = {
   // ======================================================== yardımcı kediler (kılçık toplar)
   updateHelpers(dt) {
     const y = this.eco.done('yardimci')[0], want = y && !y.until ? Math.min(this.eco.w.castle >= 8 ? 3 : 8, LV.helpers(y.lv)) : 0;
-    while (this.helpers.length > want) { const h = this.helpers.pop(); this.scene.remove(h.root); for (const m of h.load || []) this.scene.remove(m); }
+    while (this.helpers.length > want) { const h = this.helpers.pop(); this.sil(h.root); for (const m of h.load || []) this.scene.remove(m); }
     while (this.helpers.length < want) {
       const r = this.bm.get(y.id), rig = buildWorker('yardimci');
       rig.root.position.set(r.pos.x + 1.2, 0, r.pos.z + 1.2); this.scene.add(rig.root);

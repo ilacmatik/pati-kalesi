@@ -15,7 +15,7 @@ const TARIF_KALE = { ekmek: 4, sofra: 6 };
 export const Denge = {
   // ---------------- depo defteri: hangi ürün nereye gitti (bugün ve dün)
   yaz(k, n, neden) {
-    if (!(n > 0) || k === 'konserve') return; const g = gunu(Date.now()), D = (this.w.defter ??= { g, b: {}, d: {} });
+    if (!(n > 0)) return; const g = gunu(Date.now()), D = (this.w.defter ??= { g, b: {}, d: {} });
     if (D.g !== g) { D.d = D.g === g - 1 ? D.b : {}; D.b = {}; D.g = g; }
     const x = (D.b[k] ??= {}); x[neden] = Math.round(((x[neden] || 0) + n) * 10) / 10;
   },

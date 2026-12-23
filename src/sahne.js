@@ -75,7 +75,7 @@ export const Sahne = {
     if (sapka === 'sarik') p.push(P(S(.36, 12, 8), 0xf6f1e6, [0, 1.3, 0], [0, 0, 0], [1, .7, 1]), P(S(.09, 8, 6), 0x2fb87a, [0, 1.38, .3]), P(BX(.03, .22, .03), 0xffffff, [0, 1.5, .28], [-.3, 0, 0]));
     if (p.length) k.body.add(mesh(merge(p), k.mat));
     const old = this.king;
-    if (old) { k.root.position.copy(old.root.position); k.root.rotation.y = old.root.rotation.y; k.root.scale.copy(old.root.scale); this.scene.remove(old.root); this.scene.add(k.root); k.arms[0].rotation.order = 'YXZ'; Object.assign(old, k, { pos: k.root.position }); }
+    if (old) { k.root.position.copy(old.root.position); k.root.rotation.y = old.root.rotation.y; k.root.scale.copy(old.root.scale); this.sil(old.root); this.scene.add(k.root); k.arms[0].rotation.order = 'YXZ'; Object.assign(old, k, { pos: k.root.position }); }
   },
 
   // ---------- her kare ----------
@@ -185,7 +185,7 @@ export const Sahne = {
   updateYavru(dt) {
     const Y = this.eco.w.yavru || [], ev = this.eco.done('kedievi')[0];
     this.yavrular ??= [];
-    while (this.yavrular.length > Y.length) { const c = this.yavrular.pop(); this.scene.remove(c.root); }
+    while (this.yavrular.length > Y.length) { const c = this.yavrular.pop(); this.sil(c.root); }
     if (!ev) return; const sp = this.slotPos(ev), mx = sp.x, mz = sp.z + 2.2;
     while (this.yavrular.length < Y.length) {
       const c = buildCat({ fur: [0xf08a2c, 0x9a9ca3, 0xffffff, 0x2c2a2e][this.yavrular.length % 4], furD: 0x6e4325, stripes: this.yavrular.length % 2 === 0, scale: .45 });

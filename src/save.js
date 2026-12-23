@@ -24,8 +24,16 @@ function migrate(db) {
 }
 
 let db = migrate(read());
-const write = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { /* depolama dolu/kapalı */ } };
-write();
+const acilisTaban = Object.fromEntries(Object.entries(db.users).map(([k, u]) => [k, u.updated || 0])); // bu açılıştan önceki son kayıt anı
+let yazT = 0;
+// v145: telefona yazılamazsa önce eski yedekleri küçültüp yeniden dener, yine olmazsa oyuncuya söyler
+const write = () => {
+  const v = JSON.stringify(db), dene = () => { try { localStorage.setItem(KEY, v); return true; } catch { return false; } }; if (dene()) return true;
+  try { const L = JSON.parse(localStorage.getItem('pk_yedek') || '[]'); localStorage.setItem('pk_yedek', JSON.stringify(L.slice(0, 1))); } catch { /* yok */ } if (dene()) return true;
+  try { localStorage.removeItem('pk_yedek'); localStorage.removeItem('pk_hata'); } catch { /* yok */ } if (dene()) return true;
+  if (Date.now() - yazT > 120000) { yazT = Date.now(); Save.onYazilamadi?.(); } return false;
+};
+try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { /* depolama kapalı */ }
 
 async function hash(name, pass) {
   const data = new TextEncoder().encode('pati-kalesi:' + name.toLowerCase() + ':' + pass);
@@ -36,12 +44,19 @@ const keyOf = (n) => n.trim().toLocaleLowerCase('tr');
 const pick = (u) => Object.fromEntries(SYNC.map((k) => [k, u[k] ?? null]));
 // bu telefonun kimliği: iki cihaz aynı hesapla oynayınca hangisinin daha yeni olduğunu anlamak için
 const CIHAZ = localStorage.getItem('pk_cihaz') || (() => { const x = 'c' + Math.random().toString(36).slice(2, 10); try { localStorage.setItem('pk_cihaz', x); } catch {} return x; })();
-let syncT = 0, bekle = false;
+let syncT = 0, bekle = false, sonBulut = 0, suruyor = null; const ARA = 45000; // buluta en sık 45 sn'de bir (çıkarken hemen)
+// buluttaki kaydın sahibi biz miyiz: aynı cihaz, ya da en son gördüğümüz kayıt. İlk kez (eski sürümden geçiş) açılış anıyla karşılaştırılır
+const benimMi = (u) => (v) => !v.world || !v.cihaz || v.cihaz === CIHAZ || (u.bulutT ? v.updated === u.bulutT : (v.updated || 0) <= (acilisTaban[db.current] || 0) + 5000);
+async function gonder(u) {
+  if (!u?.uid || bekle) return false; if (suruyor) await suruyor;
+  const t = u.updated, is = cloudSave(u.uid, { v: V, ...pick(u) }, benimMi(u)); suruyor = is; let r; try { r = await is; } finally { suruyor = null; } sonBulut = Date.now();
+  if (r === true) { u.bulutT = t; write(); return true; }
+  if (r?.cakisma) { bekle = true; Save.onCakisma?.(r.cakisma); return 'cakisma'; } return false;
+}
 function pushCloud(u, now) {
   if (!u?.uid || bekle) return;
-  clearTimeout(syncT);
-  const go = () => cloudSave(u.uid, { v: V, ...pick(u) });
-  if (now) go(); else syncT = setTimeout(go, 1500);
+  if (now) { clearTimeout(syncT); syncT = 0; gonder(u); return; } if (syncT) return;
+  syncT = setTimeout(() => { syncT = 0; gonder(Save.user); }, Math.max(1500, sonBulut + ARA - Date.now()));
 }
 
 export const Save = {
@@ -76,8 +91,8 @@ export const Save = {
         // başka telefonda açılmış hesap olabilir: buluttaki kayıt daha yeniyse onu al
         const base = local || { ...USER_DEF, name: name.trim(), created: Date.now() };
         const cloudData = r.data || {};
-        const merged = (cloudData.updated || 0) > (base.updated || 0) ? { ...base, ...pick({ ...USER_DEF, ...cloudData }) } : base;
-        db.users[k] = { ...USER_DEF, ...merged, uid: r.uid, pass: await hash(merged.name || name, pass) };
+        const bulutYeni = (cloudData.updated || 0) > (base.updated || 0), merged = bulutYeni ? { ...base, ...pick({ ...USER_DEF, ...cloudData }) } : base;
+        db.users[k] = { ...USER_DEF, ...merged, uid: r.uid, pass: await hash(merged.name || name, pass), ...(bulutYeni || !local ? { bulutT: cloudData.updated || 0 } : {}) }; acilisTaban[k] = db.users[k].updated || 0; bekle = false;
         db.current = k; write();
         if ((cloudData.updated || 0) < (db.users[k].updated || 0) || !r.data) pushCloud(db.users[k], true);
         return null;
@@ -89,31 +104,33 @@ export const Save = {
     db.current = k; write(); return null;
   },
   // bekleyen kaydı hemen buluta gönder (çıkmadan önce)
-  async flush() { const u = this.user; clearTimeout(syncT); if (u?.uid) return cloudSave(u.uid, { v: V, ...pick(u) }); return false; },
-  logout() { pushCloud(this.user, true); db.current = ''; write(); cloudLogout(); },
-  update(fn) { const u = this.user; if (!u) return; fn(u); u.updated = Date.now(); u.cihaz = CIHAZ; write(); pushCloud(u); this.yedekle(); },
+  async flush() { clearTimeout(syncT); syncT = 0; return gonder(this.user); },
+  async logout() { clearTimeout(syncT); syncT = 0; await Promise.race([gonder(this.user), new Promise((r) => setTimeout(r, 3000))]); db.current = ''; write(); cloudLogout(); },
+  update(fn) { const u = this.user; if (!u) return false; fn(u); u.updated = Date.now(); u.cihaz = CIHAZ; const ok = write(); pushCloud(u); this.yedekle(); return ok; },
   // başka cihazda daha yeni kayıt var mı? (varsa seçim yapılana kadar buluta yazılmaz)
-  async bulutKontrol() {
+  async bulutKontrol() { // hızlı ön bakış; cevap gecikirse sorun değil: gonder() yazmadan önce zaten kontrol eder
     const u = this.user; if (!u?.uid || !cloudEnabled()) return null;
     const d = await Promise.race([cloudPeek(u.uid), new Promise((r) => setTimeout(() => r(null), 4000))]);
-    if (d && d.world && (d.updated || 0) > (u.updated || 0) + 5000 && d.cihaz && d.cihaz !== CIHAZ) { bekle = true; return d; }
+    if (d && d.world && !benimMi(u)(d)) { bekle = true; return d; }
     return null;
   },
-  bulutuAl(d) { const u = this.user; db.users[db.current] = { ...u, ...pick({ ...USER_DEF, ...d }), uid: u.uid, pass: u.pass }; bekle = false; write(); },
-  buradakiKalsin() { bekle = false; const u = this.user; u.updated = Date.now(); u.cihaz = CIHAZ; write(); pushCloud(u, true); },
+  // seçilmeyen kayıt silinmez, telefondaki yedeklere eklenir
+  sakla(world, ad) { if (!world) return; let L = this.yedekler(); L.unshift({ gun: ad + Date.now(), ad, t: Date.now(), lvl: world.lvl, castle: world.castle, world }); try { localStorage.setItem('pk_yedek', JSON.stringify(L.slice(0, 4))); } catch { /* dolu */ } },
+  bulutuAl(d) { const u = this.user; this.sakla(u.world, 'telefon'); db.users[db.current] = { ...u, ...pick({ ...USER_DEF, ...d }), uid: u.uid, pass: u.pass, bulutT: d.updated || 0 }; acilisTaban[db.current] = d.updated || 0; bekle = false; write(); },
+  buradakiKalsin(d) { const u = this.user; if (d) { this.sakla(d.world, 'bulut'); u.bulutT = d.updated || 0; } bekle = false; u.updated = Date.now(); u.cihaz = CIHAZ; write(); pushCloud(u, true); },
   // günlük yedek: telefonda son 3 gün, bulutta 1 gün önceki
   yedekle() {
     const u = this.user; if (!u?.world) return; const gun = new Date().toISOString().slice(0, 10);
     if (localStorage.getItem('pk_yedek_gun') === gun) return; try { localStorage.setItem('pk_yedek_gun', gun); } catch {}
     let L = []; try { L = JSON.parse(localStorage.getItem('pk_yedek') || '[]'); } catch {}
-    if (L[0]?.gun === gun) return;
-    L.unshift({ gun, t: Date.now(), lvl: u.world.lvl, castle: u.world.castle, world: u.world }); L = L.slice(0, 3);
+    if (L.some((y) => y.gun === gun)) return;
+    L.unshift({ gun, t: Date.now(), lvl: u.world.lvl, castle: u.world.castle, world: u.world }); L = [...L.filter((y) => !y.ad).slice(0, 3), ...L.filter((y) => y.ad).slice(0, 1)];
     try { localStorage.setItem('pk_yedek', JSON.stringify(L)); } catch { try { localStorage.setItem('pk_yedek', JSON.stringify(L.slice(0, 1))); } catch {} }
-    if (u.uid && !bekle) cloudSave(u.uid, { yedek: { gun, t: Date.now(), lvl: u.world.lvl, castle: u.world.castle, world: u.world } });
+    if (u.uid && !bekle) cloudSave(u.uid, { yedek: { gun, t: Date.now(), lvl: u.world.lvl, castle: u.world.castle, world: JSON.parse(JSON.stringify(u.world)) } }, benimMi(u));
   },
   yedekler() { try { return JSON.parse(localStorage.getItem('pk_yedek') || '[]'); } catch { return []; } },
   async bulutYedek() { const u = this.user; if (!u?.uid) return null; const d = await cloudPeek(u.uid); return d?.yedek || null; },
-  yedekYukle(world) { const u = this.user; if (!u) return; u.world = world; u.updated = Date.now(); u.cihaz = CIHAZ; write(); pushCloud(u, true); },
+  yedekYukle(world) { const u = this.user; if (!u) return; this.sakla(u.world, 'geri'); u.world = world; u.updated = Date.now(); u.cihaz = CIHAZ; write(); pushCloud(u, true); },
   // günlük ödül: her yeni günde bir kez, art arda gelince büyür
   daily() {
     const u = this.user; if (!u) return 0;

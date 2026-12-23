@@ -48,6 +48,11 @@ export function merge(parts) {
   return out;
 }
 
+// v145: aynı görünen kediler geometriyi paylaşır; sahneden çıkan nesnenin kendine özel geometrisi ekran belleğinden silinir
+const _ortak = new Map();
+export function ortak(key, yap) { let g = _ortak.get(key); if (!g) { g = yap(); g.userData.ortak = true; _ortak.set(key, g); } return g; }
+export function copeAt(kok) { kok?.traverse?.((o) => { if (o.geometry && !o.geometry.userData.ortak) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); }
+
 export const vcMat = (o = {}) => PARLAK ? parlakMat(o) : new THREE.MeshLambertMaterial({ vertexColors: true, ...o });
 export function mesh(geo, mat, shadow = true) { const m = new THREE.Mesh(geo, mat); m.castShadow = shadow; return m; }
 function grp(x = 0, y = 0, z = 0) { const g = new THREE.Group(); g.position.set(x, y, z); return g; }
@@ -60,7 +65,7 @@ export function blobShadow(r = 0.38) {
     const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,.42)'); g.addColorStop(.6, 'rgba(0,0,0,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)');
     x.fillStyle = g; x.fillRect(0, 0, 64, 64); _blobTex = new THREE.CanvasTexture(c);
   }
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 2), new THREE.MeshBasicMaterial({ map: _blobTex, transparent: true, depthWrite: false }));
+  const m = new THREE.Mesh(ortak('golge' + r, () => new THREE.PlaneGeometry(r * 2, r * 2)), new THREE.MeshBasicMaterial({ map: _blobTex, transparent: true, depthWrite: false }));
   m.rotation.x = -Math.PI / 2; m.position.y = 0.02; m.renderOrder = 1; return m;
 }
 
@@ -68,6 +73,7 @@ export function blobShadow(r = 0.38) {
 // KEDİ (kral, yumakçı, işçi, yavrular hep aynı iskelet)
 // =====================================================================
 export function buildCat(o) {
+  const kim = JSON.stringify({ ...o, scale: 0 });
   const fur = o.fur, furD = o.furD ?? fur, belly = o.belly ?? COL.cream, eye = o.eye ?? COL.eyeG;
   const mat = vcMat();
   const root = grp();
@@ -114,20 +120,20 @@ export function buildCat(o) {
     for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; parts.push(P(K(.045, .11, 6), COL.gold, [Math.sin(a) * .15, 1.46, Math.cos(a) * .15])); }
   }
   if (o.hat) parts.push(P(C(.33, .33, .03, 18), 0xe3c27a, [0, 1.3, 0]), P(C(.17, .2, .16, 14), 0xe3c27a, [0, 1.38, 0]), P(C(.205, .205, .045, 14), 0xc4322c, [0, 1.33, 0]));
-  body.add(mesh(merge(parts), mat));
+  body.add(mesh(ortak(kim + 'govde', () => merge(parts)), mat));
 
   // bacaklar
   const legs = [];
   for (const sx of [1, -1]) {
     const pv = grp(.13 * sx, .28, 0);
-    pv.add(mesh(merge([P(Cap(.085, .12), fur, [0, -.12, 0]), P(S(.09), belly, [0, -.24, .04], [0, 0, 0], [1, .6, 1.3])]), mat));
+    pv.add(mesh(ortak(kim + 'bacak', () => merge([P(Cap(.085, .12), fur, [0, -.12, 0]), P(S(.09), belly, [0, -.24, .04], [0, 0, 0], [1, .6, 1.3])])), mat));
     root.add(pv); legs.push(pv);
   }
   // kollar (sağ kolda "el" bağlantı noktası)
   const arms = [];
   for (const sx of [1, -1]) {
     const pv = grp(.27 * sx, .62, 0);
-    pv.add(mesh(merge([P(Cap(.07, .14), fur, [0, -.12, 0]), P(S(.075), belly, [0, -.24, 0])]), mat));
+    pv.add(mesh(ortak(kim + 'kol', () => merge([P(Cap(.07, .14), fur, [0, -.12, 0]), P(S(.075), belly, [0, -.24, 0])])), mat));
     const hand = grp(0, -.25, 0); pv.add(hand); pv.userData.hand = hand;
     pv.rotation.z = .25 * sx; pv.rotation.x = -.2;
     body.add(pv); arms.push(pv);
@@ -135,7 +141,7 @@ export function buildCat(o) {
   // kuyruk
   const tail = grp(0, .3, -.25);
   const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, .08, -.18), new THREE.Vector3(.08, .3, -.28), new THREE.Vector3(.18, .48, -.22)]);
-  tail.add(mesh(merge([P(new THREE.TubeGeometry(curve, 12, .06, 6), fur), P(S(.065), furD, [.18, .48, -.22])]), mat));
+  tail.add(mesh(ortak(kim + 'kuyruk', () => merge([P(new THREE.TubeGeometry(curve, 12, .06, 6), fur), P(S(.065), furD, [.18, .48, -.22])])), mat));
   body.add(tail);
 
   // pelerin (çift taraflı, ayrı sallanır)
@@ -143,7 +149,7 @@ export function buildCat(o) {
   if (o.cape) {
     cape = grp(0, .78, 0);
     const cm = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-    cape.add(mesh(merge([
+    cape.add(mesh(ortak(kim + 'pelerin', () => merge([
       // v129: pelerin sadece sırtta (ön açık), daha uzun ve arkaya doğru açılan
       P(C(.19, .5, .84, 22, true, .62 * Math.PI, .76 * Math.PI), o.cape, [0, -.42, -.07], [0, 0, 0], [1, 1, 1.05]),
       P(C(.495, .505, .06, 22, true, .62 * Math.PI, .76 * Math.PI), COL.gold, [0, -.82, -.07], [0, 0, 0], [1, 1, 1.05]),
@@ -151,7 +157,7 @@ export function buildCat(o) {
       // kürklü yaka (ak kürk, kara benekli) ve altın zincir
       ...Array.from({ length: 9 }, (_, i) => { const a = (.2 + i / 8 * .6) * Math.PI * 2 - Math.PI / 2 + Math.PI; return P(S(.075, 8, 6), i % 3 === 1 ? 0x2a2420 : 0xfaf7f0, [Math.cos(a) * .22, .02, Math.sin(a) * .22]); }),
       P(T(.16, .012, 4, 16, Math.PI), COL.gold, [0, -.08, .12], [Math.PI * .35, 0, Math.PI]), P(S(.04, 8, 6), 0xd8262e, [0, -.24, .2]),
-    ]), cm));
+    ])), cm));
     body.add(cape);
   }
   const shadow = blobShadow(.42); root.add(shadow);
@@ -162,10 +168,10 @@ export function buildCat(o) {
 export function buildKing(o = {}) {
   const c = buildCat({ fur: o.fur ?? COL.orange, furD: o.furD ?? COL.orangeD, stripes: !o.fur, crown: o.crown ?? true, cape: o.cape ?? COL.blue });
   const sword = grp();
-  sword.add(mesh(merge([
+  sword.add(mesh(ortak('kilic', () => merge([
     P(B(.08, .5, .03), COL.wood, [0, -.3, 0]), P(K(.04, .09, 4), COL.wood, [0, -.59, 0], [Math.PI, Math.PI / 4, 0]),
     P(B(.22, .045, .07), COL.woodD, [0, -.05, 0]), P(C(.028, .028, .13, 6), COL.woodD, [0, .03, 0]), P(S(.04, 8, 6), COL.gold, [0, .1, 0]),
-  ]), c.mat));
+  ])), c.mat));
   c.arms[0].userData.hand.add(sword);
   c.sword = sword;
   return c;

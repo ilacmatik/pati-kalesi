@@ -62,6 +62,7 @@ export class Game {
     Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 75 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02;
     s.add(sun, sun.target);
 
+    this._hataN = 0; this.ekranKoru();
     this.world = new World(s);
     this.parts = new Particles(s, 900, false); this.sparks = new Particles(s, 500, true);
     this.slashes = new Slashes(s); this.rings = new Rings(s);
@@ -129,6 +130,9 @@ export class Game {
     return this.input;
   }
 
+  // sahneden çıkar ve ekran belleğini boşalt
+  sil(o) { if (!o) return; this.scene.remove(o); M.copeAt(o); }
+
   resize() {
     // tuval ekranın tamamını kaplar (iPhone'da alt çubuk dahil)
     const rc = this.canvas.getBoundingClientRect(), w = Math.round(rc.width) || innerWidth, h = Math.round(rc.height) || innerHeight; this.W = w; this.H = h;
@@ -168,7 +172,15 @@ export class Game {
   }
   start() { this.paused = false; this.last = performance.now(); this.renderer.setAnimationLoop((t) => this.frame(t)); }
   renderOnce() { this.updateCamera(0); this.renderer.shadowMap.needsUpdate = true; this.goster(); }
-  frame(t) {
+  frame(t) { try { this.kare(t); this._hataN = 0; } catch (e) { window.pkHata?.(e, 'oyun'); if (++this._hataN === 40) this.ui.toast('⚠ Oyun takıldı', 'Kaydedildi · yenilemek için dokun', 'img/i-ayarlar.png', () => location.reload()); this.last = t; } }
+  // ekran belleği kaybı (iPhone arka planda sık yapar): kaydet, geri gelince yansımayı yeniden kur, gelmezse sayfayı yenile
+  ekranKoru() {
+    const c = this.canvas; let z = 0;
+    c.addEventListener('webglcontextlost', (e) => { e.preventDefault(); window.pkHata?.(new Error('Ekran belleği kayboldu'), 'ekran'); this.ui.save?.(); this.ui.toast('Görüntü yenileniyor…', 'Kaydın güvende', 'img/i-ayarlar.png');
+      const bak = () => { if (!this.renderer.getContext().isContextLost()) return; if (document.hidden) { z = setTimeout(bak, 1500); return; } let n = 0; try { n = +(sessionStorage.getItem('pk_ekran') || 0); sessionStorage.setItem('pk_ekran', n + 1); } catch { /* yok */ } if (n < 2) location.reload(); }; clearTimeout(z); z = setTimeout(bak, 3500); });
+    c.addEventListener('webglcontextrestored', () => { clearTimeout(z); if (PARLAK) { this.scene.environment = ortam(this.renderer); if (this.avm?.sc) this.avm.sc.environment = this.scene.environment; } this.renderer.shadowMap.needsUpdate = true; });
+  }
+  kare(t) {
     if (this.fpsCap && t - this.last < 1000 / this.fpsCap - 3) return; // düşük kalitede kare sınırı: pil ve ısınma
     const raw = (t - this.last) / 1000, dt = Math.min(.05, raw); this.last = t;
     this.autoQuality(raw);
@@ -433,7 +445,7 @@ export class Game {
       const q = m.squash / .18, s0 = m.s0;
       m.root.scale.set(s0 * (1 + q * .25), s0 * (1 - q * .22), s0 * (1 + q * .25));
     }
-    for (let i = this.mice.length - 1; i >= 0; i--) if (this.mice[i].dead) { const m = this.mice[i]; this.scene.remove(m.root); m.mat.dispose(); if (m.hpEl) m.hpEl.remove(); if (m.tagEl) m.tagEl.remove(); this.mice.splice(i, 1); }
+    for (let i = this.mice.length - 1; i >= 0; i--) if (this.mice[i].dead) { const m = this.mice[i]; this.scene.remove(m.root); m.sack?.geometry.dispose(); m.mat.dispose(); if (m.hpEl) m.hpEl.remove(); if (m.tagEl) m.tagEl.remove(); this.mice.splice(i, 1); }
   }
 
   thiefMove(m, dt) {

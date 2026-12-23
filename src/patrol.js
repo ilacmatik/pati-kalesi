@@ -54,13 +54,13 @@ export const Patrol = {
       }
       g.rota = rota; g.i = Math.min(g.i, rota.length - 1); yeni.push(g);
     }
-    for (const g of sakli) if (!yeni.includes(g)) g.kedi.forEach((c) => this.scene.remove(c.root));
+    for (const g of sakli) if (!yeni.includes(g)) g.kedi.forEach((c) => this.sil(c.root));
     this.devriye = yeni;
   },
 
   updatePatrol(dt) {
     if (!this.eco || !dt) return;
-    this._devT -= dt; if (this._devT <= 0) { this._devT = 1.5; if (this.hafif) { if (this.devriye.length) { this.devriye.forEach((g) => g.kedi.forEach((c) => this.scene.remove(c.root))); this.devriye = []; } } else this.devriyeKur(); this.nobetKur(); }
+    this._devT -= dt; if (this._devT <= 0) { this._devT = 1.5; if (this.hafif) { if (this.devriye.length) { this.devriye.forEach((g) => g.kedi.forEach((c) => this.sil(c.root))); this.devriye = []; } } else this.devriyeKur(); this.nobetKur(); }
     const savas = this.raid && (this.raid.state === 'raid' || this.raid.warned), sg = this.gate('s');
     for (const g of this.devriye) {
       const L = g.kedi[0];
@@ -99,7 +99,7 @@ export const Patrol = {
     const P0 = this.zindanPos(), dolu = !!(P0 && (this.eco.w.prison || []).length);
     if (this.esirKol) return; // götürülürken nöbet kolun gelişiyle kurulur
     if (dolu && !this.nobet.length) this.nobetYerles(P0, null);
-    if (!dolu && this.nobet.length) { this.nobet.forEach((c) => this.scene.remove(c.root)); this.nobet = []; this.esirIkon?.remove(); this.esirIkon = null; }
+    if (!dolu && this.nobet.length) { this.nobet.forEach((c) => this.sil(c.root)); this.nobet = []; this.esirIkon?.remove(); this.esirIkon = null; }
     if (dolu) this.esirIkonu(P0);
   },
   nobetYerles(P0, hazir) {
@@ -122,7 +122,7 @@ export const Patrol = {
   // ---------- yakalanan patron: 10 asker iki sıra halinde zindana götürür ----------
   esirGotur(kind, from) {
     const P0 = this.zindanPos(); if (!P0) return;
-    this.nobet.forEach((c) => this.scene.remove(c.root)); this.nobet = [];
+    this.nobet.forEach((c) => this.sil(c.root)); this.nobet = [];
     const st = ENEMY[kind], rig = st.siege ? M.buildSiege(kind) : st.model ? M.buildDog(kind) : st.fly ? M.buildCrow(kind) : st.dig ? M.buildMole() : st.dog ? M.buildDog(kind) : M.buildMouse(kind);
     const s0 = Math.min(1.6, (st.scale || 1) * .8); rig.root.scale.setScalar(s0); rig.root.position.set(from.x, 0, from.z); this.scene.add(rig.root);
     rig.root.traverse((o) => { if (o.material && !o.material._gri) { o.material = o.material.clone(); o.material.color?.multiplyScalar?.(.75); o.material._gri = 1; } });
@@ -159,7 +159,7 @@ export const Patrol = {
       c.yaw = angDamp(c.yaw, d > .4 ? Math.atan2(dx, dz) : K.yaw, 8, dt); c.root.rotation.y = c.yaw; this.animCat(c, dt, Math.max(s, sp) / 2);
     });
     if (K.gir > 1.3) { // patron içeri girdi: götüren 10 asker nöbete geçer
-      this.scene.remove(K.rig.root); this.esirKol = null;
+      this.sil(K.rig.root); this.esirKol = null;
       this.nobetYerles(K.P0, K.asker); this.sfx?.play?.('win');
     }
   },

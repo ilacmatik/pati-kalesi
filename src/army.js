@@ -1,6 +1,6 @@
 // Pati Kalesi — savaşçı kediler: saldırıda kapıdan çıkıp kendi kendilerine savaşırlar
 import * as THREE from 'three';
-import { merge, P, C, S, B as BX, K, T, vcMat, mesh, buildCat } from './models.js?v=144';
+import { merge, P, C, S, B as BX, K, T, vcMat, mesh, buildCat, ortak } from './models.js?v=144';
 import { UNITS, ENEMY } from './data.js?v=144';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -21,20 +21,20 @@ const LOOK = {
 export function buildSoldier(k) {
   const c = buildCat({ ...LOOK[k], scale: .92 }), hand = c.arms[0].userData.hand, p = [];
   if (k === 'kilicli') p.push(P(BX(.06, .5, .025), 0xd8dce2, [0, -.32, 0]), P(BX(.2, .04, .06), 0x7a4e2a, [0, -.06, 0]));
-  if (k === 'kalkanli') { const sh = mesh(merge([P(C(.32, .32, .06, 16), 0x8a5a35, [0, 0, 0], [Math.PI / 2, 0, 0]), P(C(.1, .1, .07, 10), 0xf2c14e, [0, 0, .02], [Math.PI / 2, 0, 0])]), MAT); sh.position.set(-.3, .6, .25); c.body.add(sh); p.push(P(BX(.05, .32, .02), 0xd8dce2, [0, -.22, 0])); }
+  if (k === 'kalkanli') { const sh = mesh(ortak('asker' + k + 1, () => merge([P(C(.32, .32, .06, 16), 0x8a5a35, [0, 0, 0], [Math.PI / 2, 0, 0]), P(C(.1, .1, .07, 10), 0xf2c14e, [0, 0, .02], [Math.PI / 2, 0, 0])])), MAT); sh.position.set(-.3, .6, .25); c.body.add(sh); p.push(P(BX(.05, .32, .02), 0xd8dce2, [0, -.22, 0])); }
   if (k === 'kazmaci') p.push(P(BX(.04, .5, .04), 0x7a4e2a, [0, -.25, 0]), P(BX(.28, .06, .06), 0x9298a2, [0, -.5, 0]), P(K(.04, .1, 4), 0x9298a2, [.15, -.5, 0], [0, 0, -Math.PI / 2]));
   if (k === 'mizrakli') p.push(P(C(.022, .022, 1.3, 6), 0x7a4e2a, [0, -.3, 0]), P(K(.05, .2, 6), 0xd8dce2, [0, -1.0, 0], [Math.PI, 0, 0]));
-  if (k === 'okcu' || k === 'avci') { const bow = mesh(merge([P(new THREE.TorusGeometry(.32, .025, 5, 14, Math.PI), 0x8a5a35, [0, 0, 0], [0, Math.PI / 2, Math.PI / 2])]), MAT); bow.position.set(0, -.25, .05); hand.add(bow); c.bow = bow; }
-  if (k === 'topcu') { const cat = mesh(merge([P(BX(.6, .12, .4), 0x8a5a35, [0, .12, 0]), P(C(.09, .09, .45, 8), 0x5a3a20, [0, .1, .2], [0, 0, Math.PI / 2]), P(BX(.06, .5, .06), 0x7a4e2a, [0, .35, -.1], [-.6, 0, 0]), P(S(.13, 8, 6), 0x3c5daa, [0, .58, -.28])]), MAT); cat.position.set(.55, 0, .1); c.root.add(cat); c.cat = cat; }
-  if (p.length) hand.add(mesh(merge(p), MAT));
+  if (k === 'okcu' || k === 'avci') { const bow = mesh(ortak('asker' + k + 2, () => merge([P(new THREE.TorusGeometry(.32, .025, 5, 14, Math.PI), 0x8a5a35, [0, 0, 0], [0, Math.PI / 2, Math.PI / 2])])), MAT); bow.position.set(0, -.25, .05); hand.add(bow); c.bow = bow; }
+  if (k === 'topcu') { const cat = mesh(ortak('asker' + k + 3, () => merge([P(BX(.6, .12, .4), 0x8a5a35, [0, .12, 0]), P(C(.09, .09, .45, 8), 0x5a3a20, [0, .1, .2], [0, 0, Math.PI / 2]), P(BX(.06, .5, .06), 0x7a4e2a, [0, .35, -.1], [-.6, 0, 0]), P(S(.13, 8, 6), 0x3c5daa, [0, .58, -.28])])), MAT); cat.position.set(.55, 0, .1); c.root.add(cat); c.cat = cat; }
+  if (p.length) hand.add(mesh(ortak('asker' + k + 4, () => merge(p)), MAT));
   // asker başlığı
-  c.body.add(mesh(merge([P(new THREE.SphereGeometry(.3, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), k === 'okcu' ? 0x2f7a3a : k === 'avci' ? 0x5a3a1a : k === 'kazmaci' ? 0xd9a62a : k === 'mizrakli' ? 0xb8862a : 0x9298a2, [0, 1.18, 0], [0, 0, 0], [1.1, .8, 1.1])]), MAT));
+  c.body.add(mesh(ortak('asker' + k + 5, () => merge([P(new THREE.SphereGeometry(.3, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), k === 'okcu' ? 0x2f7a3a : k === 'avci' ? 0x5a3a1a : k === 'kazmaci' ? 0xd9a62a : k === 'mizrakli' ? 0xb8862a : 0x9298a2, [0, 1.18, 0], [0, 0, 0], [1.1, .8, 1.1])])), MAT));
   // v100: zırh: omuzluklar, kemer ve tokası, göğüste pati arması
   const zr = k === 'okcu' ? 0x3f8a4a : k === 'avci' ? 0x6a4a2a : 0xa8adb6, zp = [];
   for (const sx of [1, -1]) zp.push(P(new THREE.SphereGeometry(.13, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), zr, [.26 * sx, .7, 0], [0, 0, -.5 * sx], [1, .7, 1.1]), P(T(.13, .015, 4, 12), 0xf2c14e, [.26 * sx, .7, 0], [Math.PI / 2, -.5 * sx, 0]));
   zp.push(P(T(.29, .035, 6, 20), 0x6e4325, [0, .4, 0], [Math.PI / 2, 0, 0], [1, .92, 1]), P(BX(.1, .08, .04), 0xf2c14e, [0, .4, .28]));
   zp.push(P(C(.075, .075, .02, 12), 0xf2c14e, [0, .58, .27], [Math.PI / 2 - .2, 0, 0]), P(S(.022, 6, 4), 0xd8262e, [0, .585, .285]));
-  c.body.add(mesh(merge(zp), MAT));
+  c.body.add(mesh(ortak('asker' + k + 6, () => merge(zp)), MAT));
   c.arms[0].rotation.order = 'YXZ';
   return c;
 }
@@ -93,7 +93,7 @@ export const Army = {
   },
   homeOf(k) { const b = this.eco.done(this.eco.unitHome(k))[0]; if (!b) return V(1.2, 0, -1.2); const p = this.slotPos(b); return V(p.x + rnd(-.8, .8), 0, p.z + 1.6); },
   recallSoldiers(instant) {
-    for (const s of this.soldiers || []) { if (instant || s.dead) { this.scene.remove(s.root); s.hpEl?.remove(); } else if (s.kmt && !s.back) { s.back = true; s.route = this.routeTo(s.pos, V(1.2, 0, 2), s.gate); s.ri = 0; } else if (!s.back) { s.back = true; s.route = this.routeTo(s.pos, this.homeOf(s.k), s.gate); s.ri = 0; } }
+    for (const s of this.soldiers || []) { if (instant || s.dead) { this.sil(s.root); s.hpEl?.remove(); } else if (s.kmt && !s.back) { s.back = true; s.route = this.routeTo(s.pos, V(1.2, 0, 2), s.gate); s.ri = 0; } else if (!s.back) { s.back = true; s.route = this.routeTo(s.pos, this.homeOf(s.k), s.gate); s.ri = 0; } }
     if (instant) { this.soldiers = []; this.kmt = null; }
     this.emirH = null; this.emir = null; this.ui.komut?.(false);
   },
@@ -116,7 +116,7 @@ export const Army = {
       let kc = 0; for (let i = 0; i < s.rep; i++) { const r = this.eco.hurtUnit(s.k); if (r === 'yarali') w++; else if (r === 'kacti') kc++; else l++; }
       const Bl = this.raid?.bil; if (Bl) { if (w) Bl.yarali[s.k] = (Bl.yarali[s.k] || 0) + w; if (l) Bl.kayip[s.k] = (Bl.kayip[s.k] || 0) + l; Bl.kacti += kc; }
       this.floaters.spawn(w ? 'Yaralandı → Revir' : kc ? 'Kaçıp kurtuldu' : 'Asker düştü', V(s.pos.x, 1.4, s.pos.z), w || kc ? 'gain' : 'crit', { life: 1.2 }); if (!w && this.eco.done('revir').length) this._revirDolu = Date.now();
-      this.dust(V(s.pos.x, .3, s.pos.z), 10, .6); this.scene.remove(s.root); s.hpEl?.remove(); this.hud();
+      this.dust(V(s.pos.x, .3, s.pos.z), 10, .6); this.sil(s.root); s.hpEl?.remove(); this.hud();
     }
   },
   // fare askere yakınsa onunla dövüşür (kapıya gitmeden)
@@ -160,7 +160,7 @@ export const Army = {
       else if (!target && !birlikte && !s.toRevir) for (const m of this.mice) { if (s.back && Math.hypot(m.pos.x - s.pos.x, m.pos.z - s.pos.z) > U.range + 1.5) continue; if (!this.canHit(m, melee, U.digger ? 'kazmaci' : '')) continue; const d = Math.hypot(m.pos.x - s.post.x, m.pos.z - s.post.z); const ds = Math.hypot(m.pos.x - s.pos.x, m.pos.z - s.pos.z), sky = m.st.fly && !melee ? ds * .6 : ds; if ((d < 9 || (m.st.fly && !melee && ds < U.range + 8)) && sky < td) { td = sky; target = m; } }
       let goal = null, sp = 0;
       if (s.bekle > 0) { s.bekle -= dt; this.animCat(s, dt, 0); continue; }
-      if (s.ri < s.route.length) { goal = s.route[s.ri]; if (Math.hypot(goal.x - s.pos.x, goal.z - s.pos.z) < .4) { s.ri++; if (s.back && s.ri >= s.route.length) { if (s.toRevir) { let n = 0; for (let i = 0; i < s.rep; i++) if (this.eco.army[s.k] > 0 && this.eco.armyCount(this.eco.wounded) < this.eco.revirCap) { this.eco.army[s.k]--; this.eco.wounded[s.k]++; n++; } if (n < s.rep) this._revirDolu = Date.now(); } s.dead = true; this.scene.remove(s.root); s.hpEl?.remove(); continue; } } }
+      if (s.ri < s.route.length) { goal = s.route[s.ri]; if (Math.hypot(goal.x - s.pos.x, goal.z - s.pos.z) < .4) { s.ri++; if (s.back && s.ri >= s.route.length) { if (s.toRevir) { let n = 0; for (let i = 0; i < s.rep; i++) if (this.eco.army[s.k] > 0 && this.eco.armyCount(this.eco.wounded) < this.eco.revirCap) { this.eco.army[s.k]--; this.eco.wounded[s.k]++; n++; } if (n < s.rep) this._revirDolu = Date.now(); } s.dead = true; this.sil(s.root); s.hpEl?.remove(); continue; } } }
       else if (s.av && td > U.range * .9 + target.r) goal = this.yoldan(s, this.kesmeNoktasi(s.av));
       else if (birlikte && !target) { const q = s.kmt ? (E.m ? E.m.pos : E.p) : this.birlikYeri(s); if (Math.hypot(q.x - s.pos.x, q.z - s.pos.z) > (s.kmt ? .4 : .5)) goal = this.yoldan(s, q); }
       else if (target && !s.back && td > U.range * .9 + target.r) goal = this.yoldan(s, target.pos);

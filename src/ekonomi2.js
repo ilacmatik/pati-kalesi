@@ -67,7 +67,7 @@ export const Ekonomi2 = {
     const fazla = this.armyCount() - this.armyCap; if (fazla <= 0) { this.w.maas = 0; return; }
     const saat = Math.min(12, (now - from) / SAAT), borc = fazla * 3 * Math.max(1, this.w.castle) * saat;
     this.w.maas = (this.w.maas || 0) + borc; const ode = Math.floor(this.w.maas); if (ode < 1) return;
-    if ((this.res.konserve || 0) >= ode) { this.res.konserve -= ode; this.w.maas -= ode; return; }
+    if ((this.res.konserve || 0) >= ode) { this.res.konserve -= ode; this.yaz('konserve', ode, 'Fazla asker maaşı'); this.w.maas -= ode; return; }
     // maaş ödenemedi: bir fazla asker krallıktan ayrılır
     this.w.maas = 0; const k = Object.keys(this.army).sort((a, b) => this.army[b] - this.army[a])[0]; if (this.army[k] > 0) { this.army[k]--; this.emit('maas', { k }); }
   },

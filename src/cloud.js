@@ -48,10 +48,15 @@ export async function cloudLogin(name, pass) {
     return { uid: r.user.uid, data: snap.exists() ? snap.data() : null };
   } catch (e) { return offline(e) ? { offline: true } : { error: msg(e) }; }
 }
-export async function cloudSave(uid, data) {
+// v145: yazmadan önce buluttaki kaydı görür. Başka cihaz bizden sonra yazdıysa üstüne yazmaz, { cakisma } döner.
+// mergeFields: gönderilen alan olduğu gibi değişir (eskiden derin birleştirme silinen emanet/projeleri geri getiriyordu).
+export async function cloudSave(uid, data, benimMi) {
   const c = await cloud(); if (!c || c.auth.currentUser?.uid !== uid) return false;
-  try { await c.fs.setDoc(c.fs.doc(c.db, 'oyuncular', uid), { ...data, sunucuZamani: c.fs.serverTimestamp() }, { merge: true }); return true; }
-  catch (e) { console.warn('Buluta kaydedilemedi', e); return false; }
+  const ref = c.fs.doc(c.db, 'oyuncular', uid), yaz = { ...JSON.parse(JSON.stringify(data)), sunucuZamani: c.fs.serverTimestamp() }; let cakisma = null;
+  try {
+    await c.fs.runTransaction(c.db, async (tx) => { cakisma = null; const d = await tx.get(ref), v = d.exists() ? d.data() : null; if (v && benimMi && !benimMi(v)) { cakisma = v; return; } tx.set(ref, yaz, { mergeFields: Object.keys(yaz) }); });
+    return cakisma ? { cakisma } : true;
+  } catch (e) { console.warn('Buluta kaydedilemedi', e); return false; }
 }
 export async function cloudPeek(uid) {
   const c = await cloud(); if (!c || c.auth.currentUser?.uid !== uid) return null;
@@ -82,11 +87,11 @@ export async function cloudGift(toUid, gift) {
 export async function cloudInbox() {
   const c = await cloud(); const me = c?.auth.currentUser; if (!me) return [];
   try {
-    const q = await c.fs.getDocs(c.fs.collection(c.db, 'hediye', me.uid, 'kutu')), out = [];
-    for (const d of q.docs) { out.push(d.data()); await c.fs.deleteDoc(d.ref); }
-    return out;
+    const q = await c.fs.getDocs(c.fs.collection(c.db, 'hediye', me.uid, 'kutu'));
+    return q.docs.map((d) => ({ ...d.data(), _id: d.id })); // silme ancak kayda işlendikten sonra: cloudInboxSil
   } catch (e) { console.warn('Hediyeler okunamadı', e); return []; }
 }
+export async function cloudInboxSil(ids) { const c = await cloud(); const me = c?.auth.currentUser; if (!me) return; for (const id of ids) { try { await c.fs.deleteDoc(c.fs.doc(c.db, 'hediye', me.uid, 'kutu', id)); } catch (e) { console.warn('Hediye silinemedi', e); } } }
 // ---------------- Aile canavarı: herkes aynı canavara vurur (aile/canavar) ----------------
 export async function cloudBoss(id = 'canavar') {
   const c = await cloud(); if (!c?.auth.currentUser) return { error: 'Çevrimdışı' };

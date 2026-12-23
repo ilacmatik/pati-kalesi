@@ -178,7 +178,7 @@ export const Extras = {
   deposit(n, now) {
     const B = this.bank; n = Math.floor(Math.min(n, this.res.konserve, this.bankCap() - B.amt));
     if (n < 1) return { ok: false, why: B.amt >= this.bankCap() ? 'Kasa dolu' : 'Konserve yok' };
-    const it = this.bankInterest(now); B.amt += it; this.res.konserve -= n; B.amt += n; B.at = now;
+    const it = this.bankInterest(now); B.amt += it; this.res.konserve -= n; this.yaz('konserve', n, 'Bankaya yatırdın'); B.amt += n; B.at = now;
     return { ok: true, n };
   },
   withdraw(now) {

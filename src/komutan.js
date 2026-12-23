@@ -25,7 +25,7 @@ export const Komutan = {
     const side = Object.entries(per).sort((a, b) => b[1] - a[1])[0]?.[0]; if (!side) return;
     const g = this.gate(side), st = this.komutanGucu(id), okcu = HEROES[id].units?.length && HEROES[id].units.every((u) => UNITS[u].range > 2) && !HEROES[id].units.includes('topcu');
     const rig = M.buildKing({ ...(GORUNUM[id] || {}), fur: GORUNUM[id]?.fur ?? 0xb5682f, crown: false, cape: GORUNUM[id]?.cape ?? 0xb81e2a }); rig.root.scale.setScalar(1.28);
-    const tuy = M.mesh(M.merge([M.P(new THREE.SphereGeometry(.32, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0xf2c14e, [0, 1.17, 0], [0, 0, 0], [1.1, .8, 1.1]), M.P(M.K(.07, .5, 6), 0xd8262e, [0, 1.62, -.08], [-.35, 0, 0]), M.P(M.S(.06, 8, 6), 0xffffff, [0, 1.42, 0])]), rig.mat); rig.body.add(tuy);
+    const tuy = M.mesh(M.ortak('komutan-tuy', () => M.merge([M.P(new THREE.SphereGeometry(.32, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0xf2c14e, [0, 1.17, 0], [0, 0, 0], [1.1, .8, 1.1]), M.P(M.K(.07, .5, 6), 0xd8262e, [0, 1.62, -.08], [-.35, 0, 0]), M.P(M.S(.06, 8, 6), 0xffffff, [0, 1.42, 0])])), rig.mat); rig.body.add(tuy);
     const halka = new THREE.Mesh(new THREE.RingGeometry(.62, .78, 36).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x4ad0ff, transparent: true, opacity: .85, depthWrite: false })); halka.position.y = .05; rig.root.add(halka);
     const post = V(g.cx + g.nx * 8, 0, g.cz + g.nz * 8);
     rig.root.position.set(1.2, 0, -1.2); this.scene.add(rig.root);

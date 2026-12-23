@@ -392,7 +392,7 @@ export class Economy {
     if (buy) {
       if (this.res.konserve < p.buy) return { ok: false, why: 'Konserve yetmiyor', cost: true };
       if (this.res[k] + n > this.capOf(k)) return { ok: false, why: 'Depo dolu' };
-      this.res.konserve -= p.buy; this.res[k] += n; (this.w.tAl ??= {})[k] = (this.w.tAl[k] || 0) + n; // takastan alınan: çarşıda kârla satılmaz
+      this.res.konserve -= p.buy; this.yaz('konserve', p.buy, 'Takasta aldın'); this.res[k] += n; (this.w.tAl ??= {})[k] = (this.w.tAl[k] || 0) + n; // takastan alınan: çarşıda kârla satılmaz
     } else {
       if (this.res[k] < n) return { ok: false, why: `${n} ${RES[k].ad.toLowerCase()} yok` };
       this.res[k] -= n; this.yaz(k, n, 'Takasta sattın'); this.res.konserve += p.sell;
@@ -668,7 +668,7 @@ export class Economy {
     for (const [k, v] of Object.entries(units)) if (v > this.army[k]) return { ok: false, why: 'Yeterli asker yok' };
     for (const [k, v] of Object.entries(units)) this.army[k] -= v;
     const lvl = this.camps[id], t = 60 + 12 * lvl, ez = this.erzak(n), erzak = this.res.yogurt >= ez;
-    if (erzak) this.res.yogurt -= ez;
+    if (erzak) { this.res.yogurt -= ez; this.yaz('yogurt', ez, 'Sefer erzakı'); }
     this.w.march = { id, lvl, units, at: now, until: now + t * 1000, erzak };
     return { ok: true, time: t };
   }
@@ -760,9 +760,9 @@ export class Economy {
   // ---------- Ziyaretçiler: gelir uzmanı (vergi) ve polisler (işçi yorgunluğu) ----------
   get boosted() { return (this.w.boost || 0) > (this.w.last || 0); }
   taxAmount() { return Math.round(Math.min(400 * this.w.castle, Math.max(10, Math.round(this.res.konserve * .06))) * (this.cayIkram?.() ? .9 : 1)); }
-  payTax(now) { const n = Math.min(this.res.konserve, this.taxAmount()); if (this.cayIkram?.()) this.res.cay -= 3; this.res.konserve -= n; this.w.boost = now + 10 * 60 * 1000; this.w.stats.tax = (this.w.stats.tax || 0) + n; this.gainXp(10); return n; }
+  payTax(now) { const n = Math.min(this.res.konserve, this.taxAmount()); if (this.cayIkram?.()) { this.res.cay -= 3; this.yaz('cay', 3, 'Vergi memuruna ikram'); } this.res.konserve -= n; this.yaz('konserve', n, 'Vergi'); this.w.boost = now + 10 * 60 * 1000; this.w.stats.tax = (this.w.stats.tax || 0) + n; this.gainXp(10); return n; }
   fineAmount() { return Math.min(300 * this.w.castle, Math.max(10, Math.round(this.res.konserve * .04))); }
-  payFine() { const n = Math.min(this.res.konserve, this.fineAmount()); this.res.konserve -= n; this.w.stats.fines = (this.w.stats.fines || 0) + n; return n; }
+  payFine() { const n = Math.min(this.res.konserve, this.fineAmount()); this.res.konserve -= n; this.yaz('konserve', n, 'Ceza'); this.w.stats.fines = (this.w.stats.fines || 0) + n; return n; }
   // ---------- Karakter aksesuarları ----------
   // cid: 'kral' ya da kahraman id; slot: kilic/pelerin/tac/muhur ya da silah/zirh/kask/tilsim
   gearLv(cid, slot) { return ((this.w.gear || {})[cid] || {})[slot] || 0; }

@@ -28,9 +28,11 @@ self.addEventListener('fetch', (e) => {
     const ad = medya && !surumlu ? MEDYA : SURUM;
     e.respondWith(caches.open(ad).then(async (c) => {
       const h = await c.match(e.request);
-      if (h) { const t = +(h.headers.get('x-pk-t') || 0); if (!medya || surumlu || Date.now() - t < 86400e3) return h; }
-      try { const r = await fetch(e.request); if (r.ok) { const b = await r.clone().blob(); const hd = new Headers(r.headers); hd.set('x-pk-t', String(Date.now())); c.put(e.request, new Response(b, { status: r.status, headers: hd })); } return r; }
-      catch { return h || caches.match(e.request, { ignoreSearch: true }); }
+      const al = async () => { const r = await fetch(e.request); if (r.ok) { const b = await r.clone().blob(); const hd = new Headers(r.headers); hd.set('x-pk-t', String(Date.now())); await c.put(e.request, new Response(b, { status: r.status, headers: hd })).catch(() => {}); } return r; };
+      // v145: eldeki resim hemen gösterilir; 3 günden eskiyse arkada yenilenir. Sunucu hata verirse (429) eski kopya kalır
+      if (h) { const t = +(h.headers.get('x-pk-t') || 0); if (medya && !surumlu && Date.now() - t > 3 * 86400e3) e.waitUntil(al().catch(() => {})); return h; }
+      try { const r = await al(); if (r.ok) return r; return (await caches.match(e.request, { ignoreSearch: true })) || r; }
+      catch { return (await caches.match(e.request, { ignoreSearch: true })) || Response.error(); }
     }));
     return;
   }

@@ -18,6 +18,10 @@ const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'i
 let game, panels, moved = false, panned = false, hintTxt = null, tutor = null, saveTimer = null;
 // v117: ordu gücü kaynak ızgarasındaki boş yere taşınır (üst şerit dengeli dursun)
 { const g = document.querySelector('.guc-chip'), r = document.querySelector('.hud-right'); if (g && r) { g.classList.add('counter', 'sm', 'guc-ic'); r.appendChild(g); } }
+// v145: hata defteri: son 15 hata telefonda durur, Ayarlar'da görünür
+window.pkHata = (e, nerede = '') => { try { const m = String(e?.message || e).slice(0, 160), L = JSON.parse(localStorage.getItem('pk_hata') || '[]'); if (L[0]?.m === m && L[0].v === SURUM) { L[0].n = (L[0].n || 1) + 1; L[0].t = Date.now(); if (L[0].n > 20 && L[0].n % 50) return; } else L.unshift({ t: Date.now(), v: SURUM, m, y: nerede + ' ' + String(e?.stack || '').split('\n').slice(0, 3).join(' ').replace(/https?:\/\/[^ ]*\/src\//g, '').slice(0, 220), n: 1 }); localStorage.setItem('pk_hata', JSON.stringify(L.slice(0, 15))); } catch { /* yok */ } };
+addEventListener('error', (e) => { if (e.error || e.message) window.pkHata(e.error || e.message, 'sayfa'); });
+addEventListener('unhandledrejection', (e) => window.pkHata(e.reason, 'söz'));
 const ui = {
   img: {},
   movedOnce() { if (!moved) { moved = true; $('egitim').classList.add('hidden'); } },
@@ -80,7 +84,7 @@ const ui = {
   // patron gelince ordu komutu: topçular ya da herkes patrona
   komut(on, ad) { const el = $('komut'); el.classList.toggle('hidden', !on); if (!on) el.dataset.ad = ''; if (on && ad && el.dataset.ad !== ad) { el.dataset.ad = ad; el.classList.toggle('kucuk', !!game.kmt); if (game.kmt) ui.toast(`🎯 ${ad} geldi!`, 'Düşmana dokun ya da 🎯 ile emir ver', 'img/i-ordu.png'); } if (on) { $('komut-ad').textContent = `🎯 ${ad} geldi! Emir ver:`; el.querySelectorAll('button').forEach((b) => b.classList.toggle('secili', (b.dataset.emir || '') === (game.emir || ''))); } },
   // krallık kaydı (telefona + buluta). Oyun hiç baştan başlamaz.
-  save() { saveWorld(); },
+  save() { return saveWorld(); },
 };
 const enemyQ = [];
 function nextEnemy() {
@@ -88,9 +92,9 @@ function nextEnemy() {
   ui.modal({ title: `Yeni düşman: ${E.ad}!`, img: E.img, text: E.desc, btn: 'Hazırım!', pause: true, onBtn: () => { enemyQ.shift(); if (enemyQ.length) setTimeout(nextEnemy, 250); } });
 }
 function saveWorld() {
-  if (!game?.eco) return;
+  if (!game?.eco || Save.kilitli) return false; // kilitli: başka kayıt seçildi, yenilenirken üstüne yazılmasın
   const w = game.saveData();
-  Save.update((u) => { u.world = w; u.checkpoint = null; u.best = Math.max(u.best || 0, w.lvl); });
+  return Save.update((u) => { u.world = w; u.checkpoint = null; u.best = Math.max(u.best || 0, w.lvl); });
 }
 function go(where) { location.hash = where; location.reload(); }
 
@@ -132,12 +136,19 @@ $('giris').onsubmit = async (e) => {
   if (err) { $('g-hata').textContent = err; return; }
   $('g-sifre').value = ''; showMenu();
 };
-$('btn-cikis').onclick = () => { Save.logout(); showMenu(); };
+$('btn-cikis').onclick = async () => { await Save.logout(); showMenu(); };
 
 // ---------------------------------------------------------------- oyun başlatma
 // oynama süresi: ekran açıkken ve oyun ekranındayken 5 sn'de bir sayılır
 setInterval(() => { if (document.visibilityState === 'visible' && game?.eco && !$('hud').classList.contains('hidden')) game.eco.oyunSay(5); }, 5000);
-let playing = false;
+let playing = false, soruluyor = false;
+// iki cihazda farklı kayıt: oyuncu seçer, seçilmeyen kayıt Ayarlar › Yedekler'de durur
+function kayitSor(d, sonra) {
+  if (soruluyor) return; soruluyor = true; const u = Save.user, t = new Date(d.updated).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }), bit = (f) => () => { soruluyor = false; f(); sonra(); };
+  ui.modal({ title: '☁️ İki farklı kayıt var', img: 'img/cevrimdisi.jpg', text: `Başka cihazda: Seviye ${d.world.lvl} · ${castleName(d.world.castle || 1)} (${t}). Bu telefonda: Seviye ${u.world?.lvl || 1} · ${castleName(u.world?.castle || 1)}. Hangisiyle devam edelim? Seçmediğin silinmez, Ayarlar › Yedekler'de durur.`, btn: 'Buluttakini al', btn2: 'Bu telefondakini kullan', onBtn: bit(() => { Save.bulutuAl(d); Save._alindi = true; }), onBtn2: bit(() => Save.buradakiKalsin(d)) });
+}
+Save.onCakisma = (d) => { if (!game?.eco || $('hud').classList.contains('hidden')) return; saveWorld(); game.paused = true; const sor = () => { if (!$('modal').classList.contains('hidden')) { setTimeout(sor, 1500); return; } kayitSor(d, () => { if (Save._alindi) { Save.kilitli = true; location.reload(); return; } game.paused = false; game.last = performance.now(); }); }; sor(); };
+Save.onYazilamadi = () => ui.toast('⚠ Telefonun hafızası dolu', 'Oyun bu telefona kaydedilemiyor, biraz yer aç', 'img/i-ayarlar.png');
 async function play(kontrolEdildi) {
   if (playing && !kontrolEdildi) return; playing = true;
   const pb = $('btn-oyna'), pbT = pb.textContent; pb.disabled = true; pb.textContent = 'Yükleniyor…';
@@ -148,9 +159,7 @@ async function play2(kontrolEdildi) {
   if (!kontrolEdildi && Save.user?.uid) {
     const d = await Save.bulutKontrol();
     if (d) {
-      const u = Save.user, t = new Date(d.updated).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-      ui.modal({ title: '☁️ Başka cihazda daha yeni kayıt var', img: 'img/cevrimdisi.jpg', text: `Bulutta: Seviye ${d.world.lvl} · ${castleName(d.world.castle || 1)} (${t}). Bu telefonda: Seviye ${u.world?.lvl || 1} · ${castleName(u.world?.castle || 1)}. Hangisiyle devam edelim? Diğeri yine de yedek olarak saklanır.`, btn: 'Buluttakini al', btn2: 'Bu telefondakini kullan',
-        onBtn: () => { Save.bulutuAl(d); play(true); }, onBtn2: () => { Save.buradakiKalsin(); play(true); } });
+      kayitSor(d, () => { Save._alindi = false; play(true); }); playing = false;
       return;
     }
   }
@@ -388,6 +397,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) { game.paused = true; if (!$('hud').classList.contains('hidden')) { saveWorld(); Save.flush(); } }
   else if ($('modal').classList.contains('hidden') && !waitingTap && !menuOpen) { game.paused = false; game.last = performance.now(); }
 });
+addEventListener('pagehide', () => { if (game?.eco && !$('hud').classList.contains('hidden')) { saveWorld(); Save.flush(); } });
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   const hadCtrl = !!navigator.serviceWorker.controller; let reloaded = false;
   // v121: oyuna girildikten sonra sayfa kendiliğinden yenilenmez (iki kez "Krallığa gir" sorunu); menüdeyken yenilenir
@@ -414,9 +424,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) { gizliAt = Date.now(); return; }
   if (yeniSurum && Date.now() - gizliAt > 30000 && game?.eco) { try { saveWorld(); } catch {} location.reload(); } else if (Date.now() - gizliAt > 120000) surumBak();
   // uzun süre sonra dönünce: başka cihazda oynandıysa sor
-  if (Date.now() - gizliAt > 120000 && !$('hud').classList.contains('hidden')) Save.bulutKontrol().then((d) => { if (!d) return; game.paused = true;
-    ui.modal({ title: '☁️ Başka cihazda oynandı', img: 'img/cevrimdisi.jpg', text: `Bu hesapla başka bir cihazda daha yeni bir kayıt var (Seviye ${d.world.lvl}). Onu yükleyelim mi? Yüklemezsen bu telefondaki ilerleme buluta yazılır.`, btn: 'Buluttakini yükle', btn2: 'Bu telefondakiyle devam',
-      onBtn: () => { Save.bulutuAl(d); location.reload(); }, onBtn2: () => { Save.buradakiKalsin(); game.paused = false; game.last = performance.now(); } }); });
+  if (Date.now() - gizliAt > 120000 && !$('hud').classList.contains('hidden')) Save.bulutKontrol().then((d) => { if (d) Save.onCakisma(d); });
 });
 
 boot();

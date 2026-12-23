@@ -911,10 +911,12 @@ export class Panels {
     } else h += '<div class="sec"><small>Bir yere dokun, oraya ne koyacağını seç.</small></div>';
     return ['🌷 Kale süsleri', h];
   }
+  hataHtml() { let L = []; try { L = JSON.parse(localStorage.getItem('pk_hata') || '[]'); } catch { /* yok */ } if (!L.length) return '';
+    return `<div class="sec ayar"><b>🩺 Hata defteri</b><small>Oyun takılırsa buradakini kopyalayıp gönder, sebebini bulalım.</small>${L.slice(0, 3).map((h) => `<small>${new Date(h.t).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · ${h.v} · ${h.m.replace(/[<>&]/g, '')}${h.n > 1 ? ` (${h.n} kez)` : ''}</small>`).join('')}<div class="row"><button class="btn kucuk2 ikincil" data-act="hata-kopya">Kopyala (${L.length})</button><button class="btn kucuk2 ikincil" data-act="hata-sil">Temizle</button></div></div>`; }
   yedekHtml() {
     const L = Save.yedekler(), B0 = this._bulutYedek;
     if (B0 === undefined) { this._bulutYedek = null; Save.bulutYedek().then((y) => { this._bulutYedek = y || false; if (this.cur?.kind === 'ayarlar') this.render(); }); }
-    const satir = (y, src, i) => `<div class="kv-row"><span>${src === 'bulut' ? '☁️' : '📱'}</span><span>${new Date(y.t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })} · Sv ${y.lvl} · ${castleName(y.castle || 1)}</span><button class="btn kucuk2 ikincil" data-act="yedek" data-arg="${src}:${i}">Geri yükle</button></div>`;
+    const satir = (y, src, i) => `<div class="kv-row"><span>${src === 'bulut' ? '☁️' : '📱'}</span><span>${{ telefon: 'Seçmediğin telefon kaydı · ', bulut: 'Seçmediğin bulut kaydı · ', geri: 'Geri yüklemeden önce · ' }[y.ad] || ''}${new Date(y.t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })} · Sv ${y.lvl} · ${castleName(y.castle || 1)}</span><button class="btn kucuk2 ikincil" data-act="yedek" data-arg="${src}:${i}">Geri yükle</button></div>`;
     return `<small>Her gün kendiliğinden yedek alınır: telefonda son 3 gün, bulutta 1 gün.</small>${L.map((y, i) => satir(y, 'tel', i)).join('')}${B0 ? satir(B0, 'bulut', 0) : ''}${!L.length && !B0 ? '<small>Henüz yedek yok (yarın oluşur).</small>' : ''}`;
   }
   vAyarlar() {
@@ -926,6 +928,7 @@ export class Panels {
       <div class="sec ayar"><b>⚔ Saldırı sıklığı</b><div class="sekme">${sec('sik', 'normal', localStorage.getItem('pk_sik') !== 'az', 'Normal')}${sec('sik', 'az', localStorage.getItem('pk_sik') === 'az', 'Az')}</div><small>Az: saldırılar daha seyrek gelir, rahat oynarsın (bir sonraki saldırıdan itibaren).</small></div>
       <div class="sec ayar"><b>📳 Ekran sarsıntısı</b><div class="sekme">${sec('sars', '1', sars, 'Açık')}${sec('sars', '0', !sars, 'Kapalı')}</div></div>
       <div class="sec ayar"><b>💾 Yedekler</b>${this.yedekHtml()}</div>
+      ${this.hataHtml()}
       <div class="sec ayar"><b>ℹ️ Oyun</b><small data-act="surum-tik">Pati Kalesi · sürüm ${window.PK_SURUM || ''}</small></div>`];
   }
 
@@ -1603,6 +1606,8 @@ export class Panels {
     else if (a === 'konuk') { const r = e.konukAgirla(now); if (!r.ok) { if (r.why) g.ui.toast(r.why); } else { this.sfx.play('levelup'); g.ui.toast(`🐫 ${r.ad} memnun ayrıldı`, this.odulYazi(r.got) + (r.asker ? `, ${r.asker} asker` : ''), 'img/b-kervansaray.jpg'); g.hud(true); g.ui.save?.(); } }
     else if (a === 'uniforma') { const r = e.uniformaDik(arg, now); if (!r.ok) g.ui.toast(r.why); else { this.sfx.play('levelup'); g.ui.toast(`🧵 ${r.U.ad} dikildi`, r.U.yazi, 'img/b-terzi.jpg'); g.hud(true); g.ui.save?.(); } }
     else if (a === 'komutan') { e.w.komutan = arg; if (!e.inTeam(arg)) e.setTeam(arg); this.sfx.play('levelup'); g.ui.toast(`⚔ Komutan: ${HEROES[arg].ad}`, 'Saldırıda sahaya o çıkar', HEROES[arg].img); g.ui.save?.(); }
+    else if (a === 'hata-kopya') { const t = localStorage.getItem('pk_hata') || ''; navigator.clipboard?.writeText(t).then(() => g.ui.toast('Kopyalandı', 'Mesaja yapıştırabilirsin'), () => g.ui.toast('Kopyalanamadı')); }
+    else if (a === 'hata-sil') { localStorage.removeItem('pk_hata'); }
     else if (a === 'defter') { this._defter = !this._defter; }
     else if (a === 'onayla') { const [tur, x] = arg.split(':'); const ok = tur === 'hepsi' ? e.hepsiniOnayla(now) : tur === 'proje' ? e.onaylaProje(x, now) : tur === 'kale' ? e.onaylaKale() : e.onaylaBina(e.byId(+x), now); if (ok) { g.handleEvents(); g.hud(true); g.ui.save?.(); if (tur === 'kale') { this.close(); return; } } }
     else if (a === 'oto-onay') { e.w.otoOnay = !e.otoOnay; this.sfx.play('pop'); }
@@ -1642,7 +1647,7 @@ export class Panels {
     else if (a === 'isci-dagit') { e.w.manuelIsci = false; const n = e.autoAssign(); this.sfx.play('pop'); g.ui.toast(`${n} işçi işe gönderildi`, 'Üretim hızlandı', 'img/i-isci.png'); g.hud(true); }
     else if (a === 'insa-tab') { this.insaTab = arg; this.body.scrollTop = 0; }
     else if (a === 'hamal-kirala') { const r = e.hamalKirala(now); if (r.ok) { this.sfx.play('win'); g.ui.toast('🎒 Hamal Kedi yola çıktı!', `${HAMAL.saat} saat boyunca sen yokken dolan binaları toplayacak`, 'img/i-hamal.png'); } else g.ui.toast(r.why); }
-    else if (a === 'hazine-bagis') { const n = Math.floor(e.res.konserve * .25); e.res.konserve -= n; const up = e.hazineEkle(n); this.sfx.play(up ? 'win' : 'coin'); g.ui.toast('💰 Hazineye bağış', `${kisaS(n)} konserve${up ? ` · Hazine ${e.hzn.lv}. seviye!` : ''}`, 'img/i-hazine.png'); e.gunlukYaz('💰', `Hazineye ${kisaS(n)} konserve bağışladın`); }
+    else if (a === 'hazine-bagis') { const n = Math.floor(e.res.konserve * .25); e.res.konserve -= n; e.yaz('konserve', n, 'Hazineye bağış'); const up = e.hazineEkle(n); this.sfx.play(up ? 'win' : 'coin'); g.ui.toast('💰 Hazineye bağış', `${kisaS(n)} konserve${up ? ` · Hazine ${e.hzn.lv}. seviye!` : ''}`, 'img/i-hazine.png'); e.gunlukYaz('💰', `Hazineye ${kisaS(n)} konserve bağışladın`); }
     else if (a === 'vergi') { e.w.vergi = arg; this.sfx.play('pop'); }
     else if (a === 'kv-sec') this.kvSec = arg;
     else if (a === 'kv-yuk') { const [k, d] = arg.split(':'), Y = (this.kvYuk ??= {}), hav = Math.floor(e.res[k] || 0); Y[k] = d === 'all' ? hav : Math.max(0, Math.min(hav, (Y[k] || 0) + +d)); }

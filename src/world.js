@@ -1,7 +1,7 @@
 // Dünya: zemin, fare yolları, seviyeyle büyüyen kale (3 kapı + kedi kapısı), bahçe süsleri
 import * as THREE from 'three';
 import { PARLAK, cimMat, suMat, cimTutam } from './grafik.js?v=144';
-import { merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=144';
+import { copeAt, merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=144';
 const BX = B;
 import { SLOTS, REGIONS } from './data.js?v=144';
 
@@ -341,7 +341,7 @@ export class World {
       const c = new THREE.Vector3((x0 + x1) / 2, 0, (z0 + z1) / 2);
       pieces.forEach((m) => { const wp = m.getWorldPosition(new THREE.Vector3()), d = wp.distanceTo(c); m.scale.set(1, .001, 1); this.anims.push({ m, t: -(.5 + d * .05), kind: 'up', dust: true }); });
       if (old) { old.children.forEach((m) => { const wp = m.getWorldPosition(new THREE.Vector3()), d = wp.distanceTo(c); this.anims.push({ m, t: -d * .03, kind: 'down' }); }); this.anims.push({ remove: old, t: -2.5 }); }
-    } else if (old) this.scene.remove(old);
+    } else if (old) { this.scene.remove(old); copeAt(old); }
     return pieces;
   }
   // ---------- uzak bölgeler (sisle kapalı) ----------
@@ -517,7 +517,7 @@ export class World {
     this.ambience(dt);
     for (let i = this.anims.length - 1; i >= 0; i--) {
       const a = this.anims[i]; a.t += dt;
-      if (a.remove) { if (a.t >= 0) { this.scene.remove(a.remove); this.anims.splice(i, 1); } continue; }
+      if (a.remove) { if (a.t >= 0) { this.scene.remove(a.remove); copeAt(a.remove); this.anims.splice(i, 1); } continue; }
       if (a.t < 0) continue;
       if (a.kind === 'up') {
         if (a.dust) { a.dust = false; onDust(a.m.getWorldPosition(new THREE.Vector3())); }
