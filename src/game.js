@@ -1,23 +1,23 @@
 // Pati Kalesi — oyun döngüsü
-import { Efekt } from './efekt.js?v=151';
+import { Efekt } from './efekt.js?v=152';
 import * as THREE from 'three';
-import { PARLAK, SonIslem, ortam, suZaman, suKarart } from './grafik.js?v=151';
-import * as M from './models.js?v=151';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=151';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=151';
-import { ENEMY, RAID, REGIONS } from './data.js?v=151';
-import { Kingdom } from './kingdom.js?v=151';
-import { Gather } from './gather.js?v=151';
-import { Komutan } from './komutan.js?v=151';
-import { Zeka } from './zeka.js?v=151';
-import { GucOyun } from './savasGucu.js?v=151';
-import { OyunEvi } from './oyunEvi.js?v=151';
-import { Army } from './army.js?v=151';
-import { Visitors } from './visitors.js?v=151';
-import { Patrol } from './patrol.js?v=151';
-import { Sahne } from './sahne.js?v=151';
-import { Avm } from './avm.js?v=151';
-import { Savas2 } from './savas2.js?v=151';
+import { PARLAK, SonIslem, ortam, suZaman, suKarart } from './grafik.js?v=152';
+import * as M from './models.js?v=152';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=152';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=152';
+import { ENEMY, RAID, REGIONS } from './data.js?v=152';
+import { Kingdom } from './kingdom.js?v=152';
+import { Gather } from './gather.js?v=152';
+import { Komutan } from './komutan.js?v=152';
+import { Zeka } from './zeka.js?v=152';
+import { GucOyun } from './savasGucu.js?v=152';
+import { OyunEvi } from './oyunEvi.js?v=152';
+import { Army } from './army.js?v=152';
+import { Visitors } from './visitors.js?v=152';
+import { Patrol } from './patrol.js?v=152';
+import { Sahne } from './sahne.js?v=152';
+import { Avm } from './avm.js?v=152';
+import { Savas2 } from './savas2.js?v=152';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
