@@ -1886,3 +1886,13 @@ body.avm-acik #hud.wos #hedef, body.avm-acik #hud.wos #btn-menu, body.avm-acik #
 .kat-ok ~ .kat-kale { top: 30px; left: auto; right: 6px; }
 @media (orientation: landscape) and (max-height: 500px) { .kmt-kart { left: calc(env(safe-area-inset-left) + 158px); top: auto; bottom: calc(env(safe-area-inset-bottom) + 12px); } }
 #hud.wos .hud-zoom .round-btn.gunluk::after { left: auto; right: -2px; transform: none; text-align: right; }
+
+/* ---------- v145: araştırma ağacı ve düşman tavırları ---------- */
+.dal-sec { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin: 8px 0; }
+.dal-sec button { font: inherit; border: 2px solid var(--r); background: #fffaf0; color: #4a2c12; border-radius: 13px; padding: 7px 4px; min-height: 62px; }
+.dal-sec button.secili { background: var(--r); color: #fff; box-shadow: 0 3px 0 rgba(0,0,0,.2); } .dal-sec span { font-size: 19px; } .dal-sec b { display: block; font-size: 14px; } .dal-sec small { font-size: 11px; color: inherit; }
+.agac-dal { position: relative; padding-left: 38px; } .agac-dal + .agac-dal::before { content: ''; position: absolute; left: 14px; top: -34px; height: 52px; width: 5px; background: var(--r); border-radius: 3px; opacity: .55; }
+.agac-dal.kilitli::before { background: #b9a68c !important; }
+.agac-nk { position: absolute; left: 0; top: 14px; z-index: 1; width: 33px; height: 33px; border-radius: 50%; display: grid; place-items: center; font: 900 15px/1 inherit; font-style: normal; font-weight: 900; background: #fffaf0; border: 3px solid var(--r); color: #4a2c12; }
+.agac-dal.acik .agac-nk { background: var(--r); color: #fff; } .agac-dal.kilitli .agac-nk { border-color: #b9a68c; font-size: 13px; } .agac-dal.kilitli .sec { opacity: .72; }
+.tavir { position: absolute; left: -12px; top: -24px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; background: #fff3d6; border: 2px solid #c0392b; box-shadow: 0 2px 4px rgba(0,0,0,.4); pointer-events: none; }

@@ -129,7 +129,7 @@ export const Army = {
     if (m.boss) { const dx = best.pos.x - m.pos.x, dz = best.pos.z - m.pos.z, d = Math.hypot(dx, dz) || 1; if (d < m.r + .5) { best.pos.x += dx / d * (m.r + .5 - d); best.pos.z += dz / d * (m.r + .5 - d); } }
     m.yaw = angDamp(m.yaw, Math.atan2(best.pos.x - m.pos.x, best.pos.z - m.pos.z), 10, dt); m.root.rotation.y = m.yaw;
     m.atkT -= dt;
-    if (m.atkT <= 0) { m.atkT = m.st.cd * rnd(.85, 1.15); m.poke = .25; this.soldierHurt(best, m.st.dmg); this.sfx.play('hit', .12); }
+    if (m.atkT <= 0) { m.atkT = m.st.cd * rnd(.85, 1.15); m.poke = .25; this.soldierHurt(best, Math.round(m.st.dmg * (m.tavir === 'avci' ? 1.4 : 1))); this.sfx.play('hit', .12); }
     // vura vura yürür: askerler onu durduramaz, sadece biraz yavaşlatır
     m.slowF = m.boss || m.s0 > 1.3 ? 1 : .55; if (m.pi < this.paths[m.side]?.length || m.state !== 'atk') return false;
     m.poke = Math.max(0, m.poke - dt); const pk = m.poke > 0 ? Math.sin((1 - m.poke / .25) * Math.PI) : 0; m.armR.position.z = .05 + pk * .3;

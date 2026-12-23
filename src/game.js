@@ -9,6 +9,7 @@ import { ENEMY, RAID, REGIONS } from './data.js?v=144';
 import { Kingdom } from './kingdom.js?v=144';
 import { Gather } from './gather.js?v=144';
 import { Komutan } from './komutan.js?v=144';
+import { Zeka } from './zeka.js?v=144';
 import { Army } from './army.js?v=144';
 import { Visitors } from './visitors.js?v=144';
 import { Patrol } from './patrol.js?v=144';
@@ -203,7 +204,7 @@ export class Game {
     this.updateDrops(g); this.updateStack(dt); this.updateFliers(g); this.updateDebris(g);
     this.updateTezgah(g); this.updateKittens(g); this.updateGates(g); this.updateRaids(g); this.updateKingdom(g); this.updateGrowers(dt);
     this.world.update(g, (p) => this.dust(p, 6, .5)); this.world.gemi(this.eco?.w.ship, Date.now());
-    this.updateInsaat?.(g); this.updateGather(g); this.updateSoldiers(g); this.updateTraps(g); this.updateVisitors(g); this.updatePatrol(g); this.updateSahne(g); this.savas2Tick(g); this.kmtTick(g);
+    this.updateInsaat?.(g); this.updateGather(g); this.updateSoldiers(g); this.updateTraps(g); this.updateVisitors(g); this.updatePatrol(g); this.updateSahne(g); this.savas2Tick(g); this.kmtTick(g); this.zekaTick(g);
     this.parts.update(dt); this.sparks.update(dt); this.slashes.update(dt); this.rings.update(dt); this.floaters.update(dt);
     this.updateGuide(dt); this.updateAlerts(dt); this.updateOverlays();
   }
@@ -383,6 +384,7 @@ export class Game {
     { const q = this.cikisYeri(m, p0); rig.root.position.set(q.x, 0, q.z); }
     this.mice.push(m); this.kusatmaGiydir?.(m);
     if (st.fly || st.dig) this.makeRaider(m);
+    this.tavirVer(m);
     if (st.fly && !this._ucanKomut && this.soldiers?.length && !this.bossM) { this._ucanKomut = true; this.ui.komut?.(true, 'Uçanlar'); }
     if (m.boss) { $('boss').classList.remove('hidden'); $('boss').firstElementChild.textContent = st.ad; this.bossM = m; if (this.soldiers?.length) this.ui.komut?.(true, st.ad); }
     this.ui.newEnemy?.(kind);
@@ -407,15 +409,16 @@ export class Game {
       let tx, tz;
       if (m.pi < pts.length) { const p = pts[m.pi], sk = Math.pow(Math.max(0, 1 - m.pi / (pts.length * .75)), 1.4); tx = p.x + (m.sx || 0) * sk; tz = p.z + (m.sz || 0) * sk; if (Math.hypot(tx - m.pos.x, tz - m.pos.z) < 1.0) m.pi++; }
       else { tx = g.cx + g.nx * (.8 + m.r) + g.tx * m.slot; tz = g.cz + g.nz * (.8 + m.r) + g.tz * m.slot; }
+      const ty = this.tavirYol(m, dt, pts); if (ty) { tx = ty.x; tz = ty.z; }
       const dx = tx - m.pos.x, dz = tz - m.pos.z, d = Math.hypot(dx, dz) || 1;
       let vx = 0, vz = 0;
       const rx = m.pos.x - g.cx, rz = m.pos.z - g.cz, dn = rx * g.nx + rz * g.nz, dtg = rx * g.tx + rz * g.tz;
-      const reach = st.reach || 1.3, atGate = !this.over && m.pi >= pts.length - (st.reach ? 2 : 0) && dn < reach + m.r && Math.abs(dtg) < GATE_HALF + (st.reach ? 3 : .8);
+      const reach = st.reach || 1.3, atGate = !this.over && !ty && m.pi >= pts.length - (st.reach ? 2 : 0) && dn < reach + m.r && Math.abs(dtg) < GATE_HALF + (st.reach ? 3 : .8);
       if (m.state === 'walk' && atGate) { m.state = 'atk'; if (this.breach) { this.makeThief(m); continue; } }
       if (m.state === 'atk' && !atGate) m.state = 'walk';
       const nearGate = TP && m.pi >= pts.length - 3 && dn < 4 && Math.abs(dtg) < GATE_HALF + 2.5;
       if (nearGate && TP.dps) { m.trapAcc = (m.trapAcc || 0) + TP.dps * dt; if (m.trapAcc >= 3) { const d0 = Math.floor(m.trapAcc); m.trapAcc -= d0; if (this.hurt(m, d0, V(g.cx, 0, g.cz), false, .05)) continue; } }
-      if (m.state === 'walk' && !this.over) { const sp0 = st.speed * (this._dh || 1) * (nearGate ? 1 - TP.slow : 1) * (m.slowF || 1) * (m.drum || 1); vx = dx / d * sp0; vz = dz / d * sp0; if (d < .15) vx = vz = 0; }
+      if (m.state === 'walk' && !this.over) { const sp0 = st.speed * (this._dh || 1) * (nearGate ? 1 - TP.slow : 1) * (m.slowF || 1) * (m.drum || 1) * (m.zh || 1); vx = dx / d * sp0; vz = dz / d * sp0; if (d < .15) vx = vz = 0; }
       for (const o of this.mice) {
         if (o === m || o.dead) continue;
         const ox = m.pos.x - o.pos.x, oz = m.pos.z - o.pos.z, od = Math.hypot(ox, oz), mm = m.r + o.r + .08;
@@ -445,12 +448,13 @@ export class Game {
       const q = m.squash / .18, s0 = m.s0;
       m.root.scale.set(s0 * (1 + q * .25), s0 * (1 - q * .22), s0 * (1 + q * .25));
     }
-    for (let i = this.mice.length - 1; i >= 0; i--) if (this.mice[i].dead) { const m = this.mice[i]; this.scene.remove(m.root); m.sack?.geometry.dispose(); m.mat.dispose(); if (m.hpEl) m.hpEl.remove(); if (m.tagEl) m.tagEl.remove(); this.mice.splice(i, 1); }
+    for (let i = this.mice.length - 1; i >= 0; i--) if (this.mice[i].dead) { const m = this.mice[i]; this.scene.remove(m.root); m.sack?.geometry.dispose(); m.mat.dispose(); if (m.hpEl) m.hpEl.remove(); if (m.tagEl) m.tagEl.remove(); m.tavEl?.remove(); this.mice.splice(i, 1); }
   }
 
   thiefMove(m, dt) {
     const v = this.thiefStep(m, dt) || { vx: 0, vz: 0 };
     if (m.tutT > this.time) { v.vx *= .4; v.vz *= .4; }
+    if (m.agT > 0) { v.vx *= .3; v.vz *= .3; }
     for (const o of this.mice) {
       if (o === m || o.dead) continue;
       const ox = m.pos.x - o.pos.x, oz = m.pos.z - o.pos.z, od = Math.hypot(ox, oz), mm = m.r + o.r + .08;
@@ -570,6 +574,7 @@ export class Game {
       if (k2 < 1) continue;
       let best = null, bd = TOWER.range * this.kuleMenzil();
       for (const m of this.mice) { if (!this.canHit(m, false, 'kule')) continue; const d = Math.hypot(m.pos.x - t.pos.x, m.pos.z - t.pos.z); if (d < bd) { bd = d; best = m; } }
+      if (t.susT > this.time) { best = null; t.th = -1; t.yaw += dt * 5; } // kule bozanın taşı: kısa süre sersem
       if (best) t.yaw = Math.atan2(best.pos.x - t.pos.x, best.pos.z - t.pos.z);
       else t.yaw += Math.sin(this.time * .7 + t.pos.x) * dt * .3;
       t.cat.root.rotation.y = angDamp(t.cat.root.rotation.y, t.yaw, 10, dt);
@@ -968,4 +973,4 @@ export class Game {
 
 function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 
-Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Sahne, Savas2, Efekt, Komutan);
+Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Sahne, Savas2, Efekt, Komutan, Zeka);

@@ -10,6 +10,7 @@ import { Sezon } from './sezon.js?v=144';
 import { Binalar2 } from './binalar2.js?v=144';
 import { SefEko } from './sef.js?v=144';
 import { Islev } from './islev.js?v=144';
+import { Arastirma, ON_LV } from './arastirma.js?v=144';
 import { Denge, DEGERLI, kaleIhtiyac } from './denge.js?v=144';
 
 const STAR_NEED_1 = 10;
@@ -67,7 +68,7 @@ export class Economy {
   capOf(k) { const c = this.w.castle || 1; if (this._kiC !== c) { this._kiC = c; this._ki = {}; } const ist = (this._ki[k] ??= kaleIhtiyac(c, k)); return Math.max(30, Math.round(this.cap * (CAPM[k] ?? .3) / 10) * 10, ['kalas', 'tugla', 'celik'].includes(k) ? Math.ceil(ist * 1.2 / 10) * 10 : 0); }
   get carry() { return LV.carry(this.depoLv) + this.kingGear('tac'); }
   get pop() { return this.done('kedievi').reduce((s, b) => s + LV.pop(b.lv), 0) + (this.w.popBonus || 0); }
-  tech(id) { return ((this.w.tech || {})[id] || 0) * RESEARCH[id].per + (this.perkTech ? this.perkTech(id) : 0); }
+  tech(id) { return ((this.w.tech || {})[id] || 0) * RESEARCH[id].per + (this.perkTech ? this.perkTech(id) : 0) + this.uzmanTech(id); }
   lvOf(t) { return Math.max(0, ...this.done(t).map((b) => b.lv)); }
   get used() { return this.w.bld.reduce((s, b) => s + (b.w || 0), 0) + (this.w.carsi?.esnaf || 0); }
   get free() { return this.pop - this.used; }
@@ -593,6 +594,7 @@ export class Economy {
   canResearch(id) {
     const a = this.lvOf('akademi'); if (!a) return { ok: false, why: 'Önce Akademi kur' };
     if (this.w.research) return { ok: false, why: 'Bir araştırma sürüyor' };
+    const on = this.onKosul(id); if (on) return { ok: false, kilit: on, why: `Önce ${RESEARCH[on].ad} ${ON_LV}. seviye olmalı` };
     if (this.techLv(id) >= a * 2) return { ok: false, why: `Akademi seviye ${Math.ceil((this.techLv(id) + 1) / 2)} gerekli` };
     const c = this.researchCost(id); if (!this.canAfford(c.cost)) return { ok: false, why: 'Kaynak yetmiyor', cost: true };
     return { ok: true, ...c };
@@ -929,4 +931,5 @@ Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Sezo
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Binalar2));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Denge));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Islev));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Arastirma));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(SefEko));

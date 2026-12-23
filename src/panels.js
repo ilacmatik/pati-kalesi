@@ -7,6 +7,7 @@ import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=144';
 import { YETENEK } from './savas2.js?v=144';
 import { OYUNLAR } from './oyunlar.js?v=144';
 import { UNIFORMA } from './islev.js?v=144';
+import { DALLAR, ON_LV, UZ_LV } from './arastirma.js?v=144';
 import { uretenBina } from './denge.js?v=144';
 import { MUSTERI, KAT, katOfRes, CARSI_MAX, carsiAcik } from './carsi.js?v=144';
 import { KONULAR, panelKonu } from './kilavuz.js?v=144';
@@ -780,12 +781,13 @@ export class Panels {
     const e = this.eco, now = Date.now(), R = e.w.research;
     let h = '';
     if (R) { const k = Math.min(1, (now - R.start) / (R.until - R.start)); h += `<div class="sec"><b>${RESEARCH[R.id].ico} ${RESEARCH[R.id].ad} ${e.techLv(R.id) + 1}. seviye araştırılıyor</b><div class="pbar"><i style="width:${k * 100}%"></i></div><small>${fmtTime((R.until - now) / 1000)} kaldı</small>${this.hizlan('research', 0)}</div>`; }
-    h += Object.entries(RESEARCH).map(([id, r]) => {
-      const l = e.techLv(id), c = e.researchCost(id), ok = e.canResearch(id);
-      return `<div class="sec arastir"><div class="row"><b>${r.ico} ${r.ad} <small>sv. ${l}</small></b>${ok.ok ? `<button class="btn" data-act="arastir" data-arg="${id}">Araştır</button>` : ''}</div>
-        <small>${r.desc} · şu an +%${Math.round(l * r.per * 100)}</small><div class="costs">${this.cost(c.cost)}<span class="cost"><img src="img/r-saat.png">${fmtTime(c.time)}</span></div>
-        ${!ok.ok && !R ? `<small class="why">${ok.why}</small>` : ''}</div>`;
-    }).join('');
+    const D = DALLAR[this.dal] ? this.dal : 'uretim', X = DALLAR[D], top = e.dalLv(D);
+    h += `<div class="dal-sec">${Object.entries(DALLAR).map(([k, d]) => `<button class="${k === D ? 'secili' : ''}" style="--r:${d.renk}" data-act="dal" data-arg="${k}"><span>${d.ikon}</span><b>${d.ad}</b><small>toplam sv. ${e.dalLv(k)}</small></button>`).join('')}</div>`;
+    for (const L of X.kol) h += `<div class="agac" style="--r:${X.renk}">${L.map((id) => { const r = RESEARCH[id], l = e.techLv(id), c = e.researchCost(id), ok = e.canResearch(id), kil = e.onKosul(id);
+      return `<div class="agac-dal ${kil ? 'kilitli' : l ? 'acik' : ''}"><i class="agac-nk">${kil ? '🔒' : l}</i><div class="sec arastir"><div class="row"><b>${r.ico} ${r.ad}</b>${ok.ok ? `<button class="btn kucuk2" data-act="arastir" data-arg="${id}">Araştır</button>` : ''}</div>
+        <small>${r.desc}${l ? ` · şu an +%${Math.round(l * r.per * 100)}` : ''}</small>${kil ? `<small class="why">${ok.kilit ? ok.why : `Önce ${RESEARCH[kil].ad} ${ON_LV}. seviye olmalı`}</small>` : `<div class="costs">${this.cost(c.cost)}<span class="cost"><img src="img/r-saat.png">${fmtTime(c.time)}</span></div>${!ok.ok && !R ? `<small class="why">${ok.why}</small>` : ''}`}</div></div>`; }).join('')}</div>`;
+    const sec = e.w.uzman?.[D], uc = e.uzmanUcret(D);
+    h += `<div class="sec"><b>⭐ ${X.ad} uzmanlığı</b><small>${top < UZ_LV ? `Bu dalda toplam ${UZ_LV} seviyeye ulaşınca ikisinden birini seçersin (şu an ${top}).` : sec ? `Seçimini değiştirebilirsin: ${uc} konserve.` : 'Birini seç, ilk seçim bedava!'}</small><div class="vergi-sec">${Object.entries(X.uz).map(([k, u]) => `<button class="${sec === k ? 'secili' : ''}" data-act="uzman" data-arg="${D}:${k}" ${top < UZ_LV ? 'disabled' : ''}><span>${u.ikon}</span><b>${u.ad}</b><small>${sec === k ? '✓ ' : ''}${u.yazi}</small></button>`).join('')}</div></div>`;
     return h;
   }
   // ---------------- ordu ve sefer
@@ -1712,6 +1714,8 @@ export class Panels {
     else if (a === 'raf-oto') { e.carsi.oto = e.carsi.oto === false; this.sfx.play('drop'); }
     else if (a === 'oto-tk') { e.w.otoTakviye = e.w.otoTakviye === false; this.sfx.play('drop'); }
     else if (a === 'egit') { const [id, k, n] = arg.split(':'); const r = e.train(e.byId(+id), k, +n, now); if (r.ok) this.sfx.play('drop'); }
+    else if (a === 'dal') this.dal = arg;
+    else if (a === 'uzman') { const [d, u] = arg.split(':'), sec = () => { const r = e.uzmanSec(d, u); if (r.ok) { this.sfx.play('levelup'); g.ui.toast('⭐ Uzmanlık seçildi', DALLAR[d].uz[u].yazi, 'img/b-akademi.jpg'); } else if (r.why) g.ui.toast(r.why); g.hud(true); g.ui.save?.(); this.render?.(); }; if (e.uzmanUcret(d) && e.w.uzman[d] !== u) { g.ui.modal({ title: 'Uzmanlığı değiştir?', img: 'img/b-akademi.jpg', text: `${DALLAR[d].uz[u].ad}: ${DALLAR[d].uz[u].yazi}. Ücreti ${e.uzmanUcret(d)} konserve.`, btn: 'Değiştir', btn2: 'Vazgeç', onBtn: sec }); return; } sec(); }
     else if (a === 'arastir') { const r = e.research(arg, now); if (r.ok) this.sfx.play('build'); }
     else if (a === 'sefer') { const r = e.sendMarch(arg, { ...this.seferSel() }, now); if (!r.ok) g.ui.toast(r.why); else this._sel = null; if (r.ok) { this.sfx.play('wave'); g.ui.toast('Ordu yola çıktı!', `${fmtTime(r.time)} sonra döner`); } }
     else if (a === 'hizlan') { const [k, what, id] = arg.split(':'); const r = e.speedUp(k, what, id, now); if (r.ok) { this.sfx.play('levelup'); e.tick(now); g.syncKingdom(); } }
