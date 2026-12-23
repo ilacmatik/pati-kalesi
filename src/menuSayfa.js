@@ -1,8 +1,8 @@
 // v146: Menü beş sekme; ayrıca menüden açılan sezon, ustalık, kervan, savunma planı ve hikâye sayfaları
-import { HEROES, RES, GOODS, ITEMS, B } from './data.js?v=149';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul } from './sezon.js?v=149';
-import { KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=149';
-import { fmtTime } from './economy.js?v=149';
+import { HEROES, RES, GOODS, ITEMS, B } from './data.js?v=150';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul } from './sezon.js?v=150';
+import { KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=150';
+import { fmtTime } from './economy.js?v=150';
 
 const say = (n) => Math.floor(n).toLocaleString('tr-TR'), kisa = (v) => v >= 1e6 ? (v / 1e6).toFixed(1).replace('.0', '') + 'M' : v >= 1e4 ? Math.round(v / 1000) + 'B' : say(v);
 // sekme: [ad, simge, öne çıkan kartlar [iş, resim, açıklama], karolar]
