@@ -1,6 +1,7 @@
 import { sim, simYaz } from './simge.js?v=150';
 import { SEF } from './sef.js?v=150';
 import { vidKart, vidHazirla, vidAcik, vidYol, vidResim } from './vidKart.js?v=150';
+import { HEROES } from './data.js?v=150';
 import { miniOyunAc, OYUNLAR } from './oyunlar.js?v=150';
 // Açılış: yükleme → giriş/hesap → menü → oyun
 import { Game } from './game.js?v=150';
@@ -187,7 +188,7 @@ async function play2(kontrolEdildi) {
   else if (u && !u.tutorFull && !u.tutorSoruldu && (game.eco.w.lvl || 1) < 12) { Save.update((x) => { x.tutorSoruldu = true; }); setTimeout(() => ui.modal({ title: '🎓 Eğitim', img: 'img/portre-mutlu.jpg', text: 'Krallığı adım adım öğreten eğitimi başlatayım mı? Bildiğin adımları kendiliğinden atlar. İstediğin an "Geç" ile çıkabilir, Menü › Eğitim\'den devam edebilirsin.', btn: 'Başlat', btn2: 'Şimdi değil', onBtn: () => startTutor(u.name, true) }), 3000); }
   else if (away) showAway(away);
   else loginPopup();
-  setTimeout(() => vidHazirla(['dusman', 'zafer', 'kapi', 'vergi', 'polis']), 12000); setTimeout(oyunEviTanit, 1500); setTimeout(hamalTanit, 4000); setTimeout(yenilikGoster, 2500); setTimeout(projeTanit, 6000);
+  setTimeout(() => vidHazirla(['dusman', 'zafer', 'kapi', 'vergi', 'polis']), 12000); setTimeout(bilgiGoster, 9000); setTimeout(oyunEviTanit, 1500); setTimeout(hamalTanit, 4000); setTimeout(yenilikGoster, 2500); setTimeout(projeTanit, 6000);
 }
 // v146: Oyun Evi kurulana kadar her girişte bir kez arsasına götürüp kurdurur
 function oyunEviTanit(n = 0) {
@@ -195,6 +196,17 @@ function oyunEviTanit(n = 0) {
   if (tutor || game.raid?.state === 'raid' || !$('modal').classList.contains('hidden') || document.body.classList.contains('panel-acik')) { if (n < 60) setTimeout(() => oyunEviTanit(n + 1), 4000); return; }
   if (!otoIzin()) { setTimeout(() => oyunEviTanit(n + 1), 30000); return; }
   game.oyunEviSor();
+}
+// v151: kurala dair önemli değişiklikler herkese bir kez, yalnız ilgisi olana gösterilir
+const madde = (...L) => `<div class="kmt-ders">${L.map((t, i) => `<p><b>${i + 1}</b><span>${t}</span></p>`).join('')}</div>`;
+const BILGI = [
+  { id: 'raf', kosul: (e) => e.carsiSv >= 2 && e.carsi.raf.some((r) => r?.k), ac: () => { panels.pzTab = 'dukkan'; panels.open('bina', game.eco.done('pazar')[0]?.id); }, m: { title: '🧺 Raflar artık tam doluyor', img: 'img/b-carsi.jpg', kapla: true, html: madde('Rafa koyduğun ürün satıldıkça depodan <b>kendiliğinden tam</b> dolar. Tek tek basmana gerek yok.', '<b>Çelik, tuğla ve kalas</b> rafta durdukça satılır. Kale için biriktiriyorsan raftan boşalt.', 'Sipariş ürünlerin de satılabilir. Saklamak istersen rafların altındaki <b>Siparişlere ayır</b> ayarını aç.'), btn: 'Anladım', btn2: 'Raflara bak' } },
+  { id: 'efsane', kosul: (e) => Object.keys(HEROES).some((id) => e.star(id) >= 5), ac: () => panels.open('karakter', ''), m: { title: '💜 Efsane rütbesi açıldı', img: 'img/sahne-cagirma.jpg', kapla: true, html: madde('5 yıldızlı kahramanın fazla parçaları artık boşa durmaz: sayfasında <b>Efsane rütbesi</b> yap, her rütbe kalıcı <b>%5</b> güç.', '<b>2 anahtarla</b> istediğin kahramandan 10 parça al.', 'Kalan parçayı hızlandırma ya da Kral Sofrası ile değiştir.'), btn: 'Anladım', btn2: 'Kahramanlara git' } },
+];
+function bilgiGoster(n = 0) {
+  const e = game.eco; if (!e) return; const G = (e.w.bilgi ??= {}), B0 = BILGI.find((x) => !G[x.id] && x.kosul(e)); if (!B0) return;
+  if (tutor || game.alan || game.mini || game.raid?.state === 'raid' || !$('modal').classList.contains('hidden') || document.querySelector('.ss') || document.body.classList.contains('panel-acik')) { if (n < 80) setTimeout(() => bilgiGoster(n + 1), 4000); return; }
+  G[B0.id] = Date.now(); saveWorld(); ui.modal({ ...B0.m, onBtn2: B0.ac }); setTimeout(() => bilgiGoster(), 6000);
 }
 // yenilikler: her sürüm paketinde en çok 2 kez kendiliğinden açılır
 function yenilikGoster(tekrar = 0) {
@@ -229,7 +241,7 @@ const acilis = { t: Date.now(), n: 0 };
 document.body.classList.toggle('buyuk-yazi', localStorage.getItem('pk_yazi') === 'buyuk');
 function otoIzin() { if (Date.now() - acilis.t > 60000) return true; if (acilis.n >= 2) return false; acilis.n++; return true; }
 function loginPopup() { if (game.eco?.loginReady(Date.now())) { if (!otoIzin()) { setTimeout(loginPopup, 30000); return; } setTimeout(() => panels.open('giris'), 600); } }
-window.__showAway = (a) => showAway(a);
+window.__showAway = (a) => showAway(a); window.__bilgi = () => bilgiGoster();
 function showAway(a) {
   // v130: düz yazı yerine düzenli kart: süre, kazanılanlar ikonlu ızgarada, bekleyenler ve hamal ayrı satırlarda
   const kaz = Object.entries(a.gained).filter(([k, n]) => n > 0 && RES[k]).sort((x, y) => (y[0] === 'konserve') - (x[0] === 'konserve') || y[1] - x[1]);

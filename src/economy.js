@@ -11,6 +11,7 @@ import { Binalar2 } from './binalar2.js?v=150';
 import { SefEko } from './sef.js?v=150';
 import { GucEco, calinacak, degerli } from './savasGucu.js?v=150';
 import { Birlik } from './birlik.js?v=150';
+import { EfsaneEko } from './efsane.js?v=150';
 import { Islev } from './islev.js?v=150';
 import { Arastirma, ON_LV } from './arastirma.js?v=150';
 import { Denge, kaleIhtiyac } from './denge.js?v=150';
@@ -933,3 +934,4 @@ Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Aras
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(SefEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(GucEco));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Birlik));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(EfsaneEko));

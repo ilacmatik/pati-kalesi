@@ -6,6 +6,7 @@ import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer }
 import { ozelHediye, duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=150';
 import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=150';
 import { YETENEK } from './savas2.js?v=150';
+import { EFS, PARCA_TAKAS } from './efsane.js?v=150';
 import { MenuSayfa } from './menuSayfa.js?v=150';
 import { SeferSayfa } from './seferSayfa.js?v=150';
 import { BALIK, OLTA, oltaUcret, OYUNLAR } from './oyunlar.js?v=150';
@@ -24,6 +25,7 @@ const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'paz
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
 const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', demir: 'madenci', kmaden: 'madenci', tugla: 'madenci', tarla: 'ciftci', bag: 'ciftci', cay: 'ciftci', meyve: 'ciftci', degirmen: 'ciftci', kumes: 'ciftci', arici: 'ciftci', balikci: 'balikci', ahir: 'sutcu', suthane: 'sutcu', kule: 'yumakci' };
 export const YENILIK = { id: 'v151', list: [
+  ['💜', 'Efsane rütbesi', '5 yıldızlı kahramanın fazla parçaları kalıcı güce dönüyor. Anahtarla istediğin kahramanın parçasını seç.', 'yer:karakter'],
   ['🧺', 'Raflar kendiliğinden tam doluyor', 'Et, çelik, tuğla fark etmez: rafa koyduğun ürün satıldıkça depodan 50/50 tamamlanır.', 'bina:pazar'],
   ['🐴', 'Araba her ürünü yüklüyor', 'Otomatik yük artık et, süthane ve fırın ürünlerini de alır. Türleri ve depoda kalacak miktarı sen seç.', 'bina:pazar'],
   ['🎬', 'Sahneler canlandı', 'Düşman gelişi, zafer, kırılan kapı, vergi ve polis artık kısa videolu.', ''],
@@ -1026,7 +1028,7 @@ export class Panels {
     const e = this.eco, now = Date.now(), k = e.item('anahtar'), free = e.gachaFree(now), cost = GACHA.cost(Math.max(1, e.w.castle));
     return `<div class="sec sandik"><img src="img/i-sandik.png" alt=""><div><b>Kahraman Sandığı</b><small>Kahraman parçası çıkar. 10 parça kahramanı açar, daha fazlası yıldız verir.</small>
       <div class="row"><button class="btn kucuk2" data-act="sandik-ac" data-arg="1" ${k ? '' : 'disabled'}><img src="img/i-anahtar.png">Anahtarla aç (${k})</button>
-      <button class="btn kucuk2 ikincil" data-act="sandik-ac" data-arg="0" ${free > 0 && e.canAfford(cost) ? '' : 'disabled'}>${this.cost(cost)} · bugün ${free}</button></div></div></div>`;
+      <button class="btn kucuk2 ikincil" data-act="sandik-ac" data-arg="0" ${free > 0 && e.canAfford(cost) ? '' : 'disabled'}>${this.cost(cost)} · bugün ${free}</button>${k > 1 ? `<button class="btn kucuk2" data-act="sandik-toplu">Hepsini aç (${k})</button>` : ''}</div></div></div>`;
   }
   // ---------------- canavar avı haritası
   vAv(sel) {
@@ -1113,7 +1115,7 @@ export class Panels {
     const H = HEROES[id], l = e.heroLv(id);
     return { ad: H.ad, img: H.img, lv: l, sub: l ? `Seviye ${l}` : 'Henüz katılmadı', gear: HERO_GEAR, ok: l > 0 };
   }
-  guc(id) { const e = this.eco, i = this.karakterInfo(id); return Math.round(i.lv * 25 + e.gearSum(id) * 12); }
+  guc(id) { const e = this.eco, i = this.karakterInfo(id); return Math.round(i.lv * 25 * (id === 'kral' ? 1 : e.efsMul(id)) + e.gearSum(id) * 12); }
  vTakim() {
     const e = this.eco, T = e.team, sec = this.takimSec;
     const slot = (id, lbl, k) => `<button class="takim-slot ${id ? 'dolu' : ''} ${sec === k ? 'secim' : ''}" data-act="takim-sec" data-arg="${k}">${id ? `<img src="${HEROES[id].img}" alt="">` : '<span>＋</span>'}<small>${lbl}</small><b>${id ? HEROES[id].ad.split(' ').pop() : 'Boş'}</b><i class="ts-degis">${id ? 'Değiştir' : 'Seç'}</i></button>`;
@@ -1133,10 +1135,10 @@ export class Panels {
     const toplam = ['kral', ...var_].reduce((a, id) => a + this.guc(id), 0), kmt = this.g.komutanId();
     const kart = (id) => { const i = this.karakterInfo(id), st = id === 'kral' ? 5 : e.star(id), [ik] = this.rolAd(id), t = e.tier(Math.floor(e.gearSum(id) / 4)), ihtiyac = e.starNeed(id) || 10;
       return `<button class="khk ${id === 'kral' || HEROES[id]?.shardOnly ? 'efsane' : 'nadir'} ${i.ok ? '' : 'kilitli'}" data-act="karakter" data-arg="${id}" style="--t:${t.c}" aria-label="${i.ad}"><span class="khk-r">${ik}</span>${id === kmt ? '<span class="khk-k">⚔ Komutan</span>' : id !== 'kral' && e.inTeam(id) ? `<span class="khk-k t">${CITY_HEROES.includes(id) ? '🏛 Vali' : '✓ Takım'}</span>` : ''}${e.charUp(id) ? '<span class="khk-u">▲</span>' : ''}
-        <img src="${i.img}" alt=""><span class="khk-a"><b>${i.ad.split(' ').pop()}</b>${i.ok ? `<span class="khk-s"><em>Sv ${i.lv}</em><em>⚔ ${kisaS(this.guc(id))}</em></span>` : `<span class="khk-p"><i style="width:${Math.min(100, e.shards(id) / ihtiyac * 100)}%"></i><em>${e.shards(id)}/${ihtiyac}</em></span>`}<span class="yildiz">${'★'.repeat(st)}<s>${'★'.repeat(5 - st)}</s></span></span></button>`; };
+        <img src="${i.img}" alt=""><span class="khk-a"><b>${i.ad.split(' ').pop()}</b>${i.ok ? `<span class="khk-s"><em>Sv ${i.lv}</em><em>⚔ ${kisaS(this.guc(id))}</em></span>` : `<span class="khk-p"><i style="width:${Math.min(100, e.shards(id) / ihtiyac * 100)}%"></i><em>${e.shards(id)}/${ihtiyac}</em></span>`}<span class="yildiz ${id !== 'kral' && e.efs(id) ? 'efs' : ''}">${'★'.repeat(st)}<s>${'★'.repeat(5 - st)}</s>${id !== 'kral' && e.efs(id) ? `<b>${e.efs(id)}</b>` : ''}</span></span></button>`; };
     let h = `<div class="kh-toplam"><span>⚔ Toplam kahraman gücü</span><b>${toplam.toLocaleString('tr-TR')}</b></div>` + this.vTakim() + `<div class="kh-bas"><b>Kahramanların</b><small>${var_.length} / ${tum.length}</small></div><div class="khk-izgara">${['kral', ...var_].map(kart).join('')}</div>`;
     if (yok.length) h += `<div class="kh-bas"><b>Henüz katılmayanlar</b><small>Parça topla, katılsın</small></div><div class="khk-izgara">${yok.map(kart).join('')}</div>`;
-    h += this.vSandik() + `<div class="sec sofra-sec"><img src="img/r-sofra.png" alt=""><div><b>🍽 Kral Sofrası</b><small>${e.sofraAktif() ? `Kahramanlar ziyafette: <b>${fmtTime((e.w.sofraUntil - Date.now()) / 1000)}</b> boyunca %20 güçlü` : `İkram et: kahramanlar 1 saat %20 güçlü · elinde ${Math.floor(e.res.sofra || 0)}`}</small></div><button class="btn kucuk2" data-act="sofra" ${(e.res.sofra || 0) >= 1 ? '' : 'disabled'}>İkram et</button></div>`;
+    h += this.vSandik() + this.vParcaTakas() + `<div class="sec sofra-sec"><img src="img/r-sofra.png" alt=""><div><b>🍽 Kral Sofrası</b><small>${e.sofraAktif() ? `Kahramanlar ziyafette: <b>${fmtTime((e.w.sofraUntil - Date.now()) / 1000)}</b> boyunca %20 güçlü` : `İkram et: kahramanlar 1 saat %20 güçlü · elinde ${Math.floor(e.res.sofra || 0)}`}</small></div><button class="btn kucuk2" data-act="sofra" ${(e.res.sofra || 0) >= 1 ? '' : 'disabled'}>İkram et</button></div>`;
     return ['Kahramanlar', h];
   }
   // v143: kahraman sayfası: ortada kahraman, dört yanında aksesuar yuvaları, altında güç, kılıç ve kalkan
@@ -1145,7 +1147,7 @@ export class Panels {
     const sec = G.some(([k]) => k === this.esyaSec) ? this.esyaSec : G.find(([k]) => e.canGear(id, k).ok)?.[0] || G[0][0];
     const yuva = ([k, g]) => { const l = e.gearLv(id, k), t = e.tier(l); return `<button class="yuva ${sec === k ? 'secili' : ''}" style="--t:${t.c}" data-act="esya-sec" data-arg="${k}" aria-label="${g.ad} seviye ${l}"><img src="${g.img}" alt=""><i>${l}</i>${e.canGear(id, k).ok ? '<u>▲</u>' : ''}</button>`; };
     let h = `<button class="btn kucuk2 ikincil geri" data-act="karakter" data-arg="">← Kahramanlar</button>
-      <div class="khs ${kral || H?.shardOnly ? 'efsane' : 'nadir'}"><div class="khs-ad"><span>${ik} ${rol}</span><b>${i.ad}</b><span class="yildiz">${'★'.repeat(st)}<s>${'★'.repeat(5 - st)}</s></span></div>
+      <div class="khs ${kral || H?.shardOnly ? 'efsane' : 'nadir'}"><div class="khs-ad"><span>${ik} ${rol}</span><b>${i.ad}</b><span class="yildiz ${!kral && e.efs(id) ? 'efs' : ''}">${'★'.repeat(st)}<s>${'★'.repeat(5 - st)}</s>${!kral && e.efs(id) ? `<b>Efsane ${e.efs(id)}</b>` : ''}</span></div>
         <div class="khs-sahne"><div>${G.slice(0, 2).map(yuva).join('')}</div><img src="${i.img}" alt="${i.ad}"><div>${G.slice(2, 4).map(yuva).join('')}</div></div>
         <div class="khs-guc"><small>Güç</small><b>${this.guc(id).toLocaleString('tr-TR')}</b></div>
         <div class="khs-stat"><span><img src="${kral ? 'img/e-kilic.png' : 'img/e-silah.png'}" alt=""><b>${S.sal}</b><small>Saldırı</small></span><span><img src="${kral ? 'img/e-pelerin.png' : 'img/e-zirh.png'}" alt=""><b>${S.can}</b><small>Can</small></span><span><em>Sv</em><b>${i.lv}${!kral && e.heroCap ? `<s>/${e.heroCap}</s>` : ''}</b><small>Seviye</small></span></div></div>`;
@@ -1156,10 +1158,21 @@ export class Panels {
         <div class="costs">${this.cost(e.gearCost(id, sec))}</div>${c.ok ? `<button class="btn buyuk" data-act="esya" data-arg="${id}:${sec}">${g.ad} yükselt</button>` : `<small class="why">${c.why}</small>`}</div>`; }
     if (kral) return [i.ad, h + `<div class="sec"><small>Krallığın kralı: savaşta joystick ile sen sürersin. Aksesuar seviyesi en çok ${e.gearCap('kral')} olabilir (kale büyüdükçe artar).</small></div>`];
     const need = e.starNeed(id), cs = e.canStar(id), c = e.canHero(id);
-    h += `<div class="sec"><b>${var_ ? 'Seviye atlat' : 'Krallığa kat'}</b><small>${H.desc} Şu anki etkisi <b>+%${Math.round(e.hero(id) * 100)}</b>.</small><div class="costs">${this.cost(e.heroCost(id))}</div>${c.ok ? `<button class="btn" data-act="kahraman" data-arg="${id}">${i.lv ? `Sv ${i.lv} → ${i.lv + 1}` : 'Katıl'}</button>` : `<small class="why">${c.why}</small>`}</div>
-      <div class="sec"><b>⭐ Yıldız</b><div class="pbar"><i style="width:${need ? Math.min(100, e.shards(id) / need * 100) : 100}%"></i></div><small>Parça ${e.shards(id)}${need ? ` / ${need}` : ''} · her yıldız etkiyi %25 artırır</small>${cs.ok ? `<button class="btn kucuk2" data-act="yildiz" data-arg="${id}">${st ? 'Yıldız yükselt' : 'Kahramanı aç'}</button>` : `<small class="why">${need ? 'Parçalar Kahraman Sandığı, görevler ve mini oyunlardan çıkar' : 'En yüksek yıldız!'}</small>`}</div>`;
+    h += `<div class="sec"><b>${var_ ? 'Seviye atlat' : 'Krallığa kat'}</b><small>${H.desc} Şu anki etkisi <b>+%${Math.round(e.hero(id) * 100)}</b>.</small><div class="costs">${this.cost(e.heroCost(id))}</div>${c.ok ? `<button class="btn" data-act="kahraman" data-arg="${id}">${i.lv ? `Sv ${i.lv} → ${i.lv + 1}` : 'Katıl'}</button>` : `<small class="why">${c.why}</small>`}</div>`;
+    if (st < 5) h += `<div class="sec"><b>⭐ Yıldız</b><div class="pbar"><i style="width:${need ? Math.min(100, e.shards(id) / need * 100) : 100}%"></i></div><small>Parça ${e.shards(id)}${need ? ` / ${need}` : ''} · her yıldız etkiyi %25 artırır</small>${cs.ok ? `<button class="btn kucuk2" data-act="yildiz" data-arg="${id}">${st ? 'Yıldız yükselt' : 'Kahramanı aç'}</button>` : `<small class="why">${need ? 'Parçalar Kahraman Sandığı, görevler ve mini oyunlardan çıkar' : 'En yüksek yıldız!'}</small>`}</div>`;
+    else h += this.efsaneKart(id);
+    if (var_ || e.item('anahtar') >= EFS.anahtar) h += `<div class="sec parca-al"><b>${H.ad.split(' ').pop()} parçası al</b><div class="pa-iki"><button data-act="secme-sandik" data-arg="${id}" ${e.item('anahtar') >= EFS.anahtar ? '' : 'disabled'}><span><img src="img/i-anahtar.png" alt="">${EFS.anahtar} anahtar</span><b>${EFS.secme} parça</b><small>Elinde ${e.item('anahtar')} anahtar</small></button><button data-act="parca-aktar" data-arg="${id}" ${var_ && e.fazlaParca(id) >= EFS.aktarVer ? '' : 'disabled'}><span>${EFS.aktarVer} fazla parça</span><b>${EFS.aktarAl} parça</b><small>5 yıldızlılarda ${e.fazlaParca(id)} fazla</small></button></div></div>`;
     if (var_) h += `<div class="sec takim-durum ${e.inTeam(id) ? 'takimda' : ''}"><b>${e.inTeam(id) ? (city ? '🏛 Vali olarak görevde (%150)' : '⚔ Savaş takımında (%150)') : '💤 Yedekte (%50 güç)'}</b>${e.inTeam(id) ? '' : `<button class="btn kucuk2" data-act="takim" data-arg="${id}">${city ? 'Vali yap' : 'Takıma al'}</button>`}${city ? '' : this.g.komutanId() === id ? '<small>👑 Saldırıda sahaya bu komutan çıkar.</small>' : `<button class="btn kucuk2 ikincil" data-act="komutan" data-arg="${id}">⚔ Komutan yap</button>`}</div>`;
     return [i.ad, h];
+  }
+  // 5 yıldızdan sonra: fazla parçayla kalıcı güç
+  efsaneKart(id) {
+    const e = this.eco, l = e.efs(id), n = e.efsNeed(id), v = e.shards(id), c = e.canEfs(id), y = (x) => `%${Math.round(EFS.per * 100 * x)}`;
+    return `<div class="sec efsane-kart"><div class="ef-ust"><span>${l}</span><div><b>Efsane rütbesi</b><small>Fazla parçalar burada güce döner. Her rütbe kalıcı ${y(1)} güç.</small></div></div>${n == null ? '<small>En yüksek rütbe, tebrikler!</small>' : `<div class="pbar"><i style="width:${Math.min(100, v / n * 100)}%"></i></div><div class="ef-say"><b>${v} / ${n} parça</b><span>Güç +${y(l)} › <b>+${y(l + 1)}</b></span></div><button class="btn" data-act="efsane" data-arg="${id}" ${c.ok ? '' : 'disabled'}>${c.ok ? `💜 Efsane ${l + 1} yap` : c.why}</button>`}</div>`;
+  }
+  vParcaTakas() {
+    const e = this.eco; if (!Object.keys(HEROES).some((id) => e.star(id) >= 5)) return ''; const f = e.fazlaParca();
+    return `<div class="sec parca-al"><b>♻️ Fazla parça takası</b><small>5 yıldızlı kahramanlarında <b>${f}</b> parça var. En iyisi kahramanın sayfasında <b>Efsane rütbesi</b> yapmak; istersen burada değiştir.</small><div class="pa-iki">${Object.entries(PARCA_TAKAS).map(([k, T]) => `<button data-act="parca-takas" data-arg="${k}" ${f >= T.ver ? '' : 'disabled'}><span><img src="${T.img}" alt="">${T.ver} parça</span><b>${T.ad}</b></button>`).join('')}</div></div>`;
   }
   // ---------------- zindan
   vZindan() {
@@ -1684,6 +1697,10 @@ export class Panels {
     else if (a === 'takim-sec') { this.takimSec = this.takimSec === arg ? null : arg || null; }
     else if (a === 'takim-koy') { const [k, id] = arg.split(':'), T = e.team; if (k === 'vali') T.vali = id; else { const i = +k.slice(3); if (T.sav[i]) T.sav[i] = id; else T.sav.push(id); } this.takimSec = null; this.sfx.play('levelup'); g.ui.toast(`${HEROES[id].ad} ${k === 'vali' ? 'vali oldu' : 'takıma katıldı'}`, 'Etkisi artık %150', HEROES[id].img); g.ui.save?.(); }
     else if (a === 'takim') { const r = e.setTeam(arg); if (r.ok) { this.sfx.play('levelup'); g.ui.toast(`${HEROES[arg].ad} ${r.vali ? 'vali oldu' : 'takıma katıldı'}`, 'Etkisi artık %150', HEROES[arg].img); g.ui.save?.(); } else g.ui.toast(r.why); }
+    else if (a === 'efsane') { const x = e.upEfs(arg); if (x.ok) { this.sfx.play('levelup'); g.ui.toast(`💜 ${HEROES[arg].ad}: Efsane ${x.lv}`, `Kalıcı +%${Math.round(EFS.per * 100 * x.lv)} güç`, HEROES[arg].img); g.ui.save?.(); } else g.ui.toast(x.why); }
+    else if (a === 'secme-sandik' || a === 'parca-aktar') { const x = a === 'parca-aktar' ? e.parcaAktar(arg) : e.secmeSandik(arg); if (x.ok) { this.sfx.play('coin'); g.ui.toast(`+${x.n} ${HEROES[arg].ad} parçası`, `Şimdi ${e.shards(arg)} parça`, HEROES[arg].img); g.ui.save?.(); } else g.ui.toast(x.why); }
+    else if (a === 'parca-takas') { const x = e.parcaTakas(arg); if (x.ok) { this.sfx.play('coin'); g.ui.toast(`+${PARCA_TAKAS[arg].ad}`, `${PARCA_TAKAS[arg].ver} fazla parça gitti`, PARCA_TAKAS[arg].img); g.hud(true); g.ui.save?.(); } else g.ui.toast(x.why); }
+    else if (a === 'sandik-toplu') { const x = e.topluSandik(now); if (x.n) { this.sfx.play('win'); g.ui.save?.(); g.ui.modal({ title: `🗝 ${x.n} sandık açıldı`, img: 'img/sandik-acik.png', html: `<div class="tsa-izgara">${Object.entries(x.T).sort((p, q) => q[1] - p[1]).map(([id, n]) => `<span><img src="${HEROES[id].img}" alt=""><b>+${n}</b><small>${HEROES[id].ad.split(' ').pop()}</small></span>`).join('')}</div>`, btn: 'Harika!' }); } }
     else if (a === 'yildiz') { const r = e.upStar(arg); if (r.ok) { this.sfx.play('levelup'); g.ui.toast(HEROES[arg].ad, `${'★'.repeat(r.star)}`, HEROES[arg].img, true); } }
     else if (a === 'terfi') { const r = e.promote(arg); if (r.ok) { this.sfx.play('levelup'); g.ui.toast('Terfi!', `${RANKS[r.r - 1].ad} ${UNITS[arg].ad}`, RANKS[r.r - 1].img, true); } }
     else if (a === 'av-sec') { this.cur = { kind: 'av', arg }; }

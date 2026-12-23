@@ -13,7 +13,7 @@ export const Extras = {
     const slots = Object.keys(id === 'kral' ? KING_GEAR : HERO_GEAR);
     if (slots.some((sl) => this.canGear(id, sl).ok)) return true;
     if (id === 'kral') return false;
-    return this.canStar(id).ok || (this.heroLv(id) > 0 && this.canHero(id).ok);
+    return this.canStar(id).ok || this.canEfs(id).ok || (this.heroLv(id) > 0 && this.canHero(id).ok);
   },
   anyCharUp() { return ['kral', ...Object.keys(HEROES)].some((id) => this.charUp(id)); },
   anyRankUp() { return Object.keys(this.army || {}).some((k) => this.canRank(k).ok); },
@@ -133,7 +133,7 @@ export const Extras = {
     const c = this.canPrestige(); if (!c.ok) return c;
     const old = this.w, gain = this.prestigeGain(), P = this.prestige;
     P.pts += gain; P.total += gain; P.n++;
-    const keep = ['prestige', 'heroes', 'shards', 'stars', 'gear', 'items', 'tower', 'login', 'wheel', 'gacha', 'event', 'rank', 'name', 'uid', 'stats', 'hunt'];
+    const keep = ['prestige', 'heroes', 'shards', 'stars', 'efs', 'gear', 'items', 'tower', 'login', 'wheel', 'gacha', 'event', 'rank', 'name', 'uid', 'stats', 'hunt'];
     const w = fresh(now); for (const k of keep) if (old[k] !== undefined) w[k] = old[k];
     const m = this.perkLvOf(P, 'miras'); w.res.konserve += 800 * m; w.res.odun += 200 * m; w.res.tas += 150 * m;
     w.reign = (old.reign || 1) + 1;
@@ -233,14 +233,14 @@ export const Extras = {
   addShard(id, n) { (this.w.shards ??= {})[id] = this.shards(id) + n; },
   star(id) { const s = (this.w.stars || {})[id]; return s ?? (this.heroLv(id) ? 1 : 0); },
   starNeed(id) { const s = this.star(id); return s >= 5 ? null : STAR_NEED[s]; },
-  canStar(id) { const n = this.starNeed(id); if (n == null) return { ok: false, why: 'En çok 5 yıldız' }; if (this.shards(id) < n) return { ok: false, why: `${n} parça gerekli` }; return { ok: true, n }; },
+  canStar(id) { const n = this.starNeed(id); if (n == null) return { ok: false, why: '5 yıldız tamam' }; if (this.shards(id) < n) return { ok: false, why: `${n} parça gerekli` }; return { ok: true, n }; },
   upStar(id) {
     const c = this.canStar(id); if (!c.ok) return c;
     (this.w.shards ??= {})[id] -= c.n; (this.w.stars ??= {})[id] = this.star(id) + 1;
     if (!this.heroLv(id)) (this.w.heroes ??= {})[id] = 1;
     this.gainXp(20); return { ok: true, star: this.w.stars[id] };
   },
-  starMul(id) { return 1 + STAR_PER * Math.max(0, this.star(id) - 1); },
+  starMul(id) { return (1 + STAR_PER * Math.max(0, this.star(id) - 1)) * this.efsMul(id); },
   gachaFree(now) { const g = (this.w.gacha ??= { day: -1, n: 0 }); if (g.day !== dayNo(now)) { g.day = dayNo(now); g.n = 0; } return GACHA.perDay - g.n; },
   canGacha(now, useKey) {
     if (useKey) return this.item('anahtar') > 0 ? { ok: true } : { ok: false, why: 'Anahtar yok' };
