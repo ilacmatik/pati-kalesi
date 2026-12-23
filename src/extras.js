@@ -290,7 +290,7 @@ export const Extras = {
       M.done = true;
       const S = this.huntState(M.id), max = this.huntMax(M.id);
       const dmg = Math.round(this.huntPower(M.units, M.id) * 3.2 * (0.9 + Math.random() * .2));
-      const dealt = Math.min(S.hp, dmg); S.hp -= dealt;
+      const dealt = Math.min(S.hp, dmg), hp0 = S.hp, guc = Math.round(this.huntPower(M.units, M.id)); S.hp -= dealt; const hp1 = S.hp;
       // kayıplar: boss güçlüyse daha çok
       const frac = Math.min(.35, .06 + .25 * (max / Math.max(1, dmg * 8)));
       const lost = {}, hurt = {};
@@ -302,7 +302,7 @@ export const Extras = {
       if (S.hp <= 0) { kill = true; rew.anahtar = (rew.anahtar || 0) + 2; rew.parca = 5 + S.lv; rew.konserve += Math.round(800 * sc * g); rew.h60 = 1; S.lv++; S.hp = this.huntMax(M.id, S.lv); }
       const got = this.give(rew);
       this.evPts('av', Math.round(dealt / 50));
-      M.rep = { id: M.id, dealt, kill, got, hurt, lost, lv: kill ? S.lv - 1 : S.lv };
+      M.rep = { id: M.id, dealt, kill, got, hurt, lost, lv: kill ? S.lv - 1 : S.lv, hp0, hp1, max, guc, back: { ...M.units }, yeni: 1 }; this.w.avRep = M.rep;
       this.emit('hunt', { rep: M.rep });
     }
     if (now >= M.until) { for (const [k, n] of Object.entries(M.units)) this.army[k] += n; this.w.huntMarch = null; this.emit('huntBack'); }

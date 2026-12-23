@@ -285,17 +285,28 @@ export const Kingdom = {
   // sefer raporunu savaş alanında oynatır, ardından sonuç kartını gösterir
   // bekleyen savaş varsa solda düğme
   savasGirCiz() {
-    const r = this.eco?.w.reports?.find((q) => q.yeni); let b = document.getElementById('btn-savas');
+    const av = this.eco?.w.avRep?.yeni ? this.eco.w.avRep : null, r = this.eco?.w.reports?.find((q) => q.yeni) || av, D = r && (r === av ? HUNT[r.id] : CAMPS[r.id]); let b = document.getElementById('btn-savas');
     if (!r) { b?.remove(); return; } if (!b) { b = document.createElement('button'); b.id = 'btn-savas'; b.className = 'savas-gir'; document.getElementById('hud').appendChild(b); }
-    if (b._r === r) return; b._r = r; b.setAttribute('aria-label', `Savaşa gir: ${CAMPS[r.id].ad} ${r.lvl}`); b.innerHTML = `<span><img src="${CAMPS[r.id].img}" alt=""><img class="sg-k" src="img/mn/ordu.webp" alt=""></span><em>Savaşa gir</em>`; b.onclick = () => { this.sfx.play('pop'); this.seferIzle(r); };
+    if (b._r === r) return; b._r = r; b.setAttribute('aria-label', `Savaşa gir: ${D.ad}`); b.innerHTML = `<span><img src="${D.img}" alt=""><img class="sg-k" src="img/mn/ordu.webp" alt=""></span><em>Savaşa gir</em>`; b.onclick = () => { this.sfx.play('pop'); if (r === av) this.avIzle(r); else this.seferIzle(r); };
   },
   seferIzle(r) {
     const top = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0); let son = (yalniz) => this.savasGoster({ yalnizSonuc: yalniz, baslik: `⚔ Sefer: ${CAMPS[r.id].ad} ${r.lvl}`, biz: this.ssBiz(r.ap), onlar: { ad: `${CAMPS[r.id].ad} ${r.lvl}`, img: CAMPS[r.id].img, guc: r.cp }, win: r.win, ganimet: r.win ? this.ssGanimet(r.got) : [], yarali: top(r.hurt), kayip: top(r.lost),
       alt: r.win ? `${CAMPS[r.id].ad} ${r.lvl} yenildi! Ordu ganimetle dönüyor.` : 'Düşman bu sefer güçlüydü. Ordu kaleye dönüyor.', not: r.win ? `Sonraki kamp seviye ${r.lvl + 1}.${r.card ? ' Bonus: 1 hızlandırma kartı!' : ''}` : 'Daha çok asker eğit, Akademi\'de ordu araştır ya da kahramanlarını güçlendir.' });
     if (this.alan) return;
     if (r.yeni) { r.yeni = 0; this.savasGirCiz(); this.ui.save?.(); const son0 = son; son = (y) => { son0(y); if (r.win) for (const [k, v] of Object.entries(r.got || {})) if (v) this.flyIcons(k, V(this.king.pos.x, 1.5, this.king.pos.z), v); }; }
-    if (this.mini || this.avm?.acik || this.raid?.state === 'raid') return son(false);
-    this.panels?.close?.(); try { new SavasAlani(this, r, () => son(true)); } catch (e) { window.pkHata?.(e, 'savaş alanı'); this.alan?.kapat?.(); if (!document.querySelector('.ss')) son(false); }
+    this.panels?.close?.(); this.alanAc(r, son);
+  },
+  avIzle(r) {
+    if (this.alan) return; const H = HUNT[r.id], top = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0), ilk = r.yeni; r.yeni = 0; this.savasGirCiz(); this.ui.save?.(); this.panels?.close?.();
+    this.alanAc({ ...r, tur: 'av', win: !!r.kill, ap: r.guc || r.dealt, cp: r.hp0, ad: H.ad, img: H.img }, (yalniz) => { this.savasGoster({ yalnizSonuc: yalniz, baslik: `🏹 Canavar avı: ${H.ad}`, biz: this.ssBiz(r.guc || r.dealt), onlar: { ad: H.ad, img: H.img, guc: r.dealt * (r.kill ? .9 : 1.6) }, win: !!r.kill, serit: r.kill ? '' : `${H.ad} yaralandı`, ganimet: this.ssGanimet(r.got), yarali: top(r.hurt), kayip: top(r.lost),
+      alt: r.kill ? `${H.ad} yenildi! Askerlerin ${r.dealt.toLocaleString('tr-TR')} hasar verdi.` : `${H.ad} yaralanıp kaçtı. Askerlerin ${r.dealt.toLocaleString('tr-TR')} hasar verdi, ganimet yine geldi.`, not: r.kill ? `Seviye ${r.lv + 1} ${H.ad} ortaya çıktı.` : 'Tekrar saldır, canı kaldığı yerden devam eder.' });
+      if (ilk) for (const [k, v] of Object.entries(r.got || {})) if (v && RES[k]) this.flyIcons(k, V(this.king.pos.x, 1.5, this.king.pos.z), v); });
+  },
+  // savaş alanını açar; açılamazsa (saldırı, çarşı, eski raporda eksik bilgi) eski sahneye düşer
+  alanAc(rep, son) {
+    const eksik = !Object.values(rep.back || {}).some((n) => n > 0) || (rep.tur === 'av' && rep.max == null);
+    if (eksik || this.alan || this.mini || this.avm?.acik || this.raid?.state === 'raid') return son(false);
+    try { new SavasAlani(this, rep, () => son(true)); } catch (e) { window.pkHata?.(e, 'savaş alanı'); this.alan?.kapat?.(); if (!document.querySelector('.ss')) son(false); }
   },
   savasGoster(o) { savasSahne({ ...o, sfx: (n) => this.sfx.play(n) }); },
   // v132: toplu yükseltme bitiş kutlaması: her binanın üstünde sırayla konfeti ve "+1" yazısı, ortada büyük afiş
@@ -488,13 +499,8 @@ export const Kingdom = {
         this.sfx.play('wave'); this.ui.toast('⚔ Ordun kampa vardı!', 'Savaşa gir, sonucu gör', CAMPS[r.id].img, () => this.seferIzle(r)); this.savasGirCiz();
       }
       else if (e.type === 'hunt') {
-        const r = e.rep, H = HUNT[r.id], hurt = Object.values(r.hurt).reduce((a, b) => a + b, 0), lost = Object.values(r.lost).reduce((a, b) => a + b, 0);
-        const g = Object.entries(r.got).filter(([, v]) => v).map(([k, v]) => k.startsWith('p:') ? `${v} ${HEROES[k.slice(2)].ad} parçası` : `${v} ${(ITEMS[k] || RES[k]).ad.toLowerCase()}`).join(', ');
-        this.sfx.play(r.kill ? 'win' : 'coin');
-        const mo = { title: r.kill ? `${H.ad} yenildi!` : `${H.ad} yaralandı`, img: H.img, text: `Askerlerin ${r.dealt} hasar verdi.${r.kill ? ` Seviye ${r.lv + 1} ${H.ad} ortaya çıktı.` : ''} Ganimet: ${g}. Yaralı ${hurt}, kayıp ${lost}. Ordu kaleye dönüyor.`, btn: 'Tamam' };
-        const ss = () => this.savasGoster({ baslik: `🏹 Canavar avı: ${H.ad}`, biz: this.ssBiz(r.dealt), onlar: { ad: H.ad, img: H.img, guc: r.dealt * (r.kill ? .9 : 1.6) }, win: !!r.kill, ganimet: this.ssGanimet(r.got), yarali: hurt, kayip: lost,
-          alt: r.kill ? `${H.ad} yenildi! Askerlerin ${r.dealt} hasar verdi.` : `${H.ad} yaralanıp kaçtı. Askerlerin ${r.dealt} hasar verdi, ganimet yine geldi.`, not: r.kill ? `Seviye ${r.lv + 1} ${H.ad} ortaya çıktı.` : 'Tekrar saldır, canı kaldığı yerden devam eder.' });
-        this.ui.toast(mo.title, `${r.dealt} hasar · dokun, savaşı izle`, H.img, ss);
+        const r = e.rep, H = HUNT[r.id]; this.sfx.play('wave');
+        this.ui.toast(`🏹 Avcılar ${H.ad} ile karşılaştı!`, 'Savaşa gir, sonucu gör', H.img, () => this.avIzle(r)); this.savasGirCiz();
       }
       else if (e.type === 'brewed') { this.sfx.play('levelup'); this.ui.toast('İksir hazır!', `${POTIONS[e.id].ad} çantanda · İksirhane'den iç`, POTIONS[e.id].img, () => { const b = this.eco.done('iksir')[0]; if (b) this.ui.panel?.('bina', b.id); }); }
       else if (e.type === 'shipBack') { this.sfx.play('win'); const txt = Object.entries(e.got).filter(([, v]) => v).map(([k, v]) => k.startsWith('p:') ? `${v} parça` : `${v} ${(ITEMS[k] || RES[k]).ad.toLowerCase()}`).join(', '); this.ui.toast(`Gemi döndü: ${ISLANDS[e.id].ad}`, txt, ISLANDS[e.id].img); }

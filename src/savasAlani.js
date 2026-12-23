@@ -16,22 +16,37 @@ const DUSMAN = { fare: { boss: 'kaptan', L: [['mizrakci', .45], ['kilicli', .33]
 const T0 = 1.7, SON = 6.6, BITIS = 8.0; // karşılaşma, son vuruş, sahnenin kapanışı
 const EN_COK = 24;
 
+// dev canavarlar: av sahnesinde tek başına orduya karşı
+const DEV = { sican: { k: 'kaptan', s: 3.3, r: 1.5 }, domuz: { k: 'domuz', s: 2.9, r: 1.7 }, ayi: { k: 'ayi', s: 4, r: 1.6 } };
+function domuzYap() {
+  const mat = M.vcMat({ emissive: 0xffffff, emissiveIntensity: 0 }), root = new THREE.Group(), body = new THREE.Group(), K0 = 0x6b4a34, K1 = 0x4a3222; root.add(body);
+  const p = [P(S(.46, 14, 10), K0, [0, .62, -.08], [0, 0, 0], [.92, .88, 1.3]), P(S(.33, 12, 9), K0, [0, .66, .52], [0, 0, 0], [1, .95, 1]), P(C(.15, .18, .2, 10), 0xc98a7a, [0, .56, .88], [Math.PI / 2, 0, 0])];
+  for (const x of [-1, 1]) p.push(P(S(.03, 6, 4), 0x3a1c14, [x * .06, .57, .985]), P(S(.045, 8, 6), 0x1a0c08, [x * .17, .76, .78]), P(K(.045, .26, 6), 0xf6ecd2, [x * .17, .56, .86], [.5, 0, x * -.5]), P(K(.1, .2, 5), K1, [x * .22, .97, .45], [-.2, 0, x * -.35]));
+  for (let i = 0; i < 7; i++) p.push(P(K(.07, .24, 4), K1, [0, 1.04 - Math.abs(i - 2) * .025, .4 - i * .16], [-.5, 0, 0]));
+  p.push(P(C(.02, .03, .25, 5), K1, [0, .75, -.72], [-.8, 0, 0])); body.add(M.mesh(M.merge(p), mat));
+  const legs = [1, -1].map((q) => { const g = new THREE.Group(); g.position.set(0, .34, 0); g.add(M.mesh(M.merge([P(C(.1, .08, .36, 7), K1, [.24, -.16, .3 * q]), P(C(.1, .08, .36, 7), K1, [-.24, -.16, -.32 * q])]), mat)); root.add(g); return g; });
+  const armR = new THREE.Group(); body.add(armR); return { root, body, legs, armR, armL: new THREE.Group(), mat };
+}
+const dusmanYap = (k) => { const E = ENEMY[k]; return k === 'domuz' ? domuzYap() : E.siege ? M.buildSiege(k) : E.model ? M.buildDog(k) : E.fly ? M.buildCrow(k) : E.dig ? M.buildMole() : E.dog ? M.buildDog(k) : M.buildMouse(k); };
+
 // rapordan iki tarafın dizilişi. Düşman sayısı güçlerin oranından gelir (yaklaşık)
+const pay = (L, t) => { const say0 = L.map((q) => Math.max(1, Math.round(q.n / t * Math.min(EN_COK, t)))); return L.map((q, i) => ({ ...q, f: Math.min(q.n, say0[i]) })); };
+const kayipO = (rep, top) => top ? Object.values(rep.hurt || {}).concat(Object.values(rep.lost || {})).reduce((a, b) => a + b, 0) / top : 0;
 export function dizilis(rep) {
   const N = {}; for (const o of [rep.back, rep.hurt, rep.lost]) for (const [k, n] of Object.entries(o || {})) N[k] = (N[k] || 0) + n;
-  const biz = Object.entries(N).filter(([, n]) => n > 0).map(([k, n]) => ({ k, n })), top = biz.reduce((a, b) => a + b.n, 0), D = DUSMAN[rep.id] || DUSMAN.fare;
-  const dt = Math.max(8 + Math.min(20, rep.lvl), Math.round(top * kis(rep.cp / Math.max(1, rep.ap), .1, 2.5)));
-  const pay = (L, t) => { const say0 = L.map((q) => Math.max(1, Math.round(q.n / t * Math.min(EN_COK, t)))); return L.map((q, i) => ({ ...q, f: Math.min(q.n, say0[i]) })); };
+  const biz = Object.entries(N).filter(([, n]) => n > 0).map(([k, n]) => ({ k, n })), top = biz.reduce((a, b) => a + b.n, 0), D = rep.dizi || DUSMAN[rep.id] || DUSMAN.fare; if (rep.tur === 'av') return { biz: pay(biz, top), dus: [], top, dt: 1, dev: rep.id, kayip: kayipO(rep, top) };
+  const dt = Math.max(8 + Math.min(20, rep.lvl || 1), Math.round(top * kis(rep.cp / Math.max(1, rep.ap), .1, 2.5)));
   const dus = D.L.map(([k, o]) => ({ k, n: Math.max(1, Math.round(dt * o)) }));
-  return { biz: pay(biz, top), dus: pay(dus, dt), top, dt, boss: D.boss, kayip: top ? Object.values(rep.hurt || {}).concat(Object.values(rep.lost || {})).reduce((a, b) => a + b, 0) / top : 0 };
+  return { biz: pay(biz, top), dus: pay(dus, dt), top, dt, boss: D.boss, kayip: kayipO(rep, top) };
 }
 
 export class SavasAlani {
   constructor(g, rep, bitti) { this.g = g; this.rep = rep; this.bitti = bitti; this.t = 0; this.F = []; this.ok = []; this.sars = 0; this.kur(); this.arayuz(); g.alan = this; document.body.classList.add('alan-acik'); }
   kur() {
-    const g = this.g, sc = this.sc = new THREE.Scene(), kopek = this.rep.id === 'kopek'; sc.background = new THREE.Color(kopek ? 0x8fb48a : 0xa9cf8a); sc.fog = new THREE.Fog(sc.background, 60, 120);
+    const g = this.g, sc = this.sc = new THREE.Scene(), kopek = this.rep.id === 'kopek', tur = this.rep.tur || 'sefer', kule = tur === 'kule'; sc.background = new THREE.Color(kule ? 0x1c1830 : kopek ? 0x8fb48a : 0xa9cf8a); sc.fog = new THREE.Fog(sc.background, 60, 120);
     sc.add(new THREE.HemisphereLight(PARLAK ? 0xbfd8ff : 0xfff0d6, 0x7d9a4a, PARLAK ? .55 : 1.5)); if (PARLAK) { sc.environment = g.scene.environment; sc.environmentIntensity = .42; }
     const sun = new THREE.DirectionalLight(0xffdca8, PARLAK ? 3.4 : 2.6); sun.position.set(-15, 22, 8); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 60 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02; sc.add(sun); this.sun = sun;
+    if (kule) this.arena(); else {
     const zemin = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), g.world.ground.material); zemin.rotation.x = -Math.PI / 2; zemin.receiveShadow = true; sc.add(zemin);
     sc.add(ribbon([[-2, 26], [.8, 15], [-.6, 6], [.5, -2], [-.4, -10], [1.5, -20], [-1, -30]], 9.5, g.world.pathMat, .014).mesh);
     // çevre: ağaç, çalı, kaya; ortadaki alan boş kalır
@@ -39,16 +54,19 @@ export class SavasAlani {
     const ag = [M.treeGeo(1), M.treeGeo(2)], ca = M.bushGeo(3), ka = M.rockGeo(4);
     for (const [x, z] of [[-8, -12], [-9.5, -4], [-10, 5], [-8.5, 13], [8.5, -13], [10, -5], [10.5, 4], [9, 12], [-13, -9], [13, 9], [-6.8, -17.5], [7, 17.5]]) kon(ag[(x + z) & 1], x + rnd(-.6, .6), z + rnd(-.6, .6), rnd(1.2, 1.7));
     for (let i = 0; i < 9; i++) { const s = i % 2 ? 1 : -1; kon(i % 3 ? ca : ka, s * rnd(6, 8.4), rnd(-13, 13), rnd(.8, 1.4)); }
-    this.kamp(kopek);
+    if (tur === 'sefer') this.kamp(kopek); else for (let i = 0; i < 9; i++) kon(i % 3 ? ag[i & 1] : ka, -8 + i * 2.1 + rnd(-.5, .5), rnd(-19, -13), rnd(1.2, 1.9));
+    }
     this.toz = new Particles(sc, 420, false); this.kiv = new Particles(sc, 260, true);
     // birlikler: yakın dövüşçüler önde, menzilliler arkada
     const D = this.D = dizilis(this.rep); this.B = [];
     this.taraf(D.biz, 1); this.taraf(D.dus, -1);
     const T = g.eco.team.sav.slice(0, 3); T.forEach((id, i) => this.kahraman(id, (i - (T.length - 1) / 2) * 3.4));
-    this.dovuscu(D.boss, -1, V(0, 0, -2.6), null, 'boss');
+    if (D.dev) { const q = DEV[D.dev]; this.dev = this.dovuscu(q.k, -1, V(0, 0, -5), null, 'boss', q); } else if (D.boss) this.dovuscu(D.boss, -1, V(0, 0, -2.6), null, 'boss');
     // ölüm sırası: kaybeden taraf tükenir (son kalanlar kaçar), kazanan kendi kaybı kadar eksilir
     const w = this.rep.win; for (const t of [1, -1]) { const L = this.F.filter((f) => f.t === t && !f.onder).sort(() => Math.random() - .5), kaybeden = (t === 1) !== w, n = kaybeden ? L.length : Math.min(L.length - 1, Math.round(L.length * D.kayip));
-      L.slice(0, n).forEach((f, i) => { const k = (i + 1) / Math.max(1, n); f.son = T0 + .9 + (SON - T0 - 1.1) * k * rnd(.93, 1); if (kaybeden && k > .8) f.kac = true; }); this.F.filter((f) => f.t === t && f.onder && kaybeden).forEach((f, i) => { f.son = SON - .1 - i * .35; f.kac = f.onder !== 'boss'; }); }
+      L.slice(0, n).forEach((f, i) => { const k = (i + 1) / Math.max(1, n); f.son = T0 + .9 + (SON - T0 - 1.1) * k * rnd(.93, 1); if (kaybeden && (k > .8 || this.rep.olmez)) f.kac = true; }); this.F.filter((f) => f.t === t && f.onder && kaybeden).forEach((f, i) => { f.son = SON - .1 - i * .35; f.kac = f.onder !== 'boss'; }); }
+    // av: yaralanan canavar ölmez, kaçar; askerler yalnız kendi kaybı kadar eksilir
+    if (this.dev) { this.dev.son = SON - .1; this.dev.kac = !this.rep.win; if (!this.rep.win) { const L = this.F.filter((f) => f.t === 1 && !f.onder), n = Math.min(L.length - 1, Math.round(L.length * D.kayip)); this.F.forEach((f) => { if (f !== this.dev) { f.son = Infinity; f.kac = false; } }); L.slice(0, n).forEach((f, i) => { f.son = T0 + 1.4 + (SON - T0 - 1.8) * (i + 1) / n; }); } }
     this.cam = new THREE.PerspectiveCamera(32, 1, .1, 200); g.renderer.shadowMap.needsUpdate = true;
   }
   kamp(kopek) {
@@ -63,44 +81,51 @@ export class SavasAlani {
     for (const arka of [0, 1]) { const G = L.filter((q) => +MENZIL.has(q.k) === arka); let gen = G.map((q) => Math.min(4, Math.ceil(Math.sqrt(q.f * 1.3)))), top = gen.reduce((a, b) => a + b * .98 + .8, -.8), x = -top / 2;
       G.forEach((q, i) => { const b = { ...q, t, U: [], kalan: q.n }; this.B.push(b); for (let j = 0; j < q.f; j++) { const s = j % gen[i], r = Math.floor(j / gen[i]); this.dovuscu(q.k, t, V(x + s * .98 + rnd(-.08, .08), 0, t * (3.7 + arka * 3.3 + r * .98 + rnd(-.08, .08))), b); } x += gen[i] * .98 + .8; }); }
   }
-  dovuscu(k, t, p, b, onder) {
-    const E = ENEMY[k], r = t === 1 ? buildSoldier(k) : E.model || E.dog ? M.buildDog(k) : M.buildMouse(k), s = t === 1 ? 1.12 : (E.scale || 1) * (onder ? 1.05 : 1.12);
-    r.root.scale.setScalar(s); r.root.position.copy(p); this.sc.add(r.root); const f = Object.assign(r, { k, t, s0: s, pos: r.root.position, yaw: t === 1 ? Math.PI : 0, menzil: MENZIL.has(k) ? 6 : onder ? 1.5 : 1.05, hiz: rnd(3.6, 4.4), cd: rnd(0, .7), vur: 0, walk: rnd(0, 6), son: Infinity, b, onder, sars: 0, ev: p.clone() });
+  // kule katı: meşaleli taş salon
+  arena() {
+    const p = [P(C(15.5, 15.5, .3, 40), 0x6f6880, [0, -.15, 0]), P(C(12.4, 12.4, .06, 40), 0x857d99, [0, .01, 0]), P(new THREE.TorusGeometry(12.4, .12, 6, 48), 0xd9a83a, [0, .05, 0], [Math.PI / 2, 0, 0])];
+    for (let i = 0; i < 26; i++) { const a = rnd(0, 6.28), r = rnd(1, 11.5); p.push(P(B(rnd(.7, 1.5), .03, rnd(.5, 1)), i % 2 ? 0x7a728e : 0x9189a4, [Math.cos(a) * r, .045, Math.sin(a) * r], [0, rnd(0, 1.5), 0])); }
+    for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283 + .2, x = Math.cos(a) * 13.6, z = Math.sin(a) * 13.6; if (x + z > 9) continue; p.push(P(C(.62, .72, 5.4, 10), 0x5a5470, [x, 2.7, z]), P(B(1.7, .4, 1.7), 0x7d7594, [x, .2, z]), P(B(1.6, .4, 1.6), 0x7d7594, [x, 5.4, z]), P(C(.05, .05, .7, 5), 0x5a3a20, [x * .945, 2.6, z * .945]), P(K(.2, .5, 6), 0xff9a2a, [x * .945, 3.15, z * .945]), P(K(.11, .32, 6), 0xffe27a, [x * .945, 3.1, z * .945])); }
+    const m = M.mesh(M.merge(p), this.g.mat.vc); m.receiveShadow = true; this.sc.add(m); for (const [x, z] of [[-9, -6], [6, -10], [-8, 7]]) { const l = new THREE.PointLight(0xff9a40, 60, 18, 1.8); l.position.set(x, 3.4, z); this.sc.add(l); }
+  }
+  dovuscu(k, t, p, b, onder, dev) {
+    const E = ENEMY[k] || {}, r = t === 1 ? buildSoldier(k) : dusmanYap(k), s = dev ? dev.s : t === 1 ? 1.12 : (E.scale || 1) * (onder ? 1.05 : 1.12);
+    r.root.scale.setScalar(s); r.root.position.copy(p); this.sc.add(r.root); const f = Object.assign(r, { k, t, s0: s, pos: r.root.position, yaw: t === 1 ? Math.PI : 0, menzil: MENZIL.has(k) ? 6 : dev ? dev.r + .9 : onder ? 1.5 : 1.05, r: dev ? dev.r : onder ? .62 : .43, dev: !!dev, yuk: E.fly ? 1.1 : 0, hiz: rnd(3.6, 4.4), cd: rnd(0, .7), vur: 0, walk: rnd(0, 6), son: Infinity, b, onder, sars: 0, ev: p.clone() });
     r.root.rotation.y = f.yaw; b?.U.push(f); this.F.push(f); return f;
   }
   kahraman(id, x) {
     const q = GORUNUM[id] || {}, r = M.buildKing({ ...q, fur: q.fur ?? 0xb5682f, crown: false, cape: q.cape ?? 0xb81e2a }), H = HEROES[id], uz = H.units?.length && H.units.every((u) => MENZIL.has(u));
     const hal = new THREE.Mesh(new THREE.RingGeometry(.72, .9, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x4ad0ff, transparent: true, opacity: .9, depthWrite: false })); hal.position.y = .05; r.root.add(hal);
     r.root.scale.setScalar(1.42); r.root.position.set(x, 0, uz ? 6.3 : 2.5); this.sc.add(r.root); r.root.rotation.y = Math.PI;
-    this.F.push(Object.assign(r, { k: id, t: 1, s0: 1.42, pos: r.root.position, yaw: Math.PI, menzil: uz ? 6.5 : 1.4, hiz: 4.2, cd: rnd(0, .4), vur: 0, walk: 0, son: Infinity, b: null, onder: id, sars: 0, ev: r.root.position.clone(), hal }));
+    this.F.push(Object.assign(r, { k: id, t: 1, s0: 1.42, pos: r.root.position, yaw: Math.PI, menzil: uz ? 6.5 : 1.4, r: .62, yuk: 0, hiz: 4.2, cd: rnd(0, .4), vur: 0, walk: 0, son: Infinity, b: null, onder: id, sars: 0, ev: r.root.position.clone(), hal }));
   }
   arayuz() {
-    const g = this.g, r = this.rep, C0 = CAMPS[r.id], T = g.eco.team.sav.slice(0, 3), el = this.el = document.createElement('div'); el.className = 'sa';
-    el.innerHTML = sim(`<div class="sa-ust"><div class="sa-t biz"><img src="img/h-kral.jpg" alt=""><div><small>Sen</small><b>${say(r.ap)}</b><i><u></u></i></div></div><span class="sa-vs">VS</span><div class="sa-t dus"><div><small>${C0.ad} ${r.lvl}</small><b>${say(r.cp)}</b><i><u></u></i></div><img src="${ENEMY[this.D.boss].img}" alt=""></div></div>
+    const g = this.g, r = this.rep, ad = r.ad || CAMPS[r.id].ad, T = g.eco.team.sav.slice(0, 3), el = this.el = document.createElement('div'); el.className = 'sa';
+    el.innerHTML = sim(`<div class="sa-ust"><div class="sa-t biz"><img src="img/h-kral.jpg" alt=""><div><small>Sen</small><b>${say(r.ap)}</b><i><u></u></i></div></div><span class="sa-vs">VS</span><div class="sa-t dus"><div><small>${ad}</small><b>${say(r.hp0 ?? r.cp)}</b><i><u></u></i></div><img src="${r.img || ENEMY[this.D.boss].img}" alt=""></div></div>
       <div class="sa-et-kat"></div><div class="sa-mesaj"></div><div class="sa-kah">${T.map((id) => `<div data-h="${id}"><img src="${HEROES[id].img}" alt="${HEROES[id].ad}"><i></i></div>`).join('')}</div><button class="sa-gec">Geç ›</button>`);
     document.body.appendChild(el); el.querySelector('.sa-gec').onclick = () => this.kapat();
     const kat = el.querySelector('.sa-et-kat'); for (const b of this.B) { const e = b.el = document.createElement('div'); e.className = 'sa-et ' + (b.t === 1 ? 'biz' : 'dus'); e.innerHTML = `<img src="${(b.t === 1 ? UNITS : ENEMY)[b.k].img}" alt=""><b>${b.n}</b>`; kat.appendChild(e); }
-    this.ms = el.querySelector('.sa-mesaj'); this.can = [...el.querySelectorAll('.sa-t u')]; this.H = T; this.hs = 0; this.mesaj('Karşı karşıya!');
+    this.ms = el.querySelector('.sa-mesaj'); this.can = [...el.querySelectorAll('.sa-t u')]; this.dusB = el.querySelector('.sa-t.dus b'); this.H = T; this.hs = 0; this.mesaj('Karşı karşıya!');
   }
   mesaj(y, c = '') { this.ms.textContent = y; this.ms.className = 'sa-mesaj ' + c; void this.ms.offsetWidth; this.ms.classList.add('gel'); }
   canli(t) { return this.F.filter((f) => f.t === t && !f.oldu && !f.kaciyor); }
   frame(dt) {
     const g = this.g, t0 = this.t, t = this.t += dt; if (t0 < T0 && t >= T0) { this.mesaj('Hücum!'); g.sfx.play('wave'); }
-    if (t0 < SON && t >= SON) { this.mesaj(this.rep.win ? 'Zafer!' : 'Geri çekiliyoruz', this.rep.win ? 'iyi' : 'kotu'); g.sfx.play(this.rep.win ? 'win' : 'lose'); }
+    if (t0 < SON && t >= SON) { this.mesaj(this.rep.win ? 'Zafer!' : this.dev ? 'Canavar kaçtı!' : 'Geri çekiliyoruz', this.rep.win ? 'iyi' : 'kotu'); g.sfx.play(this.rep.win ? 'win' : 'lose'); }
     if (t >= BITIS) return this.kapat();
     // kahraman yetenekleri sırayla
     if (this.hs < this.H.length && t > T0 + 1.2 + this.hs * 1.1 && t < SON - .5) this.yetenek(this.H[this.hs++]);
     const biz = this.canli(1), dus = this.canli(-1), dovus = t >= T0 && t < SON;
     for (const f of this.F) {
       if (f.oldu) { if (f.oldu < 9) { f.oldu += dt; const k = kis(1 - (f.oldu - 1) / .28, 0, 1); f.root.scale.setScalar(f.s0 * Math.max(.001, k)); f.root.rotation.z = (1 - k) * 1.2; if (k <= 0) { f.root.visible = false; f.oldu = 9; } } continue; }
-      if (t >= f.son && !f.kaciyor) { if (f.kac) f.kaciyor = true; else { f.oldu = 1; this.toz.emit(V(f.pos.x, .6, f.pos.z), { count: 9, color: 0xf2ead8, speed: 2.4, life: .5, size: .5, gravity: -1, grow: 1 }); if (Math.random() < .35) g.sfx.play('hit', .1); continue; } }
+      if (t >= f.son && !f.kaciyor) { if (f.kac) f.kaciyor = true; else { f.oldu = 1; if (f.shadow) f.shadow.visible = false; this.toz.emit(V(f.pos.x, .6, f.pos.z), { count: 9, color: 0xf2ead8, speed: 2.4, life: .5, size: .5, gravity: -1, grow: 1 }); if (Math.random() < .35) g.sfx.play('hit', .1); continue; } }
       let vx = 0, vz = 0, sp = 0; const L = f.t === 1 ? dus : biz;
       if (f.kaciyor) { vz = f.t * 6; vx = f.pos.x * .3; }
       else if (dovus) {
         if (!(f.hdf && !f.hdf.oldu && !f.hdf.kaciyor && f.hT > t)) { let bd = 1e9; f.hdf = null; for (const m of L) { const d = (m.pos.x - f.pos.x) ** 2 + (m.pos.z - f.pos.z) ** 2 * .8; if (d < bd) { bd = d; f.hdf = m; } } f.hT = t + rnd(.35, .7); }
-        const m = f.hdf; if (m) { const dx = m.pos.x - f.pos.x, dz = m.pos.z - f.pos.z, d = Math.hypot(dx, dz) || 1, r = f.menzil + (m.onder ? .35 : 0); f.bak = Math.atan2(dx, dz); if (d > r) { vx = dx / d * f.hiz; vz = dz / d * f.hiz; } else if ((f.cd -= dt) <= 0) { f.cd = rnd(.55, .85); f.vur = .28; this.vurus(f, m); } }
-      } else if (t >= SON) f.zipla = (f.t === 1) === this.rep.win;
-      if (dovus || f.kaciyor) for (const o of this.F) { if (o === f || o.oldu) continue; const ox = f.pos.x - o.pos.x, oz = f.pos.z - o.pos.z, d2 = ox * ox + oz * oz, mm = f.onder || o.onder ? 1.1 : .86; if (d2 < mm * mm && d2 > 1e-5) { const d = Math.sqrt(d2), k = (mm - d) / mm * 5; vx += ox / d * k; vz += oz / d * k; } }
+        const m = f.hdf; if (m) { const dx = m.pos.x - f.pos.x, dz = m.pos.z - f.pos.z, d = Math.hypot(dx, dz) || 1, r = f.menzil + m.r - .43; f.bak = Math.atan2(dx, dz); if (d > r) { vx = dx / d * f.hiz; vz = dz / d * f.hiz; } else if ((f.cd -= dt) <= 0) { f.cd = rnd(.55, .85); f.vur = .28; this.vurus(f, m); } }
+      } else if (t >= SON) f.zipla = (f.t === 1) === (this.rep.win || !!this.dev);
+      if (dovus || f.kaciyor) for (const o of this.F) { if (o === f || o.oldu) continue; const ox = f.pos.x - o.pos.x, oz = f.pos.z - o.pos.z, d2 = ox * ox + oz * oz, mm = f.r + o.r; if (d2 < mm * mm && d2 > 1e-5) { const d = Math.sqrt(d2), k = (mm - d) / mm * 5; const a = f.dev ? .08 : 1; vx += ox / d * k * a; vz += oz / d * k * a; } }
       sp = Math.hypot(vx, vz); f.pos.x += vx * dt; f.pos.z += vz * dt; const hed = f.kaciyor ? Math.atan2(vx, vz) : f.bak ?? f.yaw; let q = ((hed - f.yaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; f.yaw += q * Math.min(1, dt * 12); f.root.rotation.y = f.yaw;
       this.canlandir(f, dt, sp > .4 ? sp : 0, t);
     }
@@ -113,16 +138,20 @@ export class SavasAlani {
   canlandir(f, dt, sp, t) {
     f.walk += dt * sp; const w = f.walk * 3.4, a = Math.min(1, sp / 2); f.legs[0].rotation.x = Math.sin(w) * .85 * a; f.legs[1].rotation.x = -Math.sin(w) * .85 * a;
     f.vur = Math.max(0, f.vur - dt); const v = f.vur > 0 ? Math.sin((1 - f.vur / .28) * Math.PI) : 0, z = f.zipla ? Math.abs(Math.sin(t * 7 + f.walk)) : 0;
-    f.body.position.y = Math.abs(Math.sin(w)) * .07 * a + z * .4; f.body.rotation.z = Math.sin(w) * .07 * a; f.body.rotation.x = a * .1 + v * .16;
+    if (f.yuk) { f.pos.y = f.yuk * (f.kaciyor ? 1.6 : 1) - v * .5 + Math.sin(t * 4 + f.walk) * .12; if (f.wings) { const q = Math.sin(t * 16 + f.ev.x * 3) * .7; [f.wings].flat().forEach((k, i) => { if (k?.rotation) k.rotation.z = (i ? -1 : 1) * q; }); } }
+    f.body.position.y = Math.abs(Math.sin(w)) * .07 * a + z * .4; if (f.dev) f.body.rotation.y = v * .5; f.body.rotation.z = Math.sin(w) * .07 * a; f.body.rotation.x = a * .1 + v * .16;
     if (f.arms) { f.arms[0].rotation.x = f.zipla ? -2.7 : -.35 - v * 1.7; if (f.arms[1]) f.arms[1].rotation.x = f.zipla ? -2.7 : -Math.sin(w) * .5 * a - .2; if (f.tail) f.tail.rotation.y = Math.sin(t * 3 + f.walk) * .35; if (f.cape) f.cape.rotation.x = a * .6; }
     else if (f.armR) { f.armR.position.z = .05 + v * .3; f.armR.rotation.x = f.zipla ? -2.4 : -v * .5; }
-    f.sars = Math.max(0, f.sars - dt); if (f.mat?.emissive) f.mat.emissiveIntensity = f.sars > 0 ? .8 : 0; const q = f.sars / .14; f.root.scale.set(f.s0 * (1 + q * .12), f.s0 * (1 - q * .12), f.s0 * (1 + q * .12));
+    f.sars = Math.max(0, f.sars - dt); if (f.mat?.emissive) f.mat.emissiveIntensity = f.sars > 0 ? (f.dev ? .14 : .8) : 0; const q = f.dev ? 0 : f.sars / .14; f.root.scale.set(f.s0 * (1 + q * .12), f.s0 * (1 - q * .12), f.s0 * (1 + q * .12));
   }
   vurus(f, m) {
     if (f.menzil > 3) {
       const top = f.k === 'topcu' || f.k === 'sapanci', a = V(f.pos.x, 1, f.pos.z), b = V(m.pos.x, .7, m.pos.z), geo = top ? this.g.geo.yarn : M.ortak('alan-ok', () => M.merge([P(C(.022, .022, .6, 4), 0x8a5a35, [0, 0, 0], [Math.PI / 2, 0, 0]), P(K(.05, .14, 4), 0xdfe4ea, [0, 0, .33], [Math.PI / 2, 0, 0])]));
       const o = new THREE.Mesh(geo, this.g.mat.vc); if (f.k === 'topcu') o.scale.setScalar(2); this.sc.add(o); this.ok.push({ m: o, a, b, t: 0, d: top ? .6 : .32, h: top ? 2.2 : .9, dik: !top }); if (Math.random() < .3) this.g.sfx.play('swing', .12); m.sars = Math.max(m.sars, 0);
-    } else { m.sars = .14; this.kiv.emit(V((f.pos.x + m.pos.x) / 2, .8, (f.pos.z + m.pos.z) / 2), { count: f.onder ? 7 : 3, color: 0xffe9a8, speed: 4, life: .2, size: .16 }); if (Math.random() < .22) this.g.sfx.play('hit', .12); }
+    } else if (f.dev) { // canavarın darbesi yakındakileri savurur
+      this.sars = .28; this.g.sfx.play('crit', .1); this.toz.emit(V(m.pos.x, .2, m.pos.z), { count: 16, color: 0xe0cfa8, speed: 5, life: .55, size: .7, gravity: 0, grow: 1.2 });
+      for (const q of this.canli(1)) { const x = q.pos.x - f.pos.x, z = q.pos.z - f.pos.z, u = Math.hypot(x, z); if (u < f.r + 1.9) { q.sars = .14; q.pos.x += x / (u || 1) * .75; q.pos.z += z / (u || 1) * .75; } }
+    } else { if (!m.dev) m.sars = .14; else if (!(m.parT > this.t)) { m.sars = .1; m.parT = this.t + .45; } this.kiv.emit(V((f.pos.x + m.pos.x) / 2, .8, (f.pos.z + m.pos.z) / 2), { count: f.onder ? 7 : 3, color: 0xffe9a8, speed: 4, life: .2, size: .16 }); if (Math.random() < .22) this.g.sfx.play('hit', .12); }
   }
   yetenek(id) {
     const f = this.F.find((q) => q.k === id && !q.oldu && !q.kaciyor), H = HEROES[id]; if (!f) return; const d = this.canli(-1).sort((a, b) => a.pos.distanceTo(f.pos) - b.pos.distanceTo(f.pos))[0], p = d ? d.pos : f.pos;
@@ -137,7 +166,7 @@ export class SavasAlani {
   }
   etiket(biz, dus) {
     const W = this.g.W || innerWidth, H = this.g.H || innerHeight; const o = (t, L) => { const F = this.F.filter((f) => f.t === t); return kis(F.reduce((a, f) => a + (L.includes(f) ? (f.onder ? 4 : 1) : 0), 0) / F.reduce((a, f) => a + (f.onder ? 4 : 1), 0), 0, 1); };
-    this.can[0].style.width = o(1, biz) * 100 + '%'; this.can[1].style.width = o(-1, dus) * 100 + '%';
+    this.can[0].style.width = o(1, biz) * 100 + '%'; if (this.dev) { const R = this.rep, h = R.hp0 + (R.hp1 - R.hp0) * kis((this.t - T0 - .5) / (SON - T0 - .7), 0, 1); this.can[1].style.width = kis(h / R.max, 0, 1) * 100 + '%'; this.dusB.textContent = say(h); } else this.can[1].style.width = o(-1, dus) * 100 + '%';
     for (const b of this.B) { const U = b.U.filter((f) => !f.oldu && !f.kaciyor); if (!U.length) { b.el.style.display = 'none'; continue; } let x = 0, z = 0; for (const f of U) { x += f.pos.x; z += f.pos.z; } const p = V(x / U.length, 2.5, z / U.length).project(this.cam), n = Math.max(1, Math.round(b.n * U.length / b.U.length)); if (n !== b.kalan) { b.kalan = n; b.el.lastChild.textContent = n; }
       b.el.style.transform = `translate3d(${((p.x + 1) / 2 * W).toFixed(1)}px,${((1 - p.y) / 2 * H).toFixed(1)}px,0) translate(-50%,-100%)`; }
   }

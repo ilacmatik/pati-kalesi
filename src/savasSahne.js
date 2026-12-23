@@ -17,7 +17,7 @@ export function savasSahne(o) {
     <div class="ss-taraf onlar"><div class="ss-yuz"><img class="y0" src="${O.img}" alt=""></div><b>${O.ad}</b><div class="ss-guc"><i style="--g:${(O.guc / max * 100).toFixed(0)}%"></i></div><small>⚔ ${Math.round(O.guc).toLocaleString('tr-TR')}</small></div>
     <div class="ss-vurus">${['💥', '⚔️', '✨', '💫', '🛡️', '💥'].map((e, i) => `<span class="v${i}">${e}</span>`).join('')}</div>
     <button class="ss-gec" aria-label="Geç">Geç ›</button></div>
-    <div class="ss-sonuc"><div class="ss-kart ${o.win ? 'zafer' : 'yenilgi'}"><div class="ss-medya">${medya(o.win ? 'zafer' : 'yenilgi')}<div class="ss-serit">${o.win ? '🏆 ZAFER!' : '🏳️ Geri çekildik'}</div></div>
+    <div class="ss-sonuc"><div class="ss-kart ${o.win ? 'zafer' : 'yenilgi'}"><div class="ss-medya">${medya(o.win ? 'zafer' : 'yenilgi')}<div class="ss-serit">${o.win ? '🏆 ZAFER!' : o.serit || '🏳️ Geri çekildik'}</div></div>
       <div class="ss-govde"><b class="ss-alt">${o.alt || ''}</b>
       ${o.ganimet?.length ? `<div class="ss-blok"><small>🎁 Ganimet</small><div class="ss-ganimet">${o.ganimet.map((g) => `<span><img src="${g.img}" alt="">+${g.n}<em>${g.ad}</em></span>`).join('')}</div></div>` : ''}
       <div class="ss-blok ss-durum"><span>🩹 Yaralı <b>${o.yarali || 0}</b><em>Revirde iyileşir</em></span><span>🏃 Kaçan <b>${o.kayip || 0}</b><em>${o.kayip ? 'Takviye yeniden eğitir' : 'Kimse kaybolmadı'}</em></span></div>

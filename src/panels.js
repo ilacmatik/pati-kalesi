@@ -23,7 +23,8 @@ const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
 const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', demir: 'madenci', kmaden: 'madenci', tugla: 'madenci', tarla: 'ciftci', bag: 'ciftci', cay: 'ciftci', meyve: 'ciftci', degirmen: 'ciftci', kumes: 'ciftci', arici: 'ciftci', balikci: 'balikci', ahir: 'sutcu', suthane: 'sutcu', kule: 'yumakci' };
-export const YENILIK = { id: 'v147', list: [
+export const YENILIK = { id: 'v148', list: [
+  ['🏹', 'Canavar avı ve Sonsuz Kule savaşı', 'Dev canavara karşı bütün takımın, kulede meşaleli salonda savaş. Askerlerini izle.', 'yer:kule'],
   ['⚔', 'Savaşa gir', 'Ordun kampa varınca solda "Savaşa gir" düğmesi çıkar. Bas, takımının savaşını izle.', 'yer:sefer'],
   ['🏆', 'Sıralama yenilendi', 'Madalyalar, kahraman portreleri ve altta senin sıran.', 'yer:siralama'],
   ['🎣', 'Balık defteri oyunun içinde', 'Oltanı balık oyununun girişinde geliştir, tuttuğun balıklara oradan bak.', 'yer:oyunlar'],
@@ -1496,8 +1497,10 @@ export class Panels {
       if (this._kule?.anim) return; const r = e.towerFight(now); if (!r.ok) { g.ui.toast(r.why); return; }
       const foe = e.towerFoe(r.f); this.sfx.play('wave'); g.hud(true); g.ui.save?.();
       // v113: Sonsuz Kule savaşı artık sahneli: karşılaşma, çarpışma, sonuç
-      g.savasGoster({ baslik: `🏰 Sonsuz Kule · ${r.f}. kat${foe.boss ? ' · BOSS' : ''}`, biz: g.ssBiz(r.mp), onlar: { ad: foe.ad, img: foe.img, guc: r.ep }, win: r.win, ganimet: r.win ? g.ssGanimet(r.got) : [], yarali: 0, kayip: 0,
-        alt: r.win ? `${r.f}. kat geçildi! ${foe.ad} kaçtı.` : `${r.f}. katta ${foe.ad} çok güçlüydü.`, not: r.win ? `Sıradaki kat ${r.f + 1}. Kulede askerlerin ölmez, sadece deneme hakkı harcanır.` : 'Kulede askerlerin ölmez. Asker eğit, terfi ettir, kahramanlarını geliştir, sonra tekrar dene.', onClose: () => this.render() });
+      const uf = r.f % 5 < 3 ? 'mizrakci' : 'kilicli';
+      g.alanAc({ tur: 'kule', olmez: true, back: { ...e.army }, win: r.win, ap: r.mp, cp: r.ep, lvl: r.f, ad: `Kule ${r.f}. kat`, img: foe.img, dizi: foe.boss ? { boss: foe.k, L: [['mizrakci', .5], ['kilicli', .3], ['sapanci', .2]] } : { L: [[foe.k, .6], [uf === foe.k ? 'sapanci' : uf, .4]] } }, (yalniz) =>
+      g.savasGoster({ yalnizSonuc: yalniz, baslik: `🏰 Sonsuz Kule · ${r.f}. kat${foe.boss ? ' · BOSS' : ''}`, biz: g.ssBiz(r.mp), onlar: { ad: foe.ad, img: foe.img, guc: r.ep }, win: r.win, ganimet: r.win ? g.ssGanimet(r.got) : [], yarali: 0, kayip: 0,
+        alt: r.win ? `${r.f}. kat geçildi! ${foe.ad} kaçtı.` : `${r.f}. katta ${foe.ad} çok güçlüydü.`, not: r.win ? `Sıradaki kat ${r.f + 1}. Kulede askerlerin ölmez, sadece deneme hakkı harcanır.` : 'Kulede askerlerin ölmez. Asker eğit, terfi ettir, kahramanlarını geliştir, sonra tekrar dene.', onClose: () => this.render() }));
       this.render();
     }
     else if (a === 'demle') { const [id, p] = arg.split(':'); const r = e.brew(e.byId(+id), p, now); if (r.ok) this.sfx.play('drop'); else g.ui.toast(r.why); }
