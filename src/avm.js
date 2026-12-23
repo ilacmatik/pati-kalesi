@@ -1,11 +1,11 @@
 // v138: Büyük Çarşı'nın içi — köyden ayrı, kralın muhafızlarıyla yürüyerek gezdiği kapalı çarşı.
 // Her üretim yeri bir dükkân; dükkânın önüne gelince kartı açılır, sayfalar çarşının içinde açılır.
 import * as THREE from 'three';
-import { PARLAK, suMat, suZaman } from './grafik.js?v=145';
-import { buildingMesh } from './buildings3d.js?v=145';
-import { buildCat, buildKing, buildKitten } from './models.js?v=145';
-import { buildSoldier } from './army.js?v=145';
-import { B as BINA, RES } from './data.js?v=145';
+import { PARLAK, suMat, suZaman } from './grafik.js?v=146';
+import { buildingMesh } from './buildings3d.js?v=146';
+import { buildCat, buildKing, buildKitten } from './models.js?v=146';
+import { buildSoldier } from './army.js?v=146';
+import { B as BINA, RES } from './data.js?v=146';
 
 const X = 20, Z = 14;
 // [tür, ad, renk, mallar] — kuzey, doğu, batı, güney sıraları

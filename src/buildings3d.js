@@ -1,6 +1,6 @@
 // Pati Kalesi — krallık binaları, işçi kediler, inek, at arabası (hepsi kodla)
 import * as THREE from 'three';
-import { ortak, merge, P, S, C, B, K, Cap, T, vcMat, mesh, buildCat, rockGeo, treeGeo, COL, blobShadow } from './models.js?v=145';
+import { ortak, merge, P, S, C, B, K, Cap, T, vcMat, mesh, buildCat, rockGeo, treeGeo, COL, blobShadow } from './models.js?v=146';
 
 const MAT = vcMat();
 const grp = (x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); return g; };
@@ -526,7 +526,9 @@ export function oyunEviMesh() {
   // solda balık havuzu, sağda aşçı tezgâhı
   p.push(P(C(.48, .52, .28, 14), 0x8a5a35, [-1.35, .24, 1.0]), P(C(.42, .42, .03, 14), 0x4fb8e8, [-1.35, .39, 1.0]), P(S(.1, 8, 6), 0xff9a2e, [-1.28, .44, 1.05], [0, 0, 0], [1.6, .7, .7]), P(C(.02, .02, 1.1, 5), 0x7a4e2a, [-1.65, .8, 1.0], [0, 0, -.45]));
   p.push(P(B(.8, .5, .45), 0xb9793f, [1.35, .4, 1.05]), P(B(.9, .07, .55), 0xf2e2c2, [1.35, .68, 1.05]), P(C(.17, .13, .16, 12), 0x3a3f4a, [1.2, .8, 1.05]), P(S(.12, 8, 6), 0xff7a3a, [1.2, .88, 1.05], [0, 0, 0], [1, .6, 1]), P(C(.11, .11, .14, 10), 0xffffff, [1.55, .78, 1.05]), P(S(.15, 10, 8), 0xffffff, [1.55, .92, 1.05]));
-  return M(p);
+  // gölgeyi ayrıntılı model değil, aynı biçimde sade bir gövde düşürür
+  const m = M(p), g = new THREE.Mesh(merge([P(C(1.3, 1.3, 1.25, 10), 0xffffff, [0, .82, 0]), P(K(1.6, 1.2, 10), 0xffffff, [0, 2.0, 0]), P(S(.36, 6, 5), 0xffffff, [0, 2.85, 0])]), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
+  m.castShadow = false; g.castShadow = true; const G = new THREE.Group(); G.add(m, g); return G;
 }
 // kurulmadan önce: çitle çevrili boş arsa ve levha
 export function oyunArsaMesh() {

@@ -1,16 +1,16 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
-import { sim } from './simge.js?v=145';
+import { sim } from './simge.js?v=146';
 import * as THREE from 'three';
-import * as M from './models.js?v=145';
-import { B, SLOTS, slotXZ, KEEP, OYUN_YERI, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=145';
-import { LV, castleName, castleImg, era } from './levels.js?v=145';
-import { ERAS } from './data.js?v=145';
-import { Economy, newWorld, fmtTime } from './economy.js?v=145';
-import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, depoKutu, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=145';
-import { PAL, LEVELS, GATE_HALF } from './world.js?v=145';
-import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=145';
-import { savasSahne } from './savasSahne.js?v=145';
+import * as M from './models.js?v=146';
+import { B, SLOTS, slotXZ, KEEP, OYUN_YERI, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=146';
+import { LV, castleName, castleImg, era } from './levels.js?v=146';
+import { ERAS } from './data.js?v=146';
+import { Economy, newWorld, fmtTime } from './economy.js?v=146';
+import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, depoKutu, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=146';
+import { PAL, LEVELS, GATE_HALF } from './world.js?v=146';
+import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=146';
+import { savasSahne } from './savasSahne.js?v=146';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
