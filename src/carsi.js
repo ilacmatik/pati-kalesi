@@ -71,18 +71,20 @@ export const Carsi = {
     const r = c.raf[i]; if (r && r.n > 0 && r.k !== k) return { ok: false, why: 'Raf dolu, önce boşalt' };
     const yer = this.rafKap(i) - (r?.k === k ? r.n : 0), ver = Math.min(n, yer, Math.floor(this.res[k] || 0));
     if (ver <= 0) return { ok: false, why: (this.res[k] || 0) < 1 ? 'Depoda yok' : 'Raf dolu' };
-    this.res[k] -= ver; this.yaz(k, ver, 'Çarşı rafı'); c.raf[i] = { k, n: (r?.k === k ? r.n : 0) + ver, vit: r?.vit };
+    this.res[k] -= ver; this.yaz(k, ver, 'Çarşı rafı'); c.raf[i] = { k, n: (r?.k === k ? r.n : 0) + ver, vit: r?.vit, ...(r?.k === k && r.oto ? { oto: 1 } : {}) };
     return { ok: true, n: ver };
   },
   rafBosalt(i) { const c = this.carsi, r = c.raf[i]; if (!r) return; if (r.n > 0) this.res[r.k] = (this.res[r.k] || 0) + r.n; c.raf[i] = r.vit ? { vit: true, n: 0 } : null; },
   rafDoldurHepsi(oto = false) { // her rafı kendi ürünüyle doldurur; otomatikte boş ya da ürünü biten rafa depodaki en kârlı ürün konur
     const c = this.carsi, bol = (k) => Math.floor((this.res[k] || 0) - this.ayrilan(k)); let top = 0;
+    // v151: oyuncunun kendi koyduğu ürün, "Depodan doldur" gibi tam dolar (istersen siparişin istediği kadarı ayrılır). Oyunun seçtiği üründe depo payı korunur
+    const pay = (r) => (r.oto || r.k === 'sofra' ? bol(r.k) : Math.floor((this.res[r.k] || 0) - (c.sipAyir ? this.ihtiyac(r.k) : 0)));
     if (oto && c.bosOto !== false) for (let i = 0; i < this.rafSayi; i++) {
-      const r = c.raf[i]; if (c.elBos?.[i] || (r?.k && (r.n > 0 || bol(r.k) >= 1))) continue;
+      const r = c.raf[i]; if (c.elBos?.[i] || (r?.k && (r.n > 0 || pay(r) >= 1))) continue;
       const rafta = new Set(c.raf.filter((x, j) => j !== i && x?.k).map((x) => x.k)), k = Object.keys(RES).filter((q) => RES[q].fiyat && !rafta.has(q) && bol(q) >= 5).sort((a, b) => this.carsiFiyat(b) - this.carsiFiyat(a))[0];
-      if (k) c.raf[i] = { k, n: 0, vit: r?.vit };
+      if (k) c.raf[i] = { k, n: 0, vit: r?.vit, oto: 1 };
     }
-    c.raf.forEach((r, i) => { if (r?.k) { const x = this.rafKoy(i, r.k, oto ? bol(r.k) : 999); if (x.ok) top += x.n; } }); return top;
+    c.raf.forEach((r, i) => { if (r?.k) { const x = this.rafKoy(i, r.k, oto ? pay(r) : 999); if (x.ok) top += x.n; } }); return top;
   },
   vitrinYap(i) { if (this.carsiSv < 5) return { ok: false, why: 'Vitrin çarşı 5. seviyede açılır' }; this.carsi.raf.forEach((r) => r && (r.vit = false)); const r = (this.carsi.raf[i] ??= { n: 0 }); r.vit = true; return { ok: true }; },
   // ---- müşteri gelişi: dt kadar sürede gelen müşterileri işler (oyun kapalıyken yarı hız)

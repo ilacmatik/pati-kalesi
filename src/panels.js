@@ -23,7 +23,8 @@ const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
 const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', demir: 'madenci', kmaden: 'madenci', tugla: 'madenci', tarla: 'ciftci', bag: 'ciftci', cay: 'ciftci', meyve: 'ciftci', degirmen: 'ciftci', kumes: 'ciftci', arici: 'ciftci', balikci: 'balikci', ahir: 'sutcu', suthane: 'sutcu', kule: 'yumakci' };
-export const YENILIK = { id: 'v150', list: [
+export const YENILIK = { id: 'v151', list: [
+  ['🧺', 'Raflar kendiliğinden tam doluyor', 'Et, çelik, tuğla fark etmez: rafa koyduğun ürün satıldıkça depodan 50/50 tamamlanır.', 'bina:pazar'],
   ['🐴', 'Araba her ürünü yüklüyor', 'Otomatik yük artık et, süthane ve fırın ürünlerini de alır. Türleri ve depoda kalacak miktarı sen seç.', 'bina:pazar'],
   ['🎬', 'Sahneler canlandı', 'Düşman gelişi, zafer, kırılan kapı, vergi ve polis artık kısa videolu.', ''],
   ['🏹', 'Canavar avı ve Sonsuz Kule savaşı', 'Dev canavara karşı bütün takımın, kulede meşaleli salonda savaş. Askerlerini izle.', 'yer:kule'],
@@ -507,7 +508,8 @@ export class Panels {
         <small>Rafa koymak istediğin ürüne dokun (en kârlılar üstte):</small><div class="kat">${[['hepsi', 'Hepsi'], ...Object.entries(KAT).map(([k, v]) => [k, v.ikon + ' ' + v.ad])].map(([k, t]) => `<button class="${kat === k ? 'secili' : ''}" data-act="raf-kat" data-arg="${k}">${t}</button>`).join('')}</div>
         <div class="raf-liste">${L.length ? L.slice(0, 18).map((k) => `<button data-act="raf-koy" data-arg="${i}:${k}"><img src="${RES[k].img}" alt=""><b>${RES[k].ad}</b><small>${e.carsiFiyat(k, now)} · elde ${kisaS(Math.floor(e.res[k]))}</small></button>`).join('') : '<small>Bu kategoride depoda ürün yok.</small>'}</div></div>`;
     }
-    if (sv >= 2) h += `<div class="oto-tk ${oto ? 'acik' : ''}"><div><b>🔄 Otomatik raf doldurma: ${oto ? 'AÇIK' : 'KAPALI'}</b><small>Rafta satılan ürün depodan kendiliğinden yerine konur. Oyun kapalıyken de satış sürer.</small></div><button class="btn kucuk2 ${oto ? 'ikincil' : ''}" data-act="raf-oto">${oto ? 'Kapat' : 'Aç'}</button></div>`;
+    if (sv >= 2) h += `<div class="oto-tk ${oto ? 'acik' : ''}"><div><b>🔄 Otomatik raf doldurma: ${oto ? 'AÇIK' : 'KAPALI'}</b><small>Raflar depodan hep tam doldurulur, çelik ve tuğla dahil. Oyun kapalıyken de satış sürer.</small></div><button class="btn kucuk2 ${oto ? 'ikincil' : ''}" data-act="raf-oto">${oto ? 'Kapat' : 'Aç'}</button></div>`;
+    if (oto) { const sa = !!c.sipAyir; h += `<div class="oto-tk ${sa ? 'acik' : ''}"><div><b>📋 Siparişlere ayır: ${sa ? 'AÇIK' : 'KAPALI'}</b><small>Açarsan sipariş ve mektupların istediği kadar ürün depoda kalır, raf o yüzden eksik kalabilir.</small></div><button class="btn kucuk2 ${sa ? 'ikincil' : ''}" data-act="raf-sip">${sa ? 'Kapat' : 'Aç'}</button></div>`; }
     if (oto) { const bo = c.bosOto !== false; h += `<div class="oto-tk ${bo ? 'acik' : ''}"><div><b>🧺 Boş rafa ürün koy: ${bo ? 'AÇIK' : 'KAPALI'}</b><small>Boş kalan ya da ürünü biten rafa depodaki en kârlı ürün kendiliğinden konur. Et, süt, peynir, fırın ürünleri dahil. Elle boşalttığın raf boş kalır.</small></div><button class="btn kucuk2 ${bo ? 'ikincil' : ''}" data-act="raf-bos-oto">${bo ? 'Kapat' : 'Aç'}</button></div>`; }
     // müşteriler
     const eksik = e.eksikIstek();
@@ -1651,7 +1653,8 @@ export class Panels {
     else if (a === 'raf-sec') { this.rafSec = this.rafSec === +arg ? null : +arg; }
     else if (a === 'raf-kat') { this.rafKat = arg; }
     else if (a === 'talep-kat') { this.talepKat = arg; }
-    else if (a === 'raf-koy') { const [i, k] = arg.split(':'), c = e.carsi, r = c.raf[+i]; if (r?.k && r.k !== k && r.n > 0) e.rafBosalt(+i); const x = e.rafKoy(+i, k, 999); if (c.elBos) delete c.elBos[+i]; if (!x.ok) g.ui.toast(x.why); else { this.sfx.play('drop'); g.ui.toast(`${RES[k].ad} rafa kondu`, `${x.n} adet · müşteriler gelmeye başlar`, RES[k].img); this.rafSec = null; g.ui.save?.(); } }
+    else if (a === 'raf-koy') { const [i, k] = arg.split(':'), c = e.carsi, r = c.raf[+i]; if (r?.k && r.k !== k && r.n > 0) e.rafBosalt(+i); const x = e.rafKoy(+i, k, 999); if (c.elBos) delete c.elBos[+i]; if (x.ok) delete c.raf[+i].oto; if (!x.ok) g.ui.toast(x.why); else { this.sfx.play('drop'); g.ui.toast(`${RES[k].ad} rafa kondu`, `${x.n} adet · müşteriler gelmeye başlar`, RES[k].img); this.rafSec = null; g.ui.save?.(); } }
+    else if (a === 'raf-sip') { e.carsi.sipAyir = !e.carsi.sipAyir; this.sfx.play('drop'); }
     else if (a === 'raf-bos-oto') { e.carsi.bosOto = e.carsi.bosOto === false; if (e.carsi.bosOto) e.carsi.elBos = {}; this.sfx.play('drop'); }
     else if (a === 'raf-bosalt') { e.rafBosalt(+arg); (e.carsi.elBos ??= {})[+arg] = 1; this.sfx.play('drop'); g.ui.save?.(); }
     else if (a === 'raf-vitrin') { const x = e.vitrinYap(+arg); if (!x.ok) g.ui.toast(x.why); else this.sfx.play('levelup'); }
