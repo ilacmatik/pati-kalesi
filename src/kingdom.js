@@ -1,14 +1,14 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
 import * as THREE from 'three';
-import * as M from './models.js?v=143';
-import { B, SLOTS, slotXZ, KEEP, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=143';
-import { LV, castleName, castleImg, era } from './levels.js?v=143';
-import { ERAS } from './data.js?v=143';
-import { Economy, newWorld, fmtTime } from './economy.js?v=143';
-import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, depoKutu, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=143';
-import { PAL, LEVELS, GATE_HALF } from './world.js?v=143';
-import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=143';
+import * as M from './models.js?v=144';
+import { B, SLOTS, slotXZ, KEEP, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=144';
+import { LV, castleName, castleImg, era } from './levels.js?v=144';
+import { ERAS } from './data.js?v=144';
+import { Economy, newWorld, fmtTime } from './economy.js?v=144';
+import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, depoKutu, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=144';
+import { PAL, LEVELS, GATE_HALF } from './world.js?v=144';
+import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=144';
 import { savasSahne } from './savasSahne.js?v=113';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -96,7 +96,7 @@ export const Kingdom = {
   warmUp() {
     const tmp = [];
     for (const k of Object.keys(ENEMY)) { const E = ENEMY[k], r = E.siege ? M.buildSiege(k) : E.model ? M.buildDog(k) : E.fly ? M.buildCrow(k) : E.dig ? M.buildMole() : E.dog ? M.buildDog(k) : M.buildMouse(k); r.root.position.set(this.camTarget.x, 0, this.camTarget.z); this.scene.add(r.root); tmp.push(r.root); }
-    try { this.renderer.compile(this.scene, this.camera); this.renderer.render(this.scene, this.camera); } catch (e) { /* önemsiz */ }
+    try { this.goster(); } catch (e) { /* önemsiz */ }
     for (const o of tmp) this.scene.remove(o);
   },
   // çağ süsleri: sur bayrakları, kale meydanı, meşaleler, altın heykeller

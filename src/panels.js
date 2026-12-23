@@ -1,24 +1,27 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=143';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=143';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=143';
-import { ozelHediye, duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=143';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=143';
-import { YETENEK } from './savas2.js?v=143';
-import { OYUNLAR } from './oyunlar.js?v=143';
-import { UNIFORMA } from './islev.js?v=143';
-import { uretenBina } from './denge.js?v=143';
-import { MUSTERI, KAT, katOfRes, CARSI_MAX, carsiAcik } from './carsi.js?v=143';
-import { KONULAR, panelKonu } from './kilavuz.js?v=143';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=143';
-import { Save } from './save.js?v=143';
-import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=143';
-import { fmtTime } from './economy.js?v=143';
+import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=144';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=144';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=144';
+import { ozelHediye, duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=144';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=144';
+import { YETENEK } from './savas2.js?v=144';
+import { OYUNLAR } from './oyunlar.js?v=144';
+import { UNIFORMA } from './islev.js?v=144';
+import { uretenBina } from './denge.js?v=144';
+import { MUSTERI, KAT, katOfRes, CARSI_MAX, carsiAcik } from './carsi.js?v=144';
+import { KONULAR, panelKonu } from './kilavuz.js?v=144';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=144';
+import { Save } from './save.js?v=144';
+import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=144';
+import { fmtTime } from './economy.js?v=144';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
-export const YENILIK = { id: 'v143', list: [
+export const YENILIK = { id: 'v144', list: [
+  ['✨', 'Yepyeni görüntü', 'Güneş ışığı, yumuşak gölgeler, dalgalı su, rüzgârda sallanan çimen. Telefonun zorlanırsa Ayarlar\'dan Düşük\'ü seç.', 'yer:ayarlar'],
+  ['👩‍🍳', 'Aşçı kedi baştan yapıldı', 'Tezgâhta birleştir, üç ocakta pişir, yanmadan sun. Seri yap, tarif parçalarıyla özel yemekler aç.', 'yer:oyunlar'],
+  ['🏪', 'Çarşı ve menüler tazelendi', 'Ürünler ahşap raflarda, düğmeler ve kartlar daha okunaklı.', 'bina:pazar'],
   ['⚔', 'Komutan sahada', 'Saldırıda seçtiğin kahraman sahaya çıkar. Düşmana dokun: askerleri arkasına alıp saldırır, o bitince yakındakine geçer.', 'yer:karakter'],
   ['📒', 'Depo defteri', 'Depoda ürünlerin altında bugün nereye gittikleri yazıyor. Kral Sofrası artık kendiliğinden satılmaz, çalınmaz.', 'bina:depo'],
   ['🏰', 'Renkli kale ve büyük depo', 'Kale, surlar ve evler her çağda başka renkte. Depo üç ambarlı büyük bir avlu oldu.', ''],
@@ -368,8 +371,8 @@ export class Panels {
   }
   vOyunlar() {
     const e = this.eco, now = Date.now(), R = e.w.miniRekor || {};
-    return ['🎮 Mini oyunlar', `<p class="desc">Üç kısa oyun, toplam 6-7 dakika. Her biri yarım saatte bir ödüllü oynanır.</p>` + Object.entries(OYUNLAR).map(([id, O]) => { const h = e.miniHazir(id, now), kal = 30 * 60e3 - (now - ((e.w.mini || {})[id] || 0));
-      return `<div class="mo-kart mo-${id}"><span>${O.ikon}</span><div><b>${O.ad}</b><small>${O.yazi}</small><small class="mo-rek">${R[id] ? `Rekorun ${R[id]} · ` : ''}${O.esik[0]} puanda parça, ${O.esik[1]} puanda anahtar</small></div><button class="btn kucuk2" data-act="mini" data-arg="${id}" ${h ? '' : 'disabled'}>${h ? 'Oyna' : fmtTime(kal / 1000)}</button></div>`; }).join('')];
+    return ['🎮 Mini oyunlar', `<p class="desc">Üç kısa oyun, toplam 5-6 dakika. Her biri yarım saatte bir ödüllü oynanır.</p>` + Object.entries(OYUNLAR).map(([id, O]) => { const h = e.miniHazir(id, now), kal = 30 * 60e3 - (now - ((e.w.mini || {})[id] || 0));
+      return `<div class="mo-kart mo-${id}"><span>${O.ikon}</span><div><b>${O.ad}</b><small>${O.yazi}</small><small class="mo-rek">${(id === 'yemek' ? e.w.sef?.rekor : R[id]) ? `Rekorun ${id === 'yemek' ? e.w.sef.rekor : R[id]} · ` : ''}${id === 'yemek' && e.w.sef?.parca ? `📜 ${e.w.sef.parca}/5 · ` : ''}${O.esik[0]} puanda parça, ${O.esik[1]} puanda anahtar</small></div><button class="btn kucuk2" data-act="mini" data-arg="${id}" ${h ? '' : 'disabled'}>${h ? 'Oyna' : fmtTime(kal / 1000)}</button></div>`; }).join('')];
   }
   vKgunluk() {
     const L = this.eco.w.kgunluk || [];

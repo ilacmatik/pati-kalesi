@@ -1,15 +1,16 @@
-import { miniOyunAc, OYUNLAR } from './oyunlar.js?v=143';
+import { SEF } from './sef.js?v=144';
+import { miniOyunAc, OYUNLAR } from './oyunlar.js?v=144';
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=143';
-import { Panels, YENILIK } from './panels.js?v=143';
-import { RAID, ENEMY, UNITS, RES } from './data.js?v=143';
-import { castleName } from './levels.js?v=143';
-import { fmtTime } from './economy.js?v=143';
-import { Sfx } from './audio.js?v=143';
-import { Save } from './save.js?v=143';
-import { startOnline } from './online.js?v=143';
+import { Game } from './game.js?v=144';
+import { Panels, YENILIK } from './panels.js?v=144';
+import { RAID, ENEMY, UNITS, RES } from './data.js?v=144';
+import { castleName } from './levels.js?v=144';
+import { fmtTime } from './economy.js?v=144';
+import { Sfx } from './audio.js?v=144';
+import { Save } from './save.js?v=144';
+import { startOnline } from './online.js?v=144';
 
-export const SURUM = 'v143'; window.PK_SURUM = SURUM;
+export const SURUM = 'v144'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -432,6 +433,8 @@ boot();
 function miniOyun(id) {
   const e = game.eco; if (!e.miniHazir(id)) return;
   miniOyunAc(id, { game, sfx, ui, bitti: (id, puan, ek) => {
+    if (id === 'yemek') { const r = e.sefOdul(ek); ui.save?.(); if (!r) return ''; e.gunlukYaz?.('👩‍🍳', `Aşçı kedide ${puan} puan, ${ek.sunulan} servis`);
+      return panels.odul(r.got) + (r.tarif ? `<span class="cost bonus">📜 1 tarif parçası (${r.acildi ? SEF.ozel : r.parca}/${SEF.ozel})</span>` : '') + (r.acildi ? `<small class="sf-acildi">🎉 Yeni özel tarif: ${r.acildi.ad}</small>` : '') + (r.sofra ? '<small class="sf-acildi">🍽 Nadir ödül: Kral Sofrası!</small>' : ''); }
     const got = e.miniOdul(id, puan, Date.now(), ek); e.gunlukYaz?.(OYUNLAR[id].ikon, `${OYUNLAR[id].ad}: ${puan} puan aldın`); ui.save?.(); return panels.odul(got);
   } });
 }

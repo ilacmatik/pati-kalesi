@@ -540,6 +540,7 @@ export const DAILY = [
   { id: 'build', t: (n) => `${n} bina kur ya da yükselt`, stat: (w) => w.stats.builds || 0, need: () => 4, zor: 1.3, ek: () => ({ h60: 1 }), git: 'proje' },
   { id: 'kral', t: (n) => `Kral olarak ${n} kaynak topla`, stat: (w) => w.stats.king || 0, need: (c) => 120 + c * 30, ek: () => ({ kristal: 3 }) },
   { id: 'mini', t: (n) => `${n} mini oyun oyna`, stat: (w) => w.stats.mini || 0, need: () => 3, ek: () => ({ parca: 2 }), git: 'oyunlar' },
+  { id: 'sef', t: (n) => `Aşçı kedide ${n} müşteri ağırla`, stat: (w) => w.stats.sef || 0, need: () => 12, zor: 1.2, ek: () => ({ parca: 3 }), git: 'oyunlar' },
   // eski günlük kayıtları bozulmasın (yeni günlerde seçilmez)
   { id: 'havuc', t: (n) => `${n} havuç hasat et`, stat: topla('havuc'), need: (c) => 25 + c * 15, ok: () => false },
 ];

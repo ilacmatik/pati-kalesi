@@ -1,6 +1,7 @@
 // Pati Kalesi — kodla kurulan chibi 3D modeller.
 // Renkler arşivdeki Flow görsellerinden alındı (assets/arsiv/karakterler, dusmanlar).
 import * as THREE from 'three';
+import { PARLAK, pahli, yaprak, parlakMat } from './grafik.js?v=144';
 
 export const COL = {
   orange: 0xf08a2c, orangeD: 0xb9591a, cream: 0xfbe6c8, pink: 0xf3a1a6, blue: 0x2b4fa8, blueD: 0x1d3a80,
@@ -11,10 +12,10 @@ export const COL = {
 
 // ---------- yardımcılar ----------
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _c = new THREE.Color();
-export const S = (r, w = 14, h = 10) => new THREE.SphereGeometry(r, w, h);
-export const C = (rt, rb, h, s = 12, open = false, ts = 0, tl = Math.PI * 2) => new THREE.CylinderGeometry(rt, rb, h, s, 1, open, ts, tl);
-export const B = (x, y, z) => new THREE.BoxGeometry(x, y, z);
-export const K = (r, h, s = 10) => new THREE.ConeGeometry(r, h, s);
+export const S = (r, w = 14, h = 10) => PARLAK && r > .07 ? new THREE.SphereGeometry(r, Math.max(w, 20), Math.max(h, 14)) : new THREE.SphereGeometry(r, w, h);
+export const C = (rt, rb, h, s = 12, open = false, ts = 0, tl = Math.PI * 2) => new THREE.CylinderGeometry(rt, rb, h, PARLAK && s >= 10 ? Math.max(s, 22) : s, 1, open, ts, tl);
+export const B = (x, y, z) => PARLAK ? pahli(x, y, z) : new THREE.BoxGeometry(x, y, z);
+export const K = (r, h, s = 10) => new THREE.ConeGeometry(r, h, PARLAK && s >= 10 ? Math.max(s, 24) : s);
 export const Cap = (r, l) => new THREE.CapsuleGeometry(r, l, 3, 8);
 export const T = (r, t, rs = 6, ts = 18, arc = Math.PI * 2) => new THREE.TorusGeometry(r, t, rs, ts, arc);
 export const P = (geo, color, pos = [0, 0, 0], rot = [0, 0, 0], scl = [1, 1, 1]) => ({ geo, color, pos, rot, scl });
@@ -47,7 +48,7 @@ export function merge(parts) {
   return out;
 }
 
-export const vcMat = (o = {}) => new THREE.MeshLambertMaterial({ vertexColors: true, ...o });
+export const vcMat = (o = {}) => PARLAK ? parlakMat(o) : new THREE.MeshLambertMaterial({ vertexColors: true, ...o });
 export function mesh(geo, mat, shadow = true) { const m = new THREE.Mesh(geo, mat); m.castShadow = shadow; return m; }
 function grp(x = 0, y = 0, z = 0) { const g = new THREE.Group(); g.position.set(x, y, z); return g; }
 
@@ -567,13 +568,14 @@ export function buildTezgah() {
 }
 
 // Ağaç / çalı / taş
+const yap = (r) => PARLAK ? yaprak(r) : new THREE.IcosahedronGeometry(r, 1);
 export function treeGeo(seed = 0) {
   const r = (a) => ((Math.sin(seed * 91.7 + a * 13.1) * 43758.5) % 1 + 1) % 1;
   const p = [P(C(.16, .24, 1.4, 8), 0x7b5233, [0, .7, 0])];
-  for (let i = 0; i < 5; i++) p.push(P(new THREE.IcosahedronGeometry(.75 + r(i) * .35, 1), [0x5d9e3c, 0x6fb245, 0x4f8c34][i % 3], [(r(i + 9) - .5) * 1.1, 1.8 + r(i + 3) * .8, (r(i + 5) - .5) * 1.1]));
+  for (let i = 0; i < 5; i++) p.push(P(yap(.75 + r(i) * .35), [0x5d9e3c, 0x6fb245, 0x4f8c34][i % 3], [(r(i + 9) - .5) * 1.1, 1.8 + r(i + 3) * .8, (r(i + 5) - .5) * 1.1]));
   // v101: kök kabartısı, dallar, güneş alan açık tepe, bazılarında meyve ya da çiçek
   p.push(P(C(.24, .36, .25, 8), 0x6e4a2e, [0, .12, 0]), P(C(.05, .07, .7, 5), 0x7b5233, [.25, 1.25, .05], [0, 0, -.7]), P(C(.05, .07, .6, 5), 0x7b5233, [-.22, 1.3, -.05], [.2, 0, .7]));
-  p.push(P(new THREE.IcosahedronGeometry(.5, 1), 0x8fcf5a, [(r(20) - .5) * .4, 2.55 + r(21) * .4, (r(22) - .5) * .4 + .2]));
+  p.push(P(yap(.5), 0x8fcf5a, [(r(20) - .5) * .4, 2.55 + r(21) * .4, (r(22) - .5) * .4 + .2]));
   const meyve = r(30) < .3 ? [0xe0303a, 0xff8a2c, 0xffd23f][Math.floor(r(31) * 3)] : r(30) > .85 ? 0xffb6d0 : 0;
   if (meyve) for (let i = 0; i < 7; i++) { const a = i * 2.3 + r(40), yy = 1.7 + r(i + 50) * 1.1; p.push(P(S(.09, 6, 4), meyve, [Math.cos(a) * (.85 + r(i + 60) * .2), yy, Math.sin(a) * (.85 + r(i + 60) * .2)])); }
   return merge(p);
@@ -581,8 +583,8 @@ export function treeGeo(seed = 0) {
 export function bushGeo(seed = 0) {
   const r = (a) => ((Math.sin(seed * 51.3 + a * 7.7) * 43758.5) % 1 + 1) % 1;
   const p = [];
-  for (let i = 0; i < 5; i++) p.push(P(new THREE.IcosahedronGeometry(.3 + r(i) * .16, 1), [0x5f9f3a, 0x4f8c34, 0x6fae44][i % 3], [(r(i + 1) - .5) * .85, .28 + r(i + 20) * .08, (r(i + 2) - .5) * .65]));
-  p.push(P(new THREE.IcosahedronGeometry(.22, 1), 0x8fcf5a, [(r(30) - .5) * .3, .52, (r(31) - .5) * .3 + .1]));
+  for (let i = 0; i < 5; i++) p.push(P(yap(.3 + r(i) * .16), [0x5f9f3a, 0x4f8c34, 0x6fae44][i % 3], [(r(i + 1) - .5) * .85, .28 + r(i + 20) * .08, (r(i + 2) - .5) * .65]));
+  p.push(P(yap(.22), 0x8fcf5a, [(r(30) - .5) * .3, .52, (r(31) - .5) * .3 + .1]));
   for (let i = 0; i < 4; i++) p.push(P(K(.05, .14, 4), 0x6fbe4a, [(r(i + 40) - .5) * 1, .5 + r(i + 41) * .1, (r(i + 42) - .5) * .8], [r(i + 43) - .5, 0, r(i + 44) - .5]));
   const fc = [0xff6f91, 0xffd23c, 0xffffff, 0xb07cff][Math.floor(r(9) * 4)];
   for (let i = 0; i < 6; i++) p.push(P(S(.06, 6, 4), fc, [(r(i + 11) - .5) * .9, .45 + r(i + 4) * .2, (r(i + 6) - .5) * .7]));

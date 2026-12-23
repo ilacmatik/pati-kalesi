@@ -1,19 +1,20 @@
 // Pati Kalesi — oyun döngüsü
-import { Efekt } from './efekt.js?v=143';
+import { Efekt } from './efekt.js?v=144';
 import * as THREE from 'three';
-import * as M from './models.js?v=143';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=143';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=143';
-import { ENEMY, RAID, REGIONS } from './data.js?v=143';
-import { Kingdom } from './kingdom.js?v=143';
-import { Gather } from './gather.js?v=143';
-import { Komutan } from './komutan.js?v=143';
-import { Army } from './army.js?v=143';
-import { Visitors } from './visitors.js?v=143';
-import { Patrol } from './patrol.js?v=143';
-import { Sahne } from './sahne.js?v=143';
-import { Avm } from './avm.js?v=143';
-import { Savas2 } from './savas2.js?v=143';
+import { PARLAK, SonIslem, ortam, suZaman, suKarart } from './grafik.js?v=144';
+import * as M from './models.js?v=144';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=144';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=144';
+import { ENEMY, RAID, REGIONS } from './data.js?v=144';
+import { Kingdom } from './kingdom.js?v=144';
+import { Gather } from './gather.js?v=144';
+import { Komutan } from './komutan.js?v=144';
+import { Army } from './army.js?v=144';
+import { Visitors } from './visitors.js?v=144';
+import { Patrol } from './patrol.js?v=144';
+import { Sahne } from './sahne.js?v=144';
+import { Avm } from './avm.js?v=144';
+import { Savas2 } from './savas2.js?v=144';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -49,14 +50,15 @@ export class Game {
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !hiDpr && !az, powerPreference: az ? 'low-power' : 'high-performance' });
     this.pr = Math.min(devicePixelRatio, Q === 'endusuk' ? .7 : Q === 'dusuk' ? 1 : Q === 'yuksek' ? 2 : (hiDpr ? 1.5 : 1.75)); r.setPixelRatio(this.pr); this._ft = []; this.shadowEvery = 2; this._sf = 0;
     r.shadowMap.enabled = !az; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true;
-    r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
+    r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = PARLAK ? .74 : 1.05;
     const s = this.scene = new THREE.Scene();
     s.background = new THREE.Color(0xa9d48a); s.fog = new THREE.Fog(0xa9d48a, 50, 105);
     this.camera = new THREE.PerspectiveCamera(32, 1, .5, 220);
     this.camDir = V(1, 1.72, 1).normalize(); this.camTarget = V(0, 0, 0); this.camDist = 24; this.shake = 0;
     s.add(new THREE.HemisphereLight(0xfff0d6, 0x5f8a48, 1.55));
-    const sun = this.sun = new THREE.DirectionalLight(0xffd9a0, 2.75);
-    sun.castShadow = true; const ms = this.kalite === 'yuksek' ? 2048 : 1024; sun.shadow.mapSize.set(ms, ms);
+    if (PARLAK) { s.environment = ortam(r); s.environmentIntensity = .42; s.children[0].color.set(0xbfd8ff); s.children[0].groundColor.set(0x7d9a4a); s.children[0].intensity = .5; this.son = new SonIslem(r); r.shadowMap.type = THREE.PCFSoftShadowMap; }
+    const sun = this.sun = new THREE.DirectionalLight(PARLAK ? 0xffdca8 : 0xffd9a0, PARLAK ? 3.5 : 2.75);
+    sun.castShadow = true; const ms = PARLAK ? 2048 : 1024; sun.shadow.mapSize.set(ms, ms);
     Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 75 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02;
     s.add(sun, sun.target);
 
@@ -144,6 +146,8 @@ export class Game {
 
   // telefon zorlanırsa çözünürlük ve gölgeyi kendiliğinden düşür
   setQuality(q) {
+    if ((q === 'dusuk' || q === 'endusuk') === PARLAK) { localStorage.setItem('pk_kalite', q); this.ui.save?.(); this.ui.toast('🎨 Görüntü değişiyor', 'Oyun yeniden açılıyor', 'img/i-ayarlar.png'); setTimeout(() => location.reload(), 900); return; } // malzemeler açılışta kurulur
+    if (q === 'yuksek') { try { localStorage.removeItem('pk_son'); } catch { /* yok */ } if (this.son && !this.son.seviye) { localStorage.setItem('pk_kalite', q); this.ui.save?.(); setTimeout(() => location.reload(), 300); return; } if (this.son) this.son.seviye = 2; }
     this.kalite = q; localStorage.setItem('pk_kalite', q); const az = q === 'dusuk' || q === 'endusuk'; this.hafif = az; this.fpsCap = q === 'endusuk' ? 30 : q === 'dusuk' ? 40 : 0;
     this.pr = Math.min(devicePixelRatio, q === 'endusuk' ? .7 : q === 'dusuk' ? 1 : q === 'yuksek' ? 2 : 1.5); this.renderer.setPixelRatio(this.pr); this.resize();
     const ms = q === 'yuksek' ? 2048 : 1024; if (this.sun.shadow.mapSize.x !== ms) { this.sun.shadow.mapSize.set(ms, ms); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
@@ -154,25 +158,30 @@ export class Game {
     if (this.paused || raw > .5 || this.kalite === 'yuksek' || this.fpsCap) return;
     const f = this._ft; f.push(raw); if (f.length < 90) return;
     const avg = f.reduce((a, b) => a + b, 0) / f.length; f.length = 0;
+    this._yavas = avg > .026 ? (this._yavas || 0) + 1 : 0;
+    if (this.time < 10) return; // açılıştaki takılma sayılmaz
+    if (this.son?.seviye && avg > .026) { if (this._yavas >= 2) { this._yavas = 0; this.son.dusur(); } return; } // önce temas gölgesi, sonra parlama kapanır
     if (avg > .026 && this.pr > 1) {
       this.pr = Math.max(1, this.pr - .2); this.renderer.setPixelRatio(this.pr); this.resize();
       if (this.pr <= 1.25 && this.sun.shadow.mapSize.x > 1024) { this.sun.shadow.mapSize.set(1024, 1024); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
     } else if (avg > .026 && this.shadowEvery < 4) this.shadowEvery++; // hâlâ zorlanıyorsa gölgeler daha seyrek güncellenir
   }
   start() { this.paused = false; this.last = performance.now(); this.renderer.setAnimationLoop((t) => this.frame(t)); }
-  renderOnce() { this.updateCamera(0); this.renderer.shadowMap.needsUpdate = true; this.renderer.render(this.scene, this.camera); }
+  renderOnce() { this.updateCamera(0); this.renderer.shadowMap.needsUpdate = true; this.goster(); }
   frame(t) {
     if (this.fpsCap && t - this.last < 1000 / this.fpsCap - 3) return; // düşük kalitede kare sınırı: pil ve ısınma
     const raw = (t - this.last) / 1000, dt = Math.min(.05, raw); this.last = t;
     this.autoQuality(raw);
+    if (this.mini) return; // mini oyun açıkken arkadaki krallık çizilmez: telefon ısınmaz
     if (!this.paused) this.update(dt);
     if (this.avm?.acik) { this.avm.frame(dt); return; } // v138: çarşının içi
     this.updateCamera(dt);
     // gölge haritası her karede değil (ışık kayarsa hemen) güncellenir
     const sp = this.sun.position, moved = sp.x !== this._sx || sp.z !== this._sz;
     if (moved || ++this._sf >= this.shadowEvery) { this._sf = 0; this._sx = sp.x; this._sz = sp.z; this.renderer.shadowMap.needsUpdate = true; }
-    this.renderer.render(this.scene, this.camera);
+    this.goster();
   }
+  goster() { if (PARLAK) { const k = 1 - .72 * (this._gece || 0); this.scene.environmentIntensity = .42 * k; suKarart.value = k; } suZaman.value = performance.now() / 1000; if (this.son) this.son.ciz(this.scene, this.camera); else this.renderer.render(this.scene, this.camera); }
 
   update(dt) {
     this.time += dt;

@@ -1,11 +1,11 @@
 // Pati Kalesi — v143 mini oyunlar: gölde sandalla balık tutma, yumak yakalama, aşçı kedi. Hepsi tek ekran, tek parmak.
-import { RES, CUSTOMERS } from './data.js?v=143';
+import { SEF, sefBaslat, sefYildiz } from './sef.js?v=144';
 
 const rnd = (a, b) => a + Math.random() * (b - a), sec = (L) => L[Math.floor(Math.random() * L.length)], kis = (v, a, b) => Math.max(a, Math.min(b, v));
 export const OYUNLAR = {
   balik: { ad: 'Balık tutma', ikon: '🎣', sure: 135, yazi: 'Oltayı at, balık vurunca dokun, çektiği yönün tersine asıl.', esik: [12, 26] },
   yumak: { ad: 'Yumak yakalama', ikon: '🧶', sure: 90, yazi: 'Düşen yumaklara dokun, seri yap. Bombaya dokunma!', esik: [30, 60] },
-  yemek: { ad: 'Aşçı kedi', ikon: '👩‍🍳', sure: 160, yazi: 'Müşterinin istediğini hazırla, tam kıvamında pişir, sabrı bitmeden sun.', esik: [45, 95] },
+  yemek: { ad: 'Aşçı kedi', ikon: '👩‍🍳', sure: SEF.sure, yazi: 'Tezgâhta birleştir, ocakta pişir, yanmadan sun. Seri yaptıkça puan katlanır.', esik: SEF.esik },
 };
 const BALIK = [ // kac: çekiş gücü, uzak: en az atış uzaklığı
   { ad: 'Hamsi', p: 1, renk: '#8fb7d6', kac: .75, boy: .7, pay: 30, uzak: 0 }, { ad: 'Sazan', p: 2, renk: '#c99a4a', kac: .95, boy: 1, pay: 26, uzak: 0 },
@@ -13,19 +13,12 @@ const BALIK = [ // kac: çekiş gücü, uzak: en az atış uzaklığı
   { ad: 'Altın balık', p: 6, renk: '#ffb52a', kac: 1.25, boy: .9, pay: 5, uzak: .6, ek: { kristal: 2 } }, { ad: 'Batık sandık', p: 5, renk: '#8a5a2a', kac: 1.0, boy: 1.2, pay: 4, uzak: .75, ek: { parca: 1 }, sandik: 1 },
   { ad: 'Eski çizme', p: 0, renk: '#6a5a4a', kac: .5, boy: .9, pay: 6, uzak: 0, cizme: 1 },
 ];
-// tarifler: malzemeler oyundaki ürün görselleri; pisir: ocakta geçen süre (sn)
-const TARIF = [
-  { ad: 'Peynirli ekmek', k: ['ekmek', 'peynir'], pisir: 3.2, p: 4, ikon: 'ekmek' }, { ad: 'Havuç çorbası', k: ['havuc', 'sut'], pisir: 3.6, p: 4, ikon: 'havuc' },
-  { ad: 'Balık ekmek', k: ['balik', 'ekmek', 'marul'], pisir: 3.4, p: 6, ikon: 'balikekmek' }, { ad: 'Omlet', k: ['yumurta', 'peynir', 'sut'], pisir: 2.8, p: 6, ikon: 'yumurta' },
-  { ad: 'Etli mısır', k: ['et', 'misir', 'havuc'], pisir: 4, p: 7, ikon: 'et' }, { ad: 'Meyveli kek', k: ['yumurta', 'sut', 'elma', 'cilek'], pisir: 4.2, p: 9, ikon: 'kek' }, { ad: 'Saray salatası', k: ['marul', 'havuc', 'peynir', 'misir'], pisir: 0, p: 7, ikon: 'marul' },
-].filter((t) => t.k.every((k) => RES[k]));
-
 export function miniOyunAc(id, { game, sfx, ui, bitti }) {
-  const D = OYUNLAR[id]; if (!D) return; game.paused = true;
+  const D = OYUNLAR[id]; if (!D) return; game.paused = true; game.mini = true;
   const ov = document.createElement('div'); ov.className = 'mo'; document.body.appendChild(ov); let calis = false, raf = 0, bitirildi = false;
-  const temizle = () => { cancelAnimationFrame(raf); removeEventListener('resize', olcu); ov.remove(); game.paused = false; };
+  const temizle = () => { cancelAnimationFrame(raf); removeEventListener('resize', olcu); ov.remove(); game.paused = false; game.mini = false; game.last = performance.now(); };
   let olcu = () => {};
-  ov.innerHTML = `<div class="mo-gir"><span>${D.ikon}</span><b>${D.ad}</b><p>${D.yazi}</p><div class="mo-ders">${{ balik: '<i>1</i><small>Düğmeyi basılı tut, bırak: uzağa atarsan nadir balık gelir.</small><i>2</i><small>Şamandıra batınca hemen dokun.</small><i>3</i><small>Balık sağa çekerse ekranın soluna, sola çekerse sağına bas. İp kızarırsa bırak.</small>', yumak: '<i>1</i><small>Yumağa dokun: +1. Altın yumak +3, saat +4 sn.</small><i>2</i><small>Üst üste 5 yakalarsan puanlar ikiye katlanır.</small><i>3</i><small>Bomba seriyi bozar ve 3 puan götürür.</small>', yemek: '<i>1</i><small>Müşteriye dokun, tarifteki malzemeleri tabağa koy.</small><i>2</i><small>Ocakta ibre yeşildeyken dokun: tam kıvamında olur.</small><i>3</i><small>Hızlı sunarsan bahşiş artar.</small>' }[id]}</div><small>Süre: ${Math.floor(D.sure / 60) ? `${Math.floor(D.sure / 60)} dk ` : ''}${D.sure % 60 ? `${D.sure % 60} sn` : ''}</small><button class="btn buyuk" data-m="basla">Başla</button><button class="btn ikincil" data-m="cik">Vazgeç</button></div>`;
+  ov.innerHTML = `<div class="mo-gir"><span>${D.ikon}</span><b>${D.ad}</b><p>${D.yazi}</p><div class="mo-ders">${{ balik: '<i>1</i><small>Düğmeyi basılı tut, bırak: uzağa atarsan nadir balık gelir.</small><i>2</i><small>Şamandıra batınca hemen dokun.</small><i>3</i><small>Balık sağa çekerse ekranın soluna, sola çekerse sağına bas. İp kızarırsa bırak.</small>', yumak: '<i>1</i><small>Yumağa dokun: +1. Altın yumak +3, saat +4 sn.</small><i>2</i><small>Üst üste 5 yakalarsan puanlar ikiye katlanır.</small><i>3</i><small>Bomba seriyi bozar ve 3 puan götürür.</small>', yemek: '<i>1</i><small>Balondaki yemeğin malzemelerini tepsiden seç, tezgâhta birleşsin.</small><i>2</i><small>Tezgâha dokun: ocağa gider. Halka dolunca hazırdır, bekletirsen <b>yanar</b>.</small><i>3</i><small>Hazır yemeğe dokun ya da müşteriye sürükle. Üst üste servis puanı katlar.</small><i>4</i><small>Malzemeler mutfaktan gelir, deponu eksiltmez.</small>' }[id]}</div><small>Süre: ${Math.floor(D.sure / 60) ? `${Math.floor(D.sure / 60)} dk ` : ''}${D.sure % 60 ? `${D.sure % 60} sn` : ''}</small><button class="btn buyuk" data-m="basla">Başla</button><button class="btn ikincil" data-m="cik">Vazgeç</button></div>`;
   ov.querySelector('[data-m=cik]').onclick = temizle;
   const bitir = (puan, ek = {}, liste = '') => { if (bitirildi) return; bitirildi = true; calis = false; cancelAnimationFrame(raf); sfx.play('win'); const got = bitti(id, puan, ek), yz = D.esik.filter((e) => puan >= e).length + 1;
     ov.innerHTML = `<div class="mo-gir"><span class="mo-yz">${'★'.repeat(yz)}<s>${'★'.repeat(3 - yz)}</s></span><b>${['Güzel deneme!', 'Harika!', 'Usta işi!'][yz - 1]}</b><p>Puan: <b>${puan}</b></p>${liste ? `<small>${liste}</small>` : ''}<div class="mo-odul">${got}</div>${yz < 3 ? `<small>${D.esik[yz - 1]} puanda ödül büyür.</small>` : ''}<button class="btn buyuk" data-m="tamam">Topla</button></div>`;
@@ -37,6 +30,12 @@ export function miniOyunAc(id, { game, sfx, ui, bitti }) {
   const ust = (kalan, puan) => { const b = ov.querySelector('.mo-sure b'); if (!b) return; const t = Math.ceil(kalan), y = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; if (b.textContent !== y) b.textContent = y; ov.querySelector('.mo-sure i').style.width = kis(kalan / D.sure * 100, 0, 100) + '%'; ov.querySelector('.mo-sure').classList.toggle('az', kalan < 15); const p = ov.querySelector('.mo-puan'), s = '⭐ ' + puan; if (p.textContent !== s) p.textContent = s; };
   const dongu = (f) => { let son = performance.now(); const t = (n) => { if (!calis) return; const dt = Math.min(.05, (n - son) / 1000); son = n; if (!document.hidden) f(dt); if (calis) raf = requestAnimationFrame(t); }; raf = requestAnimationFrame(t); };
 
+  // ==================================================== aşçı kedi (sef.js)
+  function yemek() {
+    sefBaslat({ ov, game, sfx, dongu, bitti: (S) => { if (bitirildi) return; bitirildi = true; calis = false; cancelAnimationFrame(raf); const r = bitti(id, S.puan, S), y = sefYildiz(S.puan); sfx.play(y >= 2 ? 'win' : 'coin');
+      ov.innerHTML = `<div class="mo-gir sf-son"><span class="mo-yz">${'★'.repeat(y)}<s>${'★'.repeat(3 - y)}</s></span><b>${['Mutfak seni bekliyor', 'Eline sağlık!', 'Harika şef!', 'Saray şefi!'][y]}</b><div class="sf-ozet"><div><b>${S.puan}</b><small>puan</small></div><div><b>${S.sunulan}</b><small>servis</small></div><div><b>${S.combo}</b><small>en uzun seri</small></div><div><b>${S.yanan}</b><small>yanan</small></div></div><div class="mo-odul">${r}</div>${y < 3 ? `<small>${SEF.esik[y < 2 ? 0 : 1]} puanda ${y < 2 ? 2 : 3} yıldız.</small>` : ''}<button class="btn buyuk" data-m="tamam">Topla</button></div>`;
+      ov.querySelector('[data-m=tamam]').onclick = () => { temizle(); game.hud(true); ui.save?.(); }; } });
+  }
   // ==================================================== balık
   function balik() {
     const E = kur('<div class="mo-mesaj"></div><button class="mo-at">🎣 Basılı tut, at</button>'), { x } = E, at = ov.querySelector('.mo-at'), ms = ov.querySelector('.mo-mesaj');
@@ -124,32 +123,4 @@ export function miniOyunAc(id, { game, sfx, ui, bitti }) {
       x.restore(); }
   }
 
-  // ==================================================== aşçı
-  function yemek() {
-    let kalan = D.sure, puan = 0, T = 0, sonraki = .4, secili = 0, tabak = [], ocak = null, sunulan = 0, mukemmel = 0; const M = [null, null, null];
-    ov.innerHTML = `<div class="as"><div class="mo-ust"><button data-m="son" aria-label="Oyunu bitir">✕</button><div class="mo-sure"><i></i><b></b></div><span class="mo-puan">0</span></div><div class="as-mus"></div><div class="as-tez"><div class="as-tarif"></div><div class="as-tabak"></div><button class="as-ocak"></button></div><div class="as-mal"></div><div class="mo-mesaj"></div></div>`;
-    const q = (s) => ov.querySelector(s), ms = q('.mo-mesaj'); let mT = 0; const mesaj = (s, k) => { ms.textContent = s; ms.className = 'mo-mesaj alt ' + (k || ''); mT = 1.6; };
-    ov._son = () => bitir(puan, {}, `${sunulan} tabak sundun, ${mukemmel} tanesi tam kıvamındaydı`); q('[data-m=son]').onclick = ov._son;
-    const malz = [...new Set(TARIF.flatMap((t) => t.k))]; q('.as-mal').innerHTML = malz.map((k) => `<button data-k="${k}"><img src="${RES[k].img}" alt=""><b>${k === 'ekmek' ? 'Ekmek' : RES[k].ad.split(' ').pop()}</b></button>`).join('');
-    const yeni = (i) => { const z = Math.min(TARIF.length, 2 + Math.floor(T / 18)); M[i] = { c: sec((CUSTOMERS || []).filter((c) => !M.some((m) => m?.c === c))) || CUSTOMERS[0], t: TARIF[Math.floor(Math.random() * z)], s: 34 - Math.min(10, T / 16), max: 34 - Math.min(10, T / 16) }; };
-    const ciz = () => { // sadece değişince
-      const mus = M.map((m, i) => m ? `<button class="as-m ${i === secili ? 'secili' : ''}" data-i="${i}"><img src="${m.c.img}" alt="${m.c.ad}"><span class="as-is"><img src="${RES[m.t.ikon].img}" alt=""><b>${m.t.ad}</b></span><i class="as-sab"><u></u></i></button>` : '<div class="as-m bos"><small>🐾 yolda</small></div>').join(''); if (q('.as-mus')._h !== mus) { q('.as-mus')._h = mus; q('.as-mus').innerHTML = mus; }
-      const m = M[secili], tr = m ? `<b>${m.t.ad}</b><div>${m.t.k.map((k) => `<span class="${tabak.includes(k) ? 'var' : ''}"><img src="${RES[k].img}" alt="${RES[k].ad}"></span>`).join('')}</div>` : '<b>Bir müşteriye dokun</b>'; if (q('.as-tarif')._h !== tr) { q('.as-tarif')._h = tr; q('.as-tarif').innerHTML = tr; }
-      const tb = `<div class="as-tb">${tabak.map((k, i) => `<img src="${RES[k].img}" alt="" style="--i:${i}">`).join('')}</div>${tabak.length && !ocak ? '<button data-m="bosalt">Boşalt</button>' : ''}`; if (q('.as-tabak')._h !== tb) { q('.as-tabak')._h = tb; q('.as-tabak').innerHTML = tb; }
-      const oc = ocak ? '<span class="as-tava">🍳</span><div class="as-kiv"><i></i><u></u></div><b>Yeşilde dokun!</b>' : '<span class="as-tava sonuk">🍳</span><b>Ocak</b>'; const o = q('.as-ocak'); if (o._h !== oc) { o._h = oc; o.innerHTML = oc; } o.classList.toggle('yan', !!ocak); };
-    const sun = (kalite) => { const i = ocak ? ocak.i : secili, m = M[i]; ocak = null; tabak = []; if (!m) return; const bah = Math.round(m.t.p * (kalite === 2 ? 1.5 : kalite === 1 ? 1 : .4) * (.6 + .4 * m.s / m.max)); puan += Math.max(1, bah); sunulan++; if (kalite === 2) mukemmel++; sfx.play(kalite === 2 ? 'levelup' : 'coin'); mesaj(kalite === 2 ? `Tam kıvamında! +${bah}` : kalite ? `Afiyet olsun! +${bah}` : `Biraz yandı… +${bah}`, kalite ? 'iyi' : 'kotu'); M[i] = null; sonraki = Math.min(sonraki, 1.2); const s = M.findIndex((x) => x); if (s >= 0) secili = s; };
-    ov.addEventListener('pointerdown', (e) => { const mu = e.target.closest('.as-m[data-i]'), ml = e.target.closest('.as-mal [data-k]'), oc = e.target.closest('.as-ocak');
-      if (e.target.closest('[data-m=bosalt]')) { tabak = []; sfx.play('pop'); ciz(); return; }
-      if (mu && !ocak) { if (secili !== +mu.dataset.i) { secili = +mu.dataset.i; tabak = []; sfx.play('pop'); } ciz(); return; }
-      if (oc && ocak) { const k = ocak.t / ocak.sure, f = Math.abs(k - ocak.y); sun(f < .07 ? 2 : f < .15 ? 1 : 0); ciz(); return; }
-      if (ml) { const m = M[secili]; if (!m) { mesaj('Önce müşteri seç'); return; } if (ocak) return; const k = ml.dataset.k; if (!m.t.k.includes(k)) { mesaj(`${RES[k].ad} bu tarifte yok`, 'kotu'); m.s -= 1.5; sfx.play('drop'); ml.classList.add('yanlis'); setTimeout(() => ml.classList.remove('yanlis'), 300); return; } if (tabak.includes(k)) return; tabak.push(k); sfx.play('pop', .1);
-        if (tabak.length === m.t.k.length) { if (m.t.pisir) { ocak = { i: secili, t: 0, sure: m.t.pisir, y: rnd(.6, .8) }; mesaj('Ocağa! Yeşilde dokun', 'iyi'); } else sun(2); } ciz(); } });
-    yeni(0); ciz();
-    dongu((dt) => { T += dt; kalan -= dt; ust(kalan, puan); if (kalan <= 0) return ov._son(); if (mT > 0 && (mT -= dt) <= 0) ms.textContent = '';
-      sonraki -= dt; if (sonraki <= 0) { const b = M.findIndex((m) => !m); if (b >= 0) { yeni(b); if (!M[secili]) secili = b; } sonraki = rnd(5, 8) - Math.min(2.5, T / 60); }
-      M.forEach((m, i) => { if (!m) return; if (!(ocak && ocak.i === i)) m.s -= dt; if (m.s <= 0) { M[i] = null; mesaj(`${m.c.ad} beklemekten sıkıldı`, 'kotu'); sfx.play('drop'); if (secili === i) { tabak = []; const s = M.findIndex((x) => x); if (s >= 0) secili = s; } } });
-      if (ocak) { ocak.t += dt; if (ocak.t >= ocak.sure) sun(0); }
-      ciz(); M.forEach((m, i) => { const u = q(`.as-m[data-i="${i}"] .as-sab u`); if (m && u) { const k = m.s / m.max; u.style.width = k * 100 + '%'; u.style.background = k > .5 ? '#5fbf3f' : k > .25 ? '#f2b52e' : '#e0301e'; } });
-      if (ocak) { const i = q('.as-kiv i'), u = q('.as-kiv u'); if (i) { i.style.left = (ocak.y - .1) * 100 + '%'; u.style.left = ocak.t / ocak.sure * 100 + '%'; } } });
-  }
 }

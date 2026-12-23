@@ -1,10 +1,11 @@
 // v138: Büyük Çarşı'nın içi — köyden ayrı, kralın muhafızlarıyla yürüyerek gezdiği kapalı çarşı.
 // Her üretim yeri bir dükkân; dükkânın önüne gelince kartı açılır, sayfalar çarşının içinde açılır.
 import * as THREE from 'three';
-import { buildingMesh } from './buildings3d.js?v=143';
-import { buildCat, buildKing, buildKitten } from './models.js?v=143';
-import { buildSoldier } from './army.js?v=143';
-import { B as BINA, RES } from './data.js?v=143';
+import { PARLAK, suMat, suZaman } from './grafik.js?v=144';
+import { buildingMesh } from './buildings3d.js?v=144';
+import { buildCat, buildKing, buildKitten } from './models.js?v=144';
+import { buildSoldier } from './army.js?v=144';
+import { B as BINA, RES } from './data.js?v=144';
 
 const X = 20, Z = 14;
 // [tür, ad, renk, mallar] — kuzey, doğu, batı, güney sıraları
@@ -27,9 +28,9 @@ export class Avm {
   async kur() {
     if (this.sc) return; const g = this.g;
     const sc = this.sc = new THREE.Scene(); sc.background = new THREE.Color(0x2a160a);
-    this.hemi = new THREE.HemisphereLight(0xfff2d8, 0x7a5030, 1.25); sc.add(this.hemi);
-    const sun = this.sun = new THREE.DirectionalLight(0xffe8c0, 1.7); sun.position.set(-12, 28, 16); sun.castShadow = true;
-    Object.assign(sun.shadow.camera, { left: -28, right: 28, top: 28, bottom: -28 }); sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.0006; sc.add(sun);
+    this.hemi = new THREE.HemisphereLight(0xfff2d8, 0x7a5030, PARLAK ? .8 : 1.25); sc.add(this.hemi); if (PARLAK) { sc.environment = g.scene.environment; sc.environmentIntensity = .5; }
+    const sun = this.sun = new THREE.DirectionalLight(0xffe0b0, PARLAK ? 2.7 : 1.7); sun.position.set(-12, 28, 16); sun.castShadow = true;
+    Object.assign(sun.shadow.camera, { left: -28, right: 28, top: 28, bottom: -28 }); sun.shadow.mapSize.set(PARLAK ? 2048 : 1024, PARLAK ? 2048 : 1024); sun.shadow.bias = -.0006; sc.add(sun);
     this.cam = new THREE.PerspectiveCamera(50, 1, .1, 200);
     const imgs = {}; await Promise.all([...KUZEY, ...DOGU, ...BATI, ...GUNEY].map((d) => d[0]).concat(['balikci', 'pazar', 'kervansaray']).map(async (k) => { imgs[k] = await resim(`img/b-${k}.jpg`); }));
     this.logo = await resim('img/logo.png'); this.imgs = imgs;
@@ -154,7 +155,7 @@ export class Avm {
 
   gol() {
     const { x: gx, z: gz } = GOL, { add } = this;
-    this.golSu = add(new THREE.CircleGeometry(4.2, 40), new THREE.MeshStandardMaterial({ color: 0x4aa6d0, emissive: 0x0a2a40, roughness: .15 }), gx, .05, gz); this.golSu.rotation.x = -Math.PI / 2;
+    this.golSu = add(new THREE.CircleGeometry(4.2, 40), PARLAK ? suMat(4.2) : new THREE.MeshStandardMaterial({ color: 0x4aa6d0, emissive: 0x0a2a40, roughness: .15 }), gx, .05, gz); this.golSu.rotation.x = -Math.PI / 2;
     add(new THREE.RingGeometry(4.2, 4.9, 40), 0xe8d6a0, gx, .04, gz).rotation.x = -Math.PI / 2;
     for (let i = 0; i < 7; i++) { add(new THREE.CircleGeometry(.36, 10), 0x6fbf4a, gx + Math.cos(i) * 2.5, .07, gz + Math.sin(i) * 2.1).rotation.x = -Math.PI / 2; if (i % 2) this.top(.1, 0xff9fc0, gx + Math.cos(i) * 2.5, .14, gz + Math.sin(i) * 2.1); }
     for (let i = 0; i < 14; i++) { const a = i * .45; this.top(.32, 0xa9a59c, gx + Math.cos(a) * 4.7, .12, gz + Math.sin(a) * 4.7).scale.y = .6; }
@@ -195,7 +196,7 @@ export class Avm {
     for (const d of this.D) { if (!d.g || !BINA[d.t]) continue; const var_ = e.done(d.t).length > 0; d.var = var_; if (d.kep) d.kep.visible = !var_; if (d.mallar) d.mallar.visible = var_;
       if (d.sp && d.kapali !== !var_) { d.kapali = !var_; d.sp.material.map.dispose(); d.sp.material.map = this.rozet(d.t, d.ad, d.renk, !var_); } }
     const s = new Date().getHours(), gece = s >= 20 || s < 6; this.gece = gece;
-    this.hemi.intensity = gece ? .6 : 1.25; this.sun.intensity = gece ? .35 : 1.7; this.lambalar.forEach((l) => { l.intensity = gece ? 9 : 0; });
+    this.hemi.intensity = gece ? (PARLAK ? .4 : .6) : PARLAK ? .8 : 1.25; this.sun.intensity = gece ? .4 : PARLAK ? 2.7 : 1.7; if (PARLAK) this.sc.environmentIntensity = gece ? .18 : .5; this.lambalar.forEach((l) => { l.intensity = gece ? 9 : 0; });
     const c = e.carsi; if (c && this.$ust) this.$ust.textContent = `Bugün ${c.mus || 0} müşteri · 💰 +${Math.round(c.gunKazanc || 0).toLocaleString('tr-TR')}`;
   }
 
@@ -267,7 +268,7 @@ export class Avm {
     const uzak = W / H < .7 ? 15.5 : 12; this._cx = THREE.MathUtils.damp(this._cx ?? R.x, R.x, 5, dt); this._cz = THREE.MathUtils.damp(this._cz ?? R.z, R.z, 5, dt);
     this.cam.position.set(this._cx, uzak, this._cz + uzak * .78); this.cam.lookAt(this._cx, 0, this._cz - 1.2);
     const r = g.renderer; if (++this._sf > 20) { this._sf = 0; r.shadowMap.needsUpdate = true; }
-    r.render(this.sc, this.cam);
+    suZaman.value = performance.now() / 1000; if (g.son) g.son.ciz(this.sc, this.cam); else r.render(this.sc, this.cam);
   }
   carp(P, rr, sadeceSinir) {
     P.x = Math.max(-X + 4.5, Math.min(X - 4.5, P.x)); P.z = Math.max(-Z + 4.3, Math.min(Z - 4.3, P.z)); if (sadeceSinir) return;
