@@ -486,7 +486,7 @@ const BUILD = {
     return M(p);
   },
 };
-export const BUILD_SIZE = { kereste: 1.3, demirci: 1.3, tugla: 1.2, degirmen: 1.2, kumes: 1.2, cay: 1.4, meyve: 1.4, surlar: 1.3, talimhane: 1.3, gozcu: 1.1, kusatma: 1.3, vergid: 1.3, hamam: 1.3, kervansaray: 1.4, terzi: 1.2, postane: 1.2, arici: 1.3, bag: 1.6, kasap: 1.3, gozlem: 1.3, kedievi: 1.1, depo: 2, oduncu: 1.3, tasocagi: 1.4, balikci: 1.2, tarla: 1.8, pazar: 1.25, ahir: 1.6, suthane: 1.3, yardimci: 1.2, kule: .8, demir: 1.4, kisla: 1.6, okcu: 1.6, topcu: 1.5, akademi: 1.5, revir: 1.3, salon: 1.6, zindan: 1.2, firin: 1.3, iksir: 1.2, anit: 1.4, banka: 1.4, liman: 1.6, kmaden: 1.4 };
+export const BUILD_SIZE = { oyunevi: 1.6, kereste: 1.3, demirci: 1.3, tugla: 1.2, degirmen: 1.2, kumes: 1.2, cay: 1.4, meyve: 1.4, surlar: 1.3, talimhane: 1.3, gozcu: 1.1, kusatma: 1.3, vergid: 1.3, hamam: 1.3, kervansaray: 1.4, terzi: 1.2, postane: 1.2, arici: 1.3, bag: 1.6, kasap: 1.3, gozlem: 1.3, kedievi: 1.1, depo: 2, oduncu: 1.3, tasocagi: 1.4, balikci: 1.2, tarla: 1.8, pazar: 1.25, ahir: 1.6, suthane: 1.3, yardimci: 1.2, kule: .8, demir: 1.4, kisla: 1.6, okcu: 1.6, topcu: 1.5, akademi: 1.5, revir: 1.3, salon: 1.6, zindan: 1.2, firin: 1.3, iksir: 1.2, anit: 1.4, banka: 1.4, liman: 1.6, kmaden: 1.4 };
 export const BUILD_ROT = { balikci: Math.PI, tarla: 0, ahir: 0 };
 
 // 2.5D: Flow'dan çizilmiş bina görselleri (seviye kademesine göre). Olmayan binalar 3D modelle kalır.
@@ -509,6 +509,31 @@ export function spriteMesh(t, lv) {
   // kameraya (yatayda) dön: kamera (1, ., 1) yönünde
   m.rotation.y = Math.PI / 4; m.position.set(S.front * Math.SQRT1_2, 0, S.front * Math.SQRT1_2);
   const g = new THREE.Group(); g.add(m); return g;
+}
+// v146: Oyun Evi: çizgili panayır çadırı, çatısında dev yumak, önünde balık havuzu ve aşçı tezgâhı
+export function oyunEviMesh() {
+  const p = [P(C(1.75, 1.85, .2, 20), 0xd8c8a8, [0, .1, 0])], N = 12, R = 1.3, H = 1.25;
+  for (let i = 0; i < N; i++) { // çizgili duvar ve külah: dilimler sırayla kırmızı ve krem
+    const a = i / N * Math.PI * 2, d = Math.PI * 2 / N, c = i % 2 ? 0xfff3dc : 0xe0402f;
+    p.push(P(new THREE.CylinderGeometry(R, R, H, 2, 1, true, a, d), c, [0, .2 + H / 2, 0]), P(new THREE.CylinderGeometry(.14, R + .3, 1.15, 2, 1, true, a, d), c, [0, .2 + H + .55, 0]), P(S(.1, 6, 4), i % 2 ? COL.gold : 0x2f93a6, [Math.sin(a + d / 2) * (R + .28), .2 + H, Math.cos(a + d / 2) * (R + .28)]));
+  }
+  // kapı: perdeli kemer
+  p.push(P(B(.9, 1.0, .1), 0x4a2a5a, [0, .7, R - .02]), P(C(.45, .45, .1, 14, 1, false, 0, Math.PI), 0x4a2a5a, [0, 1.2, R - .02], [Math.PI / 2, 0, Math.PI / 2]), P(T(.47, .06, 5, 10, Math.PI), COL.gold, [0, 1.2, R + .04]));
+  for (const x of [-.47, .47]) p.push(P(B(.1, 1.0, .12), COL.gold, [x, .7, R + .03]), P(K(.2, .9, 6), 0xf2b52e, [x * .72, .68, R + .06]));
+  // tepede yumak
+  p.push(P(S(.36, 12, 9), 0xff6fae, [0, 2.85, 0])); for (const r of [[.4, 0, 0], [1.2, .5, 0], [.2, 0, 1.1]]) p.push(P(T(.35, .035, 4, 14), 0xd8427f, [0, 2.85, 0], r));
+  for (const sx of [-1, 1]) p.push(P(K(.12, .24, 4), 0xff6fae, [sx * .2, 3.2, 0], [0, Math.PI / 4, sx * -.3]));
+  // solda balık havuzu, sağda aşçı tezgâhı
+  p.push(P(C(.48, .52, .28, 14), 0x8a5a35, [-1.35, .24, 1.0]), P(C(.42, .42, .03, 14), 0x4fb8e8, [-1.35, .39, 1.0]), P(S(.1, 8, 6), 0xff9a2e, [-1.28, .44, 1.05], [0, 0, 0], [1.6, .7, .7]), P(C(.02, .02, 1.1, 5), 0x7a4e2a, [-1.65, .8, 1.0], [0, 0, -.45]));
+  p.push(P(B(.8, .5, .45), 0xb9793f, [1.35, .4, 1.05]), P(B(.9, .07, .55), 0xf2e2c2, [1.35, .68, 1.05]), P(C(.17, .13, .16, 12), 0x3a3f4a, [1.2, .8, 1.05]), P(S(.12, 8, 6), 0xff7a3a, [1.2, .88, 1.05], [0, 0, 0], [1, .6, 1]), P(C(.11, .11, .14, 10), 0xffffff, [1.55, .78, 1.05]), P(S(.15, 10, 8), 0xffffff, [1.55, .92, 1.05]));
+  return M(p);
+}
+// kurulmadan önce: çitle çevrili boş arsa ve levha
+export function oyunArsaMesh() {
+  const p = [P(C(2.0, 2.0, .04, 24), 0xcdb083, [0, .02, 0])];
+  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + .3; p.push(P(B(.12, .5, .12), 0x9a6236, [Math.sin(a) * 1.95, .25, Math.cos(a) * 1.95]), P(S(.08, 6, 4), i % 2 ? 0xe0402f : COL.gold, [Math.sin(a) * 1.95, .54, Math.cos(a) * 1.95])); }
+  p.push(P(B(.12, 1.1, .12), 0x7a4e2a, [0, .55, 0]), P(B(1.1, .6, .1), 0xf2e2c2, [0, 1.05, .06]), P(S(.17, 12, 8), 0xff6fae, [-.25, 1.05, .13], [0, 0, 0], [1, 1, .4]), P(B(.36, .1, .06), 0xe0402f, [.25, 1.05, .13]), P(B(.1, .36, .06), 0xe0402f, [.25, 1.05, .13]));
+  return M(p);
 }
 export function buildingMesh(t, lv, castle = 1) {
   if (t === 'kedievi') return BUILD.kedievi(lv); if (t === 'depo') return BUILD.depo(lv, castle >= 4);

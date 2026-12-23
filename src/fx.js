@@ -133,11 +133,10 @@ export class Rings {
 export class Floaters {
   constructor(layer, project) { this.layer = layer; this.project = project; this.list = []; this.pool = []; }
   // v113: aynı düşmana gelen vuruşlar tek sayıda toplanır; ekranda en çok 12 sayı olur (oyun kasmasın, ne vurduğu belli olsun)
-  hasar(key, dmg, wpos, crit) {
-    const f = this.list.find((x) => x.key === key && x.t < .45);
-    if (f) { f.n += dmg; f.el.textContent = f.n; f.t = Math.min(f.t, .12); if (crit) f.el.className = 'dmg crit'; f.p.copy(wpos); return; }
-    if (this.list.length >= 12 && !crit) return;
-    this.spawn(String(dmg), wpos, crit ? 'crit' : 'vur', { life: .7, rise: 38 }); const g = this.list[this.list.length - 1]; g.key = key; g.n = dmg; g.dx *= .4;
+  hasar(dmg, wpos, crit, t) {
+    // v146: her vuruşta değil; arada bir, ekranda en çok 3 sayı. Kalanını can çubuğu gösterir
+    if (t - (this._hT ?? -9) < (crit ? .45 : .9) || this.list.reduce((n, f) => n + (f.vur ? 1 : 0), 0) >= 3) return;
+    this._hT = t; this.spawn(String(dmg), wpos, crit ? 'crit' : 'vur', { life: .7, rise: 38 }); const g = this.list[this.list.length - 1]; g.vur = 1; g.dx *= .4;
   }
   spawn(text, wpos, cls = '', o = {}) {
     if (this.list.length >= 22) { const o0 = this.list.shift(); o0.el.remove(); this.pool.push(o0.el); }

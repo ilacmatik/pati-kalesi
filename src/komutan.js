@@ -125,6 +125,7 @@ export const Komutan = {
   kmtCiz(zorla) {
     let el = document.getElementById('kmt-kart'); const on = this.raid?.state === 'raid' && !this.over && !!this.kmt && !this.avm?.acik;
     document.body.classList.toggle('savasta', this.raid?.state === 'raid' && !this.over);
+    document.body.classList.toggle('kmt-var', on);
     if (!on) { el?.classList.add('hidden'); return; }
     if (!el) { el = document.createElement('div'); el.id = 'kmt-kart'; el.className = 'kmt-kart'; document.getElementById('hud').appendChild(el);
       el.onclick = (ev) => { const a = ev.target.closest('[data-k]')?.dataset.k; if (a === 'don') this.komutDon(); else if (a === 'yakin') { const K = this.kmt, m = this.mice.filter((q) => !q.dead && !q.hidden && (!q.st.fly || K.U.range > 2)).sort((x, y) => uz(x.pos, K.pos) - uz(y.pos, K.pos))[0]; if (m) this.komutEmri(m); else this.ui.toast('Yakında düşman yok', '', 'img/i-ordu.png'); } else if (this.kmt) this.focus?.(this.kmt.pos.x, this.kmt.pos.z); }; }

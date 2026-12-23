@@ -179,7 +179,7 @@ export const Army = {
         if (s.cd <= 0) {
           s.cd = U.cd * rnd(.9, 1.1); s.atk = .3;
           const dmg = Math.max(1, Math.round(s.st.dmg * (U.vs[target.kind] || 1) * Math.sqrt(s.rep) * (this.planBonus || 1)));
-          if (U.range > 2) this.shoot(s, target, dmg); else { this.hurt(target, dmg, s.pos, Math.random() < .12, 1); this.sfx.play('hit', .1); if (target.st.thorns) this.soldierHurt(s, target.st.thorns); }
+          if (U.range > 2) this.shoot(s, target, dmg); else { this.hurt(target, dmg, s.pos, Math.random() < .12, 1, !!s.kmt); this.sfx.play('hit', .1); if (target.st.thorns) this.soldierHurt(s, target.st.thorns); }
         }
       }
       s.atk = Math.max(0, s.atk - dt);
@@ -207,7 +207,7 @@ export const Army = {
     if (topcu) mesh0.scale.setScalar(2.2);
     const from = V(s.pos.x, 1.0, s.pos.z), to = V(m.pos.x, .4, m.pos.z), d = from.distanceTo(to);
     mesh0.position.copy(from); this.scene.add(mesh0);
-    this.arrows.push({ mesh: mesh0, from, to, t: 0, dur: topcu ? .9 : Math.max(.15, d / 18), h: topcu ? 2.5 + d * .15 : .4 + d * .05, dmg, target: m, splash: UNITS[s.k]?.splash, k: s.k });
+    this.arrows.push({ mesh: mesh0, from, to, t: 0, dur: topcu ? .9 : Math.max(.15, d / 18), h: topcu ? 2.5 + d * .15 : .4 + d * .05, dmg, target: m, splash: UNITS[s.k]?.splash, k: s.k, benim: !!s.kmt });
     this.sfx.play(topcu ? 'throw' : 'swing', .08);
   },
   updateArrows(dt) {
@@ -222,7 +222,7 @@ export const Army = {
         if (a.splash) {
           this.parts.emit(a.to, { count: 18, color: 0x4a6cc0, speed: 5, life: .5, size: .18, gravity: 7, up: 1.5 }); this.rings.spawn(a.to, 0x8fb2ff, a.splash * 2, .35); this.shake = Math.max(this.shake, .2);
           for (const m of this.mice) if (this.canHit(m, true) && Math.hypot(m.pos.x - a.to.x, m.pos.z - a.to.z) < a.splash + m.r) this.hurt(m, Math.round(a.dmg * (UNITS.topcu.vs[m.kind] || 1)), a.to, false, 1);
-        } else if (a.target && !a.target.dead) this.hurt(a.target, a.dmg, a.from, false, .3);
+        } else if (a.target && !a.target.dead) this.hurt(a.target, a.dmg, a.from, false, .3, a.benim);
       }
     }
   },

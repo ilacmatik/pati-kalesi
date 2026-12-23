@@ -370,6 +370,8 @@ export const SLOT_BUYUK = {
   depo: [[8.6, 4.2]],  // v143: üç ambarlı büyük depo güney duvarı boyunca; yanındaki ev batı bahçeye alındı
   yardimci: [[-10.8, -10.4]],
 };
+// v146: Oyun Evi'nin ayrılmış boş parseli (güney kapısının önü; hiçbir binanın yeri değil)
+export const OYUN_YERI = [-7, 13.5];
 export const KEEP_BUYUK = { x: 1.8, z: -5.4 };
 export function slotXZ(t, i, castle) { const o = castle >= 4 && SLOT_BUYUK[t]?.[i]; const s = SLOTS[t][i]; return o || [s[0], s[1]]; }
 export const KEEP = { x: 1.2, z: -1.2 }; // kalenin merkezindeki ana yapı (Büyük Kale'de KEEP_BUYUK'a taşınır)
@@ -445,7 +447,7 @@ export const RAID = {
   // hangi düşmana hangi asker iyi gelir (uyarıda gösterilir)
   counter: { koc: 'kilicli', mancinik: 'kilicli', yarasa: 'avci', kaplumbaga: 'mizrakli', kartal: 'avci', kuzgun: 'okcu', davulcu: 'okcu', mizrakci: 'okcu', kirpi: 'kilicli', tilki: 'kilicli', sapanci: 'kilicli', kopek: 'kilicli', buldok: 'kalkanli', rakun: 'kazmaci', kostebek: 'kazmaci', ayi: 'mizrakli', kaptan: 'topcu', kralbuldok: 'topcu', kurtkral: 'topcu', ejder: 'topcu' },
   // akıllı zorluk: kolay kazanırsan artar, kapı kırılırsa azalır
-  zor: { min: .7, max: 6, up: 1.07, upBig: 1.12, down: .86 },
+  zor: { min: .7, max: 6, up: 1.1, upBig: 1.15, down: .86 },
 };
 export const xpNeed = (lvl) => 50 + lvl * 40;
 

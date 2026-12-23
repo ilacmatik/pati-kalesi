@@ -61,7 +61,7 @@ export const Savas2 = {
     if (Y.y === 'okyagmuru') { for (const m of yakin(6.5)) this.hurt(m, Math.round(40 * c * guc), K, false, .2); for (let j = 0; j < 14; j++) this.parts.emit(V(K.x + (Math.random() - .5) * 10, 4, K.z + (Math.random() - .5) * 10), { count: 2, color: 0x8a5a35, speed: 2, life: .5, size: .12, gravity: 30, up: 0 }); }
     if (Y.y === 'bomba') {
       const hedef = this.bossM && !this.bossM.dead ? this.bossM : this.mice.filter((m) => !m.dead).sort((a, b) => this.mice.filter((o) => Math.hypot(o.pos.x - b.pos.x, o.pos.z - b.pos.z) < 3).length - this.mice.filter((o) => Math.hypot(o.pos.x - a.pos.x, o.pos.z - a.pos.z) < 3).length)[0];
-      if (hedef) { const p = hedef.pos.clone(); for (const m of this.mice) if (!m.dead && Math.hypot(m.pos.x - p.x, m.pos.z - p.z) < 3) this.hurt(m, Math.round((m === hedef ? 160 : 70) * c * guc), p, true, 1); this.shake = .5; this.sparks?.emit(V(p.x, .6, p.z), { count: 40, color: 0xff8a3a, speed: 8, life: .6, size: .25, gravity: 6, up: 1 }); }
+      if (hedef) { const p = hedef.pos.clone(); for (const m of this.mice) if (!m.dead && Math.hypot(m.pos.x - p.x, m.pos.z - p.z) < 3) this.hurt(m, Math.round((m === hedef ? 160 : 70) * c * guc), p, true, 1, m === hedef); this.shake = .5; this.sparks?.emit(V(p.x, .6, p.z), { count: 40, color: 0xff8a3a, speed: 8, life: .6, size: .25, gravity: 6, up: 1 }); }
     }
     if (Y.y === 'sifa') { const Kg = this.king; if (Kg.hpMax) { Kg.hp = Kg.hpMax; Kg.down = 0; } this.hp = Math.min(this.hpMax, this.hp + this.hpMax * .15); this.parts.emit(V(K.x, 1, K.z), { count: 24, color: 0x6fe06f, speed: 3, life: .8, size: .2, gravity: -2, up: 1 }); }
     this.sfx.play('levelup'); this.ui.banner?.(`${D.ikon} ${D.ad}!`, Y.ad, Y.img, true); this.yetenekCiz(true);

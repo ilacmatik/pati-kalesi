@@ -43,7 +43,7 @@ with sync_playwright() as p:
 
   e("(()=>{const x=__pk.eco; x.w.projeTanit=1; x.w.castle=9; for(const t of Object.keys({firin:1,degirmen:1,kumes:1,arici:1,bag:1,akademi:1,revir:1,surlar:1,iksir:1,postane:1,vergid:1,hamam:1,terzi:1,kervansaray:1,banka:1,liman:1})){const r=x.build(t,Date.now()); if(r.ok){r.b.until=0;r.b.lv=6}} __pk.syncKingdom(true); document.querySelector('#modal').classList.add('hidden'); __panels.close(); __pk.paused=false})()"); pg.wait_for_timeout(2500)
   ONAR="(()=>{document.querySelector('#modal').classList.add('hidden')})()"
-  yuk=e("(()=>{const g=__pk,r=g.renderer; r.info.autoReset=false; r.info.reset(); r.shadowMap.needsUpdate=false; r.setRenderTarget(null); r.render(g.scene,g.camera); const a=r.info.render.triangles; r.info.reset(); r.shadowMap.needsUpdate=true; r.render(g.scene,g.camera); const t=r.info.render.triangles; r.info.autoReset=true; return [a,t]})()"); ok(yuk[0]<200000 and yuk[1]<650000,f'çizim yükü {yuk[0]} üçgen, gölgeyle {yuk[1]}')
+  yuk=e("(()=>{const g=__pk,r=g.renderer; if(!g.eco.w.oyunEvi)g.oyunEviKur(); g.recenter(); g.updateCamera(0); /* hep aynı noktadan ölç */ r.info.autoReset=false; r.info.reset(); r.shadowMap.needsUpdate=false; r.setRenderTarget(null); r.render(g.scene,g.camera); const a=r.info.render.triangles; r.info.reset(); r.shadowMap.needsUpdate=true; r.render(g.scene,g.camera); const t=r.info.render.triangles; r.info.autoReset=true; return [a,t]})()"); ok(yuk[0]<200000 and yuk[1]<650000,f'çizim yükü {yuk[0]} üçgen, gölgeyle {yuk[1]}')
   bozuk=[]
   for k in KINDS:
     n=len(errs)

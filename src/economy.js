@@ -9,6 +9,8 @@ import { Carsi } from './carsi.js?v=145';
 import { Sezon } from './sezon.js?v=145';
 import { Binalar2 } from './binalar2.js?v=145';
 import { SefEko } from './sef.js?v=145';
+import { GucEco, calinacak, degerli } from './savasGucu.js?v=145';
+import { Birlik } from './birlik.js?v=145';
 import { Islev } from './islev.js?v=145';
 import { Arastirma, ON_LV } from './arastirma.js?v=145';
 import { Denge, DEGERLI, kaleIhtiyac } from './denge.js?v=145';
@@ -64,7 +66,8 @@ export class Economy {
   get depoLv() { return Math.max(1, ...this.list('depo').map((b) => b.lv)); }
   get cap() { return Math.round(LV.cap(this.depoLv) * (1 + this.tech('depo'))); }
   // her ürünün kendi raf yeri: hammadde bol yer kaplar, işlenmiş ürün az
-  safe(k) { return Math.floor(this.capOf(k) * Math.min(.6, .3 + this.depoLv * .01)); }
+  // v146: üretilmiş ve değerli ürünün korunan payı ham ürünün üçte biri; hırsız asıl onlara gelir
+  safe(k) { return Math.floor(this.capOf(k) * Math.min(.6, .3 + this.depoLv * .01) * (degerli(k) ? .35 : 1)); }
   capOf(k) { const c = this.w.castle || 1; if (this._kiC !== c) { this._kiC = c; this._ki = {}; } const ist = (this._ki[k] ??= kaleIhtiyac(c, k)); return Math.max(30, Math.round(this.cap * (CAPM[k] ?? .3) / 10) * 10, ['kalas', 'tugla', 'celik'].includes(k) ? Math.ceil(ist * 1.2 / 10) * 10 : 0); }
   get carry() { return LV.carry(this.depoLv) + this.kingGear('tac'); }
   get pop() { return this.done('kedievi').reduce((s, b) => s + LV.pop(b.lv), 0) + (this.w.popBonus || 0); }
@@ -714,6 +717,7 @@ export class Economy {
       if (!this.armyCount(this.wounded)) w.healAcc = 0;
     }
     if (w.march && w.march.until <= now) { const m = w.march; w.march = null; this.resolveMarch(m); }
+    this.seriTick(now);
     this.caravanTick(now);
     this.huntTick(now); this.extraTick(now);
   }
@@ -877,7 +881,8 @@ export class Economy {
   get zor() { return this.w.raid.zor ?? 1; }
   zorAfter(hpR, breached, bonus) {
     const Z = RAID.zor; let z = this.zor;
-    if (breached) z *= Z.down; else if (hpR > .9) z *= this.w.castle >= 6 ? Z.upBig : Z.up; else if (hpR > .6) z *= 1.03; else if (hpR < .35) z *= .96;
+    this.w.raid.kirildi = !!breached;
+    if (breached) z *= Z.down; else if (hpR > .9) z *= this.w.castle >= 6 ? Z.upBig : Z.up; else if (hpR > .6) z *= 1.05; else if (hpR < .35) z *= .96;
     if (bonus && !breached) z *= 1.02;
     this.w.raid.zor = Math.round(Math.max(Z.min, Math.min(Z.max, z)) * 1000) / 1000;
     return this.w.raid.zor;
@@ -907,8 +912,7 @@ export class Economy {
   steal(frac = .05) {
     // v143: hırsız en değerli yığına gider ama bir seferde az taşır; kasadaki pay ve Kral Sofrası çalınmaz
     const free = (k) => Math.max(0, (this.res[k] || 0) - this.safe(k)), dg = (k) => RES[k].fiyat || RES[k].deger || 1;
-    const keys = ['odun', 'tas', 'demir', ...GOODS].filter((k) => k !== 'sofra' && free(k) >= 1).sort((a, b) => Math.min(free(b), 40 / dg(b) + free(b) * frac) * dg(b) - Math.min(free(a), 40 / dg(a) + free(a) * frac) * dg(a));
-    const k = keys[Math.random() < .6 ? 0 : Math.floor(Math.random() * Math.min(4, keys.length))]; if (!k) return null;
+    const k = calinacak(['odun', 'tas', 'demir', ...GOODS].filter((q) => q !== 'sofra' && free(q) >= 1), this._sonCal); if (!k) return null; this._sonCal = k;
     const ust = Math.max(1, Math.round((60 + 25 * this.w.castle) / dg(k)));
     const got = Math.floor(Math.min(Math.max(dg(k) >= 20 ? 1 : 3, Math.ceil(free(k) * frac)), free(k), ust)); if (got < 1) return null; this.res[k] -= got; this.yaz(k, got, 'Hırsız çaldı');
     return { k, n: got, deger: got * dg(k) };
@@ -933,3 +937,5 @@ Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Deng
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Islev));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Arastirma));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(SefEko));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(GucEco));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Birlik));

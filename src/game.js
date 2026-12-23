@@ -10,6 +10,8 @@ import { Kingdom } from './kingdom.js?v=145';
 import { Gather } from './gather.js?v=145';
 import { Komutan } from './komutan.js?v=145';
 import { Zeka } from './zeka.js?v=145';
+import { GucOyun } from './savasGucu.js?v=145';
+import { OyunEvi } from './oyunEvi.js?v=145';
 import { Army } from './army.js?v=145';
 import { Visitors } from './visitors.js?v=145';
 import { Patrol } from './patrol.js?v=145';
@@ -284,7 +286,7 @@ export class Game {
       if (d > 1.85) continue;
       if (Math.abs(wrapA(Math.atan2(dx, dz) - K.swingYaw)) > 1.45 && d > .4) continue;
       const crit = Math.random() < .18, dmg = Math.round(rnd(10, 14) * (crit ? 2 : 1) * (1 + (this.eco ? this.eco.tech('kral') + this.eco.kingGear('kilic') : 0)));
-      hits++; if (this.hurt(m, dmg, K.pos, crit, 1)) kills++;
+      hits++; if (this.hurt(m, dmg, K.pos, crit, 1, true)) kills++;
     }
     if (hits) {
       this.sfx.play(kills ? 'crit' : 'hit');
@@ -376,7 +378,7 @@ export class Game {
   spawnMouse(kind, side, boss = false) {
     const st = ENEMY[kind], rig = st.siege ? M.buildSiege(kind) : st.model ? M.buildDog(kind) : st.fly ? M.buildCrow(kind) : st.dig ? M.buildMole() : st.dog ? M.buildDog(kind) : M.buildMouse(kind), p0 = this.paths[side][0];
     rig.root.position.set(p0.x + rnd(-.8, .8), 0, p0.z + rnd(-.8, .8)); this.scene.add(rig.root);
-    const hp = Math.round((boss ? 1000 : st.hp) * (1 + Math.min(this.raid?.n || 0, 20) * .04) * (1 + .12 * Math.max(0, (this.eco?.w.castle || 1) - 3)) * (this.eco?.zor || 1));
+    const hp = Math.round((boss ? 1000 : st.hp) * (1 + Math.min(this.raid?.n || 0, 20) * .04) * (1 + .12 * Math.max(0, (this.eco?.w.castle || 1) - 3)) * (this.raid?.zor || this.eco?.zor || 1));
     const m = Object.assign(rig, {
       kind, st, side, hp, maxHp: hp, pos: rig.root.position, vel: V(), yaw: 0, pi: 1, state: 'walk', atkT: rnd(0, .8), flash: 0, squash: 0,
       walk: rnd(0, 6), r: st.r || .3, slot: rnd(-1.05, 1.05), poke: 0, dead: false, boss: !!(boss || kind === 'kralbuldok' || kind === 'kurtkral' || kind === 'ejder' || kind === 'ayi'), hpEl: null, s0: (st.scale || 1) * VIS,
@@ -497,7 +499,8 @@ export class Game {
   }
   insideWalls(p) { const F = this.world.F; return p.x > F.x0 && p.x < F.x1 && p.z > F.z0 && p.z < F.z1; }
 
-  hurt(m, dmg, from, crit, kbScale) {
+  // benim: vuran kral ya da sahadaki komutan mı (sayı yalnız onlarda ve seyrek yazılır)
+  hurt(m, dmg, from, crit, kbScale, benim) {
     if (m.st.dodge && kbScale < 1 && Math.random() < m.st.dodge) { if (!(m._iskaT > this.time)) { m._iskaT = this.time + 1.5; this.floaters.spawn('ıska', V(m.pos.x, 1.1 * Math.max(1, m.s0 * .9), m.pos.z), 'iska', { life: .6, rise: 30 }); } return false; } // tilki savuşturur
     if (m.st.armor && kbScale < 1) dmg = Math.max(1, Math.round(dmg * m.st.armor));
     if (m.st.rArmor && kbScale < 1) dmg = Math.max(1, Math.round(dmg * m.st.rArmor));
@@ -505,8 +508,8 @@ export class Game {
     const dx = m.pos.x - from.x, dz = m.pos.z - from.z, d = Math.hypot(dx, dz) || 1;
     const kb = (crit ? 6.5 : 4.6) * kbScale * m.st.kb * (m.boss ? .12 : 1); m.vel.x += dx / d * kb; m.vel.z += dz / d * kb;
     const hp = V(m.pos.x - dx / d * .2, .65 * m.s0, m.pos.z - dz / d * .2);
-    this.sparks.emit(hp, { count: crit ? 14 : 8, color: crit ? 0xffe27a : 0xffffff, speed: crit ? 7 : 5, life: .25, size: .16, gravity: 3, drag: 5, up: .3, dir: { x: dx / d * 1.2, z: dz / d * 1.2, y: 0 } });
-    m.hpT = this.time; this.floaters.hasar(m, dmg, V(m.pos.x, 1.15 * Math.max(1, m.s0 * .9), m.pos.z), crit);
+    if (benim || this.time - (this._kvT || 0) > .07) { this._kvT = this.time; this.sparks.emit(hp, { count: benim ? (crit ? 14 : 8) : 3, color: crit ? 0xffe27a : 0xffffff, speed: crit ? 7 : 5, life: .25, size: .16, gravity: 3, drag: 5, up: .3, dir: { x: dx / d * 1.2, z: dz / d * 1.2, y: 0 } }); }
+    m.hpT = this.time; if (benim) this.floaters.hasar(dmg, V(m.pos.x, 1.15 * Math.max(1, m.s0 * .9), m.pos.z), crit, this.time);
     if (m.hp <= 0) { this.killMouse(m, from); return true; }
     return false;
   }
@@ -973,4 +976,4 @@ export class Game {
 
 function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 
-Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Sahne, Savas2, Efekt, Komutan, Zeka);
+Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Sahne, Savas2, Efekt, Komutan, Zeka, GucOyun, OyunEvi);

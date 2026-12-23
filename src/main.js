@@ -184,7 +184,14 @@ async function play2(kontrolEdildi) {
   else if (u && !u.tutorFull && !u.tutorSoruldu && (game.eco.w.lvl || 1) < 12) { Save.update((x) => { x.tutorSoruldu = true; }); setTimeout(() => ui.modal({ title: '🎓 Eğitim', img: 'img/portre-mutlu.jpg', text: 'Krallığı adım adım öğreten eğitimi başlatayım mı? Bildiğin adımları kendiliğinden atlar. İstediğin an "Geç" ile çıkabilir, Menü › Eğitim\'den devam edebilirsin.', btn: 'Başlat', btn2: 'Şimdi değil', onBtn: () => startTutor(u.name, true) }), 3000); }
   else if (away) showAway(away);
   else loginPopup();
-  setTimeout(hamalTanit, 4000); setTimeout(yenilikGoster, 2500); setTimeout(projeTanit, 6000);
+  setTimeout(oyunEviTanit, 1500); setTimeout(hamalTanit, 4000); setTimeout(yenilikGoster, 2500); setTimeout(projeTanit, 6000);
+}
+// v146: Oyun Evi kurulana kadar her girişte bir kez arsasına götürüp kurdurur
+function oyunEviTanit(n = 0) {
+  const e = game.eco; if (!e || e.w.oyunEvi) return;
+  if (tutor || game.raid?.state === 'raid' || !$('modal').classList.contains('hidden') || document.body.classList.contains('panel-acik')) { if (n < 60) setTimeout(() => oyunEviTanit(n + 1), 4000); return; }
+  if (!otoIzin()) { setTimeout(() => oyunEviTanit(n + 1), 30000); return; }
+  game.oyunEviSor();
 }
 // yenilikler: her sürüm paketinde en çok 2 kez kendiliğinden açılır
 function yenilikGoster(tekrar = 0) {
@@ -440,8 +447,9 @@ boot();
 
 // ---------------- mini oyunlar ----------------
 function miniOyun(id) {
-  const e = game.eco; if (!e.miniHazir(id)) return;
+  const e = game.eco, odullu = e.miniHazir(id); if (!odullu) ui.toast('Antrenman oyunu', 'Bu tur ödülsüz, keyfine bak', 'img/i-oyun.png');
   miniOyunAc(id, { game, sfx, ui, bitti: (id, puan, ek) => {
+    if (!odullu) return '<small>Antrenman turu: ödül yarım saatte bir verilir.</small>';
     if (id === 'yemek') { const r = e.sefOdul(ek); ui.save?.(); if (!r) return ''; e.gunlukYaz?.('👩‍🍳', `Aşçı kedide ${puan} puan, ${ek.sunulan} servis`);
       return panels.odul(r.got) + (r.tarif ? `<span class="cost bonus">📜 1 tarif parçası (${r.acildi ? SEF.ozel : r.parca}/${SEF.ozel})</span>` : '') + (r.acildi ? `<small class="sf-acildi">🎉 Yeni özel tarif: ${r.acildi.ad}</small>` : '') + (r.sofra ? '<small class="sf-acildi">🍽 Nadir ödül: Kral Sofrası!</small>' : ''); }
     const got = e.miniOdul(id, puan, Date.now(), ek); e.gunlukYaz?.(OYUNLAR[id].ikon, `${OYUNLAR[id].ad}: ${puan} puan aldın`); ui.save?.(); return panels.odul(got);
