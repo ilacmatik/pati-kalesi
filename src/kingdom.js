@@ -4,6 +4,7 @@ import { sim } from './simge.js?v=153';
 import * as THREE from 'three';
 import * as M from './models.js?v=153';
 import { TUR } from './saldiriTur.js?v=153';
+import { ucanIcerik, ucanSahne } from './uyari.js?v=153';
 import { ESER } from './eserler.js?v=153';
 import { B, SLOTS, slotXZ, KEEP, OYUN_YERI, ESER_YERI, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=153';
 import { LV, castleName, castleImg, era } from './levels.js?v=153';
@@ -330,11 +331,9 @@ export const Kingdom = {
   ucanUyari() {
     const L = (this._plan?.list || []).filter((q) => ENEMY[q.kind]?.fly); if (!L.length) return;
     const say = {}; for (const q of L) say[q.kind] = (say[q.kind] || 0) + 1;
-    const e = this.eco, uzak = ['okcu', 'avci', 'topcu'].reduce((a, k) => a + (e.army[k] || 0), 0), ilk = Object.keys(say)[0];
-    const ne = Object.entries(say).map(([k, n]) => `${n} ${ENEMY[k].ad}`).join(', ');
-    setTimeout(() => this.ui.modal({ title: '🦅 Uçan düşman geliyor!', img: ENEMY[ilk].img,
-      text: `${ne} havadan geliyor. Uçanlar yüksekte durur: kılıçlı, kalkanlı ve mızraklı askerler onlara yetişemez. Onları okçular, avcılar, topçular ve kuleler vurur. Kral da alçaldıklarında zıplayıp vurabilir.` + (uzak ? ` Sende ${uzak} uzak menzilli asker var. "Uçanlara ateş" dersen saldırıda önce uçanları hedeflerler.` : ' Hiç okçun yok! Okçu Menzili\'nde okçu eğit, yoksa uçanlar depodan ürün çalar.'),
-      btn: uzak ? '🏹 Uçanlara ateş' : 'Tamam', onBtn: uzak ? () => { this.emir = 'ucan'; this.ui.toast('🏹 Emir verildi', 'Okçu ve topçular önce uçanları vuracak', 'img/u-okcu.jpg'); } : null,
+    const e = this.eco, uzak = Object.keys(UNITS).reduce((a, k) => a + (UNITS[k].range > 2 ? e.army[k] || 0 : 0), 0);
+    setTimeout(() => this.ui.modal({ title: '🦅 Uçan düşman geliyor!', ...ucanSahne(), html: ucanIcerik(say, e.army, e.done('kule').length),
+      btn: uzak ? '🏹 Önce uçanları vur' : 'Tamam', onBtn: uzak ? () => { this.emir = 'ucan'; this.ui.toast('🏹 Emir verildi', 'Okçu ve topçular önce uçanları vuracak', 'img/u-okcu.jpg'); } : null,
       btn2: uzak ? 'Normal savun' : (e.done('okcu')[0] ? 'Okçu eğit' : 'Okçu Menzili kur'), onBtn2: uzak ? () => { this.emir = null; } : () => { const b = e.done('okcu')[0]; b ? this.ui.panel?.('bina', b.id) : this.ui.panel?.('insa', 'okcu'); } }), 2600);
   },
   updateKingdom(dt) {
@@ -790,7 +789,7 @@ export const Kingdom = {
     const cnt = {}; for (const q of list) cnt[q.kind] = (cnt[q.kind] || 0) + 1;
     const RANK = ['ejder', 'kurtkral', 'kralbuldok', 'ayi', 'kaptan', 'kaplumbaga', 'kartal', 'yarasa', 'kirpi', 'buldok', 'rakun', 'tilki', 'davulcu', 'kostebek', 'sapanci', 'kuzgun', 'kopek', 'kilicli', 'mizrakci'];
     const kinds = Object.entries(cnt).map(([k, n]) => ({ k, n })).sort((a, b) => RANK.indexOf(a.k) - RANK.indexOf(b.k));
-    this.ui.showcase(bonus ? 'Bir dalga daha!' : P.tur ? `${TUR[P.tur].ikon} ${TUR[P.tur].ad}!` : R.gece ? '🌙 Gece baskını! Ödül +%50' : P.gang ? `${P.gang.ad} geliyor!` : `${ENEMY[kinds[0].k].ad} geliyor!`, kinds, P.tip);
+    this.ui.showcase(bonus ? 'Bir dalga daha!' : P.tur ? `${TUR[P.tur].ikon} ${TUR[P.tur].ad}!` : R.gece ? '🌙 Gece baskını! Ödül +%50' : P.gang ? `${P.gang.ad} geliyor!` : `${ENEMY[kinds[0].k].ad} geliyor!`, kinds, P.tip, { tur: P.tur, ordu: bonus ? '' : this._orduYazi }); this._orduYazi = '';
     this.sfx.play('wave');
   },
   // savaş sonu bilançosu: kayıp, yaralı, çalınan ya da kurtarılan varsa küçük rapor kartı

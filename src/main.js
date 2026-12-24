@@ -1,6 +1,7 @@
 import { sim, simYaz } from './simge.js?v=153';
 import { SEF } from './sef.js?v=153';
 import { vidKart, vidHazirla, vidAcik, vidYol, vidResim } from './vidKart.js?v=153';
+import { gelisKart } from './uyari.js?v=153';
 import { HEROES } from './data.js?v=153';
 import { miniOyunAc, OYUNLAR } from './oyunlar.js?v=153';
 // Açılış: yükleme → giriş/hesap → menü → oyun
@@ -46,7 +47,7 @@ const ui = {
   _tNext() {
     const q = ui._tq, el = $('toast');
     if (!q.length) { ui._tOn = false; el.classList.remove('in'); return; }
-    ui._tOn = true; const o = q.shift();
+    ui._tOn = true; if (document.body.classList.contains('gelis-acik')) { ui._tBek = true; return; } const o = q.shift();
     el.innerHTML = (o.img ? `<img src="${o.img}" alt="">` : '<i>✔</i>') + `<span><b></b><small></small></span>` + (o.onTap ? '<em>›</em>' : '');
     simYaz(el.querySelector('b'), o.t); simYaz(el.querySelector('small'), o.sub);
     el.classList.toggle('tikla', !!o.onTap); el._o = o;
@@ -70,13 +71,10 @@ const ui = {
   },
   panned() { panned = true; ui.movedOnce(); },
   // saldırı başında gelen düşmanlar: Flow'daki gerçek karakter resimleri ekrana çıkar, sonra gider
-  showcase(title, list, tip) {
-    const el = $('gelis'); clearTimeout(ui._gt);
-    const main = list[0], rest = list.slice(1, 4);
-    el.innerHTML = `<div class="gelis-sahne">${rest.map((q, i) => `<img class="yan y${i}" src="img/g-${q.k}.webp?v=123" alt="">`).join('')}<img class="ana" src="img/g-${main.k}.webp?v=123" alt=""></div>
-      <b>${title}</b><div class="gelis-liste">${list.slice(0, 6).map((q) => `<span><img src="img/g-${q.k}.webp?v=123" onerror="this.src='${ENEMY[q.k].img}'" alt=""><i>${q.n}</i>${ENEMY[q.k].ad}</span>`).join('')}${list.length > 6 ? `<span>+${list.length - 6} çeşit daha</span>` : ''}</div>${tip ? `<em class="gelis-ipucu"><img src="${UNITS[tip].img}" alt="">İpucu: ${UNITS[tip].ad} iyi gelir</em>` : ''}`;
-    el.classList.remove('hidden'); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
-    ui._gt = setTimeout(() => el.classList.add('hidden'), 3200);
+  // v154: tek kart; o sırada diğer yazılar bekler, dokununca kapanır
+  showcase(title, list, tip, o) {
+    const el = $('gelis'); clearTimeout(ui._gt); gelisKart(el, title, list, tip, o); el.classList.remove('hidden'); document.body.classList.add('gelis-acik'); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+    const kapat = () => { clearTimeout(ui._gt); el.classList.add('hidden'); document.body.classList.remove('gelis-acik'); const v = el.querySelector('video'); v?.pause(); v?.removeAttribute('src'); if (ui._tBek) { ui._tBek = false; ui._tNext(); } }; el.onclick = kapat; ui._gt = setTimeout(kapat, el.querySelector('video') ? 3600 : 3000);
   },
   // yeni düşman ilk kez görününce tanıtım
   newEnemy(kind) {

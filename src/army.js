@@ -69,7 +69,7 @@ export const Army = {
       this.soldiers.push(Object.assign(rig, { k, st, rep: rp, hp: st.hp * rp, maxHp: st.hp * rp, pos: rig.root.position, post, gate: g, route: [V(g.cx - g.nx * 1.5 + g.tx * off * .8, 0, g.cz - g.nz * 1.5 + g.tz * off * .8), V(g.cx + g.tx * off * .5, 0, g.cz + g.tz * off * .5), post], ri: 0, cd: rnd(0, .5), yaw: 0, atk: 0, dead: false, hpEl: null, bekle: i * .09 }));
     });
     this.komutanCikar(sidesCount);
-    this.ui.banner('Ordu savaşa çıktı!', this.kmt ? `${total} asker ve ${this.kmt.U.ad}` : `${total} asker kapılarda`);
+    this._orduYazi = `${total} askerin kapıda`; // saldırı kartında yazar
   },
   // duvarın içinden geçmesinler: kapıdan geç ya da surun köşesinden dolan
   segHitsBox(a, b, F) {

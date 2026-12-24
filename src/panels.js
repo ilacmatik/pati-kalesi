@@ -111,7 +111,7 @@ export const YENILIK = { id: 'v153', list: [
   ['🌊', 'Yeni göl ve deniz', 'Gölet, Büyük Göl ve deniz artık boyalı, dalgalı ve parıltılı yeni su dokusuyla akıyor.'],
   ['📦', 'Depoda sınır yazıyor', 'Her ürünün yanında eldeki ve en fazla sayı yazar (örnek 916/1000). Dolu olan kırmızı görünür.', 'bina:depo'],
   ['🔁', 'Otomatik takviye', 'Savaşta düşen askerler kendi binalarında kendiliğinden yeniden eğitilir, ordun hiç bitmez. Asker binasından açıp kapatabilirsin.', 'bina:kisla'],
-  ['🦅', 'Uçan düşman uyarısı', 'Kuzgun, kartal ya da yarasa geliyorsa önceden haber verilir. "Uçanlara ateş" dersen okçu ve topçular önce onları vurur. Kral da alçalan uçanlara zıplayıp vurabilir.'],
+  ['🦅', 'Uçan düşman uyarısı', 'Kuzgun, kartal ya da yarasa geliyorsa önceden haber verilir. "Önce uçanları vur" dersen okçu ve topçular önce onları vurur. Kral da alçalan uçanlara zıplayıp vurabilir.'],
   ['⚡', 'Yetenek düğmeleri anlaşılır', 'Savaşta sağdaki yuvarlak düğmelerin yanında adı ve "HAZIR · bas!" yazısı çıkar. İlk savaşta ne işe yaradıkları anlatılır.'],
   ['🗼', 'Menü simgeleri yenilendi', 'Kule simgesi artık gerçek bir kale kulesi. Harita, ayarlar, aile, başarım, sıralama, sözleşme, kral dolabı, festival, gece, iksirler, yavru, altın pati, hazine, unvan, ziyafet, kervan, tüccar gemisi, hamal ve aile canavarı simgeleri de yeni resimlerle.'],
   ['🎻', 'Yeni sahneler', 'Gezgin Ozan Mırnav artık gerçek resmiyle geliyor. Aile canavarı Boz Ayı Kral ormanda kahramanlarla karşı karşıya. Kule kuşatması, krallığı devretme, kristal mağarası ve postane yepyeni manzaralarla açılıyor.'],
