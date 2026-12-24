@@ -6,6 +6,9 @@ import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer }
 import { ozelHediye, duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=152';
 import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=152';
 import { YETENEK } from './savas2.js?v=152';
+import { GUNLER, DAMGA, KISA_GUN } from './haftaGun.js?v=152';
+import { EserSayfa } from './eserSayfa.js?v=152';
+import { ESER } from './eserler.js?v=152';
 import { EFS, PARCA_TAKAS } from './efsane.js?v=152';
 import { MenuSayfa } from './menuSayfa.js?v=152';
 import { SeferSayfa } from './seferSayfa.js?v=152';
@@ -282,6 +285,7 @@ export class Panels {
     else if (c.kind === 'kervan') [title, html] = this.vKervan();
     else if (c.kind === 'ustalik') [title, html] = this.vUstalik();
     else if (c.kind === 'oyunlar') [title, html] = this.vOyunlar();
+    else if (c.kind === 'eser') [title, html] = this.vEser(c.arg);
     else if (c.kind === 'kgunluk') [title, html] = this.vKgunluk();
     else if (c.kind === 'plan') [title, html] = this.vPlan();
     else if (c.kind === 'ittifak') [title, html] = this.vIttifak();
@@ -361,7 +365,7 @@ export class Panels {
   vHazine() {
     const e = this.eco, H = e.hzn, cap = e.konserveCap(), k = Math.min(1, (e.res.konserve || 0) / cap), sonraki = e.hazineMaliyet(H.lv);
     return ['💰 Hazine ve bütçe', `<div class="hazine-kart"><img src="img/i-hazine.png" alt=""><div><small>Kraliyet Hazinesi</small><b>${H.lv}. seviye</b><span>Kalıcı +%${(H.lv * HAZINE.bonus * 100).toFixed(1)} üretim ve ordu gücü</span></div></div>
-      <div class="sec"><b>🪙 Kasa</b><div class="pbar ${k > .97 ? 'kirmizi' : ''}"><i style="width:${k * 100}%"></i></div><small>${Math.floor(e.res.konserve).toLocaleString('tr-TR')} / ${cap.toLocaleString('tr-TR')} konserve. Kasaya sığmayan konserve kaybolmaz, Kraliyet Hazinesi'ne akar. Kasa; kale büyüdükçe ve her Banka seviyesiyle (+%25) genişler.</small></div>
+      <div class="sec"><b>🪙 Kasa</b><div class="pbar ${k > .97 ? 'kirmizi' : ''}"><i style="width:${k * 100}%"></i></div><small>${Math.floor(e.res.konserve).toLocaleString('tr-TR')} / ${cap.toLocaleString('tr-TR')} konserve. Kasaya sığmayan konserve kaybolmaz, Kraliyet Hazinesi'ne akar. Kasa; kale büyüdükçe ve her Banka seviyesiyle (+%10) genişler.</small></div>
       <div class="sec"><b>Sonraki hazine seviyesi</b><div class="pbar"><i style="width:${H.lv >= HAZINE.max ? 100 : Math.min(100, H.fon / sonraki * 100)}%"></i></div><small>${H.lv >= HAZINE.max ? 'Hazine dolu: en yüksek seviye!' : `${Math.floor(H.fon).toLocaleString('tr-TR')} / ${sonraki.toLocaleString('tr-TR')} konserve`} · bugüne kadar ${kisaS(H.top)} aktı</small>
         ${(e.res.konserve || 0) >= 1000 && H.lv < HAZINE.max ? `<button class="btn ikincil" data-act="hazine-bagis">🪙 Kasadan %25 bağışla (${kisaS(e.res.konserve * .25)})</button>` : ''}</div>
       <button class="btn" data-act="ac-menu" data-arg="butce">⚖️ Bütçe ve vergi</button>`];
@@ -376,7 +380,7 @@ export class Panels {
   }
   vOyunlar() {
     const e = this.eco, now = Date.now(), R = e.w.miniRekor || {};
-    return ['🎮 Mini oyunlar', `<p class="desc">Oyununu seç. Ödül yarım saatte bir verilir, arada antrenman yapabilirsin.</p>` + Object.entries(OYUNLAR).map(([id, O]) => { const h = e.miniHazir(id, now), kal = 30 * 60e3 - (now - ((e.w.mini || {})[id] || 0));
+    return ['🎮 Mini oyunlar', `<p class="desc">Oyununu seç. Ödül yarım saatte bir verilir, arada antrenman yapabilirsin.</p>` + Object.entries(OYUNLAR).map(([id, O]) => { const h = e.miniHazir(id, now), kal = e.miniAra(now) - (now - ((e.w.mini || {})[id] || 0));
       return `<div class="mo-kart mo-${id}"><div><b>${O.ad}</b><small>${O.yazi}</small><small class="mo-rek">${(id === 'yemek' ? e.w.sef?.rekor : R[id]) ? `Rekorun ${id === 'yemek' ? e.w.sef.rekor : R[id]} · ` : ''}${id === 'yemek' && e.w.sef?.parca ? `📜 ${e.w.sef.parca}/5 · ` : ''}${O.esik[0]} puanda parça, ${O.esik[1]} puanda anahtar</small></div><button class="btn ${h ? '' : 'ikincil'}" data-act="mini" data-arg="${id}">${h ? '▶ Oyna' : 'Antrenman'}</button>${h ? '' : `<small class="mo-bekle">Ödül ${fmtTime(kal / 1000)} sonra</small>`}</div>`; }).join('')];
   }
   // balık oyununun giriş ekranındaki olta kartı ve defter (oyunlar.js çağırır)
@@ -924,7 +928,7 @@ export class Panels {
     const e = this.eco, now = Date.now(), T = e.dailyTasks(now), W = e.w.weekly;
     const end = new Date(now); end.setHours(24, 0, 0, 0);
     let h = `<button class="btn ikincil genis-btn" data-act="ac" data-arg="giris"><img src="img/i-takvim.png">Giriş takvimi${e.loginReady(now) ? ' · ödül hazır!' : ''}</button>`;
-    const bit = T.filter((t) => t.claimed).length;
+    const bit = T.filter((t) => t.claimed).length; h += this.gunKart(now);
     h += `<div class="gn-ust"><div><b>${bit} / ${T.length} görev</b><small>Yenilenmesine ${fmtTime((end - now) / 1000)}</small></div><div class="gn-nokta">${T.map((t) => `<i class="${t.claimed ? 'al' : t.done ? 'ha' : ''}"></i>`).join('')}</div></div>`;
     if (T.length >= 5) h += `<div class="gn-buyuk ${bit >= 5 ? 'al' : ''}"><img src="img/i-buyuk-sandik.png" alt=""><div><b>Günün büyük ödülü</b><small>${bit >= 5 ? 'Alındı ✅ Yarın yenisi var.' : 'Beş görevi de bitirince kendiliğinden gelir'}</small><div class="costs">${this.odul({ anahtar: 1, parca: 3, h60: 1 })}</div></div></div>`;
     h += [...T].sort((x, y) => x.claimed - y.claimed || y.done - x.done).map((t) => `<div class="gnk ${t.claimed ? 'alindi' : t.done ? 'hazir' : ''}"><div class="gnk-b"><b>${t.claimed ? '✅ ' : ''}${t.t}</b><div class="pbar xp"><i style="width:${t.got / t.need * 100}%"></i></div><small>${kisaS(Math.floor(t.got))} / ${kisaS(t.need)}</small><div class="costs">${this.odul(t.reward)}</div></div>
@@ -937,6 +941,13 @@ export class Panels {
     return ['Günlük görevler', h];
   }
 
+  // v153: günün konusu, bonusu ve haftalık damgalar
+  gunKart(now) {
+    const e = this.eco, t = e.gunTema(now); if (!t) return ''; const D = e.damga, b = new Date(now).getDay(), hz = e.damgaHazir();
+    return `<div class="gt-kart gt-${t.id}"><div class="gt-ust"><span>${t.ikon}</span><div><small>${t.gun}</small><b>${t.ad}</b><p>${t.bonus}</p></div></div>
+      <div class="gt-gunler">${[1, 2, 3, 4, 5, 6, 0].map((i) => `<div class="${D.L.includes(i) ? 'var' : ''} ${i === b ? 'bugun' : ''}"><i>${GUNLER[i].ikon}</i><small>${KISA_GUN[i]}</small></div>`).join('')}</div>
+      <div class="gt-alt"><small>${D.al ? 'Bu haftanın sandığı açıldı. Pazartesi yeni hafta.' : `Günün beş görevini bitir, damga al. ${DAMGA} damga büyük sandığı açar (${D.L.length}/${DAMGA}).`}</small>${hz ? '<button class="btn" data-act="damga-al">🎁 Sandığı aç</button>' : ''}</div></div>`;
+  }
   // ---------------- Kale (çağ atlama)
   // v143: bütün inşaatlar tek yerde: süre, hızlandırma, bitince onay
   takipHtml() {
@@ -1222,6 +1233,7 @@ export class Panels {
       ['hikaye', 'img/i-gunluk.png', 'Kayıp Yumak', `Bölüm ${Math.min(HIKAYE.length, e.hikaye.yildiz.length + 1)}/${HIKAYE.length} · ⭐ ${e.hikaye.yildiz.reduce((a, b) => a + b, 0)}`, false],
       ['sus', 'img/i-kostum.png', 'Kale süsleri', `${Object.keys(e.sus).length}/${SUS_YER.length} yer süslendi`, false],
       ['hazine', 'img/i-hazine.png', 'Hazine ve bütçe', `Hazine sv. ${e.hzn.lv}`, false],
+      ...(e.eserVar() ? [['eser', 'img/m3/eser-ambar.webp', 'Büyük Eserler', (() => { const L = Object.keys(ESER).filter((k) => e.eserAcik(k)), n = L.reduce((a, k) => a + e.eserLv(k), 0); return n ? `${L.length} eser · ${n} aşama` : 'Fazla ürününü esere dönüştür'; })(), Object.keys(ESER).some((k) => e.eserAcik(k) && !e.eserLv(k) && !e.w.eser?.[k]?.need)]] : []),
       ['kervan', 'img/i-kervan.png', 'Kervan seferi', e.w.kervan ? `🐫 Yolda · ${fmtTime((e.w.kervan.until - now) / 1000)}` : 'Malını şehre sat', false],
       ['ustalik', 'img/i-basarim.png', 'Ürün ustalığı', 'Çok üret, ustalaş', false],
       ['oyunlar', 'img/i-oyun.png', 'Mini oyunlar', e.miniHazir('balik', now) || e.miniHazir('yumak', now) ? 'Oynamaya hazır!' : 'Yakında tekrar', e.miniHazir('balik', now) && e.miniHazir('yumak', now)],
@@ -1653,7 +1665,7 @@ export class Panels {
     else if (a === 'insa-kat') { this.insaKat = arg || null; this.body.scrollTop = 0; }
     else if (a === 'git-bina') { const b = e.byId(+arg); if (b) { g.pointTo(b, true); } return; }
     else if (a === 'bolgeac') { const r = e.openRegion(arg); if (r.ok) this.close(); }
-    else if (a === 'gunlukal') { const t = e.claimDaily(+arg, now); if (t) { this.sfx.play('levelup'); if (t.hepsi) g.ui.toast('🎁 Günün büyük ödülü!', this.odulYazi(t.hepsi), 'img/i-buyuk-sandik.png'); g.ui.save?.(); for (const [k, v] of Object.entries(t.reward)) if (RES[k]) g.flyIcons(k, g.king.pos.clone().setY(1.5), v); } }
+    else if (a === 'gunlukal') { const t = e.claimDaily(+arg, now); if (t) { this.sfx.play('levelup'); if (t.hepsi) g.ui.toast('🎁 Günün büyük ödülü!', this.odulYazi(t.hepsi), 'img/i-buyuk-sandik.png'); if (t.damga) setTimeout(() => g.ui.toast('🏅 Gün damgası aldın', `Bu hafta ${e.damga.L.length}/${DAMGA}`, 'img/i-takvim.png'), 1800); g.ui.save?.(); for (const [k, v] of Object.entries(t.reward)) if (RES[k]) g.flyIcons(k, g.king.pos.clone().setY(1.5), v); } }
     else if (a === 'sandik') { const got = e.openChest(now); if (got) { this.sfx.play('levelup'); for (const [k, v] of Object.entries(got)) if (v) g.flyIcons(k, g.king.pos.clone().setY(1.5), v); g.ui.modal({ title: 'Haftalık sandık!', img: 'img/sandik-acik.png', text: 'Sandıktan çıkanlar: ' + Object.entries(got).filter(([, v]) => v).map(([k, v]) => `${v} ${RES[k].ad.toLowerCase()}`).join(', ') + ', 3 tane 5 dk ve 1 tane 1 saat hızlandırma kartı.', btn: 'Harika!' }); } }
     else if (a === 'pj-baslat') { const r = e.projeBaslat(arg, now); if (!r.ok) g.ui.toast(r.why); else { this.sfx.play('drop'); const y = e.projeYatir(arg, now); g.ui.toast(`${PROJELER[arg].ikon} ${PROJELER[arg].ad} projesi başladı`, 'Depodaki kaynak kumbaraya yatırıldı. Eksikleri biriktikçe yatır.', PROJELER[arg].img); g.hud(true); g.ui.save?.(); } }
     else if (a === 'pj-yatir') { const r = e.projeYatir(arg, now); if (!r.ok) g.ui.toast(r.why); else { this.sfx.play('coin'); if (r.doldu) g.ui.toast('🏗 Kumbara doldu!', `${PROJELER[arg].ad}: hepsi birlikte yükseliyor`, PROJELER[arg].img); g.hud(true); g.ui.save?.(); } }
@@ -1697,6 +1709,14 @@ export class Panels {
     else if (a === 'takim-sec') { this.takimSec = this.takimSec === arg ? null : arg || null; }
     else if (a === 'takim-koy') { const [k, id] = arg.split(':'), T = e.team; if (k === 'vali') T.vali = id; else { const i = +k.slice(3); if (T.sav[i]) T.sav[i] = id; else T.sav.push(id); } this.takimSec = null; this.sfx.play('levelup'); g.ui.toast(`${HEROES[id].ad} ${k === 'vali' ? 'vali oldu' : 'takıma katıldı'}`, 'Etkisi artık %150', HEROES[id].img); g.ui.save?.(); }
     else if (a === 'takim') { const r = e.setTeam(arg); if (r.ok) { this.sfx.play('levelup'); g.ui.toast(`${HEROES[arg].ad} ${r.vali ? 'vali oldu' : 'takıma katıldı'}`, 'Etkisi artık %150', HEROES[arg].img); g.ui.save?.(); } else g.ui.toast(r.why); }
+    else if (a === 'damga-al') { const r = e.damgaAl(); if (r) { this.sfx.play('win'); g.ui.modal({ title: '🏅 Haftanın sandığı', img: 'img/i-buyuk-sandik.png', text: `Bu hafta ${DAMGA} günü tamamladın. Ödül: ${this.odulYazi(r)}.`, btn: 'Harika!' }); g.ui.save?.(); } }
+    else if (a === 'eser-ac') return this.open('eser', arg, false), undefined;
+    else if (a === 'eser-ver') { const [id, k] = arg.split(':'), r = e.eserVer(id, k, now); if (r.ok) { this.sfx.play(r.bitti ? 'win' : 'coin'); if (!r.bitti) g.ui.toast('Esere eklendi', Object.entries(r.giden).map(([q, n]) => `${kisaS(n)} ${RES[q].ad.toLowerCase()}`).join(', '), `img/m3/eser-${id}.webp`); } else g.ui.toast(r.why); }
+    else if (a === 'eser-degis') { const [id, k] = arg.split(':'), r = e.eserDegis(id, k); g.ui.toast(r.ok ? `Yerine ${RES[r.y].ad.toLowerCase()} istendi` : r.why || 'Değişmedi', '', r.ok ? RES[r.y].img : undefined); }
+    else if (a === 'eser-oto') { e.w.eserOto = e.w.eserOto === arg ? null : arg; this.sfx.play('pop'); }
+    else if (a === 'ambar-ac') { e.w.ambarKapali = !e.w.ambarKapali; this.sfx.play('pop'); }
+    else if (a === 'saldiri-ertele') { const r = e.saldiriErtele(now); if (r.ok) { g.raid.warned = false; g._plan = null; g.gucKart(null); this.sfx.play('win'); g.ui.toast('⏳ Saldırı ertelendi', `${r.dk} dakika kazandın`, 'img/m3/eser-fener.webp'); } else g.ui.toast(r.why); }
+    else if (a === 'gosteri') { const r = e.gosteriSec(arg, now); if (r.ok) this.sfx.play('win'); else g.ui.toast(r.why); }
     else if (a === 'efsane') { const x = e.upEfs(arg); if (x.ok) { this.sfx.play('levelup'); g.ui.toast(`💜 ${HEROES[arg].ad}: Efsane ${x.lv}`, `Kalıcı +%${Math.round(EFS.per * 100 * x.lv)} güç`, HEROES[arg].img); g.ui.save?.(); } else g.ui.toast(x.why); }
     else if (a === 'secme-sandik' || a === 'parca-aktar') { const x = a === 'parca-aktar' ? e.parcaAktar(arg) : e.secmeSandik(arg); if (x.ok) { this.sfx.play('coin'); g.ui.toast(`+${x.n} ${HEROES[arg].ad} parçası`, `Şimdi ${e.shards(arg)} parça`, HEROES[arg].img); g.ui.save?.(); } else g.ui.toast(x.why); }
     else if (a === 'parca-takas') { const x = e.parcaTakas(arg); if (x.ok) { this.sfx.play('coin'); g.ui.toast(`+${PARCA_TAKAS[arg].ad}`, `${PARCA_TAKAS[arg].ver} fazla parça gitti`, PARCA_TAKAS[arg].img); g.hud(true); g.ui.save?.(); } else g.ui.toast(x.why); }
@@ -1713,3 +1733,4 @@ export class Panels {
 }
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(SeferSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(MenuSayfa));
+Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(EserSayfa));

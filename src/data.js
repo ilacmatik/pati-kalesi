@@ -159,7 +159,7 @@ export const B = {
     ad: 'Gözlemevi', img: 'img/m3/gozlem.webp', castle: 25, worker: 'madenci',
     desc: 'Gece gökyüzünden düşen yıldız tozunu toplar. Yıldız Kalesi çağından sonra kale yükseltmeleri yıldız tozu ister.',
     prod: { res: 'yildiz', every: [90, 75, 62] }, slots: [1, 2, 2], buf: [10, 20, 40],
-    lv: [{ cost: { konserve: 4e6, odun: 8e5, tas: 8e5, demir: 6e4, kristal: 3000 }, time: 4 * 3600 }, { cost: { konserve: 6e6, odun: 1.2e6, tas: 1.2e6, demir: 9e4, kristal: 4500 }, time: 6 * 3600 }, { cost: { konserve: 9e6, odun: 1.8e6, tas: 1.8e6, demir: 1.3e5, kristal: 6500 }, time: 8 * 3600 }],
+    lv: [{ cost: { konserve: 1.2e6, odun: 2e5, tas: 1.6e5, demir: 2.4e4, kristal: 1200 }, time: 4 * 3600 }, { cost: { konserve: 1.5e6, odun: 2.4e5, tas: 1.9e5, demir: 2.8e4, kristal: 1500 }, time: 6 * 3600 }, { cost: { konserve: 1.9e6, odun: 2.9e5, tas: 2.3e5, demir: 3.3e4, kristal: 1900 }, time: 8 * 3600 }],
   },
   kmaden: {
     ad: 'Kristal Madeni', img: 'img/m3/kmaden.webp', castle: 10, worker: 'madenci', region: 'kristal',
@@ -372,6 +372,8 @@ export const SLOT_BUYUK = {
 };
 // v146: Oyun Evi'nin ayrılmış boş parseli (güney kapısının önü; hiçbir binanın yeri değil)
 export const OYUN_YERI = [-7, 13.5];
+// v153: Büyük Eserler doğudaki boşlukta, doğu yolunun kuzeyinde
+export const ESER_YERI = { ambar: [23.5, -9], fener: [30.5, -9.5], saat: [37.5, -9], pinar: [27, -16], tiyatro: [34.3, -17] };
 export const KEEP_BUYUK = { x: 1.8, z: -5.4 };
 export function slotXZ(t, i, castle) { const o = castle >= 4 && SLOT_BUYUK[t]?.[i]; const s = SLOTS[t][i]; return o || [s[0], s[1]]; }
 export const KEEP = { x: 1.2, z: -1.2 }; // kalenin merkezindeki ana yapı (Büyük Kale'de KEEP_BUYUK'a taşınır)
@@ -543,6 +545,10 @@ export const DAILY = [
   { id: 'kral', t: (n) => `Kral olarak ${n} kaynak topla`, stat: (w) => w.stats.king || 0, need: (c) => 120 + c * 30, ek: () => ({ kristal: 3 }) },
   { id: 'mini', t: (n) => `${n} mini oyun oyna`, stat: (w) => w.stats.mini || 0, need: () => 3, ek: () => ({ parca: 2 }), git: 'oyunlar' },
   { id: 'sef', t: (n) => `Aşçı kedide ${n} müşteri ağırla`, stat: (w) => w.stats.sef || 0, need: () => 12, zor: 1.2, ek: () => ({ parca: 3 }), git: 'oyunlar' },
+  { id: 'gacha', t: (n) => `${n} kahraman sandığı aç`, stat: (w) => w.stats.gacha || 0, need: () => 2, ek: () => ({ parca: 3 }), git: 'karakter', ok: (e) => e.done('salon').length },
+  { id: 'kule', t: (n) => `Sonsuz Kule'de ${n} savaş yap`, stat: (w) => w.stats.tower || 0, need: () => 3, zor: 1.2, ek: () => ({ h60: 1 }), git: 'kule', ok: (e) => e.done('kisla').length },
+  { id: 'sefer', t: (n) => `${n} kamp yağmala`, stat: (w) => w.stats.camps || 0, need: () => 2, zor: 1.3, ek: () => ({ parca: 2 }), git: 'sefer', ok: (e) => e.done('kisla').length },
+  { id: 'takas', t: (n) => `Takasta ${n * 10} ürün al ya da sat`, stat: (w) => w.stats.trades || 0, need: () => 20, ek: () => ({ h5: 2 }), git: 'koy', ok: (e) => e.done('pazar').length },
   // eski günlük kayıtları bozulmasın (yeni günlerde seçilmez)
   { id: 'havuc', t: (n) => `${n} havuç hasat et`, stat: topla('havuc'), need: (c) => 25 + c * 15, ok: () => false },
 ];

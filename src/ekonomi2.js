@@ -24,15 +24,16 @@ const deger = (k) => RES[k]?.fiyat || RES[k]?.deger || 1;
 
 export const Ekonomi2 = {
   // ---------- konserve kasası ----------
-  // kasa: bu kalede açılabilen en pahalı yükseltmenin 2 katı (biriktirmek hep mümkün), banka her seviyede +%25
+  // kasa: önündeki en pahalı yükseltmenin 2 katı (biriktirmek hep mümkün), banka her seviyede +%10
+  // v153: eskiden binanın olabileceği en yüksek seviyeye bakıyordu (25. kalede 405 milyar), kasa hiç dolmuyordu. Artık gerçekten sıradaki seviyeye bakar
   konserveCap() {
-    const c = this.w.castle || 1;
-    if (this._capC !== c) {
+    const c = this.w.castle || 1, an = `${c}:${this.w.bld.reduce((s, b) => s + b.lv, 0)}:${this.w.bld.length}`;
+    if (this._capC !== an) {
       let mx = castleStep(Math.min(MAX_CASTLE, c + 1))?.cost?.konserve || 0;
-      for (const t of Object.keys(B)) { if (!B[t].lv || (B[t].castle || 1) > c) continue; mx = Math.max(mx, LV.info(t, Math.min(MAX_LV, c + 2)).cost.konserve || 0); }
-      this._capC = c; this._capT = Math.max(20000, mx * 2);
+      for (const t of Object.keys(B)) { if (!B[t].lv || (B[t].castle || 1) > c) continue; const lv = Math.max(0, ...this.done(t).map((b) => b.lv)); mx = Math.max(mx, LV.info(t, Math.min(LV.max(t), c + 2, lv + 1)).cost.konserve || 0); }
+      this._capC = an; this._capT = Math.max(20000, mx * 2);
     }
-    return Math.round(this._capT * (1 + .25 * this.lvOf('banka')));
+    return Math.round(this._capT * (1 + .1 * this.lvOf('banka')));
   },
   get hzn() { return (this.w.hzn ??= { fon: 0, lv: 0, top: 0 }); },
   hazineMaliyet(lv) { return Math.round(HAZINE.taban * Math.pow(HAZINE.kat, lv)); },
@@ -106,7 +107,8 @@ export const Ekonomi2 = {
     this.emit('kervan', { haydut, kaz, deg: K.deg });
   },
   // ---------- mini oyunlar ----------
-  miniHazir(id, now = Date.now()) { return now - ((this.w.mini || {})[id] || 0) >= 30 * 60e3; },
+  miniHazir(id, now = Date.now()) { return now - ((this.w.mini || {})[id] || 0) >= this.miniAra(now); },
+  miniAra(now = Date.now()) { return (this.gunMu?.('eglence', now) ? 15 : 30) * 60e3; },
   miniOdul(id, puan, now, ek = {}) {
     (this.w.mini ??= {})[id] = now; const c = Math.max(1, this.w.castle), od = { ...ek }, art = (k, n) => { od[k] = (od[k] || 0) + n; };
     if (id === 'balik') { art('balik', 4 + Math.min(60, puan)); art('konserve', Math.min(60, puan) * 9 * c); if (puan >= 12) art('parca', 2); if (puan >= 26) art('anahtar', 1); }

@@ -11,6 +11,9 @@ import { Binalar2 } from './binalar2.js?v=152';
 import { SefEko } from './sef.js?v=152';
 import { GucEco, calinacak, degerli } from './savasGucu.js?v=152';
 import { Birlik } from './birlik.js?v=152';
+import { TurEko } from './saldiriTur.js?v=152';
+import { HaftaEko } from './haftaGun.js?v=152';
+import { EserEko } from './eserler.js?v=152';
 import { EfsaneEko } from './efsane.js?v=152';
 import { Islev } from './islev.js?v=152';
 import { Arastirma, ON_LV } from './arastirma.js?v=152';
@@ -147,7 +150,8 @@ export class Economy {
     let seed = [...day].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7) >>> 0;
     const rnd = () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296);
     const pool = DAILY.filter((d) => !d.ok || d.ok(this));
-    const pick = [];
+    const pick = [], tema = this.gunTema(now)?.gorev || []; // günün konusundan iki ya da üç görev
+    for (const id of tema) { const i = pool.findIndex((d) => d.id === id); if (i >= 0 && pick.length < 3) pick.push(pool.splice(i, 1)[0]); }
     while (pick.length < 5 && pool.length) pick.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
     w.daily = { day, list: pick.map((d) => ({ id: d.id, need: d.need(w.castle), base: d.stat(w), claimed: false })) };
     return w.daily;
@@ -162,7 +166,7 @@ export class Economy {
     const t = this.dailyTasks(now)[i]; if (!t || !t.done || t.claimed) return null;
     this.w.daily.list[i].claimed = true;
     this.give(t.reward); this.gainXp(25);
-    t.hepsi = this.w.daily.list.length >= 5 && this.w.daily.list.every((q) => q.claimed) ? this.give({ anahtar: 1, parca: 3, h60: 1 }) : null; // beşi de bitince günün büyük ödülü
+    t.hepsi = this.w.daily.list.length >= 5 && this.w.daily.list.every((q) => q.claimed) ? this.give({ anahtar: 1, parca: 3, h60: 1 }) : null; if (t.hepsi) t.damga = this.damgaVur(now); // beşi de bitince günün büyük ödülü
     this.w.weekly.pts = Math.min(WEEKLY.need, this.w.weekly.pts + WEEKLY.perTask);
     return t;
   }
@@ -175,7 +179,7 @@ export class Economy {
     this.addItem('h5', 3); this.addItem('h60', 1);
     this.gainXp(50); return got;
   }
-  dailyClaimable(now) { return this.dailyTasks(now).filter((t) => t.done && !t.claimed).length + (this.w.weekly.pts >= WEEKLY.need && !this.w.weekly.opened ? 1 : 0); }
+  dailyClaimable(now) { return this.dailyTasks(now).filter((t) => t.done && !t.claimed).length + (this.w.weekly.pts >= WEEKLY.need && !this.w.weekly.opened ? 1 : 0) + (this.damgaHazir() ? 1 : 0); }
   buildCost(t) {
     if (t === 'kule') return towerCost(this.list('kule').length);
     return B[t].lv[0].cost;
@@ -199,7 +203,7 @@ export class Economy {
     const slots = this.freeSlots(t);
     const s = slots.find((x) => x.i === slotIndex) || slots[0];
     this.pay(this.buildCost(t), 'İnşaat');
-    const time = Math.round(B[t].lv[0].time * this.bspeed * (1 - this.imece()));
+    const time = Math.round(this.saatDus(B[t].lv[0].time * this.bspeed * (1 - this.imece())));
     const b = { id: this.w.nextId++, t, slot: s.i, lv: 0, to: 1, until: now + time * 1000, start: now, w: 0, buf: 0 };
     if (B[t].farm) b.crop = null;
     this.w.bld.push(b);
@@ -220,7 +224,7 @@ export class Economy {
   upgrade(b, now) {
     const c = this.canUpgrade(b); if (!c.ok) return c;
     this.pay(c.cost, 'Yükseltme');
-    b.to = b.lv + 1; b.start = now; b.until = now + Math.round(c.time * this.bspeed * (1 - this.imece())) * 1000;
+    b.to = b.lv + 1; b.start = now; b.until = now + Math.round(this.saatDus(c.time * this.bspeed * (1 - this.imece()))) * 1000;
     this.emit('build', { b });
     return { ok: true };
   }
@@ -254,7 +258,7 @@ export class Economy {
     return { ok: true, giden, doldu: !!P.until };
   }
   projeInsa(cat, now) {
-    const P = this.projeler[cat]; P.until = now + Math.round(P.time * this.bspeed * (1 - this.imece())) * 1000;
+    const P = this.projeler[cat]; P.until = now + Math.round(this.saatDus(P.time * this.bspeed * (1 - this.imece()))) * 1000;
     for (const id of P.ids) { const b = this.byId(id); if (!b || b.until || b.lv >= this.maxLv(b.t)) continue; b.to = b.lv + 1; b.start = now; b.until = P.until; b.proje = cat; this.emit('build', { b }); }
     this.emit('proje', { cat, basladi: true });
   }
@@ -348,7 +352,7 @@ export class Economy {
     if (!this.canAfford(r.in)) return { ok: false, why: 'Malzeme yetmiyor', cost: true };
     this.pay(r.in, `Üretim: ${RES[item].ad}`);
     const startAt = b.q.length ? b.q.at(-1).until : now;
-    b.q.push({ k: item, until: Math.max(startAt, now) + CRAFT_K * r.time / this.workMul(b) / this.uuHiz(item) * 1000 });
+    b.q.push({ k: item, until: Math.max(startAt, now) + CRAFT_K * r.time / (this.gunMu('mutfak', now) ? 1.25 : 1) / this.workMul(b) / this.uuHiz(item) * 1000 });
     return { ok: true };
   }
 
@@ -504,7 +508,7 @@ export class Economy {
     const hamalGot = (h?.n || 0) - n0;
     this.hamalBitir?.(now);
     this.dengeTick(now); this.yenilikTick(now); this.ekonomi2Tick(from, now);
-    this.carsiTick(from, now, offline);
+    this.carsiTick(from, now, offline); this.eserTick(now);
     this.moraleTick?.(from, now);
     if (!this.w.manuelIsci && this.free > 0) this.autoAssign(); // boşta kedi kalmasın
     // iş yeri kalmayan kediler ayak işi yapar (kira). v134: kale büyüdükçe ayak işi de değerlenir
@@ -936,3 +940,6 @@ Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(SefE
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(GucEco));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Birlik));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(EfsaneEko));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(EserEko));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(TurEko));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(HaftaEko));

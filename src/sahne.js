@@ -83,16 +83,16 @@ export const Sahne = {
   updateSahne(dt) {
     const e = this.eco; if (!e || !dt) return;
     const now = Date.now(), mev = e.mevsim(now).id, hava = e.hava(now);
-    this._dh = e.dusmanHiz(now) * .9; // v93: düşmanlar biraz yavaş
+    this._dh = e.dusmanHiz(now) * .9 * (this.turNe()?.hiz || 1); // v93: düşmanlar biraz yavaş
     // gece baskını ışığı
     const gece = this.raid?.gece && this.raid.state === 'raid' ? 1 : 0;
     this._gece += (gece - this._gece) * Math.min(1, dt * 1.2);
-    const I = this._isik, gk = this._gece, sis = hava === 'sis' ? 1 : 0;
+    const I = this._isik, gk = this._gece, sisli = this.turNe()?.menzil ? 1 : 0, sis = hava === 'sis' || sisli ? 1 : 0;
     if (this.hemi) this.hemi.intensity = I.hemi * (1 - .62 * gk);
     this.sun.intensity = I.sun * (1 - .7 * gk) * (hava === 'yagmur' || hava === 'firtina' ? .8 : 1);
     this.scene.background.copy(I.bg).lerp(new THREE.Color(0x1a2440), gk * .85);
-    this.scene.fog.color.copy(I.fog).lerp(new THREE.Color(0x1a2440), gk * .85).lerp(new THREE.Color(0xd8dde2), sis * .3 * (1 - gk));
-    const z = this.zoom || 1; this.scene.fog.near = 50 * z * (sis ? .75 : 1); this.scene.fog.far = 105 * z * (sis ? .85 : 1); // yakınlaştırmaya göre
+    this.scene.fog.color.copy(I.fog).lerp(new THREE.Color(0x1a2440), gk * .85).lerp(new THREE.Color(0xd8dde2), sis * (sisli ? .85 : .3) * (1 - gk));
+    const z = this.zoom || 1; this.scene.fog.near = 50 * z * (sisli ? .5 : sis ? .75 : 1); this.scene.fog.far = 105 * z * (sisli ? .62 : sis ? .85 : 1); // yakınlaştırmaya göre
     // zemin örtüsü: kışın kar lekeleri, yağmurda ıslak koyuluk
     const karOp = mev === 'kis' ? (hava === 'kar' ? .5 : .34) : 0, isOp = mev !== 'kis' && (hava === 'yagmur' || hava === 'firtina') ? .13 : 0;
     const om = this.ortu.material, im = this.islak.material, k = Math.min(1, dt * .5);
@@ -146,7 +146,7 @@ export const Sahne = {
     }
     this.teras = mesh(merge(p), MAT); this.teras.receiveShadow = true; this.scene.add(this.teras);
   },
-  kuleMenzil() { return (this.eco?.w.castle || 1) >= 10 ? 1.15 : 1; },
+  kuleMenzil() { return this.menzilCarpan() * (this.eco?.w.castle || 1) >= 10 ? 1.15 : 1; },
 
   // ---------- tüccar gemisi ----------
   updateTgemi(now) {

@@ -9,7 +9,7 @@ const say = (n) => Math.floor(n).toLocaleString('tr-TR'), kisa = (v) => v >= 1e6
 const SEKME = {
   bugun: ['Bugün', 'gunluk', [['gunluk', 'img/z-ozan-sahne.jpg', 'Beş görevi bitir, büyük ödülü al'], ['siparis', 'img/sahne-siparis.jpg', 'Müşterilere ürün teslim et']], ['giris', 'cark', 'etkinlik', 'sezon', 'festival', 'tgemi', 'tuccar']],
   savas: ['Savaş', 'ordu', [['sefer', 'img/savas-carpisma.jpg', 'Birlik kur, kamplara saldır'], ['kule', 'img/sahne-kule.jpg', 'Kat kat yüksel, her gün 5 hak']], ['karakter:', 'av:', 'plan', 'terhis']],
-  krallik: ['Krallık', 'kale', [['koy', 'img/z-posta-sahne.jpg', 'İşçiler, üretim ve moral burada']], ['proje', 'hazine', 'canta', 'hamal', 'kervan', 'ustalik', 'ziyafet', 'sus', 'kostum']],
+  krallik: ['Krallık', 'kale', [['koy', 'img/z-posta-sahne.jpg', 'İşçiler, üretim ve moral burada']], ['proje', 'eser', 'hazine', 'canta', 'hamal', 'kervan', 'ustalik', 'ziyafet', 'sus', 'kostum']],
   eglence: ['Eğlence', 'hikaye', [['oyunlar', 'img/mo/kapak-yumak.webp', 'Balık tut, yumak patlat, aşçı ol'], ['hikaye', '', 'Kralın kayıp yumağını bul']], ['harita', 'basarim', 'kgunluk', 'krallik']],
   aile: ['Aile', 'siralama', [['aile', 'img/sahne-krallik.jpg', 'Yardımlaş, aile canavarını yen']], ['siralama:genel', 'siralama:kale', 'siralama:ordu', 'siralama:kahraman', 'siralama:duello']],
 };

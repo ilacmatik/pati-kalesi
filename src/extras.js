@@ -116,7 +116,7 @@ export const Extras = {
     if (this.buff('ozan', now) && ['orman', 'maden', 'tarim'].includes(id)) v += .25;
     if (['orman', 'maden', 'tarim'].includes(id)) v += this.feastProd(now) + this.moralBonus();
     if (['saldiri', 'zirh'].includes(id)) v += this.feastArmy(now);
-    v += this.uniTech?.(id) || 0; // terzinin diktiği üniforma
+    v += (this.uniTech?.(id) || 0) + (this.eserTech?.(id) || 0) + (this.gunTech?.(id) || 0); // terzinin diktiği üniforma
     return v;
   },
   get bspeed() { return Math.max(.4, 1 - this.perkLv('usta') * PRESTIGE.perks.usta.per); },
@@ -133,7 +133,7 @@ export const Extras = {
     const c = this.canPrestige(); if (!c.ok) return c;
     const old = this.w, gain = this.prestigeGain(), P = this.prestige;
     P.pts += gain; P.total += gain; P.n++;
-    const keep = ['prestige', 'heroes', 'shards', 'stars', 'efs', 'gear', 'items', 'tower', 'login', 'wheel', 'gacha', 'event', 'rank', 'name', 'uid', 'stats', 'hunt'];
+    const keep = ['prestige', 'heroes', 'shards', 'stars', 'efs', 'eser', 'gear', 'items', 'tower', 'login', 'wheel', 'gacha', 'event', 'rank', 'name', 'uid', 'stats', 'hunt'];
     const w = fresh(now); for (const k of keep) if (old[k] !== undefined) w[k] = old[k];
     const m = this.perkLvOf(P, 'miras'); w.res.konserve += 800 * m; w.res.odun += 200 * m; w.res.tas += 150 * m;
     w.reign = (old.reign || 1) + 1;
@@ -251,7 +251,7 @@ export const Extras = {
     const c = this.canGacha(now, useKey); if (!c.ok) return c;
     if (useKey) this.w.items.anahtar--; else { this.pay(c.cost); this.w.gacha.n++; }
     let r = Math.random(), row = GACHA.table[0]; for (const t of GACHA.table) { if (r < t[0]) { row = t; break; } r -= t[0]; }
-    const ids = Object.keys(HEROES), id = ids[ri(0, ids.length - 1)], n = ri(...row[1]);
+    const ids = Object.keys(HEROES), id = ids[ri(0, ids.length - 1)], n = Math.ceil(ri(...row[1]) * (this.gunMu('kahraman', now) ? 1.5 : 1));
     this.addShard(id, n); this.w.stats.gacha = (this.w.stats.gacha || 0) + 1;
     return { ok: true, id, n, tag: row[2], rare: row[1][0] >= 10 };
   },

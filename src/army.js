@@ -113,7 +113,7 @@ export const Army = {
     }
     if (s.hp <= 0 && !s.dead) {
       s.dead = true; let w = 0, l = 0;
-      let kc = 0; for (let i = 0; i < s.rep; i++) { const r = this.eco.hurtUnit(s.k); if (r === 'yarali') w++; else if (r === 'kacti') kc++; else l++; }
+      let kc = 0; for (let i = 0; i < s.rep; i++) { let r = this.eco.hurtUnit(s.k); if (r !== 'yarali' && r !== 'kacti' && this.eco.pinarKurtar()) { this.eco.wounded[s.k] = (this.eco.wounded[s.k] || 0) + 1; r = 'yarali'; } if (r === 'yarali') w++; else if (r === 'kacti') kc++; else l++; }
       const Bl = this.raid?.bil; if (Bl) { if (w) Bl.yarali[s.k] = (Bl.yarali[s.k] || 0) + w; if (l) Bl.kayip[s.k] = (Bl.kayip[s.k] || 0) + l; Bl.kacti += kc; }
       this.floaters.spawn(w ? 'Yaralandı → Revir' : kc ? 'Kaçıp kurtuldu' : 'Asker düştü', V(s.pos.x, 1.4, s.pos.z), w || kc ? 'gain' : 'crit', { life: 1.2 }); if (!w && this.eco.done('revir').length) this._revirDolu = Date.now();
       this.dust(V(s.pos.x, .3, s.pos.z), 10, .6); this.sil(s.root); s.hpEl?.remove(); this.hud();
@@ -140,10 +140,10 @@ export const Army = {
   },
   updateSoldiers(dt) {
     if (!dt || !this.soldiers?.length) return;
-    this.savasPlani(dt); const E = this.emirH;
+    this.savasPlani(dt); const E = this.emirH, sisK = this.menzilCarpan();
     for (const s of this.soldiers) {
       if (s.dead) continue;
-      const U = s.U || UNITS[s.k];
+      let U = s.U || UNITS[s.k]; if (sisK < 1 && U.range > 2) U = (this._sisU ??= {})[s.k + (s.kmt ? 'k' : '')] ??= { ...U, range: U.range * sisK };
       let target = null, td = 1e9;
       const melee = U.range < 2 || s.k === 'topcu';
       const bz = this.bossM && !this.bossM.dead ? this.bossM : null;

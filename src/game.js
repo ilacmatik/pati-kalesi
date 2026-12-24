@@ -11,6 +11,8 @@ import { Gather } from './gather.js?v=152';
 import { Komutan } from './komutan.js?v=152';
 import { Zeka } from './zeka.js?v=152';
 import { GucOyun } from './savasGucu.js?v=152';
+import { TurOyun } from './saldiriTur.js?v=152';
+import { EserCiz } from './eserCiz.js?v=152';
 import { OyunEvi } from './oyunEvi.js?v=152';
 import { Army } from './army.js?v=152';
 import { Visitors } from './visitors.js?v=152';
@@ -977,4 +979,4 @@ export class Game {
 
 function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 
-Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Sahne, Savas2, Efekt, Komutan, Zeka, GucOyun, OyunEvi);
+Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Sahne, Savas2, Efekt, Komutan, Zeka, GucOyun, OyunEvi, EserCiz, TurOyun);
