@@ -627,7 +627,7 @@ export const RESEARCH = {
 export const CAMPS = {
   fare: { ad: 'Fare Kampı', img: 'img/kamp-fare.jpg', base: 30, w: { okcu: 1.3, kilicli: 1, kalkanli: 1, topcu: 1.2 } },
   kopek: { ad: 'Köpek Kampı', img: 'img/kamp-kopek.jpg', base: 45, castle: 3, w: { kilicli: 1.3, okcu: .7, kalkanli: 1.1, topcu: 1.1 } },
-  kurt: { ad: 'Kurt İni', img: 'img/d-kurtkral.jpg', base: 260, castle: 17, w: { mizrakli: 1.3, akinci: 1.3, buyucu: 1.2, okcu: .8, kilicli: .9 } },
+  kurt: { ad: 'Kurt İni', img: 'img/kamp-kurt.jpg', base: 260, castle: 17, w: { mizrakli: 1.3, akinci: 1.3, buyucu: 1.2, okcu: .8, kilicli: .9 } },
 };
 
 // ---------------- Kahramanlar (Kahramanlar Salonu) ----------------

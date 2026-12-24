@@ -27,7 +27,7 @@ with sync_playwright() as p:
     for _ in range(8):
       if not modal(): return
       pg.click('#modal-btn',force=True); pg.wait_for_timeout(250)
-  def oyna(): pg.click('#btn-oyna',force=True); pg.wait_for_timeout(2500)
+  def oyna(): pg.wait_for_function("!document.querySelector('#btn-oyna').disabled",timeout=20000); pg.click('#btn-oyna',force=True); pg.wait_for_timeout(2500)
   pg.goto(U+'index.html'); pg.wait_for_timeout(3000)
   pg.fill('#g-ad','Test'); pg.fill('#g-sifre','123456'); pg.click('#g-giris',force=True); pg.wait_for_timeout(1500); closem(); oyna(); pg.wait_for_timeout(1500)
   if pg.is_visible('#anl-gec'): pg.click('#anl-gec',force=True)
@@ -75,10 +75,15 @@ with sync_playwright() as p:
   # --- yavaş internette başka cihazın kaydı ezilmiyor
   e("__pk.ui.save()"); pg.wait_for_timeout(300); pg.goto(U+'surum.txt'); e("""(()=>{const u=JSON.parse(localStorage.getItem('pk_db')); const x=u.users[u.current]; delete x.bulutT; localStorage.setItem('pk_db',JSON.stringify(u)); localStorage.setItem('mock_bulut',JSON.stringify({world:{...x.world,castle:12},updated:Date.now()-9e5,cihaz:'baska'})); localStorage.setItem('mock_gecikme','5000')})()"""); pg.goto(U+'index.html'); pg.wait_for_timeout(3000); oyna()
   for _ in range(45):
-    if 'İki farklı' in modal(): break
-    if modal(): pg.click('#modal-btn',force=True)
+    if e("(()=>{const m=document.querySelector('#modal'); if(m.classList.contains('hidden'))return 0; if(m.innerText.includes('İki farklı'))return 1; document.querySelector('#modal-btn').click(); return 0})()"): break
     pg.wait_for_timeout(1000)
   if 'İki farklı' not in modal(): print('  teşhis: pencere=',modal()[:80].replace(chr(10),' '),'bulut=',e("(()=>{const d=JSON.parse(localStorage.getItem('mock_bulut'));return [d.world.castle,d.cihaz,__pk?.paused,document.querySelector('#hud').className].join()})()"))
   ok('İki farklı' in modal() and e("JSON.parse(localStorage.getItem('mock_bulut')).world.castle")==12,'yavaş internette bulut kaydı korunuyor, soru çıkıyor')
+  # --- başka cihazın kaydı menüdeyken fark edilirse oyuna girince sorulur
+  pg.goto(U+'surum.txt'); e("""(()=>{const u=JSON.parse(localStorage.getItem('pk_db')); const x=u.users[u.current]; delete x.bulutT; x.lastDaily=''; localStorage.setItem('pk_db',JSON.stringify(u)); localStorage.setItem('mock_bulut',JSON.stringify({world:{...x.world,castle:12},updated:Date.now()-9e5,cihaz:'baska'})); localStorage.setItem('mock_gecikme','5000')})()"""); pg.goto(U+'index.html'); pg.wait_for_timeout(9500); closem(); oyna()
+  for _ in range(45):
+    if e("(()=>{const m=document.querySelector('#modal'); if(m.classList.contains('hidden'))return 0; if(m.innerText.includes('İki farklı'))return 1; document.querySelector('#modal-btn').click(); return 0})()"): break
+    pg.wait_for_timeout(1000)
+  ok('İki farklı' in modal(),'menüde fark edilen başka kayıt oyuna girince soruluyor')
   ok(not errs,'sayfa hatası yok '+' | '.join(errs[:4])); b.close()
 sys.exit(1 if kotu else 0)

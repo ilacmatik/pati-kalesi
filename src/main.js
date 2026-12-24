@@ -152,7 +152,9 @@ function kayitSor(d, sonra) {
   if (soruluyor) return; soruluyor = true; const u = Save.user, t = new Date(d.updated).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }), bit = (f) => () => { soruluyor = false; f(); sonra(); };
   ui.modal({ title: '☁️ İki farklı kayıt var', img: 'img/cevrimdisi.jpg', text: `Başka cihazda: Seviye ${d.world.lvl} · ${castleName(d.world.castle || 1)} (${t}). Bu telefonda: Seviye ${u.world?.lvl || 1} · ${castleName(u.world?.castle || 1)}. Hangisiyle devam edelim? Seçmediğin silinmez, Ayarlar › Yedekler'de durur.`, btn: 'Buluttakini al', btn2: 'Bu telefondakini kullan', onBtn: bit(() => { Save.bulutuAl(d); Save._alindi = true; }), onBtn2: bit(() => Save.buradakiKalsin(d)) });
 }
-Save.onCakisma = (d) => { if (!game?.eco || $('hud').classList.contains('hidden')) return; saveWorld(); game.paused = true; const sor = () => { if (!$('modal').classList.contains('hidden')) { setTimeout(sor, 1500); return; } kayitSor(d, () => { if (Save._alindi) { Save.kilitli = true; location.reload(); return; } game.paused = false; game.last = performance.now(); }); }; sor(); };
+// v153: menüdeyken fark edilirse unutulmaz, oyuna girince sorulur (eskiden soru kayboluyor, o oturumda buluta yazılmıyordu)
+let menudeCakisma = null;
+Save.onCakisma = (d) => { if (!game?.eco || $('hud').classList.contains('hidden')) { menudeCakisma = d; return; } menudeCakisma = null; saveWorld(); game.paused = true; const sor = () => { if (!$('modal').classList.contains('hidden')) { setTimeout(sor, 1500); return; } kayitSor(d, () => { if (Save._alindi) { Save.kilitli = true; location.reload(); return; } game.paused = false; game.last = performance.now(); }); }; sor(); };
 Save.onYazilamadi = () => ui.toast('⚠ Telefonun hafızası dolu', 'Oyun bu telefona kaydedilemiyor, biraz yer aç', 'img/i-ayarlar.png');
 async function play(kontrolEdildi) {
   if (playing && !kontrolEdildi) return; playing = true;
@@ -161,6 +163,7 @@ async function play(kontrolEdildi) {
 }
 async function play2(kontrolEdildi) {
   // başka telefonda daha yeni kayıt varsa sor (yanlışlıkla eski kaydın üstüne yazılmasın)
+  if (kontrolEdildi) menudeCakisma = null;
   if (!kontrolEdildi && Save.user?.uid) {
     const d = await Save.bulutKontrol();
     if (d) {
@@ -180,7 +183,7 @@ async function play2(kontrolEdildi) {
   Save.update((x) => { x.games++; });
   saveWorld();
   $('menu').classList.add('hidden'); $('hud').classList.remove('hidden'); $('joy').classList.remove('hidden'); $('vinyet').classList.remove('hidden');
-  game.start();
+  game.start(); if (menudeCakisma) setTimeout(() => { if (menudeCakisma) Save.onCakisma(menudeCakisma); }, 1200);
   startOnline(game, Save);
   history.pushState({ oyun: 1 }, '');
   clearInterval(saveTimer); saveTimer = setInterval(() => { if (!game.paused) saveWorld(); }, 15000);
