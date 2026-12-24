@@ -113,14 +113,14 @@ export async function cloudBossHit(week, max, dmg, name, id = 'canavar') {
 }
 
 // ---------------- Aile pazarı: ilanlar aile/pazar belgesinde (mevcut 'aile' kuralıyla çalışır) ----------------
-export async function cloudPazar() {
+export async function cloudPazar(belge = 'pazar') {
   const c = await cloud(); if (!c?.auth.currentUser) return { error: 'Çevrimdışı' };
-  try { const d = await c.fs.getDoc(c.fs.doc(c.db, 'aile', 'pazar')); return { ilan: d.exists() ? (d.data().ilan || {}) : {}, me: c.auth.currentUser.uid }; }
+  try { const d = await c.fs.getDoc(c.fs.doc(c.db, 'aile', belge)); return { ilan: d.exists() ? (d.data().ilan || {}) : {}, me: c.auth.currentUser.uid }; }
   catch (e) { console.warn('Pazar okunamadı', e); return { error: 'Bağlantı sorunu' }; }
 }
-export async function cloudPazarYaz(fn) {
+export async function cloudPazarYaz(fn, belge = 'pazar') {
   const c = await cloud(); const me = c?.auth.currentUser; if (!me) return { ok: false };
-  const ref = c.fs.doc(c.db, 'aile', 'pazar'); let sonuc = null;
+  const ref = c.fs.doc(c.db, 'aile', belge); let sonuc = null;
   try {
     await c.fs.runTransaction(c.db, async (tx) => { const d = await tx.get(ref), ilan = d.exists() ? { ...(d.data().ilan || {}) } : {}; sonuc = fn(ilan, me.uid); tx.set(ref, { ilan }); });
     return { ok: true, sonuc };

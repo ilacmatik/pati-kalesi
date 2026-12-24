@@ -1,6 +1,7 @@
 // Online: aile sıralaması ve günlük hediyeler (Firebase varsa)
-import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox, cloudInboxSil, cloudBoss, cloudBossHit, cloudPazar, cloudPazarYaz } from './cloud.js?v=155';
+import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox, cloudInboxSil, cloudBoss, cloudBossHit } from './cloud.js?v=155';
 import { B, UNITS, HEROES, RES } from './data.js?v=155';
+import { pazarKontrol } from './aileCarsi.js?v=155';
 import { castleName } from './levels.js?v=155';
 
 let G = null, SAVE = null, timer = null;
@@ -131,12 +132,12 @@ async function claimEventRank() {
 
 // ana ekranda aile bildirimi: canavara saldıran olursa haber ver, vuruş hakkın ya da yardım bekleyen varsa ikon parlasın
 async function aileKontrol() {
-  if (!onlineOn()) return;
+  if (!onlineOn()) return; await pazarKontrol(G).catch((e) => console.warn('Pazar', e));
   const [b, r] = await Promise.all([cloudBoss(), cloudBoard()]); if (b.error || r.error) return;
   const w = G.eco.w, now = Date.now(), wk = weekNo(now), boss = b.boss?.week === wk ? b.boss : null;
   const hazir = !w.aileVur || now - w.aileVur >= BOSS_CD, canli = !boss || boss.hp > 0, odul = boss && boss.hp <= 0 && boss.hits?.[b.me] && w.aileOdul !== wk;
   const yardim = r.list.some((p) => p.uid !== r.me && (p.insa || []).some((x) => x.until > now) && helpsLeft(p.uid) > 0);
-  G._aileDikkat = (canli && hazir && G.eco.armyCount(G.eco.army) > 0) || odul || yardim;
+  G._aileDikkat = (canli && hazir && G.eco.armyCount(G.eco.army) > 0) || odul || yardim || G._apzYeni > 0;
   // yeni saldıranlar
   const eski = G._aileHits || (G._aileHits = { ...(boss?.hits || {}) }), yeni = Object.keys(boss?.hits || {}).filter((u) => u !== b.me && (boss.hits[u] || 0) > (eski[u] || 0));
   if (G._aileIlk && yeni.length) G.ui.toast(`${boss.names?.[yeni[0]] || 'Ailen'} aile canavarına saldırdı! ⚔`, odul ? 'Canavar yenildi, ödülünü al!' : 'Sen de saldır, birlikte yenelim', 'img/z-aile-canavar.jpg', () => G.ui.panel('aile'));
@@ -206,26 +207,5 @@ export function claimIttifak(b, me) {
   const r = { konserve: Math.round(2000 * c * (.4 + pay) * (kazandi ? 1.5 : 1)), parca: 8 + Math.round(pay * 20), anahtar: (kazandi ? 2 : 1) + (i === 0 ? 2 : i === 1 ? 1 : 0) };
   G.eco.give(r); w.ittOdul = b.week; G.ui.save?.(); return { ok: true, r, sira: i + 1, kazandi };
 }
-// ---------------- Aile pazarı ----------------
-export async function pazarYukle() { return cloudPazar(); }
-export async function pazarEkle(k, n, fiyat) {
-  const e = G.eco; n = Math.floor(n); fiyat = Math.floor(fiyat);
-  if (!(n > 0) || !(fiyat > 0)) return { ok: false, why: 'Adet ve fiyat yaz' };
-  if ((e.res[k] || 0) < n) return { ok: false, why: `${RES[k].ad} yetmiyor` };
-  e.res[k] -= n; e.yaz?.(k, n, 'Aile pazarı'); // emanet: satılınca alıcıya gider, iptalde geri gelir
-  const r = await cloudPazarYaz((ilan, me) => { if (Object.values(ilan).filter((x) => x.uid === me).length >= 3) return 'dolu'; const id = String(Date.now()); ilan[id] = { uid: me, ad: SAVE.user.name, k, n, fiyat, at: Date.now() }; return id; });
-  if (!r.ok || r.sonuc === 'dolu') { e.res[k] += n; return { ok: false, why: r.sonuc === 'dolu' ? 'En çok 3 ilanın olabilir' : 'Bağlantı sorunu' }; }
-  G.ui.save?.(); return { ok: true };
-}
-export async function pazarAl(id) {
-  const e = G.eco; let tut = 0; // para önce ayrılır, satış olmazsa geri verilir (iki kez harcanamaz)
-  const r = await cloudPazarYaz((ilan, me) => { if (tut) { e.res.konserve += tut; tut = 0; } const x = ilan[id]; if (!x || x.uid === me || (e.res.konserve || 0) < x.fiyat) return null; e.res.konserve -= x.fiyat; tut = x.fiyat; delete ilan[id]; return x; });
-  const x = r.sonuc; if (!r.ok || !x) { e.res.konserve += tut; return { ok: false, why: 'Bu ilan satılmış ya da konserve yetmiyor' }; }
-  e.give({ [x.k]: x.n }); G.ui.save?.(); await cloudGift(x.uid, { ad: SAVE.user.name, pazarSatis: { k: x.k, n: x.n, fiyat: x.fiyat } });
-  e.gunlukYaz?.('🏪', `${x.ad}'dan ${x.n} ${RES[x.k]?.ad} aldın`); G.ui.save?.(); return { ok: true, x };
-}
-export async function pazarIptal(id) {
-  const e = G.eco, r = await cloudPazarYaz((ilan, me) => { const x = ilan[id]; if (!x || x.uid !== me) return null; delete ilan[id]; return x; });
-  if (!r.ok || !r.sonuc) return { ok: false, why: 'İlan bulunamadı' };
-  e.give({ [r.sonuc.k]: r.sonuc.n }); G.ui.save?.(); return { ok: true };
-}
+// ---------------- Aile pazarı: aileCarsi.js ----------------
+export const kimim = () => ({ uid: SAVE?.user?.uid, ad: SAVE?.user?.name || 'Kedi' });

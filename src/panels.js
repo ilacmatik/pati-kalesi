@@ -3,7 +3,7 @@ import { sim, simYaz } from './simge.js?v=155';
 import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=155';
 import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=155';
 import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=155';
-import { ozelHediye, duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=155';
+import { ozelHediye, duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD } from './online.js?v=155';
 import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=155';
 import { YETENEK } from './savas2.js?v=155';
 import { DIYAR, HATIRA_KALE } from './diyar.js?v=155';
@@ -29,7 +29,8 @@ const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
 const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', demir: 'madenci', kmaden: 'madenci', tugla: 'madenci', cam: 'madenci', kuyumcu: 'madenci', tarla: 'ciftci', bag: 'ciftci', cay: 'ciftci', meyve: 'ciftci', degirmen: 'ciftci', kumes: 'ciftci', arici: 'ciftci', balikci: 'balikci', ahir: 'sutcu', suthane: 'sutcu', kule: 'yumakci' };
-export const YENILIK = { id: 'v155', list: [
+export const YENILIK = { id: 'v156', list: [
+  ['🏪', 'Aile pazarı yenilendi', 'Vitrin baştan yapıldı. Sat, takas et ya da eksiğini iste; istersen ilanı tek kişiye özel ver.', 'yer:apazar'],
   ['💬', 'Aile sohbeti', 'Ailenle oyun içinde yazış, kedi çıkartması gönder, inşaatına yardım iste. Ortak oda ve kişiye özel odalar var.', 'yer:sohbet'],
   ['🎬', 'Savaş uyarıları canlandı', 'Saldırı kartı artık kısa bir sahneyle geliyor: kim geliyor, kaç kişi, hangi asker iyi gelir. Uçan düşmanda kimin vurabileceği resimlerle görünür.', ''],
   ['🏛', 'Büyük Eserler', '10. kaleden sonra biriken ürün ve konservenle beş dev eser yap. Her biri krallığının bir kuralını değiştirir.', 'yer:eser'],
@@ -215,7 +216,8 @@ function patch(a, b) {
   while (an.length > bn.length) a.removeChild(a.lastChild);
 }
 
-import { sohbetAc, sohbetKart, sohbetYeni } from './sohbet.js?v=155';
+import { CARSI_PANEL } from './aileCarsi.js?v=155';
+import { sohbetAc, sohbetYeni } from './sohbet.js?v=155';
 import { cloudUyeler, cloudUyeYaz } from './cloud.js?v=155';
 export class Panels {
   constructor(game, sfx) {
@@ -240,7 +242,7 @@ export class Panels {
     setInterval(() => { if (this.cur && !this._typing && !this.el.classList.contains('hidden')) this.render(); }, 500);
   }
   get eco() { return this.g.eco; }
-  open(kind, arg, back) { if (kind === 'sohbet') return sohbetAc(arg); if (kind === 'apazar') this._apz = null; this.tkSira = null; if (kind === 'aile') this._aile = null; if (kind === 'siralama' && arg) this.siraTab = arg; if (kind === 'duello') this._duelSonuc = null; if (!back) { if (this.cur && this.cur.kind !== kind) (this.stack ??= []).push(this.cur); else if (!this.cur) this.stack = []; } if (kind === 'siralama' && !back) this._board = null; if (kind === 'insa') { this.insaTab = arg === 'yuksel' ? 'yuksel' : 'yeni'; this.insaKat = arg && arg !== 'yuksel' ? katOf(arg) || null : null; } this.cur = { kind, arg }; document.body.classList.add('panel-acik'); this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.body.scrollTop = 0; this.render(); this.sfx.play('pop');
+  open(kind, arg, back) { if (kind === 'sohbet') return sohbetAc(arg); if (kind === 'apazar') { this._apz = null; this.pz = null; } this.tkSira = null; if (kind === 'aile') this._aile = null; if (kind === 'siralama' && arg) this.siraTab = arg; if (kind === 'duello') this._duelSonuc = null; if (!back) { if (this.cur && this.cur.kind !== kind) (this.stack ??= []).push(this.cur); else if (!this.cur) this.stack = []; } if (kind === 'siralama' && !back) this._board = null; if (kind === 'insa') { this.insaTab = arg === 'yuksel' ? 'yuksel' : 'yeni'; this.insaKat = arg && arg !== 'yuksel' ? katOf(arg) || null : null; } this.cur = { kind, arg }; document.body.classList.add('panel-acik'); this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.body.scrollTop = 0; this.render(); this.sfx.play('pop');
     if (kind === 'insa' && arg) setTimeout(() => document.getElementById('ins-' + arg)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 280); }
   back() { const p = this.stack?.pop(); if (p) this.open(p.kind, p.arg, true); else this.close(); }
   close() { this.cur = null; this.stack = []; document.body.classList.remove('panel-acik'); this.el.classList.add('hidden'); }
@@ -250,7 +252,7 @@ export class Panels {
     return (Object.entries(c).map(([k, v]) => { const n = Math.ceil(v * mult), ok = (this.eco.res[k] || 0) >= n; return `<span class="cost ${ok ? '' : 'eksik'}" data-act="kaynak" data-arg="${k}" role="button"><img src="${RES[k].img}">${n}</span>`; }).join('') || '<span class="cost">Bedava</span>')
       + (asan.length ? `<small class="depo-uyari" data-act="ac" data-arg="depo" role="button">⚠ Depon en çok ${asan.join(', ')} alıyor; bu kadarını biriktirmek için önce Depoyu yükselt ›</small>` : '');
   }
-  odulYazi(r) { return Object.entries(r || {}).filter(([, v]) => v).map(([k, v]) => k === 'anahtar' ? `${v} 🗝 anahtar (Karakterler'de sandık açar)` : k === 'parca' ? `${v} kahraman parçası` : `${v} ${(ITEMS[k] || RES[k])?.ad?.toLowerCase() || k}`).join(', '); }
+  odulYazi(r) { return Object.entries(r || {}).filter(([, v]) => v).map(([k, v]) => k === 'anahtar' ? `${v} 🗝 anahtar (Karakterler'de sandık açar)` : k === 'parca' ? `${v} kahraman parçası` : `${v} ${/^\d/.test(ITEMS[k]?.ad || '') ? 'adet ' : ''}${(ITEMS[k] || RES[k])?.ad?.toLowerCase() || k}`).join(', '); }
   odul(r) {
     return Object.entries(r).map(([k, v]) => {
       if (k.startsWith('p:')) { const H = HEROES[k.slice(2)]; return `<span class="cost"><img class="yuv" src="${H.img}">${v} parça</span>`; }
@@ -426,19 +428,6 @@ export class Panels {
     if (b && e.w.ittOdul !== b.week && b.hits?.[A.me] && (!acik || b.week !== wk || b.hp <= 0)) h += '<button class="btn buyuk" data-act="itt-odul">🎁 Ödülü al</button>';
     if (L.length) h += `<div class="sec"><b>Katkı sıralaması</b>${L.map(([u, v], i) => `<div class="kar-row"><span>${['🥇', '🥈', '🥉'][i] || i + 1}</span><span>${b.names?.[u] || 'Kedi'}${u === A.me ? ' (sen)' : ''}</span><b>${v.toLocaleString('tr-TR')}</b></div>`).join('')}</div>`;
     return ['⚔ İttifak savaşı', h];
-  }
-  vApazar() {
-    const A = this._apz, e = this.eco;
-    if (!A || A.loading) { if (!A) { this._apz = { loading: true }; pazarYukle().then((r) => { this._apz = r; if (this.cur?.kind === 'apazar') this.render(); }); } return ['🏪 Aile pazarı', '<div class="sec"><small>Yükleniyor…</small></div>']; }
-    if (A.error) return ['🏪 Aile pazarı', `<div class="sec"><small>${A.error}</small></div>`];
-    const L = Object.entries(A.ilan || {}).sort((a, b) => b[1].at - a[1].at), benim = L.filter(([, x]) => x.uid === A.me), diger = L.filter(([, x]) => x.uid !== A.me);
-    const k = this.apzK || GOODS.find((g) => (e.res[g] || 0) >= 1) || 'odun', n = this.apzN ?? 10, f = this.apzF ?? Math.round((RES[k]?.fiyat || RES[k]?.deger || 2) * n * 1.2);
-    let h = `<p class="desc">Fazla ürününü ailene sat, fiyatı sen koy. Satılınca konserve kutuna gelir. En çok 3 ilan.</p>
-      <div class="sec"><b>Aileden ilanlar</b>${diger.length ? diger.map(([id, x]) => `<div class="kv-row"><img src="${RES[x.k]?.img}" alt=""><span>${x.n} ${RES[x.k]?.ad}<small> · ${x.ad}</small></span><b>${x.fiyat.toLocaleString('tr-TR')} 🪙</b><button class="btn kucuk2" data-act="apz-al" data-arg="${id}" ${(e.res.konserve || 0) >= x.fiyat ? '' : 'disabled'}>Al</button></div>`).join('') : '<small>Şu an ilan yok.</small>'}</div>
-      <div class="sec"><b>İlanların (${benim.length}/3)</b>${benim.map(([id, x]) => `<div class="kv-row"><img src="${RES[x.k]?.img}" alt=""><span>${x.n} ${RES[x.k]?.ad}</span><b>${x.fiyat.toLocaleString('tr-TR')} 🪙</b><button class="btn kucuk2 ikincil" data-act="apz-iptal" data-arg="${id}">Geri al</button></div>`).join('') || '<small>İlanın yok.</small>'}</div>
-      ${benim.length < 3 ? `<div class="sec"><b>Yeni ilan</b><div class="apz-form"><select id="apz-k">${[...GOODS, 'odun', 'tas', 'demir'].filter((g) => (e.res[g] || 0) >= 1).map((g) => `<option value="${g}" ${g === k ? 'selected' : ''}>${RES[g].ad} (${Math.floor(e.res[g])})</option>`).join('')}</select><input id="apz-n" type="number" inputmode="numeric" min="1" value="${n}" aria-label="Adet"><input id="apz-f" type="number" inputmode="numeric" min="1" value="${f}" aria-label="Fiyat"><button class="btn" data-act="apz-ekle">İlan ver</button></div><small>Adet · konserve fiyatı. Pazar değeri: ${Math.round((RES[k]?.fiyat || RES[k]?.deger || 2) * n)} 🪙</small></div>` : ''}
-      <button class="btn ikincil" data-act="apz-yenile">↻ Yenile</button>`;
-    return ['🏪 Aile pazarı', h];
   }
 
   vYenilik() {
@@ -1286,6 +1275,7 @@ export class Panels {
       ['canta', 'img/i-depo.png', 'Çanta', 'Kaynak ve eşyalar', false],
       ['koy', 'img/i-isci.png', 'Köy durumu', e.moral.tok < 40 ? '😿 Kediler aç' : `${e.used}/${e.pop} kedi çalışıyor`, e.moral.tok < 40],
       ['sohbet', 'img/i-aile.png', 'Aile sohbeti', sohbetYeni() ? `${sohbetYeni()} yeni mesaj` : 'Sohbete gir', sohbetYeni() > 0, sohbetYeni() || ''],
+      ['apazar', 'img/b-pazar.jpg', 'Aile pazarı', this.g._apzYeni ? `${this.g._apzYeni} yeni ilan` : 'Pazara gir', this.g._apzYeni > 0, this.g._apzYeni || ''],
       ['aile', 'img/i-aile.png', 'Aile ittifakı', 'Aileni ziyaret et', false],
       ['ziyafet', 'img/i-ziyafet.png', 'Ziyafet', Object.keys(FEASTS).some((id) => e.buff(id, now)) ? '🎉 Kediler coşkulu!' : e.w.castle >= 4 ? 'Üretimi coştur' : 'Kale 4. seviyede açılır', false, undefined, e.w.castle < 4],
       ['kule', 'img/i-kule.png', 'Sonsuz Kule', `Rekor: ${e.tower.best}. kat · ${e.towerTries(now)} hak`, e.towerTries(now) > 0 && e.armyCount(e.army) > 0, e.towerTries(now) || undefined],
@@ -1396,9 +1386,9 @@ export class Panels {
     const max = b?.max || 60000 * Math.pow(1.3, (A.boss.boss?.kills || 0) + (A.boss.boss && A.boss.boss.hp <= 0 ? 1 : 0)), hp = b ? b.hp : max, dead = b && b.hp <= 0;
     const cd = Math.max(0, (e.w.aileVur || 0) + BOSS_CD - now), hits = Object.entries(b?.hits || {}).sort((x, y) => y[1] - x[1]);
     const uy = A.board.list || [], top = uy.reduce((a, p) => a + (p.guc || 0), 0);
-    let h = `<div class="aile-bayrak"><div class="ab-arma">🏰</div><div><b>Pati Ailesi</b><small>👥 ${uy.length} üye · ⚔ ${top.toLocaleString('tr-TR')} toplam güç</small></div></div><div class="aile-git"><button class="btn" data-act="ac-menu" data-arg="sohbet">💬 Sohbet${sohbetYeni() ? ` · ${sohbetYeni()} yeni` : ''}</button><button class="btn ${ittifakAktif() ? '' : 'ikincil'}" data-act="ac-menu" data-arg="ittifak">⚔ İttifak savaşı${ittifakAktif() ? ' · AÇIK' : ''}</button><button class="btn ikincil" data-act="ac-menu" data-arg="apazar">🏪 Aile pazarı</button></div><div class="sec aile-canavar ${dead ? 'olu' : ''}"><img src="img/z-aile-canavar.jpg" alt=""><div><b>👹 Haftanın aile canavarı</b>
+    let h = `<div class="aile-bayrak"><div class="ab-arma">🏰</div><div><b>Pati Ailesi</b><small>👥 ${uy.length} üye · ⚔ ${top.toLocaleString('tr-TR')} toplam güç</small></div></div><div class="aile-git"><button class="btn" data-act="ac-menu" data-arg="sohbet">💬 Sohbet${sohbetYeni() ? ` · ${sohbetYeni()} yeni` : ''}</button><button class="btn ${ittifakAktif() ? '' : 'ikincil'}" data-act="ac-menu" data-arg="ittifak">⚔ İttifak savaşı${ittifakAktif() ? ' · AÇIK' : ''}</button><button class="btn ikincil" data-act="ac-menu" data-arg="apazar">🏪 Aile pazarı${this.g._apzYeni ? ` · ${this.g._apzYeni} yeni` : ''}</button></div><div class="sec aile-canavar ${dead ? 'olu' : ''}"><img src="img/z-aile-canavar.jpg" alt=""><div><b>👹 Haftanın aile canavarı</b>
       <div class="pbar kirmizi"><i style="width:${Math.max(0, hp / max * 100)}%"></i></div><small>${dead ? 'Yenildi! Ödüller hazır 🎉' : `Can ${Math.max(0, hp).toLocaleString('tr-TR')} / ${Math.round(max).toLocaleString('tr-TR')}`} · her pazartesi yenisi gelir, her hafta biraz daha güçlü</small></div></div>`;
-    if (dead) h += e.w.aileOdul === wk ? '<small class="iyi">✓ Bu haftanın ödülünü aldın</small>' : (b.hits?.[me] ? `<button class="btn buyuk" data-act="aile-odul">🎁 Ödülü al</button>` : '<small>Bu canavara vurmadığın için ödül yok. Gelecek hafta katıl!</small>');
+    if (dead) h += e.w.aileOdul === wk ? '<small class="iyi">✓ Bu haftanın ödülünü aldın</small>' : (b.hits?.[me] ? `<button class="btn buyuk" data-act="aile-odul">🎁 Ödülü al</button>` : '<small>Bu canavara vurmadığın için ödül yok. Gelecek hafta katıl!</small> ');
     else h += cd ? `<button class="btn" disabled>⏳ Ordun dinleniyor: ${fmtTime(cd / 1000)}</button>` : `<button class="btn buyuk" data-act="aile-vur">⚔ Canavara saldır</button>`;
     h += `<small>Ordunun gücü, kale seviyen ve kahramanların vuruşu belirler. 4 saatte bir vurabilirsin. Canavar ölünce vuran herkes ödül alır; çok vuran çok alır (en çok ${this.odulYazi(bossReward(1))}).</small>`;
     if (hits.length) h += `<div class="sec"><b>Vuruşlar</b>${hits.map(([u, d], i) => `<div class="sira-row ${u === me ? 'ben' : ''}"><span class="no">${['🥇', '🥈', '🥉'][i] || i + 1}</span><div class="sr-in"><b>${b.names?.[u] || 'Kedi'}${u === me ? ' (sen)' : ''}</b></div><div class="sr-guc"><b>${d.toLocaleString('tr-TR')}</b><small>hasar</small></div></div>`).join('')}</div>`;
@@ -1669,10 +1659,7 @@ export class Panels {
     else if (a === 'plan') { e.w.plan = arg; this.sfx.play('pop'); g.ui.toast('🛡 Savunma planı', arg === 'oto' ? 'Otomatik: askerler düşmanın kapılarına dağılır' : `Bütün ordu ${({ n: 'kuzey', e: 'doğu', w: 'batı' })[arg]} kapıya yığılacak`, 'img/i-ordu.png'); }
     else if (a === 'itt-vur') { hitIttifak().then((r) => { if (r.ok) { this.sfx.play('win'); g.ui.toast('⚔ Saldırdın!', `${r.dmg.toLocaleString('tr-TR')} hasar`, 'img/d-kurtkral.jpg'); } else g.ui.toast(r.why); this._itt = null; this.render(); }); return; }
     else if (a === 'itt-odul') { const r = claimIttifak(this._itt?.boss, this._itt?.me); if (r.ok) { this.sfx.play('win'); g.ui.toast(`🎁 İttifak ödülü (${r.sira}.)`, this.odulYazi(r.r), 'img/i-hediye.png'); } else g.ui.toast(r.why); }
-    else if (a === 'apz-yenile') { this._apz = null; }
-    else if (a === 'apz-ekle') { const k = $('apz-k').value, n = +$('apz-n').value, f = +$('apz-f').value; this.apzK = k; pazarEkle(k, n, f).then((r) => { g.ui.toast(r.ok ? '🏪 İlan verildi' : r.why); if (r.ok) sohbetKart({ tur: 'ilan', k, n: Math.floor(n), fiyat: Math.floor(f) }); this._apz = null; this.render(); }); return; }
-    else if (a === 'apz-al') { pazarAl(arg).then((r) => { if (r.ok) { this.sfx.play('coin'); g.ui.toast('🏪 Satın aldın!', `${r.x.n} ${RES[r.x.k]?.ad}`, RES[r.x.k]?.img); } else g.ui.toast(r.why); this._apz = null; this.render(); }); return; }
-    else if (a === 'apz-iptal') { pazarIptal(arg).then((r) => { g.ui.toast(r.ok ? 'İlan geri alındı, mal depoda' : r.why); this._apz = null; this.render(); }); return; }
+    else if (a.startsWith('apz-')) { this.apzAct(a, arg); return; }
     else if (a === 'bina-goster') { const b = e.byId(+arg); if (b) { this.close(); g.pointTo(b, false); } return; }
     else if (a === 'kaynak') {
       const k = arg, R0 = RES[k]; if (!R0) return;
@@ -1775,3 +1762,4 @@ export class Panels {
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(SeferSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(MenuSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(EserSayfa));
+Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(CARSI_PANEL));

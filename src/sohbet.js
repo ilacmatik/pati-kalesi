@@ -5,7 +5,7 @@ import { onlineOn, sendGift, giftSentToday, sendHelp, helpsLeft } from './online
 import { B, RES } from './data.js?v=155';
 import { sim } from './simge.js?v=155';
 
-const $ = (id) => document.getElementById(id), esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const $ = (id) => document.getElementById(id); export const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export const CIKARTMA = { mutlu: ['portre-mutlu.jpg', 'Mutluyum'], saskin: ['portre-saskin.jpg', 'Şaşırdım'], kararli: ['portre-kararli.jpg', 'Hazırım'], uzgun: ['portre-uzgun.jpg', 'Üzgünüm'], yavru: ['i-yavru.png', 'Çok tatlı'], isci: ['i-isci.png', 'Çalışıyorum'], tuccar: ['i-tuccar.png', 'Merhaba'], yardim: ['i-yardim.png', 'Anlaştık'], kahvalti: ['i-kahvalti.png', 'Kahvaltı vakti'], cay: ['r-cay.png', 'Çay içelim'], hediye: ['i-hediye.png', 'Sana hediye'], kupa: ['i-etkinlik.png', 'Tebrikler'] };
 const HAZIR = { aile: ['Günaydın ☀', 'Aile canavarına vuralım ⚔', 'Kale atladım! 🎉', 'Teşekkürler ❤', 'İyi geceler 🌙'], ozel: ['Merhaba 🐾', 'Teşekkürler ❤', 'Tebrikler! 🎉', 'Müsait misin?', 'İyi geceler 🌙'] };
 const S = { durum: 'yok', uyeler: [], me: null, M: {}, hata: '', acik: false, oda: 'aile', birak: [], son: {} };
@@ -14,13 +14,13 @@ let G = null, tepsi = '', secili = '', nabiz = {}, enAlt = true;
 const ozelOda = (uid) => [S.me, uid].sort().join('_'), karsi = (oda) => (oda === 'aile' ? null : oda.split('_').find((u) => u !== S.me));
 const adi = (uid) => S.uyeler.find((u) => u.uid === uid)?.ad || 'Kedi';
 const renk = (uid) => ['#d9622b', '#3d8a4e', '#2f74c0', '#8a4bb5', '#c23f6a', '#a97a12', '#1f8f8a'][[...String(uid)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 7];
-const yuz = (uid, ek = '') => `<span class="sb-yuz ${ek}" style="--r:${renk(uid)}">${esc(adi(uid).trim().slice(0, 1).toLocaleUpperCase('tr'))}</span>`;
+export const yuz = (uid, ek = '', ad = '') => `<span class="sb-yuz ${ek}" style="--r:${renk(uid)}">${esc((ad || adi(uid)).trim().slice(0, 1).toLocaleUpperCase('tr'))}</span>`;
 const okunan = () => (G.eco.w.sohbetOku ??= {});
 const yeniSay = (oda) => { const t = okunan()[oda] || 0; return (S.M[oda] || []).reduce((n, m) => n + (m.uid !== S.me && m.at > t ? 1 : 0), 0); };
 const toplamYeni = () => Object.keys(S.M).reduce((n, o) => n + yeniSay(o), 0);
 const sessiz = () => { try { return localStorage.getItem('pk_sohbet_sessiz') === '1'; } catch { return false; } };
 const saat = (t) => new Date(t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-const ozet = (m) => (m.c ? `${CIKARTMA[m.c]?.[1] || 'Çıkartma'}` : m.e ? ({ yardim: 'İnşaatına yardım istiyor 🤝', hediye: 'Hediye gönderdi 🎁', ilan: 'Aile pazarına ilan verdi 🏪' }[m.e.tur] || 'Yeni mesaj') : String(m.m || ''));
+const ozet = (m) => (m.c ? `${CIKARTMA[m.c]?.[1] || 'Çıkartma'}` : m.e ? ({ yardim: 'İnşaatına yardım istiyor 🤝', hediye: 'Hediye gönderdi 🎁', ilan: 'Aile pazarına ilan verdi 🏪', takas: 'Aile pazarında takas arıyor 🏪', istek: 'Aile pazarında ürün istiyor 🏪' }[m.e.tur] || 'Yeni mesaj') : String(m.m || ''));
 
 export const sohbetAcik = () => S.durum === 'acik';
 export function sohbetDur() { S.birak.forEach((f) => f()); S.birak = []; S.M = {}; S.son = {}; S.durum = 'yok'; sohbetKapat(); nokta(); }
@@ -54,7 +54,8 @@ function nokta() {
 }
 export const sohbetYeni = () => (S.durum === 'acik' ? toplamYeni() : 0);
 // oyun olayından kart (ilan gibi): sohbet kapalıysa sessizce geçer
-export function sohbetKart(e, oda = 'aile') { if (S.durum === 'acik') cloudSohbetYaz(oda, { e }); }
+export function sohbetKart(e, uid) { if (S.durum === 'acik') cloudSohbetYaz(uid ? ozelOda(uid) : 'aile', { e }); }
+export const sohbetUyeler = () => (S.durum === 'acik' ? S.uyeler.filter((u) => u.uid !== S.me) : []);
 
 // ---------------- pencere ----------------
 export function sohbetAc(hedef) {
@@ -127,6 +128,7 @@ function kart(m) {
   if (e.tur === 'yardim') { const ad = B[e.b]?.ad || 'Bina', bitti = !(e.son > Date.now()), n = ben ? 0 : helpsLeft(m.uid); return `<div class="sb-kart"><img src="img/i-yardim.png" alt=""><div><b>${ben ? 'Yardım istedin' : 'Yardım istiyor'}</b><small>${ad} ${bitti ? 'tamamlandı' : 'yükseliyor'}</small></div>${ben || bitti ? '' : `<button data-sb="yardim" data-arg="${esc(m.uid)}" ${n > 0 ? '' : 'disabled'}>${n > 0 ? 'Yardım et' : 'Yardım ettin'}</button>`}</div>`; }
   if (e.tur === 'hediye') return `<div class="sb-kart"><img src="img/i-hediye.png" alt=""><div><b>${ben ? 'Hediye gönderdin' : 'Sana hediye gönderdi'}</b><small>Postacı kedi kaleye getirir</small></div></div>`;
   if (e.tur === 'ilan' && Object.hasOwn(RES, e.k)) return `<div class="sb-kart"><img src="${RES[e.k].img}" alt=""><div><b>${(+e.n || 0).toLocaleString('tr-TR')} ${RES[e.k].ad}</b><small>${(+e.fiyat || 0).toLocaleString('tr-TR')} konserveye satılık</small></div><button data-sb="pazar">Pazara git</button></div>`;
+  if ((e.tur === 'takas' && Object.hasOwn(RES, e.k) && Object.hasOwn(RES, e.k2)) || (e.tur === 'istek' && Object.hasOwn(RES, e.k))) { const s = (n) => (+n || 0).toLocaleString('tr-TR'), t = e.tur === 'takas'; return `<div class="sb-kart"><img src="${RES[e.k].img}" alt=""><div><b>${s(e.n)} ${RES[e.k].ad}${t ? '' : ' arıyor'}</b><small>${t ? `${s(e.n2)} ${RES[e.k2].ad.toLocaleLowerCase('tr')} ile takas` : `${s(e.fiyat)} konserve veriyor`}</small></div><button data-sb="pazar">Pazara git</button></div>`; }
   return '<div class="sb-bal">Bu mesaj için oyunu güncelle</div>';
 }
 function mesajCiz() {
@@ -144,6 +146,6 @@ function mesajCiz() {
 function tepsiCiz() { yaz('sb-tepsi', tepsi ? `<div class="sb-cikler">${Object.entries(CIKARTMA).map(([k, [r, ad]]) => `<button data-sb="cikart" data-arg="${k}"><img src="img/${r}" alt=""><small>${ad}</small></button>`).join('')}</div>` : ''); $('sohbet')?.classList.toggle('tepsili', !!tepsi); if (enAlt) alta(); }
 function aletCiz() {
   if (S.durum !== 'acik') return yaz('sb-alet', ''); const k = karsi(S.oda), insa = k && (nabiz[k]?.insa || []).some((x) => x.until > Date.now()), n = k ? helpsLeft(k) : 0;
-  yaz('sb-alet', (k ? `<button class="is" data-sb="hediye" ${giftSentToday(k) ? 'disabled' : ''}><img src="img/i-hediye.png" alt="">${giftSentToday(k) ? 'Bugün gönderdin' : 'Hediye gönder'}</button>${insa ? `<button class="is" data-sb="yardim" data-arg="${esc(k)}" ${n > 0 ? '' : 'disabled'}><img src="img/i-yardim.png" alt="">İnşaatına yardım et</button>` : ''}` : '<button class="is" data-sb="iste"><img src="img/i-yardim.png" alt="">Yardım iste</button>')
+  yaz('sb-alet', (k ? `<button class="is" data-sb="hediye" ${giftSentToday(k) ? 'disabled' : ''}><img src="img/i-hediye.png" alt="">${giftSentToday(k) ? 'Bugün gönderdin' : 'Hediye gönder'}</button>${insa ? `<button class="is" data-sb="yardim" data-arg="${esc(k)}" ${n > 0 ? '' : 'disabled'}><img src="img/i-yardim.png" alt="">İnşaatına yardım et</button>` : ''}` : '<button class="is" data-sb="iste"><img src="img/i-yardim.png" alt="">Yardım iste</button><button class="is" data-sb="pazar"><img src="img/i-siparis.png" alt="">Pazar</button>')
     + HAZIR[k ? 'ozel' : 'aile'].map((t) => `<button data-sb="hazir" data-arg="${esc(t)}">${sim(t)}</button>`).join(''));
 }
