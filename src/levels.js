@@ -31,7 +31,7 @@ export const LV = {
     const base = a[a.length - 1], k0 = n - a.length, k = (yumusa(n) - a.length) * (t === 'gozlem' ? .3 : 1), cost = {}; // gözlemevi zaten pahalı başlar
     for (const [r, v] of Object.entries(base.cost)) cost[r] = r5(v * Math.pow(r === 'konserve' ? 1.4 : 1.36, k));
     if (n >= 5 && !cost.demir && t !== 'demir') cost.demir = r5(8 * Math.pow(1.3, yumusa(n) - 5));
-    if (n >= 6) cost.kilcik = r5(3 * Math.pow(n - 5, 1.3)); // v103: kılçık sadece savaştan gelir
+    if (n >= 6) cost.kilcik = r5(3 * Math.pow(n - 5, 1.3)); // kılçık savaştan, iskeleden ve balıklı yemekten gelir
     if (n >= 36 && t !== 'gozlem') cost.yildiz = r5(5 * Math.pow(1.15, n - 36));
     return { cost, time: Math.min(8 * 3600, Math.round(base.time * Math.pow(1.28, k0))), castle: Math.max(base.castle || 1, n - 2) };
   },

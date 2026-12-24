@@ -30,6 +30,7 @@ const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'paz
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
 const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', demir: 'madenci', kmaden: 'madenci', tugla: 'madenci', cam: 'madenci', kuyumcu: 'madenci', tarla: 'ciftci', bag: 'ciftci', cay: 'ciftci', meyve: 'ciftci', degirmen: 'ciftci', kumes: 'ciftci', arici: 'ciftci', balikci: 'balikci', ahir: 'sutcu', suthane: 'sutcu', kule: 'yumakci' };
 export const YENILIK = { id: 'v156', list: [
+  ['🦴', 'Balıktan kılçık çıkıyor', 'Balıkçı İskelesi artık depoya kılçık da yollar, balıklı yemekler pişerken kılçık verir. Kahraman güçlendirmenin kılçık bedeli de çok düştü.', 'bina:balikci'],
   ['🏪', 'Aile pazarı yenilendi', 'Vitrin baştan yapıldı. Sat, takas et ya da eksiğini iste; istersen ilanı tek kişiye özel ver.', 'yer:apazar'],
   ['💬', 'Aile sohbeti', 'Ailenle oyun içinde yazış, kedi çıkartması gönder, inşaatına yardım iste. Ortak oda ve kişiye özel odalar var.', 'yer:sohbet'],
   ['🎬', 'Savaş uyarıları canlandı', 'Saldırı kartı artık kısa bir sahneyle geliyor: kim geliyor, kaç kişi, hangi asker iyi gelir. Uçan düşmanda kimin vurabileceği resimlerle görünür.', ''],
@@ -554,7 +555,7 @@ export class Panels {
     // üretim
     if (d.prod) {
       const every = +e.every(b).toFixed(1), st = e.stock(b), cap = e.bufCap(b);
-      h += `<div class="sec"><div class="row"><img src="${RES[d.prod.res].img}"><span>Her işçi <b>${every} sn</b>'de 1 ${RES[d.prod.res].ad.toLowerCase()}</span></div>
+      h += `<div class="sec"><div class="row"><img src="${RES[d.prod.res].img}"><span>Her işçi <b>${every} sn</b>'de 1 ${RES[d.prod.res].ad.toLowerCase()}</span></div>${b.t === 'balikci' ? `<div class="row"><img src="${RES.kilcik.img}"><span>${b.w > 0 ? `Saatte <b>${Math.round(e.kilcikHizi(b) * 60).toLocaleString('tr-TR')}</b> kılçık doğrudan depoya gider` : 'İşçi koyarsan balıktan kılçık da çıkar'}</span></div>` : ''}
         <div class="row"><span>Birikmiş: <b>${st}/${cap}</b></span><button class="btn" data-act="topla" data-arg="${id}" ${st ? '' : 'disabled'}>Topla</button></div>
         ${st >= cap ? '<small class="why">Bina dolu, üretim durdu! Topla.</small>' : ''}</div>`;
     }

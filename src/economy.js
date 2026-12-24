@@ -48,6 +48,8 @@ export function newWorld(now) {
   };
 }
 
+// v156: kılçık dengesi. Saldırı geliri 12. kaleden sonra artmadığı için kahraman bedeli katlanarak değil, yavaş büyür
+export const KILCIK = { iskele: 1 / 40, yemek: .25, kahraman: (l) => 1.1 * Math.pow(l, 1.75) };
 export const CITY_HEROES = ['pamuk', 'golge', 'tekboynuz'];
 // v143: işlenmiş ürünlerin rafı küçüldü (eldeki fazla mal silinmez, sadece yenisi girmez)
 export const CAPM = { cam: .1, mucevher: .03, bal: .5, uzum: .6, pekmez: .1, lokum: .08, sofra: .04, odun: 1.5, tas: 1.5, demir: .6, havuc: 1, marul: 1, balik: 1, sut: .8, peynir: .3, yogurt: .3, kek: .12, borek: .1, kristal: .3, et: .5, bugday: 1, misir: .8, cilek: .6, ekmek: .2, pasta: .08, yildiz: .2, kilcik: 1, un: .3, yumurta: .6, cay: .5, elma: .6, recel: .1, simit: .1, balikekmek: .1, firinbalik: .12, kalas: .5, tugla: .5, celik: .25 };
@@ -83,6 +85,8 @@ export class Economy {
   get ayakIsi() { return .5 + .06 * (this.w.castle || 1); } // boştaki kedi başı dakikada konserve
   get building() { return this.w.bld.filter((b) => b.until && !b.proje && !b.bitti).length; }
   slotsOf(b) { return B[b.t].slots ? LV.slots(b.t, Math.max(1, b.lv)) : 0; }
+  kilcikGir(n) { this.res.kilcik = Math.max(this.res.kilcik || 0, Math.min(this.capOf('kilcik'), (this.res.kilcik || 0) + n)); }
+  kilcikHizi(b) { return b.w > 0 ? 60 * LV.verim(b.w) / this.every(b) * KILCIK.iskele * (1 + .04 * b.lv) : 0; } // dakikada
   bufCap(b) { return B[b.t].buf ? LV.buf(b.t, Math.max(1, b.lv)) : 0; }
   maxLv(t) { return LV.max(t); }
   every(b) { const t = b.t, f = t === 'oduncu' ? this.tech('orman') : (t === 'tasocagi' || t === 'demir' ? this.tech('maden') : 0); let e = LV.every(t, b.lv) * (1 - Math.min(.6, f)); if (t === 'balikci' || t === 'ahir') e /= 1 + this.tech('tarim'); return e / (1 + this.hero('pamuk')) / (this.boosted ? 1.1 : 1) / this.uretimCarpan(b) / this.uuHiz(B[b.t].prod?.res); }
@@ -351,7 +355,7 @@ export class Economy {
     if (b.q.length >= LV.queue(b.lv)) return { ok: false, why: 'Sıra dolu' };
     if (this.kilit(item)?.kale) return { ok: false, why: this.kilitYazi(item) };
     if (!this.canAfford(r.in)) return { ok: false, why: 'Malzeme yetmiyor', cost: true };
-    this.pay(r.in, `Üretim: ${RES[item].ad}`);
+    this.pay(r.in, `Üretim: ${RES[item].ad}`); if (r.in.balik) this.kilcikGir(r.in.balik * KILCIK.yemek); // ayıklanan balığın kılçığı
     const startAt = b.q.length ? b.q.at(-1).until : now;
     b.q.push({ k: item, until: Math.max(startAt, now) + CRAFT_K * r.time / (this.gunMu('mutfak', now) ? 1.25 : 1) / this.workMul(b) / this.uuHiz(item) * 1000 });
     return { ok: true };
@@ -538,6 +542,7 @@ export class Economy {
       if (d.prod && b.w > 0) {
         const every = this.every(b);
         const once = b.buf || 0; b.buf = Math.min(this.bufCap(b), once + (dt * LV.verim(b.w)) / every); this.uuSay(d.prod.res, b.buf - once);
+        if (b.t === 'balikci') this.kilcikGir(dt / 60 * this.kilcikHizi(b)); // v156: iskelenin deposu dolsa da kılçık gelir
       }
       // tarla: çiftçi varsa hasat + yeniden ekim kendiliğinden
       if (d.farm && b.crop) {
@@ -752,7 +757,7 @@ export class Economy {
     const l = this.heroLv(id), H = HEROES[id];
     if (!l) return H.cost || {};
     const r = (v) => Math.round(v / 5) * 5 || 5, [mk, mn] = this.malzeme(KAH_MALZ[id] || [H.up, 'et', 'ekmek'], l, 120 * this.buyume(l, 1.28, 1.14));
-    return { konserve: r(300 * this.buyume(l, 1.35, 1.2)), [mk]: mn, ...(l >= 2 ? { kilcik: r(10 * this.buyume(l, 1.3, 1.12)) } : {}) };
+    return { konserve: r(300 * this.buyume(l, 1.35, 1.2)), [mk]: mn, ...(l >= 2 ? { kilcik: r(KILCIK.kahraman(l)) } : {}) };
   }
   canHero(id) {
     if (!this.lvOf('salon')) return { ok: false, why: 'Önce Kahramanlar Salonu kur' };

@@ -6,7 +6,7 @@ import { sohbetKart, sohbetAcik, sohbetUyeler, yuz, esc } from './sohbet.js?v=15
 import { RES, GOODS } from './data.js?v=155';
 
 export const APZ = { belge: 'carsi', sure: 3 * 86400e3, yer: 5, alt: .5, ust: 2 };
-const TURLER = ['sat', 'takas', 'istek'], MALLAR = ['odun', 'tas', 'demir', ...GOODS], tr = (n) => Math.round(n).toLocaleString('tr-TR');
+const TURLER = ['sat', 'takas', 'istek'], MALLAR = ['odun', 'tas', 'demir', 'kilcik', ...GOODS], tr = (n) => Math.round(n).toLocaleString('tr-TR');
 export const deger = (k) => RES[k].fiyat || RES[k].deger || 2;
 const mal = (k) => typeof k === 'string' && MALLAR.includes(k), say = (n) => Number.isInteger(n) && n > 0 && n < 1e9;
 // başkasının yazdığı ilan bozuk olabilir: tanımadığını gösterme
