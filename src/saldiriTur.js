@@ -4,12 +4,12 @@ import { DIYAR } from './diyar.js?v=152';
 
 // oran: listedeki düşmanların payı · hiz: yürüyüş · menzil: kule ve atıcı menzili · odul: konserve çarpanı
 export const TUR = {
-  gok: { ad: 'Gökten Akın', ikon: '🦅', kale: 8, img: 'img/d-kartal.jpg', yazi: 'Hepsi uçuyor, kapıya bakmazlar', oner: 'avci', yedek: 'okcu', liste: { kuzgun: 4, yarasa: 3, kartal: 4 }, say: .95, odul: 1.3 },
-  sis: { ad: 'Sisli Akın', ikon: '🌫', kale: 8, img: 'img/d-kilicli.jpg', yazi: 'Kuleler ve okçular yakını görür', oner: 'kilicli', liste: null, say: .8, menzil: .65, odul: 1.4 },
-  kusat: { ad: 'Büyük Kuşatma', ikon: '🪵', kale: 9, img: 'img/d-koc.jpg', yazi: 'Kapıya varmadan makineleri durdur', oner: 'kilicli', liste: { koc: 2, mancinik: 2, davulcu: 1, kilicli: 6, buldok: 1 }, say: .75, odul: 1.5 },
-  simsek: { ad: 'Şimşek Akını', ikon: '⚡', kale: 10, img: 'img/d-tilki.jpg', yazi: 'Çok hızlılar, erken yerleş', oner: 'kalkanli', liste: { kopek: 6, tilki: 3, kuzgun: 1 }, say: .9, hiz: 1.35, odul: 1.3 },
-  soygun: { ad: 'Büyük Soygun', ikon: '💰', kale: 11, img: 'img/d-rakun.jpg', yazi: 'Hiçbir şey kaptırmazsan 2 anahtar', oner: 'kazmaci', liste: { rakun: 4, kostebek: 3, tilki: 2, mizrakci: 3 }, say: .8, odul: 1.2 },
-  dev: { ad: 'Devler Geçidi', ikon: '🐻', kale: 12, img: 'img/d-ayi.jpg', yazi: 'Az ama dev gibiler', oner: 'mizrakli', liste: { ayi: 1, kaplumbaga: 4, buldok: 3, kirpi: 2 }, say: .35, odul: 1.6 },
+  gok: { ad: 'Gökten Akın', ikon: '🦅', kale: 8, img: 'img/tur-gok.jpg', yazi: 'Hepsi uçuyor, kapıya bakmazlar', oner: 'avci', yedek: 'okcu', liste: { kuzgun: 4, yarasa: 3, kartal: 4 }, say: .95, odul: 1.3 },
+  sis: { ad: 'Sisli Akın', ikon: '🌫', kale: 8, img: 'img/tur-sis.jpg', yazi: 'Kuleler ve okçular yakını görür', oner: 'kilicli', liste: null, say: .8, menzil: .65, odul: 1.4 },
+  kusat: { ad: 'Büyük Kuşatma', ikon: '🪵', kale: 9, img: 'img/tur-kusat.jpg', yazi: 'Kapıya varmadan makineleri durdur', oner: 'kilicli', liste: { koc: 2, mancinik: 2, davulcu: 1, kilicli: 6, buldok: 1 }, say: .75, odul: 1.5 },
+  simsek: { ad: 'Şimşek Akını', ikon: '⚡', kale: 10, img: 'img/tur-simsek.jpg', yazi: 'Çok hızlılar, erken yerleş', oner: 'kalkanli', liste: { kopek: 6, tilki: 3, kuzgun: 1 }, say: .9, hiz: 1.35, odul: 1.3 },
+  soygun: { ad: 'Büyük Soygun', ikon: '💰', kale: 11, img: 'img/tur-soygun.jpg', yazi: 'Hiçbir şey kaptırmazsan 2 anahtar', oner: 'kazmaci', liste: { rakun: 4, kostebek: 3, tilki: 2, mizrakci: 3 }, say: .8, odul: 1.2 },
+  dev: { ad: 'Devler Geçidi', ikon: '🐻', kale: 12, img: 'img/tur-dev.jpg', yazi: 'Az ama dev gibiler', oner: 'mizrakli', liste: { ayi: 1, kaplumbaga: 4, buldok: 3, kirpi: 2 }, say: .35, odul: 1.6 },
 };
 const buyukPatron = (n, c) => RAID.dragonBoss(n, c) || RAID.wolfBoss(n, c) || RAID.kingBoss(n, c);
 export const turu = (n, c, diyar) => {
@@ -23,7 +23,7 @@ export const TurEko = {
     const c = this.w.castle, out = [];
     for (let i = 0; i < adet; i++) {
       const n = this.w.raid.n + i, t = turu(n, c, this.diyar), G = Object.entries(RAID.gangs).filter(([, g]) => c >= g.castle), oner = (k) => `${UNITS[k].ad} iyi gelir`;
-      if (t) out.push({ ad: `${TUR[t].ikon} ${TUR[t].ad}`, not: `${TUR[t].yazi} · ${oner(TUR[t].oner)}` });
+      if (t) out.push({ img: TUR[t].img, ad: `${TUR[t].ikon} ${TUR[t].ad}`, not: `${TUR[t].yazi} · ${oner(TUR[t].oner)}` });
       else if (buyukPatron(n, c)) { const k = RAID.dragonBoss(n, c) ? 'ejder' : RAID.wolfBoss(n, c) ? 'kurtkral' : 'kralbuldok'; out.push({ ad: `👑 ${ENEMY[k].ad}`, not: oner(RAID.counter[k]) }); }
       else if (G.length && n % 3 === 1) { const g = G[(n + Math.floor(n / 3)) % G.length][1]; out.push({ ad: `⚔ ${g.ad}`, not: oner(g.tip) }); }
       else if (n % 7 === 3) out.push({ ad: '🌙 Gece baskını', not: 'Karanlıkta yarasalar da gelir · ödül +%50' });
