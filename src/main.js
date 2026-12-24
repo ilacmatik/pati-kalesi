@@ -189,7 +189,7 @@ async function play2(kontrolEdildi) {
   else if (u && !u.tutorFull && !u.tutorSoruldu && (game.eco.w.lvl || 1) < 12) { Save.update((x) => { x.tutorSoruldu = true; }); setTimeout(() => ui.modal({ title: '🎓 Eğitim', img: 'img/portre-mutlu.jpg', text: 'Krallığı adım adım öğreten eğitimi başlatayım mı? Bildiğin adımları kendiliğinden atlar. İstediğin an "Geç" ile çıkabilir, Menü › Eğitim\'den devam edebilirsin.', btn: 'Başlat', btn2: 'Şimdi değil', onBtn: () => startTutor(u.name, true) }), 3000); }
   else if (away) showAway(away);
   else loginPopup();
-  setTimeout(() => vidHazirla(['dusman', 'ucan', 'kaptan', 'kopekler', 'zafer', 'kapi', 'vergi', 'polis']), 12000); setTimeout(bilgiGoster, 9000); setTimeout(oyunEviTanit, 1500); setTimeout(hamalTanit, 4000); setTimeout(yenilikGoster, 2500); setTimeout(projeTanit, 6000);
+  setTimeout(() => vidHazirla(['fareler', 'dusman', 'ucan', 'kaptan', 'kopekler', 'zafer', 'kapi', 'vergi', 'polis']), 12000); setTimeout(bilgiGoster, 9000); setTimeout(oyunEviTanit, 1500); setTimeout(hamalTanit, 4000); setTimeout(yenilikGoster, 2500); setTimeout(projeTanit, 6000);
 }
 // v146: Oyun Evi kurulana kadar her girişte bir kez arsasına götürüp kurdurur
 function oyunEviTanit(n = 0) {
@@ -235,7 +235,7 @@ function hamalTanit() {
   if (!$('modal').classList.contains('hidden') || document.body.classList.contains('panel-acik')) { setTimeout(hamalTanit, 5000); return; }
   if (!otoIzin()) { setTimeout(hamalTanit, 30000); return; }
   e.w.hamalTanit = true;
-  ui.modal({ title: '🎒 Hamal Kedi kapıda!', img: 'img/hamal.jpg', text: 'Pazar yolundan bir hamal geldi. Sen oyunda yokken binalar dolunca ürünleri toplayıp depoya taşır, üretim durmaz. Ama ucuz değil: 6 havuçlu kek, 4 balıklı börek, 4 peynir, biraz konserve ve yanına 2 muhafız asker ister. 6 saat çalışır.', btn: 'Göster', onBtn: () => panels.open('hamal') });
+  ui.modal({ title: '🎒 Hamal Kedi kapıda!', vid: 'hamal', tek: true, text: 'Pazar yolundan bir hamal geldi. Sen oyunda yokken binalar dolunca ürünleri toplayıp depoya taşır, üretim durmaz. Ama ucuz değil: 6 havuçlu kek, 4 balıklı börek, 4 peynir, biraz konserve ve yanına 2 muhafız asker ister. 6 saat çalışır.', btn: 'Göster', onBtn: () => panels.open('hamal') });
 }
 // günün ilk girişinde takvim açılır
 // oyuna girişte kendiliğinden açılan pencereler: ilk 1 dakikada en çok 2 tane, gerisi sonra

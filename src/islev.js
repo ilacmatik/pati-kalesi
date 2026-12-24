@@ -36,7 +36,7 @@ export const Islev = {
       r(); r(); const yemek = Object.keys(RES).filter((k) => B.firin?.craft?.[k] || B.suthane?.craft?.[k]).filter((k) => k !== 'sofra' && this.acikMi(k) && this.w.bld.some((b) => b.lv >= 1 && B[b.t].craft?.[k])), ham = ['odun', 'tas', 'havuc'].filter((k) => this.acikMi(k)); if (!ham.length) ham.push('odun');
       const tur = yemek.length ? Math.floor(r() * 4) : 0, y = yemek.length ? sec(yemek) : null, h = sec(ham), n = 2 + Math.floor(c / 3);
       const T = [
-        { ad: 'Gezgin tüccar', img: 'img/i-tuccar.jpg', soz: 'Yükümü hafifletmem lazım. Bana biraz malzeme ver, sana şehirden getirdiklerimi bırakayım.', ver: { [h]: 60 * c }, al: c >= 3 ? { demir: Math.round(8 * c * g / 2) } : { konserve: Math.round(120 * c * g) } },
+        { ad: 'Gezgin tüccar', img: 'img/i-tuccar.png', soz: 'Yükümü hafifletmem lazım. Bana biraz malzeme ver, sana şehirden getirdiklerimi bırakayım.', ver: { [h]: 60 * c }, al: c >= 3 ? { demir: Math.round(8 * c * g / 2) } : { konserve: Math.round(120 * c * g) } },
         { ad: 'Yorgun yolcu', img: 'img/m-nine.png', soz: 'Uzun yoldan geldim, sıcak bir yemek iyi olurdu.', ver: { [y]: n }, al: { konserve: Math.round(140 * c * g), h5: 1 } },
         { ad: 'Gezgin bilge', img: 'img/z-ozan.jpg', soz: 'Bir sofra karşılığında kahramanlarına eski bir savaş sırrı öğreteyim.', ver: { [y]: n + 1 }, al: { parca: 2 + Math.floor(l / 10), kristal: 2 + Math.floor(c / 3) } },
         { ad: 'Paralı asker', img: 'img/u-kilicli.jpg', soz: 'Kılıcım keskin, karnım aç. Doyur, sana hizmet edeyim.', ver: { [y]: n, konserve: 60 * c }, al: { h60: 1, konserve: 40 * c }, asker: 2 + Math.floor(l / 8) },

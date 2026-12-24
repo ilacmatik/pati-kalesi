@@ -120,13 +120,13 @@ export const Visitors = {
         btn2: 'İtiraz et 😼', onBtn2: () => { const p = Math.min(e.res.konserve, Math.round(e.taxAmount() * 1.5)); e.res.konserve -= p; e.yaz('konserve', p, 'Ceza'); this.sfx.play('lose'); this.ui.banner('İtiraz reddedildi!', `Gecikme cezasıyla ${p} konserve alındı`); this.hud(true); this.visitLeave(g); this.ui.save?.(); } });
     } else if (g.kind === 'posta') {
       const L = e.newLetter(Date.now()), list = Object.entries(L.items).map(([k, n]) => `${n} ${RES[k].ad.toLowerCase()}`).join(', ');
-      this.ui.modal({ title: 'Kraliyet mektubu!', img: VISITOR.posta.sahne, text: `Komşu krallığın sarayı acil sipariş veriyor: ${list}. 2 saatin var! Ödül: ${L.r.konserve} konserve, 2 altın anahtar, 4 kahraman parçası ve 1 saatlik hızlandırma. Sipariş panosunda en üstte durur.`,
+      this.ui.modal({ title: 'Kraliyet mektubu!', vid: 'posta', tek: true, text: `Komşu krallığın sarayı acil sipariş veriyor: ${list}. 2 saatin var! Ödül: ${L.r.konserve} konserve, 2 altın anahtar, 4 kahraman parçası ve 1 saatlik hızlandırma. Sipariş panosunda en üstte durur.`,
         btn: 'Kabul et', onBtn: () => { e.w.mektup = L; this.sfx.play('levelup'); this.ui.toast('Mektup kabul edildi', 'Sipariş panosunun en üstünde · 2 saat', VISITOR.posta.img, () => this.ui.panel?.('siparis')); this.visitLeave(g); this.ui.save?.(); },
         btn2: 'Şimdi olmaz', onBtn2: () => this.visitLeave(g) });
     } else if (g.kind === 'ozan') {
       const tip = 50 * Math.max(1, e.w.castle);
       this.sfx.play('happy');
-      this.ui.modal({ title: 'Gezgin Ozan Mırnav', img: VISITOR.ozan.sahne, text: `Ozan bağlamasını akort etti: "Krallığın şanına bir türkü çalayım mı?" Bahşiş verirsen türkü bütün krallığa yayılır: işçiler 10 dakika boyunca %25 daha hızlı çalışır!`,
+      this.ui.modal({ title: 'Gezgin Ozan Mırnav', vid: 'ozan', text: `Ozan bağlamasını akort etti: "Krallığın şanına bir türkü çalayım mı?" Bahşiş verirsen türkü bütün krallığa yayılır: işçiler 10 dakika boyunca %25 daha hızlı çalışır!`,
         btn: `Bahşiş ver (${tip} konserve)`, onBtn: () => { if (e.res.konserve < tip) { this.ui.toast('Konserve yetmiyor'); this.visitLeave(g); return; } e.res.konserve -= tip; e.yaz('konserve', tip, 'Ozana bahşiş'); (e.w.buffs ??= {}).ozan = Date.now() + 10 * 60e3; this.sfx.play('win'); this.ui.toast('Türkü başladı! 🎶', '10 dakika boyunca üretim +%25', VISITOR.ozan.img); this.hud(true); this.visitLeave(g); this.ui.save?.(); },
         btn2: 'Teşekkürler', onBtn2: () => this.visitLeave(g) });
     } else {
