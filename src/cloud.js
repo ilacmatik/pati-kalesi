@@ -126,3 +126,35 @@ export async function cloudPazarYaz(fn) {
     return { ok: true, sonuc };
   } catch (e) { console.warn('Pazar yazılamadı', e); return { ok: false }; }
 }
+
+// ---------------- v155: aile sohbeti (uye/{uid} ve sohbet/{oda}/mesaj) ----------------
+const izinMi = (e) => ((e?.code || '').includes('permission') ? 'izin' : 'Bağlantı sorunu');
+export async function cloudUyeler() {
+  const c = await cloud(); if (!c?.auth.currentUser) return { error: 'Çevrimdışı' };
+  try { const q = await c.fs.getDocs(c.fs.query(c.fs.collection(c.db, 'uye'), c.fs.limit(30))); return { list: q.docs.map((d) => ({ uid: d.id, ad: String(d.data().ad || 'Kedi') })), me: c.auth.currentUser.uid }; }
+  catch (e) { return { error: izinMi(e) }; }
+}
+// ad boşsa üye listeden çıkar (kural: sadece yönetici)
+export async function cloudUyeYaz(uid, ad) {
+  const c = await cloud(); if (!c?.auth.currentUser) return false; const ref = c.fs.doc(c.db, 'uye', uid);
+  try { if (ad) await c.fs.setDoc(ref, { ad }); else await c.fs.deleteDoc(ref); return true; } catch (e) { console.warn('Üye yazılamadı', e); return false; }
+}
+// odayı anlık dinler; dönen işlev dinlemeyi bırakır
+export function cloudSohbetDinle(oda, n, geldi, hata) {
+  let bitti = false, birak = null;
+  cloud().then((c) => {
+    if (bitti || !c?.auth.currentUser) return;
+    const q = c.fs.query(c.fs.collection(c.db, 'sohbet', oda, 'mesaj'), c.fs.orderBy('at', 'desc'), c.fs.limit(n));
+    birak = c.fs.onSnapshot(q, { includeMetadataChanges: true }, (s) => geldi(s.docs.map((d) => { const v = d.data({ serverTimestamps: 'estimate' }); return { ...v, id: d.id, at: v.at?.toMillis?.() || Date.now(), gidiyor: d.metadata.hasPendingWrites }; }).reverse(), s.metadata.fromCache), (e) => { if (!bitti) hata(izinMi(e)); });
+  });
+  return () => { bitti = true; birak?.(); };
+}
+export async function cloudSohbetYaz(oda, v) {
+  const c = await cloud(); const me = c?.auth.currentUser; if (!me) return { ok: false, why: 'Çevrimdışı' };
+  try { await c.fs.addDoc(c.fs.collection(c.db, 'sohbet', oda, 'mesaj'), { ...v, uid: me.uid, at: c.fs.serverTimestamp() }); return { ok: true }; }
+  catch (e) { console.warn('Mesaj gitmedi', e); return { ok: false, why: izinMi(e) }; }
+}
+export async function cloudSohbetSil(oda, id) {
+  const c = await cloud(); if (!c?.auth.currentUser) return false;
+  try { await c.fs.deleteDoc(c.fs.doc(c.db, 'sohbet', oda, 'mesaj', id)); return true; } catch { return false; }
+}

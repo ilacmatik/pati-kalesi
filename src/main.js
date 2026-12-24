@@ -13,6 +13,7 @@ import { fmtTime } from './economy.js?v=154';
 import { Sfx } from './audio.js?v=154';
 import { Save } from './save.js?v=154';
 import { startOnline } from './online.js?v=154';
+import { sohbetBaslat, sohbetAc, sohbetKapat, sohbetDur } from './sohbet.js?v=154';
 
 export const SURUM = 'v154'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
@@ -139,7 +140,7 @@ $('giris').onsubmit = async (e) => {
   if (err) { $('g-hata').textContent = err; return; }
   $('g-sifre').value = ''; showMenu();
 };
-$('btn-cikis').onclick = async () => { await Save.logout(); showMenu(); };
+$('btn-cikis').onclick = async () => { sohbetDur(); await Save.logout(); showMenu(); };
 
 // ---------------------------------------------------------------- oyun başlatma
 // oynama süresi: ekran açıkken ve oyun ekranındayken 5 sn'de bir sayılır
@@ -182,7 +183,7 @@ async function play2(kontrolEdildi) {
   saveWorld();
   $('menu').classList.add('hidden'); $('hud').classList.remove('hidden'); $('joy').classList.remove('hidden'); $('vinyet').classList.remove('hidden');
   game.start(); if (menudeCakisma) setTimeout(() => { if (menudeCakisma) Save.onCakisma(menudeCakisma); }, 1200);
-  startOnline(game, Save);
+  startOnline(game, Save); sohbetBaslat(game);
   history.pushState({ oyun: 1 }, '');
   clearInterval(saveTimer); saveTimer = setInterval(() => { if (!game.paused) saveWorld(); }, 15000);
   if (u && (!u.tutorialDone || fresh)) startTutor(u.name);
@@ -347,6 +348,7 @@ async function boot() {
     b.classList.toggle('hidden', (e.w.castle || 1) < 2 && !sur.length && !biten); }, 1000);
   $('z-in').onclick = () => game.setZoom(game.zoom / 1.25);
   $('z-out').onclick = () => game.setZoom(game.zoom * 1.25);
+  $('btn-sohbet').onclick = () => { sfx.play('pop'); sohbetAc(); };
   $('btn-aile').onclick = () => panels.open('aile');
   // v124: emir verince küçülüp yetenek düğmelerinin yanına iner; küçük düğmeye basınca solda yeniden açılır
   $('komut').onclick = (ev) => { const el = $('komut'); if (el.classList.contains('kucuk')) { el.classList.remove('kucuk'); sfx.play('pop'); return; }
@@ -413,7 +415,7 @@ $('d-kaydet').onclick = async () => {
 };
 // telefonun geri tuşu: oyundan çıkmak yerine menüyü açar
 addEventListener('popstate', () => {
-  if (game && !$('hud').classList.contains('hidden')) { history.pushState({ oyun: 1 }, ''); menuOpen ? closePause() : openPause(); }
+  if (game && !$('hud').classList.contains('hidden')) { history.pushState({ oyun: 1 }, ''); if (sohbetKapat()) return; menuOpen ? closePause() : openPause(); }
 });
 addEventListener('pointerdown', () => sfx.unlock(), { once: true });
 document.addEventListener('visibilitychange', () => {

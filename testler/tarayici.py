@@ -17,6 +17,10 @@ export async function cloudSave(uid,data,benim){ await bek(); const v=oku(); if(
 export async function cloudPeek(){ await bek(); return oku()}
 export async function cloudInbox(){return JSON.parse(localStorage.getItem('mock_kutu')||'[]')} export async function cloudInboxSil(ids){ if(localStorage.getItem('mock_silme')==='bozuk') return; const L=JSON.parse(localStorage.getItem('mock_kutu')||'[]').filter(g=>!ids.includes(g._id)); localStorage.setItem('mock_kutu',JSON.stringify(L)); }
 export async function cloudLogout(){} export async function cloudProfile(){return true} export async function cloudBoard(){return {error:'x'}} export async function cloudGift(){return true} export async function cloudBoss(){return {error:'x'}} export async function cloudBossHit(){} export async function cloudPazar(){return {error:'x'}} export async function cloudPazarYaz(){return {ok:false}}
+const SB=window.__sb={d:{},M:{},uye:[{uid:'u1',ad:'Test'},{uid:'u2',ad:'Özge'},{uid:'u3',ad:'Anne'}],hata:'',yay(o){for(const f of this.d[o]||[])f([...(this.M[o]||[])],false)},ekle(o,v){(this.M[o]??=[]).push({id:'m'+Math.random().toString(36).slice(2),at:Date.now(),gidiyor:false,...v});this.yay(o)}};
+export async function cloudUyeler(){return SB.hata?{error:SB.hata}:{list:SB.uye,me:'u1'}} export async function cloudUyeYaz(u,ad){SB.uye=SB.uye.filter(x=>x.uid!==u);if(ad)SB.uye.push({uid:u,ad});return true}
+export function cloudSohbetDinle(o,n,f){(SB.d[o]??=[]).push(f);setTimeout(()=>f([...(SB.M[o]||[])],false),30);return()=>{SB.d[o]=SB.d[o].filter(x=>x!==f)}}
+export async function cloudSohbetYaz(o,v){SB.ekle(o,{...v,uid:'u1'});return {ok:true}} export async function cloudSohbetSil(o,id){SB.M[o]=SB.M[o].filter(m=>m.id!==id);SB.yay(o);return true}
 '''
 
 with sync_playwright() as p:
@@ -67,6 +71,13 @@ with sync_playwright() as p:
   ok(not bozuk,f'{len(KINDS)} panel ve {len(gor)} bina ekranı '+' | '.join(bozuk)); e("__panels.close()"); e(ONAR)
   g=lambda:e("__pk.renderer.info.memory.geometries"); say="for(const r of [...__pk.bm.values()]) __pk.dropRec(r); __pk.bm.clear(); __pk.syncKingdom(true);"
   e("(()=>{for(let i=0;i<3;i++){"+say+"}})()"); pg.wait_for_timeout(1200); a=g(); e("(()=>{for(let i=0;i<8;i++){"+say+"}})()"); pg.wait_for_timeout(1200); c=g(); ok(c<=a+40,f'bellek birikmiyor {a} > {c}')
+  # --- v155 aile sohbeti: gelen mesaj, okunmamış sayısı, yazma, özel oda, silme, yazı güvenli
+  pg.wait_for_function("window.__sb&&__sb.d.aile?.length",timeout=15000); pg.wait_for_timeout(200)
+  e("__pk.raid.state='calm';__sb.ekle('aile',{uid:'u2',m:'<img src=x onerror=window.__kotu=1> selam'});__sb.ekle('u1_u3',{uid:'u3',m:'özel'})"); sn=e("document.querySelector('#sohbet-n').textContent"); e("document.querySelector('#btn-sohbet').click()"); pg.wait_for_timeout(300)
+  o1=e("[document.querySelectorAll('.sb-m').length,document.querySelector('.sb-bal').textContent.includes('onerror'),!window.__kotu,document.querySelector('#sb-oda i')?.textContent]")
+  pg.fill('#sb-yazi','Merhaba aile'); pg.wait_for_timeout(700); o1.append(e("document.querySelector('#sb-yazi').value")); pg.press('#sb-yazi','Enter'); pg.wait_for_timeout(200); o1+=[e("__sb.M.aile.at(-1).m"),e("document.querySelector('#sb-yazi').value")]
+  e("document.querySelector('.sb-m.ben [data-sb=sec]').click();document.querySelector('[data-sb=sil]').click()"); pg.wait_for_timeout(100); e("document.querySelector('[data-arg=u1_u3]').click()"); pg.wait_for_timeout(100); o1+=[e("__sb.M.aile.length"),e("document.querySelector('.sb-bal').textContent")]; e("document.querySelector('[data-sb=kapat]').click()"); o1.append(e("document.querySelector('#sohbet-n').classList.contains('hidden')"))
+  ok(sn=='2' and o1==[1,True,True,'1','Merhaba aile','Merhaba aile','',1,'özel',True],f'aile sohbeti çalışıyor {sn} {o1}')
   # --- hediye: silme yarıda kalırsa ikinci kez verilmez
   n0=e("__pk.eco.res.konserve=1000"); e("(()=>{localStorage.setItem('mock_silme','bozuk');localStorage.setItem('mock_kutu',JSON.stringify([{_id:'a1',ad:'Abi',ozel:{id:'t1',baslik:'Hediye',r:{sofra:10}}}]))})()")
   sofra="__pk.eco.res.sofra+(__pk.eco.w.emanet?.sofra||0)"; e("__pk.eco.res.sofra=0;__pk.eco.w.emanet={}"); e("__pk.ui.save()"); L=[]

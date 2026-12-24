@@ -4,8 +4,12 @@ rules_version = '2';
 // - profil/{uid}: sıralama özeti, giriş yapan herkes okur, sadece sahibi yazar
 // - hediye/{uid}/kutu/{id}: herkes başkasına hediye/yardım bırakabilir, sadece alıcı okur/siler
 // - aile/{id}: aile canavarı, giriş yapan herkes okur ve vurur
+// - uye/{uid}: sohbeti görebilen aile üyeleri, listeyi sadece yönetici değiştirir
+// - sohbet/{oda}/mesaj/{id}: 'aile' odasını üyeler görür; özel odayı (uid1_uid2) sadece o iki kişi görür
 service cloud.firestore {
   match /databases/{database}/documents {
+    function yonetici() { return request.auth != null && request.auth.uid == 'YONETICI_UID'; }
+    function ailede() { return request.auth != null && (yonetici() || exists(/databases/$(database)/documents/uye/$(request.auth.uid))); }
     match /oyuncular/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
@@ -19,6 +23,20 @@ service cloud.firestore {
     }
     match /aile/{id} {
       allow read, write: if request.auth != null;
+    }
+    match /uye/{uid} {
+      allow read: if ailede();
+      allow write: if yonetici();
+    }
+    match /sohbet/{oda}/mesaj/{id} {
+      function odada() { return ailede() && (oda == 'aile' || request.auth.uid in oda.split('_')); }
+      function duzgun(d) {
+        return d.keys().hasOnly(['uid', 'at', 'm', 'c', 'e']) && d.uid == request.auth.uid && d.at == request.time
+          && (!('m' in d) || (d.m is string && d.m.size() <= 400)) && (!('c' in d) || (d.c is string && d.c.size() <= 20)) && (!('e' in d) || (d.e is map && d.e.size() <= 6));
+      }
+      allow read: if odada();
+      allow create: if odada() && duzgun(request.resource.data);
+      allow delete: if odada() && resource.data.uid == request.auth.uid;
     }
   }
 }

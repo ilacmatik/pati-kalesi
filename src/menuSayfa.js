@@ -11,7 +11,7 @@ const SEKME = {
   savas: ['Savaş', 'ordu', [['sefer', 'img/savas-carpisma.jpg', 'Birlik kur, kamplara saldır'], ['kule', 'img/sahne-kule.jpg', 'Kat kat yüksel, her gün 5 hak']], ['karakter:', 'av:', 'plan', 'terhis']],
   krallik: ['Krallık', 'kale', [['koy', 'img/z-posta-sahne.jpg', 'İşçiler, üretim ve moral burada']], ['proje', 'eser', 'hazine', 'canta', 'hamal', 'kervan', 'ustalik', 'ziyafet', 'sus', 'kostum']],
   eglence: ['Eğlence', 'hikaye', [['oyunlar', 'img/mo/kapak-yumak.webp', 'Balık tut, yumak patlat, aşçı ol'], ['hikaye', '', 'Kralın kayıp yumağını bul']], ['harita', 'basarim', 'kgunluk', 'krallik']],
-  aile: ['Aile', 'siralama', [['aile', 'img/sahne-krallik.jpg', 'Yardımlaş, aile canavarını yen']], ['siralama:genel', 'siralama:kale', 'siralama:ordu', 'siralama:kahraman', 'siralama:duello']],
+  aile: ['Aile', 'siralama', [['aile', 'img/sahne-krallik.jpg', 'Yardımlaş, aile canavarını yen'], ['sohbet', 'img/z-ozan-sahne.jpg', 'Ailene yaz, çıkartma ve hediye gönder']], ['siralama:genel', 'siralama:kale', 'siralama:ordu', 'siralama:kahraman', 'siralama:duello']],
 };
 const IKON = { gunluk: 'gunluk', sefer: 'ordu', 'karakter:': 'kahraman', plan: 'savunma', 'av:': 'av', terhis: 'terhis', koy: 'isci', ustalik: 'ustalik', sus: 'sus', kostum: 'dolap', hikaye: 'hikaye', kgunluk: 'defter', kilavuz: 'kilavuz', yenilik: 'yenilik', ayarlar: 'ayarlar', 'siralama:genel': 'siralama', 'siralama:kale': 'kale', 'siralama:ordu': 'ordu', 'siralama:kahraman': 'kahraman', 'siralama:duello': 'duello' };
 

@@ -29,7 +29,8 @@ const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
 const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', demir: 'madenci', kmaden: 'madenci', tugla: 'madenci', cam: 'madenci', kuyumcu: 'madenci', tarla: 'ciftci', bag: 'ciftci', cay: 'ciftci', meyve: 'ciftci', degirmen: 'ciftci', kumes: 'ciftci', arici: 'ciftci', balikci: 'balikci', ahir: 'sutcu', suthane: 'sutcu', kule: 'yumakci' };
-export const YENILIK = { id: 'v154', list: [
+export const YENILIK = { id: 'v155', list: [
+  ['💬', 'Aile sohbeti', 'Ailenle oyun içinde yazış, kedi çıkartması gönder, inşaatına yardım iste. Ortak oda ve kişiye özel odalar var.', 'yer:sohbet'],
   ['🎬', 'Savaş uyarıları canlandı', 'Saldırı kartı artık kısa bir sahneyle geliyor: kim geliyor, kaç kişi, hangi asker iyi gelir. Uçan düşmanda kimin vurabileceği resimlerle görünür.', ''],
   ['🏛', 'Büyük Eserler', '10. kaleden sonra biriken ürün ve konservenle beş dev eser yap. Her biri krallığının bir kuralını değiştirir.', 'yer:eser'],
   ['📅', 'Her günün bir konusu var', 'İnşaat, kahraman, ticaret, savaş, hasat, mutfak ve oyun günü. Beş gün damgası büyük sandığı açar.', 'yer:gunluk'],
@@ -214,6 +215,8 @@ function patch(a, b) {
   while (an.length > bn.length) a.removeChild(a.lastChild);
 }
 
+import { sohbetAc, sohbetKart, sohbetYeni } from './sohbet.js?v=154';
+import { cloudUyeler, cloudUyeYaz } from './cloud.js?v=154';
 export class Panels {
   constructor(game, sfx) {
     this.g = game; this.sfx = sfx; this.cur = null;
@@ -237,7 +240,7 @@ export class Panels {
     setInterval(() => { if (this.cur && !this._typing && !this.el.classList.contains('hidden')) this.render(); }, 500);
   }
   get eco() { return this.g.eco; }
-  open(kind, arg, back) { this.tkSira = null; if (kind === 'aile') this._aile = null; if (kind === 'siralama' && arg) this.siraTab = arg; if (kind === 'duello') this._duelSonuc = null; if (!back) { if (this.cur && this.cur.kind !== kind) (this.stack ??= []).push(this.cur); else if (!this.cur) this.stack = []; } if (kind === 'siralama' && !back) this._board = null; if (kind === 'insa') { this.insaTab = arg === 'yuksel' ? 'yuksel' : 'yeni'; this.insaKat = arg && arg !== 'yuksel' ? katOf(arg) || null : null; } this.cur = { kind, arg }; document.body.classList.add('panel-acik'); this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.body.scrollTop = 0; this.render(); this.sfx.play('pop');
+  open(kind, arg, back) { if (kind === 'sohbet') return sohbetAc(arg); if (kind === 'apazar') this._apz = null; this.tkSira = null; if (kind === 'aile') this._aile = null; if (kind === 'siralama' && arg) this.siraTab = arg; if (kind === 'duello') this._duelSonuc = null; if (!back) { if (this.cur && this.cur.kind !== kind) (this.stack ??= []).push(this.cur); else if (!this.cur) this.stack = []; } if (kind === 'siralama' && !back) this._board = null; if (kind === 'insa') { this.insaTab = arg === 'yuksel' ? 'yuksel' : 'yeni'; this.insaKat = arg && arg !== 'yuksel' ? katOf(arg) || null : null; } this.cur = { kind, arg }; document.body.classList.add('panel-acik'); this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.body.scrollTop = 0; this.render(); this.sfx.play('pop');
     if (kind === 'insa' && arg) setTimeout(() => document.getElementById('ins-' + arg)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 280); }
   back() { const p = this.stack?.pop(); if (p) this.open(p.kind, p.arg, true); else this.close(); }
   close() { this.cur = null; this.stack = []; document.body.classList.remove('panel-acik'); this.el.classList.add('hidden'); }
@@ -855,14 +858,24 @@ export class Panels {
     const top = L.reduce((s, p) => s + (p.oyun?.hafta || 0), 0), online = L.filter((p) => son(p)[1] === 'on').length;
     const gunAd = Array.from({ length: 7 }, (_, i) => new Date(now - (6 - i) * 864e5).toLocaleDateString('tr-TR', { weekday: 'short' }).slice(0, 2));
     let h = `<div class="sz-bar ince"><span>👥 ${L.length} oyuncu · 🟢 ${online} şu an oyunda · Ailenin bu haftası: <b>${dk(top)}</b></span></div>
-      <button class="btn kucuk2 ikincil" data-act="admin-yenile" style="margin:4px 0 8px">🔄 Yenile</button><div class="adm-liste">`;
+      <button class="btn kucuk2 ikincil" data-act="admin-yenile" style="margin:4px 0 8px">🔄 Yenile</button>${this.admSohbet(A)}<div class="adm-liste">`;
     for (const p of L) { const O = p.oyun || {}, [s, cls] = son(p), mx = Math.max(30, ...(O.g7 || [0]));
       h += `<div class="adm ${cls}"><div class="adm-ust"><b>${p.ad || '?'}</b><small>${s}</small></div>
         <div class="adm-cip"><span>Bugün <b>${dk(O.bugun || 0)}</b></span><span>7 gün <b>${dk(O.hafta || 0)}</b></span><span>Toplam <b>${dk(O.top || 0)}</b></span><span>Giriş <b>${O.giris || 0}</b></span></div>
         ${O.g7 ? `<div class="adm-graf">${O.g7.map((m, i) => `<div title="${m} dk"><i style="height:${Math.round(m / mx * 100)}%"></i><small>${gunAd[i]}</small></div>`).join('')}</div>` : '<small class="adm-yok">Süre bilgisi yok (eski sürümde oynuyor)</small>'}
-        <small class="adm-alt">🏰 ${p.kaleAd || ''} · Sv ${p.lvl || 1} · ⚔ ${(p.guc || 0).toLocaleString('tr-TR')} · 📱 ${p.cihazTur || '?'} · sürüm ${p.surum || '?'}${p.surum && p.surum !== window.PK_SURUM ? ' ⚠' : ''}</small>${p.uid === A.me ? '' : this.eco.w.abiHediye?.[p.uid] ? '<small class="adm-alt">🎁 Kral Sofrası hediyesi gönderildi ✓</small>' : (parseInt(String(p.surum || '').replace(/\D/g, ''), 10) || 0) < 143 ? '<small class="adm-alt">🎁 Hediye için önce oyununu bir kez açıp güncellemeli</small>' : `<button class="btn kucuk2" data-act="abi-hediye" data-arg="${p.uid}">🎁 Abisinden 10 Kral Sofrası gönder</button>`}</div>`; }
+        <small class="adm-alt">🏰 ${p.kaleAd || ''} · Sv ${p.lvl || 1} · ⚔ ${(p.guc || 0).toLocaleString('tr-TR')} · 📱 ${p.cihazTur || '?'} · sürüm ${p.surum || '?'}${p.surum && p.surum !== window.PK_SURUM ? ' ⚠' : ''}</small>${p.uid === A.me ? '' : this.eco.w.abiHediye?.[p.uid] ? '<small class="adm-alt">🎁 Kral Sofrası hediyesi gönderildi ✓</small>' : (parseInt(String(p.surum || '').replace(/\D/g, ''), 10) || 0) < 143 ? '<small class="adm-alt">🎁 Hediye için önce oyununu bir kez açıp güncellemeli</small>' : `<button class="btn kucuk2" data-act="abi-hediye" data-arg="${p.uid}">🎁 Abisinden 10 Kral Sofrası gönder</button>`}${this.uyeDugme(p, A)}</div>`; }
     return ['📊 Yönetici paneli', h + '</div><small class="adm-not">Süre yalnızca oyun ekranı açıkken sayılır. Bilgiler en geç 1,5 dakikada bir güncellenir. Süre sayımı v97 ile başladı.</small>'];
   }
+  // v155: sohbet kurulumu: kural metni yöneticinin kimliğiyle hazırlanır, üyeler buradan seçilir
+  admSohbet(A) {
+    const U = this._uye; if (!U) { this._uye = { loading: true }; const oku = () => cloudUyeler().then((r) => { this._uye = r; if (this.cur?.kind === 'admin') this.render(); return r; });
+      fetch('firestore.rules', { cache: 'no-store' }).then((r) => r.text()).then((t) => { if (t.includes('YONETICI_UID')) this._kural = t.replace('YONETICI_UID', A.me); }).catch(() => {});
+      oku().then((r) => { const ben = A.list.find((p) => p.uid === A.me); if (r.list && ben && !r.list.some((u) => u.uid === A.me)) cloudUyeYaz(A.me, ben.ad).then(oku); }); return ''; }
+    if (U.loading) return ''; if (U.list) return `<div class="adm-kural"><b>💬 Aile sohbeti açık</b><small>${U.list.length} üye var. Aşağıda oyuncunun yanındaki düğmeyle aileye ekle ya da çıkar.</small></div>`;
+    if (U.error !== 'izin') return `<div class="adm-kural"><b>💬 Aile sohbeti</b><small>${U.error}</small></div>`;
+    return `<div class="adm-kural"><b>💬 Aile sohbetini aç</b><ol><li>Aşağıdaki düğmeyle kuralı kopyala.</li><li>Firebase konsolunda projeni aç, Firestore Database sayfasında Rules sekmesine gir.</li><li>Oradaki yazının hepsini sil, kopyaladığını yapıştır, Publish'e bas.</li><li>Buraya dönüp Yenile'ye bas, sonra aileyi ekle.</li></ol><button class="btn" data-act="kural-kopya" ${this._kural ? '' : 'disabled'}>Kuralı kopyala</button></div>`;
+  }
+  uyeDugme(p, A) { const L = this._uye?.list; if (!L || p.uid === A.me) return ''; const v = L.some((u) => u.uid === p.uid); return `<button class="btn kucuk2 ${v ? 'ikincil' : ''}" data-act="uye" data-arg="${p.uid}">${v ? '💬 Sohbetten çıkar' : '💬 Aile sohbetine ekle'}</button>`; }
   vTerhis() {
     const e = this.eco, f = e.orduFazlasi(), ks = Object.keys(UNITS).filter((k) => (e.army[k] || 0) > 0);
     let h = `<p class="desc">Fazla askerleri terhis et: evlerine dönerler, <b>eğitim masraflarının yarısı</b> geri gelir. Sınırı aşan her asker saatlik maaş istiyor.</p>
@@ -1272,6 +1285,7 @@ export class Panels {
       ['hamal', 'img/i-hamal.png', 'Hamal Kedi', e.hamalAktif() ? `🎒 Çalışıyor · ${fmtTime((e.w.hamal.until - Date.now()) / 1000)}` : e.w.castle < HAMAL.castle ? `🔒 Kale ${HAMAL.castle}` : 'Sen yokken toplar', !e.hamalAktif() && e.hamalKosul().ok, 0, e.w.castle < HAMAL.castle],
       ['canta', 'img/i-depo.png', 'Çanta', 'Kaynak ve eşyalar', false],
       ['koy', 'img/i-isci.png', 'Köy durumu', e.moral.tok < 40 ? '😿 Kediler aç' : `${e.used}/${e.pop} kedi çalışıyor`, e.moral.tok < 40],
+      ['sohbet', 'img/i-aile.png', 'Aile sohbeti', sohbetYeni() ? `${sohbetYeni()} yeni mesaj` : 'Sohbete gir', sohbetYeni() > 0, sohbetYeni() || ''],
       ['aile', 'img/i-aile.png', 'Aile ittifakı', 'Aileni ziyaret et', false],
       ['ziyafet', 'img/i-ziyafet.png', 'Ziyafet', Object.keys(FEASTS).some((id) => e.buff(id, now)) ? '🎉 Kediler coşkulu!' : e.w.castle >= 4 ? 'Üretimi coştur' : 'Kale 4. seviyede açılır', false, undefined, e.w.castle < 4],
       ['kule', 'img/i-kule.png', 'Sonsuz Kule', `Rekor: ${e.tower.best}. kat · ${e.towerTries(now)} hak`, e.towerTries(now) > 0 && e.armyCount(e.army) > 0, e.towerTries(now) || undefined],
@@ -1382,7 +1396,7 @@ export class Panels {
     const max = b?.max || 60000 * Math.pow(1.3, (A.boss.boss?.kills || 0) + (A.boss.boss && A.boss.boss.hp <= 0 ? 1 : 0)), hp = b ? b.hp : max, dead = b && b.hp <= 0;
     const cd = Math.max(0, (e.w.aileVur || 0) + BOSS_CD - now), hits = Object.entries(b?.hits || {}).sort((x, y) => y[1] - x[1]);
     const uy = A.board.list || [], top = uy.reduce((a, p) => a + (p.guc || 0), 0);
-    let h = `<div class="aile-bayrak"><div class="ab-arma">🏰</div><div><b>Pati Ailesi</b><small>👥 ${uy.length} üye · ⚔ ${top.toLocaleString('tr-TR')} toplam güç</small></div></div><div class="aile-git"><button class="btn ${ittifakAktif() ? '' : 'ikincil'}" data-act="ac-menu" data-arg="ittifak">⚔ İttifak savaşı${ittifakAktif() ? ' · AÇIK' : ''}</button><button class="btn ikincil" data-act="ac-menu" data-arg="apazar">🏪 Aile pazarı</button></div><div class="sec aile-canavar ${dead ? 'olu' : ''}"><img src="img/z-aile-canavar.jpg" alt=""><div><b>👹 Haftanın aile canavarı</b>
+    let h = `<div class="aile-bayrak"><div class="ab-arma">🏰</div><div><b>Pati Ailesi</b><small>👥 ${uy.length} üye · ⚔ ${top.toLocaleString('tr-TR')} toplam güç</small></div></div><div class="aile-git"><button class="btn" data-act="ac-menu" data-arg="sohbet">💬 Sohbet${sohbetYeni() ? ` · ${sohbetYeni()} yeni` : ''}</button><button class="btn ${ittifakAktif() ? '' : 'ikincil'}" data-act="ac-menu" data-arg="ittifak">⚔ İttifak savaşı${ittifakAktif() ? ' · AÇIK' : ''}</button><button class="btn ikincil" data-act="ac-menu" data-arg="apazar">🏪 Aile pazarı</button></div><div class="sec aile-canavar ${dead ? 'olu' : ''}"><img src="img/z-aile-canavar.jpg" alt=""><div><b>👹 Haftanın aile canavarı</b>
       <div class="pbar kirmizi"><i style="width:${Math.max(0, hp / max * 100)}%"></i></div><small>${dead ? 'Yenildi! Ödüller hazır 🎉' : `Can ${Math.max(0, hp).toLocaleString('tr-TR')} / ${Math.round(max).toLocaleString('tr-TR')}`} · her pazartesi yenisi gelir, her hafta biraz daha güçlü</small></div></div>`;
     if (dead) h += e.w.aileOdul === wk ? '<small class="iyi">✓ Bu haftanın ödülünü aldın</small>' : (b.hits?.[me] ? `<button class="btn buyuk" data-act="aile-odul">🎁 Ödülü al</button>` : '<small>Bu canavara vurmadığın için ödül yok. Gelecek hafta katıl!</small>');
     else h += cd ? `<button class="btn" disabled>⏳ Ordun dinleniyor: ${fmtTime(cd / 1000)}</button>` : `<button class="btn buyuk" data-act="aile-vur">⚔ Canavara saldır</button>`;
@@ -1594,7 +1608,9 @@ export class Panels {
     else if (a === 'canta-tab') { this.cantaTab = arg; this.body.scrollTop = 0; }
     else if (a === 'ses-ac') { this.sfx.toggle(); if (!this.sfx.muted) this.sfx.setVol(this.sfx.vol); }
     else if (a === 'kalite') { g.setQuality(arg); }
-    else if (a === 'admin-yenile') { this._admin = null; }
+    else if (a === 'admin-yenile') { this._admin = null; this._uye = null; }
+    else if (a === 'kural-kopya') { navigator.clipboard.writeText(this._kural).then(() => g.ui.toast('Kural kopyalandı', 'Şimdi Firebase Rules sayfasına yapıştır'), () => g.ui.modal({ title: 'Elle kopyala', html: `<textarea readonly style="width:100%;height:220px;font-size:12px">${this._kural.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</textarea>`, btn: 'Tamam' })); return; }
+    else if (a === 'uye') { const v = this._uye?.list?.some((u) => u.uid === arg), p = this._admin?.list?.find((x) => x.uid === arg); if (!p) return; cloudUyeYaz(arg, v ? null : String(p.ad || 'Kedi')).then((ok) => { g.ui.toast(ok ? `${p.ad} ${v ? 'sohbetten çıkarıldı' : 'sohbete eklendi'}` : 'Kaydedilemedi', ok && !v ? 'Oyunu yeniden açınca sohbet düğmesi çıkar' : ''); this._uye = null; if (this.cur?.kind === 'admin') this.render(); }); return; }
     else if (a === 'tavsiye') { const i = arg.indexOf(':'), k = arg.slice(0, i), v = arg.slice(i + 1); this.open(k, k === 'bina' ? +v : v); return; }
     else if (a === 'esya-sec') { this.esyaSec = arg; this.sfx.play('pop'); }
     else if (a === 'tahsil') { const r = e.tahsilEt(now); if (!r.ok) g.ui.toast(r.why); else { this.sfx.play('coin'); g.ui.toast(`💰 ${r.n} konserve vergi toplandı`, 'Kasa 6 saatte yeniden dolar', 'img/m3/vergid.webp'); g.hud(true); g.ui.save?.(); } }
@@ -1654,7 +1670,7 @@ export class Panels {
     else if (a === 'itt-vur') { hitIttifak().then((r) => { if (r.ok) { this.sfx.play('win'); g.ui.toast('⚔ Saldırdın!', `${r.dmg.toLocaleString('tr-TR')} hasar`, 'img/d-kurtkral.jpg'); } else g.ui.toast(r.why); this._itt = null; this.render(); }); return; }
     else if (a === 'itt-odul') { const r = claimIttifak(this._itt?.boss, this._itt?.me); if (r.ok) { this.sfx.play('win'); g.ui.toast(`🎁 İttifak ödülü (${r.sira}.)`, this.odulYazi(r.r), 'img/i-hediye.png'); } else g.ui.toast(r.why); }
     else if (a === 'apz-yenile') { this._apz = null; }
-    else if (a === 'apz-ekle') { const k = $('apz-k').value, n = +$('apz-n').value, f = +$('apz-f').value; this.apzK = k; pazarEkle(k, n, f).then((r) => { g.ui.toast(r.ok ? '🏪 İlan verildi' : r.why); this._apz = null; this.render(); }); return; }
+    else if (a === 'apz-ekle') { const k = $('apz-k').value, n = +$('apz-n').value, f = +$('apz-f').value; this.apzK = k; pazarEkle(k, n, f).then((r) => { g.ui.toast(r.ok ? '🏪 İlan verildi' : r.why); if (r.ok) sohbetKart({ tur: 'ilan', k, n: Math.floor(n), fiyat: Math.floor(f) }); this._apz = null; this.render(); }); return; }
     else if (a === 'apz-al') { pazarAl(arg).then((r) => { if (r.ok) { this.sfx.play('coin'); g.ui.toast('🏪 Satın aldın!', `${r.x.n} ${RES[r.x.k]?.ad}`, RES[r.x.k]?.img); } else g.ui.toast(r.why); this._apz = null; this.render(); }); return; }
     else if (a === 'apz-iptal') { pazarIptal(arg).then((r) => { g.ui.toast(r.ok ? 'İlan geri alındı, mal depoda' : r.why); this._apz = null; this.render(); }); return; }
     else if (a === 'bina-goster') { const b = e.byId(+arg); if (b) { this.close(); g.pointTo(b, false); } return; }
