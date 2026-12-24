@@ -157,7 +157,7 @@ export const Kingdom = {
     }
   },
   refreshGate() { const m = this.gateHpMax(), k = this.hp / Math.max(1, this.hpMax || m); this.hpMax = m; this.hp = Math.round(k * m); },
-  gateHpMax() { const L = this.eco.w.castle, base = LEVELS[Math.min(L, 3) - 1].hp; return Math.round(base * (1 + .18 * Math.max(0, L - 3)) * (1 + this.eco.tech('kapi') + this.eco.hero('pasa') * .5 + (this.eco.surBonus?.() || 0))); },
+  gateHpMax() { const L = this.eco.w.castle, base = LEVELS[Math.min(L, 3) - 1].hp; return Math.round(base * (1 + .18 * Math.max(0, L - 3)) * (1 + this.eco.tech('kapi') + this.eco.hero('pasa') * .5 + (this.eco.surBonus?.() || 0) + this.eco.bekciKapi())); },
   grow(obj, delay = 0, dur = .55) { (this.growers ??= []).push({ obj, t: -delay, dur }); },
   updateGrowers(dt) {
     if (!this.growers) return;

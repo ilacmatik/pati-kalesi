@@ -938,7 +938,7 @@ export class Game {
     for (const r of ['demir', 'kristal']) { const on = (e.res[r] || 0) > 0; $('c-' + r).classList.toggle('hidden', !on); if (on) { const t = kisa(Math.floor(e.res[r])); if ($('r-' + r).textContent !== t) $('r-' + r).textContent = t; } }
     for (const r of ['odun', 'tas']) { const el = $('r-' + r), v = Math.floor(e.res[r]), t = kisa(v); if (el.textContent !== t) el.textContent = t; el.parentElement.classList.toggle('full', v >= e.capOf(r)); }
     $('lvl').textContent = e.w.lvl; $('xp-bar').style.width = Math.min(100, e.w.xp / (50 + e.w.lvl * 40) * 100) + '%';
-    $('pop').textContent = `${e.used}/${e.pop}`;
+    $('pop').textContent = e.pop;
     const gv = kisa(e.towerMyPower(true)); if ($('guc').textContent !== gv) $('guc').textContent = gv;
     this.questHud();
     const dn = e.dailyClaimable(Date.now()), de = $('gunluk-n'); de.textContent = dn; de.classList.toggle('hidden', !dn);

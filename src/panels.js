@@ -29,7 +29,8 @@ const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
 const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', demir: 'madenci', kmaden: 'madenci', tugla: 'madenci', cam: 'madenci', kuyumcu: 'madenci', tarla: 'ciftci', bag: 'ciftci', cay: 'ciftci', meyve: 'ciftci', degirmen: 'ciftci', kumes: 'ciftci', arici: 'ciftci', balikci: 'balikci', ahir: 'sutcu', suthane: 'sutcu', kule: 'yumakci' };
-export const YENILIK = { id: 'v156', list: [
+export const YENILIK = { id: 'v157', list: [
+  ['👷', 'Boş kedi kalmadı: ekipler', 'Binalarda yer bulamayan kediler dört ekipte çalışır: inşaatı hızlandırır, kapıyı korur, eksik ürünü toplar, konserve kazanır. Kimin nereye gideceğini sen seç.', 'yer:koy'],
   ['⚠', 'Güçlü akınlar artık tehlikeli', 'Ara sıra gerçekten güçlü bir ordu gelir. Hazırlanmazsan kapı kırılır, değerli malların çalınır. Sıradaki saldırıyı püskürtürsen yarısını geri alırsın.', 'yer:plan'],
   ['🐫', 'Kervan yenilendi', 'Tek ekranda yükle, şehrin aradığı üründen fazla kazan. Kafileyi yolda gör, istersen kendiliğinden yeniden çıksın.', 'yer:kervan'],
   ['⚔', 'Kahraman gücü tek hesap', 'Kart, kahraman sayfası ve sıralama artık aynı sayıyı gösteriyor. Kahramana dokun, gücün nasıl çıktığını gör.', 'yer:karakter'],
@@ -221,6 +222,7 @@ function patch(a, b) {
   while (an.length > bn.length) a.removeChild(a.lastChild);
 }
 
+import { EKIP } from './ekip.js?v=156';
 import { CARSI_PANEL } from './aileCarsi.js?v=156';
 import { sohbetAc, sohbetYeni } from './sohbet.js?v=156';
 import { cloudUyeler, cloudUyeYaz } from './cloud.js?v=156';
@@ -502,7 +504,7 @@ export class Panels {
       <div class="cu-sayi"><span>👥 Bugün <b>${c.mus || 0}</b></span><span>💰 <b>${kisaS(Math.round(c.gunKazanc || 0))}</b></span><span>🛒 <b>${hiz.toFixed(1)}</b>/dk</span><span>😻 ${c.mutlu || 0} · 😿 ${c.mutsuz || 0}</span></div>
       ${gece ? `<div class="cu-gece">🏮 ${sv >= 8 ? '<b>Gece pazarı açık!</b> Fenerler yandı, müşteriler iki kat.' : 'Gece pazarı çarşı 8. seviyede açılır: akşam 20-23 arası çifte müşteri.'}</div>` : ''}</div>`;
     if (fk && RES[fk]) h += `<button class="sec gun-yildiz" data-act="kaynak" data-arg="${fk}"><img src="img/i-gunyildiz.png" alt=""><div><b>Günün yıldızı: ${RES[fk].ad}</b><small>Bugün çarşıda, takasta ve arabada <b>×1,6</b> fiyat. Rafa koy, yoksa üret ›</small></div><img src="${RES[fk].img}" alt=""></button>`;
-    { const es = c.esnaf || 0; h += `<div class="sec esnaf"><span>👷 Esnaf <b>${es}/${e.esnafMax}</b><small>Boştaki kedileri tezgâha koy: her esnaf müşteriyi %10 artırır (boşta ${Math.max(0, e.free)})</small></span><button class="btn kucuk2 ikincil" data-act="esnaf" data-arg="-1" ${es ? '' : 'disabled'}>−</button><button class="btn kucuk2" data-act="esnaf" data-arg="1" ${e.free > 0 && es < e.esnafMax ? '' : 'disabled'}>＋</button></div>`; }
+    { const es = c.esnaf || 0; h += `<div class="sec esnaf"><span>👷 Esnaf <b>${es}/${e.esnafMax}</b><small>Ekiplerden kedi al: her esnaf müşteriyi %10 artırır (${Math.max(0, e.free)} uygun)</small></span><button class="btn kucuk2 ikincil" data-act="esnaf" data-arg="-1" ${es ? '' : 'disabled'}>−</button><button class="btn kucuk2" data-act="esnaf" data-arg="1" ${e.free > 0 && es < e.esnafMax ? '' : 'disabled'}>＋</button></div>`; }
     // raflar
     const R = e.rafSayi, oto = c.oto !== false && sv >= 2;
     h += `<div class="cu-h"><b>Raflar (${c.raf.filter((r) => r?.n > 0).length}/${R})</b><small>${sv >= 2 ? (oto ? '🔄 Depodan kendiliğinden doluyor' : '✋ Elle dolduruyorsun') : 'Sv 2\'de raflar kendiliğinden dolar'}</small></div><div class="raflar">`;
@@ -567,7 +569,7 @@ export class Panels {
     }
     if (d.worker) {
       const slots = e.slotsOf(b);
-      h += `<div class="sec"><div class="row"><span><img class="ic isci-yuz" src="${ISCI_YUZ[b.t] ? `img/isci/${ISCI_YUZ[b.t]}.webp` : 'img/i-isci.png'}">İşçi <b>${b.w || 0}/${slots}</b> <small>(boşta ${Math.max(0, e.free)})</small></span>
+      h += `<div class="sec"><div class="row"><span><img class="ic isci-yuz" src="${ISCI_YUZ[b.t] ? `img/isci/${ISCI_YUZ[b.t]}.webp` : 'img/i-isci.png'}">İşçi <b>${b.w || 0}/${slots}</b> <small>(ekiplerde ${Math.max(0, e.free)})</small></span>
         <span><button class="btn kucuk" data-act="isci" data-arg="${id}:-1" ${b.w ? '' : 'disabled'}>−</button>
         <button class="btn kucuk" data-act="isci" data-arg="${id}:1" ${(b.w || 0) < slots && e.free > 0 ? '' : 'disabled'}>+</button></span></div>
         ${e.free <= 0 && (b.w || 0) < slots ? '<small class="why">Boşta işçi yok: Kedi Evi kur ya da yükselt.</small>' : ''}</div>`;
@@ -728,7 +730,7 @@ export class Panels {
         <div class="sec"><b>Hızlandırma kartları</b><div class="row">${Object.entries(SPEEDUP).map(([k, v]) => `<span class="cost"><img src="img/i-hizlan.png">${v.ad} ×${e.item(k)}</span>`).join('')}</div>
         <small>Haftalık sandıktan, seferlerden ve gezgin tüccardan çıkar. İnşaat, araştırma ve eğitimde kullanılır.</small></div>`;
     }
-    if (b.t === 'kedievi') h += `<div class="sec"><span>Bu evde <b>${LV.pop(b.lv)}</b> işçi yaşıyor · sonraki seviye ${LV.pop(b.lv + 1)}.</span><small>Krallıkta ${e.pop} kedi var, ${e.used} tanesi binalarda çalışıyor. ${e.free > 0 ? `Boştaki ${e.free} kedi ayak işi yapıp kira öder: dakikada ${(e.free * e.ayakIsi).toFixed(1)} konserve. Kedi evi yükseltmek bu kirayı artırır; üretim binalarını yükseltirsen boştakiler daha kârlı işlere geçer.` : 'Hiç boşta kedi yok: yeni binalar ve yükseltmeler için kedi evini büyüt.'}</small></div>`;
+    if (b.t === 'kedievi') h += `<div class="sec"><span>Bu evde <b>${LV.pop(b.lv)}</b> işçi yaşıyor · sonraki seviye ${LV.pop(b.lv + 1)}.</span><small>Krallıkta ${e.pop} kedi var, ${e.used} tanesi binalarda çalışıyor. ${e.free > 0 ? `${e.free} kedi de ekiplerde: inşaatı hızlandırır, kapıyı korur, ürün ve konserve getirir.` : 'Ekiplere kedi kalmadı: yeni işler için kedi evini büyüt.'}</small></div>`;
     if (b.t === 'yardimci') h += `<div class="sec"><span><b>${LV.helpers(b.lv)}</b> yardımcı kedi kılçık topluyor.</span></div>`;
     if (d.army) h += this.vEgitim(b);
     if (b.t === 'akademi') h += this.vArastirma();
@@ -989,7 +991,7 @@ export class Panels {
     L.sort((a, b) => !!b.bitti - !!a.bitti || a.u - b.u); const nb = L.filter((x) => x.bitti).length, im = Math.round(e.imece() * 100);
     return `<div class="sec takip"><b>🔨 İnşaat takibi</b>${L.length ? L.map((x) => `<div class="tkp ${x.bitti ? 'bitti' : ''}"><img src="${x.img}" alt=""><div><b>${x.ad}</b>${x.bitti ? `<button class="btn kucuk2" data-act="onayla" data-arg="${x.arg}">${x.tus}</button>` : `<div class="pbar"><i style="width:${Math.min(100, Math.max(0, (now - x.s) / Math.max(1, x.u - x.s) * 100))}%"></i></div><small>${fmtTime((x.u - now) / 1000)} kaldı</small>${x.hiz ? this.hizlan('bld', x.hiz) : ''}`}</div></div>`).join('') : '<small>Şu an süren inşaat yok.</small>'}
       ${nb > 1 ? `<button class="btn buyuk" data-act="onayla" data-arg="hepsi:">✅ Hepsini tamamla (${nb})</button>` : ''}
-      <small>Binalar yükselirken üretim durmaz.${im ? ` Boştaki kediler imeceyle inşaatı %${im} kısaltıyor.` : ''}</small>
+      <small>Binalar yükselirken üretim durmaz.${im ? ` Yapı ekibi inşaatı %${im} kısaltıyor.` : ''}</small>
       <button class="btn kucuk2 ikincil" data-act="oto-onay">Bitince kendiliğinden tamamla: ${e.otoOnay ? 'Açık' : 'Kapalı'}</button></div>`;
   }
   // v128: toplu yükseltme projeleri (kumbara)
@@ -1308,10 +1310,10 @@ export class Panels {
     let h = '';
     if (tab === 'isci') {
       const L = e.w.bld.filter((b) => B[b.t].worker && b.lv >= 1).sort((a, c) => (B[c.t].prod ? 1 : 0) - (B[a.t].prod ? 1 : 0));
-      h += `<div class="sec ozet3"><div><b class="iyi">${e.used}</b><small>👷 Çalışıyor</small></div><div><b>${e.free}</b><small>🧺 Ayak işinde</small></div><div><b>${e.pop}</b><small>🏠 Toplam</small></div></div>
-        <div class="oto-satir"><span>${e.w.manuelIsci ? '✋ Elle dağıtım' : '🔄 Otomatik dağıtım açık'}</span>${e.w.manuelIsci ? `<button class="btn kucuk2" data-act="isci-dagit">Otomatiğe al${e.free ? ` (${e.free} boşta)` : ''}</button>` : ''}</div>
-        ${e.free ? `<small>🧺 Binalarda yer kalmayınca kediler ayak işi yapar: <b>+${(e.free * e.ayakIsi).toFixed(1).replace('.0', '')} konserve/dk</b> (saatte ~${kisaS(Math.round(e.free * e.ayakIsi * 60))}). Binaları yükselttikçe yeni iş yerleri açılır.</small>` : ''}
-        <small>Her işçi üretimi hızlandırır: oduncu, taş ocağı, balıkçı, ahır ve madenlerde daha çok ürün; tarla, süthane ve fırında fazladan her işçi işi %30 kısaltır. Bina seviyesi arttıkça iş yeri de artar.</small>`;
+      const S = e.ekipSay();
+      h += `<div class="sec ozet3"><div><b>${e.used}</b><small>Binalarda</small></div><div><b>${Math.max(0, e.free)}</b><small>Ekiplerde</small></div><div><b class="iyi">${e.pop}</b><small>Hepsi çalışıyor</small></div></div>`;
+      if (e.free > 0) h += `<div class="sec ekipler"><b>Ekipler</b><small>Binalarda yer bulamayan kediler burada çalışır. Hangi iş önemliyse + ile oraya kedi kaydır.</small>${Object.entries(EKIP).map(([k, E]) => { const w = e.ekipAgir[k] || 0, n = S[k]; return `<div class="ekip ${n ? '' : 'bos'}"><img src="${E.img}" alt=""><div><b>${E.ad} <em>${n} kedi</em></b><small>${n ? E.yazi(e, n) : 'Kimse yok'}</small></div><div class="arti-eksi"><button class="btn kucuk" data-act="ekip" data-arg="${k}:-1" ${w ? '' : 'disabled'} aria-label="${E.ad} azalt">−</button><button class="btn kucuk" data-act="ekip" data-arg="${k}:1" ${w < 5 ? '' : 'disabled'} aria-label="${E.ad} artır">+</button></div></div>`; }).join('')}</div>`;
+      h += `<div class="oto-satir"><span>${e.w.manuelIsci ? '✋ Bina işçileri elle' : '🔄 Bina işçileri otomatik'}</span>${e.w.manuelIsci ? '<button class="btn kucuk2" data-act="isci-dagit">Otomatiğe al</button>' : ''}</div><small>Bina seviyesi arttıkça iş yeri açılır, ekipten kediler oraya geçer.</small>`;
       h += L.map((b) => { const d = B[b.t], s = e.slotsOf(b), w = b.w || 0, rate = d.prod && w ? `${(60 * w / e.every(b)).toFixed(1).replace('.', ',')}/dk` : d.prod ? 'durdu' : (w ? 'çalışıyor' : 'durdu');
         return `<div class="isci-row ${w ? '' : 'bos'}"><img src="${d.img}" alt=""><div><b>${d.ad}</b><small>Sv ${b.lv} · ${d.prod ? `<img class="mini" src="${RES[d.prod.res].img}">` : ''}${rate}</small><span class="kisiler">${'<i class="dolu">●</i>'.repeat(w)}${'<i>○</i>'.repeat(Math.max(0, s - w))}</span></div>
           <div class="arti-eksi"><button class="btn kucuk" data-act="isci" data-arg="${b.id}:-1" ${w ? '' : 'disabled'} aria-label="${d.ad} işçi azalt">−</button><b>${w}/${s}</b><button class="btn kucuk" data-act="isci" data-arg="${b.id}:1" ${w < s && e.free ? '' : 'disabled'} aria-label="${d.ad} işçi artır">+</button></div></div>`; }).join('');
@@ -1327,7 +1329,7 @@ export class Panels {
       const bar = (v, cls) => `<div class="pbar ${cls}"><i style="width:${Math.round(v)}%"></i></div>`;
       h += `<div class="sec"><b>🍖 Tokluk: ${Math.round(M.tok)}</b>${bar(M.tok, 'kirmizi')}<small>${M.tok < 30 ? '😿 Kediler aç! Üretim %12 yavaş. Tarlada havuç ve marul ek.' : M.tok < 60 ? '😐 Biraz aç: üretim %5 yavaş.' : '😺 Karınlar tok.'} Ziyafet verince tokluk hemen 100 olur.</small></div>
         <div class="sec"><b>😺 Mutluluk: ${Math.round(M.mut)}</b>${bar(M.mut, 'turuncu')}<div class="mut-liste">${parts.map(([t, v]) => `<span class="${v > 0 ? 'iyi' : v < 0 ? 'kotu' : ''}">${t} <b>${v > 0 ? '+' : ''}${v}</b></span>`).join('')}</div><small>Mutluluk yavaş yavaş bu hedefe doğru gider.</small></div>
-        <div class="sec ${bon >= 0 ? 'iyi-kutu' : 'uyari-kutu'}"><b>Üretime etkisi: ${bon >= 0 ? '+' : ''}%${bon}</b><small>Aç kediler yavaş, mutlu kediler hızlı çalışır. Ziyafet ver, boştaki kedilere iş bul, kale kapısını koru.</small>${e.w.castle >= 4 ? '<button class="btn kucuk2" data-act="ac-menu" data-arg="ziyafet">🍗 Ziyafete git</button>' : ''}</div>`;
+        <div class="sec ${bon >= 0 ? 'iyi-kutu' : 'uyari-kutu'}"><b>Üretime etkisi: ${bon >= 0 ? '+' : ''}%${bon}</b><small>Aç kediler yavaş, mutlu kediler hızlı çalışır. Ziyafet ver, kale kapısını koru.</small>${e.w.castle >= 4 ? '<button class="btn kucuk2" data-act="ac-menu" data-arg="ziyafet">🍗 Ziyafete git</button>' : ''}</div>`;
     }
     const Y = e.w.yavru || [];
     h += `<div class="sec yavru-sec"><b>🐱 Yavru kediler (${Y.length}/${Math.min(4, e.done('kedievi').length)})</b><small>Kedi evlerinde 4 saatte bir yavru doğar, 12 saatte büyür: kalıcı işçi ya da Kılıçlı Kedi olur. İsmine dokun, değiştir.</small>
@@ -1659,6 +1661,7 @@ export class Panels {
     else if (a === 'insa-tab') { this.insaTab = arg; this.body.scrollTop = 0; }
     else if (a === 'hamal-kirala') { const r = e.hamalKirala(now); if (r.ok) { this.sfx.play('win'); g.ui.toast('🎒 Hamal Kedi yola çıktı!', `${HAMAL.saat} saat boyunca sen yokken dolan binaları toplayacak`, 'img/i-hamal.png'); } else g.ui.toast(r.why); }
     else if (a === 'hazine-bagis') { const n = Math.floor(e.res.konserve * .25); e.res.konserve -= n; e.yaz('konserve', n, 'Hazineye bağış'); const up = e.hazineEkle(n); this.sfx.play(up ? 'win' : 'coin'); g.ui.toast('💰 Hazineye bağış', `${kisaS(n)} konserve${up ? ` · Hazine ${e.hzn.lv}. seviye!` : ''}`, 'img/i-hazine.png'); e.gunlukYaz('💰', `Hazineye ${kisaS(n)} konserve bağışladın`); }
+    else if (a === 'ekip') { const [k, d] = arg.split(':'); if (e.ekipAyar(k, +d)) { this.sfx.play('pop'); if (g.raid?.state !== 'raid') g.refreshGate?.(); g.ui.save?.(); } else g.ui.toast('En az bir ekip çalışmalı'); }
     else if (a === 'vergi') { e.w.vergi = arg; this.sfx.play('pop'); }
     else if (['menu-tab', 'kv-hepsi', 'sezon-hepsi'].includes(a)) this.menuEylem(a, arg);
     else if (a === 'kv-sec') this.kvSec = arg;

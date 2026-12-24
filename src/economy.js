@@ -20,6 +20,7 @@ import { EfsaneEko } from './efsane.js?v=156';
 import { Islev } from './islev.js?v=156';
 import { Arastirma, ON_LV } from './arastirma.js?v=156';
 import { Denge, kaleIhtiyac } from './denge.js?v=156';
+import { EkipEko } from './ekip.js?v=156';
 
 const STAR_NEED_1 = 10;
 // v143: kahraman ve aksesuarlar hep peynir istemesin: her seviyede sıradaki ürün
@@ -517,8 +518,8 @@ export class Economy {
     this.carsiTick(from, now, offline); this.eserTick(now);
     this.moraleTick?.(from, now);
     if (!this.w.manuelIsci && this.free > 0) this.autoAssign(); // boşta kedi kalmasın
-    // iş yeri kalmayan kediler ayak işi yapar (kira). v134: kale büyüdükçe ayak işi de değerlenir
-    if (this.free > 0) this.res.konserve += this.free * this.ayakIsi * (now - from) / 60000;
+    // binalarda yer bulamayan kediler ekiplerde çalışır (ekip.js)
+    this.ekipTick(now - from);
     this.w.last = now;
     if (offline && now - from > 60e3) {
       const prev = JSON.parse(before); const gained = {};
@@ -928,8 +929,8 @@ export class Economy {
     // v143: hırsız en değerli yığına gider ama bir seferde az taşır; kasadaki pay ve Kral Sofrası çalınmaz
     const free = (k) => Math.max(0, (this.res[k] || 0) - this.safe(k)), dg = (k) => RES[k].fiyat || RES[k].deger || 1;
     const k = calinacak(['odun', 'tas', 'demir', ...GOODS].filter((q) => q !== 'sofra' && q !== 'mucevher' && free(q) >= 1), this._sonCal); if (!k) return null; this._sonCal = k;
-    const ust = Math.max(1, Math.round(kat * (60 + 25 * this.w.castle) / dg(k)));
-    const got = Math.floor(Math.min(Math.max(dg(k) >= 20 ? 1 : 3, Math.ceil(free(k) * frac)), free(k), ust)); if (got < 1) return null; this.res[k] -= got; this.yaz(k, got, 'Hırsız çaldı');
+    const ust = Math.max(1, Math.round((1 - this.bekciCal()) * kat * (60 + 25 * this.w.castle) / dg(k)));
+    const got = Math.floor(Math.min(Math.max(dg(k) >= 20 ? 1 : 3, Math.ceil(free(k) * frac * (1 - this.bekciCal()))), free(k), ust)); if (got < 1) return null; this.res[k] -= got; this.yaz(k, got, 'Hırsız çaldı');
     return { k, n: got, deger: got * dg(k) };
   }
 }
@@ -960,3 +961,4 @@ Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(TurE
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(HaftaEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(NisanEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(DiyarEko));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(EkipEko));

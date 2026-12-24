@@ -70,7 +70,7 @@ export const Denge = {
   buyume(n, a, b) { return Math.pow(a, Math.min(n, 10)) * Math.pow(b, Math.max(0, n - 10)); },
 
   // ---------------- nüfus: boştaki kediler inşaata yardım eder, kalabalık krallık daha çok asker besler
-  imece() { return Math.min(.2, Math.floor(Math.max(0, this.free) / 10) * .02); },
+  imece() { return this.yapiAz(); },
   evFazla() { return this.pop > 20 && this.free > this.pop * .3; },
   nufusAsker() { return Math.floor(this.pop / 10); },
 

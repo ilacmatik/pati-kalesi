@@ -347,8 +347,8 @@ export const Extras = {
   },
   // mutluluğun nereden geldiği (sayfada tek tek gösterilir)
   mutParts(now, feast = Object.keys(FEASTS).some((id) => this.buff(id, now))) {
-    const M = this.moral, pop = this.pop || 1, idle = this.free / pop;
-    return [['Temel', 50], ['Ziyafet', feast ? 25 : 0], ['Ozan', this.buff('ozan', now) ? 10 : 0], ['Tokluk', M.tok > 70 ? 10 : M.tok < 30 ? -20 : 0], ['Herkesin işi var', idle > .2 ? 0 : 5], ['Kale kapısı', M.kirik && now - M.kirik < 3600e3 ? -15 : 0], ['Vergi', this.vergi?.().moral || 0], ['Süsler', this.susBonus?.('moral') || 0], ['Hamam', this.hamamMoral?.() || 0]];
+    const M = this.moral;
+    return [['Temel', 50], ['Ziyafet', feast ? 25 : 0], ['Ozan', this.buff('ozan', now) ? 10 : 0], ['Tokluk', M.tok > 70 ? 10 : M.tok < 30 ? -20 : 0], ['Herkesin işi var', 5], ['Kale kapısı', M.kirik && now - M.kirik < 3600e3 ? -15 : 0], ['Vergi', this.vergi?.().moral || 0], ['Süsler', this.susBonus?.('moral') || 0], ['Hamam', this.hamamMoral?.() || 0]];
   },
   mutHedef(now, feast) { return Math.max(0, Math.min(100, this.mutParts(now, feast).reduce((a, p) => a + p[1], 0))); },
   // üretime etkisi: aç kediler yavaş, mutlu kediler hızlı çalışır (−%22 … +%10)
