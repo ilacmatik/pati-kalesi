@@ -79,6 +79,12 @@ export const Sahne = {
     if (old) { k.root.position.copy(old.root.position); k.root.rotation.y = old.root.rotation.y; k.root.scale.copy(old.root.scale); this.sil(old.root); this.scene.add(k.root); k.arms[0].rotation.order = 'YXZ'; Object.assign(old, k, { pos: k.root.position }); }
   },
 
+  // v153: diyarın toprağı ve göğü
+  diyarBoya(id) {
+    this._dyr = id; const R = { ova: null, kar: [0xf2f8ff, 0xd3e4f0, [2.6, 2.0, 9]], col: [0xffcf7a, 0xecd29a, [2.7, 1.45, 3.4]], ada: [0xc9f2e4, 0x9fd8e6, [1.25, 1.15, 2.6]] }[id], I = this._isik, m = [this.world.ground.material, this.world.yard.material];
+    this._cimR ??= m.map((x) => x.color.clone()); m.forEach((x, i) => { x.color.copy(this._cimR[i]); if (!R) return; if (x.isMeshStandardMaterial) { x.color.r *= R[2][0]; x.color.g *= R[2][1]; x.color.b *= R[2][2]; } else x.color.multiply(new THREE.Color(R[0])); });
+    I.bg0 ??= I.bg.clone(); I.fog0 ??= I.fog.clone(); I.bg.copy(R ? new THREE.Color(R[1]) : I.bg0); I.fog.copy(R ? new THREE.Color(R[1]) : I.fog0);
+  },
   // ---------- her kare ----------
   updateSahne(dt) {
     const e = this.eco; if (!e || !dt) return;
@@ -87,6 +93,7 @@ export const Sahne = {
     // gece baskını ışığı
     const gece = this.raid?.gece && this.raid.state === 'raid' ? 1 : 0;
     this._gece += (gece - this._gece) * Math.min(1, dt * 1.2);
+    if (this._dyr !== e.diyar) this.diyarBoya(e.diyar);
     const I = this._isik, gk = this._gece, sisli = this.turNe()?.menzil ? 1 : 0, sis = hava === 'sis' || sisli ? 1 : 0;
     if (this.hemi) this.hemi.intensity = I.hemi * (1 - .62 * gk);
     this.sun.intensity = I.sun * (1 - .7 * gk) * (hava === 'yagmur' || hava === 'firtina' ? .8 : 1);
@@ -94,7 +101,7 @@ export const Sahne = {
     this.scene.fog.color.copy(I.fog).lerp(new THREE.Color(0x1a2440), gk * .85).lerp(new THREE.Color(0xd8dde2), sis * (sisli ? .85 : .3) * (1 - gk));
     const z = this.zoom || 1; this.scene.fog.near = 50 * z * (sisli ? .5 : sis ? .75 : 1); this.scene.fog.far = 105 * z * (sisli ? .62 : sis ? .85 : 1); // yakınlaştırmaya göre
     // zemin örtüsü: kışın kar lekeleri, yağmurda ıslak koyuluk
-    const karOp = mev === 'kis' ? (hava === 'kar' ? .5 : .34) : 0, isOp = mev !== 'kis' && (hava === 'yagmur' || hava === 'firtina') ? .13 : 0;
+    const karOp = mev === 'kis' ? (hava === 'kar' ? .5 : .34) + (e.diyar === 'kar' ? .3 : 0) : 0, isOp = mev !== 'kis' && (hava === 'yagmur' || hava === 'firtina') ? .13 : 0;
     const om = this.ortu.material, im = this.islak.material, k = Math.min(1, dt * .5);
     om.opacity += (karOp - om.opacity) * k; im.opacity += (isOp - im.opacity) * k;
     this.ortu.visible = om.opacity > .01; this.islak.visible = im.opacity > .01;

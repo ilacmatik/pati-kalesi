@@ -44,7 +44,8 @@ export const Ekonomi2 = {
     if (H.lv >= HAZINE.max) H.fon = Math.min(H.fon, this.hazineMaliyet(H.lv)); return up;
   },
   kasaTick(now) {
-    const cap = this.konserveCap(), fazla = Math.floor((this.res.konserve || 0) - cap); if (fazla <= 0) return;
+    const cap = this.konserveCap(), fazla = Math.floor((this.res.konserve || 0) - cap); if (this.w.kasaMuh == null) this.w.kasaMuh = fazla > 0 && now ? now + 3 * 864e5 : 0; // v153: sınır daraldı, elinde fazlası olana 3 gün süre
+    if (fazla <= 0 || now < this.w.kasaMuh) return;
     this.res.konserve = cap; const ilk = !this.w.hzn, up = this.hazineEkle(fazla);
     const B0 = this.butce; B0.hazine = (B0.hazine || 0) + fazla;
     if (ilk && fazla > cap) this.emit('hazineKuruldu', { n: fazla, lv: this.hzn.lv });

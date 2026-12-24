@@ -1,5 +1,6 @@
 // v153: Saldırı türleri: 8. kaleden sonra her üç saldırıdan biri kendi kuralıyla gelir. Can dengesi savasGucu.js'te ayrıca ayarlanır.
 import { RAID, UNITS, ENEMY } from './data.js?v=152';
+import { DIYAR } from './diyar.js?v=152';
 
 // oran: listedeki düşmanların payı · hiz: yürüyüş · menzil: kule ve atıcı menzili · odul: konserve çarpanı
 export const TUR = {
@@ -11,8 +12,9 @@ export const TUR = {
   dev: { ad: 'Devler Geçidi', ikon: '🐻', kale: 12, img: 'img/d-ayi.jpg', yazi: 'Az ama dev gibiler', oner: 'mizrakli', liste: { ayi: 1, kaplumbaga: 4, buldok: 3, kirpi: 2 }, say: .35, odul: 1.6 },
 };
 const buyukPatron = (n, c) => RAID.dragonBoss(n, c) || RAID.wolfBoss(n, c) || RAID.kingBoss(n, c);
-export const turu = (n, c) => {
-  if (n % 3 !== 2 || c < 8 || buyukPatron(n, c)) return null;
+export const turu = (n, c, diyar) => {
+  const D = DIYAR[diyar]?.tur; // diyarın kendi düşmanları 5. kaleden sonra gelir
+  if (n % 3 !== 2 || c < (D ? 5 : 8) || buyukPatron(n, c)) return null; if (D) return D[Math.floor(n / 3) % D.length];
   const L = Object.keys(TUR).filter((k) => c >= TUR[k].kale); return L[Math.floor(n / 3) % L.length];
 };
 export const TurEko = {
@@ -20,7 +22,7 @@ export const TurEko = {
   gelecekSaldiri(adet) {
     const c = this.w.castle, out = [];
     for (let i = 0; i < adet; i++) {
-      const n = this.w.raid.n + i, t = turu(n, c), G = Object.entries(RAID.gangs).filter(([, g]) => c >= g.castle), oner = (k) => `${UNITS[k].ad} iyi gelir`;
+      const n = this.w.raid.n + i, t = turu(n, c, this.diyar), G = Object.entries(RAID.gangs).filter(([, g]) => c >= g.castle), oner = (k) => `${UNITS[k].ad} iyi gelir`;
       if (t) out.push({ ad: `${TUR[t].ikon} ${TUR[t].ad}`, not: `${TUR[t].yazi} · ${oner(TUR[t].oner)}` });
       else if (buyukPatron(n, c)) { const k = RAID.dragonBoss(n, c) ? 'ejder' : RAID.wolfBoss(n, c) ? 'kurtkral' : 'kralbuldok'; out.push({ ad: `👑 ${ENEMY[k].ad}`, not: oner(RAID.counter[k]) }); }
       else if (G.length && n % 3 === 1) { const g = G[(n + Math.floor(n / 3)) % G.length][1]; out.push({ ad: `⚔ ${g.ad}`, not: oner(g.tip) }); }
@@ -33,7 +35,7 @@ export const TurEko = {
 export const TurOyun = {
   // saldırı listesini türe göre yeniden kurar
   turListe(plan, list) {
-    const id = turu(plan.n, this.eco.w.castle); if (!id) return null; const T = TUR[id]; if (!T.liste) return { id, list };
+    const id = turu(plan.n, this.eco.w.castle, this.eco.diyar); if (!id) return null; const T = TUR[id]; if (!T.liste) return { id, list };
     const P = [], top = Object.values(T.liste).reduce((a, b) => a + b, 0), say = Math.max(4, Math.round(list.length * T.say));
     for (const [k, v] of Object.entries(T.liste)) for (let i = 0; i < Math.max(1, Math.round(say * v / top)); i++) if (k !== 'ayi' || i < 2) P.push(k);
     // karışık sırayla gelsinler, ağırlar sona kalsın

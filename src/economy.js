@@ -11,6 +11,7 @@ import { Binalar2 } from './binalar2.js?v=152';
 import { SefEko } from './sef.js?v=152';
 import { GucEco, calinacak, degerli } from './savasGucu.js?v=152';
 import { Birlik } from './birlik.js?v=152';
+import { DiyarEko } from './diyar.js?v=152';
 import { NisanEko, CIFTE } from './nisan.js?v=152';
 import { TurEko } from './saldiriTur.js?v=152';
 import { HaftaEko } from './haftaGun.js?v=152';
@@ -946,3 +947,4 @@ Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Eser
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(TurEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(HaftaEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(NisanEko));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(DiyarEko));

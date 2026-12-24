@@ -1,5 +1,6 @@
 // Pati Kalesi — Kingshot tarzı eklentiler (Economy'ye karışır):
 // günlük giriş takvimi, kahraman sandığı (parça/yıldız), asker rütbeleri, canavar avı, etkinlikler.
+import { DIYAR, HATIRA_KALE } from './diyar.js?v=152';
 import { LOGIN, ITEMS, GACHA, STAR_NEED, STAR_PER, RANKS, RANK_PER, HUNT, EVENTS, EVENT_DAYS, EVENT_TIERS, HEROES, UNITS, B, SPEEDUP, KING_GEAR, HERO_GEAR, CUSTOMERS, ORDERS, WHEEL, WHEEL_PAID, RES, TOWER, PRESTIGE, ENEMY, B as BLD, POTIONS, BANK, ISLANDS, FEASTS, CONTRACT, GOODS, HAMAL } from './data.js?v=152';
 
 const DAY = 86400e3;
@@ -116,11 +117,11 @@ export const Extras = {
     if (this.buff('ozan', now) && ['orman', 'maden', 'tarim'].includes(id)) v += .25;
     if (['orman', 'maden', 'tarim'].includes(id)) v += this.feastProd(now) + this.moralBonus();
     if (['saldiri', 'zirh'].includes(id)) v += this.feastArmy(now);
-    v += (this.uniTech?.(id) || 0) + (this.eserTech?.(id) || 0) + (this.gunTech?.(id) || 0) + (this.nisanTech?.(id) || 0); // terzinin diktiği üniforma
+    v += (this.uniTech?.(id) || 0) + (this.eserTech?.(id) || 0) + (this.gunTech?.(id) || 0) + (this.nisanTech?.(id) || 0) + (this.diyarTech?.(id) || 0); // terzinin diktiği üniforma
     return v;
   },
   get bspeed() { return Math.max(.4, 1 - this.perkLv('usta') * PRESTIGE.perks.usta.per); },
-  prestigeGain() { return PRESTIGE.points(this.w); },
+  prestigeGain() { return Math.round(PRESTIGE.points(this.w) * DIYAR[this.diyar].pati); },
   canPrestige() { if (this.w.castle < PRESTIGE.minCastle) return { ok: false, why: `${PRESTIGE.minCastle}. kale (Taş Kale) gerekli` }; if (this.prestigeGain() < 1) return { ok: false, why: 'Henüz Altın Pati kazanmadın' }; return { ok: true }; },
   buyPerk(id) {
     const P = PRESTIGE.perks[id], lv = this.perkLv(id); if (!P) return { ok: false };
@@ -129,15 +130,16 @@ export const Extras = {
     this.prestige.pts -= c; this.prestige.perks[id] = lv + 1; return { ok: true };
   },
   // krallığı devret: binalar, kaynaklar, ordu, kale sıfırlanır; kahramanlar, eşyalar, rekorlar ve bonuslar kalır
-  doPrestige(now, fresh) {
+  doPrestige(now, fresh, diyar = 'ova') {
     const c = this.canPrestige(); if (!c.ok) return c;
     const old = this.w, gain = this.prestigeGain(), P = this.prestige;
-    P.pts += gain; P.total += gain; P.n++;
+    P.pts += gain; P.total += gain; P.n++; const hat = old.castle >= HATIRA_KALE && !P.hatira?.[this.diyar] ? this.diyar : null; if (hat) (P.hatira ??= {})[hat] = 1;
     const keep = ['prestige', 'heroes', 'shards', 'stars', 'efs', 'eser', 'nisan', 'gear', 'items', 'tower', 'login', 'wheel', 'gacha', 'event', 'rank', 'name', 'uid', 'stats', 'hunt'];
     const w = fresh(now); for (const k of keep) if (old[k] !== undefined) w[k] = old[k];
     const m = this.perkLvOf(P, 'miras'); w.res.konserve += 800 * m; w.res.odun += 200 * m; w.res.tas += 150 * m;
     w.reign = (old.reign || 1) + 1;
-    this.w = w; return { ok: true, gain };
+    if (DIYAR[diyar] && diyar !== 'ova') w.diyar = diyar;
+    this.w = w; return { ok: true, gain, hat };
   },
   perkLvOf(P, id) { return P.perks[id] || 0; },
   // ---------- İksirhane ----------

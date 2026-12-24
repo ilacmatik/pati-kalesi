@@ -1,5 +1,6 @@
 // Pati Kalesi — yeni sistemler (Economy'ye karışır): mevsim ve hava, tüccar gemisi, başarımlar,
 // hazine haritası, festival, yavru kediler, kral kostümleri, usta kediler, kalite, günlük fiyatlar, unvanlar.
+import { DIYAR } from './diyar.js?v=152';
 import { RES, ITEMS, UNITS } from './data.js?v=152';
 
 const GUN = 86400e3;
@@ -72,7 +73,7 @@ const USTA_SN = 3 * 3600;
 
 export const Yenilik = {
   // ---------- mevsim ve hava ----------
-  mevsim(now = Date.now()) { return MEVSIM[Math.floor(gunNo(now) / 7) % 4]; },
+  mevsim(now = Date.now()) { const s = DIYAR[this.diyar]?.mevsim; if (s) return MEVSIM.find((m) => m.id === s); return MEVSIM[Math.floor(gunNo(now) / 7) % 4]; },
   hava(now = Date.now()) {
     const blok = Math.floor(now / (3 * 3600e3)), r = tohum(blok), m = this.mevsim(now).id;
     if (m === 'kis') return r < .35 ? 'kar' : r < .45 ? 'sis' : 'acik';
@@ -81,7 +82,7 @@ export const Yenilik = {
     if (r < (m === 'yaz' ? .2 : .44)) return 'firtina';
     return 'acik';
   },
-  tarlaHiz(now = Date.now()) { const m = this.mevsim(now).id, h = this.hava(now); return (m === 'yaz' ? 1.15 : 1) * (h === 'yagmur' ? 1.15 : 1); },
+  tarlaHiz(now = Date.now()) { const m = this.mevsim(now).id, h = this.hava(now); return (DIYAR[this.diyar]?.tarla || 1) * (m === 'yaz' ? 1.15 : 1) * (h === 'yagmur' ? 1.15 : 1); },
   dusmanHiz(now = Date.now()) { return (this.mevsim(now).id === 'kis' ? .9 : 1) * (this.hava(now) === 'kar' ? .92 : 1); },
   satisCarpan(k, now = Date.now()) { return (this.vergi?.().gelir || 1) * this.gunFiyat(k, now) * (this.mevsim(now).id === 'sonbahar' ? 1.1 : 1) * (this.festival(now) ? 1.2 : 1); },
   // ---------- günlük pazar fiyatı (0,75–1,35) ----------
