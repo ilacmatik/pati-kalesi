@@ -11,6 +11,7 @@ import { Binalar2 } from './binalar2.js?v=152';
 import { SefEko } from './sef.js?v=152';
 import { GucEco, calinacak, degerli } from './savasGucu.js?v=152';
 import { Birlik } from './birlik.js?v=152';
+import { NisanEko, CIFTE } from './nisan.js?v=152';
 import { TurEko } from './saldiriTur.js?v=152';
 import { HaftaEko } from './haftaGun.js?v=152';
 import { EserEko } from './eserler.js?v=152';
@@ -24,7 +25,6 @@ const STAR_NEED_1 = 10;
 const KAH_MALZ = { karabas: ['peynir', 'et', 'ekmek', 'demir'], tarcin: ['balik', 'peynir', 'yumurta', 'et'], demirpati: ['demir', 'et', 'tugla', 'kalas'], pamuk: ['yogurt', 'peynir', 'cay', 'bal'], minnos: ['sut', 'bal', 'yogurt', 'cay'], golge: ['demir', 'balik', 'et'], pirlanta: ['bal', 'peynir', 'uzum', 'cay'], cark: ['demir', 'kalas', 'tugla'], tekboynuz: ['balik', 'demir', 'ekmek'], pasa: ['et', 'ekmek', 'peynir'] };
 const ESYA_MALZ = { kilic: ['demir', 'kalas', 'celik'], pelerin: ['odun', 'yumurta', 'sut'], tac: ['bal', 'demir', 'yogurt', 'peynir'], muhur: ['tas', 'bal', 'tugla'], silah: ['demir', 'odun', 'celik'], zirh: ['tas', 'demir', 'tugla'], kask: ['demir', 'tas', 'kalas'], tilsim: ['bal', 'yogurt', 'cay', 'peynir'] };
 const OFFLINE_MAX = 8 * 3600e3;
-const BUILDERS = 2; // aynı anda kaç inşaat
 export const PROJE_INDIRIM = .9; // toplu yükseltme %10 ucuz
 const SAVAS_B = ['kisla', 'okcu', 'topcu', 'revir', 'talimhane', 'kusatma', 'gozcu', 'surlar', 'kule', 'zindan', 'salon'];
 export const PROJELER = {
@@ -49,7 +49,7 @@ export function newWorld(now) {
 
 export const CITY_HEROES = ['pamuk', 'golge', 'tekboynuz'];
 // v143: işlenmiş ürünlerin rafı küçüldü (eldeki fazla mal silinmez, sadece yenisi girmez)
-export const CAPM = { bal: .5, uzum: .6, pekmez: .1, lokum: .08, sofra: .04, odun: 1.5, tas: 1.5, demir: .6, havuc: 1, marul: 1, balik: 1, sut: .8, peynir: .3, yogurt: .3, kek: .12, borek: .1, kristal: .3, et: .5, bugday: 1, misir: .8, cilek: .6, ekmek: .2, pasta: .08, yildiz: .2, kilcik: 1, un: .3, yumurta: .6, cay: .5, elma: .6, recel: .1, simit: .1, balikekmek: .1, firinbalik: .12, kalas: .5, tugla: .5, celik: .25 };
+export const CAPM = { cam: .1, mucevher: .03, bal: .5, uzum: .6, pekmez: .1, lokum: .08, sofra: .04, odun: 1.5, tas: 1.5, demir: .6, havuc: 1, marul: 1, balik: 1, sut: .8, peynir: .3, yogurt: .3, kek: .12, borek: .1, kristal: .3, et: .5, bugday: 1, misir: .8, cilek: .6, ekmek: .2, pasta: .08, yildiz: .2, kilcik: 1, un: .3, yumurta: .6, cay: .5, elma: .6, recel: .1, simit: .1, balikekmek: .1, firinbalik: .12, kalas: .5, tugla: .5, celik: .25 };
 export class Economy {
   constructor(world, now = Date.now()) {
     this.w = world || newWorld(now);
@@ -194,7 +194,7 @@ export class Economy {
     if (t === 'kedievi' && this.list(t).length >= 4 && this.evFazla()) return { ok: false, why: `Boşta ${this.free} kedi var: yeni ev gerekmiyor` };
     if (this.list(t).length >= this.maxOf(t)) return { ok: false, why: this.maxOf(t) > 1 ? `En çok ${this.maxOf(t)} tane` : 'Zaten var' };
     if (!this.freeSlots(t).length) return { ok: false, why: 'Boş yer yok, kaleyi büyüt' };
-    if (this.building >= BUILDERS) return { ok: false, why: `Aynı anda ${BUILDERS} inşaat` };
+    if (this.building >= this.ustaSayi) return { ok: false, why: `Aynı anda ${this.ustaSayi} inşaat` };
     if (!this.canAfford(this.buildCost(t))) return { ok: false, why: 'Kaynak yetmiyor', cost: true };
     return { ok: true };
   }
@@ -217,7 +217,7 @@ export class Economy {
     if (b.lv >= this.maxLv(b.t)) return { ok: false, why: 'En yüksek seviye' };
     const L = LV.info(b.t, b.lv + 1);
     if ((L.castle || 1) > this.w.castle) return { ok: false, why: `${castleName(L.castle)} gerekli` };
-    if (this.building >= BUILDERS) return { ok: false, why: `Aynı anda ${BUILDERS} inşaat` };
+    if (this.building >= this.ustaSayi) return { ok: false, why: `Aynı anda ${this.ustaSayi} inşaat` };
     if (!this.canAfford(L.cost)) return { ok: false, why: 'Kaynak yetmiyor', cost: true };
     return { ok: true, cost: L.cost, time: L.time };
   }
@@ -360,7 +360,7 @@ export class Economy {
   cartLoad() {
     const p = this.done('pazar')[0]; if (!p) return null;
     // v150: fazlası olan her üründen pay alınır; çok biriken ve değerli olanın payı büyük. Artan yer değerliden doldurulur
-    const kap = LV.mcap(p.lv), load = {}, L = GOODS.map((k) => ({ k, f: Math.floor((this.res[k] || 0) - this.keep(k)) })).filter((x) => x.f > 0).sort((a, b) => RES[b.k].fiyat - RES[a.k].fiyat);
+    const kap = this.arabaKap(p.lv), load = {}, L = GOODS.map((k) => ({ k, f: Math.floor((this.res[k] || 0) - this.keep(k)) })).filter((x) => x.f > 0).sort((a, b) => RES[b.k].fiyat - RES[a.k].fiyat);
     const top = L.reduce((a, x) => a + (x.w = Math.sqrt(x.f) * Math.sqrt(RES[x.k].fiyat)), 0); let room = kap, value = 0;
     for (const x of L) { const n = Math.min(x.f, room, Math.floor(kap * x.w / top)); if (n > 0) { load[x.k] = n; room -= n; } }
     for (const x of L) { const n = Math.min(room, x.f - (load[x.k] || 0)); if (n > 0) { load[x.k] = (load[x.k] || 0) + n; room -= n; } }
@@ -429,11 +429,12 @@ export class Economy {
     if (!done) return last || { ok: false, why: 'Olmadı' };
     return { ok: true, n: done, money, short: !!last };
   }
+  arabaKap(lv) { return LV.mcap(lv) * (this.w.castle >= CIFTE ? 2 : 1); }
   // araba yükü: elle seçilen miktarlar (yoksa otomatik)
   cartLoadOf(sel) {
     const p = this.done('pazar')[0]; if (!p) return null;
     if (!sel) return this.cartLoad();
-    let room = LV.mcap(p.lv); const load = {}; let value = 0;
+    let room = this.arabaKap(p.lv); const load = {}; let value = 0;
     for (const k of GOODS) {
       const n = Math.max(0, Math.min(room, Math.floor(sel[k] || 0), Math.floor(this.res[k] || 0))); if (!n) continue;
       load[k] = n; room -= n; value += n * RES[k].fiyat * (k === this.featured?.(Date.now()) ? 1.6 : 1);
@@ -657,12 +658,13 @@ export class Economy {
     return 'kayip';
   }
   // ---------- Sefer (sonsuz kamplar) ----------
-  get camps() { return (this.w.camps ??= { fare: 1, kopek: 1 }); }
+  get camps() { const C = (this.w.camps ??= {}); for (const k in CAMPS) C[k] ??= 1; return C; }
   campPower(id, lvl = this.camps[id]) { return Math.round(CAMPS[id].base * Math.pow(1.2, lvl - 1)); }
   unitPower(k, camp) { const s = this.unitStats(k); return (s.hp * .25 + s.dmg * 3 * (k === 'topcu' ? 1.6 : 1)) / 10 * (CAMPS[camp].w[k] || 1); }
   armyPower(units, camp) { return Math.round(Object.entries(units).reduce((a, [k, n]) => a + n * this.unitPower(k, camp), 0)); }
   campReward(id, lvl = this.camps[id]) {
     const g = Math.pow(1.2, lvl - 1), r = { konserve: Math.round(40 * g), odun: Math.round(30 * g), tas: Math.round(20 * g) };
+    if (id === 'kurt') return { konserve: Math.round(200 * g), kristal: Math.round(3 * Math.sqrt(g)), kilcik: Math.round(12 * g), mucevher: 1 + Math.floor(lvl / 4) }; // Kurt İni: değerli ganimet
     if (lvl >= 3) r.demir = Math.round(4 * g);
     return r;
   }
@@ -943,3 +945,4 @@ Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Efsa
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(EserEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(TurEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(HaftaEko));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(NisanEko));

@@ -9,7 +9,7 @@ export const KAT = {
   firin: { ad: 'Fırın', ikon: '🥖', L: ['ekmek', 'simit', 'kek', 'borek', 'pasta', 'recel', 'pekmez', 'balikekmek', 'firinbalik', 'un'] },
   sut: { ad: 'Süthane', ikon: '🧀', L: ['peynir', 'yogurt', 'lokum'] },
   solen: { ad: 'Şölen', ikon: '🍗', L: ['sofra'] },
-  malzeme: { ad: 'Malzeme', ikon: '🧱', L: ['kalas', 'tugla', 'celik'] },
+  malzeme: { ad: 'Malzeme', ikon: '🧱', L: ['kalas', 'tugla', 'celik', 'cam', 'mucevher'] },
 };
 export const katOfRes = (k) => Object.keys(KAT).find((c) => KAT[c].L.includes(k)) || 'ham';
 

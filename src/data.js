@@ -31,6 +31,8 @@ export const RES = {
   kalas: { ad: 'Kalas', img: 'img/r-kalas.png', fiyat: 12, from: 'kereste', use: 'Kereste Atölyesi\'nde odundan biçilir. Kale 6\'dan sonra kale yükseltmeleri ister.' },
   tugla: { ad: 'Tuğla', img: 'img/r-tugla.png', fiyat: 15, from: 'tugla', use: 'Tuğla Ocağı\'nda pişer. Kale 7\'den sonra kale yükseltmeleri ister.' },
   celik: { ad: 'Çelik', img: 'img/r-celik.png', fiyat: 45, from: 'demirci', use: 'Demirci\'de dövülür. Kale 9\'dan sonra kale yükseltmeleri ister.' },
+  cam: { ad: 'Cam', img: 'img/r-cam.png', fiyat: 60, from: 'cam', use: 'Cam Ocağı\'nda üflenir. Kuyumcu\'da mücevher ve nişan olur.' },
+  mucevher: { ad: 'Mücevher', img: 'img/r-mucevher.png', fiyat: 260, from: 'kuyumcu', use: 'Kuyumcu\'da işlenir. Kraliyet Nişanları\'nı yükseltir.' },
   un: { ad: 'Un', img: 'img/r-un.png', fiyat: 16, from: 'degirmen', use: 'Değirmende buğdaydan öğütülür. Fırında simit olur.' },
   yumurta: { ad: 'Yumurta', img: 'img/r-yumurta.png', fiyat: 4, from: 'kumes', use: 'Kümeste toplanır. Simit ve kahvaltı için.' },
   cay: { ad: 'Çay', img: 'img/r-cay.png', fiyat: 5, from: 'cay', use: 'Çay Bahçesi\'nde yetişir. Ziyaretçilere ikram edilir, kahvaltıya girer.' },
@@ -40,7 +42,7 @@ export const RES = {
   firinbalik: { ad: 'Fırında Balık', img: 'img/r-firinbalik.png', fiyat: 32, from: 'firin', use: 'Fırında pişer (4 balık + 1 havuç). Bol balığı değerli yemeğe çevirmenin en kolay yolu.' },
   simit: { ad: 'Simit', img: 'img/r-simit.png', fiyat: 58, from: 'firin', use: 'Fırında pişer (un ve yumurta). Kahvaltının başı.' },
 };
-export const GOODS = ['havuc', 'marul', 'balik', 'sut', 'peynir', 'yogurt', 'kek', 'borek', 'et', 'bugday', 'misir', 'cilek', 'ekmek', 'pasta', 'bal', 'uzum', 'pekmez', 'lokum', 'sofra', 'un', 'yumurta', 'cay', 'elma', 'recel', 'simit', 'balikekmek', 'firinbalik', 'kalas', 'tugla', 'celik'];
+export const GOODS = ['havuc', 'marul', 'balik', 'sut', 'peynir', 'yogurt', 'kek', 'borek', 'et', 'bugday', 'misir', 'cilek', 'ekmek', 'pasta', 'bal', 'uzum', 'pekmez', 'lokum', 'sofra', 'un', 'yumurta', 'cay', 'elma', 'recel', 'simit', 'balikekmek', 'firinbalik', 'kalas', 'tugla', 'celik', 'cam', 'mucevher'];
 // Pazar takası: AoE gibi; aldıkça fiyat artar, sattıkça düşer, zamanla normale döner
 export const TRADE = ['odun', 'tas', 'demir', ...GOODS];
 export const MKT = { lot: 10, buyMul: 1.6, step: .04, min: .4, max: 3, back: .97 };
@@ -168,12 +170,12 @@ export const B = {
     lv: [{ cost: { konserve: 6000, odun: 2500, tas: 2500, demir: 300 }, time: 1800 }, { cost: { konserve: 9000, odun: 3500, tas: 3500, demir: 450 }, time: 3600 }, { cost: { konserve: 14000, odun: 5000, tas: 5000, demir: 650 }, time: 7200 }],
   },
   kisla: {
-    ad: 'Kışla', img: 'img/m3/kisla.webp', castle: 2, army: ['kilicli', 'kalkanli', 'kazmaci', 'mizrakli'],
+    ad: 'Kışla', img: 'img/m3/kisla.webp', castle: 2, army: ['kilicli', 'kalkanli', 'kazmaci', 'mizrakli', 'akinci'],
     desc: 'Kılıçlı ve kalkanlı kedi askerler burada eğitilir. Seviye arttıkça askerler güçlenir.',
     lv: [{ cost: { konserve: 120, odun: 100 }, time: 120 }, { cost: { konserve: 250, odun: 180, tas: 60 }, time: 300 }, { cost: { konserve: 500, odun: 300, tas: 200 }, time: 600 }],
   },
   okcu: {
-    ad: 'Okçu Menzili', img: 'img/m3/okcu.webp', castle: 2, army: ['okcu', 'avci'],
+    ad: 'Okçu Menzili', img: 'img/m3/okcu.webp', castle: 2, army: ['okcu', 'avci', 'buyucu'],
     desc: 'Okçu kediler uzaktan ok atar. Farelere karşı çok iyi, zırhlı buldoklara karşı zayıf.',
     lv: [{ cost: { konserve: 150, odun: 140 }, time: 150 }, { cost: { konserve: 300, odun: 220, tas: 80 }, time: 360 }, { cost: { konserve: 600, odun: 360, tas: 220 }, time: 700 }],
   },
@@ -234,6 +236,18 @@ export const B = {
     craft: { celik: { in: { demir: 3, odun: 2 }, time: 90 } }, queue: [3, 5, 8], slots: [1, 2, 2], buf: [20, 40, 80],
     desc: 'Demiri ateşte döverek çelik yapar. Çelik büyük kale yükseltmelerinde ve kuşatma atölyesinde lazım.',
     lv: [{ cost: { konserve: 1100, odun: 400, tas: 400 }, time: 600 }, { cost: { konserve: 1870, odun: 680, tas: 680 }, time: 1200 }, { cost: { konserve: 3080, odun: 1120, tas: 1120, demir: 30 }, time: 2400 }],
+  },
+  cam: {
+    ad: 'Cam Ocağı', img: 'img/m3/cam.webp', castle: 11, yeni: true, worker: 'madenci',
+    craft: { cam: { in: { tas: 8, odun: 4, kristal: 1 }, time: 90 } }, queue: [3, 5, 8], slots: [1, 2, 2], buf: [20, 40, 80],
+    desc: 'Taşı eritip renkli cam üfler. Cam, kuyumcunun ve nişanların malzemesidir.',
+    lv: [{ cost: { konserve: 9000, odun: 3000, tas: 3500, tugla: 40 }, time: 1500 }, { cost: { konserve: 13000, odun: 4200, tas: 4900, tugla: 60 }, time: 3000 }, { cost: { konserve: 19000, odun: 6000, tas: 7000, tugla: 80 }, time: 5400 }],
+  },
+  kuyumcu: {
+    ad: 'Kuyumcu', img: 'img/m3/kuyumcu.webp', castle: 15, yeni: true, worker: 'madenci',
+    craft: { mucevher: { in: { cam: 2, kristal: 2, demir: 8 }, time: 240 } }, queue: [3, 5, 8], slots: [1, 2, 2], buf: [10, 20, 40],
+    desc: 'Mücevher işler ve Kraliyet Nişanları takar. Her nişan krallığını kalıcı güçlendirir.',
+    lv: [{ cost: { konserve: 30000, odun: 9000, tas: 9000, cam: 40 }, time: 3600 }, { cost: { konserve: 42000, odun: 12000, tas: 12000, cam: 60 }, time: 5400 }, { cost: { konserve: 60000, odun: 16000, tas: 16000, cam: 80 }, time: 7200 }],
   },
   tugla: {
     ad: 'Tuğla Ocağı', img: 'img/m3/tugla.webp', castle: 5, yeni: true, worker: 'madenci',
@@ -354,7 +368,7 @@ export const SLOTS = {
   kasap: [[4.5, 30, 4]],
   gozlem: [[5.5, 15.5, 25]],
   // v90 yeni binalar
-  kereste: [[-30, 13, 3, 'orman']], demirci: [[29, 26, 4]], tugla: [[25.5, 9.5, 5]],
+  kereste: [[-30, 13, 3, 'orman']], demirci: [[29, 26, 4]], tugla: [[25.5, 9.5, 5]], cam: [[31.5, 7.5, 11]], kuyumcu: [[37, 12, 15]],
   degirmen: [[18, 27, 4]], kumes: [[-18.5, 21.5, 3]], cay: [[29.5, 13.5, 5]], meyve: [[20.5, 19.5, 6]],
   surlar: [[-19.5, -25, 3]], talimhane: [[-14, -27, 4]], gozcu: [[-6.5, -21.5, 5]], kusatma: [[-18, -31, 6]],
   vergid: [[14, -22, 3]], hamam: [[15, -35, 4]], kervansaray: [[14, -28, 5]], terzi: [[20, -32, 6]], postane: [[24, -28, 2]],
@@ -465,7 +479,7 @@ export const WHAT = {
   anit: 'Kalıcı bonus veren dev heykel.',
   banka: 'Konserveye faiz işletir.',
   liman: 'Adalara gemi seferi.',
-  kereste: 'Odundan kalas biçer.', demirci: 'Demirden çelik döver.', tugla: 'Taş ve odundan tuğla pişirir.', degirmen: 'Buğdayı una çevirir.',
+  kereste: 'Odundan kalas biçer.', demirci: 'Demirden çelik döver.', tugla: 'Taş ve odundan tuğla pişirir.', cam: 'Taş ve kristalden cam üfler.', kuyumcu: 'Mücevher işler, nişan takar.', degirmen: 'Buğdayı una çevirir.',
   kumes: 'Yumurta verir.', cay: 'Çay yetiştirir.', meyve: 'Elma yetiştirir.', surlar: 'Kapı canını artırır.', talimhane: 'Asker eğitimini hızlandırır.',
   gozcu: 'Düşmanı önceden haber verir.', kusatma: 'Kuleler kuşatma silahlarına vurur.', vergid: 'Satış gelirini artırır.', hamam: 'Moral ve iyileşme verir.',
   kervansaray: 'Kervan kazancını artırır.', terzi: 'Kral kostümü diker.', postane: 'Her gün hediyeli mektup getirir.',
@@ -586,6 +600,10 @@ export const UNITS = {
     vs: { ayi: 1.8, buldok: 1.6, kurtkral: 1.7, kralbuldok: 1.7, kaplumbaga: 1.8, kopek: 1.2 }, desc: 'Uzun mızrağıyla iri düşmanları durdurur: ayı reis, buldok, kaplumbağa ve patronlara karşı çok güçlü.' },
   avci: { ad: 'Avcı Kedi', img: 'img/u-avci.jpg', hp: 45, dmg: 9, range: 8, speed: 2.4, cd: 1.1, castle: 6, cost: { konserve: 14, odun: 10, havuc: 2, et: 1 }, time: 14,
     vs: { kartal: 2.2, kuzgun: 2.2, yarasa: 2.4, davulcu: 1.4, sapanci: 1.4, buldok: .5, kaplumbaga: .3 }, desc: 'Gökyüzünün korkusu: kartal, kuzgun ve yarasaları uzaktan düşürür. Zırha karşı zayıf.' },
+  akinci: { ad: 'Akıncı Kedi', img: 'img/u-akinci.jpg', hp: 95, dmg: 15, range: 1.2, speed: 4.2, cd: .8, castle: 13, cost: { konserve: 40, demir: 6, et: 4, peynir: 1 }, time: 22,
+    vs: { koc: 2.4, mancinik: 2.4, davulcu: 2, sapanci: 1.8, tilki: 1.6, rakun: 1.4, kopek: 1.2, ayi: .7 }, desc: 'Rüzgâr gibi koşar: kuşatma makinelerine, davulculara ve hırsızlara ilk o yetişir. Devlere karşı zayıf.' },
+  buyucu: { ad: 'Büyücü Kedi', img: 'img/u-buyucu.jpg', hp: 70, dmg: 26, range: 7, speed: 2.2, cd: 1.7, castle: 20, cost: { konserve: 120, kristal: 3, bal: 4, cam: 1 }, time: 45,
+    vs: { kaplumbaga: 2.2, kirpi: 2, yarasa: 1.6, ejder: 2, buldok: 1.5, kralbuldok: 1.5, kurtkral: 1.5 }, desc: 'Yıldız tozu saçar: zırh dinlemez. Kaplumbağa, kirpi, ejder ve patronlara karşı çok güçlü.' },
   topcu: { ad: 'Topçu Kedi', img: 'img/u-topcu.jpg', hp: 50, dmg: 22, range: 8, speed: 1.6, cd: 3, splash: 1.3, cost: { konserve: 25, odun: 15, demir: 4, balik: 4 }, time: 30,
     vs: { kaptan: 2, kralbuldok: 2, kurtkral: 2, ayi: 2, ejder: 2, buldok: 1.3, kirpi: 1.3, kaplumbaga: 1.6, kopek: .6 }, desc: 'Yumak mancınığı: kalabalığa, ayı reise ve bosslara büyük hasar.' },
 };
@@ -609,6 +627,7 @@ export const RESEARCH = {
 export const CAMPS = {
   fare: { ad: 'Fare Kampı', img: 'img/kamp-fare.jpg', base: 30, w: { okcu: 1.3, kilicli: 1, kalkanli: 1, topcu: 1.2 } },
   kopek: { ad: 'Köpek Kampı', img: 'img/kamp-kopek.jpg', base: 45, castle: 3, w: { kilicli: 1.3, okcu: .7, kalkanli: 1.1, topcu: 1.1 } },
+  kurt: { ad: 'Kurt İni', img: 'img/d-kurtkral.jpg', base: 260, castle: 17, w: { mizrakli: 1.3, akinci: 1.3, buyucu: 1.2, okcu: .8, kilicli: .9 } },
 };
 
 // ---------------- Kahramanlar (Kahramanlar Salonu) ----------------

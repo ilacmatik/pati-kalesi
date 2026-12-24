@@ -12,7 +12,7 @@ import { sim } from './simge.js?v=152';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a), kis = (v, a, b) => Math.max(a, Math.min(b, v)), say = (n) => Math.round(n).toLocaleString('tr-TR');
 const { P, C, K, S, B } = M, MENZIL = new Set(['okcu', 'avci', 'topcu', 'sapanci']);
-const DUSMAN = { fare: { boss: 'kaptan', L: [['mizrakci', .45], ['kilicli', .33], ['sapanci', .22]] }, kopek: { boss: 'kralbuldok', L: [['kopek', .45], ['buldok', .33], ['tilki', .22]] } };
+const DUSMAN = { fare: { boss: 'kaptan', L: [['mizrakci', .45], ['kilicli', .33], ['sapanci', .22]] }, kopek: { boss: 'kralbuldok', L: [['kopek', .45], ['buldok', .33], ['tilki', .22]] }, kurt: { boss: 'kurtkral', L: [['tilki', .4], ['kopek', .35], ['buldok', .25]] } };
 const T0 = 1.7, SON = 6.6, BITIS = 8.0; // karşılaşma, son vuruş, sahnenin kapanışı
 const EN_COK = 24;
 
@@ -43,7 +43,7 @@ export function dizilis(rep) {
 export class SavasAlani {
   constructor(g, rep, bitti) { this.g = g; this.rep = rep; this.bitti = bitti; this.t = 0; this.F = []; this.ok = []; this.sars = 0; this.kur(); this.arayuz(); g.alan = this; document.body.classList.add('alan-acik'); }
   kur() {
-    const g = this.g, sc = this.sc = new THREE.Scene(), kopek = this.rep.id === 'kopek', tur = this.rep.tur || 'sefer', kule = tur === 'kule'; sc.background = new THREE.Color(kule ? 0x1c1830 : kopek ? 0x8fb48a : 0xa9cf8a); sc.fog = new THREE.Fog(sc.background, 60, 120);
+    const g = this.g, sc = this.sc = new THREE.Scene(), kopek = this.rep.id === 'kopek' || this.rep.id === 'kurt', tur = this.rep.tur || 'sefer', kule = tur === 'kule'; sc.background = new THREE.Color(kule ? 0x1c1830 : kopek ? 0x8fb48a : 0xa9cf8a); sc.fog = new THREE.Fog(sc.background, 60, 120);
     sc.add(new THREE.HemisphereLight(PARLAK ? 0xbfd8ff : 0xfff0d6, 0x7d9a4a, PARLAK ? .55 : 1.5)); if (PARLAK) { sc.environment = g.scene.environment; sc.environmentIntensity = .42; }
     const sun = new THREE.DirectionalLight(0xffdca8, PARLAK ? 3.4 : 2.6); sun.position.set(-15, 22, 8); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 60 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02; sc.add(sun); this.sun = sun;
     if (kule) this.arena(); else {

@@ -375,6 +375,19 @@ const BUILD = {
     if (lv >= 2) p.push(P(B(.06, .5, .06), 0x7a4e2a, [1.5, .7, .9], [0, 0, .5]), P(B(.2, .12, .12), 0x9298a2, [1.65, .92, .9]));
     return M(p);
   },
+  cam(lv) {
+    const p = [P(C(.85, 1.05, 1.0, 14), 0x8e9aa8, [0, .5, 0]), P(S(.85, 14, 8), 0xa8b4c0, [0, 1.0, 0], [0, 0, 0], [1, .8, 1]), P(C(.2, .3, .9, 10), 0x5f6a76, [0, 1.95, 0]), P(B(.52, .5, .12), 0xff8a3a, [0, .45, .96]), P(B(.68, .1, .16), 0x5f6a76, [0, .76, .97])];
+    const r = [0x4fc3e8, 0xe85a8a, 0x6fd06a, 0xffc93a, 0xa06ae0]; for (let i = 0; i < 3 + Math.min(2, lv); i++) p.push(P(C(.05, .05, .5, 6), 0x7a4e2a, [1.2, .25, -.7 + i * .38]), P(B(.05, .5, .3), r[i], [1.2, .7, -.7 + i * .38]));
+    p.push(P(B(.7, .3, .4), 0x9a6236, [-1.2, .15, .5]), P(S(.13, 10, 7), r[0], [-1.36, .42, .5]), P(C(.05, .13, .26, 10), r[4], [-1.1, .43, .5]), P(S(.1, 8, 6), r[1], [-1.0, .4, .62]));
+    return M(p);
+  },
+  kuyumcu(lv) {
+    const p = house(1.6, 1.3, 1.05, 0xf2e6d8, 0x7a3fb0, { windows: [1], base: 0xb8a6c8, ears: true }), g = [0x4fc3e8, 0xe84a6a, 0x5fd08a];
+    p.push(P(new THREE.OctahedronGeometry(.34, 0), 0x6fd8f5, [0, 2.45, .1]), P(T(.36, .04, 5, 16), 0xf2c14e, [0, 2.45, .1]));
+    p.push(P(B(.8, .42, .4), 0x8a5a35, [1.2, .21, .75]), P(B(.86, .05, .46), 0xf2c14e, [1.2, .44, .75])); for (let i = 0; i < 3; i++) p.push(P(new THREE.OctahedronGeometry(.1, 0), g[i], [.95 + i * .25, .56, .75]));
+    if (lv >= 2) for (const x of [-.95, .95]) p.push(P(C(.05, .06, .9, 6), 0xf2c14e, [x, .45, .95]), P(new THREE.OctahedronGeometry(.13, 0), g[x > 0 ? 1 : 2], [x, 1.0, .95]));
+    return M(p);
+  },
   tugla(lv) {
     const p = [P(C(.95, 1.15, 1.6, 12), 0xb5553a, [0, .8, 0]), P(C(.5, .7, .8, 12), 0x9a4632, [0, 2.0, 0]), P(B(.5, .55, .1), 0x2a1a14, [0, .4, 1.0]), P(S(.18, 6, 4), 0xff8a3a, [0, .35, .98])];
     for (let i = 0; i < 4 + lv * 2; i++) p.push(P(B(.32, .14, .16), [0xc4643e, 0xb5553a][i % 2], [1.3 + (i % 3) * .34, .07 + Math.floor(i / 6) * .15, .5 + Math.floor(i / 3) % 2 * .2]));
@@ -486,7 +499,7 @@ const BUILD = {
     return M(p);
   },
 };
-export const BUILD_SIZE = { oyunevi: 1.6, kereste: 1.3, demirci: 1.3, tugla: 1.2, degirmen: 1.2, kumes: 1.2, cay: 1.4, meyve: 1.4, surlar: 1.3, talimhane: 1.3, gozcu: 1.1, kusatma: 1.3, vergid: 1.3, hamam: 1.3, kervansaray: 1.4, terzi: 1.2, postane: 1.2, arici: 1.3, bag: 1.6, kasap: 1.3, gozlem: 1.3, kedievi: 1.1, depo: 2, oduncu: 1.3, tasocagi: 1.4, balikci: 1.2, tarla: 1.8, pazar: 1.25, ahir: 1.6, suthane: 1.3, yardimci: 1.2, kule: .8, demir: 1.4, kisla: 1.6, okcu: 1.6, topcu: 1.5, akademi: 1.5, revir: 1.3, salon: 1.6, zindan: 1.2, firin: 1.3, iksir: 1.2, anit: 1.4, banka: 1.4, liman: 1.6, kmaden: 1.4 };
+export const BUILD_SIZE = { oyunevi: 1.6, kereste: 1.3, demirci: 1.3, tugla: 1.2, cam: 1.2, kuyumcu: 1.3, degirmen: 1.2, kumes: 1.2, cay: 1.4, meyve: 1.4, surlar: 1.3, talimhane: 1.3, gozcu: 1.1, kusatma: 1.3, vergid: 1.3, hamam: 1.3, kervansaray: 1.4, terzi: 1.2, postane: 1.2, arici: 1.3, bag: 1.6, kasap: 1.3, gozlem: 1.3, kedievi: 1.1, depo: 2, oduncu: 1.3, tasocagi: 1.4, balikci: 1.2, tarla: 1.8, pazar: 1.25, ahir: 1.6, suthane: 1.3, yardimci: 1.2, kule: .8, demir: 1.4, kisla: 1.6, okcu: 1.6, topcu: 1.5, akademi: 1.5, revir: 1.3, salon: 1.6, zindan: 1.2, firin: 1.3, iksir: 1.2, anit: 1.4, banka: 1.4, liman: 1.6, kmaden: 1.4 };
 export const BUILD_ROT = { balikci: Math.PI, tarla: 0, ahir: 0 };
 
 // 2.5D: Flow'dan çizilmiş bina görselleri (seviye kademesine göre). Olmayan binalar 3D modelle kalır.

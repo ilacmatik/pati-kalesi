@@ -6,6 +6,7 @@ import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer }
 import { ozelHediye, duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD, pazarYukle, pazarEkle, pazarAl, pazarIptal } from './online.js?v=152';
 import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=152';
 import { YETENEK } from './savas2.js?v=152';
+import { NISAN, NISAN_MAX } from './nisan.js?v=152';
 import { GUNLER, DAMGA, KISA_GUN } from './haftaGun.js?v=152';
 import { EserSayfa } from './eserSayfa.js?v=152';
 import { ESER } from './eserler.js?v=152';
@@ -26,7 +27,7 @@ import { fmtTime } from './economy.js?v=152';
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
-const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', demir: 'madenci', kmaden: 'madenci', tugla: 'madenci', tarla: 'ciftci', bag: 'ciftci', cay: 'ciftci', meyve: 'ciftci', degirmen: 'ciftci', kumes: 'ciftci', arici: 'ciftci', balikci: 'balikci', ahir: 'sutcu', suthane: 'sutcu', kule: 'yumakci' };
+const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', demir: 'madenci', kmaden: 'madenci', tugla: 'madenci', cam: 'madenci', kuyumcu: 'madenci', tarla: 'ciftci', bag: 'ciftci', cay: 'ciftci', meyve: 'ciftci', degirmen: 'ciftci', kumes: 'ciftci', arici: 'ciftci', balikci: 'balikci', ahir: 'sutcu', suthane: 'sutcu', kule: 'yumakci' };
 export const YENILIK = { id: 'v151', list: [
   ['💜', 'Efsane rütbesi', '5 yıldızlı kahramanın fazla parçaları kalıcı güce dönüyor. Anahtarla istediğin kahramanın parçasını seç.', 'yer:karakter'],
   ['🧺', 'Raflar kendiliğinden tam doluyor', 'Et, çelik, tuğla fark etmez: rafa koyduğun ürün satıldıkça depodan 50/50 tamamlanır.', 'bina:pazar'],
@@ -180,7 +181,7 @@ export const YENILIK = { id: 'v151', list: [
 const yoneticiMi = () => { try { return localStorage.getItem('pk_admin') === '1'; } catch { return false; } };
 const kisaS = (v) => { v = Math.floor(v || 0); return v >= 1e6 ? (v / 1e6).toFixed(1).replace('.0', '') + 'M' : v >= 1e4 ? Math.round(v / 1000) + 'B' : String(v); };
 const KATLAR = [
-  { id: 'hammadde', ad: 'Hammadde', ikon: '🪵', alt: 'Odun, taş, demir, kristal', img: 'img/m3/oduncu.webp', renk: '#7a9a3a', list: ['oduncu', 'tasocagi', 'demir', 'kereste', 'tugla', 'demirci', 'kmaden', 'gozlem'] },
+  { id: 'hammadde', ad: 'Hammadde', ikon: '🪵', alt: 'Odun, taş, demir, kristal', img: 'img/m3/oduncu.webp', renk: '#7a9a3a', list: ['oduncu', 'tasocagi', 'demir', 'kereste', 'tugla', 'demirci', 'cam', 'kuyumcu', 'kmaden', 'gozlem'] },
   { id: 'gida', ad: 'Gıda & Mutfak', ikon: '🥕', alt: 'Tarla, ahır, fırın, süthane', img: 'img/b-tarla.jpg', renk: '#d8862a', list: ['tarla', 'balikci', 'ahir', 'kumes', 'kasap', 'arici', 'bag', 'cay', 'meyve', 'degirmen', 'suthane', 'firin'] },
   { id: 'savas', ad: 'Savaş', ikon: '⚔️', alt: 'Kule, kışla, okçu, topçu', img: 'img/m3/kisla.webp', renk: '#c2412b', list: ['kule', 'kisla', 'okcu', 'topcu', 'revir', 'surlar', 'talimhane', 'gozcu', 'kusatma', 'salon', 'zindan'] },
   { id: 'koy', ad: 'Köy & Ticaret', ikon: '🏘️', alt: 'Kedi evi, pazar, banka, liman', img: 'img/m3/kedievi.webp', renk: '#3d8fd8', list: ['kedievi', 'yardimci', 'pazar', 'postane', 'vergid', 'hamam', 'banka', 'kervansaray', 'liman', 'akademi', 'iksir', 'terzi', 'anit'] },
@@ -636,7 +637,7 @@ export class Panels {
           <button class="btn kucuk2 ikincil tk-b" data-act="sat" data-arg="${k}:${qs.n}" ${ok && qs.n ? '' : 'disabled'}>Sat ${qs.n || ''}<small>+${qs.total || p.sell}</small></button>
           <button class="btn kucuk2 tk-b" data-act="al" data-arg="${k}:${qb.n}" ${ok && qb.n ? '' : 'disabled'}>Al ${qb.n || ''}<small>−${qb.total || p.buy}</small></button></div>`; }).join('')}</div>
         <small class="cu-not">10'ar adetlik partilerle işlem yapılır.</small></div>`;
-      const cap = LV.mcap(b.lv), sel = this.cartSel, L = e.cartLoadOf(sel), used = Object.values(L?.load || {}).reduce((x, y) => x + y, 0);
+      const cap = e.arabaKap(b.lv), sel = this.cartSel, L = e.cartLoadOf(sel), used = Object.values(L?.load || {}).reduce((x, y) => x + y, 0);
       const yG = GOODS.filter((k) => e.goodsKnown().includes(k)), yKat = Object.keys(KAT).filter((c) => yG.some((k) => katOfRes(k) === c));
       let yk = this.ykKat || 'yuklu'; if (yk !== 'yuklu' && !yKat.includes(yk)) yk = 'yuklu';
       const yListe = yk === 'yuklu' ? yG.filter((k) => (L?.load[k] || 0) > 0 || (e.res[k] || 0) >= 10).sort((a, b) => sel ? 0 : (L?.load[b] || 0) - (L?.load[a] || 0)) : yG.filter((k) => katOfRes(k) === yk);
@@ -655,6 +656,7 @@ export class Panels {
             <button class="btn kucuk2 ikincil" data-act="yuk-sifir">Boşalt</button></div>
           <div class="row"><span>Kazanç: <b>${L?.value || 0}</b> konserve</span><button class="btn" data-act="gonder" ${L?.value ? '' : 'disabled'}>🐴 Gönder</button></div>`}</div>`;
     }
+    if (b.t === 'kuyumcu' && b.lv > 0) h += this.nisanKart();
     if (b.t === 'iksir' && b.lv > 0) {
       h += `<div class="sec"><b>🧪 Kazan</b>${b.brew ? `<div class="row"><img class="ikon32" src="${POTIONS[b.brew.id].img}"><span>${POTIONS[b.brew.id].ad} demleniyor: <b>${fmtTime((b.brew.until - now) / 1000)}</b></span></div>` : '<small>Bir iksir seç, kazana koy. İksirler çantana gelir; istediğin an iç.</small>'}
         <div class="iksirler">${Object.entries(POTIONS).map(([id, P]) => { const it = e.potionItem[id], n = e.item(it), on = e.buff(id, now);
@@ -704,9 +706,9 @@ export class Panels {
     }
     if (b.t === 'depo') {
       // v105: depo kategorili ve düzenli: her satır simge, ad, sayı ve doluluk çubuğu
-      const DK = [['🪵 Hammadde', ['odun', 'tas', 'demir', 'kalas', 'tugla', 'celik', 'kilcik', 'kristal', 'yildiz']],
+      const DK = [['🪵 Hammadde', ['odun', 'tas', 'demir', 'kalas', 'tugla', 'celik', 'cam', 'mucevher', 'kilcik', 'kristal', 'yildiz']],
         ['🌾 Tarla, bahçe ve hayvan', ['havuc', 'marul', 'bugday', 'misir', 'cilek', 'uzum', 'elma', 'cay', 'sut', 'yumurta', 'bal', 'et', 'balik']],
-        ['🍞 İşlenmiş ürünler', GOODS.filter((k) => !['havuc', 'marul', 'bugday', 'misir', 'cilek', 'uzum', 'elma', 'cay', 'sut', 'yumurta', 'bal', 'et', 'balik', 'kalas', 'tugla', 'celik'].includes(k))]];
+        ['🍞 İşlenmiş ürünler', GOODS.filter((k) => !['havuc', 'marul', 'bugday', 'misir', 'cilek', 'uzum', 'elma', 'cay', 'sut', 'yumurta', 'bal', 'et', 'balik', 'kalas', 'tugla', 'celik', 'cam', 'mucevher'].includes(k))]];
       const gor = (k) => RES[k] && ((e.res[k] || 0) > 0 || ['odun', 'tas', 'demir', 'kilcik'].includes(k) || (GOODS.includes(k) && e.goodsKnown().includes(k)) || (k === 'kristal' && e.w.castle >= 11) || (k === 'yildiz' && e.w.castle >= 25));
       h += `<div class="sec"><b>Depoda</b><div class="dk-acik">Her üründe <b>eldeki / en fazla</b> yazar. Örnek: <b>916/1000</b> → 1000 olunca o ürün artık toplanmaz, tarla ve atölye durur. Kırmızı = dolu, sat ya da harca.</div>${DK.map(([ad, L]) => { const g = [...new Set(L)].filter(gor); if (!g.length) return '';
         return `<div class="dk-bas">${ad}</div><div class="dk-liste">${g.map((k) => { const v = Math.floor(e.res[k] || 0), c = e.capOf(k), o = Math.min(1, v / Math.max(1, c));
@@ -767,7 +769,7 @@ export class Panels {
     if (b.t === 'depo') return `<small>Depo ${LV.cap(n)} → ${LV.cap(n + 1)} · Taşıma ${LV.carry(n)} → ${LV.carry(n + 1)}</small>`;
     if (d.prod) return `<small>Hız ${LV.every(b.t, n)} → ${LV.every(b.t, n + 1)} sn · İşçi yeri ${LV.slots(b.t, n)} → ${LV.slots(b.t, n + 1)} · Birikim ${LV.buf(b.t, n)} → ${LV.buf(b.t, n + 1)}</small>`;
     if (b.t === 'kedievi') return `<small>İşçi ${LV.pop(n)} → ${LV.pop(n + 1)}</small>`;
-    if (d.market) return `<small>Taşıma ${LV.mcap(n)} → ${LV.mcap(n + 1)} · Yol ${LV.trip(n)} → ${LV.trip(n + 1)} sn</small>`;
+    if (d.market) return `<small>Taşıma ${this.eco.arabaKap(n)} → ${this.eco.arabaKap(n + 1)} · Yol ${LV.trip(n)} → ${LV.trip(n + 1)} sn</small>`;
     if (d.farm) return `<small>Hasat havuç ${LV.yield('havuc', n)} → ${LV.yield('havuc', n + 1)}</small>`;
     if (d.helpers) return `<small>Yardımcı ${LV.helpers(n)} → ${LV.helpers(n + 1)}</small>`;
     if (d.army) return `<small>Askerler %12 güçlenir · ordu kapasitesi +4</small>`;
@@ -941,6 +943,14 @@ export class Panels {
     return ['Günlük görevler', h];
   }
 
+  // v153: Kraliyet Nişanları (Kuyumcu sayfasında)
+  nisanKart() {
+    const e = this.eco; return `<div class="sec"><b>🎖 Kraliyet Nişanları</b><small>Mücevher ve camla yükselir, bonusu kalıcıdır. Yeni Krallık'ta da sende kalır.</small><div class="ns-izgara">${Object.entries(NISAN).map(([id, N]) => { const l = e.nisan(id), c = e.canNisan(id), son = l >= NISAN_MAX;
+      return `<div class="ns-kart ${l ? 'var' : ''}"><i>${N.ikon}</i><b>${N.ad}</b><small>${l ? `Sv ${l} · +%${Math.round(l * N.per * 100)} ${N.yazi}` : `Sv başına +%${Math.round(N.per * 100)} ${N.yazi}`}</small>${son ? '<em>Tamam</em>' : `<div class="costs">${this.cost(e.nisanUcret(id))}</div><button class="btn kucuk2" data-act="nisan" data-arg="${id}" ${c.ok ? '' : 'disabled'}>${c.ok || c.cost ? (l ? 'Yükselt' : 'Tak') : c.why}</button>`}</div>`; }).join('')}</div></div>`;
+  }
+  siradaKart() {
+    const S = this.eco.siradakiler(3); return S.length ? `<div class="sec sr-kart"><b>🗺 Önünde ne var?</b>${S.map((x) => `<div class="sr-sat"><i>${x.kale}</i><div>${x.L.map((q) => `<span><img src="${q.img}" alt=""><span><b>${q.ad}</b><small>${q.yazi}</small></span></span>`).join('')}</div></div>`).join('')}</div>` : '';
+  }
   // v153: günün konusu, bonusu ve haftalık damgalar
   gunKart(now) {
     const e = this.eco, t = e.gunTema(now); if (!t) return ''; const D = e.damga, b = new Date(now).getDay(), hz = e.damgaHazir();
@@ -999,7 +1009,7 @@ export class Panels {
       <div class="costs">${this.cost(r.cost)}<span class="cost"><img src="img/r-saat.png">${fmtTime(r.time)}</span></div>
       ${ok.ok ? '<button class="btn buyuk" data-act="cag">Kaleyi büyüt</button>' : `<small class="why">${ok.why}</small>`}
       <small>Büyüyünce: daha geniş alan, ${r.next.maxKule} kule, yeni binalar, daha güçlü kapı.</small></div>`;
-    return ['Kale', h + this.vTuzak()];
+    return ['Kale', h + this.siradaKart() + this.vTuzak()];
   }
 
   // ---------------- hızlandırma düğmeleri
@@ -1709,6 +1719,7 @@ export class Panels {
     else if (a === 'takim-sec') { this.takimSec = this.takimSec === arg ? null : arg || null; }
     else if (a === 'takim-koy') { const [k, id] = arg.split(':'), T = e.team; if (k === 'vali') T.vali = id; else { const i = +k.slice(3); if (T.sav[i]) T.sav[i] = id; else T.sav.push(id); } this.takimSec = null; this.sfx.play('levelup'); g.ui.toast(`${HEROES[id].ad} ${k === 'vali' ? 'vali oldu' : 'takıma katıldı'}`, 'Etkisi artık %150', HEROES[id].img); g.ui.save?.(); }
     else if (a === 'takim') { const r = e.setTeam(arg); if (r.ok) { this.sfx.play('levelup'); g.ui.toast(`${HEROES[arg].ad} ${r.vali ? 'vali oldu' : 'takıma katıldı'}`, 'Etkisi artık %150', HEROES[arg].img); g.ui.save?.(); } else g.ui.toast(r.why); }
+    else if (a === 'nisan') { const r = e.upNisan(arg); if (r.ok) { this.sfx.play('levelup'); g.ui.toast(`${NISAN[arg].ikon} ${NISAN[arg].ad}: ${r.lv}`, `Kalıcı +%${Math.round(r.lv * NISAN[arg].per * 100)} ${NISAN[arg].yazi}`, 'img/r-mucevher.png'); } else g.ui.toast(r.why); }
     else if (a === 'damga-al') { const r = e.damgaAl(); if (r) { this.sfx.play('win'); g.ui.modal({ title: '🏅 Haftanın sandığı', img: 'img/i-buyuk-sandik.png', text: `Bu hafta ${DAMGA} günü tamamladın. Ödül: ${this.odulYazi(r)}.`, btn: 'Harika!' }); g.ui.save?.(); } }
     else if (a === 'eser-ac') return this.open('eser', arg, false), undefined;
     else if (a === 'eser-ver') { const [id, k] = arg.split(':'), r = e.eserVer(id, k, now); if (r.ok) { this.sfx.play(r.bitti ? 'win' : 'coin'); if (!r.bitti) g.ui.toast('Esere eklendi', Object.entries(r.giden).map(([q, n]) => `${kisaS(n)} ${RES[q].ad.toLowerCase()}`).join(', '), `img/m3/eser-${id}.webp`); } else g.ui.toast(r.why); }

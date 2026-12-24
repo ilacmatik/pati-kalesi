@@ -1,7 +1,7 @@
 // v146: güç kıyası, hırsızın seçtiği mallar ve birlikler
 globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
 const { calinacak } = await import('../src/savasGucu.js'), { Economy, newWorld } = await import('../src/economy.js'), { UNITS } = await import('../src/data.js');
-let k = 0; const ok = (c, ad) => { if (!c) { k++; console.log('HATA', ad); } };
+const { LV: LVx } = await import('../src/levels.js'), LV2 = (n) => LVx.mcap(n); let k = 0; const ok = (c, ad) => { if (!c) { k++; console.log('HATA', ad); } };
 const say = {}; let son = null; for (let i = 0; i < 4000; i++) { son = calinacak(['marul', 'havuc', 'cay', 'tugla', 'demir', 'celik', 'peynir', 'kek'], son); say[son] = (say[son] || 0) + 1; }
 ok(!say.marul && !say.havuc, 'değerli mal varken sebze çalınmaz'); ok(say.cay && say.tugla && say.demir && say.celik && say.peynir && say.kek, 'çeşitli mal çalınır'); ok(calinacak(['marul'], null) === 'marul', 'başka şey yoksa sebze'); ok(calinacak([], null) === null, 'boş depo');
 { const e = new Economy(newWorld(Date.now()));
@@ -37,4 +37,9 @@ ok(!say.marul && !say.havuc, 'değerli mal varken sebze çalınmaz'); ok(say.cay
   const gl = e.gelecekSaldiri(40); ok(gl.length === 40 && Object.values(TUR).every((T) => gl.some((x) => x.ad.includes(T.ad))), 'bütün türler geliyor'); ok(turu(2, 7) === null && !Array.from({ length: 60 }, (_, i) => turu(i, 8)).some((t) => t && TUR[t].kale > 8), 'tür kale şartı');
   ok(GUNLER.length === 7 && GUNLER.every((g) => g.gorev.every((id) => DAILY.some((d) => d.id === id))), 'günlerin görevleri var'); for (let g = 0; g < 7; g++) { const t = now + g * 864e5; e.w.daily = null; const D = e.ensureDaily(t), T = e.gunTema(t); ok(D.list.length === 5 && new Set(D.list.map((q) => q.id)).size === 5 && D.list.some((q) => T.gorev.includes(q.id)), `${T.gun} görevleri`); }
   for (let i = 0; i < 5; i++) e.damga.L.push(i); ok(e.damgaHazir() && e.damgaAl() && !e.damgaAl(), 'damga sandığı bir kez'); }
+{ // v153: cam, kuyumcu, nişan, yeni askerler, üçüncü usta
+  const { NISAN } = await import('../src/nisan.js'); const now = Date.now(), e = new Economy(newWorld(now)); e.w.castle = 10; ok(!e.canBuild('cam').ok && e.kilit('mucevher'), 'cam ocağı 11. kalede'); e.w.castle = 24; for (const [i, t] of ['pazar', 'cam', 'kuyumcu', 'kisla', 'okcu', 'kmaden'].entries()) e.w.bld.push({ id: 700 + i, t, slot: 0, lv: 12, until: 0, w: 1, bag: {} }); e.list('depo')[0].lv = 20;
+  for (const k of ['tas', 'odun', 'demir', 'kristal', 'cam', 'et', 'bal', 'peynir']) e.res[k] = Math.min(5000, e.capOf(k)); e.res.konserve = 1e8; ok(e.craft(e.done('cam')[0], 'cam', now).ok && e.craft(e.done('kuyumcu')[0], 'mucevher', now).ok, 'cam ve mücevher üretilir');
+  e.res.cam = e.res.mucevher = 1e4; const d0 = e.tech('saldiri'), c0 = e.capOf('odun'); let n = 0; while (e.upNisan('aslan').ok) n++; ok(n === 12 && Math.abs(e.tech('saldiri') - d0 - .48) < 1e-9, 'nişan kuyumcu seviyesine kadar ' + n); e.upNisan('sandik'); ok(e.capOf('odun') > c0, 'sandık nişanı'); ok(e.ustaSayi === 3 && e.arabaKap(5) === LV2(5) * 2, 'usta ve çifte at');
+  ok(e.camps.kurt === 1 && e.campReward('kurt', 1).mucevher === 1, 'kurt ini'); for (const [b, u] of [['kisla', 'akinci'], ['okcu', 'buyucu']]) ok(e.train(e.done(b)[0], u, 2, now).ok, 'eğitilir ' + u); const S = new Economy(newWorld(now)); S.w.castle = 10; const L = S.siradakiler(12).map((x) => x.kale); ok([11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 24].every((x) => L.includes(x)), 'her iki kalede bir yenilik ' + L); ok(!e.cartLoad().load.cam, 'cam kendiliğinden satılmaz'); }
 console.log(k ? `HATA savaş gücü: ${k}` : 'OK   savaş gücü, hırsız ve birlikler'); process.exit(k ? 1 : 0);
