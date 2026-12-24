@@ -1,8 +1,8 @@
 // v146: Menü beş sekme; ayrıca menüden açılan sezon, ustalık, kervan, savunma planı ve hikâye sayfaları
-import { HEROES, RES, GOODS, ITEMS, B } from './data.js?v=155';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul } from './sezon.js?v=155';
-import { KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=155';
-import { fmtTime } from './economy.js?v=155';
+import { HEROES, RES, GOODS, ITEMS, B } from './data.js?v=156';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul } from './sezon.js?v=156';
+import { KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=156';
+import { fmtTime } from './economy.js?v=156';
 
 const say = (n) => Math.floor(n).toLocaleString('tr-TR'), kisa = (v) => v >= 1e6 ? (v / 1e6).toFixed(1).replace('.0', '') + 'M' : v >= 1e4 ? Math.round(v / 1000) + 'B' : say(v);
 // sekme: [ad, simge, öne çıkan kartlar [iş, resim, açıklama], karolar]
@@ -52,21 +52,24 @@ export const MenuSayfa = {
     return ['⭐ Ürün ustalığı', `<p class="desc">Ürettikçe ustalaşırsın. Her seviye o ürünü <b>%5 hızlı</b> ve <b>%2 kaliteli</b> yapar.</p><div class="us-izgara">${ks.map((k) => { const s = e.uuSeviye(k), n = Math.floor(U[k] || 0), son = s >= USTALIK.seviye, hd = son ? n : e.uuHedef(k, s);
       return `<div><img src="${RES[k].img}" alt=""><b>${RES[k].ad}</b><i style="background:${['#7d6c4c', '#96591f', '#626c78', '#8f6100', '#1f7393', '#8534ae'][s]}">${UST_AD[s]}</i><div class="pbar"><i style="width:${son ? 100 : Math.min(100, n / hd * 100)}%"></i></div><small>${son ? 'Tamamlandı' : `${kisa(n)} / ${kisa(hd)}`}</small></div>`; }).join('')}</div>`];
   },
-  // ---------- kervan ----------
+  // ---------- kervan (v156: tek ekrana sığar; ürünler küçük kutuda, ince ayar altta tek yerde) ----------
   kvHesap() {
-    const e = this.eco, T = KERVAN.find((x) => x.id === (this.kvSec || 'koy')), Y = (this.kvYuk ??= {}), esk = this.kvEsk ?? 2; for (const k in Y) Y[k] = Math.min(Y[k], Math.floor(e.res[k] || 0));
-    return { T, Y, esk, n: Object.values(Y).reduce((a, b) => a + b, 0), deg: Math.round(Object.entries(Y).reduce((s, [k, n]) => s + (RES[k].fiyat || 1) * n, 0) * T.carpan * e.vergi().gelir * (1 + e.kervanBonus())), risk: Math.max(.02, T.risk * (1 - .12 * esk) * (1 - e.kervanRiskAz())) };
+    const e = this.eco, T = KERVAN.find((x) => x.id === (this.kvSec || 'koy')); if (!this.kvYuk) this.kvYuk = e.kervanFazla(); const Y = this.kvYuk, esk = Math.min(8, this.kvEsk ?? 2); for (const k in Y) Y[k] = Math.min(Y[k], Math.floor(e.res[k] || 0));
+    return { T, Y, esk, n: Object.values(Y).reduce((a, b) => a + b, 0), ...e.kervanHesap(T.id, Y, esk) };
   },
-  kvAlt() { const { n, deg, risk } = this.kvHesap(); return `<div class="kv-ozet"><span><b>${kisa(deg)}</b> konserve kazanç</span><span class="${risk > .25 ? 'kotu' : ''}">Haydut riski %${Math.round(risk * 100)}</span></div><button class="btn buyuk" data-act="kv-gonder" ${deg > 0 ? '' : 'disabled'}>${n ? `🐫 ${say(n)} ürünle yola çıkar` : 'Önce yük seç'}</button>`; },
+  kvAlt() { const { n, deg, risk } = this.kvHesap(); return `<div class="kv-ozet"><span><b>+${kisa(deg)}</b> konserve</span><span class="${risk > .25 ? 'kotu' : ''}">Haydut riski %${Math.round(risk * 100)}</span></div><button class="btn buyuk" data-act="kv-gonder" ${n ? '' : 'disabled'}>${n ? `${say(n)} ürünle yola çıkar` : 'Önce ürün seç'}</button>`; },
   vKervan() {
-    const e = this.eco, now = Date.now(), K = e.w.kervan, RS = { koy: 'img/m3/kedievi.webp', sehir: 'img/m3/liman.webp', baskent: 'img/m3/kale8.webp' };
-    if (K) { const T = KERVAN.find((x) => x.id === K.id); return ['🐫 Kervan seferi', `<div class="hamal-kart on"><img src="img/i-kervan.png" alt=""><div><b>${T.ad} yolunda</b><small>${fmtTime((K.until - now) / 1000)} sonra döner. Beklenen ${kisa(K.deg)} konserve, haydut riski %${Math.round(K.risk * 100)}.</small></div></div><div class="costs">${Object.entries(K.yuk).map(([k, n]) => `<span class="cost"><img src="${RES[k].img}">${n}</span>`).join('')}</div>`]; }
-    const { T, Y, esk } = this.kvHesap(), mal = GOODS.filter((k) => (e.res[k] || 0) >= 1).sort((a, b) => (RES[b].fiyat || 1) * e.res[b] - (RES[a].fiyat || 1) * e.res[a]);
-    return ['🐫 Kervan seferi', `<div class="kv-sehir">${KERVAN.map((x) => `<button class="${T.id === x.id ? 'secili' : ''}" data-act="kv-sec" data-arg="${x.id}"><img src="${RS[x.id]}" alt=""><b>${x.ad}</b><small>${x.saat} saat</small><em>×${String(x.carpan).replace('.', ',')} fiyat</em></button>`).join('')}</div>
-      <div class="sec"><div class="hizli-sec"><b>Yük</b><button class="btn kucuk2 ikincil" data-act="kv-hepsi" data-arg="1">Hepsi</button><button class="btn kucuk2 ikincil" data-act="kv-hepsi" data-arg=".5">Yarısı</button><button class="btn kucuk2 ikincil" data-act="kv-hepsi" data-arg="0">Sıfırla</button></div>
-      ${mal.length ? mal.map((k) => { const max = Math.floor(e.res[k]); return `<label class="kv-mal"><img src="${RES[k].img}" alt=""><span><b>${RES[k].ad}</b><em id="kv-n-${k}">${say(Y[k] || 0)} / ${say(max)}</em></span><input class="kay" type="range" min="0" max="${max}" value="${Y[k] || 0}" data-kv="${k}" style="--d:${(Y[k] || 0) / max * 100}%" aria-label="${RES[k].ad} miktarı"></label>`; }).join('') : '<small>Depoda ürün yok.</small>'}</div>
-      <div class="sec kv-muh"><span><b>⚔ Muhafız asker</b><small>Her biri riski %12 azaltır</small></span><button class="btn" data-act="kv-esk" data-arg="-1" aria-label="Muhafız azalt">−</button><b>${esk}</b><button class="btn" data-act="kv-esk" data-arg="1" aria-label="Muhafız artır">+</button></div>
-      <small>Haydut saldırırsa malın %40'ı kadar konserveyle döner, muhafızlar geri gelir.</small><div class="or-alt" id="kv-alt">${this.kvAlt()}</div>`];
+    const e = this.eco, now = Date.now(), K = e.w.kervan, oto = `<button class="kv-oto ${e.w.kvOto ? 'acik' : ''}" data-act="kv-oto" role="switch" aria-checked="${!!e.w.kvOto}"><span><b>Dönünce yine gönder</b><small>Aynı şehre, deponun fazlasıyla</small></span><i></i></button>`;
+    if (K) { const T = KERVAN.find((x) => x.id === K.id), o = Math.min(1, (now - K.at) / (K.until - K.at)), h = e.item('h60'), L = Object.entries(K.yuk).sort((a, b) => (RES[b[0]].fiyat || 1) * b[1] - (RES[a[0]].fiyat || 1) * a[1]);
+      return ['🐫 Kervan seferi', `<div class="kv-yol"><div class="kv-yolbas"><b>${T.ad} yolunda</b><span>${fmtTime((K.until - now) / 1000)}</span></div><div class="kv-cizgi"><i style="width:${Math.round(o * 100)}%"></i><img src="img/sim/deve.webp" alt="" style="left:${Math.round(o * 100)}%"></div><div class="kv-ozet"><span><b>+${kisa(K.deg)}</b> konserve</span><span class="${K.risk > .25 ? 'kotu' : ''}">Haydut riski %${Math.round(K.risk * 100)}</span></div>
+        <button class="btn ikincil" data-act="kv-hiz" ${h ? '' : 'disabled'}><img class="mini" src="img/i-hizlan.png" alt=""> 1 saat hızlandır (${h} kart)</button></div>${oto}<div class="costs">${L.slice(0, 8).map(([k, n]) => `<span class="cost"><img src="${RES[k].img}">${say(n)}</span>`).join('')}${L.length > 8 ? `<span class="cost">+${L.length - 8} çeşit</span>` : ''}</div>`]; }
+    const { T, Y, esk } = this.kvHesap(), tal = e.kervanTalep(T.id, now), mal = GOODS.filter((k) => (e.res[k] || 0) >= 1).sort((a, b) => tal.includes(b) - tal.includes(a) || (RES[b].fiyat || 1) * e.res[b] - (RES[a].fiyat || 1) * e.res[a]), u = mal.includes(this.kvUr) ? this.kvUr : mal[0], max = Math.floor(e.res[u] || 0);
+    return ['🐫 Kervan seferi', `<div class="kv-sehir">${KERVAN.map((x) => `<button class="${T.id === x.id ? 'secili' : ''}" data-act="kv-sec" data-arg="${x.id}" aria-pressed="${T.id === x.id}"><b>${x.ad}</b><small>${x.saat} saat · <em>×${String(x.carpan).replace('.', ',')}</em></small></button>`).join('')}</div>
+      ${tal.length ? `<div class="kv-talep"><span>Bugün arıyor, <b>%40 pahalıya alır</b></span>${tal.map((k) => `<img src="${RES[k].img}" alt="${RES[k].ad}" title="${RES[k].ad}">`).join('')}</div>` : ''}
+      <div class="kv-hizli">${[['f', 'Fazlalar'], ['1', 'Hepsi'], ['.5', 'Yarısı'], ['0', 'Boşalt']].map(([a, t]) => `<button data-act="kv-hepsi" data-arg="${a}">${t}</button>`).join('')}</div>
+      ${mal.length ? `<div class="kv-izgara">${mal.map((k) => { const m = Math.floor(e.res[k]), n = Y[k] || 0; return `<button class="${n ? 'dolu' : ''} ${k === u ? 'secili' : ''}" data-act="kv-tik" data-arg="${k}" style="--d:${n / m * 100}%" aria-pressed="${n > 0}" aria-label="${RES[k].ad}, ${n} / ${m}">${tal.includes(k) ? '<i>%40</i>' : ''}<img src="${RES[k].img}" alt=""><b id="kv-k-${k}">${kisa(n)}</b></button>`; }).join('')}</div>` : '<div class="sec"><small>Depoda ürün yok.</small></div>'}
+      <div class="or-alt kv-alt2">${u ? `<div class="kv-ince"><img src="${RES[u].img}" alt=""><div><span><b>${RES[u].ad}</b><em id="kv-n-${u}">${say(Y[u] || 0)} / ${say(max)}</em></span><input class="kay" type="range" min="0" max="${max}" value="${Y[u] || 0}" data-kv="${u}" style="--d:${(Y[u] || 0) / Math.max(1, max) * 100}%" aria-label="${RES[u].ad} miktarı"></div></div>` : ''}
+        <div class="kv-muh"><span><b>Muhafız asker</b><small>Haydut gelirse kazancın %60'ı gider</small></span><button data-act="kv-esk" data-arg="-1" aria-label="Muhafız azalt">−</button><b>${esk}</b><button data-act="kv-esk" data-arg="1" aria-label="Muhafız artır">+</button></div><div id="kv-alt">${this.kvAlt()}</div></div>${oto}`];
   },
   // ---------- savunma planı: kapılar pusula gibi dizili ----------
   vPlan() {
@@ -90,7 +93,10 @@ export const MenuSayfa = {
   menuEylem(a, arg) {
     const e = this.eco, g = this.g;
     if (a === 'menu-tab') { this.menuTab = arg; this.body.scrollTop = 0; }
-    else if (a === 'kv-hepsi') { const Y = (this.kvYuk = {}); if (+arg) for (const k of GOODS) if ((e.res[k] || 0) >= 1) Y[k] = Math.floor(e.res[k] * +arg); }
+    else if (a === 'kv-hepsi') { if (arg === 'f') this.kvYuk = e.kervanFazla(); else { const Y = (this.kvYuk = {}); if (+arg) for (const k of GOODS) if ((e.res[k] || 0) >= 1) Y[k] = Math.floor(e.res[k] * +arg); } }
+    else if (a === 'kv-tik') { const Y = (this.kvYuk ??= {}); if (!Y[arg]) Y[arg] = e.kervanFazla()[arg] || Math.floor(e.res[arg] || 0); else if (this.kvUr === arg) Y[arg] = 0; this.kvUr = arg; }
+    else if (a === 'kv-oto') { e.w.kvOto = !e.w.kvOto; g.ui.save?.(); }
+    else if (a === 'kv-hiz') { const r = e.kervanHizlandir(); if (r.ok) { this.sfx.play('pop'); g.ui.save?.(); } else g.ui.toast(r.why || 'Olmadı'); }
     else if (a === 'sezon-hepsi') { const T = {}; let n = 0, oz = []; for (let i = e.sezon.al + 1, t = 0; t < SEZON.basamak; t++, i++) { const r = e.sezonAl(i); if (!r.ok) break; n++; for (const [k, v] of Object.entries(r.got)) if (k === 'kostum') oz.push('Şampiyon kostümü'); else if (k === 'sus') oz.push('Şampiyon anıtı'); else T[k] = (T[k] || 0) + v; }
       if (n) { this.sfx.play('win'); g.ui.toast(`🎟 ${n} sezon ödülü`, [...oz, this.odulYazi(T)].filter(Boolean).join(' · '), 'img/mn/yenilik.webp'); g.ui.save?.(); g.hud?.(true); } }
   },

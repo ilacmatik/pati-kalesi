@@ -1,8 +1,8 @@
 // Pati Kalesi — v143 mini oyunlar: gölde sandalla balık tutma, yumak eşleştirme, aşçı kedi. Hepsi tek ekran, tek parmak.
-import { sim } from './simge.js?v=155';
-import { SEF, sefBaslat, sefYildiz } from './sef.js?v=155';
-import { res, onYukle, yildizlar, kapla } from './moResim.js?v=155';
-import { YUMAK_ESIK, yumakBaslat } from './yumakOyun.js?v=155';
+import { sim } from './simge.js?v=156';
+import { SEF, sefBaslat, sefYildiz } from './sef.js?v=156';
+import { res, onYukle, yildizlar, kapla } from './moResim.js?v=156';
+import { YUMAK_ESIK, yumakBaslat } from './yumakOyun.js?v=156';
 
 const rnd = (a, b) => a + Math.random() * (b - a), sec = (L) => L[Math.floor(Math.random() * L.length)], kis = (v, a, b) => Math.max(a, Math.min(b, v));
 export const OYUNLAR = {

@@ -1,35 +1,37 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { sim, simYaz } from './simge.js?v=155';
-import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=155';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=155';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=155';
-import { ozelHediye, duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD } from './online.js?v=155';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=155';
-import { YETENEK } from './savas2.js?v=155';
-import { DIYAR, HATIRA_KALE } from './diyar.js?v=155';
-import { NISAN, NISAN_MAX } from './nisan.js?v=155';
-import { GUNLER, DAMGA, KISA_GUN } from './haftaGun.js?v=155';
-import { EserSayfa } from './eserSayfa.js?v=155';
-import { ESER } from './eserler.js?v=155';
-import { EFS, PARCA_TAKAS } from './efsane.js?v=155';
-import { MenuSayfa, YENI_MENU } from './menuSayfa.js?v=155';
-import { SeferSayfa } from './seferSayfa.js?v=155';
-import { BALIK, OLTA, oltaUcret, OYUNLAR } from './oyunlar.js?v=155';
-import { UNIFORMA } from './islev.js?v=155';
-import { DALLAR, ON_LV, UZ_LV } from './arastirma.js?v=155';
-import { uretenBina } from './denge.js?v=155';
-import { MUSTERI, KAT, katOfRes, CARSI_MAX, carsiAcik } from './carsi.js?v=155';
-import { KONULAR, panelKonu } from './kilavuz.js?v=155';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=155';
-import { Save } from './save.js?v=155';
-import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=155';
-import { fmtTime } from './economy.js?v=155';
+import { sim, simYaz } from './simge.js?v=156';
+import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=156';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=156';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=156';
+import { ozelHediye, duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, ITT_CD } from './online.js?v=156';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=156';
+import { YETENEK } from './savas2.js?v=156';
+import { DIYAR, HATIRA_KALE } from './diyar.js?v=156';
+import { NISAN, NISAN_MAX } from './nisan.js?v=156';
+import { GUNLER, DAMGA, KISA_GUN } from './haftaGun.js?v=156';
+import { EserSayfa } from './eserSayfa.js?v=156';
+import { ESER } from './eserler.js?v=156';
+import { EFS, PARCA_TAKAS } from './efsane.js?v=156';
+import { MenuSayfa, YENI_MENU } from './menuSayfa.js?v=156';
+import { SeferSayfa } from './seferSayfa.js?v=156';
+import { BALIK, OLTA, oltaUcret, OYUNLAR } from './oyunlar.js?v=156';
+import { UNIFORMA } from './islev.js?v=156';
+import { DALLAR, ON_LV, UZ_LV } from './arastirma.js?v=156';
+import { uretenBina } from './denge.js?v=156';
+import { MUSTERI, KAT, katOfRes, CARSI_MAX, carsiAcik } from './carsi.js?v=156';
+import { KONULAR, panelKonu } from './kilavuz.js?v=156';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=156';
+import { Save } from './save.js?v=156';
+import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=156';
+import { fmtTime } from './economy.js?v=156';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
 const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', demir: 'madenci', kmaden: 'madenci', tugla: 'madenci', cam: 'madenci', kuyumcu: 'madenci', tarla: 'ciftci', bag: 'ciftci', cay: 'ciftci', meyve: 'ciftci', degirmen: 'ciftci', kumes: 'ciftci', arici: 'ciftci', balikci: 'balikci', ahir: 'sutcu', suthane: 'sutcu', kule: 'yumakci' };
 export const YENILIK = { id: 'v156', list: [
+  ['⚠', 'Güçlü akınlar artık tehlikeli', 'Ara sıra gerçekten güçlü bir ordu gelir. Hazırlanmazsan kapı kırılır, değerli malların çalınır. Sıradaki saldırıyı püskürtürsen yarısını geri alırsın.', 'yer:plan'],
+  ['🐫', 'Kervan yenilendi', 'Tek ekranda yükle, şehrin aradığı üründen fazla kazan. Kafileyi yolda gör, istersen kendiliğinden yeniden çıksın.', 'yer:kervan'],
   ['⚔', 'Kahraman gücü tek hesap', 'Kart, kahraman sayfası ve sıralama artık aynı sayıyı gösteriyor. Kahramana dokun, gücün nasıl çıktığını gör.', 'yer:karakter'],
   ['📋', 'Menüde yeni yerler', 'Büyük Eserler, Yeni Krallık ve diyarlar, Nişanlar ve Projeler artık Menü\'nün Krallık sekmesinde.', 'yer:menu'],
   ['🦴', 'Balıktan kılçık çıkıyor', 'Balıkçı İskelesi artık depoya kılçık da yollar, balıklı yemekler pişerken kılçık verir. Kahraman güçlendirmenin kılçık bedeli de çok düştü.', 'bina:balikci'],
@@ -219,9 +221,9 @@ function patch(a, b) {
   while (an.length > bn.length) a.removeChild(a.lastChild);
 }
 
-import { CARSI_PANEL } from './aileCarsi.js?v=155';
-import { sohbetAc, sohbetYeni } from './sohbet.js?v=155';
-import { cloudUyeler, cloudUyeYaz } from './cloud.js?v=155';
+import { CARSI_PANEL } from './aileCarsi.js?v=156';
+import { sohbetAc, sohbetYeni } from './sohbet.js?v=156';
+import { cloudUyeler, cloudUyeYaz } from './cloud.js?v=156';
 export class Panels {
   constructor(game, sfx) {
     this.g = game; this.sfx = sfx; this.cur = null;
@@ -234,7 +236,7 @@ export class Panels {
       const t = e.target;
       if (t.id === 'mq-in') { const v = Math.floor(+t.value / MKT.lot) * MKT.lot; if (v >= MKT.lot) { this.mq = v; this.render(); } }
       else if (t.classList.contains('kay') && t.dataset.k) { const S = this.seferElle(); S[t.dataset.k] = +t.value; const sa = document.getElementById('or-alt'); if (sa) sa.innerHTML = sim(this.seferAlt(S)); t.style.setProperty('--d', t.value / t.max * 100 + '%'); const el = document.getElementById('as-n-' + t.dataset.k); if (el) { el.textContent = t.value; el.parentElement.classList.toggle('var', +t.value > 0); } }
-      else if (t.dataset.kv) { const k = t.dataset.kv; (this.kvYuk ??= {})[k] = +t.value; t.style.setProperty('--d', t.value / t.max * 100 + '%'); const n = document.getElementById('kv-n-' + k), al = document.getElementById('kv-alt'); if (n) n.textContent = `${(+t.value).toLocaleString('tr-TR')} / ${Math.floor(this.eco.res[k]).toLocaleString('tr-TR')}`; if (al) al.innerHTML = sim(this.kvAlt()); }
+      else if (t.dataset.kv) { const k = t.dataset.kv; (this.kvYuk ??= {})[k] = +t.value; t.style.setProperty('--d', t.value / t.max * 100 + '%'); const n = document.getElementById('kv-n-' + k), al = document.getElementById('kv-alt'); const kk = document.getElementById('kv-k-' + k); if (kk) { kk.textContent = kisaS(+t.value); kk.parentElement.style.setProperty('--d', t.value / t.max * 100 + '%'); } if (n) n.textContent = `${(+t.value).toLocaleString('tr-TR')} / ${Math.floor(this.eco.res[k]).toLocaleString('tr-TR')}`; if (al) al.innerHTML = sim(this.kvAlt()); }
       else if (t.id === 'ses-vol') { this.sfx.setVol(+t.value); }
       else if (t.classList.contains('yk-in')) { const cur = { ...(this.eco.cartLoadOf(this.cartSel)?.load || {}) }; cur[t.dataset.k] = Math.max(0, Math.floor(+t.value || 0)); this.cartSel = cur; }
     });
@@ -323,6 +325,7 @@ export class Panels {
       const same = this._key === c.kind + ':' + c.arg;
       if (same && this.body.firstChild) { const t = document.createElement('div'); t.innerHTML = html; patch(this.body, t); }
       else this.body.innerHTML = html;
+      for (const t of this.body.querySelectorAll('input[data-kv]')) { const v = t.getAttribute('value'); if (t.value !== v && !t.matches(':active')) t.value = v; } // kaydırıcının topuzu sayıyla aynı yerde dursun
       this._last = html; this._key = c.kind + ':' + c.arg;
     }
   }
@@ -1660,8 +1663,8 @@ export class Panels {
     else if (['menu-tab', 'kv-hepsi', 'sezon-hepsi'].includes(a)) this.menuEylem(a, arg);
     else if (a === 'kv-sec') this.kvSec = arg;
     else if (a === 'kv-yuk') { const [k, d] = arg.split(':'), Y = (this.kvYuk ??= {}), hav = Math.floor(e.res[k] || 0); Y[k] = d === 'all' ? hav : Math.max(0, Math.min(hav, (Y[k] || 0) + +d)); }
-    else if (a === 'kv-esk') this.kvEsk = Math.max(0, Math.min(10, (this.kvEsk ?? 2) + +arg));
-    else if (a === 'kv-gonder') { const r = e.kervanGonder(this.kvSec || 'koy', this.kvYuk || {}, this.kvEsk ?? 2, now); if (r.ok) { this.kvYuk = {}; this.sfx.play('win'); g.ui.toast('🐫 Kervan yola çıktı!', `Beklenen ${kisaS(r.deg)} konserve`, 'img/i-kervan.png'); e.gunlukYaz('🐫', 'Kervan yola çıktı'); } else g.ui.toast(r.why || 'Gönderilemedi'); }
+    else if (a === 'kv-esk') this.kvEsk = Math.max(0, Math.min(8, (this.kvEsk ?? 2) + +arg));
+    else if (a === 'kv-gonder') { const r = e.kervanGonder(this.kvSec || 'koy', this.kvYuk || {}, this.kvEsk ?? 2, now); if (r.ok) { this.kvYuk = null; this.sfx.play('win'); g.ui.toast('🐫 Kervan yola çıktı!', `Beklenen ${kisaS(r.deg)} konserve`, 'img/i-kervan.png'); e.gunlukYaz('🐫', 'Kervan yola çıktı'); g._kfNo = e.w.kervan.id + e.w.kervan.yuk0; g.ui.save?.(); this.close(); g.kafileBasla(1, true); return; } else g.ui.toast(r.why || 'Gönderilemedi'); }
     else if (a === 'mini') { this.close(); g.ui.miniOyun?.(arg); return; }
     else if (a === 'plan') { e.w.plan = arg; this.sfx.play('pop'); g.ui.toast('🛡 Savunma planı', arg === 'oto' ? 'Otomatik: askerler düşmanın kapılarına dağılır' : `Bütün ordu ${({ n: 'kuzey', e: 'doğu', w: 'batı' })[arg]} kapıya yığılacak`, 'img/i-ordu.png'); }
     else if (a === 'itt-vur') { hitIttifak().then((r) => { if (r.ok) { this.sfx.play('win'); g.ui.toast('⚔ Saldırdın!', `${r.dmg.toLocaleString('tr-TR')} hasar`, 'img/d-kurtkral.jpg'); } else g.ui.toast(r.why); this._itt = null; this.render(); }); return; }

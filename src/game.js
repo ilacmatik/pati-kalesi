@@ -1,25 +1,26 @@
 // Pati Kalesi — oyun döngüsü
-import { Efekt } from './efekt.js?v=155';
+import { Efekt } from './efekt.js?v=156';
 import * as THREE from 'three';
-import { PARLAK, SonIslem, ortam, suZaman, suKarart } from './grafik.js?v=155';
-import * as M from './models.js?v=155';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=155';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=155';
-import { ENEMY, RAID, REGIONS } from './data.js?v=155';
-import { Kingdom } from './kingdom.js?v=155';
-import { Gather } from './gather.js?v=155';
-import { Komutan } from './komutan.js?v=155';
-import { Zeka } from './zeka.js?v=155';
-import { GucOyun } from './savasGucu.js?v=155';
-import { TurOyun } from './saldiriTur.js?v=155';
-import { EserCiz } from './eserCiz.js?v=155';
-import { OyunEvi } from './oyunEvi.js?v=155';
-import { Army } from './army.js?v=155';
-import { Visitors } from './visitors.js?v=155';
-import { Patrol } from './patrol.js?v=155';
-import { Sahne } from './sahne.js?v=155';
-import { Avm } from './avm.js?v=155';
-import { Savas2 } from './savas2.js?v=155';
+import { PARLAK, SonIslem, ortam, suZaman, suKarart } from './grafik.js?v=156';
+import * as M from './models.js?v=156';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=156';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=156';
+import { ENEMY, RAID, REGIONS } from './data.js?v=156';
+import { Kingdom } from './kingdom.js?v=156';
+import { Gather } from './gather.js?v=156';
+import { Komutan } from './komutan.js?v=156';
+import { Zeka } from './zeka.js?v=156';
+import { GucOyun } from './savasGucu.js?v=156';
+import { TurOyun } from './saldiriTur.js?v=156';
+import { EserCiz } from './eserCiz.js?v=156';
+import { OyunEvi } from './oyunEvi.js?v=156';
+import { Army } from './army.js?v=156';
+import { Visitors } from './visitors.js?v=156';
+import { Patrol } from './patrol.js?v=156';
+import { Kafile } from './kafile.js?v=156';
+import { Sahne } from './sahne.js?v=156';
+import { Avm } from './avm.js?v=156';
+import { Savas2 } from './savas2.js?v=156';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -209,7 +210,7 @@ export class Game {
     this.updateDrops(g); this.updateStack(dt); this.updateFliers(g); this.updateDebris(g);
     this.updateTezgah(g); this.updateKittens(g); this.updateGates(g); this.updateRaids(g); this.updateKingdom(g); this.updateGrowers(dt);
     this.world.update(g, (p) => this.dust(p, 6, .5)); this.world.gemi(this.eco?.w.ship, Date.now());
-    this.updateInsaat?.(g); this.updateGather(g); this.updateSoldiers(g); this.updateTraps(g); this.updateVisitors(g); this.updatePatrol(g); this.updateSahne(g); this.savas2Tick(g); this.kmtTick(g); this.zekaTick(g);
+    this.updateInsaat?.(g); this.updateGather(g); this.updateSoldiers(g); this.updateTraps(g); this.updateVisitors(g); this.updatePatrol(g); this.updateKafile(g); this.updateSahne(g); this.savas2Tick(g); this.kmtTick(g); this.zekaTick(g);
     this.parts.update(dt); this.sparks.update(dt); this.slashes.update(dt); this.rings.update(dt); this.floaters.update(dt);
     this.updateGuide(dt); this.updateAlerts(dt); this.updateOverlays();
   }
@@ -434,11 +435,11 @@ export class Game {
       const kd = Math.hypot(m.pos.x - this.king.pos.x, m.pos.z - this.king.pos.z);
       if (m.boss && kd < m.r + .45) { const ux = (this.king.pos.x - m.pos.x) / (kd || 1), uz = (this.king.pos.z - m.pos.z) / (kd || 1); this.king.pos.x += ux * (m.r + .45 - kd); this.king.pos.z += uz * (m.r + .45 - kd); } // patron kralı iter
       else this.pushCircle(m.pos, this.king.pos.x, this.king.pos.z, .3, m.r);
-      if (kd < m.r + .75 && !this.over) { m.kAtk = (m.kAtk ?? rnd(0, .5)) - dt; if (m.kAtk <= 0) { m.kAtk = st.cd * rnd(.9, 1.2); m.poke = .25; this.kingHurt(st.dmg); } }
+      if (kd < m.r + .75 && !this.over) { m.kAtk = (m.kAtk ?? rnd(0, .5)) - dt; if (m.kAtk <= 0) { m.kAtk = st.cd * rnd(.9, 1.2); m.poke = .25; this.kingHurt(Math.round(st.dmg * Math.sqrt(this.raid?.vur || 1))); } }
       const sp = Math.hypot(vx, vz);
       const want = m.state === 'atk' ? Math.atan2(-g.nx, -g.nz) : (sp > .2 ? Math.atan2(vx, vz) : m.yaw);
       m.yaw = angDamp(m.yaw, want, 10, dt); m.root.rotation.y = m.yaw;
-      if (m.state === 'atk') { m.atkT -= dt; if (m.atkT <= 0) { m.atkT = st.cd * rnd(.85, 1.15); m.poke = .25; this.gateHit(st.dmg, m, g); } }
+      if (m.state === 'atk') { m.atkT -= dt; if (m.atkT <= 0) { m.atkT = st.cd * rnd(.85, 1.15); m.poke = .25; this.gateHit(Math.round(st.dmg * (this.raid?.vur || 1)), m, g); } }
       m.walk += dt * (sp > .2 ? sp * 1.6 : 0);
       const w = m.walk * 7, a = Math.min(1, sp / 1.2);
       m.legs[0].rotation.x = Math.sin(w) * .9 * a; m.legs[1].rotation.x = -Math.sin(w) * .9 * a;
@@ -979,4 +980,4 @@ export class Game {
 
 function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 
-Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Sahne, Savas2, Efekt, Komutan, Zeka, GucOyun, OyunEvi, EserCiz, TurOyun);
+Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Kafile, Sahne, Savas2, Efekt, Komutan, Zeka, GucOyun, OyunEvi, EserCiz, TurOyun);

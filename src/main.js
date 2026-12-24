@@ -1,21 +1,21 @@
-import { sim, simYaz } from './simge.js?v=155';
-import { SEF } from './sef.js?v=155';
-import { vidKart, vidHazirla, vidAcik, vidYol, vidResim } from './vidKart.js?v=155';
-import { gelisKart } from './uyari.js?v=155';
-import { HEROES } from './data.js?v=155';
-import { miniOyunAc, OYUNLAR } from './oyunlar.js?v=155';
+import { sim, simYaz } from './simge.js?v=156';
+import { SEF } from './sef.js?v=156';
+import { vidKart, vidHazirla, vidAcik, vidYol, vidResim } from './vidKart.js?v=156';
+import { gelisKart } from './uyari.js?v=156';
+import { HEROES } from './data.js?v=156';
+import { miniOyunAc, OYUNLAR } from './oyunlar.js?v=156';
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=155';
-import { Panels, YENILIK } from './panels.js?v=155';
-import { RAID, ENEMY, UNITS, RES } from './data.js?v=155';
-import { castleName } from './levels.js?v=155';
-import { fmtTime } from './economy.js?v=155';
-import { Sfx } from './audio.js?v=155';
-import { Save } from './save.js?v=155';
-import { startOnline } from './online.js?v=155';
-import { sohbetBaslat, sohbetAc, sohbetKapat, sohbetDur } from './sohbet.js?v=155';
+import { Game } from './game.js?v=156';
+import { Panels, YENILIK } from './panels.js?v=156';
+import { RAID, ENEMY, UNITS, RES } from './data.js?v=156';
+import { castleName } from './levels.js?v=156';
+import { fmtTime } from './economy.js?v=156';
+import { Sfx } from './audio.js?v=156';
+import { Save } from './save.js?v=156';
+import { startOnline } from './online.js?v=156';
+import { sohbetBaslat, sohbetAc, sohbetKapat, sohbetDur } from './sohbet.js?v=156';
 
-export const SURUM = 'v155'; window.PK_SURUM = SURUM;
+export const SURUM = 'v156'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -326,7 +326,7 @@ $('btn-yukle').onclick = async () => {
 async function boot() {
   await load();
   game = new Game($('c'), sfx, ui);
-  panels = new Panels(game, sfx); window.__panels = panels; game.panels = panels;
+  panels = new Panels(game, sfx); ui.panelKapat = () => panels.close(); window.__panels = panels; game.panels = panels;
   $('a-insa').onclick = () => panels.open('insa');
   $('a-kale').onclick = () => panels.open('kale');
   $('a-depo').onclick = () => panels.open('depo');

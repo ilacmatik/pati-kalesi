@@ -3,8 +3,8 @@
 //           yuva    bos → pisiyor → hazir → (sunuldu) bos | yanik → (çöpe) bos
 //           müşteri geliyor → bekliyor → mutlu | kizgin → bos
 // Malzemeler mutfaktan gelir (∞): ana depodan hiçbir şey düşmez, bu yüzden ürün kaybı olamaz. Ödül tur sonunda tek seferde yazılır.
-import { sim, simYaz } from './simge.js?v=155';
-import { RES, CUSTOMERS } from './data.js?v=155';
+import { sim, simYaz } from './simge.js?v=156';
+import { RES, CUSTOMERS } from './data.js?v=156';
 
 const rnd = (a, b) => a + Math.random() * (b - a), kis = (v, a, b) => Math.max(a, Math.min(b, v)), sec = (L) => L[Math.floor(Math.random() * L.length)];
 export const SEF = { sure: 85, esik: [180, 400], yuva: 3, hazir: 6, ozel: 5 };

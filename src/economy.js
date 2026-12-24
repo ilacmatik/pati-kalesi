@@ -1,25 +1,25 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, STAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=155';
-import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=155';
-import { Extras } from './extras.js?v=155';
-import { Yenilik } from './yenilik.js?v=155';
-import { Ekonomi2 } from './ekonomi2.js?v=155';
-import { Carsi, katOfRes } from './carsi.js?v=155';
-import { Sezon } from './sezon.js?v=155';
-import { Binalar2 } from './binalar2.js?v=155';
-import { SefEko } from './sef.js?v=155';
-import { GucEco, calinacak, degerli } from './savasGucu.js?v=155';
-import { Birlik } from './birlik.js?v=155';
-import { DiyarEko } from './diyar.js?v=155';
-import { NisanEko, CIFTE } from './nisan.js?v=155';
-import { TurEko } from './saldiriTur.js?v=155';
-import { HaftaEko } from './haftaGun.js?v=155';
-import { EserEko } from './eserler.js?v=155';
-import { EfsaneEko } from './efsane.js?v=155';
-import { Islev } from './islev.js?v=155';
-import { Arastirma, ON_LV } from './arastirma.js?v=155';
-import { Denge, kaleIhtiyac } from './denge.js?v=155';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, STAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=156';
+import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=156';
+import { Extras } from './extras.js?v=156';
+import { Yenilik } from './yenilik.js?v=156';
+import { Ekonomi2 } from './ekonomi2.js?v=156';
+import { Carsi, katOfRes } from './carsi.js?v=156';
+import { Sezon } from './sezon.js?v=156';
+import { Binalar2 } from './binalar2.js?v=156';
+import { SefEko } from './sef.js?v=156';
+import { GucEco, calinacak, degerli } from './savasGucu.js?v=156';
+import { Birlik } from './birlik.js?v=156';
+import { DiyarEko } from './diyar.js?v=156';
+import { NisanEko, CIFTE } from './nisan.js?v=156';
+import { TurEko } from './saldiriTur.js?v=156';
+import { HaftaEko } from './haftaGun.js?v=156';
+import { EserEko } from './eserler.js?v=156';
+import { EfsaneEko } from './efsane.js?v=156';
+import { Islev } from './islev.js?v=156';
+import { Arastirma, ON_LV } from './arastirma.js?v=156';
+import { Denge, kaleIhtiyac } from './denge.js?v=156';
 
 const STAR_NEED_1 = 10;
 // v143: kahraman ve aksesuarlar hep peynir istemesin: her seviyede sıradaki ürün
@@ -921,11 +921,14 @@ export class Economy {
     this.w.raid.next = now + (localStorage.getItem('pk_sik') === 'az' ? 1.6 : 1) * RAID.interval[Math.min(this.w.castle, 4)] * 1000 * (1 + this.w.raid.rest) * (huzur ? 2 : 1);
     return won ? Math.round(RAID.reward(n, this.w.castle) * (.6 + .4 * this.zor)) : 0;
   }
-  steal(frac = .05) {
+  // v156: kapı kırılınca hırsızlar daha çok taşır; çalınan 'ganimet'e yazılır, sıradaki saldırı püskürtülünce yarısı geri gelir
+  ganimetYaz(o) { const G = (this.w.raid.ganimet ??= {}); for (const [k, n] of Object.entries(o)) if (n > 0) G[k] = (G[k] || 0) + n; }
+  ganimetAl() { const G = this.w.raid.ganimet; if (!G) return null; delete this.w.raid.ganimet; const o = {}; for (const [k, n] of Object.entries(G)) { const a = Math.ceil(n / 2); if (RES[k] && a > 0) { this.add(k, a, true); o[k] = a; } } return Object.keys(o).length ? o : null; }
+  steal(frac = .05, kat = 1) {
     // v143: hırsız en değerli yığına gider ama bir seferde az taşır; kasadaki pay ve Kral Sofrası çalınmaz
     const free = (k) => Math.max(0, (this.res[k] || 0) - this.safe(k)), dg = (k) => RES[k].fiyat || RES[k].deger || 1;
-    const k = calinacak(['odun', 'tas', 'demir', ...GOODS].filter((q) => q !== 'sofra' && free(q) >= 1), this._sonCal); if (!k) return null; this._sonCal = k;
-    const ust = Math.max(1, Math.round((60 + 25 * this.w.castle) / dg(k)));
+    const k = calinacak(['odun', 'tas', 'demir', ...GOODS].filter((q) => q !== 'sofra' && q !== 'mucevher' && free(q) >= 1), this._sonCal); if (!k) return null; this._sonCal = k;
+    const ust = Math.max(1, Math.round(kat * (60 + 25 * this.w.castle) / dg(k)));
     const got = Math.floor(Math.min(Math.max(dg(k) >= 20 ? 1 : 3, Math.ceil(free(k) * frac)), free(k), ust)); if (got < 1) return null; this.res[k] -= got; this.yaz(k, got, 'Hırsız çaldı');
     return { k, n: got, deger: got * dg(k) };
   }

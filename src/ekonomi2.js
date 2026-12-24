@@ -1,8 +1,8 @@
 // Pati Kalesi — ekonomi dengesi (Economy'ye karışır): konserve kasası ve Kraliyet Hazinesi, vergi ve bütçe,
 // fazla asker maaşı, depo uyarısı, ürün ustalığı, kervan seferleri, mini oyun ödülleri, kralın günlüğü.
-import { RES, B, UNITS, GOODS, MAX_CASTLE, MAX_LV } from './data.js?v=155';
-import { castleStep, LV } from './levels.js?v=155';
-import { gunNo } from './yenilik.js?v=155';
+import { RES, B, UNITS, GOODS, MAX_CASTLE, MAX_LV } from './data.js?v=156';
+import { castleStep, LV } from './levels.js?v=156';
+import { gunNo } from './yenilik.js?v=156';
 
 const SAAT = 3600e3;
 // Kraliyet Hazinesi: kasaya sığmayan konserve buraya akar; her seviye kalıcı +%0,5 üretim ve ordu gücü
@@ -88,6 +88,17 @@ export const Ekonomi2 = {
   uuHiz(k) { return 1 + this.uuSeviye(k) * USTALIK.hiz; },
   uuSay(k, n) { if (!k || !(n > 0)) return; const U = (this.w.uu ??= {}), once = this.uuSeviye(k); U[k] = (U[k] || 0) + n; const s = this.uuSeviye(k); if (s > once) this.emit('ustalik', { k, s }); },
   // ---------- kervan seferleri ----------
+  // v156: her şehir her gün üç ürün arar, onları %40 pahalıya alır
+  kervanTalep(id, now = Date.now()) {
+    const L = GOODS.filter((k) => k !== 'sofra' && this.acikMi(k)), gun = Math.floor((now + 3 * SAAT) / (24 * SAAT)), o = []; let s = (gun * 7919 + id.length * 104729 + id.charCodeAt(0) * 31) >>> 0;
+    while (o.length < Math.min(3, L.length)) { s = (s * 1103515245 + 12345) >>> 0; const k = L[(s >>> 8) % L.length]; if (!o.includes(k)) o.push(k); else L.splice(L.indexOf(k), 1); } return o;
+  },
+  kervanFazla() { const Y = {}; for (const k of GOODS) { if (['sofra', 'mucevher'].includes(k)) continue; const n = Math.floor((this.res[k] || 0) - Math.max(this.ihtiyac(k), this.capOf(k) * .2)); if (n > 0) Y[k] = n; } return Y; },
+  kervanHesap(id, yuk, eskort, now = Date.now()) {
+    const K = KERVAN.find((x) => x.id === id), T = this.kervanTalep(id, now);
+    return { deg: Math.round(Object.entries(yuk).reduce((s, [k, n]) => s + deger(k) * n * (T.includes(k) ? 1.4 : 1), 0) * K.carpan * this.vergi().gelir * (1 + (this.kervanBonus?.() || 0))), risk: Math.max(.02, K.risk * (1 - .12 * Math.min(8, eskort)) * (1 - (this.kervanRiskAz?.() || 0))) };
+  },
+  kervanHizlandir(now = Date.now()) { const K = this.w.kervan; if (!K) return { ok: false }; if (this.item('h60') < 1) return { ok: false, why: '1 saat hızlandırma kartın yok' }; this.w.items.h60--; K.until = Math.max(now, K.until - SAAT); K.at -= SAAT; return { ok: true }; },
   kervanGonder(id, yuk, eskort, now) {
     const K = KERVAN.find((x) => x.id === id); if (!K) return { ok: false };
     if (this.w.kervan) return { ok: false, why: 'Kervan zaten yolda' };
@@ -96,8 +107,8 @@ export const Ekonomi2 = {
     if (eskort > this.armyCount()) return { ok: false, why: 'Yeterli asker yok' };
     for (const [k, n] of mallar) { this.res[k] -= n; this.yaz(k, n, 'Kervan'); }
     const esc = {}; for (let i = 0; i < eskort; i++) { const u = Object.keys(this.army).sort((a, b) => this.army[b] - this.army[a])[0]; this.army[u]--; esc[u] = (esc[u] || 0) + 1; }
-    const deg = Math.round(mallar.reduce((s, [k, n]) => s + deger(k) * n, 0) * K.carpan * this.vergi().gelir * (1 + (this.kervanBonus?.() || 0))), risk = Math.max(.02, K.risk * (1 - .12 * eskort) * (1 - (this.kervanRiskAz?.() || 0)));
-    this.w.kervan = { id, yuk: Object.fromEntries(mallar), deg, risk, esc, at: now, until: now + K.saat * SAAT };
+    const { deg, risk } = this.kervanHesap(id, Object.fromEntries(mallar), eskort, now);
+    this.w.kervan = { id, yuk: Object.fromEntries(mallar), deg, risk, esc, n: eskort, yuk0: now, at: now, until: now + K.saat * SAAT };
     return { ok: true, deg, risk };
   },
   kervanTick(now) {
@@ -106,6 +117,7 @@ export const Ekonomi2 = {
     const haydut = Math.random() < K.risk, kaz = haydut ? Math.round(K.deg * .4) : K.deg;
     this.res.konserve += kaz; this.w.kervan = null; this.w.stats.kervan = (this.w.stats.kervan || 0) + 1;
     this.emit('kervan', { haydut, kaz, deg: K.deg });
+    if (this.w.kvOto) this.kervanGonder(K.id, this.kervanFazla(), Math.min(K.n ?? 2, this.armyCount()), now); // otomatik: aynı şehre fazlalarla yeniden çıkar
   },
   // ---------- mini oyunlar ----------
   miniHazir(id, now = Date.now()) { return now - ((this.w.mini || {})[id] || 0) >= this.miniAra(now); },

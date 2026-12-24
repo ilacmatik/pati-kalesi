@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="icon" href="img/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/style.css?v=155">
+<link rel="stylesheet" href="css/style.css?v=156">
 <script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
 </head>
 <body>
@@ -58,6 +58,7 @@
     <button id="btn-av" class="round-btn gunluk" aria-label="Canavar avı" data-l="Av"><img src="img/i-av.png" alt=""></button>
   </div>
   <div class="hud-cam">
+    <button id="btn-kervan" class="round-btn proje-btn sohbet-btn hidden" aria-label="Kervan geldi"><span><img src="img/sim/deve.webp" alt=""></span><i id="kervan-n" class="hidden"></i><em>Kervan geldi</em></button>
     <button id="btn-sohbet" class="round-btn proje-btn sohbet-btn hidden" aria-label="Aile sohbeti"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3.5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8.4L6 21.6v-4.1H4a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2z"/></svg></span><i id="sohbet-n" class="hidden"></i><em>Sohbet</em></button>
     <button id="btn-carsi" class="round-btn proje-btn carsi-btn" aria-label="Büyük Çarşı"><span><img src="img/b-carsi.jpg" alt=""></span><i id="carsi-n" class="hidden"></i><em id="carsi-y">Çarşı</em></button>
     <button id="btn-proje" class="round-btn proje-btn" aria-label="Toplu yükseltme projeleri"><span>🏗</span><i id="proje-n" class="hidden"></i><em id="proje-y"></em></button>
@@ -182,6 +183,6 @@
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script type="module" src="src/main.js?v=155"></script>
+<script type="module" src="src/main.js?v=156"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 // Görsel efektler: parçacıklar, kılıç izi, şok halkası, uçan yazılar
-import { simYaz } from './simge.js?v=155';
+import { simYaz } from './simge.js?v=156';
 import * as THREE from 'three';
 
 // ---------- Parçacık sistemi (tek çizim çağrısı) ----------

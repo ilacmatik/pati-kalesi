@@ -1,6 +1,6 @@
 // v153: Saldırı türleri: 8. kaleden sonra her üç saldırıdan biri kendi kuralıyla gelir. Can dengesi savasGucu.js'te ayrıca ayarlanır.
-import { RAID, UNITS, ENEMY } from './data.js?v=155';
-import { DIYAR } from './diyar.js?v=155';
+import { RAID, UNITS, ENEMY } from './data.js?v=156';
+import { DIYAR } from './diyar.js?v=156';
 
 // oran: listedeki düşmanların payı · hiz: yürüyüş · menzil: kule ve atıcı menzili · odul: konserve çarpanı
 export const TUR = {
