@@ -1,8 +1,8 @@
 // v146: Savaş gücü: bizim gücümüz ile gelen dalganın gücü aynı ölçekte hesaplanır.
 // Dalganın canı bu kıyasa göre ayarlanır; uyarı süresinde iki taraf yan yana gösterilir.
-import { UNITS, ENEMY, RES } from './data.js?v=153';
-import { TUR } from './saldiriTur.js?v=153';
-import { sim } from './simge.js?v=153';
+import { UNITS, ENEMY, RES } from './data.js?v=154';
+import { TUR } from './saldiriTur.js?v=154';
+import { sim } from './simge.js?v=154';
 
 const puan = (hp, dmg) => (hp * .25 + dmg * 3) / 10;
 const EN_COK = 28;       // army.js MAX_RIGS: figür başına düşen asker canı toplar, vuruşu karekökle artar

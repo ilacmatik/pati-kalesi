@@ -1,12 +1,12 @@
 // Pati Kalesi — görsel yenilikler (Game'e karışır): mevsim ve hava (kar, yağmur, yaprak, sis), gece baskını ışığı,
 // festival bayrakları, tüccar gemisi, hazine X'i ve kazı, yavru kediler, kale terasları, kral kostümü.
-import { simYaz } from './simge.js?v=153';
+import { simYaz } from './simge.js?v=154';
 import * as THREE from 'three';
-import * as M from './models.js?v=153';
-import { merge, P, S, C, B as BX, K, mesh, vcMat, buildCat } from './models.js?v=153';
-import { SLOTS, RES } from './data.js?v=153';
-import { MEVSIM, HAVA } from './yenilik.js?v=153';
-import { SUS_YER, susYer } from './sezon.js?v=153';
+import * as M from './models.js?v=154';
+import { merge, P, S, C, B as BX, K, mesh, vcMat, buildCat } from './models.js?v=154';
+import { SLOTS, RES } from './data.js?v=154';
+import { MEVSIM, HAVA } from './yenilik.js?v=154';
+import { SUS_YER, susYer } from './sezon.js?v=154';
 
 // süs modelleri (birleştirilmiş tek mesh)
 function susModel(t) {

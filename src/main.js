@@ -1,20 +1,20 @@
-import { sim, simYaz } from './simge.js?v=153';
-import { SEF } from './sef.js?v=153';
-import { vidKart, vidHazirla, vidAcik, vidYol, vidResim } from './vidKart.js?v=153';
-import { gelisKart } from './uyari.js?v=153';
-import { HEROES } from './data.js?v=153';
-import { miniOyunAc, OYUNLAR } from './oyunlar.js?v=153';
+import { sim, simYaz } from './simge.js?v=154';
+import { SEF } from './sef.js?v=154';
+import { vidKart, vidHazirla, vidAcik, vidYol, vidResim } from './vidKart.js?v=154';
+import { gelisKart } from './uyari.js?v=154';
+import { HEROES } from './data.js?v=154';
+import { miniOyunAc, OYUNLAR } from './oyunlar.js?v=154';
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=153';
-import { Panels, YENILIK } from './panels.js?v=153';
-import { RAID, ENEMY, UNITS, RES } from './data.js?v=153';
-import { castleName } from './levels.js?v=153';
-import { fmtTime } from './economy.js?v=153';
-import { Sfx } from './audio.js?v=153';
-import { Save } from './save.js?v=153';
-import { startOnline } from './online.js?v=153';
+import { Game } from './game.js?v=154';
+import { Panels, YENILIK } from './panels.js?v=154';
+import { RAID, ENEMY, UNITS, RES } from './data.js?v=154';
+import { castleName } from './levels.js?v=154';
+import { fmtTime } from './economy.js?v=154';
+import { Sfx } from './audio.js?v=154';
+import { Save } from './save.js?v=154';
+import { startOnline } from './online.js?v=154';
 
-export const SURUM = 'v153'; window.PK_SURUM = SURUM;
+export const SURUM = 'v154'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };

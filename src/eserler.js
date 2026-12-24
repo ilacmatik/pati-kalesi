@@ -1,6 +1,6 @@
 // v153: Büyük Eserler: biriken ürün ve konserveyle aşama aşama yapılan dev yapılar. Her biri krallığın bir kuralını değiştirir.
 // Durum w.eser[id] = { lv, need: {ürün: adet}, ver: {ürün: adet} }. Yeni Krallık'ta kalır.
-import { RES, GOODS } from './data.js?v=153';
+import { RES, GOODS } from './data.js?v=154';
 
 export const ESER_MAX = 10;
 const yuzde = (v) => `%${Math.round(v * 100)}`;
