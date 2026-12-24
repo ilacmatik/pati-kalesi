@@ -1,6 +1,6 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=155';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, STAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=155';
 import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=155';
 import { Extras } from './extras.js?v=155';
 import { Yenilik } from './yenilik.js?v=155';
@@ -751,6 +751,10 @@ export class Economy {
     if (T.sav.length >= 3) T.sav.splice(T.sav.reduce((m, h, i, a) => (this.heroLv(h) < this.heroLv(a[m]) ? i : m), 0), 1);
     T.sav.push(id); return { ok: true };
   }
+  // v156: kahraman gücünün TEK hesabı (kart, kahraman sayfası, sıralama). Oyundaki gerçek etkiyle aynı çarpanlar: seviye × yıldız × ekipman × efsane
+  kahParca(id) { const lv = this.heroLv(id), yil = 1 + STAR_PER * Math.max(0, this.star(id) - 1), ek = 1 + GEAR_PER * this.gearSum(id), efs = this.efsMul(id); return { lv: lv * 25, yil, ek, efs, top: Math.round(lv * 25 * yil * ek * efs) }; }
+  kahGuc(id) { return this.heroLv(id) ? this.kahParca(id).top : 0; }
+  get kahToplam() { return Object.keys(HEROES).reduce((a, id) => a + this.kahGuc(id), 0); }
   heroFor(k) { let b = 0; for (const [id, H] of Object.entries(HEROES)) if (H.units?.includes(k)) b += this.hero(id); return b; }
   get heroCap() { return this.lvOf('salon') * 5; }
   heroCost(id) {

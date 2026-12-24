@@ -8,7 +8,7 @@ srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(S,director
 U=f'http://127.0.0.1:{srv.server_port}/'; kotu=0
 def ok(c,m):
   global kotu; kotu+=0 if c else 1; print('OK  ' if c else 'HATA',m,flush=True)
-KINDS=['admin', 'eser', 'aile', 'apazar', 'av', 'ayarlar', 'basarim', 'butce', 'canta', 'cark', 'depo', 'duello', 'etkinlik', 'festival', 'giris', 'gunluk', 'hamal', 'harita', 'hazine', 'hikaye', 'insa', 'ittifak', 'kale', 'karakter', 'kervan', 'kgunluk', 'kilavuz', 'kostum', 'koy', 'krallik', 'kule', 'kurtkral', 'menu', 'oyunlar', 'plan', 'proje', 'sefer', 'seviye', 'sezon', 'siparis', 'siralama', 'sus', 'terhis', 'tezgah', 'tgemi', 'tuccar', 'ustalik', 'yenilik', 'ziyafet', 'ziyaret']
+KINDS=['admin', 'nisan', 'eser', 'aile', 'apazar', 'av', 'ayarlar', 'basarim', 'butce', 'canta', 'cark', 'depo', 'duello', 'etkinlik', 'festival', 'giris', 'gunluk', 'hamal', 'harita', 'hazine', 'hikaye', 'insa', 'ittifak', 'kale', 'karakter', 'kervan', 'kgunluk', 'kilavuz', 'kostum', 'koy', 'krallik', 'kule', 'kurtkral', 'menu', 'oyunlar', 'plan', 'proje', 'sefer', 'seviye', 'sezon', 'siparis', 'siralama', 'sus', 'terhis', 'tezgah', 'tgemi', 'tuccar', 'ustalik', 'yenilik', 'ziyafet', 'ziyaret']
 mock='''
 const oku=()=>{try{return JSON.parse(localStorage.getItem('mock_bulut'))}catch{return null}}, yaz=(d)=>localStorage.setItem('mock_bulut',JSON.stringify(d)), bek=()=>new Promise(r=>setTimeout(r,+(localStorage.getItem('mock_gecikme')||0)));
 export const cloudEnabled=()=>true; export function emailOf(n){return n}

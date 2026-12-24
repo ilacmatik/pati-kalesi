@@ -19,7 +19,7 @@ export const GORUNUM = {
 export const Komutan = {
   // savaşa çıkacak kahraman: oyuncunun seçtiği ya da takımdaki ilk savaşçı
   komutanId() { const e = this.eco, T = e.team, s = e.w.komutan; return s && T.sav.includes(s) ? s : T.sav[0] || null; },
-  komutanGucu(id) { const e = this.eco, L = e.heroLv(id), c = Math.max(1, e.w.castle), m = e.efsMul(id); return { hp: Math.round((260 + L * 45) * (1 + c * .22) * m), dmg: Math.round((16 + L * 3) * (1 + c * .16) * m) }; },
+  komutanGucu(id) { const e = this.eco, L = e.heroLv(id), c = Math.max(1, e.w.castle), m = e.efsMul(id) * (1 + .05 * Math.max(0, e.star(id) - 1) + .005 * e.gearSum(id)); return { hp: Math.round((260 + L * 45) * (1 + c * .22) * m), dmg: Math.round((16 + L * 3) * (1 + c * .16) * m) }; },
   // ordu kapılara çıkarken komutan da en kalabalık kapının önüne çıkar
   komutanCikar(per) {
     const id = this.komutanId(); this.kmt = null; this.emirH = null; if (!id) return;
