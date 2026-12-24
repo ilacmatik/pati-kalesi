@@ -1,6 +1,6 @@
 // Pati Kalesi — v90 yeni binaların etkileri, bir seferlik seviye eşitleme, terzi ve postane. Economy'ye karışır.
-import { B, RES, MAX_LV, UNITS } from './data.js?v=156';
-import { KOSTUM, gunNo } from './yenilik.js?v=156';
+import { B, RES, MAX_LV, UNITS } from './data.js?v=157';
+import { KOSTUM, gunNo } from './yenilik.js?v=157';
 
 export const YENI_BINA = Object.keys(B).filter((t) => B[t].yeni);
 const lvx = (e, t) => e.lvOf(t) || 0;

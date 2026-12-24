@@ -1,21 +1,21 @@
-import { sim, simYaz } from './simge.js?v=156';
-import { SEF } from './sef.js?v=156';
-import { vidKart, vidHazirla, vidAcik, vidYol, vidResim } from './vidKart.js?v=156';
-import { gelisKart } from './uyari.js?v=156';
-import { HEROES } from './data.js?v=156';
-import { miniOyunAc, OYUNLAR } from './oyunlar.js?v=156';
+import { sim, simYaz } from './simge.js?v=157';
+import { SEF } from './sef.js?v=157';
+import { vidKart, vidHazirla, vidAcik, vidYol, vidResim } from './vidKart.js?v=157';
+import { gelisKart } from './uyari.js?v=157';
+import { HEROES } from './data.js?v=157';
+import { miniOyunAc, OYUNLAR } from './oyunlar.js?v=157';
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=156';
-import { Panels, YENILIK } from './panels.js?v=156';
-import { RAID, ENEMY, UNITS, RES } from './data.js?v=156';
-import { castleName } from './levels.js?v=156';
-import { fmtTime } from './economy.js?v=156';
-import { Sfx } from './audio.js?v=156';
-import { Save } from './save.js?v=156';
-import { startOnline } from './online.js?v=156';
-import { sohbetBaslat, sohbetAc, sohbetKapat, sohbetDur } from './sohbet.js?v=156';
+import { Game } from './game.js?v=157';
+import { Panels, YENILIK } from './panels.js?v=157';
+import { RAID, ENEMY, UNITS, RES } from './data.js?v=157';
+import { castleName } from './levels.js?v=157';
+import { fmtTime } from './economy.js?v=157';
+import { Sfx } from './audio.js?v=157';
+import { Save } from './save.js?v=157';
+import { startOnline } from './online.js?v=157';
+import { sohbetBaslat, sohbetAc, sohbetKapat, sohbetDur } from './sohbet.js?v=157';
 
-export const SURUM = 'v156'; window.PK_SURUM = SURUM;
+export const SURUM = 'v157'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };

@@ -1,26 +1,26 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, STAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=156';
-import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=156';
-import { Extras } from './extras.js?v=156';
-import { Yenilik } from './yenilik.js?v=156';
-import { Ekonomi2 } from './ekonomi2.js?v=156';
-import { Carsi, katOfRes } from './carsi.js?v=156';
-import { Sezon } from './sezon.js?v=156';
-import { Binalar2 } from './binalar2.js?v=156';
-import { SefEko } from './sef.js?v=156';
-import { GucEco, calinacak, degerli } from './savasGucu.js?v=156';
-import { Birlik } from './birlik.js?v=156';
-import { DiyarEko } from './diyar.js?v=156';
-import { NisanEko, CIFTE } from './nisan.js?v=156';
-import { TurEko } from './saldiriTur.js?v=156';
-import { HaftaEko } from './haftaGun.js?v=156';
-import { EserEko } from './eserler.js?v=156';
-import { EfsaneEko } from './efsane.js?v=156';
-import { Islev } from './islev.js?v=156';
-import { Arastirma, ON_LV } from './arastirma.js?v=156';
-import { Denge, kaleIhtiyac } from './denge.js?v=156';
-import { EkipEko } from './ekip.js?v=156';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, STAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=157';
+import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=157';
+import { Extras } from './extras.js?v=157';
+import { Yenilik } from './yenilik.js?v=157';
+import { Ekonomi2 } from './ekonomi2.js?v=157';
+import { Carsi, katOfRes } from './carsi.js?v=157';
+import { Sezon } from './sezon.js?v=157';
+import { Binalar2 } from './binalar2.js?v=157';
+import { SefEko } from './sef.js?v=157';
+import { GucEco, calinacak, degerli } from './savasGucu.js?v=157';
+import { Birlik } from './birlik.js?v=157';
+import { DiyarEko } from './diyar.js?v=157';
+import { NisanEko, CIFTE } from './nisan.js?v=157';
+import { TurEko } from './saldiriTur.js?v=157';
+import { HaftaEko } from './haftaGun.js?v=157';
+import { EserEko } from './eserler.js?v=157';
+import { EfsaneEko } from './efsane.js?v=157';
+import { Islev } from './islev.js?v=157';
+import { Arastirma, ON_LV } from './arastirma.js?v=157';
+import { Denge, kaleIhtiyac } from './denge.js?v=157';
+import { EkipEko } from './ekip.js?v=157';
 
 const STAR_NEED_1 = 10;
 // v143: kahraman ve aksesuarlar hep peynir istemesin: her seviyede sıradaki ürün

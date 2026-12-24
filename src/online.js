@@ -1,8 +1,8 @@
 // Online: aile sıralaması ve günlük hediyeler (Firebase varsa)
-import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox, cloudInboxSil, cloudBoss, cloudBossHit } from './cloud.js?v=156';
-import { B, UNITS, HEROES, RES } from './data.js?v=156';
-import { pazarKontrol } from './aileCarsi.js?v=156';
-import { castleName } from './levels.js?v=156';
+import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox, cloudInboxSil, cloudBoss, cloudBossHit } from './cloud.js?v=157';
+import { B, UNITS, HEROES, RES } from './data.js?v=157';
+import { pazarKontrol } from './aileCarsi.js?v=157';
+import { castleName } from './levels.js?v=157';
 
 let G = null, SAVE = null, timer = null;
 const dayNo = (t) => Math.floor((t + 3 * 3600e3) / 86400e3); // Türkiye günü
