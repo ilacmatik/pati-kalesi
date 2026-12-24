@@ -4,7 +4,8 @@ import { sim } from './simge.js?v=153';
 import * as THREE from 'three';
 import * as M from './models.js?v=153';
 import { TUR } from './saldiriTur.js?v=153';
-import { ucanIcerik, ucanSahne } from './uyari.js?v=153';
+import { vidHazirla } from './vidKart.js?v=153';
+import { planVid, ucanIcerik, ucanSahne } from './uyari.js?v=153';
 import { ESER } from './eserler.js?v=153';
 import { B, SLOTS, slotXZ, KEEP, OYUN_YERI, ESER_YERI, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=153';
 import { LV, castleName, castleImg, era } from './levels.js?v=153';
@@ -724,7 +725,7 @@ export const Kingdom = {
         this.ucanUyari();
         for (const s of plan.sides) { this.activateSide(s, true); this.alertFlash[s] = 5; } // yön kısa süre gösterilir, sonra kaybolur
         const tipTxt = `İpucu: ${UNITS[this._plan.tip].ad} iyi gelir`;
-        this.ui.vidKart('dusman', this._plan.tur ? `${TUR[this._plan.tur].ikon} ${TUR[this._plan.tur].ad} geliyor!` : this._plan.guclu ? '⚠️ Güçlü akın geliyor!' : this._plan.gang ? `${this._plan.gang.ad} geliyor!` : RAID.kingBoss(plan.n, this.eco.w.castle) ? 'Köpekler geliyor!' : 'Düşman geliyor!', this._plan.tur ? TUR[this._plan.tur].yazi : this._plan.gang ? tipTxt : RAID.kingBoss(plan.n, this.eco.w.castle) ? 'Kral Buldok da aralarında!' : (plan.boss ? 'Fare Kaptan da aralarında!' : tipTxt), { sinif: this._plan.guclu ? 'guclu' : '' });
+        vidHazirla([planVid(this._plan)]); this.ui.vidKart(planVid(this._plan), this._plan.tur ? `${TUR[this._plan.tur].ikon} ${TUR[this._plan.tur].ad} geliyor!` : this._plan.guclu ? '⚠️ Güçlü akın geliyor!' : this._plan.gang ? `${this._plan.gang.ad} geliyor!` : RAID.kingBoss(plan.n, this.eco.w.castle) ? 'Köpekler geliyor!' : 'Düşman geliyor!', this._plan.tur ? TUR[this._plan.tur].yazi : this._plan.gang ? tipTxt : RAID.kingBoss(plan.n, this.eco.w.castle) ? 'Kral Buldok da aralarında!' : (plan.boss ? 'Fare Kaptan da aralarında!' : tipTxt), { sinif: this._plan.guclu ? 'guclu' : '' });
         this.sfx.play('wave');
       }
       // patron varsa saldırıdan 5 sn önce: kim, neye karşı iyi

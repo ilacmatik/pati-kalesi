@@ -29,7 +29,8 @@ const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
 const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', demir: 'madenci', kmaden: 'madenci', tugla: 'madenci', cam: 'madenci', kuyumcu: 'madenci', tarla: 'ciftci', bag: 'ciftci', cay: 'ciftci', meyve: 'ciftci', degirmen: 'ciftci', kumes: 'ciftci', arici: 'ciftci', balikci: 'balikci', ahir: 'sutcu', suthane: 'sutcu', kule: 'yumakci' };
-export const YENILIK = { id: 'v153', list: [
+export const YENILIK = { id: 'v154', list: [
+  ['🎬', 'Savaş uyarıları canlandı', 'Saldırı kartı artık kısa bir sahneyle geliyor: kim geliyor, kaç kişi, hangi asker iyi gelir. Uçan düşmanda kimin vurabileceği resimlerle görünür.', ''],
   ['🏛', 'Büyük Eserler', '10. kaleden sonra biriken ürün ve konservenle beş dev eser yap. Her biri krallığının bir kuralını değiştirir.', 'yer:eser'],
   ['📅', 'Her günün bir konusu var', 'İnşaat, kahraman, ticaret, savaş, hasat, mutfak ve oyun günü. Beş gün damgası büyük sandığı açar.', 'yer:gunluk'],
   ['🦅', 'Saldırılar çeşitlendi', 'Gökten akın, sisli akın, kuşatma, soygun ve devler. Her birinin kuralı ve ödülü ayrı.', ''],
