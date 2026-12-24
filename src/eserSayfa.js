@@ -1,13 +1,13 @@
 // v153: Büyük Eserler sayfası (Panels'e karışır)
-import { RES } from './data.js?v=152';
-import { ESER, ESER_MAX, GOSTERI } from './eserler.js?v=152';
+import { RES } from './data.js?v=153';
+import { ESER, ESER_MAX, GOSTERI } from './eserler.js?v=153';
 
 const say = (n) => Math.floor(n).toLocaleString('tr-TR'), kisa = (v) => v >= 1e6 ? (v / 1e6).toFixed(1).replace('.0', '').replace('.', ',') + 'M' : v >= 1e4 ? Math.round(v / 1000) + 'B' : say(v);
 export const EserSayfa = {
   vEser(id) { return id && ESER[id] ? this.vEserTek(id) : this.vEserler(); },
   vEserler() {
     const e = this.eco;
-    return ['🏛 Büyük Eserler', `<p class="desc">Biriken ürün ve konservenle dev eserler yap. Her biri krallığının bir kuralını kalıcı olarak değiştirir.</p><div class="es-liste">${Object.entries(ESER).map(([id, E]) => {
+    return ['🏛 Büyük Eserler', `<img class="es-sahne" src="img/sahne-eserler.jpg" alt=""><p class="desc">Biriken ürün ve konservenle dev eserler yap. Her biri krallığının bir kuralını kalıcı olarak değiştirir.</p><div class="es-liste">${Object.entries(ESER).map(([id, E]) => {
       const lv = e.eserLv(id), ac = e.eserAcik(id), o = lv >= ESER_MAX ? 1 : e.eserOran(id);
       return `<button class="es-kart ${ac ? '' : 'kilitli'}" data-act="eser-ac" data-arg="${id}"><img src="img/m3/eser-${id}.webp" alt=""><span><b>${E.ad}</b><small>${E.kisa}</small>${ac ? `<i class="pbar"><i style="width:${o * 100}%"></i></i>` : ''}</span><em>${!ac ? `🔒 ${E.kale}. kale` : lv >= ESER_MAX ? 'Tamam' : `${lv}/${ESER_MAX}`}</em></button>`; }).join('')}</div>`];
   },

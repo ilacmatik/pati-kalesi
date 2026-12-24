@@ -1,6 +1,6 @@
 // Çevrimdışı çalışsın diye oyun dosyalarını önbelleğe alır.
 // Yeni sürüm yayınlanınca SURUM değişir, eski önbellek silinir.
-const SURUM = 'pk-v152b';
+const SURUM = 'pk-v153b';
 const DOSYALAR = [
   './', 'index.html', 'css/style.css', 'lib/three.module.min.js',
   'src/main.js', 'src/save.js', 'src/cloud.js', 'src/firebase-config.js', 'src/game.js', 'src/world.js', 'src/models.js', 'src/fx.js', 'src/efekt.js', 'src/savasSahne.js', 'src/carsi.js', 'src/denge.js', 'src/komutan.js', 'src/islev.js', 'src/oyunlar.js', 'src/sef.js', 'src/grafik.js', 'src/avm.js', 'src/audio.js', 'src/data.js', 'src/economy.js', 'src/kingdom.js', 'src/buildings3d.js', 'src/panels.js', 'src/gather.js', 'src/army.js', 'src/visitors.js', 'src/extras.js', 'src/levels.js', 'src/patrol.js', 'src/yenilik.js', 'src/sahne.js', 'src/ekonomi2.js', 'src/savas2.js', 'src/kilavuz.js', 'src/sezon.js', 'src/binalar2.js', 'src/online.js', 'src/zeka.js', 'src/arastirma.js', 'src/yumakOyun.js', 'src/moResim.js', 'src/simge.js', 'src/savasGucu.js', 'src/oyunEvi.js', 'src/birlik.js', 'src/seferSayfa.js', 'src/menuSayfa.js', 'src/savasAlani.js', 'src/vidKart.js', 'src/efsane.js', 'src/eserler.js', 'src/saldiriTur.js', 'src/haftaGun.js', 'src/nisan.js', 'src/diyar.js', 'src/eserCiz.js', 'src/eserMesh.js', 'src/eserSayfa.js',

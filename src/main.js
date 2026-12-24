@@ -1,19 +1,19 @@
-import { sim, simYaz } from './simge.js?v=152';
-import { SEF } from './sef.js?v=152';
-import { vidKart, vidHazirla, vidAcik, vidYol, vidResim } from './vidKart.js?v=152';
-import { HEROES } from './data.js?v=152';
-import { miniOyunAc, OYUNLAR } from './oyunlar.js?v=152';
+import { sim, simYaz } from './simge.js?v=153';
+import { SEF } from './sef.js?v=153';
+import { vidKart, vidHazirla, vidAcik, vidYol, vidResim } from './vidKart.js?v=153';
+import { HEROES } from './data.js?v=153';
+import { miniOyunAc, OYUNLAR } from './oyunlar.js?v=153';
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=152';
-import { Panels, YENILIK } from './panels.js?v=152';
-import { RAID, ENEMY, UNITS, RES } from './data.js?v=152';
-import { castleName } from './levels.js?v=152';
-import { fmtTime } from './economy.js?v=152';
-import { Sfx } from './audio.js?v=152';
-import { Save } from './save.js?v=152';
-import { startOnline } from './online.js?v=152';
+import { Game } from './game.js?v=153';
+import { Panels, YENILIK } from './panels.js?v=153';
+import { RAID, ENEMY, UNITS, RES } from './data.js?v=153';
+import { castleName } from './levels.js?v=153';
+import { fmtTime } from './economy.js?v=153';
+import { Sfx } from './audio.js?v=153';
+import { Save } from './save.js?v=153';
+import { startOnline } from './online.js?v=153';
 
-export const SURUM = 'v152'; window.PK_SURUM = SURUM;
+export const SURUM = 'v153'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -204,7 +204,7 @@ function oyunEviTanit(n = 0) {
 const madde = (...L) => `<div class="kmt-ders">${L.map((t, i) => `<p><b>${i + 1}</b><span>${t}</span></p>`).join('')}</div>`;
 const BILGI = [
   { id: 'raf', kosul: (e) => e.carsiSv >= 2 && e.carsi.raf.some((r) => r?.k), ac: () => { panels.pzTab = 'dukkan'; panels.open('bina', game.eco.done('pazar')[0]?.id); }, m: { title: '🧺 Raflar artık tam doluyor', img: 'img/b-carsi.jpg', kapla: true, html: madde('Rafa koyduğun ürün satıldıkça depodan <b>kendiliğinden tam</b> dolar. Tek tek basmana gerek yok.', '<b>Çelik, tuğla ve kalas</b> rafta durdukça satılır. Kale için biriktiriyorsan raftan boşalt.', 'Sipariş ürünlerin de satılabilir. Saklamak istersen rafların altındaki <b>Siparişlere ayır</b> ayarını aç.'), btn: 'Anladım', btn2: 'Raflara bak' } },
-  { id: 'eser', kosul: (e) => e.w.castle >= 10, ac: () => panels.open('eser', ''), m: { title: '🏛 Büyük Eserler açıldı', img: 'img/m3/eser-ambar.webp', kapla: false, html: madde('Haritanın <b>doğusunda</b> beş büyük arsa var. Biriken ürününü ve konserveni oraya ver, eser aşama aşama yükselsin.', 'Her eser krallığının <b>bir kuralını</b> değiştirir: taşan ürünü satar, saldırıyı önceden gösterir, inşaatı kısaltır.', 'Kasa sınırı küçüldü. Fazlan varsa harcamak için <b>3 günün</b> var, sonra Hazine\'ye akıp kalıcı güç olur.'), btn: 'Anladım', btn2: 'Eserlere git' } },
+  { id: 'eser', kosul: (e) => e.w.castle >= 10, ac: () => panels.open('eser', ''), m: { title: '🏛 Büyük Eserler açıldı', img: 'img/sahne-eserler.jpg', kapla: true, html: madde('Haritanın <b>doğusunda</b> beş büyük arsa var. Biriken ürününü ve konserveni oraya ver, eser aşama aşama yükselsin.', 'Her eser krallığının <b>bir kuralını</b> değiştirir: taşan ürünü satar, saldırıyı önceden gösterir, inşaatı kısaltır.', 'Kasa sınırı küçüldü. Fazlan varsa harcamak için <b>3 günün</b> var, sonra Hazine\'ye akıp kalıcı güç olur.'), btn: 'Anladım', btn2: 'Eserlere git' } },
   { id: 'efsane', kosul: (e) => Object.keys(HEROES).some((id) => e.star(id) >= 5), ac: () => panels.open('karakter', ''), m: { title: '💜 Efsane rütbesi açıldı', img: 'img/sahne-cagirma.jpg', kapla: true, html: madde('5 yıldızlı kahramanın fazla parçaları artık boşa durmaz: sayfasında <b>Efsane rütbesi</b> yap, her rütbe kalıcı <b>%5</b> güç.', '<b>2 anahtarla</b> istediğin kahramandan 10 parça al.', 'Kalan parçayı hızlandırma ya da Kral Sofrası ile değiştir.'), btn: 'Anladım', btn2: 'Kahramanlara git' } },
 ];
 function bilgiGoster(n = 0) {

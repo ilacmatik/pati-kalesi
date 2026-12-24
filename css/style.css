@@ -2079,3 +2079,4 @@ body.alan-acik #joy, body.alan-acik .toast, body.alan-acik #hud, body.alan-acik 
 .dy-kart { overflow: hidden; } .dy-res { display: block; width: calc(100% + 24px); max-width: none; height: 84px; margin: -10px -12px 10px; object-fit: cover; object-position: 50% 45%; transition: height .25s; } .dy-kart.secili .dy-res { height: auto; aspect-ratio: 2; } @media (prefers-reduced-motion: reduce) { .dy-res { transition: none; } }
 .gk-tur img { width: 66px; height: 54px; } .es-ufuk div:has(img) { grid-template-columns: 62px 58px 1fr; } .es-ufuk img { grid-row: span 2; width: 58px; height: 47px; border-radius: 9px; object-fit: cover; }
 .sheet .dy-kart .dy-res { width: calc(100% + 24px) !important; max-width: none !important; }
+.sheet .es-sahne { display: block; width: 100%; max-width: none; aspect-ratio: 16 / 8; object-fit: cover; object-position: 50% 70%; border-radius: 16px; border: 2px solid #d9b46a; margin-bottom: 9px; }
