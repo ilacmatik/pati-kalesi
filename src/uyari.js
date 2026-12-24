@@ -1,9 +1,9 @@
 // v154: savaş uyarılarının ortak sahnesi: uçan düşman penceresi ve saldırı başı kartı.
 // Her sahnenin bir resmi var; Flow'dan videosu gelince adı VIDEO listesine eklenir, resmin yerinde o oynar (vid/<ad>.mp4 ve vid/<ad>.jpg).
-import { B, ENEMY, UNITS } from './data.js?v=154';
-import { TUR } from './saldiriTur.js?v=154';
-import { vidAcik, vidResim, vidYol } from './vidKart.js?v=154';
-import { sim } from './simge.js?v=154';
+import { B, ENEMY, UNITS } from './data.js?v=155';
+import { TUR } from './saldiriTur.js?v=155';
+import { vidAcik, vidResim, vidYol } from './vidKart.js?v=155';
+import { sim } from './simge.js?v=155';
 
 export const VIDEO = ['ucan', 'kaptan', 'kopekler', 'tur-sis', 'tur-kusat', 'tur-simsek', 'tur-soygun', 'tur-dev', 'ejder', 'kurtkral', 'fareler', 'gece'];
 const PATRON = ['ejder', 'kurtkral', 'kralbuldok', 'ayi', 'kaptan'], KOPEK = ['kralbuldok'], FARE = ['kilicli', 'mizrakci', 'sapanci', 'davulcu', 'koc', 'mancinik'];

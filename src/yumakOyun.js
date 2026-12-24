@@ -1,6 +1,6 @@
 // v145: yumak eşleştirme. Yan yana aynı renk yumaklara dokun, patlasın; her aşamanın hedefi var. Tek parmak.
 // Her rengin ayrı bir işareti de var: renkleri ayırt etmekte zorlananlar da oynayabilsin.
-import { res, kapla, dokuz } from './moResim.js?v=154';
+import { res, kapla, dokuz } from './moResim.js?v=155';
 const RENK = [['#e0483a', '●'], ['#2f7fe0', '◆'], ['#3f9f45', '▲'], ['#f2b01e', '★'], ['#9a52d6', '✚']], S = 6, R = 8, YUMAK = 0, DUGUM = 1, BOMBA = 2;
 export const YUMAK_ESIK = [60, 130];
 const sec = (n) => Math.floor(Math.random() * n);
