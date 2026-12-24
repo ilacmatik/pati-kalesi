@@ -6,11 +6,11 @@ import { vidAcik, vidResim, vidYol } from './vidKart.js?v=153';
 import { sim } from './simge.js?v=153';
 
 export const VIDEO = ['ucan', 'kaptan', 'kopekler', 'tur-sis', 'tur-kusat', 'tur-simsek', 'tur-soygun', 'tur-dev'];
-const PATRON = ['ejder', 'kurtkral', 'kralbuldok', 'ayi', 'kaptan'], KOPEK = ['kurtkral', 'kralbuldok'];
+const PATRON = ['ejder', 'kurtkral', 'kralbuldok', 'ayi', 'kaptan'], KOPEK = ['kralbuldok'];
 const kes = (k) => `<img src="img/g-${k}.webp?v=123" onerror="this.onerror=null;this.src='${ENEMY[k].img}'" alt="">`;
 // saldırının sahnesi: { ad, img, vid, on: önde duran düşman }
 export function sahne(tur, kinds) {
-  const p = kinds.find((q) => PATRON.includes(q.k))?.k, ad = tur === 'gok' ? 'ucan' : tur ? `tur-${tur}` : KOPEK.includes(p) ? 'kopekler' : p || 'dusman', v = VIDEO.includes(ad);
+  const p = kinds.find((q) => PATRON.includes(q.k))?.k, ad = tur === 'gok' ? 'ucan' : tur ? `tur-${tur}` : KOPEK.includes(p) && !VIDEO.includes(p) ? 'kopekler' : p === 'ayi' ? 'tur-dev' : p || 'dusman', v = VIDEO.includes(ad);
   return { ad, img: v ? vidResim(ad) : tur ? TUR[tur].img : vidResim('dusman'), vid: v && vidAcik() ? vidYol(ad) : null, on: v || tur ? null : p || kinds[0]?.k };
 }
 // plandan sahne videosunun adı (uyarı kartı için); videosu yoksa genel sahne
