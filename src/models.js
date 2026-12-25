@@ -1,7 +1,7 @@
 // Pati Kalesi — kodla kurulan chibi 3D modeller.
 // Renkler arşivdeki Flow görsellerinden alındı (assets/arsiv/karakterler, dusmanlar).
 import * as THREE from 'three';
-import { PARLAK, pahli, yaprak, parlakMat } from './grafik.js?v=159';
+import { PARLAK, ORTA, pahli, yaprak, parlakMat } from './grafik.js?v=159';
 
 export const COL = {
   orange: 0xf08a2c, orangeD: 0xb9591a, cream: 0xfbe6c8, pink: 0xf3a1a6, blue: 0x2b4fa8, blueD: 0x1d3a80,
@@ -12,10 +12,10 @@ export const COL = {
 
 // ---------- yardımcılar ----------
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _c = new THREE.Color();
-export const S = (r, w = 14, h = 10) => PARLAK && r > .07 ? new THREE.SphereGeometry(r, Math.max(w, 20), Math.max(h, 14)) : new THREE.SphereGeometry(r, w, h);
-export const C = (rt, rb, h, s = 12, open = false, ts = 0, tl = Math.PI * 2) => new THREE.CylinderGeometry(rt, rb, h, PARLAK && s >= 10 ? Math.max(s, 22) : s, 1, open, ts, tl);
+export const S = (r, w = 14, h = 10) => PARLAK && r > .07 ? new THREE.SphereGeometry(r, Math.max(w, ORTA ? 14 : 20), Math.max(h, ORTA ? 10 : 14)) : new THREE.SphereGeometry(r, w, h);
+export const C = (rt, rb, h, s = 12, open = false, ts = 0, tl = Math.PI * 2) => new THREE.CylinderGeometry(rt, rb, h, PARLAK && s >= 10 ? Math.max(s, ORTA ? 14 : 22) : s, 1, open, ts, tl);
 export const B = (x, y, z) => PARLAK ? pahli(x, y, z) : new THREE.BoxGeometry(x, y, z);
-export const K = (r, h, s = 10) => new THREE.ConeGeometry(r, h, PARLAK && s >= 10 ? Math.max(s, 24) : s);
+export const K = (r, h, s = 10) => new THREE.ConeGeometry(r, h, PARLAK && s >= 10 ? Math.max(s, ORTA ? 14 : 24) : s);
 export const Cap = (r, l) => new THREE.CapsuleGeometry(r, l, 3, 8);
 export const T = (r, t, rs = 6, ts = 18, arc = Math.PI * 2) => new THREE.TorusGeometry(r, t, rs, ts, arc);
 export const P = (geo, color, pos = [0, 0, 0], rot = [0, 0, 0], scl = [1, 1, 1]) => ({ geo, color, pos, rot, scl });

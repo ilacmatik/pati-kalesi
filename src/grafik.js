@@ -3,6 +3,11 @@ import * as THREE from 'three';
 
 export const PARLAK = (() => { try { const q = localStorage.getItem('pk_kalite') || 'orta'; return q !== 'dusuk' && q !== 'endusuk'; } catch { return true; } })();
 
+// v160: gerçek ORTA ayar: aynı renkler ve gölgeler; son işlem, gökyüzü yansıması ve ince doku yok (ekran kartı işi yarıdan az).
+// iPhone'ların ekran kartı güçlü: orada orta ayar eskisi gibi kalır.
+export const APPLE = /iPhone|iPad|Mac OS X/.test(navigator.userAgent || '');
+export const ORTA = PARLAK && !APPLE && (() => { try { return localStorage.getItem('pk_kalite') !== 'yuksek'; } catch { return true; } })();
+
 // ---------- pahlı kutu: köşeler ışığı yakalar ----------
 export function pahli(w, h, d) {
   const m = Math.min(w, h, d), b = Math.min(.05, m * .22); if (b < .016) return new THREE.BoxGeometry(w, h, d);
@@ -18,7 +23,7 @@ export function pahli(w, h, d) {
 }
 // ---------- yaprak öbeği: yumuşak gölgeli, hafif girintili çıkıntılı ----------
 export function yaprak(r) {
-  const g = new THREE.IcosahedronGeometry(r, r < .5 ? 2 : 3), p = g.attributes.position, n = g.attributes.normal, v = new THREE.Vector3();
+  const g = new THREE.IcosahedronGeometry(r, (r < .5 ? 2 : 3) - (ORTA ? 1 : 0)), p = g.attributes.position, n = g.attributes.normal, v = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); const k = 1 + .07 * Math.sin(v.x * 9 + r * 7) * Math.sin(v.y * 8 + 1) + .06 * Math.sin(v.z * 11 + v.x * 5); n.setXYZ(i, v.x, v.y, v.z); p.setXYZ(i, v.x * r * k, v.y * r * k, v.z * r * k); }
   return g;
 }
@@ -36,9 +41,9 @@ export function parlakMat(o = {}) {
  vec3 kr=diffuseColor.rgb; float altin=smoothstep(.5,.62,kr.r)*smoothstep(.40,.47,kr.g)*(1.-smoothstep(.60,.68,kr.g))*(1.-smoothstep(.10,.16,kr.b));
  float cam=step(.93,kr.r)*smoothstep(.68,.72,kr.g)*(1.-smoothstep(.80,.86,kr.g))*step(.1,kr.b)*(1.-step(.35,kr.b));
  float yes=smoothstep(.02,.12,kr.g-max(kr.r,kr.b));
- float dk=n3(vDP*5.)*.6+n3(vDP*13.)*.4; diffuseColor.rgb*=mix(.93+.14*dk,.74+.5*dk,yes);`)
+ float dk=${ORTA ? 'n3(vDP*6.)' : 'n3(vDP*5.)*.6+n3(vDP*13.)*.4'}; diffuseColor.rgb*=mix(.93+.14*dk,.74+.5*dk,yes);`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor=mix(roughnessFactor,.3,altin); roughnessFactor=clamp(roughnessFactor+(dk-.5)*.18+yes*.12,.2,1.);')
-      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor=mix(metalnessFactor,.72,altin);')
+      .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>\n metalnessFactor=mix(metalnessFactor,${ORTA ? '.15' : '.72'},altin);`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=cam*vec3(1.25,.72,.2)*1.15+altin*vec3(.16,.09,.01);')
       .replace('#include <opaque_fragment>', `float kn=pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.); outgoingLight+=kn*(.35+.65*saturate(normal.y))*vec3(1.,.9,.72)*(.10+.32*diffuseColor.rgb);
 #include <opaque_fragment>`); };
@@ -48,8 +53,8 @@ export function parlakMat(o = {}) {
 export function cimMat(map, renk, ic) {
   const m = new THREE.MeshStandardMaterial({ map, color: renk, roughness: .95 });
   m.onBeforeCompile = (sh) => { dunya(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `
- vec3 c1=texture2D(map,vMapUv).rgb, c2=texture2D(map,vMapUv*.37+vec2(.31,.17)).rgb; float a=n3(vec3(vDP.xz*.11,1.)), b=n3(vec3(vDP.xz*.42,4.)), ln=dot(mix(c1,c2,.35),vec3(.3,.6,.1));
- vec3 koyu=vec3(${ic ? '.045,.165,.020' : '.055,.135,.020'}), acik=vec3(${ic ? '.185,.385,.050' : '.205,.325,.052'}); vec3 y=mix(koyu,acik,clamp(a*.7+b*.4,0.,1.)); y*=.42+4.6*ln; vec3 cicek=max(c1-vec3(ln*2.4),0.); diffuseColor.rgb*=y+cicek*1.4;`); };
+ vec3 c1=texture2D(map,vMapUv).rgb, c2=texture2D(map,vMapUv*.37+vec2(.31,.17)).rgb; float a=n3(vec3(vDP.xz*.11,1.)), b=${ORTA ? 'a' : 'n3(vec3(vDP.xz*.42,4.))'}, ln=dot(mix(c1,c2,.35),vec3(.3,.6,.1));
+ vec3 koyu=vec3(${ic ? '.045,.165,.020' : '.055,.135,.020'}), acik=vec3(${ic ? '.185,.385,.050' : '.205,.325,.052'}); vec3 y=mix(koyu,acik,clamp(a*.7+b*.4,0.,1.)); y*=.42+4.6*ln; vec3 cicek=max(c1-vec3(ln*2.4),0.); diffuseColor.rgb*=(y+cicek*1.4)${ORTA ? '*vec3(.70,.90,.42)' : ''};`); };
   return m;
 }
 // ---------- su: derinlik rengi, dalga ışıltısı, kıyı köpüğü ----------
@@ -70,7 +75,7 @@ export function suMat(R = 4, deniz = false) {
 }` });
 }
 // ---------- çim tutamları: rüzgârda sallanır, 22 birimlik parçalar hâlinde; ekranda görünmeyen parça çizilmez ----------
-export function cimTutam(uygun, n = 9000) {
+export function cimTutam(uygun, n = ORTA ? 5000 : 9000) {
   const v = [], nr = [], k = []; for (let i = 0; i < 5; i++) { const a = i * 1.26, r = .05 + (i % 2) * .05, h = .2 + (i % 3) * .06, x = Math.cos(a) * r, z = Math.sin(a) * r, g = .032, dx = Math.cos(a + 1.57) * g, dz = Math.sin(a + 1.57) * g; v.push(x - dx, 0, z - dz, x + dx, 0, z + dz, x * 2.1, h, z * 2.1); for (let j = 0; j < 3; j++) nr.push(x, 1, z); k.push(0, 0, 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nr, 3)); g.setAttribute('uc', new THREE.Float32BufferAttribute(k, 1));
   const m = new THREE.MeshStandardMaterial({ roughness: .9, side: THREE.DoubleSide }); m.onBeforeCompile = (sh) => { sh.uniforms.rz = suZaman; sh.vertexShader = 'uniform float rz; attribute float uc; varying float vU;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vU=uc; transformed.xz+=uc*.05*sin(rz*1.7+instanceMatrix[3].x*.6+instanceMatrix[3].z*.4+vec2(0.,1.3));'); sh.fragmentShader = 'varying float vU;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb*=.4+1.15*vU;').replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);'); };

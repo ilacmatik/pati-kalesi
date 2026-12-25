@@ -1,7 +1,7 @@
 // v147: Sefer savaş alanı: ordu kampa varınca gönderilen takım ile düşman karşı karşıya gelir, birkaç saniye kendiliğinden savaşır.
 // Sonuç resolveMarch'ta bellidir (rapor); burası onu kendi askerlerinin modelleriyle canlandırır. Köyün sahnesinden ayrıdır, çizici ortaktır.
 import * as THREE from 'three';
-import { PARLAK, suZaman } from './grafik.js?v=159';
+import { PARLAK, ORTA, suZaman } from './grafik.js?v=159';
 import * as M from './models.js?v=159';
 import { Particles } from './fx.js?v=159';
 import { buildSoldier } from './army.js?v=159';
@@ -44,7 +44,7 @@ export class SavasAlani {
   constructor(g, rep, bitti) { this.g = g; this.rep = rep; this.bitti = bitti; this.t = 0; this.F = []; this.ok = []; this.sars = 0; this.kur(); this.arayuz(); g.alan = this; document.body.classList.add('alan-acik'); }
   kur() {
     const g = this.g, sc = this.sc = new THREE.Scene(), kopek = this.rep.id === 'kopek' || this.rep.id === 'kurt', tur = this.rep.tur || 'sefer', kule = tur === 'kule'; sc.background = new THREE.Color(kule ? 0x1c1830 : kopek ? 0x8fb48a : 0xa9cf8a); sc.fog = new THREE.Fog(sc.background, 60, 120);
-    sc.add(new THREE.HemisphereLight(PARLAK ? 0xbfd8ff : 0xfff0d6, 0x7d9a4a, PARLAK ? .55 : 1.5)); if (PARLAK) { sc.environment = g.scene.environment; sc.environmentIntensity = .42; }
+    sc.add(new THREE.HemisphereLight(PARLAK ? 0xbfd8ff : 0xfff0d6, 0x7d9a4a, ORTA ? 1.15 : PARLAK ? .55 : 1.5)); if (PARLAK) { sc.environment = g.scene.environment; sc.environmentIntensity = .42; }
     const sun = new THREE.DirectionalLight(0xffdca8, PARLAK ? 3.4 : 2.6); sun.position.set(-15, 22, 8); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 60 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02; sc.add(sun); this.sun = sun;
     if (kule) this.arena(); else {
     const zemin = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), g.world.ground.material); zemin.rotation.x = -Math.PI / 2; zemin.receiveShadow = true; sc.add(zemin);

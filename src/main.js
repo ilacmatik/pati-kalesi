@@ -327,7 +327,7 @@ $('btn-yukle').onclick = async () => {
 async function boot() {
   await load();
   game = new Game($('c'), sfx, ui);
-  panels = new Panels(game, sfx); ui.panelKapat = () => panels.close(); window.__panels = panels; game.panels = panels;
+  panels = new Panels(game, sfx); ui.panelKapat = () => panels.close(); ui.panelAcik = () => !panels.el.classList.contains('hidden'); window.__panels = panels; game.panels = panels;
   $('a-insa').onclick = () => panels.open('insa');
   $('a-kale').onclick = () => panels.open('kale');
   $('a-depo').onclick = () => panels.open('depo');

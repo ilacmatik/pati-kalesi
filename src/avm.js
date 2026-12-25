@@ -2,7 +2,7 @@ import { sim, simYaz } from './simge.js?v=159';
 // v138: Büyük Çarşı'nın içi — köyden ayrı, kralın muhafızlarıyla yürüyerek gezdiği kapalı çarşı.
 // Her üretim yeri bir dükkân; dükkânın önüne gelince kartı açılır, sayfalar çarşının içinde açılır.
 import * as THREE from 'three';
-import { PARLAK, suMat, suZaman } from './grafik.js?v=159';
+import { PARLAK, ORTA, suMat, suZaman } from './grafik.js?v=159';
 import { buildingMesh } from './buildings3d.js?v=159';
 import { buildCat, buildKing, buildKitten } from './models.js?v=159';
 import { buildSoldier } from './army.js?v=159';
@@ -29,9 +29,9 @@ export class Avm {
   async kur() {
     if (this.sc) return; const g = this.g;
     const sc = this.sc = new THREE.Scene(); sc.background = new THREE.Color(0x2a160a);
-    this.hemi = new THREE.HemisphereLight(0xfff2d8, 0x7a5030, PARLAK ? .8 : 1.25); sc.add(this.hemi); if (PARLAK) { sc.environment = g.scene.environment; sc.environmentIntensity = .5; }
+    this.hemi = new THREE.HemisphereLight(0xfff2d8, 0x7a5030, ORTA ? 1.4 : PARLAK ? .8 : 1.25); sc.add(this.hemi); if (PARLAK) { sc.environment = g.scene.environment; sc.environmentIntensity = .5; }
     const sun = this.sun = new THREE.DirectionalLight(0xffe0b0, PARLAK ? 2.7 : 1.7); sun.position.set(-12, 28, 16); sun.castShadow = true;
-    Object.assign(sun.shadow.camera, { left: -28, right: 28, top: 28, bottom: -28 }); sun.shadow.mapSize.set(PARLAK ? 2048 : 1024, PARLAK ? 2048 : 1024); sun.shadow.bias = -.0006; sc.add(sun);
+    Object.assign(sun.shadow.camera, { left: -28, right: 28, top: 28, bottom: -28 }); sun.shadow.mapSize.set(PARLAK && !ORTA ? 2048 : 1024, PARLAK && !ORTA ? 2048 : 1024); sun.shadow.bias = -.0006; sc.add(sun);
     this.cam = new THREE.PerspectiveCamera(50, 1, .1, 200);
     const imgs = {}; await Promise.all([...KUZEY, ...DOGU, ...BATI, ...GUNEY].map((d) => d[0]).concat(['balikci', 'pazar', 'kervansaray']).map(async (k) => { imgs[k] = await resim(`img/b-${k}.jpg`); }));
     this.logo = await resim('img/logo.png'); this.imgs = imgs;
@@ -197,7 +197,7 @@ export class Avm {
     for (const d of this.D) { if (!d.g || !BINA[d.t]) continue; const var_ = e.done(d.t).length > 0; d.var = var_; if (d.kep) d.kep.visible = !var_; if (d.mallar) d.mallar.visible = var_;
       if (d.sp && d.kapali !== !var_) { d.kapali = !var_; d.sp.material.map.dispose(); d.sp.material.map = this.rozet(d.t, d.ad, d.renk, !var_); } }
     const s = new Date().getHours(), gece = s >= 20 || s < 6; this.gece = gece;
-    this.hemi.intensity = gece ? (PARLAK ? .4 : .6) : PARLAK ? .8 : 1.25; this.sun.intensity = gece ? .4 : PARLAK ? 2.7 : 1.7; if (PARLAK) this.sc.environmentIntensity = gece ? .18 : .5; this.lambalar.forEach((l) => { l.intensity = gece ? 9 : 0; });
+    this.hemi.intensity = gece ? (PARLAK ? .4 : .6) : ORTA ? 1.4 : PARLAK ? .8 : 1.25; this.sun.intensity = gece ? .4 : PARLAK ? 2.7 : 1.7; if (PARLAK) this.sc.environmentIntensity = gece ? .18 : .5; this.lambalar.forEach((l) => { l.intensity = gece ? 9 : 0; });
     const c = e.carsi; if (c && this.$ust) simYaz(this.$ust, `Bugün ${c.mus || 0} müşteri · 💰 +${Math.round(c.gunKazanc || 0).toLocaleString('tr-TR')}`);
   }
 
