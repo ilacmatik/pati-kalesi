@@ -1,7 +1,8 @@
-// v165: bina yer değişikliği kuralları (saf hesap, çizim yok; testler/yerlesim.mjs dener).
-// Haritadaki bina yerleri sabittir; yalnız hangi binanın hangi yerde durduğu değişir. Bu yüzden ağaç, yol ve sur hesapları bozulmaz.
-// w.yer: { 'firin:0': 'kasap:0', 'kasap:0': 'firin:0' } = yer değiştirenler. Hep karşılıklıdır: kurulmamış binanın yeri de kaybolmaz, takas edilen yere geçer.
-import { SLOTS, slotXZ, B, REGIONS, ESER_YERI, OYUN_YERI } from './data.js?v=165';
+// v166: bina yerleşimi kuralları (saf hesap, çizim yok; testler/yerlesim.mjs dener).
+// Zemin kare kare. w.konum: { 'firin:0': [x, z, dönem] } = oyuncunun taşıdığı binalar; yazılı olmayan bina ilk yerindedir.
+// Kurulmamış binanın yeri kapatılabilir: kurulurken en yakın uygun kareye geçer. Taşıma ancak kalan bütün binalara yer kalıyorsa olur.
+import { SLOTS, slotXZ, B, REGIONS, ESER_YERI, OYUN_YERI, KEEP_BUYUK } from './data.js?v=165';
+import { susYer } from './sezon.js?v=165';
 
 // ---- yollar (world.js bunları çizer, düşman, kervan ve ziyaretçi bunlardan yürür) ----
 export const KALE_ALAN = [{ x0: -9.5, x1: 9.5, z0: -8.5, z1: 7 }, { x0: -12, x1: 12, z0: -11, z1: 7 }, { x0: -14, x1: 14, z0: -13.5, z1: 7 }, { x0: -14, x1: 17.5, z0: -17.5, z1: 7 }];
@@ -20,55 +21,105 @@ export const ASKERI = ['kisla', 'okcu', 'topcu', 'revir', 'salon', 'zindan', 'su
 const SIVIL = ['suthane', 'firin', 'kasap', 'degirmen', 'kumes', 'arici', 'bag', 'meyve', 'cay', 'tugla', 'cam', 'kuyumcu', 'cini', 'demirci', 'anit', 'akademi', 'banka', 'iksir', 'vergid', 'hamam', 'kervansaray', 'terzi', 'postane', 'tarla', 'ahir'];
 const KENDI = ['kule', 'pazar', 'oduncu', 'tasocagi', 'balikci']; // işini yaptığı yere bağlı: yalnız kendi yerleri arasında
 export const grup = (t) => (ASKERI.includes(t) ? 'askeri' : SIVIL.includes(t) ? 'sivil' : t === 'kedievi' || t === 'yardimci' ? 'kale' : KENDI.includes(t) ? t : null);
-export const SABIT_NEDEN = { gozlem: 'Gözlemevi göletin içindeki kendi yerinde kalır', depo: 'Depo yerinde kalır: savunma ve taşıma ona göre kurulu', liman: 'Liman denizden ayrılamaz', demir: 'Demir Madeni dağdan ayrılamaz', kmaden: 'Kristal Madeni mağaradan ayrılamaz', kereste: 'Kereste binası ormandan ayrılamaz' };
-const GRUP_NEDEN = { askeri: 'Askerî binalar batıdaki kampta kalır, asker kapıya oradan koşar', sivil: 'Burası bu binaya uygun değil', kale: 'Kale içindeki binalar surun dışına çıkamaz', kule: 'Kule yalnız kule yerlerine kurulur', pazar: 'Pazar araba yolunun kenarında kalmalı', oduncu: 'Oduncu ağaçların yanında kalmalı', tasocagi: 'Taş Ocağı kayaların yanında kalmalı', balikci: 'Balıkçı suyun kenarında kalmalı' };
+export const SABIT_NEDEN = { gozlem: 'Gözlemevi göletin içindeki kendi yerinde kalır', balikci: 'Balıkçı suyun kenarında kalmalı', depo: 'Depo yerinde kalır: savunma ve taşıma ona göre kurulu', liman: 'Liman denizden ayrılamaz', demir: 'Demir Madeni dağdan ayrılamaz', kmaden: 'Kristal Madeni mağaradan ayrılamaz', kereste: 'Kereste binası ormandan ayrılamaz' };
 const CIFTLIK = ['tarla', 'ahir', 'bag', 'kumes']; // hayvan ve ekin düşman yolunun oradaki kuzey çarşısına gitmez
 
 export const BOY = { oyunevi: 1.6, kereste: 1.3, demirci: 1.3, tugla: 1.2, cam: 1.2, kuyumcu: 1.3, cini: 1.3, degirmen: 1.2, kumes: 1.2, cay: 1.4, meyve: 1.4, surlar: 1.3, talimhane: 1.3, gozcu: 1.1, kusatma: 1.3, vergid: 1.3, hamam: 1.3, kervansaray: 1.4, terzi: 1.2, postane: 1.2, arici: 1.3, bag: 1.6, kasap: 1.3, gozlem: 1.3, kedievi: 1.1, depo: 2, oduncu: 1.3, tasocagi: 1.4, balikci: 1.2, tarla: 1.8, pazar: 1.25, ahir: 1.6, suthane: 1.3, yardimci: 1.2, kule: .8, demir: 1.4, kisla: 1.6, okcu: 1.6, topcu: 1.5, akademi: 1.5, revir: 1.3, salon: 1.6, zindan: 1.2, firin: 1.3, iksir: 1.2, anit: 1.4, banka: 1.4, liman: 1.6, kmaden: 1.4 };
 
-const ayir = (h) => { const i = h.indexOf(':'); return [h.slice(0, i), +h.slice(i + 1)]; }, HEPSI = Object.entries(SLOTS).flatMap(([t, L]) => L.map((_, i) => `${t}:${i}`)), VAR = new Set(HEPSI);
-export const hucreOf = (w, t, i) => w?.yer?.[`${t}:${i}`] || `${t}:${i}`;
-const xz = (h, kale) => slotXZ(...ayir(h), kale);
-// binanın haritadaki yeri: her yer bunu sorar
-export const yerXZ = (w, t, i) => xz(hucreOf(w, t, i), w?.castle || 1);
-export const tasindi = (w, t, i) => !!w?.yer?.[`${t}:${i}`];
-// bu yerin sahibi hangi bina (kurulu olmasa bile)
-const sahip = (yer, h) => { for (const k in yer) if (yer[k] === h) return k; return h; };
-const uz = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-const DOGAL = new Map(); // hücrenin ilk sahibiyle olan açıklıkları: bugünkü düzende dar olan yer, daha da daralmıyorsa serbest
+const ARA = .9; // iki bina arasında kral ve işçiler geçebilsin
+const uz = (ax, az, b) => Math.hypot(ax - b[0], az - b[1]), donem = (w) => ((w?.castle || 1) >= 4 ? 1 : 0), icGrup = (g) => g === 'kale' || g === 'kule', acik = (w, r) => (w.regions || []).includes(r);
+export const kimlik = (b) => `${b.t}:${b.slot}`;
+// binanın haritadaki yeri: her yer bunu sorar. Sur içindekilerin yeri Büyük Kale'de baştan düzenlendiği için o döneme aittir
+export function yerXZ(w, t, i) { const k = w?.konum?.[`${t}:${i}`]; return k && (!icGrup(grup(t)) || k[2] === donem(w)) ? [k[0], k[1]] : slotXZ(t, i, w?.castle || 1); }
+// oyunun bildirdiği sabit nesneler (kaya, çalı, göl kıyısı): [x, z, yarıçap]
+let ENGEL = []; export const engelYaz = (L) => { ENGEL = L; };
+const SABITLER = Object.entries(SLOTS).flatMap(([t, L]) => (grup(t) && t !== 'balikci' ? [] : L.map((s, i) => [t, i])));
+const elips = (x, z, cx, cz, rx, rz) => ((x - cx) / rx) ** 2 + ((z - cz) / rz) ** 2 < 1;
+const cizgiUz = (x, z, [ax, az, bx, bz]) => { const dx = bx - ax, dz = bz - az, k = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - ax - dx * k, z - az - dz * k); };
 
-function yerYanlis(yer, id, w) { // bina bu düzende yerine oturuyor mu? boş yazı: evet
-  const [t] = ayir(id), h = yer[id] || id, [ht, hi] = ayir(h), p = xz(h, w.castle), r = BOY[t] || 1.3, r0 = BOY[ht] || 1.3, g = grup(t), S = SLOTS[ht][hi];
-  if (grup(ht) !== g) return (g === 'sivil' && { askeri: 'Burası asker kampı, yalnız askerî binalar durur', kale: 'Sur içinde yalnız evler durur', kule: 'Burası kule yeri', pazar: 'Burası Pazar\'ın araba yolu yeri' }[grup(ht)]) || (g === 'sivil' && !grup(ht) && SABIT_NEDEN[ht]) || GRUP_NEDEN[g] || 'Bu bina taşınamaz';
-  if (S[3] && (S[3] !== SLOTS[t][ayir(id)[1]][3] && ht !== t)) return 'Burası yalnız o bölgenin binasına ait';
-  if (S[3] && !(w.regions || []).includes(S[3])) return `Önce ${REGIONS[S[3]].ad} açılmalı`;
-  if ((g === 'kale' || g === 'kule') && S[2] > w.castle) return `Burası Kale ${S[2]} olunca açılır`;
-  if (CIFTLIK.includes(t) && p[1] < 6) return 'Tarla ve hayvanlar düşman yoluna yakın kuzeye taşınmaz';
-  if (g === 'kale' || g === 'kule') return ''; // sur içi ve kule yerlerinin hepsi aynı boyda
-  if (r > r0 + .05) {
-    for (const [N, bos, neden] of YOLLAR) if (Math.min(...N.map((q) => uz(q, p))) - r < bos) return neden;
-    for (const q of [...Object.values(ESER_YERI), OYUN_YERI]) if (uz(q, p) - r - 1.8 < 1.2) return 'Yanındaki yapıya çok yakın kalır';
+// yalnız zemine bakar (öteki binalar hariç): boş yazı = uygun
+export function zemin(w, t, x, z, dogal = true) {
+  const g = grup(t), r = BOY[t] || 1.3, kale = w.castle || 1; if (!g) return SABIT_NEDEN[t] || 'Bu bina taşınamaz';
+  // oyunun kendi hazırladığı yerler aynı boydaki binaya her zaman uygundur
+  if (dogal) for (const ht in SLOTS) { if (grup(ht) !== g || (BOY[ht] || 1.3) < r - .05) continue; const L = SLOTS[ht]; for (let i = 0; i < L.length; i++) { const S = L[i], q = slotXZ(ht, i, kale); if (Math.abs(q[0] - x) < .02 && Math.abs(q[1] - z) < .02 && (!S[3] || acik(w, S[3])) && !(icGrup(g) && S[2] > kale) && !(CIFTLIK.includes(t) && z < 6)) return ''; } }
+  if (t === 'balikci') return 'Balıkçı yalnız iskele yerlerine taşınır';
+  if (icGrup(g)) {
+    const F = KALE_ALAN[Math.min(kale, 4) - 1], K = kale >= 4 ? KEEP_BUYUK : { x: 1.2, z: -1.2 }, gz = Math.round((F.z0 + 7) / 2);
+    const pay = g === 'kule' ? .1 : .5; if (x - r < F.x0 + pay || x + r > F.x1 - pay || z - r < F.z0 + pay || z + r > F.z1 - pay) return x < F.x0 || x > F.x1 || z < F.z0 || z > F.z1 ? (g === 'kule' ? 'Kuleler surun içinde durur' : 'Evler surun içinde kalır') : 'Sura çok yakın';
+    if (Math.hypot(x - K.x, z - K.z) < 3 + r) return 'Kaleye çok yakın';
+    for (const y of [[K.x, K.z, 2, F.z0], [K.x, K.z, F.x1, gz], [K.x, K.z, F.x0, gz], [K.x, K.z, .5, F.z1]]) if (cizgiUz(x, z, y) < r + .9) return 'Kapıya giden taş yolu kapatır';
+    const D = slotXZ('depo', 0, kale), bx = kale >= 4 ? 4.1 : 2, bz = kale >= 4 ? 1.55 : 2; if (Math.abs(x - D[0]) < bx + r + .5 && Math.abs(z - D[1]) < bz + r + .5) return 'Depoya çok yakın';
+    for (const q of [[-2.75, 4.4], [-2.75, 2.2], [-4.2, 4.4], [-5.5, 5.4]]) if (uz(x, z, q) < r + 1) return 'Tezgahın ve yavru kedilerin yerini kapatır';
+    for (let i = 0; i < 10; i++) { const q = susYer(i, kale); if (q && uz(x, z, q) < r + .7) return 'Süs yerini kapatır'; }
+    return '';
   }
-  for (const o of HEPSI) { if (o === h) continue; const s = sahip(yer, o), ot = ayir(s)[0], q = xz(o, w.castle), d = uz(p, q); if (d > 6) continue;
-    const k = h < o ? h + o + w.castle : o + h + w.castle; let ilk = DOGAL.get(k); if (ilk === undefined) DOGAL.set(k, ilk = d - r0 - (BOY[ayir(o)[0]] || 1.3));
-    if (d - r - (BOY[ot] || 1.3) < Math.min(1.6, ilk) - .001) return `${B[ot].ad} ile arası çok dar kalır, işçiler geçemez`; }
+  const F = KALE_ALAN[3], kamp = x < -5 && z < 6;
+  if (x > F.x0 - r - 2.2 && x < F.x1 + r + 2.2 && z > F.z0 - r - 2.2 && z < F.z1 + r + 1.2) return x > F.x0 && x < F.x1 && z > F.z0 && z < F.z1 ? 'Sur içinde yalnız evler ve kuleler durur' : 'Sura çok yakın';
+  if (x < -42 || x > 42 || z < -39 || z > 47) return 'Haritanın dışına çıkıyor';
+  if (g === 'askeri' && !kamp) return 'Askerî binalar batıdaki kampta kalır, asker kapıya oradan koşar';
+  if (g !== 'askeri' && kamp) return 'Burası asker kampı, yalnız askerî binalar durur';
+  if (CIFTLIK.includes(t) && z < 6) return 'Tarla ve hayvanlar düşman yoluna yakın kuzeye taşınmaz';
+  for (const id in REGIONS) { const b = REGIONS[id].box; if (!acik(w, id) && x > b[0] - r && x < b[2] + r && z > b[1] - r && z < b[3] + r) return `Önce ${REGIONS[id].ad} açılmalı`; }
+  if (elips(x, z, 4, 14, 6.3 + r, 4.7 + r)) return 'Gölete taşınamaz'; if (elips(x, z, 1, 43.5, 12.2 + r, 7.2 + r)) return 'Göle taşınamaz'; if (Math.hypot(x - 14, z - 15) < 5.6 + r) return 'Tepenin üstüne kurulamaz';
+  if (g === 'pazar') { let d = 1e9; for (const q of YOLLAR[1][0]) d = Math.min(d, uz(x, z, q)); if (d > 6.5) return 'Pazar araba yolunun kenarında kalmalı'; }
+  if ((g === 'oduncu' || g === 'tasocagi') && !SLOTS[t].some((S) => (!S[3] || acik(w, S[3])) && uz(x, z, S) < 7)) return g === 'oduncu' ? 'Oduncu ağaçların yanında kalmalı' : 'Taş Ocağı kayaların yanında kalmalı';
+  for (const [N, bos, neden] of YOLLAR) for (const q of N) if (uz(x, z, q) < r + bos) return neden;
+  for (const q of Object.values(ESER_YERI)) if (uz(x, z, q) < r + 3) return 'Büyük Eser yerine çok yakın'; if (uz(x, z, OYUN_YERI) < r + 2.6) return 'Oyun Evi\'ne çok yakın';
+  for (const [st, i] of SABITLER) if (uz(x, z, slotXZ(st, i, kale)) < r + (BOY[st] || 1.3) + ARA) return `${B[st].ad} yerine çok yakın`;
+  for (const e of ENGEL) if (Math.hypot(x - e[0], z - e[1]) < r + e[2] + .1) return 'Orada kaya ya da çalı var';
   return '';
 }
-const degis = (yer, id, h) => { const s = sahip(yer, h), Y = { ...yer }, eski = Y[id] || id; Y[id] = h; Y[s] = eski; for (const k in Y) if (Y[k] === k) delete Y[k]; return [Y, s]; };
-// bina bu yere taşınabilir mi? { ok, neden, es: yer değiştireceği binanın kimliği, Y: yeni düzen }
-export function tasiKontrol(w, t, i, h) {
-  const id = `${t}:${i}`; if (!grup(t)) return { ok: false, neden: SABIT_NEDEN[t] || 'Bu bina taşınamaz' }; if (!VAR.has(h) || hucreOf(w, t, i) === h) return { ok: false, neden: 'Zaten burada' };
-  const [Y, es] = degis(w.yer || {}, id, h); let neden = yerYanlis(Y, id, w); if (!neden) { const n = yerYanlis(Y, es, w); if (n) neden = `${B[ayir(es)[0]].ad} buradaki yere sığmaz: ${n.charAt(0).toLocaleLowerCase('tr')}${n.slice(1)}`; }
-  return { ok: !neden, neden, es, Y };
+const dar = (t, x, z, o) => Math.hypot(x - o.x, z - o.z) < (BOY[t] || 1.3) + o.r + (icGrup(grup(t)) ? (t === 'kule' || o.t === 'kule' ? .5 : ARA) : ARA) - .001;
+const kurulu = (w, haric = []) => (w.bld || []).filter((b) => !haric.includes(kimlik(b))).map((b) => { const [x, z] = yerXZ(w, b.t, b.slot); return { id: kimlik(b), t: b.t, x, z, r: BOY[b.t] || 1.3, b }; });
+// oyunun ilk düzeninde yan yana duran iki yer arasındaki boşluk kurala uymasa da kabul edilir
+const ilkYer = (w, id, x, z) => { const [t, i] = id.split(':'), q = slotXZ(t, +i, w.castle || 1); return Math.abs(q[0] - x) < .02 && Math.abs(q[1] - z) < .02; };
+const hazirYer = (w, t, x, z) => { for (const ht in SLOTS) { if ((ht !== t && (!grup(t) || grup(ht) !== grup(t))) || (BOY[ht] || 1.3) < (BOY[t] || 1.3) - .05) continue; for (let i = 0; i < SLOTS[ht].length; i++) { const q = slotXZ(ht, i, w.castle || 1); if (Math.abs(q[0] - x) < .02 && Math.abs(q[1] - z) < .02) return true; } } return false; };
+const cakisan = (w, id, t, x, z, L) => { let ben; return L.find((o) => o.id !== id && dar(t, x, z, o) && !((ben ??= hazirYer(w, t, x, z)) && hazirYer(w, o.t, o.x, o.z))); };
+
+// kurulmamış bir yer nereye düşer? Boşsa kendi yeri, doluysa en yakın uygun kare, hiç yoksa null
+function bosYer(w, t, i, L) {
+  const id = `${t}:${i}`, [x0, z0] = slotXZ(t, i, w.castle || 1); if (!cakisan(w, id, t, x0, z0, L)) return [x0, z0]; if (!grup(t) || t === 'balikci') return null;
+  const cx = Math.round(x0), cz = Math.round(z0); for (let R = 1; R < 46; R++) { let en = null, ed = 1e9; for (let a = -R; a <= R; a++) for (const [x, z] of [[cx + a, cz - R], [cx + a, cz + R], [cx - R, cz + a], [cx + R, cz + a]]) { const d = Math.hypot(x - x0, z - z0); if (d < ed && !cakisan(w, id, t, x, z, L) && !zemin(w, t, x, z)) { ed = d; en = [x, z]; } } if (en) return en; } return null;
 }
-// binanın gidebileceği yerler (kendi grubu). Bölgesi ya da kalesi açılmamış yerler hiç gösterilmez
-export function tasiYerleri(w, t, i) {
-  const g = grup(t), su = hucreOf(w, t, i); if (!g) return [];
-  return HEPSI.filter((h) => { const [ht, hi] = ayir(h), S = SLOTS[ht][hi]; return h !== su && grup(ht) === g && (!S[3] || (ht === t && (w.regions || []).includes(S[3]))) && !((g === 'kale' || g === 'kule') && S[2] > w.castle); })
-    .map((h) => { const [x, z] = xz(h, w.castle), k = tasiKontrol(w, t, i, h), [et, ei] = ayir(k.es); return { h, x, z, ok: k.ok, neden: k.neden, bina: w.bld.find((b) => b.t === et && b.slot === ei) || null }; });
+const acikYer = (w, t, i) => { const S = SLOTS[t][i]; return S[2] <= (w.castle || 1) && (!S[3] || acik(w, S[3])); };
+// t türünün kurulabilecek yerleri: [{ i, x, z }]. Önceki sonuç, düzen değişmedikçe saklanır
+const HAFIZA = new WeakMap();
+export function bosYerler(w, t) {
+  const dolu = new Set((w.bld || []).filter((b) => b.t === t).map((b) => b.slot)), L0 = SLOTS[t].map((_, i) => i).filter((i) => !dolu.has(i) && acikYer(w, t, i)); if (!L0.length) return [];
+  if (!w.konum) return L0.map((i) => { const [x, z] = slotXZ(t, i, w.castle || 1); return { i, x, z }; });
+  const k = JSON.stringify(w.konum) + w.castle + (w.regions || []).length + '.' + w.bld.map((b) => b.t + b.slot).join(); let H = HAFIZA.get(w); if (H?.k !== k) HAFIZA.set(w, H = { k, m: {} }); if (H.m[t]) return H.m[t];
+  const L = kurulu(w), out = []; for (const i of L0) { const p = bosYer(w, t, i, L); if (!p) continue; out.push({ i, x: p[0], z: p[1] }); L.push({ id: `${t}:${i}`, t, x: p[0], z: p[1], r: BOY[t] || 1.3 }); } return (H.m[t] = out);
 }
-// kayıttan gelen düzen: karşılıklı değilse ya da kurala uymuyorsa ilk hâline döner (hiçbir bina kaybolmaz, üst üste binmez)
+// bu düzende henüz kurulmamış bütün binalara yer kalıyor mu? Kalmıyorsa ilk sığmayanın türü
+function sigmayan(w) {
+  const L = kurulu(w), var_ = new Set(L.map((o) => o.id)); for (const t of ['kule', 'kedievi', 'yardimci', ...Object.keys(SLOTS).filter((q) => !['kule', 'kedievi', 'yardimci'].includes(q))]) for (let i = 0; i < SLOTS[t].length; i++) { const id = `${t}:${i}`; if (var_.has(id) || !acikYer({ ...w, castle: icGrup(grup(t)) && donem(w) ? 99 : icGrup(grup(t)) ? w.castle : 99 }, t, i)) continue; const p = bosYer(w, t, i, L); if (!p) return t; L.push({ id, t, x: p[0], z: p[1], r: BOY[t] || 1.3 }); } return null;
+}
+const yaz = (w, id, x, z) => { const [t, i] = id.split(':'); return ilkYer(w, id, x, z) ? null : icGrup(grup(t)) ? [x, z, donem(w)] : [x, z]; };
+const duzen = (w, D) => { const K = { ...(w.konum || {}) }; for (const [id, x, z] of D) { const v = yaz(w, id, x, z); if (v) K[id] = v; else delete K[id]; } return K; };
+
+// b binası (x, z) karesine taşınabilir mi? Orada aynı gruptan bina varsa yer değiştirirler. { ok, neden, es, K: yeni düzen }
+export function tasiKontrol(w, b, x, z, derin = true) {
+  const id = kimlik(b), g = grup(b.t); if (!g) return { ok: false, neden: SABIT_NEDEN[b.t] || 'Bu bina taşınamaz' }; const L = kurulu(w), ben = L.find((o) => o.id === id); if (Math.hypot(ben.x - x, ben.z - z) < .02) return { ok: false, ayni: true, neden: '' };
+  const es = L.find((o) => o.id !== id && Math.hypot(o.x - x, o.z - z) < .02); let n;
+  if (es) { if (grup(es.t) !== g) return { ok: false, es: es.b, neden: `${B[es.t].ad} ile yer değiştiremez` }; const D = L.filter((o) => o !== es && o !== ben), y1 = { id, t: b.t, x, z, r: ben.r }, y2 = { id: es.id, t: es.t, x: ben.x, z: ben.z, r: es.r };
+    n = zemin(w, b.t, x, z); if (!n) { n = zemin(w, es.t, ben.x, ben.z); if (n) n = `${B[es.t].ad} buraya gelemez: ${n}`; } const c = !n && (cakisan(w, id, b.t, x, z, [...D, y2]) || cakisan(w, es.id, es.t, ben.x, ben.z, [...D, y1])); if (c) n = `${B[c.t].ad} ile arası çok dar kalır`;
+    if (n) return { ok: false, neden: n, es: es.b }; const K = duzen(w, [[id, x, z], [es.id, ben.x, ben.z]]); return { ok: true, neden: '', es: es.b, K }; }
+  n = zemin(w, b.t, x, z); if (n) return { ok: false, neden: n }; const c = cakisan(w, id, b.t, x, z, L); if (c) return { ok: false, neden: `${B[c.t].ad} çok yakın, arada geçecek yer kalmalı` };
+  const K = duzen(w, [[id, x, z]]); if (derin) { const s = sigmayan({ ...w, konum: K }); if (s) return { ok: false, neden: `Burası dolarsa ileride ${B[s].ad} için yer kalmaz` }; } return { ok: true, neden: '', K };
+}
+// ekranda boyanacak kareler (2x2): bina hangi karelere konabilir
+export function uygunKareler(w, b, adim = 2) {
+  const id = kimlik(b), g = grup(b.t); if (!g) return []; const L = kurulu(w), O = []; if (b.t === 'balikci') return SLOTS.balikci.map((S, i) => [S, slotXZ('balikci', i, w.castle)]).filter(([S, q]) => (!S[3] || acik(w, S[3])) && !L.some((o) => Math.hypot(o.x - q[0], o.z - q[1]) < 1)).map(([, q]) => q);
+  const F = KALE_ALAN[Math.min(w.castle || 1, 4) - 1], A = icGrup(g) ? F : g === 'askeri' ? { x0: -42, x1: -5, z0: -39, z1: 6 } : { x0: -42, x1: 42, z0: -39, z1: 47 };
+  for (let x = Math.ceil(A.x0 / adim) * adim; x <= A.x1; x += adim) for (let z = Math.ceil(A.z0 / adim) * adim; z <= A.z1; z += adim) if (!cakisan(w, id, b.t, x, z, L) && !zemin(w, b.t, x, z, false)) O.push([x, z]); return O;
+}
+// kayıttan gelen düzeni denetler: v165'in yer değişikliklerini kareye çevirir, kurala uymayan binayı ilk yerine ya da en yakın kareye alır
 export function yerDuzelt(w) {
-  const Y = w.yer; if (!Y) return; const K = Object.keys(Y), D = Object.values(Y);
-  if (!K.every((k) => VAR.has(k) && VAR.has(Y[k])) || new Set(D).size !== K.length || !D.every((h) => h in Y) || K.some((k) => yerYanlis(Y, k, w))) delete w.yer; else if (!K.length) delete w.yer;
+  if (w.yer) { const K = (w.konum ??= {}); for (const id in w.yer) { const h = w.yer[id], [t, i] = id.split(':'), [ht, hi] = String(h).split(':'); if (!SLOTS[t]?.[i] || !SLOTS[ht]?.[hi]) continue; const [x, z] = slotXZ(ht, +hi, w.castle || 1), v = yaz(w, id, x, z); if (v) K[id] = v; } delete w.yer; }
+  if (!w.konum) return; const K0 = w.konum, B0 = new Map((w.bld || []).map((b) => [kimlik(b), b])); w.konum = {};
+  for (const id in K0) { const b = B0.get(id), v = K0[id]; if (!b || !grup(b.t) || !Array.isArray(v) || !Number.isFinite(v[0]) || !Number.isFinite(v[1]) || (icGrup(grup(b.t)) && v[2] !== donem(w))) continue; if (!zemin(w, b.t, v[0], v[1])) w.konum[id] = v; }
+  // çakışan kalmışsa taşınanı en yakın boş kareye alır; olmazsa hepsi ilk düzene döner
+  for (let tur = 0; tur < 40; tur++) { const L = kurulu(w), k = L.find((o) => cakisan(w, o.id, o.t, o.x, o.z, L)); if (!k) break; const o = w.konum[k.id] ? k : cakisan(w, k.id, k.t, k.x, k.z, L), D = L.filter((q) => q.id !== o.id), [t, i] = o.id.split(':'), p = bosYer(w, t, +i, D), v = p && yaz(w, o.id, p[0], p[1]); if (!p || tur === 39) { w.konum = {}; break; } if (v) w.konum[o.id] = v; else delete w.konum[o.id]; }
+  if (!Object.keys(w.konum).length) delete w.konum;
 }
+export const yerImza = (w) => (w.konum ? JSON.stringify(w.konum) : '');

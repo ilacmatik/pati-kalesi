@@ -224,7 +224,7 @@ export class World {
   acikla(x, z, r) {
     for (const m of [...(this.trees || []), ...(this.rocks || [])]) {
       if (!m.visible || Math.hypot(m.position.x - x, m.position.z - z) > r + (m.userData.r || 0)) continue;
-      m.visible = false; m.userData.gizli = 1; const i = this.colliders.findIndex((c) => c.x === m.position.x && c.z === m.position.z); if (i >= 0) this.colliders.splice(i, 1);
+      m.visible = false; m.userData.gizli = 1; const i = this.colliders.findIndex((c) => c.x === m.position.x && c.z === m.position.z); if (i >= 0) m.userData.carp = this.colliders.splice(i, 1)[0];
     }
   }
 

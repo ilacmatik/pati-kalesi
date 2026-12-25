@@ -36,12 +36,12 @@ export const Patrol = {
   devriyeRota(D) {
     if (D.sabit) return this.eco.done('liman').length ? D.sabit.map(([x, z]) => V(x, 0, z)) : null;
     const bl = D.list.flatMap((t) => this.eco.done(t)).slice(0, 4); if (!bl.length) return null;
-    const rk = bl.map((b) => `${b.id}.${this.eco.w.yer?.[`${b.t}:${b.slot}`] || ''}`).join() + this.world.level + (this.eco.w.regions || []).length; if (this._rotaK?.[D.id]?.k === rk) return this._rotaK[D.id].L;
+    const rk = bl.map((b) => b.id).join() + this.yerImza() + this.world.level + (this.eco.w.regions || []).length; if (this._rotaK?.[D.id]?.k === rk) return this._rotaK[D.id].L;
     const pts = bl.map((b) => { const p = this.slotPos(b), dx = p.x - MERKEZ.x, dz = p.z - MERKEZ.z, d = Math.hypot(dx, dz) || 1; return V(p.x + dx / d * 2.4, 0, p.z + dz / d * 2.4); });
     pts.sort((a, b) => Math.atan2(a.z - MERKEZ.z, a.x - MERKEZ.x) - Math.atan2(b.z - MERKEZ.z, b.x - MERKEZ.x));
     if (pts.length === 1) { const p = pts[0]; return [V(p.x - 2, 0, p.z), V(p.x + 2, 0, p.z + 1)]; }
     let L = pts; // yeri değişmiş bina varsa aralarda düz gitmez: bina ve surların çevresinden dolanır
-    if (this.eco.w.yer && bl.some((b) => this.eco.w.yer[`${b.t}:${b.slot}`])) { L = [pts[0]]; for (let i = 1; i < pts.length; i++) { const Y = this.dolanYol(pts[i - 1], pts[i], -.6, -.6); if (!Y) continue; Y.forEach((q, j) => { q.gec = j < Y.length - 1; L.push(q); }); } if (L.length < 2) L.push(V(L[0].x + 1.5, 0, L[0].z + .5)); }
+    if (this.eco.w.konum) { L = [pts[0]]; for (let i = 1; i < pts.length; i++) { const Y = this.dolanYol(pts[i - 1], pts[i], -.6, -.6); if (!Y) continue; Y.forEach((q, j) => { q.gec = j < Y.length - 1; L.push(q); }); } if (L.length < 2) L.push(V(L[0].x + 1.5, 0, L[0].z + .5)); }
     (this._rotaK ??= {})[D.id] = { k: rk, L }; return L;
   },
 

@@ -405,7 +405,7 @@ export const Kingdom = {
     if (eco.w.castleUp && Math.random() < dt * 3) this.dust(V(KEEP.x + rnd(-1.5, 1.5), rnd(.3, 2.5), KEEP.z + rnd(-1.5, 1.5)), 2, .5);
     this.updateHelpers(dt);
     this.updateBadges(true);
-    this.updatePlace();
+    this.updatePlace(dt);
   },
   // v143: tarlada tek çiftçi görünür (iş gücü aynı); diğer binalarda en çok 3 kedi
   gorunenIsci(b) { const n = b.w || 0; return n <= 0 ? 0 : b.t === 'tarla' ? 1 : Math.min(n, 3); },
@@ -989,8 +989,8 @@ export const Kingdom = {
       const free = [...this.ptrs.keys()].filter((id) => !this.joy || id !== this.joy.id);
       if (free.length === 2) {
         const [a, b] = free.map((id) => this.ptrs.get(id));
-        this.pinch = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: this.zoom }; this.pan = null;
-      } else if (free.length === 1) this.pan = { id: e.pointerId, moved: false };
+        this.pinch = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: this.zoom }; this.pan = null; this.tasiBirak();
+      } else if (free.length === 1) this.pan = { id: e.pointerId, moved: false, tasi: this.tasiTut(e.clientX, e.clientY) };
     };
     const move = (e) => {
       const p = this.ptrs.get(e.pointerId); if (!p) return;
@@ -1012,7 +1012,7 @@ export const Kingdom = {
       }
       if (this.pan && e.pointerId === this.pan.id) {
         if (!this.pan.moved && Math.hypot(p.x - p.sx, p.y - p.sy) > 9) { this.pan.moved = true; this.ui.panned?.(); if (!this.joy) this.kralSecim(false); }
-        if (this.pan.moved) this.panBy(p.x - px, p.y - py);
+        if (this.pan.moved && this.pan.tasi) this.tasiSurukle(p.x, p.y); else if (this.pan.moved) this.panBy(p.x - px, p.y - py);
       }
     };
     const up = (e) => {
@@ -1020,7 +1020,7 @@ export const Kingdom = {
       if (this.joy && e.pointerId === this.joy.id) { const j = this.joy; if (j.yol < 8 && performance.now() - j.t < 260 && e.type === 'pointerup' && this.raid?.state === 'raid' && !this.paused) this.tap(j.x, j.y, true); this.joy = null; this.input.x = this.input.y = 0; joyEl.classList.add('idle'); knob.style.transform = ''; home(); return; }
       if (this.pinch && this.ptrs.size < 2) { this.pinch = null; this.pan = null; return; }
       if (this.pan && e.pointerId === this.pan.id) {
-        if (!this.pan.moved && p && performance.now() - p.t < 450 && e.type === 'pointerup' && !this.paused) { if (p.yuz) this.kralSecim(true); else this.tap(p.x, p.y); }
+        const surdu = this.pan.tasi; this.tasiBirak(); if (!surdu && !this.pan.moved && p && performance.now() - p.t < 450 && e.type === 'pointerup' && !this.paused) { if (p.yuz) this.kralSecim(true); else this.tap(p.x, p.y); }
         this.pan = null;
       }
     };

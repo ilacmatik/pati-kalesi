@@ -1,7 +1,7 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
 import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, STAR_PER, TIERS, MAX_LV } from './data.js?v=165';
-import { yerXZ, tasiKontrol, yerDuzelt } from './yerlesim.js?v=165';
+import { yerXZ, bosYerler, tasiKontrol, yerDuzelt } from './yerlesim.js?v=165';
 import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=165';
 import { Extras } from './extras.js?v=165';
 import { Yenilik } from './yenilik.js?v=165';
@@ -126,11 +126,7 @@ export class Economy {
   missing(cost) { return Object.entries(cost).filter(([k, v]) => (this.res[k] || 0) < v).map(([k, v]) => ({ k, need: v - (this.res[k] || 0) })); }
 
   // yeni bina için uygun boş yerler
-  freeSlots(t) {
-    const used = new Set(this.list(t).map((b) => b.slot));
-    const open = this.w.regions || [];
-    return (SLOTS[t] || []).map((s, i) => { const [x, z] = yerXZ(this.w, t, i); return { i, x, z, castle: s[2], region: s[3] }; }).filter((s) => !used.has(s.i) && s.castle <= this.w.castle && (!s.region || open.includes(s.region)));
-  }
+  freeSlots(t) { return bosYerler(this.w, t); }
   // bir binadan en çok kaç tane kurulabilir (bölgeler +1 verir)
   maxOf(t) {
     if (B[t].multi) return Infinity;
@@ -206,7 +202,7 @@ export class Economy {
     if (t === 'kule' && this.list('kule').length >= this.maxKule) return { ok: false, why: 'Kale seviyesi kuleleri sınırlıyor' };
     if (t === 'kedievi' && this.list(t).length >= 4 && this.evFazla()) return { ok: false, why: `Boşta ${this.free} kedi var: yeni ev gerekmiyor` };
     if (this.list(t).length >= this.maxOf(t)) return { ok: false, why: this.maxOf(t) > 1 ? `En çok ${this.maxOf(t)} tane` : 'Zaten var' };
-    if (!this.freeSlots(t).length) return { ok: false, why: 'Boş yer yok, kaleyi büyüt' };
+    if (!this.freeSlots(t).length) return { ok: false, why: this.w.konum && SLOTS[t].some((s) => s[2] <= this.w.castle) ? 'Yer kalmadı: bir binayı taşıyıp yer aç' : 'Boş yer yok, kaleyi büyüt' };
     if (this.building >= this.ustaSayi) return { ok: false, why: `Aynı anda ${this.ustaSayi} inşaat` };
     if (!this.canAfford(this.buildCost(t))) return { ok: false, why: 'Kaynak yetmiyor', cost: true };
     return { ok: true };
@@ -218,17 +214,15 @@ export class Economy {
     this.pay(this.buildCost(t), 'İnşaat');
     const time = Math.round(this.saatDus(B[t].lv[0].time * this.bspeed * (1 - this.imece())));
     const b = { id: this.w.nextId++, t, slot: s.i, lv: 0, to: 1, until: now + time * 1000, start: now, w: 0, buf: 0 };
+    { const [x0, z0] = yerXZ(this.w, t, s.i); if (x0 !== s.x || z0 !== s.z) (this.w.konum ??= {})[`${t}:${s.i}`] = ['kule', 'kedievi', 'yardimci'].includes(t) ? [s.x, s.z, this.w.castle >= 4 ? 1 : 0] : [s.x, s.z]; } // kendi yeri doluysa en yakın boş kareye kurulur
     if (B[t].farm) b.crop = null;
     this.w.bld.push(b);
     this.emit('build', { b });
     if (!time) this.finish(b, now);
     return { ok: true, b };
   }
-  // binayı başka bir yere taşır; orada bina varsa yer değiştirirler. Seviye, işçi ve ürün aynı kalır
-  tasi(b, h) {
-    const r = tasiKontrol(this.w, b.t, b.slot, h); if (!r.ok) return r; const [t, i] = r.es.split(':');
-    if (Object.keys(r.Y).length) this.w.yer = r.Y; else delete this.w.yer; return { ok: true, es: this.w.bld.find((x) => x.t === t && x.slot === +i) || null };
-  }
+  // binayı (x, z) karesine taşır; orada bina varsa yer değiştirirler. Seviye, işçi ve ürün aynı kalır
+  tasi(b, x, z) { const r = tasiKontrol(this.w, b, x, z); if (!r.ok) return r; if (Object.keys(r.K).length) this.w.konum = r.K; else delete this.w.konum; return r; }
   canUpgrade(b) {
     const d = B[b.t];
     if (b.until) return { ok: false, why: 'İnşaat sürüyor' };

@@ -2336,5 +2336,11 @@ body.kurucu .hud-left .seviye { border-color: #ffd15c; box-shadow: 0 0 0 2px #a8
 .yer.tasi { flex-wrap: wrap; justify-content: center; width: min(92vw, 400px); max-width: 92vw; box-sizing: border-box; } .yer.tasi span { flex: 1 0 100%; text-align: center; font-size: 15px; line-height: 1.3; }
 .yer.tasi button { min-height: 42px; padding: 6px 18px; font-size: 15px; } #yer-ok { background: linear-gradient(#ffe996, #f3ac2a); color: #4a2600; } #yer-ilk { color: #234; }
 /* taşırken ekran boşalır: yalnız harita, yer işaretleri ve üstteki soru kalır */
-body.tasiyor #hud > *:not(.yer), body.tasiyor #fx-layer, body.tasiyor .hud-cam, body.tasiyor .hud-actions, body.tasiyor #kral-bul { visibility: hidden !important; pointer-events: none !important; } body.tasiyor #hud > *:not(.yer) * { visibility: hidden !important; pointer-events: none !important; }
+body.tasiyor #hud > *:not(.yer):not(.yer-pad), body.tasiyor #fx-layer, body.tasiyor .hud-cam, body.tasiyor .hud-actions, body.tasiyor #kral-bul { visibility: hidden !important; pointer-events: none !important; } body.tasiyor #hud > *:not(.yer):not(.yer-pad) * { visibility: hidden !important; pointer-events: none !important; }
 #hud.wos .yer.tasi { top: calc(env(safe-area-inset-top) + 74px) !important; }
+/* v166: kare kare taşıma */
+.yer.tasi.olmaz { background: rgba(150,28,18,.94); } .yer button:disabled { opacity: .45; }
+.yer-pad { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 22px); transform: translateX(-50%); z-index: 3; display: grid; grid-template: "a u b" 56px "l c r" 56px "d s e" 56px / 62px 62px 62px; gap: 4px; pointer-events: none; }
+.yer-pad button { pointer-events: auto; font: inherit; font-size: 24px; color: #fff; border: 2px solid #ffd56a; border-radius: 16px; background: linear-gradient(#a9602c, #6d3614); box-shadow: 0 3px 0 #3d1c08; touch-action: manipulation; } .yer-pad button:active { transform: translateY(2px); }
+.yer-pad [data-yon=yukari] { grid-area: u; } .yer-pad [data-yon=sol] { grid-area: l; } .yer-pad [data-yon=sag] { grid-area: r; } .yer-pad [data-yon=asagi] { grid-area: s; }
+.yer-pad i { display: block; font-style: normal; } .yer-pad [data-yon=sol] i { transform: rotate(-90deg); } .yer-pad [data-yon=sag] i { transform: rotate(90deg); } .yer-pad [data-yon=asagi] i { transform: rotate(180deg); }

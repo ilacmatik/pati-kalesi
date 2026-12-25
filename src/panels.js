@@ -36,7 +36,7 @@ const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', dem
 // kahramanın kısa adı: kendi kısa adı varsa o, yoksa son sözcük
 const kisaAd = (ad) => Object.values(HEROES).find((h) => h.ad === ad)?.kisa || ad.split(' ').pop();
 export const YENILIK = { id: 'v158', ad: 'v165', list: [
-  ['🔨', 'Binaların yerini değiştir', 'Binaya dokun, Taşı\'ya bas. Yeşil boş yere taşı ya da sarı yerdeki binayla yer değiştir. Ücretsiz; seviye, işçi ve ürün aynen kalır.', ''],
+  ['🔨', 'Binaların yerini değiştir', 'Binaya dokun, Taşı\'ya bas. Parmağınla sürükle ya da oklarla kare kare kaydır. Yeşil kareler uygun yerlerdir. Ücretsiz.', ''],
   ['👑', 'Kralı dokunarak yürüt', 'Krala dokun, sonra gideceği yere dokun: duvarı ve binaları dolanıp gider. Yürüme tuşu yalnız kral seçiliyken çıkar, haritada gezerken yanlışlıkla basılmaz.', ''],
   ['⚡', 'Kahraman güçleri canlandı', 'Savaşta düşmanlar buzla donuyor, gökten ok ve dev yumak yağıyor. Güç en kalabalık gruba kendisi gider, sonucu ekranda yazar.', 'yer:karakter'],
   ['🚩', 'Fetih haritası', '8. kaleden sonra ordunu dışarıdaki 20 bölgeye yolla. Aldığın her bölge sana kendiliğinden ürün gönderir, ordunu büyütür. Sınırdakileri düşmandan koru.', 'yer:fetih'],
