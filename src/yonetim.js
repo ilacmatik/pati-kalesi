@@ -21,6 +21,9 @@ const PAKET = [['Küçük', { konserve: 5000, odun: 500, tas: 500 }], ['Orta', {
 const HAZIR = [['Tebrik', 'Tebrikler!', 'Krallığın harika büyüyor. Bu hediye senin için, güle güle kullan!'], ['Teşekkür', 'Teşekkür ederim', 'Oyunu oynadığın ve fikirlerin için teşekkürler!'], ['Bayram', 'Bayramın kutlu olsun', 'Bütün aileye mutlu bayramlar. Hediyen depona kondu!'], ['Yenilik', 'Oyun güncellendi', 'Yeni özellikler geldi. Oyunu kapatıp aç, Yenilikler sayfasına bak!'], ['Özür', 'Kusura bakma', 'Yaşadığın sorun düzeldi. Bu küçük hediye gönül almak için.']];
 
 export const YonetimSayfa = {
+  // menüde yalnız doğrulanmış yöneticiye görünür; eski panelden kalan işaret varsa bir kez sessizce sorulur
+  ynGoster() { if (!this.eco.w.kurucu && !this._ynSor) { this._ynSor = 1; let i = null; try { i = localStorage.getItem('pk_admin'); } catch {} if (i === '1') this.ynDogrula(); } return !!this.eco.w.kurucu; },
+  ynDogrula(son) { return cloudYonetici(kimim().ad).then((r) => { if (r !== true) return; this._yon = true; this.eco.w.kurucu = 1; try { localStorage.setItem('pk_admin', '1'); } catch {} document.body.classList.add('kurucu'); this.g.ui.save?.(); son?.(); }); },
   vAdmin() {
     const B = '👑 Yönetim Merkezi', bek = (t, ek = '') => [B, `<div class="yn"><div class="yn-bos"><img src="img/portre-kararli.jpg" alt=""><b>${t}</b>${ek}</div></div>`];
     const yenile = '<button class="yn-btn" data-act="yn" data-arg="yenile">🔄 Tekrar dene</button>';
@@ -78,8 +81,8 @@ export const YonetimSayfa = {
       <div class="yn-kart"><h4>Son gönderdiklerin</h4>${Y.length ? Y.slice(0, 6).map((g) => `<p>${new Date(g.t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })} · <b>${esc(g.kime)}</b> · ${esc(g.bas)}${g.n ? ` · ${g.n} çeşit hediye` : ''}</p>`).join('') : '<p>Henüz bir şey göndermedin.</p>'}</div>`;
   },
   ynAyar(A) {
-    const K = this.eco.w.kurGizli;
-    return `<div class="yn-kart"><h4>👑 Kurucu nişanı</h4><p>Sıralamada adının yanında ailene altın "Kurucu" nişanı görünür.</p><button class="yn-btn ${K ? 'koyu' : ''}" data-act="yn" data-arg="nisan">${K ? 'Kapalı: göster' : 'Açık: gizle'}</button></div>${this.admSohbet(A)}
+    const K = !this.eco.w.kurGor;
+    return `<div class="yn-kart"><h4>👑 Kurucu nişanı</h4><p>${K ? 'Şu an kimse görmüyor. Açarsan sıralamada adının yanında altın nişan çıkar.' : 'Sıralamada adının yanında altın nişanı herkes görüyor.'}</p><button class="yn-btn ${K ? 'koyu' : ''}" data-act="yn" data-arg="nisan">${K ? 'Herkese göster' : 'Gizle'}</button></div>${this.admSohbet(A)}
       <div class="yn-kart"><h4>Bilgi</h4><p>Oynama süresi yalnız oyun ekranı açıkken sayılır. Bilgiler en geç 1,5 dakikada bir yenilenir.</p><p>Aldığın kaynakla büyüttüğün ordu ve binalar aile sıralamasında da sayılır.</p></div>`;
   },
   // metin kutuları durumla eşitlenir (yazarken dokunulmaz)
@@ -98,7 +101,7 @@ export const YonetimSayfa = {
     else if (a === 'paket') { G.r = { ...PAKET[+v][1] }; this.sfx.play('pop'); }
     else if (a === 'kat') this._ynKat = v; else if (a === 'hs') this._ynHs = v; else if (a === 'gs') this._ynGs = v; else if (a === 'adet') this._ynAdet = +v; else if (a === 'oz') this._ynt = v;
     else if (a === 'ekle') { G.r[v] = Math.min(1e6, (G.r[v] || 0) + n); this.sfx.play('pop'); } else if (a === 'cikar') delete G.r[v];
-    else if (a === 'nisan') { w.kurGizli = w.kurGizli ? 0 : 1; g.ui.save?.(); }
+    else if (a === 'nisan') { w.kurGor = w.kurGor ? 0 : 1; g.ui.save?.(); }
     else if (a === 'al') { if (RES[v]) { e.ilk?.(v); e.res[v] = (e.res[v] || 0) + n; } else e.give({ [v]: Math.min(n, v === 'parca' ? 1000 : 1e5) }); this.ynAldi(`+${sayi(n)} ${bilgi(v).ad}`, bilgi(v).img); }
     else if (a === 'doldur') { for (const k of Object.keys(RES)) if (k !== 'konserve' && RES[k].img) { e.res[k] = Math.max(e.res[k] || 0, e.capOf(k) || 0); } this.ynAldi('Depo ağzına kadar dolu', 'img/r-odun.png'); }
     else if (a === 'kah') { e.addShard(v, 10); this.ynAldi(`+10 ${HEROES[v].ad} parçası`, HEROES[v].img); }

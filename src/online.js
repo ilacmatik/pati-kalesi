@@ -15,7 +15,7 @@ export function onlineOn() { return cloudEnabled() && !!SAVE?.user?.uid; }
 const tumOrdu = (e) => { const o = {}; for (const [k, n] of Object.entries(e.army)) if (n > 0) o[k] = n; for (const [k, n] of Object.entries(e.wounded || {})) if (n > 0) o[k] = (o[k] || 0) + n; return o; };
 export function profileOf(game, user) {
   const e = game.eco, w = e.w, guc = e.towerMyPower(true) || 0; w.gucRekor = Math.max(w.gucRekor || 0, guc);
-  return { ad: user.name, surum: window.PK_SURUM, kur: w.kurucu && !w.kurGizli ? true : null, gucR: w.gucRekor, kahG: e.kahToplam, kahV: 2, kale: w.castle, kaleAd: castleName(w.castle), lvl: w.lvl || 1, guc, kule: e.tower.best || 0, hukum: (e.prestige.n || 0) + 1, altin: e.prestige.total || 0,
+  return { ad: user.name, surum: window.PK_SURUM, kur: w.kurucu && w.kurGor ? true : null, gucR: w.gucRekor, kahG: e.kahToplam, kahV: 2, kale: w.castle, kaleAd: castleName(w.castle), lvl: w.lvl || 1, guc, kule: e.tower.best || 0, hukum: (e.prestige.n || 0) + 1, altin: e.prestige.total || 0,
     etk: { key: w.event?.key, pts: w.event?.pts || 0 }, etkPrev: w.etkPrev || null,
     // ziyaret ve dostluk düellosu için: ordu, birim güçleri, takım, binalar
     ordu: tumOrdu(e), bp: Object.fromEntries(Object.keys(UNITS).map((k) => [k, Math.round(e.unitPower(k, 'fare') * 10) / 10])),
@@ -79,7 +79,7 @@ export function yonetimGoster() {
   const L = G?.eco?.w.yonMesaj; if (!L?.length) return; clearTimeout(yonT);
   if (document.querySelector('#modal:not(.hidden)') || G.raid?.state === 'raid' || G.paused) { yonT = setTimeout(yonetimGoster, 3000); return; }
   const m = L[0], r = Object.entries(m.r || {}); G.sfx?.play?.('win');
-  G.ui.modal({ title: `👑 ${m.bas}`, img: r.length ? 'img/i-hediye.png' : 'img/portre-mutlu.jpg', html: `<div class="yn-gelen">${m.msj ? `<p>${yaziEsc(m.msj)}</p>` : ''}${r.length ? `<div>${r.map(([k, v]) => { const I = RES[k] || ITEMS[k]; return I ? `<span><img src="${I.img}" alt=""><b>${v.toLocaleString('tr-TR')}</b><small>${I.ad}</small></span>` : ''; }).join('')}</div>` : ''}<small>${yaziEsc(m.kim)} · Oyunun kurucusu</small></div>`, btn: r.length ? 'Teşekkürler!' : 'Tamam' });
+  G.ui.modal({ title: `👑 ${m.bas}`, img: r.length ? 'img/i-hediye.png' : 'img/portre-mutlu.jpg', html: `<div class="yn-gelen">${m.msj ? `<p>${yaziEsc(m.msj)}</p>` : ''}${r.length ? `<div>${r.map(([k, v]) => { const I = RES[k] || ITEMS[k]; return I ? `<span><img src="${I.img}" alt=""><b>${v.toLocaleString('tr-TR')}</b><small>${I.ad}</small></span>` : ''; }).join('')}</div>` : ''}<small>${yaziEsc(m.kim)}</small></div>`, btn: r.length ? 'Teşekkürler!' : 'Tamam' });
   L.shift(); G.ui.save?.(); if (L.length) yonT = setTimeout(yonetimGoster, 3000);
 }
 let yonT = 0;

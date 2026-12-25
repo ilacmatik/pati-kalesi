@@ -57,7 +57,6 @@ export const YENILIK = { id: 'v158', ad: 'v161', list: [
   ['🐾', 'Akıncı ve Büyücü Kedi', 'İki yeni asker, yeni sefer Kurt İni, üçüncü inşaat ustası. Kale sayfasında önünde ne var gör.', 'yer:kale'],
 ] };
 // yönetici: sürüm yazısına 7 kez dokunarak açılır (sadece o telefonda)
-const yoneticiMi = () => { try { return localStorage.getItem('pk_admin') === '1'; } catch { return false; } };
 const kisaS = (v) => { v = Math.floor(v || 0); return v >= 1e6 ? (v / 1e6).toFixed(1).replace('.0', '') + 'M' : v >= 1e4 ? Math.round(v / 1000) + 'B' : String(v); };
 const KATLAR = [
   { id: 'hammadde', ad: 'Hammadde', ikon: '🪵', alt: 'Odun, taş, demir, kristal', img: 'img/m3/oduncu.webp', renk: '#7a9a3a', list: ['oduncu', 'tasocagi', 'demir', 'kereste', 'tugla', 'demirci', 'cam', 'kuyumcu', 'cini', 'kmaden', 'gozlem'] },
@@ -1131,7 +1130,7 @@ export class Panels {
       ['oyunlar', 'img/i-oyun.png', 'Mini oyunlar', e.miniHazir('balik', now) || e.miniHazir('yumak', now) ? 'Oynamaya hazır!' : 'Yakında tekrar', e.miniHazir('balik', now) && e.miniHazir('yumak', now)],
       ['plan', 'img/i-ordu.png', 'Savunma planı', ({ oto: '🤖 Otomatik', n: 'Kuzey kapı', e: 'Doğu kapı', w: 'Batı kapı' })[e.w.plan || 'oto'], false],
       ...((Save.user && !Save.user.tutorFull) || (e.w.lvl || 1) < 25 ? [['egitim', 'img/portre-mutlu.jpg', 'Eğitim', Save.user?.tutorFull ? 'Baştan izle' : 'Adım adım öğren', !Save.user?.tutorFull && (e.w.lvl || 1) < 12]] : []),
-      ...(yoneticiMi() || this.eco.w.kurucu ? [['admin', 'img/i-ayarlar.png', 'Yönetim Merkezi', 'Oyuncular, hediye, hazine', false]] : []),
+      ...(this.ynGoster() ? [['admin', 'img/i-ayarlar.png', 'Yönetim Merkezi', 'Oyuncular, hediye, hazine', false]] : []),
       ['terhis', 'img/i-ordu.png', 'Terhis', e.orduFazlasi() ? `${e.orduFazlasi()} fazla asker` : 'Fazla askeri çıkar', e.orduFazlasi() > 0],
       ['kgunluk', 'img/i-gunluk.png', 'Kralın günlüğü', 'Krallığın hikâyesi', false],
       ['basarim', 'img/i-basarim.png', 'Başarımlar', e.basarimHazir() ? `${e.basarimHazir()} rozet hazır!` : 'Rozet topla', e.basarimHazir() > 0, e.basarimHazir()],
@@ -1480,7 +1479,9 @@ export class Panels {
     else if (a === 'defter') { this._defter = !this._defter; }
     else if (a === 'onayla') { const [tur, x] = arg.split(':'); const ok = tur === 'hepsi' ? e.hepsiniOnayla(now) : tur === 'proje' ? e.onaylaProje(x, now) : tur === 'kale' ? e.onaylaKale() : e.onaylaBina(e.byId(+x), now); if (ok) { g.handleEvents(); g.hud(true); g.ui.save?.(); if (tur === 'kale') { this.close(); return; } } }
     else if (a === 'oto-onay') { e.w.otoOnay = !e.otoOnay; this.sfx.play('pop'); }
-    else if (a === 'surum-tik') { this._tik = (this._tik || 0) + 1; if (this._tik >= 7) { this._tik = 0; const ac = !yoneticiMi(); try { localStorage.setItem('pk_admin', ac ? '1' : '0'); } catch {} g.ui.toast(ac ? '👑 Yönetim Merkezi açıldı' : 'Yönetici paneli kapandı', ac ? 'Menü › Yönetim Merkezi' : '', 'img/i-ayarlar.png'); } return; }
+    else if (a === 'surum-tik') { this._tik = (this._tik || 0) + 1; if (this._tik >= 7) { this._tik = 0; // yönetici olmayana hiçbir şey göstermez
+      if (this.eco.w.kurucu) { try { localStorage.setItem('pk_admin', '0'); } catch {} delete this.eco.w.kurucu; document.body.classList.remove('kurucu'); g.ui.toast('Yönetim Merkezi gizlendi', '', 'img/i-ayarlar.png'); }
+      else this.ynDogrula(() => g.ui.toast('👑 Yönetim Merkezi açıldı', 'Menü › Yönetim Merkezi', 'img/i-ayarlar.png')); } return; }
     else if (a === 'terhis') { const [k, n] = arg.split(':'); const r = e.terhis(k, +n); if (!r.ok) { g.ui.toast(r.why); return; } g.sfx?.play?.('coin'); g.ui.toast(`🎖 ${r.n} ${UNITS[k].ad} terhis edildi`, `Geri gelen: ${this.odulYazi(r.r) || 'yok'}`, UNITS[k].img); g.syncSoldiers?.(); g.ui.save?.(); g.hud?.(true); }
     else if (a === 'posta') { const r = e.postaAc(now); if (!r.ok) return; g.sfx?.play?.('coin'); g.ui.modal({ title: `✉️ ${r.kim} yazmış`, img: 'img/z-posta.jpg', text: `“${r.yazi}”  Hediyen: ${this.odulYazi(r.r)}.`, btn: 'Teşekkürler!' }); g.ui.save?.(); g.hud?.(true); }
     else if (a === 'dik') { const r = e.kostumDik(arg); if (!r.ok) { g.ui.toast(r.why || 'Olmadı'); return; } g.sfx?.play?.('build'); g.ui.toast(`🧵 ${r.K.ad} dikildi!`, 'Kral dolabından giyebilirsin', 'img/i-kostum.png'); g.ui.save?.(); }
