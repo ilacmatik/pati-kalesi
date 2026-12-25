@@ -1,22 +1,22 @@
-import { sim, simYaz, simSabit } from './simge.js?v=159';
+import { sim, simYaz, simSabit } from './simge.js?v=160';
 simSabit(document.body);
-import { SEF } from './sef.js?v=159';
-import { vidKart, vidHazirla, vidAcik, vidYol, vidResim } from './vidKart.js?v=159';
-import { gelisKart } from './uyari.js?v=159';
-import { HEROES } from './data.js?v=159';
-import { miniOyunAc, OYUNLAR } from './oyunlar.js?v=159';
+import { SEF } from './sef.js?v=160';
+import { vidKart, vidHazirla, vidAcik, vidYol, vidResim } from './vidKart.js?v=160';
+import { gelisKart } from './uyari.js?v=160';
+import { HEROES } from './data.js?v=160';
+import { miniOyunAc, OYUNLAR } from './oyunlar.js?v=160';
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=159';
-import { Panels, YENILIK } from './panels.js?v=159';
-import { RAID, ENEMY, UNITS, RES } from './data.js?v=159';
-import { castleName } from './levels.js?v=159';
-import { fmtTime } from './economy.js?v=159';
-import { Sfx } from './audio.js?v=159';
-import { Save } from './save.js?v=159';
-import { startOnline } from './online.js?v=159';
-import { sohbetBaslat, sohbetAc, sohbetKapat, sohbetDur } from './sohbet.js?v=159';
+import { Game } from './game.js?v=160';
+import { Panels, YENILIK } from './panels.js?v=160';
+import { RAID, ENEMY, UNITS, RES } from './data.js?v=160';
+import { castleName } from './levels.js?v=160';
+import { fmtTime } from './economy.js?v=160';
+import { Sfx } from './audio.js?v=160';
+import { Save } from './save.js?v=160';
+import { startOnline } from './online.js?v=160';
+import { sohbetBaslat, sohbetAc, sohbetKapat, sohbetDur } from './sohbet.js?v=160';
 
-export const SURUM = 'v159'; window.PK_SURUM = SURUM;
+export const SURUM = 'v160'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
