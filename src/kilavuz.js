@@ -21,7 +21,7 @@ const git = (hedef, yazi = 'Göster ›') => `<button class="btn kucuk2" data-ac
 // kılavuz konuları: [id, ikon, başlık, içerik(e)]
 export const KONULAR = [
   ['baslangic', '🐾', 'İlk adımlar', () => ozet('Sen Kral Tekir\'sin! <b>Kılçıkları topla</b>, kalenin önündeki <b>tezgaha</b> götür: yavru kediler alır, karşılığında <b>konserve</b> bırakır. Konserveyle bina kurar, asker eğitirsin.') +
-    ozet('Sol alttaki <b>joystick</b> ile yürü. Binaya dokununca sayfası açılır. Üstteki şeritte kaynakların, kale seviyen ve bir sonraki saldırıya kalan süre var.') +
+    ozet('<b>Krala dokun</b>, sonra gideceği yere dokun: oraya yürür. Kral seçiliyken solda yürüme tuşu da çıkar. Binaya dokununca sayfası açılır. Üstteki şeritte kaynakların, kale seviyen ve bir sonraki saldırıya kalan süre var.') +
     ozet('Alt menü: <b>Ordu</b> (asker, sefer), <b>Kahraman</b>, <b>İnşa</b> (yeni bina, yükseltme), <b>Kale</b> (kaleyi büyüt), <b>Depo</b>, <b>Menü</b> (her şey).')],
   ['kaynak', '📦', 'Kaynaklar ne işe yarar?', () => `<div class="kl-liste">${Object.entries(RES).map(([k, r]) => `<div class="kl-row"><img src="${r.img}" alt=""><div><b>${r.ad}</b><small>${r.use || ''}</small></div></div>`).join('')}</div>`],
   ['bina', '🏠', 'Binalar', () => `<div class="kl-liste">${Object.entries(B).filter(([, d]) => d.desc).map(([t, d]) => `<div class="kl-row"><img src="${d.img}" alt=""><div><b>${d.ad}${d.castle > 1 ? ` <i>kale ${d.castle}</i>` : ''}</b><small>${d.desc}</small></div></div>`).join('')}</div>`],

@@ -39,7 +39,7 @@ export const Komutan = {
   komutanAnlat(id) {
     const w = this.eco.w; if ((w.kmtAnlat || 0) >= 1) return;
     setTimeout(() => { if (this.raid?.state !== 'raid' || !this.kmt || document.querySelector('#modal:not(.hidden)')) return; w.kmtAnlat = 1;
-      this.ui.modal({ title: '⚔ Komutan sensin!', img: HEROES[id].img, pause: true, html: `<div class="kmt-ders"><p><b>1</b><span>Sahaya çıkan komutanın <b>${HEROES[id].ad}</b>: altında mavi halka var.</span></p><p><b>2</b><span>Bir <b>düşmana dokun</b>: komutan askerleri arkasına alıp ona yürür.</span></p><p><b>3</b><span>O bitince kendiliğinden yakındaki düşmana geçer. Boş yere dokunursan oraya yürür.</span></p><p><b>4</b><span>Kralı soldaki joystick ile ayrıca sürersin. Birkaç asker hep kapıda kalır.</span></p></div>`, btn: 'Anladım, savaşa!' });
+      this.ui.modal({ title: '⚔ Komutan sensin!', img: HEROES[id].img, pause: true, html: `<div class="kmt-ders"><p><b>1</b><span>Sahaya çıkan komutanın <b>${HEROES[id].ad}</b>: altında mavi halka var.</span></p><p><b>2</b><span>Bir <b>düşmana dokun</b>: komutan askerleri arkasına alıp ona yürür.</span></p><p><b>3</b><span>O bitince kendiliğinden yakındaki düşmana geçer. Boş yere dokunursan oraya yürür.</span></p><p><b>4</b><span>Kralı yürütmek için ona dokun, sonra gideceği yere. Birkaç asker hep kapıda kalır.</span></p></div>`, btn: 'Anladım, savaşa!' });
     }, 2600);
   },
   // ---------- emirler ----------
@@ -59,7 +59,7 @@ export const Komutan = {
   savasDokun(x, y, p, joy) {
     if (this.raid?.state !== 'raid' || this.over || this.placing) return false;
     const m = this.dusmanSec(x, y); if (m) { this.komutEmri(m); return true; }
-    if (joy) return true;
+    if (joy) return true; if (this.kralSec) return false; // kral seçiliyken boş yer krala gider
     if (this.kmt && !this.kmt.dead && !this.kmt.back && !this.insideWalls(p)) {
       for (const r of this.bm.values()) if (r.pos && uz(p, r.pos) < 2) return false;
       this.komutEmri(null, p); return true;

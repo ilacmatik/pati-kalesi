@@ -12,10 +12,10 @@ const $ = (id) => document.getElementById(id);
 
 // yetenekler: kahramanın rolüne göre
 export const YETENEK = {
-  kukreme: { ad: 'Kükreme', ikon: '🦁', cd: 45, yazi: 'Kralın çevresindeki düşmanlar 3 sn donar' },
-  okyagmuru: { ad: 'Ok yağmuru', ikon: '🏹', cd: 40, yazi: 'Kralın çevresine ok yağar' },
-  bomba: { ad: 'Yumak bombası', ikon: '💣', cd: 55, yazi: 'Patrona ya da en kalabalık gruba büyük hasar' },
-  sifa: { ad: 'Şifa', ikon: '💚', cd: 60, yazi: 'Kral iyileşir, kapı onarılır' },
+  kukreme: { ad: 'Kükreme', ikon: '🦁', cd: 45, yazi: 'En kalabalık düşman grubu 3 sn donar' },
+  okyagmuru: { ad: 'Ok yağmuru', kisa: 'Oklar', ikon: '🏹', cd: 40, yazi: 'En kalabalık düşman grubuna ok yağar' },
+  bomba: { ad: 'Yumak bombası', kisa: 'Bomba', ikon: '💣', cd: 55, yazi: 'Patrona ya da en kalabalık gruba büyük hasar' },
+  sifa: { ad: 'Şifa', ikon: '💚', cd: 60, yazi: 'Kral ve askerler iyileşir, kapı onarılır' },
 };
 const rolYetenek = (id) => { const H = HEROES[id]; if (!H?.units) return 'sifa'; if (H.units.includes('topcu')) return 'bomba'; if (H.units.includes('okcu') || H.units.includes('avci')) return 'okyagmuru'; return 'kukreme'; };
 
@@ -55,23 +55,17 @@ export const Savas2 = {
   yetenekKullan(i) {
     const Y = this.yetenekler()[i]; if (!Y || this.raid?.state !== 'raid') return;
     const D = YETENEK[Y.y], now = this.time; if ((this.yetCd[i] || 0) > now) return;
-    this.yetCd[i] = now + D.cd; const K = this.king.pos, c = Math.max(1, this.eco.w.castle), guc = (1 + (this.eco.hero?.(Y.id) || 0));
-    const yakin = (r) => this.mice.filter((m) => !m.dead && Math.hypot(m.pos.x - K.x, m.pos.z - K.z) < r);
-    if (Y.y === 'kukreme') { for (const m of yakin(7)) m.stunT = 3; this.shake = .3; this.parts.emit(V(K.x, .5, K.z), { count: 30, color: 0xffd84a, speed: 9, life: .5, size: .2, gravity: 0, up: .2 }); }
-    if (Y.y === 'okyagmuru') { for (const m of yakin(6.5)) this.hurt(m, Math.round(40 * c * guc), K, false, .2); for (let j = 0; j < 14; j++) this.parts.emit(V(K.x + (Math.random() - .5) * 10, 4, K.z + (Math.random() - .5) * 10), { count: 2, color: 0x8a5a35, speed: 2, life: .5, size: .12, gravity: 30, up: 0 }); }
-    if (Y.y === 'bomba') {
-      const hedef = this.bossM && !this.bossM.dead ? this.bossM : this.mice.filter((m) => !m.dead).sort((a, b) => this.mice.filter((o) => Math.hypot(o.pos.x - b.pos.x, o.pos.z - b.pos.z) < 3).length - this.mice.filter((o) => Math.hypot(o.pos.x - a.pos.x, o.pos.z - a.pos.z) < 3).length)[0];
-      if (hedef) { const p = hedef.pos.clone(); for (const m of this.mice) if (!m.dead && Math.hypot(m.pos.x - p.x, m.pos.z - p.z) < 3) this.hurt(m, Math.round((m === hedef ? 160 : 70) * c * guc), p, true, 1, m === hedef); this.shake = .5; this.sparks?.emit(V(p.x, .6, p.z), { count: 40, color: 0xff8a3a, speed: 8, life: .6, size: .25, gravity: 6, up: 1 }); }
-    }
-    if (Y.y === 'sifa') { const Kg = this.king; if (Kg.hpMax) { Kg.hp = Kg.hpMax; Kg.down = 0; } this.hp = Math.min(this.hpMax, this.hp + this.hpMax * .15); this.parts.emit(V(K.x, 1, K.z), { count: 24, color: 0x6fe06f, speed: 3, life: .8, size: .2, gravity: -2, up: 1 }); }
-    this.sfx.play('levelup'); this.ui.banner?.(`${D.ikon} ${D.ad}!`, Y.ad, Y.img, true); this.yetenekCiz(true);
+    if (Y.y !== 'sifa' && !this.yetMerkez(5)) { this.ui.toast(`${D.ikon} Düşman henüz yok`, 'Düşman görününce bas, güç boşa gitmesin', Y.img); return; }
+    this.yetCd[i] = now + D.cd; const c = Math.max(1, this.eco.w.castle), guc = 1 + (HEROES[Y.id] ? this.eco.hero?.(Y.id) || 0 : 0);
+    if (Y.y === 'kukreme') this.yetKukreme(Y, D); else if (Y.y === 'okyagmuru') this.yetOk(Y, D, 40 * c * guc); else if (Y.y === 'bomba') this.yetBomba(Y, D, Math.round(160 * c * guc), Math.round(70 * c * guc)); else this.yetSifa(Y, D);
+    this.yetenekCiz(true);
   },
   yetenekCiz(zorla) {
     const el = $('yetenek'); if (!el) return; const on = this.raid?.state === 'raid' && !this.over;
     el.classList.toggle('hidden', !on); if (!on) return;
-    if (!this.eco.w.yetAnlat && !this._yetAnlatT) { this._yetAnlatT = 1; setTimeout(() => { this.eco.w.yetAnlat = 1; const L = this.yetenekler(); this.ui.modal({ title: '⚡ Kahraman yetenekleri', img: L[0].img, text: 'Sağdaki yuvarlak düğmeler savaşa seçtiğin kahramanların özel güçleri. Sadece saldırı sırasında çıkar. Altın halka dolunca bas: ' + L.map((Y) => `${YETENEK[Y.y].ikon} ${YETENEK[Y.y].ad}: ${YETENEK[Y.y].yazi.toLowerCase()}`).join(' · ') + '. Kullanınca halka boşalır, dolunca yine basabilirsin. Kral düşmanların ortasındayken basmak en etkilisi. Hangi kahramanların geleceğini alttaki Kahraman düğmesinden, Kahraman takımı bölümünde seçersin.', btn: 'Anladım' }); }, 1200); }
+    if (!this.eco.w.yetAnlat && !this._yetAnlatT) { this._yetAnlatT = 1; setTimeout(() => { this.eco.w.yetAnlat = 1; const L = this.yetenekler(); this.ui.modal({ title: '⚡ Kahraman yetenekleri', img: L[0].img, text: 'Sağdaki yuvarlak düğmeler savaşa seçtiğin kahramanların özel güçleri. Sadece saldırı sırasında çıkar. Altın halka dolunca bas: ' + L.map((Y) => `${YETENEK[Y.y].ikon} ${YETENEK[Y.y].ad}: ${YETENEK[Y.y].yazi.toLowerCase()}`).join(' · ') + '. Kullanınca halka boşalır, dolunca yine basabilirsin. Güç, en kalabalık düşman grubuna kendiliğinden gider. Hangi kahramanların geleceğini alttaki Kahraman düğmesinden, Kahraman takımı bölümünde seçersin.', btn: 'Anladım' }); }, 1200); }
     const L = this.yetenekler(), now = this.time;
-    const html = L.map((Y, i) => { const kal = Math.max(0, (this.yetCd[i] || 0) - now), D = YETENEK[Y.y]; return `<button class="yet ${kal ? 'bekle' : 'hazir'}" data-i="${i}" style="--k:${kal ? (1 - kal / D.cd) * 360 : 360}deg" aria-label="${D.ad}"><img src="${Y.img}" alt=""><i>${D.ikon}</i>${kal ? `<b>${Math.ceil(kal)}</b>` : ''}<em class="yet-ad">${kal ? D.ad : 'BAS!'}</em></button>`; }).join('');
+    const html = L.map((Y, i) => { const kal = Math.max(0, (this.yetCd[i] || 0) - now), D = YETENEK[Y.y]; return `<button class="yet ${kal ? 'bekle' : 'hazir'}" data-i="${i}" style="--k:${kal ? (1 - kal / D.cd) * 360 : 360}deg" aria-label="${D.ad}"><img src="${Y.img}" alt=""><i>${D.ikon}</i>${kal ? `<b>${Math.ceil(kal)}</b>` : ''}<em class="yet-ad">${D.kisa || D.ad}</em></button>`; }).join('');
     if (zorla || el._h !== html) { el._h = html; el.innerHTML = sim(html); }
   },
   // ---------- savunma planı: askerleri tek kapıya yığ ----------
@@ -106,7 +100,7 @@ export const Savas2 = {
     gor.slice(4).forEach((b) => fazla && b.classList.add('tasan'));
     D.classList.toggle('hidden', !fazla && !this._sagAcik); $('daha-n').textContent = this._sagAcik ? '−' : '+' + fazla;
   },
-  savas2Tick(dt) { this.ipucuTick(dt); this.yetenekCiz(false); this._sagT = (this._sagT || 0) - dt; if (this._sagT <= 0) { this._sagT = 1; this.sagSutun(); }
+  savas2Tick(dt) { this.yetGorTick(dt); this.kralTick(dt); this.ipucuTick(dt); this.yetenekCiz(false); this._sagT = (this._sagT || 0) - dt; if (this._sagT <= 0) { this._sagT = 1; this.sagSutun(); }
     // tamamlanan görev 20 sn alınmazsa kendiliğinden alınır
     const q = this.eco?.quest; if (q?.done) { this._gorevT = (this._gorevT || 0) + dt; if (this._gorevT > 20) { this._gorevT = 0; const r = this.eco.claimQuest(); if (r) { this.ui.toast('✅ Görev tamamlandı', `${r.ad || r.t || 'Görev'} · ödül depoya eklendi`, 'img/i-gunluk.png'); this.hud(true); } } } else this._gorevT = 0;
   },

@@ -5,7 +5,7 @@ const KART = () => [$('gk-kart'), $('kmt-kart'), $('btn-savas'), $('komut')?.cla
 let imza = '';
 export function solDizi() {
   const cam = document.querySelector('.hud-cam'); if (!acik(cam)) { imza = ''; return; }
-  const K = KART().filter(acik), im = innerWidth + 'x' + innerHeight + K.map((k) => k.id + k.offsetHeight).join() + [...cam.children].map((b) => +!b.classList.contains('hidden')).join('') + document.body.className;
+  const K = KART().filter(acik), im = innerWidth + 'x' + innerHeight + K.map((k) => k.id + k.offsetHeight).join() + [...cam.children].map((b) => +!b.classList.contains('hidden')).join('') + document.body.className + acik($('joy'));
   if (im === imza) return; imza = im;
   cam.classList.remove('dar', 'dar2', 'dar3'); cam.style.removeProperty('top');
   if (innerWidth > innerHeight && innerHeight <= 560) return; // yatay ekran: düğmeler üstte sıra hâlinde (css)

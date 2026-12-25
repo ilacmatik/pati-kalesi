@@ -1,7 +1,7 @@
 import { sim, simYaz, simSabit } from './simge.js?v=160';
 simSabit(document.body);
 import { SEF } from './sef.js?v=160';
-import { vidKart, vidHazirla, vidAcik, vidYol, vidResim } from './vidKart.js?v=160';
+import { vidKart, vidKapat, vidHazirla, vidAcik, vidYol, vidResim } from './vidKart.js?v=160';
 import { gelisKart } from './uyari.js?v=160';
 import { HEROES } from './data.js?v=160';
 import { miniOyunAc, OYUNLAR } from './oyunlar.js?v=160';
@@ -28,6 +28,7 @@ let game, panels, moved = false, panned = false, hintTxt = null, tutor = null, s
 window.pkHata = (e, nerede = '') => { try { const m = String(e?.message || e).slice(0, 160), L = JSON.parse(localStorage.getItem('pk_hata') || '[]'); if (L[0]?.m === m && L[0].v === SURUM) { L[0].n = (L[0].n || 1) + 1; L[0].t = Date.now(); if (L[0].n > 20 && L[0].n % 50) return; } else L.unshift({ t: Date.now(), v: SURUM, m, y: nerede + ' ' + String(e?.stack || '').split('\n').slice(0, 3).join(' ').replace(/https?:\/\/[^ ]*\/src\//g, '').slice(0, 220), n: 1 }); localStorage.setItem('pk_hata', JSON.stringify(L.slice(0, 15))); } catch { /* yok */ } };
 addEventListener('error', (e) => { if (e.error || e.message) window.pkHata(e.error || e.message, 'sayfa'); });
 addEventListener('unhandledrejection', (e) => window.pkHata(e.reason, 'söz'));
+const buyukKart = () => document.body.classList.contains('gelis-acik') || document.body.classList.contains('vk-acik');
 const ui = {
   img: {},
   movedOnce() { if (!moved) { moved = true; $('egitim').classList.add('hidden'); } },
@@ -49,7 +50,7 @@ const ui = {
   _tNext() {
     const q = ui._tq, el = $('toast');
     if (!q.length) { ui._tOn = false; el.classList.remove('in'); return; }
-    ui._tOn = true; if (document.body.classList.contains('gelis-acik')) { ui._tBek = true; return; } const o = q.shift();
+    ui._tOn = true; if (buyukKart()) { clearTimeout(ui._tt); ui._tt = setTimeout(ui._tNext, 300); return; } const o = q.shift();
     el.innerHTML = (o.img ? `<img src="${o.img}" alt="">` : '<i>✔</i>') + `<span><b></b><small></small></span>` + (o.onTap ? '<em>›</em>' : '');
     simYaz(el.querySelector('b'), o.t); simYaz(el.querySelector('small'), o.sub);
     el.classList.toggle('tikla', !!o.onTap); el._o = o;
@@ -76,7 +77,7 @@ const ui = {
   // v154: tek kart; o sırada diğer yazılar bekler, dokununca kapanır
   showcase(title, list, tip, o) {
     const el = $('gelis'); clearTimeout(ui._gt); gelisKart(el, title, list, tip, o); el.classList.remove('hidden'); document.body.classList.add('gelis-acik'); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
-    const kapat = () => { clearTimeout(ui._gt); el.classList.add('hidden'); document.body.classList.remove('gelis-acik'); const v = el.querySelector('video'); v?.pause(); v?.removeAttribute('src'); if (ui._tBek) { ui._tBek = false; ui._tNext(); } }; el.onclick = kapat; ui._gt = setTimeout(kapat, el.querySelector('video') ? 3600 : 3000);
+    const kapat = () => { clearTimeout(ui._gt); el.classList.add('hidden'); document.body.classList.remove('gelis-acik'); const v = el.querySelector('video'); v?.pause(); v?.removeAttribute('src'); }; el.onclick = kapat; ui._gt = setTimeout(kapat, el.querySelector('video') ? 3600 : 3000);
   },
   // yeni düşman ilk kez görününce tanıtım
   newEnemy(kind) {
@@ -91,6 +92,22 @@ const ui = {
   // krallık kaydı (telefona + buluta). Oyun hiç baştan başlamaz.
   save() { return saveWorld(); },
 };
+// v161: ekranda aynı anda tek büyük bildirim. Öteki sırasını bekler: saldırı kartı → video kartı → yazı → pencere; küçük bildirim büyük kart kapanınca gelir.
+const sira = []; let siraT = 0, sonTik = -1e9;
+addEventListener('click', () => { sonTik = performance.now(); }, true);
+const modalAcik = () => !$('modal').classList.contains('hidden');
+const MESGUL = { gelis: () => modalAcik(), vk: () => modalAcik() || document.body.classList.contains('gelis-acik'), banner: () => modalAcik() || buyukKart() || !$('banner').classList.contains('hidden'), modal: () => modalAcik() || buyukKart() };
+const OMUR = { gelis: 6000, vk: 9000, banner: 9000, modal: Infinity };
+const siraBak = () => { clearTimeout(siraT); for (let i = 0; i < sira.length; i++) { const q = sira[i]; if (Date.now() - q.t > OMUR[q.tur]) { sira.splice(i--, 1); q.at?.(); continue; } if (!MESGUL[q.tur]()) { sira.splice(i, 1); q.f(); break; } } if (sira.length) siraT = setTimeout(siraBak, 250); };
+const sirala = (tur, f, at) => { if (!MESGUL[tur]() && !sira.some((q) => q.tur === tur)) return f(); sira.push({ tur, f, at, t: Date.now() }); if (sira.filter((q) => q.tur === 'banner').length > 3) sira.splice(sira.findIndex((q) => q.tur === 'banner'), 1); clearTimeout(siraT); siraT = setTimeout(siraBak, 250); };
+{
+  const { banner, showcase, modal } = ui, vk = ui.vidKart;
+  ui.banner = (...a) => sirala('banner', () => banner(...a));
+  ui.showcase = (...a) => sirala('gelis', () => { vidKapat(); showcase(...a); });
+  ui.vidKart = (ad, b, alt, o = {}) => sirala('vk', () => vk(ad, b, alt, o), o.son);
+  // oyuncunun dokunuşuyla açılan pencere beklemez; kendiliğinden gelen, açık olanın üstüne yazmaz
+  ui.modal = (o) => (performance.now() - sonTik < 500 || (modalAcik() && $('modal-baslik')._bas === o.title) || !MESGUL.modal() ? (modal(o), $('modal-baslik')._bas = o.title) : sirala('modal', () => { modal(o); $('modal-baslik')._bas = o.title; }));
+}
 const enemyQ = [];
 function nextEnemy() {
   const E = enemyQ[0]; if (!E) return;
@@ -191,7 +208,7 @@ async function play2(kontrolEdildi) {
   else if (u && !u.tutorFull && !u.tutorSoruldu && (game.eco.w.lvl || 1) < 12) { Save.update((x) => { x.tutorSoruldu = true; }); setTimeout(() => ui.modal({ title: '🎓 Eğitim', img: 'img/portre-mutlu.jpg', text: 'Krallığı adım adım öğreten eğitimi başlatayım mı? Bildiğin adımları kendiliğinden atlar. İstediğin an "Geç" ile çıkabilir, Menü › Eğitim\'den devam edebilirsin.', btn: 'Başlat', btn2: 'Şimdi değil', onBtn: () => startTutor(u.name, true) }), 3000); }
   else if (away) showAway(away);
   else loginPopup();
-  setTimeout(() => vidHazirla(['fareler', 'dusman', 'ucan', 'kaptan', 'kopekler', 'zafer', 'kapi', 'vergi', 'polis']), 12000); setTimeout(bilgiGoster, 9000); setTimeout(oyunEviTanit, 1500); setTimeout(hamalTanit, 4000); setTimeout(yenilikGoster, 2500); setTimeout(projeTanit, 6000);
+  setTimeout(() => vidHazirla(['fareler', 'dusman', 'ucan', 'kaptan', 'kopekler', 'zafer', 'kapi', 'vergi', 'polis']), 12000); setTimeout(bilgiGoster, 9000); setTimeout(oyunEviTanit, 1500); setTimeout(() => { if (!tutor) game?.kralAnlat(); }, 6500); setTimeout(hamalTanit, 4000); setTimeout(yenilikGoster, 2500); setTimeout(projeTanit, 6000);
 }
 // v146: Oyun Evi kurulana kadar her girişte bir kez arsasına götürüp kurdurur
 function oyunEviTanit(n = 0) {
@@ -269,7 +286,7 @@ function startTutor(name, devam) {
   const e = () => g.eco, st = () => e().w.stats || {}, tecrubeli = () => (st().raids || 0) >= 2;
   const steps = [
     { img: 'mutlu', t: `Merhaba ${name}! Ben Kral Tekir. Burası bizim krallığımız, birlikte büyüteceğiz!`, tap: true },
-    { img: 'kararli', t: 'Sol alttaki tuşla yürürüm. Ekranın başka yerini sürükleyip haritayı gezebilir, iki parmakla ya da +/− ile yakınlaştırabilirsin.', until: () => moved || panned, paw: true },
+    { img: 'kararli', t: 'Bana dokun, sonra gideceğim yere dokun: oraya yürürüm. Ekranı sürükleyip haritayı gezebilir, iki parmakla ya da +/− ile yakınlaştırabilirsin.', until: () => moved || panned, paw: true },
     { img: 'mutlu', t: 'Önce odun lazım! Alttaki çubuğun ortasındaki İnşa düğmesine bas, Oduncu Kampı\'nı seç, sonra yeşil dairelerden birine dokunup yerini seç.', until: () => e().list('oduncu').length > 0, glow: 'a-insa' },
     { img: 'saskin', t: 'İnşaat sürüyor. Bu arada ağaçlara yürü: ben de keserim! Kayalardan taş, gölden balık da toplarım. Biriken odunu kampın baloncuğundan da alabilirsin.', until: () => e().res.odun > 15 },
     { img: 'mutlu', t: 'Şimdi bir Kedi Evi kur. Her ev 3 işçi kedi getirir; işçisi olmayan bina çalışmaz. Alttaki görev şeridi sıradaki hedefi ve ödülünü gösterir.', until: () => e().list('kedievi').length > 0, glow: 'a-insa' },

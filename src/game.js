@@ -21,6 +21,8 @@ import { Kafile } from './kafile.js?v=160';
 import { Sahne } from './sahne.js?v=160';
 import { Avm } from './avm.js?v=160';
 import { Savas2 } from './savas2.js?v=160';
+import { Kral } from './kral.js?v=160';
+import { YetGor } from './yetGor.js?v=160';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -239,9 +241,9 @@ export class Game {
     else K.hp = Math.min(K.hpMax, K.hp + K.hpMax * (this.raid?.state === 'raid' ? .01 : .06) * dt);
     this.kingBar();
     const inp = this.over || K.down > 0 ? { x: 0, y: 0 } : this.readKeys();
-    const mag = Math.min(1, Math.hypot(inp.x, inp.y));
+    let mag = Math.min(1, Math.hypot(inp.x, inp.y)); const yol = mag > .05 || K.down > 0 ? (K.yol = null) : this.kralYolu(dt);
     // ekran sağı = dünya (1,0,-1), ekran aşağısı = dünya (1,0,1)
-    const mx = (inp.x + inp.y) * Math.SQRT1_2, mz = (-inp.x + inp.y) * Math.SQRT1_2;
+    const mx = yol ? yol.x : (inp.x + inp.y) * Math.SQRT1_2, mz = yol ? yol.z : (-inp.x + inp.y) * Math.SQRT1_2; if (yol) mag = 1;
     K.speed = damp(K.speed, mag * KING_SPEED, 14, dt);
     if (mag > .05) { const l = Math.hypot(mx, mz); K.dirX = mx / l; K.dirZ = mz / l; K.yawMove = Math.atan2(K.dirX, K.dirZ); }
     if (K.speed > .05 && K.dirX !== undefined) { K.pos.x += K.dirX * K.speed * dt; K.pos.z += K.dirZ * K.speed * dt; }
@@ -249,7 +251,7 @@ export class Game {
     K.moving = K.speed > .4;
     // v129: kral yürürken ayağının altında altın seçim halkası (kim olduğu belli olsun)
     if (!this._kHalka) { const g = new THREE.RingGeometry(.58, .72, 40); g.rotateX(-Math.PI / 2); this._kHalka = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffd23c, transparent: true, opacity: 0, depthWrite: false })); this._kHalka.renderOrder = 2; this.scene.add(this._kHalka); }
-    { const h = this._kHalka, hedef = K.speed > .2 && !K.down ? .85 : 0; h.material.opacity = damp(h.material.opacity, hedef, 8, dt); h.visible = h.material.opacity > .02; h.position.set(K.pos.x, .04, K.pos.z); const sc = 1 + Math.sin(this.time * 6) * .05; h.scale.set(sc, 1, sc); }
+    { const h = this._kHalka, hedef = (K.speed > .2 || this.kralSec) && !K.down ? .85 : 0; h.material.opacity = damp(h.material.opacity, hedef, 8, dt); h.visible = h.material.opacity > .02; h.position.set(K.pos.x, .04, K.pos.z); const sc = 1 + Math.sin(this.time * 6) * .05; h.scale.set(sc, 1, sc); }
 
     K.cd -= dt;
     if (K.atk < 0 && K.cd <= 0 && !(K.down > 0)) {
@@ -409,7 +411,7 @@ export class Game {
     const drums = this.mice.filter((d) => !d.dead && d.st.aura);
     for (const m of this.mice) {
       if (m.dead) continue;
-      if (m.stunT > 0) { m.stunT -= dt; m.flash = 0; m.mat.emissiveIntensity = 0; continue; }
+      if (m.stunT > 0) { m.stunT -= dt; m.flash = 0; m.mat.emissiveIntensity = m.buz ? .55 : 0; continue; }
       m.drum = 1; for (const d of drums) if (d !== m && Math.hypot(d.pos.x - m.pos.x, d.pos.z - m.pos.z) < 3.8) { m.drum = 1 + d.st.aura; break; }
       const st = m.st, g = this.gate(m.side), pts = this.paths[m.side];
       m.pos.addScaledVector(m.vel, dt); m.vel.multiplyScalar(Math.exp(-9 * dt));
@@ -825,7 +827,7 @@ export class Game {
     }
     if (this.mice.length) {
       let m = null, md = 1e9; for (const o of this.mice) { const d = Math.hypot(o.pos.x - K.pos.x, o.pos.z - K.pos.z); if (d < md) { md = d; m = o; } }
-      if (this.kills === 0 || md > 7) return { p: m.pos, hint: this.kills === 0 ? 'Farelere yaklaş, kral kendisi vurur!' : null };
+      if (this.kills === 0 || md > 7) return { p: m.pos, hint: this.kills === 0 ? 'Krala dokun, farelerin yanına yolla: kendisi vurur!' : null };
     }
     return null;
   }
@@ -987,4 +989,4 @@ export class Game {
 
 function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 
-Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Kafile, Sahne, Savas2, Efekt, Komutan, Zeka, GucOyun, OyunEvi, EserCiz, TurOyun);
+Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Kafile, Sahne, Savas2, Kral, YetGor, Efekt, Komutan, Zeka, GucOyun, OyunEvi, EserCiz, TurOyun);

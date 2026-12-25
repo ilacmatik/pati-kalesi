@@ -632,6 +632,7 @@ export const Kingdom = {
     const v = new THREE.Vector2(x / this.W * 2 - 1, -(y / this.H) * 2 + 1);
     this.ray.setFromCamera(v, this.camera);
     const p = this.ray.ray.intersectPlane(this.groundPlane, V()); if (!p) return;
+    if (!joy && !this.placing && this.kralDokun(x, y)) return;
     if (this.savasDokun(x, y, p, joy)) return;
     if (joy) return;
     if (this.placing) return this.placeTap(p);
@@ -647,6 +648,7 @@ export const Kingdom = {
     if (this.eserDokun(p)) return;
     if (best) return this.tapBuilding(best.id, false);
     if (Math.hypot(p.x + 4.2, p.z - 4.4) < 1.4) return this.ui.panel?.('tezgah');
+    this.kralBos(p);
   },
 
   // ======================================================== yardımcı kediler (kılçık toplar)
@@ -964,18 +966,19 @@ export const Kingdom = {
     this.input = { x: 0, y: 0 }; this.joy = null; this.keys = {}; this.ptrs = new Map(); this.pan = null; this.pinch = null;
     const joyEl = $('joy'), knob = joyEl.firstElementChild, R = 55;
     // sadece joystick dairesinin içine (kenar çizgisi dahil) dokununca yönlendirir
-    const inJoyZone = (x, y) => { const r = joyEl.getBoundingClientRect(); return Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) <= r.width / 2 + 4; };
+    const inJoyZone = (x, y) => { if (!joyEl.offsetWidth) return false; const r = joyEl.getBoundingClientRect(); return Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) <= r.width / 2 + 4; };
     // joystick sol altta sabit durur, dokununca yerinden oynamaz
     const home = () => { joyEl.style.left = ''; joyEl.style.top = ''; };
     const center = () => { const r = joyEl.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
     this._joyHome = home;
+    const yuz = $('kral-bul');
     const down = (e) => {
-      const onJoy = joyEl.contains(e.target);
-      if (e.target !== this.canvas && !onJoy) return;
+      const onJoy = joyEl.contains(e.target), onYuz = !!yuz?.contains(e.target);
+      if (e.target !== this.canvas && !onJoy && !onYuz) return;
       if (onJoy) e.preventDefault();
       if (this.avm?.acik && !onJoy && !inJoyZone(e.clientX, e.clientY)) return; // çarşıda köye dokunma/kaydırma yok
       this.sfx.unlock();
-      this.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now() });
+      this.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), yuz: onYuz });
       if (this.ptrs.size === 1 && !this.joy && inJoyZone(e.clientX, e.clientY)) {
         const c = center(); this.joy = { id: e.pointerId, bx: c.x, by: c.y, t: performance.now(), x: e.clientX, y: e.clientY, yol: 0 };
         joyEl.classList.remove('idle'); knob.style.transform = '';
@@ -1006,7 +1009,7 @@ export const Kingdom = {
         return;
       }
       if (this.pan && e.pointerId === this.pan.id) {
-        if (!this.pan.moved && Math.hypot(p.x - p.sx, p.y - p.sy) > 9) { this.pan.moved = true; this.ui.panned?.(); }
+        if (!this.pan.moved && Math.hypot(p.x - p.sx, p.y - p.sy) > 9) { this.pan.moved = true; this.ui.panned?.(); if (!this.joy) this.kralSecim(false); }
         if (this.pan.moved) this.panBy(p.x - px, p.y - py);
       }
     };
@@ -1015,7 +1018,7 @@ export const Kingdom = {
       if (this.joy && e.pointerId === this.joy.id) { const j = this.joy; if (j.yol < 8 && performance.now() - j.t < 260 && e.type === 'pointerup' && this.raid?.state === 'raid' && !this.paused) this.tap(j.x, j.y, true); this.joy = null; this.input.x = this.input.y = 0; joyEl.classList.add('idle'); knob.style.transform = ''; home(); return; }
       if (this.pinch && this.ptrs.size < 2) { this.pinch = null; this.pan = null; return; }
       if (this.pan && e.pointerId === this.pan.id) {
-        if (!this.pan.moved && p && performance.now() - p.t < 450 && e.type === 'pointerup' && !this.paused) this.tap(p.x, p.y);
+        if (!this.pan.moved && p && performance.now() - p.t < 450 && e.type === 'pointerup' && !this.paused) { if (p.yuz) this.kralSecim(true); else this.tap(p.x, p.y); }
         this.pan = null;
       }
     };

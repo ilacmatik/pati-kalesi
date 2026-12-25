@@ -2224,3 +2224,19 @@ s-m[k="durbun"] { background-image: url(../img/sim/durbun.webp); } s-m[k="sis"] 
   .gk-kart > small, .gk-tur { display: none; } .gk-kart { padding: 6px 10px; } body.kmt-var .komut:not(.kucuk) { left: calc(env(safe-area-inset-left) + 418px) !important; }
 }
 body:has(#komut:not(.hidden):not(.kucuk)) .savas-gir, .kmt-var .savas-gir { display: none; }
+
+/* v161: kral seçilince çıkan yürüme tuşu */
+.joy.uyku { display: none !important; } body.avm-acik:not(.panel-acik) .joy.uyku:not(.hidden) { display: block !important; }
+.joy:not(.uyku) { animation: joyGel .22s ease-out; } @keyframes joyGel { from { opacity: 0; } }
+.kral-bul { position: fixed; left: calc(env(safe-area-inset-left) + 12px); bottom: calc(env(safe-area-inset-bottom) + 124px); z-index: 12; width: 48px; height: 48px; padding: 0; border-radius: 50%; border: 3px solid #f2c14e; background: #2a1608; overflow: hidden; box-shadow: 0 3px 8px rgba(0,0,0,.45); touch-action: none; }
+.kral-bul img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; display: block; } body.panel-acik .kral-bul, body.avm-acik .kral-bul, body.alan-acik .kral-bul, body:has(#hud.hidden) .kral-bul { display: none; }
+/* v161: bildirimlerin yeri. Küçük bildirim üst bilgi şeridini tam kaplar, yarım kesmez; büyük kart açıkken yanındaki simgeler çekilir */
+.toast { top: calc(env(safe-area-inset-top) + 4px); width: calc(100vw - 12px); max-width: 480px; min-height: 60px; box-sizing: border-box; }
+.banner { width: min(64vw, 260px); }
+.vk-acik #hud .hud-zoom, .gelis-acik #hud .hud-zoom, .gelis-acik #hud .hud-cam { visibility: hidden; } .vk-acik #komut:not(.kucuk), .gelis-acik #komut:not(.kucuk), .gelis-acik .savas-gir { display: none !important; }
+/* v161: kahraman gücünün sonucu */
+#yet-yazi { position: fixed; right: calc(env(safe-area-inset-right) + 10px); bottom: calc(env(safe-area-inset-bottom) + 204px); z-index: 36; display: flex; align-items: center; gap: 8px; max-width: min(78vw, 300px); padding: 6px 12px 6px 6px; border-radius: 16px; background: rgba(48,27,12,.95); border: 2px solid #f2c14e; color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,.4); opacity: 0; transform: translateX(30px); transition: opacity .2s, transform .2s; pointer-events: none; }
+#yet-yazi.ac { opacity: 1; transform: none; } #yet-yazi img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid #ffd25a; flex: none; } #yet-yazi b { display: block; font-size: 15px; color: #ffe066; } #yet-yazi small { display: block; font-size: 13.5px; line-height: 1.25; font-weight: 700; } .panel-acik #yet-yazi { display: none; }
+.yetenek { gap: 16px !important; }
+.toast { background: rgba(40,22,10,.97); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.savasta .ipucu { bottom: calc(env(safe-area-inset-bottom) + 272px); max-width: 92vw; font-size: 13px; }
