@@ -1,7 +1,7 @@
 // v165: bina yer değişikliği kuralları (saf hesap, çizim yok; testler/yerlesim.mjs dener).
 // Haritadaki bina yerleri sabittir; yalnız hangi binanın hangi yerde durduğu değişir. Bu yüzden ağaç, yol ve sur hesapları bozulmaz.
 // w.yer: { 'firin:0': 'kasap:0', 'kasap:0': 'firin:0' } = yer değiştirenler. Hep karşılıklıdır: kurulmamış binanın yeri de kaybolmaz, takas edilen yere geçer.
-import { SLOTS, slotXZ, B, REGIONS, ESER_YERI, OYUN_YERI } from './data.js?v=164';
+import { SLOTS, slotXZ, B, REGIONS, ESER_YERI, OYUN_YERI } from './data.js?v=165';
 
 // ---- yollar (world.js bunları çizer, düşman, kervan ve ziyaretçi bunlardan yürür) ----
 export const KALE_ALAN = [{ x0: -9.5, x1: 9.5, z0: -8.5, z1: 7 }, { x0: -12, x1: 12, z0: -11, z1: 7 }, { x0: -14, x1: 14, z0: -13.5, z1: 7 }, { x0: -14, x1: 17.5, z0: -17.5, z1: 7 }];

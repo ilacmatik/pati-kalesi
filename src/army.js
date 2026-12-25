@@ -1,8 +1,8 @@
 // Pati Kalesi — savaşçı kediler: saldırıda kapıdan çıkıp kendi kendilerine savaşırlar
 import * as THREE from 'three';
-import { merge, P, C, S, B as BX, K, T, vcMat, mesh, buildCat, ortak } from './models.js?v=164';
-import { UNITS, ENEMY } from './data.js?v=164';
-import { cubuk } from './grafik.js?v=164';
+import { merge, P, C, S, B as BX, K, T, vcMat, mesh, buildCat, ortak } from './models.js?v=165';
+import { UNITS, ENEMY } from './data.js?v=165';
+import { cubuk } from './grafik.js?v=165';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);

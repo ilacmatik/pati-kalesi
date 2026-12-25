@@ -1,8 +1,8 @@
 // v165: binaların yerini değiştirme (harita tarafı). Kurallar yerlesim.js'te; burada yer seçme, onay ve sahnenin yenilenmesi var.
 import * as THREE from 'three';
-import { B } from './data.js?v=164';
-import { BUILD_SIZE } from './buildings3d.js?v=164';
-import { tasiYerleri, tasiKontrol, hucreOf, tasindi, grup } from './yerlesim.js?v=164';
+import { B } from './data.js?v=165';
+import { BUILD_SIZE } from './buildings3d.js?v=165';
+import { tasiYerleri, tasiKontrol, hucreOf, tasindi, grup } from './yerlesim.js?v=165';
 const $ = (id) => document.getElementById(id), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const RENK = { bos: ['rgba(40,200,60,.78)', '#ffffff'], takas: ['rgba(255,170,20,.72)', '#ffffff'], olmaz: ['rgba(200,35,25,.6)', '#ffd9d2'], sec: ['rgba(20,110,255,.85)', '#ffffff'] };
 
