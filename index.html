@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Pati Kalesi</title>
-<meta name="theme-color" content="#2b4fa8">
+<meta name="theme-color" content="#062470">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -127,7 +127,9 @@
   goster();window.__dosya=setInterval(goster,2600);
   var M=['Kale kapıları açılıyor…','Yumaklar sarılıyor…','Askerler içtima ediyor…','Fırın ısınıyor…','Gözcüler ufku tarıyor…'],m=0;
   window.__loadTxt=setInterval(function(){$('load-txt').textContent=M[++m%M.length]},1400);
-  var bar=$('load-bar');new MutationObserver(function(){$('load-yuzde').textContent=Math.round(parseFloat(bar.style.width)||0)+'%'}).observe(bar,{attributes:true});
+  // v161: çubuk ve yüzde aynı sayıdan, aynı karede çizilir; biri ötekinin gerisinde kalmaz
+  var bar=$('load-bar'),hdf=0,su=0;window.__yuk=function(v){hdf=Math.max(hdf,v)};
+  (function ciz(){su+=Math.min(hdf-su,Math.max(.4,(hdf-su)*.16));bar.style.transform='translateX('+(su-100)+'%)';$('load-yuzde').textContent=Math.round(su)+'%';if(!$('yukleme').classList.contains('hidden'))requestAnimationFrame(ciz)})();
 })();
 </script>
 
