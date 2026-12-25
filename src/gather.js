@@ -3,6 +3,7 @@ import { sim } from './simge.js?v=157';
 import * as THREE from 'three';
 import { merge, P, C, S, B as BX, vcMat, mesh } from './models.js?v=157';
 import { B, RES } from './data.js?v=157';
+const odulAd = (k, v) => RES[k] ? `+${v} ${RES[k].ad.toLowerCase()}` : `${v} ${{ h5: "adet 5 dk hızlandırma", h60: "adet 1 saat hızlandırma", anahtar: "altın anahtar" }[k] || k}`;
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -167,7 +168,7 @@ export const Gather = {
     const q = this.eco?.quest, el = $('gorev'); if (!el) return;
     if (!q) { el.classList.add('hidden'); return; }
     el.classList.remove('hidden');
-    const rw = Object.entries(q.r).map(([k, v]) => `+${v} ${RES[k].ad.toLowerCase()}`).join(', ');
+    const rw = Object.entries(q.r).map(([k, v]) => odulAd(k, v)).join(', ');
     const html = q.done ? `<b>✅ ${q.t}</b><small>Ödülü al: ${rw}</small>` : `<b>🎯 ${q.t}</b><small>${q.why}</small>`;
     if (html !== this._qh) { el.innerHTML = sim(html); this._qh = html; }
     el.classList.toggle('bitti', q.done);
@@ -177,10 +178,11 @@ export const Gather = {
     this.sfx.unlock();
     if (q.done) {
       this.eco.claimQuest();
-      this.ui.toast('Görev tamam!', Object.entries(q.r).map(([k, v]) => `+${v} ${RES[k].ad.toLowerCase()}`).join(', '), 'img/kral-tamam.png', true);
-      this.sfx.play('levelup'); for (const [k, v] of Object.entries(q.r)) this.flyIcons(k, V(this.king.pos.x, 1.5, this.king.pos.z), v);
+      this.ui.toast('Görev tamam!', Object.entries(q.r).map(([k, v]) => odulAd(k, v)).join(', '), 'img/kral-tamam.png', true);
+      this.sfx.play('levelup'); for (const [k, v] of Object.entries(q.r)) if (RES[k]) this.flyIcons(k, V(this.king.pos.x, 1.5, this.king.pos.z), v);
       this.handleEvents(); this.hud(true); this.ui.save?.();
-    } else if (q.go) this.questGo(q);
+    } else if (q.kesif) { this.eco.kesifAc(q.id); const b = q.git && this.eco.done(q.git)[0]; if (b) this.ui.panel?.('bina', b.id); else this.ui.panel?.(q.open, q.arg || ''); this.ui.save?.(); }
+    else if (q.go) this.questGo(q);
     else if (q.open) this.ui.panel?.(q.open);
     else this.ui.toast(q.t, q.why);
   },

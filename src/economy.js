@@ -21,6 +21,7 @@ import { Islev } from './islev.js?v=157';
 import { Arastirma, ON_LV } from './arastirma.js?v=157';
 import { Denge, kaleIhtiyac } from './denge.js?v=157';
 import { EkipEko } from './ekip.js?v=157';
+import { KesifEko } from './kesif.js?v=157';
 import { YolEko } from './yol.js?v=157';
 import { FetihEko } from './fetih.js?v=157';
 import { HedefEko } from './aileHedef.js?v=157';
@@ -111,9 +112,10 @@ export class Economy {
     return a;
   }
   // ---------- görevler ----------
-  get quest() { const i = this.w.quest || 0; return i < QUESTS.length ? { i, ...QUESTS[i], done: QUESTS[i].ok(this) } : null; }
+  get quest() { const i = this.w.quest || 0; return i < QUESTS.length ? { i, ...QUESTS[i], done: QUESTS[i].ok(this) } : this.kesifSira(); }
   claimQuest() {
     const q = this.quest; if (!q || !q.done) return null;
+    if (q.kesif) { this.w.kesif[q.id].al = 1; this.give(q.r); this.gainXp(40); return q; }
     for (const [k, v] of Object.entries(q.r)) this.add(k, v, true);
     this.gainXp(15 + q.i * 3);
     this.w.quest = q.i + 1;
@@ -965,6 +967,7 @@ Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Haft
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(NisanEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(DiyarEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(EkipEko));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(KesifEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(YolEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(FetihEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(HedefEko));

@@ -24,6 +24,7 @@ export const FetihSayfa = {
     const e = this.eco, now = Date.now(); if (e.w.castle < FETIH_KALE && !e.bolgeSay) return ['🚩 Fetih haritası', `<div class="sec"><b>${FETIH_KALE}. kalede açılır</b><small>Kalenin dışında 20 bölge var. Ordunu yolla, bölgeyi al, sana kendiliğinden ürün göndersin.</small></div>`];
     const F = e.fetih; if (this._ftS == null) this._ftS = F.sal?.i ?? F.yol?.i ?? BOLGE.findIndex((_, i) => e.bolgeDurum(i) === 'acik'); if (this._ftS < 0) this._ftS = 0;
     const i = this._ftS, R = BOLGE[i], d = e.bolgeDurum(i), x = e.bolgem(i), M = RES[R.mal]; let h = '';
+    if (!F.bildi) h += `<div class="ft-ders"><p><b>1</b> Kırmızı işaretli bir bölgeye dokun.</p><p><b>2</b> Ordunu yolla. Alınca bir kısmı muhafız kalır, gerisi döner.</p><p><b>3</b> Bölge deponu kendiliğinden doldurur.</p><button class="btn kucuk2" data-act="ft-bildim">Anladım</button></div>`;
     h += `<div class="ft-ust"><span><b>${e.bolgeSay}</b> / 20 bölge</span><span>Ordu yeri <b>+${5 * e.bolgeSay}</b></span></div>`;
     if (F.sal) h += `<button class="ft-uyari" data-act="ft-sec" data-arg="${F.sal.i}">⚠️ <span><b>${BOLGE[F.sal.i].ad} saldırı altında</b><small>${fmtTime((F.sal.until - now) / 1000)} sonra. Düşman ${kisa(F.sal.guc)}, savunman ${kisa(e.bolgeSav(F.sal.i))}</small></span></button>`;
     h += this.fetihHarita(i);

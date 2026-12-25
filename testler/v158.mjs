@@ -41,4 +41,8 @@ let now = 1.8e12;
   ok(castleStep(40).cost.odun < castleStep(30).cost.odun * 1.7, `40. kale odunu ${castleStep(40).cost.odun}, 30. kale ${castleStep(30).cost.odun}`);
   const p = kur(30, now); p.w.fetih = { b: { 0: { lv: 1, gar: { kilicli: 3 } } }, yol: null, sal: null, sonraki: 0, rap: [] }; p.w.otoTakviye = true; p.hedefGuncelle(); const h = p.hedef.kilicli; ok(h === p.army.kilicli + 3 && p.eksikAsker('kilicli') === 0, 'muhafız eksik sayılmaz');
 }
+{ // keşif görevleri: tek tek gelir, iki kez açılıp yapılmazsa çekilir, ödül bir kez
+  const { QUESTS } = await import('../src/data.js'), e = kur(14, now); e.w.bld = e.w.bld.filter((b) => b.t !== 'cini'); e.w.quest = QUESTS.length; const t = Date.now(); ok(e.quest.id === 'yol' && !e.claimQuest(), 'ilk keşif yol seçimi'); e.kesifAc('yol'); ok(e.quest.id === 'yol', 'bir kez açınca durur'); e.kesifAc('yol'); ok(e.quest.id === 'fetih', 'iki kez açılıp yapılmayan çekilir');
+  e.yolYap('firin', 0, 0); const h = e.item('h5'); ok(e.quest.id === 'yol' && e.quest.done && e.claimQuest() && e.item('h5') === h + 2 && e.quest.id === 'fetih', 'yapınca ödül bir kez'); e.fetih.b[0] = { lv: 1, gar: {}, at: t }; e.claimQuest(); ok(e.quest.id === 'uc', 'çevrimdışıyken aile görevi gelmez'); e.kesifAc('uc'); e.kesifAc('uc'); ok(e.quest === null, 'görev kalmayınca çubuk boş');
+}
 process.exit(kotu ? 1 : 0);

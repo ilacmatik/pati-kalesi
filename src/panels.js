@@ -1527,6 +1527,7 @@ export class Panels {
     else if (a === 'ft-sec') { this._ftS = +arg; this._ftP = null; this.sfx.play('pop'); }
     else if (a === 'ft-pay') this._ftP = +arg;
     else if (a === 'ft-git') { const [i, p] = arg.split(':').map(Number), r = e.fetihGonder(i, p, now); if (r.ok) { this._ftP = null; this.sfx.play('wave'); g.ui.toast('🚩 Ordu yola çıktı!', `${BOLGE[i].ad} · ${fmtTime(r.sure)}`, 'img/i-ordu.png'); } else g.ui.toast(r.why); }
+    else if (a === 'ft-bildim') e.fetih.bildi = 1;
     else if (a === 'ft-geri') { if (e.fetihGeri(now).ok) g.ui.toast('Ordu geri döndü'); }
     else if (a === 'ft-muh') { const [i, d] = arg.split(':').map(Number), r = e.muhafiz(i, d); if (r.ok) this.sfx.play('pop'); else g.ui.toast(r.why); }
     else if (a === 'ft-yuk') { const r = e.bolgeYukselt(+arg); if (r.ok) { this.sfx.play('levelup'); g.ui.toast(`${BOLGE[+arg].ad} ${r.lv}. seviye!`, 'Daha çok gelir, daha sağlam savunma', RES[BOLGE[+arg].mal].img); } else g.ui.toast(r.why); }

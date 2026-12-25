@@ -56,7 +56,7 @@ export async function kutuIsle(gelen) {
   G.hud(true); if (G.ui.save?.() !== false) await cloudInboxSil(gelen.map((g) => g._id).filter(Boolean));
 }
 export function startOnline(game, save) {
-  G = game; SAVE = save;
+  G = game; SAVE = save; if (game.eco) game.eco.cevrimici = onlineOn();
   if (!cloudEnabled()) return;
   clearInterval(timer);
   setTimeout(() => { pushProfile(); checkInbox(); }, 4000);
