@@ -262,6 +262,11 @@ export const Sahne = {
         T = { id, m, yuk, k: 0, yon: 1, bek: 0 }; this.scene.add(m); this.traktor.push(T);
       }
       const p0 = this.slotPos(A), p1 = this.slotPos(Bb), ox = p1.x - p0.x, oz = p1.z - p0.z, L = Math.hypot(ox, oz) || 1, nx = -oz / L * 2.2, nz = ox / L * 2.2;
+      // yeri değişmiş binalar arasında düz gidemez: çevreden dolanan yol çizilir, yol yoksa traktör çıkmaz
+      const yk = `${A.id}.${Bb.id}.${p0.x}.${p0.z}.${p1.x}.${p1.z}.${this.world.level}`; if (T.yk !== yk || T.yol === undefined) { T.yk = yk; const Y = e.w.yer; T.yol = Y && (Y[`${A.t}:${A.slot}`] || Y[`${Bb.t}:${Bb.slot}`]) ? this.dolanYol(V(p0.x, 0, p0.z), V(p1.x, 0, p1.z), 1.6, 1.4) : null; T.gizli = !T.yol && !!(Y && (Y[`${A.t}:${A.slot}`] || Y[`${Bb.t}:${Bb.slot}`])); T.bas = 0; if (T.yol) { let u = 0; T.uz = T.yol.map((q, i) => (u += i ? Math.hypot(q.x - T.yol[i - 1].x, q.z - T.yol[i - 1].z) : 0)); } }
+      T.m.visible = !T.gizli; if (T.gizli) continue;
+      if (T.yol) { const boy = T.uz[T.uz.length - 1] || 1; if (T.bek > 0) T.bek -= dt; else { T.k += T.yon * dt * 2.6 / boy; if (T.k >= 1 || T.k <= 0) { T.k = Math.max(0, Math.min(1, T.k)); T.yon *= -1; T.bek = 2; } }
+        const u = T.k * boy; let i = 0; while (i < T.uz.length - 2 && T.uz[i + 1] < u) i++; const a0 = T.yol[i], b0 = T.yol[i + 1] || a0, q = Math.min(1, (u - T.uz[i]) / Math.max(.001, (T.uz[i + 1] ?? 1) - T.uz[i])); T.m.position.set(a0.x + (b0.x - a0.x) * q, Math.abs(Math.sin(t * 9)) * .03, a0.z + (b0.z - a0.z) * q); T.m.rotation.y = Math.atan2((b0.x - a0.x) * T.yon, (b0.z - a0.z) * T.yon); T.yuk.visible = T.yon > 0; continue; }
       if (T.bek > 0) T.bek -= dt; else { T.k += T.yon * dt * 2.6 / L; if (T.k >= 1 || T.k <= 0) { T.k = Math.max(0, Math.min(1, T.k)); T.yon *= -1; T.bek = 2; } }
       const k = T.k, sx = p0.x + nx + ox * k, sz = p0.z + nz + oz * k; // yolun bir yanından gider
       T.m.position.set(sx, Math.abs(Math.sin(t * 9)) * .03, sz); T.m.rotation.y = Math.atan2(ox * T.yon, oz * T.yon); T.yuk.visible = T.yon > 0;

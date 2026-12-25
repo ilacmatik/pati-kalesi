@@ -1,6 +1,7 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, STAR_PER, TIERS, MAX_LV, slotXZ } from './data.js?v=164';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, STAR_PER, TIERS, MAX_LV } from './data.js?v=164';
+import { yerXZ, tasiKontrol, yerDuzelt } from './yerlesim.js?v=164';
 import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=164';
 import { Extras } from './extras.js?v=164';
 import { Yenilik } from './yenilik.js?v=164';
@@ -66,6 +67,7 @@ export class Economy {
     // v126: bir bölgede binası olan ama bölgesi kapalı görünen kayıtlar (ör. Kristal Madeni var, mağara sisli) düzeltilir:
     // bina oradaysa bölge açılmış sayılır, sis kalkar ve kale şartı doğru görünür
     { const R = (this.w.regions ??= []); for (const b of this.w.bld || []) { const rg = B[b.t]?.region; if (rg && !R.includes(rg)) R.push(rg); } }
+    yerDuzelt(this.w);
     this.away = null;
     this.gocV143();
   }
@@ -127,7 +129,7 @@ export class Economy {
   freeSlots(t) {
     const used = new Set(this.list(t).map((b) => b.slot));
     const open = this.w.regions || [];
-    return (SLOTS[t] || []).map((s, i) => { const [x, z] = slotXZ(t, i, this.w.castle); return { i, x, z, castle: s[2], region: s[3] }; }).filter((s) => !used.has(s.i) && s.castle <= this.w.castle && (!s.region || open.includes(s.region)));
+    return (SLOTS[t] || []).map((s, i) => { const [x, z] = yerXZ(this.w, t, i); return { i, x, z, castle: s[2], region: s[3] }; }).filter((s) => !used.has(s.i) && s.castle <= this.w.castle && (!s.region || open.includes(s.region)));
   }
   // bir binadan en çok kaç tane kurulabilir (bölgeler +1 verir)
   maxOf(t) {
@@ -221,6 +223,11 @@ export class Economy {
     this.emit('build', { b });
     if (!time) this.finish(b, now);
     return { ok: true, b };
+  }
+  // binayı başka bir yere taşır; orada bina varsa yer değiştirirler. Seviye, işçi ve ürün aynı kalır
+  tasi(b, h) {
+    const r = tasiKontrol(this.w, b.t, b.slot, h); if (!r.ok) return r; const [t, i] = r.es.split(':');
+    if (Object.keys(r.Y).length) this.w.yer = r.Y; else delete this.w.yer; return { ok: true, es: this.w.bld.find((x) => x.t === t && x.slot === +i) || null };
   }
   canUpgrade(b) {
     const d = B[b.t];

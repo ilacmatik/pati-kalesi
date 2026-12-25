@@ -1,4 +1,5 @@
 // Pati Kalesi — krallık binaları, işçi kediler, inek, at arabası (hepsi kodla)
+import { BOY } from './yerlesim.js?v=164';
 import * as THREE from 'three';
 import { ortak, merge, P, S, C, B, K, Cap, T, vcMat, mesh, buildCat, rockGeo, treeGeo, COL, blobShadow } from './models.js?v=164';
 
@@ -507,7 +508,7 @@ const BUILD = {
     return M(p);
   },
 };
-export const BUILD_SIZE = { oyunevi: 1.6, kereste: 1.3, demirci: 1.3, tugla: 1.2, cam: 1.2, kuyumcu: 1.3, cini: 1.3, degirmen: 1.2, kumes: 1.2, cay: 1.4, meyve: 1.4, surlar: 1.3, talimhane: 1.3, gozcu: 1.1, kusatma: 1.3, vergid: 1.3, hamam: 1.3, kervansaray: 1.4, terzi: 1.2, postane: 1.2, arici: 1.3, bag: 1.6, kasap: 1.3, gozlem: 1.3, kedievi: 1.1, depo: 2, oduncu: 1.3, tasocagi: 1.4, balikci: 1.2, tarla: 1.8, pazar: 1.25, ahir: 1.6, suthane: 1.3, yardimci: 1.2, kule: .8, demir: 1.4, kisla: 1.6, okcu: 1.6, topcu: 1.5, akademi: 1.5, revir: 1.3, salon: 1.6, zindan: 1.2, firin: 1.3, iksir: 1.2, anit: 1.4, banka: 1.4, liman: 1.6, kmaden: 1.4 };
+export const BUILD_SIZE = BOY; // yer ölçüleri taşıma kurallarıyla ortak
 export const BUILD_ROT = { balikci: Math.PI, tarla: 0, ahir: 0 };
 
 // 2.5D: Flow'dan çizilmiş bina görselleri (seviye kademesine göre). Olmayan binalar 3D modelle kalır.

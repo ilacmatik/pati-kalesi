@@ -3,26 +3,23 @@ import * as THREE from 'three';
 import { PARLAK, cimMat, suMat, cimTutam } from './grafik.js?v=164';
 import { copeAt, merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=164';
 const BX = B;
+import { DUSMAN_YOL, YAVRU_YOL, PATIKA, PAZAR_YOL, KALE_ALAN } from './yerlesim.js?v=164';
 import { SLOTS, REGIONS, OYUN_YERI, ESER_YERI } from './data.js?v=164';
 
 // Kale seviyeleri: güney duvarı (tezgah tarafı) sabit, diğer kenarlar genişler
 export const LEVELS = [
-  { ad: 'Karton Kale', hp: 200, F: { x0: -9.5, x1: 9.5, z0: -8.5, z1: 7 }, img: 'img/kale-karton.jpg' },
-  { ad: 'Tahta Kale', hp: 520, F: { x0: -12, x1: 12, z0: -11, z1: 7 }, img: 'img/kale-tahta.jpg' },
-  { ad: 'Taş Kale', hp: 700, F: { x0: -14, x1: 14, z0: -13.5, z1: 7 }, img: 'img/kale-tas.jpg' },
+  { ad: 'Karton Kale', hp: 200, F: KALE_ALAN[0], img: 'img/kale-karton.jpg' },
+  { ad: 'Tahta Kale', hp: 520, F: KALE_ALAN[1], img: 'img/kale-tahta.jpg' },
+  { ad: 'Taş Kale', hp: 700, F: KALE_ALAN[2], img: 'img/kale-tas.jpg' },
   // kale 4+: kuzey ve doğu genişler (güneyde göl ve üretim, batıda kışla/revir olduğu için o taraflar sabit)
-  { ad: 'Büyük Kale', hp: 900, F: { x0: -14, x1: 17.5, z0: -17.5, z1: 7 }, img: 'img/kale-buyuk.jpg' },
+  { ad: 'Büyük Kale', hp: 900, F: KALE_ALAN[3], img: 'img/kale-buyuk.jpg' },
 ];
 export const GATE_HALF = 1.2;
 export const PET_DOOR = { x: -6, half: .6 };
 export const SOUTH_GATE = .5;
-// Fare yolları: uzaktaki noktalar sabit, son nokta o anki kapının önü
-const FAR = {
-  n: [[5, -46], [8, -38], [3, -31], [7, -24], [3, -17]],
-  e: [[36, 5], [29, -2], [23, 3], [17, -2]],
-  w: [[-38, -7], [-31, 0], [-24, -6], [-17, -1]],
-};
-export const KITTEN_PATH = [[-6, 6.0], [-6, 7.9], [-7.2, 9.2], [-9, 10.4], [-11.5, 12], [-15, 14.5], [-19, 16.5]];
+// Fare yolları yerlesim.js'te: bina taşıma kuralları da aynı yolları kullanır
+const FAR = DUSMAN_YOL;
+export const KITTEN_PATH = YAVRU_YOL;
 
 export function gatesFor(level) {
   const { x0, x1, z0 } = LEVELS[level].F, gz = Math.round((z0 + 7) / 2);
@@ -246,11 +243,11 @@ export class World {
 
   // pazar arabasının yolu (doğuya, şehre)
   buildRoad() {
-    const pts = []; for (let x = 4.5; x <= 38; x += 3) pts.push([x, 21.8 + (x - 4) * .05 + Math.sin(x * .4) * .4]);
+    const pts = PAZAR_YOL;
     this.roadPts = pts;
     this.scene.add(ribbon(pts, 1.6, this.pathMat, .013).mesh);
     // kapıdan üretim alanına giden patika
-    this.scene.add(ribbon([[SOUTH_GATE, 7.2], [-.4, 8.8], [-2.6, 10.2], [-3.2, 13.2], [-2.8, 16.4], [-1.4, 20.2], [4.5, 21.8]], 1.3, this.pathMat, .012).mesh);
+    this.scene.add(ribbon(PATIKA, 1.3, this.pathMat, .012).mesh);
   }
 
   // v102: dalgalı su dokusu (ince dalga çizgileri ve parıltılar), UV kaydırılarak akar

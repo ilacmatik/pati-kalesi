@@ -21,6 +21,7 @@ import { Kafile } from './kafile.js?v=164';
 import { Sahne } from './sahne.js?v=164';
 import { Avm } from './avm.js?v=164';
 import { Savas2 } from './savas2.js?v=164';
+import { Tasi } from './tasi.js?v=164';
 import { Kral } from './kral.js?v=164';
 import { BalonAnlat } from './balonAnlat.js?v=164';
 import { YetGor } from './yetGor.js?v=164';
@@ -990,4 +991,4 @@ export class Game {
 
 function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 
-Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Kafile, Sahne, Savas2, Kral, BalonAnlat, YetGor, Efekt, Komutan, Zeka, GucOyun, OyunEvi, EserCiz, TurOyun);
+Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Kafile, Sahne, Savas2, Kral, Tasi, BalonAnlat, YetGor, Efekt, Komutan, Zeka, GucOyun, OyunEvi, EserCiz, TurOyun);

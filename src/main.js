@@ -400,7 +400,7 @@ async function boot() {
   $('btn-anamenu').onclick = () => panels.open('menu');
   $('nufus').onclick = () => panels.open('koy'); const _eski = () => { const e = game.eco, n = e.autoAssign(); game.hud(true); ui.toast(n ? `${n} boştaki işçi işe gönderildi` : `${e.used} işçi çalışıyor, ${e.free} boşta`, n ? 'Oduncu, taş ocağı, balıkçı gibi binalarda her işçi üretimi hızlandırır' : (e.free ? 'Bütün binalar dolu: binaları yükselt ya da yeni bina kur, yeni iş yeri açılsın' : 'Daha çok işçi için Kedi Evi kur ya da yükselt'), 'img/i-isci.png'); };
   $('hedef').onclick = () => panels.open('kale');
-  $('yer-x').onclick = () => game.endPlace();
+  $('yer-x').onclick = () => game.endPlace(); $('yer-ok').onclick = () => game.tasiOnayla(); $('yer-ilk').onclick = () => game.tasiIlk();
   window.__yuk?.(100);
   game.renderOnce();
   await new Promise((r) => setTimeout(r, 650));

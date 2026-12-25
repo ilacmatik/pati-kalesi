@@ -29,14 +29,14 @@ export const Kral = {
     this.rings.spawn(V(h.x, .06, h.z), 0xffd23c, 1.3, .5); this.sfx.play('pickup');
   },
   // ızgarada en kısa yol: duvar, bina, ağaç ve su aşılmaz. Dokunulan yere gidilemiyorsa en yakın noktaya kadar yürür
-  yolBul(a, b) {
+  yolBul(a, b, sinir = 2400) {
     const H = .75, dolu = new Map(), q = V(), N = 200, key = (i, j) => i * N + j, ix = (v) => Math.round(v / H) + 100;
     const kapali = (i, j) => { const k = key(i, j); let d = dolu.get(k); if (d === undefined) { const x = (i - 100) * H, z = (j - 100) * H; q.set(x, 0, z); this.collide(q, .36); d = Math.hypot(q.x - x, q.z - z) > .03 || x < -46.5 || x > 46.5 || z < -42.5 || z > 50.5; dolu.set(k, d); } return d; };
     const si = ix(a.x), sj = ix(a.z), ei = ix(b.x), ej = ix(b.z), h = (i, j) => { const x = Math.abs(i - ei), y = Math.abs(j - ej); return Math.max(x, y) + .414 * Math.min(x, y); };
     const G = new Map([[key(si, sj), 0]]), geldi = new Map(), kapandi = new Set(), O = [[h(si, sj), si, sj]]; let en = [si, sj], eh = h(si, sj), n = 0;
     const koy = (d) => { let i = O.push(d) - 1; while (i) { const u = (i - 1) >> 1; if (O[u][0] <= d[0]) break; O[i] = O[u]; i = u; } O[i] = d; };
     const al = () => { const t = O[0], s = O.pop(); if (O.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= O.length) break; if (c + 1 < O.length && O[c + 1][0] < O[c][0]) c++; if (O[c][0] >= s[0]) break; O[i] = O[c]; i = c; } O[i] = s; } return t; };
-    while (O.length && n++ < 2400) {
+    while (O.length && n++ < sinir) {
       const [, i, j] = al(), k = key(i, j); if (kapandi.has(k)) continue; kapandi.add(k); const hh = h(i, j); if (hh < eh) { eh = hh; en = [i, j]; } if (i === ei && j === ej) break;
       for (let di = -1; di < 2; di++) for (let dj = -1; dj < 2; dj++) { if (!di && !dj) continue; const u = i + di, v = j + dj; if (kapali(u, v) || (di && dj && (kapali(u, j) || kapali(i, v)))) continue; const g = G.get(k) + (di && dj ? 1.414 : 1), kk = key(u, v); if (g < (G.get(kk) ?? 1e9)) { G.set(kk, g); geldi.set(kk, [i, j]); koy([g + h(u, v), u, v]); } }
     }

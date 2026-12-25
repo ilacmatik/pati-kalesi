@@ -168,7 +168,7 @@ export const Gather = {
   endPlace() {
     if (!this.placing) return;
     for (const m of this.placing.marks) this.scene.remove(m);
-    this.placing = null; $('yer').classList.add('hidden'); $('hud').classList.remove('yerlestir');
+    this.placing = null; $('yer').classList.add('hidden'); $('yer').classList.remove('tasi'); document.body.classList.remove('tasiyor'); for (const k of ['yer-ok', 'yer-ilk']) $(k).classList.add('hidden'); $('hud').classList.remove('yerlestir');
   },
   placeTap(p) {
     const P0 = this.placing; let best = null, bd = 2.2;
@@ -182,6 +182,7 @@ export const Gather = {
   },
   updatePlace() {
     if (!this.placing) return;
+    if (this.placing.tasi) { const P = this.placing; if (this.raid?.state === 'raid' || this.raid?.warned) { this.endPlace(); this.ui.toast('Taşıma durdu', 'Saldırı geliyor, bitince yeniden dene'); return; } const s = 1 + Math.sin(this.time * 6) * .06; for (const q of P.L) { const b = P.boy * (q === P.sec ? 1.15 : q.ok ? s : .72); q.m.scale.set(b, b, 1); } return; }
     const k = 1 + Math.sin(this.time * 6) * .06;
     for (const m of this.placing.marks) { m.scale.x = m.scale.y = (this.placing.t === 'kule' ? 1.6 : 2.8) * k; m.rotation.z += .01; }
   },

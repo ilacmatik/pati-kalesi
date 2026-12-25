@@ -8,7 +8,8 @@ import { TUR } from './saldiriTur.js?v=164';
 import { vidHazirla } from './vidKart.js?v=164';
 import { planVid, ucanIcerik, ucanSahne } from './uyari.js?v=164';
 import { ESER } from './eserler.js?v=164';
-import { B, SLOTS, slotXZ, KEEP, OYUN_YERI, ESER_YERI, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=164';
+import { yerXZ } from './yerlesim.js?v=164';
+import { B, SLOTS, KEEP, OYUN_YERI, ESER_YERI, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=164';
 import { LV, castleName, castleImg, era } from './levels.js?v=164';
 import { ERAS } from './data.js?v=164';
 import { BOLGE } from './fetih.js?v=164';
@@ -162,7 +163,7 @@ export const Kingdom = {
   },
 
   // ======================================================== binalar (3D)
-  slotPos(b) { const [x, z] = slotXZ(b.t, b.slot, this.eco?.w.castle || 1); return { x, z }; },
+  slotPos(b) { const [x, z] = yerXZ(this.eco?.w, b.t, b.slot); return { x, z }; },
   syncKingdom(instant = false) {
     const seen = new Set();
     for (const b of this.eco.w.bld) {
@@ -264,6 +265,7 @@ export const Kingdom = {
     this._lvDirty = true;
     for (const w of r.workers) this.sil(w.root);
     for (const c of r.cows) this.sil(c);
+    if (r.tower) { const t = r.tower, i = this.towers.indexOf(t), c = this.world.colliders.findIndex((q) => q.x === t.pos.x && q.z === t.pos.z && q.r === .72); this.sil(t.tree); this.sil(t.cat.root); if (i >= 0) { this.towers.splice(i, 1); this.built--; } if (c >= 0) this.world.colliders.splice(c, 1); r.tower = null; }
     if (r.cart) this.sil(r.cart);
     if (r.badge) r.badge.remove();
     if (r.col) { const i = this.world.colliders.indexOf(r.col); if (i >= 0) this.world.colliders.splice(i, 1); }
@@ -635,7 +637,7 @@ export const Kingdom = {
     if (!joy && !this.placing && this.kralDokun(x, y)) return;
     if (this.savasDokun(x, y, p, joy)) return;
     if (joy) return;
-    if (this.placing) return this.placeTap(p);
+    if (this.placing) return this.placing.tasi ? this.tasiDokun(p) : this.placeTap(p);
     let best = null, bd = 1e9;
     for (const b of this.eco.w.bld) {
       const r = this.bm.get(b.id); if (!r) continue;

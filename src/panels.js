@@ -13,6 +13,7 @@ import { EserSayfa } from './eserSayfa.js?v=164';
 import { ESER } from './eserler.js?v=164';
 import { EFS, PARCA_TAKAS } from './efsane.js?v=164';
 import { MenuSayfa, YENI_MENU } from './menuSayfa.js?v=164';
+import { tasinirMi } from './tasi.js?v=164';
 import { YonetimSayfa } from './yonetim.js?v=164';
 import { FetihSayfa } from './fetihSayfa.js?v=164';
 import { BOLGE } from './fetih.js?v=164';
@@ -34,7 +35,8 @@ const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'paz
 const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', demir: 'madenci', kmaden: 'madenci', tugla: 'madenci', cam: 'madenci', kuyumcu: 'madenci', cini: 'madenci', tarla: 'ciftci', bag: 'ciftci', cay: 'ciftci', meyve: 'ciftci', degirmen: 'ciftci', kumes: 'ciftci', arici: 'ciftci', balikci: 'balikci', ahir: 'sutcu', suthane: 'sutcu', kule: 'yumakci' };
 // kahramanın kısa adı: kendi kısa adı varsa o, yoksa son sözcük
 const kisaAd = (ad) => Object.values(HEROES).find((h) => h.ad === ad)?.kisa || ad.split(' ').pop();
-export const YENILIK = { id: 'v158', ad: 'v161', list: [
+export const YENILIK = { id: 'v158', ad: 'v165', list: [
+  ['🔨', 'Binaların yerini değiştir', 'Binaya dokun, Taşı\'ya bas. Yeşil boş yere taşı ya da sarı yerdeki binayla yer değiştir. Ücretsiz; seviye, işçi ve ürün aynen kalır.', ''],
   ['👑', 'Kralı dokunarak yürüt', 'Krala dokun, sonra gideceği yere dokun: duvarı ve binaları dolanıp gider. Yürüme tuşu yalnız kral seçiliyken çıkar, haritada gezerken yanlışlıkla basılmaz.', ''],
   ['⚡', 'Kahraman güçleri canlandı', 'Savaşta düşmanlar buzla donuyor, gökten ok ve dev yumak yağıyor. Güç en kalabalık gruba kendisi gider, sonucu ekranda yazar.', 'yer:karakter'],
   ['🚩', 'Fetih haritası', '8. kaleden sonra ordunu dışarıdaki 20 bölgeye yolla. Aldığın her bölge sana kendiliğinden ürün gönderir, ordunu büyütür. Sınırdakileri düşmandan koru.', 'yer:fetih'],
@@ -418,7 +420,7 @@ export class Panels {
   }
   vBina(id) {
     const e = this.eco, b = e.byId(id), d = B[b.t], now = Date.now();
-    let h = `<button class="bina-goster" data-act="bina-goster" data-arg="${b.id}" aria-label="Haritada göster">📍</button><div class="bhead bina-bas"><img src="${d.img}"><div><b>Seviye ${b.lv}<small>${b.lv < e.maxLv(b.t) ? ` / ${e.maxLv(b.t)}` : ' (en yüksek)'}</small>${e.ustaMi(b) ? ' <i class="usta-rozet">⭐ Usta</i>' : (d.prod || d.craft || d.farm) && b.ust ? ` <i class="usta-yol">⭐ ${Math.floor(Math.min(100, b.ust / 108))}%</i>` : ''}</b><p class="desc">${d.desc}</p></div></div>`;
+    let h = `<button class="bina-goster" data-act="bina-goster" data-arg="${b.id}" aria-label="Haritada göster">📍</button>${tasinirMi(b.t) ? `<button class="bina-goster bina-tasi" data-act="bina-tasi" data-arg="${b.id}">↔ Taşı</button>` : ''}<div class="bhead bina-bas"><img src="${d.img}"><div><b>Seviye ${b.lv}<small>${b.lv < e.maxLv(b.t) ? ` / ${e.maxLv(b.t)}` : ' (en yüksek)'}</small>${e.ustaMi(b) ? ' <i class="usta-rozet">⭐ Usta</i>' : (d.prod || d.craft || d.farm) && b.ust ? ` <i class="usta-yol">⭐ ${Math.floor(Math.min(100, b.ust / 108))}%</i>` : ''}</b><p class="desc">${d.desc}</p></div></div>`;
     if (b.until) {
       const k = Math.min(1, Math.max(0, (now - (b.start || now)) / Math.max(1, b.until - (b.start || now))));
       if (b.bitti) h += `<div class="sec bitti-kart"><b>🎉 ${b.lv ? `${b.to}. seviye hazır!` : 'İnşaat bitti!'}</b><button class="btn buyuk" data-act="onayla" data-arg="${b.proje ? 'proje:' + b.proje : 'bina:' + b.id}">${b.lv ? '⬆ Seviyeyi al' : '✅ İnşaatı tamamla'}</button></div>`;
@@ -1538,6 +1540,7 @@ export class Panels {
     else if (a === 'itt-vur') { hitIttifak().then((r) => { if (r.ok) { this.sfx.play('win'); g.ui.toast('⚔ Saldırdın!', `${r.dmg.toLocaleString('tr-TR')} hasar`, 'img/d-kurtkral.jpg'); } else g.ui.toast(r.why); this._itt = null; this.render(); }); return; }
     else if (a === 'itt-odul') { const r = claimIttifak(this._itt?.boss, this._itt?.me); if (r.ok) { this.sfx.play('win'); g.ui.toast(`🎁 İttifak ödülü (${r.sira}.)`, this.odulYazi(r.r), 'img/i-hediye.png'); } else g.ui.toast(r.why); }
     else if (a.startsWith('apz-')) { this.apzAct(a, arg); return; }
+    else if (a === 'bina-tasi') { this.close(); g.tasiBasla(+arg); return; }
     else if (a === 'bina-goster') { const b = e.byId(+arg); if (b) { this.close(); g.pointTo(b, false); } return; }
     else if (a === 'kaynak') {
       const k = arg, R0 = RES[k]; if (!R0) return;
