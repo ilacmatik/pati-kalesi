@@ -7,11 +7,10 @@ const N = 16, ORAN = 80 / 144;
 const yk = new THREE.TextureLoader(), dokular = {}, bosta = {};
 // v161: biten efektin dokusu saklanıp yeniden kullanılır. needsUpdate kaynağı da eskitir ve aynı resmi her hasatta ekran kartına yeniden yüklerdi; sürüm elle verilir
 function doku(ad) {
-  const eski = bosta[ad]?.pop(); if (eski) return eski;
   if (!dokular[ad]) { const t = yk.load('img/fx/' + ad + '.webp'); t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(1 / N, 1); dokular[ad] = t; }
   const t = dokular[ad].clone(); t.repeat.set(1 / N, 1); t.version = 1; return t;
 }
-function birak(f) { const L = bosta[f.ad] ??= []; f.s.material.map.offset.x = 0; if (L.length < 6) L.push(f.s.material.map); else f.s.material.map.dispose(); f.s.material.dispose(); }
+function birak(f) { const L = bosta[f.ad] ??= [], m = f.s.material; m.map.offset.x = 0; if (L.length < 6) L.push(m); else { m.map.dispose(); m.dispose(); } }
 // sürekli efekt alan binalar: [efekt, genişlik, yan kayma, olasılık]
 const SUREKLI = { firin: [['duman', 1.6, .25]], demirci: [['duman', 1.5, .3], ['kivilcim', 1.1, -.45, 0, .5]], tugla: [['duman', 1.7, .2]], hamam: [['buhar', 1.6, 0]], suthane: [['buhar', 1.2, .2]], cay: [['buhar', 1, .2]], iksir: [['buyu', 1.2, 0]], kedievi: [['duman', 1.1, .2, .34]] };
 
@@ -19,7 +18,7 @@ export const Efekt = {
   fx(ad, pos, o = {}) {
     if (!this._fx) this._fx = [];
     if (this._fx.length > 60) return null; // telefonu yormasın
-    const mat = new THREE.SpriteMaterial({ map: doku(ad), transparent: true, depthWrite: false, depthTest: true, opacity: o.op ?? 1, fog: false });
+    const mat = bosta[ad]?.pop() || new THREE.SpriteMaterial({ map: doku(ad), transparent: true, depthWrite: false, depthTest: true, fog: false }); mat.opacity = o.op ?? 1;
     const s = new THREE.Sprite(mat), g = (o.genis || 1.6) * 2.2; s.scale.set(g, g * ORAN, 1); s.center.set(.5, o.cy ?? .25); s.renderOrder = 8;
     s.position.copy(pos); (o.ebeveyn || this.scene).add(s);
     const f = { ad, s, t: Math.random() * (o.tekrar ? 0 : 1.5), fps: o.fps || 10, tekrar: o.tekrar || 0, ebeveyn: o.ebeveyn || this.scene };

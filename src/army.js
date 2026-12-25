@@ -144,7 +144,7 @@ export const Army = {
     // vura vura yürür: askerler onu durduramaz, sadece biraz yavaşlatır
     m.slowF = m.boss || m.s0 > 1.3 ? 1 : .55; if (m.pi < this.paths[m.side]?.length || m.state !== 'atk') return false;
     m.poke = Math.max(0, m.poke - dt); const pk = m.poke > 0 ? Math.sin((1 - m.poke / .25) * Math.PI) : 0; m.armR.position.z = .05 + pk * .3;
-    m.flash = Math.max(0, m.flash - dt); m.mat.emissiveIntensity = m.flash > 0 ? .9 * Math.min(1, m.flash / .05) : 0;
+    m.flash = Math.max(0, m.flash - dt); m.mat.emissiveIntensity = m.flash > 0 ? .45 * Math.min(1, m.flash / .05) : 0;
     m.squash = Math.max(0, m.squash - dt); const q = m.squash / .18; m.root.scale.set(m.s0 * (1 + q * .25), m.s0 * (1 - q * .22), m.s0 * (1 + q * .25));
     m.legs[0].rotation.x = m.legs[1].rotation.x = 0;
     return true;

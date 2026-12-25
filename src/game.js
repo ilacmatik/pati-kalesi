@@ -409,7 +409,7 @@ export class Game {
     const drums = this.mice.filter((d) => !d.dead && d.st.aura);
     for (const m of this.mice) {
       if (m.dead) continue;
-      if (m.stunT > 0) { m.stunT -= dt; m.flash = .05; continue; }
+      if (m.stunT > 0) { m.stunT -= dt; m.flash = 0; m.mat.emissiveIntensity = 0; continue; }
       m.drum = 1; for (const d of drums) if (d !== m && Math.hypot(d.pos.x - m.pos.x, d.pos.z - m.pos.z) < 3.8) { m.drum = 1 + d.st.aura; break; }
       const st = m.st, g = this.gate(m.side), pts = this.paths[m.side];
       m.pos.addScaledVector(m.vel, dt); m.vel.multiplyScalar(Math.exp(-9 * dt));
@@ -452,7 +452,7 @@ export class Game {
       m.armR.position.z = .05 + pk * .3; m.armR.rotation.x = -pk * .4;
       if (m.siege) { m.legs[0].rotation.x = m.legs[1].rotation.x = m.walk * 4; m.body.rotation.z = Math.sin(w) * .02 * a; m.body.position.y = 0; m.armR.position.z = 0;
         if (m.kind === 'mancinik') m.armR.rotation.x = -.55 + pk * 1.9; else m.body.position.z = pk * .35; }
-      m.flash = Math.max(0, m.flash - dt); m.mat.emissiveIntensity = m.flash > 0 ? .9 * Math.min(1, m.flash / .05) : 0;
+      m.flash = Math.max(0, m.flash - dt); m.mat.emissiveIntensity = m.flash > 0 ? .45 * Math.min(1, m.flash / .05) : 0;
       m.squash = Math.max(0, m.squash - dt);
       const q = m.squash / .18, s0 = m.s0;
       m.root.scale.set(s0 * (1 + q * .25), s0 * (1 - q * .22), s0 * (1 + q * .25));
@@ -481,7 +481,7 @@ export class Game {
     m.legs[0].rotation.x = Math.sin(w) * .9 * a; m.legs[1].rotation.x = -Math.sin(w) * .9 * a;
     m.body.rotation.z = Math.sin(w) * .12 * a; m.body.position.y = Math.abs(Math.sin(w)) * .08 * a;
     if (m.sack) m.sack.position.y = 1.1 + Math.abs(Math.sin(w)) * .06;
-    m.flash = Math.max(0, m.flash - dt); m.mat.emissiveIntensity = m.flash > 0 ? .9 * Math.min(1, m.flash / .05) : 0;
+    m.flash = Math.max(0, m.flash - dt); m.mat.emissiveIntensity = m.flash > 0 ? .45 * Math.min(1, m.flash / .05) : 0;
     m.squash = Math.max(0, m.squash - dt);
     const q = m.squash / .18, s0 = m.s0;
     m.root.scale.set(s0 * (1 + q * .25), s0 * (1 - q * .22), s0 * (1 + q * .25));
@@ -511,11 +511,15 @@ export class Game {
     if (m.st.dodge && kbScale < 1 && Math.random() < m.st.dodge) { if (!(m._iskaT > this.time)) { m._iskaT = this.time + 1.5; this.floaters.spawn('ıska', V(m.pos.x, 1.1 * Math.max(1, m.s0 * .9), m.pos.z), 'iska', { life: .6, rise: 30 }); } return false; } // tilki savuşturur
     if (m.st.armor && kbScale < 1) dmg = Math.max(1, Math.round(dmg * m.st.armor));
     if (m.st.rArmor && kbScale < 1) dmg = Math.max(1, Math.round(dmg * m.st.rArmor));
-    m.hp -= dmg; m.flash = .09; m.squash = .18;
+    m.hp -= dmg;
+    // v161: iri düşman (kaplumbağa, ayı, patron) beyaz parlamaz: herkes ona vurunca bembeyaz kalıyordu; vuruşu sayı, kıvılcım ve can çubuğu gösterir. Küçükler arada bir hafifçe parlar
+    const iri = m.boss || m.s0 > 1.15;
+    if (!iri && !(this.time < m._isT)) { m._isT = this.time + .5; m.flash = .09; }
+    if (!(this.time < m._ezT)) { m._ezT = this.time + (iri ? .7 : .25); m.squash = iri ? .08 : .18; }
     const dx = m.pos.x - from.x, dz = m.pos.z - from.z, d = Math.hypot(dx, dz) || 1;
     const kb = (crit ? 6.5 : 4.6) * kbScale * m.st.kb * (m.boss ? .12 : 1); m.vel.x += dx / d * kb; m.vel.z += dz / d * kb;
     const hp = V(m.pos.x - dx / d * .2, .65 * m.s0, m.pos.z - dz / d * .2);
-    if (benim || this.time - (this._kvT || 0) > .07) { this._kvT = this.time; this.sparks.emit(hp, { count: benim ? (crit ? 14 : 8) : 3, color: crit ? 0xffe27a : 0xffffff, speed: crit ? 7 : 5, life: .25, size: .16, gravity: 3, drag: 5, up: .3, dir: { x: dx / d * 1.2, z: dz / d * 1.2, y: 0 } }); }
+    if (benim || this.time - (this._kvT || 0) > (iri ? .16 : .07)) { this._kvT = this.time; this.sparks.emit(hp, { count: benim ? (crit ? 14 : 8) : 3, color: crit ? 0xffe27a : iri ? 0xffc46a : 0xffffff, speed: crit ? 7 : 5, life: .25, size: .16, gravity: 3, drag: 5, up: .3, dir: { x: dx / d * 1.2, z: dz / d * 1.2, y: 0 } }); }
     m.hpT = this.time; if (benim) this.floaters.hasar(dmg, V(m.pos.x, 1.15 * Math.max(1, m.s0 * .9), m.pos.z), crit, this.time);
     if (m.hp <= 0) { this.killMouse(m, from); return true; }
     return false;

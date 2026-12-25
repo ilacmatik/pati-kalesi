@@ -84,11 +84,17 @@ function arcGeometry(r0, r1, a0, a1, seg = 28) {
 export class Slashes {
   constructor(scene) {
     this.scene = scene; this.list = [];
-    this.geo = arcGeometry(.35, 1.75, 1.45, -1.45);
+    this.geo = arcGeometry(.35, 1.75, 1.45, -1.45); this.bos = [];
+    this.spawn({ x: 0, y: -60, z: 0 }, 0); // ekran kartı açılışta hazırlansın, savaşın ortasında değil
   }
+  // v161: biten iz saklanıp yeniden kullanılır; silinince ekran kartı programı da siliniyor ve her savuruşta baştan derleniyordu
   spawn(pos, yaw, color = 0xcff6ff, scale = 1) {
+    let m = this.bos.pop(); if (!m) m = this.yap(); const u = m.material.uniforms; u.uHead.value = 0; u.uFade.value = 1; u.uColor.value.set(color);
+    m.position.copy(pos); m.rotation.y = yaw; m.scale.setScalar(scale); this.scene.add(m); this.list.push({ m, t: 0 });
+  }
+  yap() {
     const mat = new THREE.ShaderMaterial({
-      uniforms: { uHead: { value: 0 }, uFade: { value: 1 }, uColor: { value: new THREE.Color(color) } },
+      uniforms: { uHead: { value: 0 }, uFade: { value: 1 }, uColor: { value: new THREE.Color() } },
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
       vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
       fragmentShader: `varying vec2 vUv; uniform float uHead; uniform float uFade; uniform vec3 uColor;
@@ -99,8 +105,7 @@ export class Slashes {
           gl_FragColor=vec4(c*a*1.6,a); }`,
     });
     const m = new THREE.Mesh(this.geo, mat);
-    m.position.copy(pos); m.rotation.y = yaw; m.scale.setScalar(scale); m.renderOrder = 6;
-    this.scene.add(m); this.list.push({ m, t: 0 });
+    m.renderOrder = 6; m.frustumCulled = false; return m;
   }
   update(dt) {
     for (let i = this.list.length - 1; i >= 0; i--) {
@@ -108,23 +113,24 @@ export class Slashes {
       const u = s.m.material.uniforms;
       u.uHead.value = Math.min(1.4, s.t / .13);
       u.uFade.value = s.t < .13 ? 1 : Math.max(0, 1 - (s.t - .13) / .14);
-      if (s.t > .28) { this.scene.remove(s.m); s.m.material.dispose(); this.list.splice(i, 1); }
+      if (s.t > .28) { this.scene.remove(s.m); this.bos.push(s.m); this.list.splice(i, 1); }
     }
   }
 }
 
 // ---------- Yerde genişleyen şok halkası ----------
 export class Rings {
-  constructor(scene) { this.scene = scene; this.list = []; this.geo = new THREE.RingGeometry(.8, 1, 40); this.geo.rotateX(-Math.PI / 2); }
+  constructor(scene) { this.scene = scene; this.list = []; this.geo = new THREE.RingGeometry(.8, 1, 40); this.geo.rotateX(-Math.PI / 2); this.bos = []; this.spawn({ x: 0, y: 0, z: 0 }, 0xffffff, 0, .4); }
   spawn(pos, color = 0xffffff, size = 2, life = .4) {
-    const m = new THREE.Mesh(this.geo, new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false, opacity: .9 }));
+    const m = this.bos.pop() || new THREE.Mesh(this.geo, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false })); m.frustumCulled = false;
+    m.material.color.set(color); m.material.opacity = .9; m.scale.setScalar(.2);
     m.position.set(pos.x, .06, pos.z); m.renderOrder = 4; this.scene.add(m); this.list.push({ m, t: 0, size, life });
   }
   update(dt) {
     for (let i = this.list.length - 1; i >= 0; i--) {
       const r = this.list[i]; r.t += dt; const k = r.t / r.life;
       r.m.scale.setScalar(.2 + r.size * (1 - Math.pow(1 - k, 3))); r.m.material.opacity = .9 * (1 - k);
-      if (k >= 1) { this.scene.remove(r.m); r.m.material.dispose(); this.list.splice(i, 1); }
+      if (k >= 1) { this.scene.remove(r.m); this.bos.push(r.m); this.list.splice(i, 1); }
     }
   }
 }

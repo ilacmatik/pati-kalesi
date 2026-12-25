@@ -142,7 +142,7 @@ export class SavasAlani {
     f.body.position.y = Math.abs(Math.sin(w)) * .07 * a + z * .4; if (f.dev) f.body.rotation.y = v * .5; f.body.rotation.z = Math.sin(w) * .07 * a; f.body.rotation.x = a * .1 + v * .16;
     if (f.arms) { f.arms[0].rotation.x = f.zipla ? -2.7 : -.35 - v * 1.7; if (f.arms[1]) f.arms[1].rotation.x = f.zipla ? -2.7 : -Math.sin(w) * .5 * a - .2; if (f.tail) f.tail.rotation.y = Math.sin(t * 3 + f.walk) * .35; if (f.cape) f.cape.rotation.x = a * .6; }
     else if (f.armR) { f.armR.position.z = .05 + v * .3; f.armR.rotation.x = f.zipla ? -2.4 : -v * .5; }
-    f.sars = Math.max(0, f.sars - dt); if (f.mat?.emissive) f.mat.emissiveIntensity = f.sars > 0 ? (f.dev ? .14 : .8) : 0; const q = f.dev ? 0 : f.sars / .14; f.root.scale.set(f.s0 * (1 + q * .12), f.s0 * (1 - q * .12), f.s0 * (1 + q * .12));
+    f.sars = Math.max(0, f.sars - dt); if (f.mat?.emissive) f.mat.emissiveIntensity = f.sars > 0 ? (f.dev || f.onder ? .1 : .35) : 0; const q = f.dev ? 0 : f.sars / .14; f.root.scale.set(f.s0 * (1 + q * .12), f.s0 * (1 - q * .12), f.s0 * (1 + q * .12));
   }
   vurus(f, m) {
     if (f.menzil > 3) {
