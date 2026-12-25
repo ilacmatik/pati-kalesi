@@ -379,7 +379,7 @@ async function boot() {
   window.__yuk?.(100);
   game.renderOnce();
   await new Promise((r) => setTimeout(r, 650));
-  $('yukleme').classList.add('hidden'); clearInterval(window.__dosya); clearInterval(window.__loadTxt);
+  $('yukleme').classList.add('hidden'); $('yuk-vid')?.remove(); clearInterval(window.__dosya); clearInterval(window.__loadTxt);
   const h = location.hash; history.replaceState(null, '', location.pathname);
   if ((h === '#devam' || h === '#oyna') && Save.user) play();
   else showMenu();

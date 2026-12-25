@@ -7,7 +7,7 @@ const DOSYALAR = [
   'img/cim.jpg', 'img/toprak.jpg', 'img/konserve.png', 'img/kilcik.png', 'img/yumak.png', 'img/logo.png', 'img/menu.jpg', 'img/yukleme.jpg',
   'img/panel.png', 'img/pati.png', 'img/zafer.jpg', 'img/yenilgi.jpg', 'img/kale-karton.jpg', 'img/kale-tahta.jpg', 'img/kale-tas.jpg',
   'img/portre-mutlu.jpg', 'img/portre-saskin.jpg', 'img/portre-kararli.jpg', 'img/portre-uzgun.jpg', 'img/gunluk.jpg', 'img/yeni-alan.jpg',
-  'img/icon-180.png', 'img/icon-192.png', 'img/icon-512.png', 'manifest.webmanifest',
+  'img/icon-180.png', 'img/icon-192.png', 'img/icon-512.png', 'img/icon-maske.png', 'manifest.webmanifest',
 ];
 // v125: GitHub Pages "Rate limit exceeded" hatası yüzünden istek sayısı azaltıldı.
 // Eskiden her açılışta yüzlerce resim ve dosya yeniden soruluyordu. Artık:

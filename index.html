@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Pati Kalesi</title>
-<meta name="theme-color" content="#062470">
+<meta name="theme-color" content="#072460">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -96,13 +96,14 @@
 
 <!-- Yükleme -->
 <div id="yukleme" class="screen" style="background-image:url(img/yukleme.jpg)">
+  <video id="yuk-vid" muted playsinline preload="none"></video>
   <img class="load-logo" src="img/logo.png" alt="Pati Kalesi">
   <div id="dosya" class="dosya">
-    <div class="dosya-bas">⚠️ DÜŞMAN DOSYASI</div>
-    <div class="dosya-ic"><img id="ds-img" src="img/d-kopek.jpg" alt=""><div><b id="ds-ad">Sokak Köpeği</b><small id="ds-tip"></small><span id="ds-karsi" class="ds-karsi"></span></div></div>
+    <div class="dosya-bas"><svg viewBox="0 0 760 191" aria-label="Düşman dosyası"><path id="ds-yay" d="M120 118 Q380 62 640 118" fill="none"/><text text-anchor="middle"><textPath href="#ds-yay" startOffset="50%">DÜŞMAN DOSYASI</textPath></text></svg></div>
+    <div class="dosya-ic"><span class="ds-halka"><img id="ds-img" src="img/d-kopek.jpg" alt=""></span><div><b id="ds-ad">Sokak Köpeği</b><small id="ds-tip"></small><span id="ds-karsi" class="ds-karsi"></span></div></div>
     <div id="ds-nokta" class="ds-nokta"></div>
   </div>
-  <div class="load-box"><div class="load-bar"><i id="load-bar"></i></div><p><span id="load-txt">Kale kapıları açılıyor…</span><b id="load-yuzde">0%</b></p></div>
+  <div class="load-box"><div class="load-bar"><span><i id="load-bar"></i></span></div><p><span id="load-txt">Kale kapıları açılıyor…</span><b id="load-yuzde">0%</b></p></div>
 </div>
 <script>
 (function(){
@@ -127,6 +128,8 @@
   goster();window.__dosya=setInterval(goster,2600);
   var M=['Kale kapıları açılıyor…','Yumaklar sarılıyor…','Askerler içtima ediyor…','Fırın ısınıyor…','Gözcüler ufku tarıyor…'],m=0;
   window.__loadTxt=setInterval(function(){$('load-txt').textContent=M[++m%M.length]},1400);
+  // v161: resmin videosu hazır olunca yumuşakça canlanır; zayıf ayarda ve veri tasarrufunda yalnız resim
+  try{var q=localStorage.getItem('pk_kalite');if(!(q==='dusuk'||q==='endusuk'||(navigator.connection&&navigator.connection.saveData)||matchMedia('(prefers-reduced-motion: reduce)').matches)){var yv=$('yuk-vid');yv.oncanplaythrough=function(){yv.oncanplaythrough=null;var o=yv.play();if(o)o.then(function(){yv.classList.add('ac')}).catch(function(){})};yv.src='vid/giris.mp4';yv.preload='auto';yv.load()}}catch(e){}
   // v161: çubuk ve yüzde aynı sayıdan, aynı karede çizilir; biri ötekinin gerisinde kalmaz
   var bar=$('load-bar'),hdf=0,su=0;window.__yuk=function(v){hdf=Math.max(hdf,v)};
   (function ciz(){su+=Math.min(hdf-su,Math.max(.4,(hdf-su)*.16));bar.style.transform='translateX('+(su-100)+'%)';$('load-yuzde').textContent=Math.round(su)+'%';if(!$('yukleme').classList.contains('hidden'))requestAnimationFrame(ciz)})();

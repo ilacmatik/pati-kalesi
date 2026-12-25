@@ -33,28 +33,18 @@ const LV_MAX = 40, LV_COLS = 10, LV_CELL = 204;
 function lvAtlas() {
   if (LV_ATLAS) return LV_ATLAS;
   const c = document.createElement('canvas'); c.width = c.height = 2048; const x = c.getContext('2d');
-  x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
-  for (let v = 0; v < 2; v++) for (let n = 1; n <= LV_MAX; n++) {
-    const i = v * LV_MAX + n - 1, cx = (i % LV_COLS) * LV_CELL + LV_CELL / 2, cy = Math.floor(i / LV_COLS) * LV_CELL + LV_CELL / 2, R = 78;
-    // gölge
-    x.beginPath(); x.arc(cx + 3, cy + 6, R, 0, Math.PI * 2); x.fillStyle = 'rgba(0,0,0,.35)'; x.fill();
-    // gövde
-    const gr = x.createLinearGradient(cx, cy - R, cx, cy + R);
-    if (v) { gr.addColorStop(0, '#5fd35a'); gr.addColorStop(1, '#1f7a2a'); } else { gr.addColorStop(0, '#6b4420'); gr.addColorStop(1, '#3a220c'); }
-    x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.fillStyle = gr; x.fill();
-    x.lineWidth = 13; x.strokeStyle = v ? '#d9ff9a' : '#f5c84c'; x.stroke();
-    x.lineWidth = 3; x.strokeStyle = 'rgba(255,255,255,.35)'; x.beginPath(); x.arc(cx, cy, R - 12, Math.PI * 1.1, Math.PI * 1.9); x.stroke();
-    // rakam
-    x.font = `900 ${n >= 10 ? 84 : 100}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
-    x.lineWidth = 14; x.strokeStyle = v ? '#0f4a17' : '#2a1606'; x.strokeText(String(n), cx, cy + 6);
-    x.fillStyle = '#fff'; x.fillText(String(n), cx, cy + 6);
-    // yükseltilebilir: sağ üstte ▲
-    if (v) {
-      const ax = cx + R * .72, ay = cy - R * .72;
-      x.beginPath(); x.arc(ax, ay, 30, 0, Math.PI * 2); x.fillStyle = '#ffd23f'; x.fill(); x.lineWidth = 6; x.strokeStyle = '#fff'; x.stroke();
-      x.beginPath(); x.moveTo(ax, ay - 16); x.lineTo(ax + 15, ay + 10); x.lineTo(ax - 15, ay + 10); x.closePath(); x.fillStyle = '#1f7a2a'; x.fill();
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  // v161: altın çerçeveli arma + sağ üstte "yükseltilebilir" parası; rakamı kod yazar
+  const al = (src) => new Promise((r) => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; });
+  Promise.all([al('img/ui/kalkan.webp'), al('img/ui/yuksel.webp')]).then(([K, Y]) => {
+    for (let v = 0; v < 2; v++) for (let n = 1; n <= LV_MAX; n++) {
+      const i = v * LV_MAX + n - 1, cx = (i % LV_COLS) * LV_CELL + LV_CELL / 2 - 10, cy = Math.floor(i / LV_COLS) * LV_CELL + LV_CELL / 2;
+      if (K) x.drawImage(K, cx - 75, cy - 94, 150, 190); else { x.beginPath(); x.arc(cx, cy, 78, 0, Math.PI * 2); x.fillStyle = '#f4ead6'; x.fill(); }
+      x.font = `900 ${n >= 10 ? 82 : 96}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`; x.fillStyle = '#14235c'; x.fillText(String(n), cx, cy + 2, 96);
+      if (v && Y) x.drawImage(Y, cx + 32, cy - 98, 76, 76);
     }
-  }
+    t.needsUpdate = true;
+  });
   const t = new THREE.CanvasTexture(c); t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
   // her zaman önde: binanın arkasında kalmasın
   return (LV_ATLAS = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false }));
@@ -240,7 +230,7 @@ export const Kingdom = {
     // v103: kalabalık olmasın: seviye rozeti sadece yükseltilebilir binalarda çıkar
     const list = [...this.bm.values()].filter((r) => r.lv >= 1 && r.t !== 'kule' && r.pos && !r.site && this._upSet?.has(r.id));
     if (!list.length) return;
-    const f = this.camDir.clone().normalize().negate(), R = f.clone().cross(V(0, 1, 0)).normalize(), U = R.clone().cross(f).normalize(), h = .62;
+    const f = this.camDir.clone().normalize().negate(), R = f.clone().cross(V(0, 1, 0)).normalize(), U = R.clone().cross(f).normalize(), h = .74;
     const pos = [], uv = [], idx = [];
     list.forEach((r, i) => {
       const n = Math.min(LV_MAX, r.lv), up = this._upSet?.has(r.id) ? 1 : 0, k = up * LV_MAX + n - 1;

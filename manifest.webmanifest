@@ -6,11 +6,11 @@
   "display": "standalone",
   "display_override": ["fullscreen", "standalone"],
   "orientation": "any",
-  "background_color": "#062470",
-  "theme_color": "#062470",
+  "background_color": "#072460",
+  "theme_color": "#072460",
   "icons": [
     { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "img/icon-maske.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
