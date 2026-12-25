@@ -1,4 +1,5 @@
 // v153: Büyük Eserler'in haritadaki görünümü ve üstlerindeki balon (Game'e karışır)
+import { yanKay } from './dizi.js?v=160';
 import * as THREE from 'three';
 import { ESER_YERI } from './data.js?v=160';
 import { ESER, ESER_MAX } from './eserler.js?v=160';
@@ -27,7 +28,7 @@ export const EserCiz = {
       if (!el) { el = this._esEl[id] = document.createElement('div'); el.className = 'bb hazir'; this.layer.appendChild(el); el.onpointerdown = (ev) => { ev.stopPropagation(); this.sfx.unlock(); this.ui.panel?.('eser', id); }; }
       if (el._h !== html) { el._h = html; el.innerHTML = sim(html); }
       const p = this.project(V(x, e.eserLv(id) ? 4.6 : 1.7, z)), g = p.vis && p.x > -40 && p.x < this.W + 40 && p.y > -40 && p.y < this.H + 40;
-      el.style.display = g ? '' : 'none'; if (g) el.style.transform = `translate3d(${p.x}px,${p.y}px,0)`;
+      el.style.display = g ? '' : 'none'; if (g) el.style.transform = `translate3d(${p.x + yanKay(p.x, p.y, el._en ||= el.offsetWidth, this.W)}px,${p.y}px,0)`;
     }
   },
 };

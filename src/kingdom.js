@@ -1,5 +1,6 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
+import { solDizi, balonDizi } from './dizi.js?v=160';
 import { sim } from './simge.js?v=160';
 import * as THREE from 'three';
 import * as M from './models.js?v=160';
@@ -565,10 +566,10 @@ export const Kingdom = {
       else if (el.style.display !== 'none') { el.style.display = 'none'; if (H) this._hedef = null; }
     }
     if (hizli && this._balon && this.time - this._balonT < .2 && this.time >= this._balonT) {
-      for (const q of this._balon) { const s = this.project(q.p); q.el.style.transform = `translate3d(${s.x}px,${s.y}px,0)`; }
+      for (const q of this._balon) { const s = this.project(q.p); q.el.style.transform = `translate3d(${s.x + q.dx}px,${s.y + q.dy}px,0)`; }
       return;
     }
-    this._balonT = this.time;
+    this._balonT = this.time; solDizi();
     const balon = [];
     for (const b of eco.w.bld) {
       const r = this.bm.get(b.id); if (!r) continue;
@@ -591,16 +592,19 @@ export const Kingdom = {
       }
       if (!html) { if (r.badge) r.badge.style.display = 'none'; continue; }
       if (!r.badge) { r.badge = document.createElement('div'); r.badge.className = 'bb'; this.layer.appendChild(r.badge); r.badge.onpointerdown = (e) => { e.stopPropagation(); this.tapBuilding(b.id, true); }; }
-      if (r._html !== html) { r.badge.innerHTML = sim(html); r._html = html; }
+      if (r._html !== html) { r.badge.innerHTML = sim(html); if (r._html?.length !== html.length) r._en = 0; r._html = html; }
       if (r._cls !== cls) { r._cls = cls; r.badge.className = 'bb ' + cls; }
       const p = V(r.pos.x, b.t === 'tarla' ? 1.2 : 2.6 + (b.t === 'depo' ? .4 : 0), r.pos.z), s = this.project(p);
       const vis = s.vis && s.x > -70 && s.x < this.W + 70 && s.y > -50 && s.y < this.H + 70;
       if (!vis) { r.badge.style.display = 'none'; continue; }
-      balon.push({ el: r.badge, p, s, uyari: cls.includes('uyari'), d: Math.hypot(s.x - this.W / 2, s.y - this.H / 2) });
+      balon.push({ r, el: r.badge, p, s, uyari: cls.includes('uyari'), d: Math.hypot(s.x - this.W / 2, s.y - this.H / 2) });
     }
     // ekran kalabalık olmasın: en çok 4 uyarı balonu ve toplam 9 balon (merkeze en yakınlar)
     balon.sort((a, b) => a.d - b.d); let nU = 0, nT = 0; this._balon = [];
-    for (const q of balon) { const goster = nT < 9 && (!q.uyari || nU < 4); if (goster) { this._balon.push(q); nT++; if (q.uyari) nU++; q.el.style.display = ''; q.el.style.transform = `translate3d(${q.s.x}px,${q.s.y}px,0)`; } else q.el.style.display = 'none'; }
+    for (const q of balon) { const goster = nT < 9 && (!q.uyari || nU < 4); if (goster) { this._balon.push(q); nT++; if (q.uyari) nU++; q.el.style.display = ''; } else q.el.style.display = 'none'; }
+    for (const q of this._balon) q.en = q.r._en ||= q.el.offsetWidth || 70;
+    balonDizi(this._balon, this.W);
+    for (const q of this._balon) q.el.style.transform = `translate3d(${q.s.x + q.dx}px,${q.s.y + q.dy}px,0)`;
   },
   // dokunma: baloncuk → hızlı işlem; bina → panel
   // depo dolu bir mal için: Pazar varsa aç, yoksa Depo

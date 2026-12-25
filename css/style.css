@@ -2215,3 +2215,12 @@ s-m[k="durbun"] { background-image: url(../img/sim/durbun.webp); } s-m[k="sis"] 
 @media (orientation: landscape) and (max-height: 560px) { #yukleme { background-position: 50% 58%; } #yuk-vid { object-position: 50% 58%; } #menu { background-position: 50% 42%; } .dosya { display: none; } .load-logo { width: 34vh; align-self: flex-start; margin-left: 5vw; }
   #menu .logo { position: absolute; left: 5vw; top: 6vh; width: 34vw; margin: 0; } #menu .menu-bottom { margin: auto 5vw calc(env(safe-area-inset-bottom) + 14px) auto; } .giris { padding: 14px 24px 10px; gap: 5px; } .giris input { padding: 7px 14px; } }
 #menu .big-btn { border-radius: 99px; }
+/* v161: soldaki sıra (src/dizi.js) */
+#hud.wos .hud-cam.dar { gap: 4px !important; } #hud.wos .hud-cam.dar .proje-btn { margin-bottom: 13px !important; } #hud.wos .hud-cam.dar2 #btn-proje { display: none !important; } #hud.wos .hud-cam.dar3 #btn-carsi { display: none !important; }
+@media (max-height: 740px) and (orientation: portrait) { .gk-kart > small { display: none; } .gk-kart { padding: 8px 10px; } .gk-tur { margin: 4px 0 6px; } .gk-tur img { width: 48px; height: 40px; } }
+@media (orientation: landscape) and (max-height: 560px) {
+  #hud.wos .hud-cam { flex-direction: row; gap: 14px !important; left: calc(env(safe-area-inset-left) + 190px) !important; top: calc(var(--T) + 92px) !important; } #hud.wos .hud-cam .proje-btn { margin: 0 !important; } #hud.wos .hud-cam #btn-kervan { margin-right: 26px !important; }
+  .gk-kart, .savas-gir, .kmt-kart, .komut:not(.kucuk), body.kmt-var .komut:not(.kucuk) { top: calc(env(safe-area-inset-top) + 172px) !important; bottom: auto !important; left: calc(env(safe-area-inset-left) + 196px) !important; }
+  .gk-kart > small, .gk-tur { display: none; } .gk-kart { padding: 6px 10px; } body.kmt-var .komut:not(.kucuk) { left: calc(env(safe-area-inset-left) + 418px) !important; }
+}
+body:has(#komut:not(.hidden):not(.kucuk)) .savas-gir, .kmt-var .savas-gir { display: none; }

@@ -1,5 +1,6 @@
 // v146: Oyun Evi: mini oyunların binası. Yükseltilmez, işçi istemez, kendi boş parselinde durur.
 // Ekonomideki bina listesine girmez; tek kaydı w.oyunEvi (kurulduğu an).
+import { yanKay } from './dizi.js?v=160';
 import * as THREE from 'three';
 import { OYUN_YERI } from './data.js?v=160';
 import { oyunEviMesh, oyunArsaMesh, groundPatch, BUILD_SIZE } from './buildings3d.js?v=160';
@@ -37,6 +38,6 @@ export const OyunEvi = {
     if (!el) { el = this._oeEl = document.createElement('div'); this.layer.appendChild(el); el.className = 'bb hazir'; el.onpointerdown = (ev) => { ev.stopPropagation(); this.oyunEviDokun(); }; }
     if (el._h !== html) { el._h = html; el.innerHTML = sim(html); }
     const p = this.project(V(OX, kur ? 3.5 : 1.7, OZ)), g = p.vis && p.x > -40 && p.x < this.W + 40 && p.y > -40 && p.y < this.H + 40;
-    el.style.display = g ? '' : 'none'; if (g) el.style.transform = `translate3d(${p.x}px,${p.y}px,0)`;
+    el.style.display = g ? '' : 'none'; if (g) el.style.transform = `translate3d(${p.x + yanKay(p.x, p.y, el._en ||= el.offsetWidth, this.W)}px,${p.y}px,0)`;
   },
 };
