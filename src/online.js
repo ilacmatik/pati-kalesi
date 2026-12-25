@@ -1,8 +1,9 @@
 // Online: aile sıralaması ve günlük hediyeler (Firebase varsa)
 import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox, cloudInboxSil, cloudBoss, cloudBossHit, cloudPazar, cloudPazarYaz } from './cloud.js?v=162';
-import { B, UNITS, HEROES, RES } from './data.js?v=162';
+import { B, UNITS, HEROES, RES, ITEMS } from './data.js?v=162';
 import { pazarKontrol } from './aileCarsi.js?v=162';
 import { hedefYaz } from './aileHedef.js?v=162';
+import { yoneticiKim } from './sohbet.js?v=162';
 import { castleName } from './levels.js?v=162';
 
 let G = null, SAVE = null, timer = null;
@@ -14,7 +15,7 @@ export function onlineOn() { return cloudEnabled() && !!SAVE?.user?.uid; }
 const tumOrdu = (e) => { const o = {}; for (const [k, n] of Object.entries(e.army)) if (n > 0) o[k] = n; for (const [k, n] of Object.entries(e.wounded || {})) if (n > 0) o[k] = (o[k] || 0) + n; return o; };
 export function profileOf(game, user) {
   const e = game.eco, w = e.w, guc = e.towerMyPower(true) || 0; w.gucRekor = Math.max(w.gucRekor || 0, guc);
-  return { ad: user.name, surum: window.PK_SURUM, gucR: w.gucRekor, kahG: e.kahToplam, kahV: 2, kale: w.castle, kaleAd: castleName(w.castle), lvl: w.lvl || 1, guc, kule: e.tower.best || 0, hukum: (e.prestige.n || 0) + 1, altin: e.prestige.total || 0,
+  return { ad: user.name, surum: window.PK_SURUM, kur: w.kurucu && !w.kurGizli ? true : null, gucR: w.gucRekor, kahG: e.kahToplam, kahV: 2, kale: w.castle, kaleAd: castleName(w.castle), lvl: w.lvl || 1, guc, kule: e.tower.best || 0, hukum: (e.prestige.n || 0) + 1, altin: e.prestige.total || 0,
     etk: { key: w.event?.key, pts: w.event?.pts || 0 }, etkPrev: w.etkPrev || null,
     // ziyaret ve dostluk düellosu için: ordu, birim güçleri, takım, binalar
     ordu: tumOrdu(e), bp: Object.fromEntries(Object.keys(UNITS).map((k) => [k, Math.round(e.unitPower(k, 'fare') * 10) / 10])),
@@ -33,6 +34,7 @@ let kutuda = false;
 export async function kutuIsle(gelen) {
   if (!gelen.length) return; const w = G.eco.w, alinan = (w.kutuAlinan ??= []), list = gelen.filter((g) => !g._id || !alinan.includes(g._id));
   for (const g of list) { if (g._id) alinan.push(g._id);
+    if (g.yonetim) { yonetimAl(g); continue; }
     if (g.ozel) { const x = G.eco.ozelAl(g.ozel); if (x) ozelGoster(g.ozel, x.r); continue; }
     if (g.duello) { // biri bizimle dostluk düellosu yaptı
       const sav = g.duello.kazanan === 'sen', c = Math.max(1, G.eco.w.castle);
@@ -56,23 +58,35 @@ export async function kutuIsle(gelen) {
   G.hud(true); if (G.ui.save?.() !== false) await cloudInboxSil(gelen.map((g) => g._id).filter(Boolean));
 }
 export function startOnline(game, save) {
-  G = game; SAVE = save; if (game.eco) game.eco.cevrimici = onlineOn();
+  G = game; SAVE = save; document.body.classList.toggle('kurucu', !!game.eco?.w.kurucu); if (game.eco) game.eco.cevrimici = onlineOn();
   if (!cloudEnabled()) return;
   clearInterval(timer);
   setTimeout(() => { pushProfile(); checkInbox(); }, 4000);
-  setTimeout(claimEventRank, 9000);
+  setTimeout(claimEventRank, 9000); setTimeout(yonetimGoster, 12000);
   timer = setInterval(() => { if (!game.paused) { pushProfile(); checkInbox(); aileKontrol(); } }, 90000);
   setTimeout(aileKontrol, 7000);
 }
 export async function loadBoard() { await pushProfile(); return cloudBoard(); }
 // hediye: kişi başı günde 1
 export function giftSentToday(uid) { const g = G.eco.w.gifts; return !!g && g.day === dayNo(Date.now()) && g.to.includes(uid); }
-// yönetici panelinden tek seferlik özel hediye. Alıcı kimliği (uid) Firebase hesabıdır: kutuyu sadece o hesap okuyabilir
-export const OZEL_SOFRA = { id: 'abi-sofra-2026', baslik: 'Abin sana hediye etti', r: { sofra: 10 } };
-export async function ozelHediye(uid) {
-  const w = G.eco.w; if (w.abiHediye?.[uid]) return { ok: false, why: 'Bu hediye zaten gönderildi' };
-  if (!await cloudGift(uid, { ad: SAVE.user.name, ozel: OZEL_SOFRA })) return { ok: false, why: 'Gönderilemedi, internet bağlantını kontrol et' };
-  (w.abiHediye ??= {})[uid] = Date.now(); G.ui.save?.(); return { ok: true };
+// Yönetim Merkezi: mesaj ve isteğe bağlı hediye. Gidenlerin kimlikleri döner
+export async function yonetimGonder(uids, { bas, msj, r }) {
+  const id = 'yn-' + Date.now().toString(36), S = []; for (const u of uids) if (await cloudGift(u, { ad: SAVE.user.name, yonetim: { id, bas: String(bas).slice(0, 40), msj: String(msj || '').slice(0, 240), r } })) S.push(u); return S;
+}
+const yaziEsc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+// kayda yazılır, uygun anda gösterilir: savaşta ya da pencere açıkken bekler, oyun kapansa da kaybolmaz
+export function yonetimGoster() {
+  const L = G?.eco?.w.yonMesaj; if (!L?.length) return; clearTimeout(yonT);
+  if (document.querySelector('#modal:not(.hidden)') || G.raid?.state === 'raid' || G.paused) { yonT = setTimeout(yonetimGoster, 3000); return; }
+  const m = L[0], r = Object.entries(m.r || {}); G.sfx?.play?.('win');
+  G.ui.modal({ title: `👑 ${m.bas}`, img: r.length ? 'img/i-hediye.png' : 'img/portre-mutlu.jpg', html: `<div class="yn-gelen">${m.msj ? `<p>${yaziEsc(m.msj)}</p>` : ''}${r.length ? `<div>${r.map(([k, v]) => { const I = RES[k] || ITEMS[k]; return I ? `<span><img src="${I.img}" alt=""><b>${v.toLocaleString('tr-TR')}</b><small>${I.ad}</small></span>` : ''; }).join('')}</div>` : ''}<small>${yaziEsc(m.kim)} · Oyunun kurucusu</small></div>`, btn: r.length ? 'Teşekkürler!' : 'Tamam' });
+  L.shift(); G.ui.save?.(); if (L.length) yonT = setTimeout(yonetimGoster, 3000);
+}
+let yonT = 0;
+function yonetimAl(g) {
+  const w = G.eco.w, Y = g.yonetim, yk = yoneticiKim(), r = {}; if (yk && g.from !== yk) return; // yalnız gerçek yönetici
+  for (const [k, v] of Object.entries(Y.r || {})) if ((RES[k] || ITEMS[k]) && v > 0) r[k] = Math.min(1e6, Math.floor(v));
+  G.eco.give(r); G.hud?.(true); (w.yonMesaj ??= []).push({ bas: String(Y.bas || 'Mesajın var').slice(0, 40), msj: String(Y.msj || '').slice(0, 240), r, kim: String(g.ad || 'Yönetici').slice(0, 20) }); yonT = setTimeout(yonetimGoster, 600);
 }
 function ozelGoster(o, r) {
   if (document.querySelector('#modal:not(.hidden)') || G.raid?.state === 'raid') { setTimeout(() => ozelGoster(o, r), 3000); return; }

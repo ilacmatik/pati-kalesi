@@ -22,6 +22,7 @@ const sessiz = () => { try { return localStorage.getItem('pk_sohbet_sessiz') ===
 const saat = (t) => new Date(t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
 const ozet = (m) => (m.c ? `${CIKARTMA[m.c]?.[1] || 'Çıkartma'}` : m.e ? ({ yardim: 'İnşaatına yardım istiyor 🤝', hediye: 'Hediye gönderdi 🎁', ilan: 'Aile pazarına ilan verdi 🏪', takas: 'Aile pazarında takas arıyor 🏪', istek: 'Aile pazarında ürün istiyor 🏪' }[m.e.tur] || 'Yeni mesaj') : String(m.m || ''));
 
+export const yoneticiKim = () => S.uyeler?.find((u) => u.yon)?.uid || null;
 export const sohbetAcik = () => S.durum === 'acik';
 export function sohbetDur() { S.birak.forEach((f) => f()); S.birak = []; S.M = {}; S.son = {}; S.durum = 'yok'; sohbetKapat(); nokta(); }
 export function sohbetBaslat(game) { sohbetDur(); G = game; if (onlineOn()) setTimeout(baglan, 5000); }
@@ -139,7 +140,7 @@ function mesajCiz() {
   for (const m of L) {
     const d = new Date(m.at).toDateString(), ben = m.uid === S.me; if (d !== gun) { gun = d; once = null; const bug = new Date(), dun = new Date(bug - 864e5); h += `<p class="sb-gun">${d === bug.toDateString() ? 'Bugün' : d === dun.toDateString() ? 'Dün' : new Date(m.at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}</p>`; }
     const yeni = !once || once.uid !== m.uid || m.at - once.at > 5 * 60e3, ic = m.c ? (Object.hasOwn(CIKARTMA, m.c) ? `<img class="sb-cik" src="img/${CIKARTMA[m.c][0]}" alt="${CIKARTMA[m.c][1]}">` : '') : m.e ? kart(m) : `<div class="sb-bal">${sim(esc(m.m))}</div>`;
-    h += `<div class="sb-m ${ben ? 'ben' : ''} ${yeni ? 'yeni' : ''}">${ben || ozel ? '' : yeni ? yuz(m.uid) : '<span class="sb-yuz bos"></span>'}<div>${yeni && !ben && !ozel ? `<b class="sb-ad" style="color:${renk(m.uid)}">${esc(adi(m.uid))}</b>` : ''}${ben ? `<div data-sb="sec" data-arg="${m.id}">${ic}</div>` : ic}<small>${m.gidiyor ? 'Gönderiliyor' : saat(m.at)}${secili === m.id ? ` <button data-sb="sil" data-arg="${m.id}">Mesajı sil</button>` : ''}</small></div></div>`; once = m;
+    h += `<div class="sb-m ${ben ? 'ben' : ''} ${yeni ? 'yeni' : ''}">${ben || ozel ? '' : yeni ? yuz(m.uid) : '<span class="sb-yuz bos"></span>'}<div>${yeni && !ben && !ozel ? `<b class="sb-ad" style="color:${renk(m.uid)}">${esc(adi(m.uid))}${m.uid === yoneticiKim() ? ' <em class="kur-n">👑 Kurucu</em>' : ''}</b>` : ''}${ben ? `<div data-sb="sec" data-arg="${m.id}">${ic}</div>` : ic}<small>${m.gidiyor ? 'Gönderiliyor' : saat(m.at)}${secili === m.id ? ` <button data-sb="sil" data-arg="${m.id}">Mesajı sil</button>` : ''}</small></div></div>`; once = m;
   }
   yaz('sb-liste', h || `<div class="sb-bos"><img src="img/portre-mutlu.jpg" alt=""><b>${ozel ? `${esc(adi(karsi(S.oda)))} ile ilk mesaj` : 'Sohbeti sen başlat'}</b><small>${ozel ? 'Burayı oyunda sadece ikiniz görürsünüz.' : 'Buraya yazdığını bütün aile görür.'}</small></div>`); if (enAlt) { alta(); for (const i of $('sb-liste').querySelectorAll('img:not([data-y])')) { i.dataset.y = 1; if (!i.complete) i.onload = () => enAlt && alta(); } }
 }

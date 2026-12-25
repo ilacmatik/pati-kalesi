@@ -131,8 +131,14 @@ export async function cloudPazarYaz(fn, belge = 'pazar') {
 const izinMi = (e) => ((e?.code || '').includes('permission') ? 'izin' : 'Bağlantı sorunu');
 export async function cloudUyeler() {
   const c = await cloud(); if (!c?.auth.currentUser) return { error: 'Çevrimdışı' };
-  try { const q = await c.fs.getDocs(c.fs.query(c.fs.collection(c.db, 'uye'), c.fs.limit(30))); return { list: q.docs.map((d) => ({ uid: d.id, ad: String(d.data().ad || 'Kedi') })), me: c.auth.currentUser.uid }; }
+  try { const q = await c.fs.getDocs(c.fs.query(c.fs.collection(c.db, 'uye'), c.fs.limit(30))); return { list: q.docs.map((d) => ({ uid: d.id, ad: String(d.data().ad || 'Kedi'), yon: d.data().yon === true })), me: c.auth.currentUser.uid }; }
   catch (e) { return { error: izinMi(e) }; }
+}
+// yönetici mi? üye listesine yalnız yönetici yazabildiği için sunucu karar verir: true, false ya da 'hata'
+export async function cloudYonetici(ad) {
+  const c = await cloud().catch(() => null), me = c?.auth.currentUser; if (!me) return 'hata';
+  try { await Promise.race([c.fs.setDoc(c.fs.doc(c.db, 'uye', me.uid), { ad: String(ad || 'Kurucu'), yon: true }), new Promise((_, r) => setTimeout(() => r(new Error('süre')), 12000))]); return true; }
+  catch (e) { return izinMi(e) === 'izin' ? false : 'hata'; }
 }
 // ad boşsa üye listeden çıkar (kural: sadece yönetici)
 export async function cloudUyeYaz(uid, ad) {
