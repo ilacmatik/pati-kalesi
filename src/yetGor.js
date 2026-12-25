@@ -1,7 +1,7 @@
 // v161: kahraman güçlerinin savaş alanındaki görüntüsü (Game'e karışır). Güç, en kalabalık düşman grubuna kendiliğinden gider; ne yaptığı sağ altta yazar.
-import { sim } from './simge.js?v=160';
+import { sim } from './simge.js?v=161';
 import * as THREE from 'three';
-import { merge, P, C, K, mesh, vcMat, yarnGeo } from './models.js?v=160';
+import { merge, P, C, K, mesh, vcMat, yarnGeo } from './models.js?v=161';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a), uz = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S3 = V(), SIFIR = new THREE.Matrix4().makeScale(0, 0, 0);

@@ -1,22 +1,22 @@
-import { sim, simYaz, simSabit } from './simge.js?v=160';
+import { sim, simYaz, simSabit } from './simge.js?v=161';
 simSabit(document.body);
-import { SEF } from './sef.js?v=160';
-import { vidKart, vidKapat, vidHazirla, vidAcik, vidYol, vidResim } from './vidKart.js?v=160';
-import { gelisKart } from './uyari.js?v=160';
-import { HEROES } from './data.js?v=160';
-import { miniOyunAc, OYUNLAR } from './oyunlar.js?v=160';
+import { SEF } from './sef.js?v=161';
+import { vidKart, vidKapat, vidHazirla, vidAcik, vidYol, vidResim } from './vidKart.js?v=161';
+import { gelisKart } from './uyari.js?v=161';
+import { HEROES } from './data.js?v=161';
+import { miniOyunAc, OYUNLAR } from './oyunlar.js?v=161';
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=160';
-import { Panels, YENILIK } from './panels.js?v=160';
-import { RAID, ENEMY, UNITS, RES } from './data.js?v=160';
-import { castleName } from './levels.js?v=160';
-import { fmtTime } from './economy.js?v=160';
-import { Sfx } from './audio.js?v=160';
-import { Save } from './save.js?v=160';
-import { startOnline } from './online.js?v=160';
-import { sohbetBaslat, sohbetAc, sohbetKapat, sohbetDur } from './sohbet.js?v=160';
+import { Game } from './game.js?v=161';
+import { Panels, YENILIK } from './panels.js?v=161';
+import { RAID, ENEMY, UNITS, RES } from './data.js?v=161';
+import { castleName } from './levels.js?v=161';
+import { fmtTime } from './economy.js?v=161';
+import { Sfx } from './audio.js?v=161';
+import { Save } from './save.js?v=161';
+import { startOnline } from './online.js?v=161';
+import { sohbetBaslat, sohbetAc, sohbetKapat, sohbetDur } from './sohbet.js?v=161';
 
-export const SURUM = 'v160'; window.PK_SURUM = SURUM;
+export const SURUM = 'v161'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -208,7 +208,7 @@ async function play2(kontrolEdildi) {
   else if (u && !u.tutorFull && !u.tutorSoruldu && (game.eco.w.lvl || 1) < 12) { Save.update((x) => { x.tutorSoruldu = true; }); setTimeout(() => ui.modal({ title: '🎓 Eğitim', img: 'img/portre-mutlu.jpg', text: 'Krallığı adım adım öğreten eğitimi başlatayım mı? Bildiğin adımları kendiliğinden atlar. İstediğin an "Geç" ile çıkabilir, Menü › Eğitim\'den devam edebilirsin.', btn: 'Başlat', btn2: 'Şimdi değil', onBtn: () => startTutor(u.name, true) }), 3000); }
   else if (away) showAway(away);
   else loginPopup();
-  setTimeout(() => vidHazirla(['fareler', 'dusman', 'ucan', 'kaptan', 'kopekler', 'zafer', 'kapi', 'vergi', 'polis']), 12000); setTimeout(bilgiGoster, 9000); setTimeout(oyunEviTanit, 1500); setTimeout(() => { if (!tutor) game?.kralAnlat(); }, 6500); setTimeout(hamalTanit, 4000); setTimeout(yenilikGoster, 2500); setTimeout(projeTanit, 6000);
+  setTimeout(() => vidHazirla(['fareler', 'dusman', 'ucan', 'kaptan', 'kopekler', 'zafer', 'kapi', 'vergi', 'polis']), 12000); setTimeout(bilgiGoster, 9000); setTimeout(oyunEviTanit, 1500); setTimeout(hamalTanit, 4000); setTimeout(yenilikGoster, 2500); setTimeout(projeTanit, 6000);
 }
 // v146: Oyun Evi kurulana kadar her girişte bir kez arsasına götürüp kurdurur
 function oyunEviTanit(n = 0) {

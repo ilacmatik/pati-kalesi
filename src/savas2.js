@@ -1,10 +1,10 @@
 // Pati Kalesi — savaş ve ana ekran yenilikleri (Game'e karışır): kahraman aktif yetenekleri, kuşatma makineleri,
 // savunma planı, "Bunu biliyor muydun?" ipuçları, kralın günlüğü kayıtları, mini oyunlar.
-import { sim } from './simge.js?v=160';
+import { sim } from './simge.js?v=161';
 import * as THREE from 'three';
-import { merge, P, S, C, B as BX, mesh, vcMat } from './models.js?v=160';
-import { HEROES, RES, ENEMY } from './data.js?v=160';
-import { fmtTime } from './economy.js?v=160';
+import { merge, P, S, C, B as BX, mesh, vcMat } from './models.js?v=161';
+import { HEROES, RES, ENEMY } from './data.js?v=161';
+import { fmtTime } from './economy.js?v=161';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const MAT = vcMat();
@@ -100,7 +100,7 @@ export const Savas2 = {
     gor.slice(4).forEach((b) => fazla && b.classList.add('tasan'));
     D.classList.toggle('hidden', !fazla && !this._sagAcik); $('daha-n').textContent = this._sagAcik ? '−' : '+' + fazla;
   },
-  savas2Tick(dt) { this.yetGorTick(dt); this.kralTick(dt); this.ipucuTick(dt); this.yetenekCiz(false); this._sagT = (this._sagT || 0) - dt; if (this._sagT <= 0) { this._sagT = 1; this.sagSutun(); }
+  savas2Tick(dt) { this.yetGorTick(dt); this.kralTick(dt); this.balonAnlatTick(dt); this.ipucuTick(dt); this.yetenekCiz(false); this._sagT = (this._sagT || 0) - dt; if (this._sagT <= 0) { this._sagT = 1; this.sagSutun(); }
     // tamamlanan görev 20 sn alınmazsa kendiliğinden alınır
     const q = this.eco?.quest; if (q?.done) { this._gorevT = (this._gorevT || 0) + dt; if (this._gorevT > 20) { this._gorevT = 0; const r = this.eco.claimQuest(); if (r) { this.ui.toast('✅ Görev tamamlandı', `${r.ad || r.t || 'Görev'} · ödül depoya eklendi`, 'img/i-gunluk.png'); this.hud(true); } } } else this._gorevT = 0;
   },

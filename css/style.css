@@ -2241,3 +2241,6 @@ body:has(#komut:not(.hidden):not(.kucuk)) .savas-gir, .kmt-var .savas-gir { disp
 .toast { background: rgba(40,22,10,.97); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .savasta .ipucu { bottom: calc(env(safe-area-inset-bottom) + 272px); max-width: 92vw; font-size: 13px; }
 body.savasta #ipucu { bottom: calc(env(safe-area-inset-bottom) + 276px) !important; white-space: normal; width: max-content; max-width: 80vw; }
+/* v161: yenilik baloncukları */
+#ba-balon { position: fixed; left: 0; top: 0; z-index: 33; width: 230px; padding: 10px 12px; box-sizing: border-box; border: 2px solid #f2c14e; border-radius: 16px; background: #fff8e8; color: #4a2e12; font: inherit; font-size: 14.5px; line-height: 1.3; font-weight: 700; text-align: left; box-shadow: 0 5px 14px rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity .2s; }
+#ba-balon.ac { opacity: 1; pointer-events: auto; } #ba-balon b { color: #b4520a; font-weight: 900; } #ba-balon i { position: absolute; bottom: -9px; width: 14px; height: 14px; margin-left: -7px; background: #fff8e8; border: solid #f2c14e; border-width: 0 2px 2px 0; transform: rotate(45deg); }

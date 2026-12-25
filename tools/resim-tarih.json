@@ -952,15 +952,19 @@
 1798012564823
 ],
 "img/icon-180.png": [
-"7aba5c8508",
-0
+"bb58d91193",
+1798206750718
 ],
 "img/icon-192.png": [
-"7bb5ddb2af",
-0
+"4610e2bbca",
+1798206750718
 ],
 "img/icon-512.png": [
-"df31f7d70e",
+"26be861e5f",
+1798206750718
+],
+"img/icon-maske.png": [
+"c4a86222a7",
 0
 ],
 "img/isci/balikci.webp": [
@@ -1112,8 +1116,8 @@
 0
 ],
 "img/logo.png": [
-"3374e37974",
-0
+"4b601a4613",
+1798206750718
 ],
 "img/m-asci.png": [
 "b40f43da2c",
@@ -1420,8 +1424,8 @@
 0
 ],
 "img/menu.jpg": [
-"48a7711400",
-0
+"9380f44248",
+1798206750718
 ],
 "img/mn/av.webp": [
 "24444d27b4",
@@ -2627,6 +2631,50 @@
 "e584fdb68c",
 0
 ],
+"img/ui/btn-altin.webp": [
+"ddd713a72f",
+0
+],
+"img/ui/btn-mavi.webp": [
+"cd640408d7",
+0
+],
+"img/ui/cerceve.webp": [
+"b85079c351",
+0
+],
+"img/ui/cubuk.webp": [
+"febd45481d",
+0
+],
+"img/ui/dolgu.webp": [
+"495825e722",
+0
+],
+"img/ui/halka.webp": [
+"6ac5cb734f",
+0
+],
+"img/ui/hap.webp": [
+"fdd686b727",
+0
+],
+"img/ui/kalkan.webp": [
+"b9db48f655",
+0
+],
+"img/ui/kurdele.webp": [
+"7bacb56075",
+0
+],
+"img/ui/pano.webp": [
+"111fbcdf87",
+0
+],
+"img/ui/yuksel.webp": [
+"ba516ea2f4",
+0
+],
 "img/v-ayi.jpg": [
 "1d6b80cf75",
 1798012564823
@@ -2656,8 +2704,8 @@
 0
 ],
 "img/yukleme.jpg": [
-"10716ae714",
-0
+"f5bec05def",
+1798206750718
 ],
 "img/yumak.png": [
 "4a9587d236",

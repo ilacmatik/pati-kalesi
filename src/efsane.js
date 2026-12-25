@@ -1,5 +1,5 @@
 // v151: 5 yıldızdan sonrası. Fazla parça Efsane rütbesine, başka kahramana ya da işe yarar eşyaya gider; anahtarla istenen kahramanın parçası alınır.
-import { HEROES } from './data.js?v=160';
+import { HEROES } from './data.js?v=161';
 
 export const EFS = { max: 30, per: .05, need: (l) => 60 + 15 * l, anahtar: 2, secme: 10, aktarVer: 20, aktarAl: 10 };
 export const PARCA_TAKAS = { hiz: { ver: 20, al: { h60: 1 }, ad: '1 saat hızlandırma', img: 'img/i-hizlan.png' }, sofra: { ver: 40, al: { sofra: 1 }, ad: '1 Kral Sofrası', img: 'img/r-sofra.png' } };
