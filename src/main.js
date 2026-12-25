@@ -116,7 +116,7 @@ function showMenu() {
   const u = Save.user;
   $('giris').classList.toggle('hidden', !!u); $('oyuncu').classList.toggle('hidden', !u);
   if (!u) { setMode(Save.hasUsers() ? 'login' : 'register'); return; }
-  $('o-ad').innerHTML = u.name.replace(/[<>&]/g, '') + (u.uid ? ' <i class="kim-bulut" title="Bulutta kayıtlı">☁</i>' : '');
+  $('o-ad').innerHTML = u.name.replace(/[<>&]/g, '') + (u.uid ? ' <i class="kim-bulut" title="Bulutta kayıtlı">' + sim('☁') + '</i>' : '');
   const w = u.world;
   $('btn-devam').classList.add('hidden');
   $('btn-oyna').textContent = w ? 'KRALLIĞA GİR' : 'OYNA'; $('btn-oyna').classList.remove('ikincil');
@@ -388,7 +388,7 @@ async function boot() {
 }
 
 // ---------------------------------------------------------------- oyun içi menü
-const sesTxt = () => { $('btn-ses').textContent = sfx.muted ? '🔇 Ses kapalı' : '🔊 Ses açık'; };
+const sesTxt = () => { simYaz($('btn-ses'), sfx.muted ? '🔇 Ses kapalı' : '🔊 Ses açık'); };
 sesTxt();
 $('btn-ses').addEventListener('click', () => { sfx.unlock(); sfx.toggle(); sesTxt(); });
 let menuOpen = false;
@@ -413,7 +413,7 @@ $('d-kaydet').onclick = async () => {
   $('d-kaydet').disabled = true; $('d-durum').textContent = 'Kaydediliyor…';
   saveWorld();
   const ok = await Promise.race([Save.flush(), new Promise((r) => setTimeout(() => r('zaman'), 4000))]);
-  $('d-durum').textContent = Save.user?.uid ? (ok === true ? 'Kaydedildi ☁️' : 'Telefona kaydedildi (bulut sonra eşitlenir)') : 'Kaydedildi ✓';
+  $('d-durum').textContent = Save.user?.uid ? (ok === true ? 'Buluta kaydedildi ✓' : 'Telefona kaydedildi (bulut sonra eşitlenir)') : 'Kaydedildi ✓';
   setTimeout(() => go('menu'), 700);
 };
 // telefonun geri tuşu: oyundan çıkmak yerine menüyü açar

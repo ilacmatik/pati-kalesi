@@ -122,7 +122,7 @@
   var i=Math.floor(Math.random()*L.length),$=function(x){return document.getElementById(x)},nok=$('ds-nokta');
   for(var k=0;k<L.length;k++)nok.appendChild(document.createElement('i'));
   function goster(){var e=L[i%L.length],c=$('dosya');c.classList.remove('gir');void c.offsetWidth;c.classList.add('gir');
-    $('ds-img').src='img/d-'+e[0]+'.jpg';$('ds-ad').textContent=e[1];$('ds-tip').textContent=e[2];$('ds-karsi').textContent='Karşı koy: '+e[3];
+    $('ds-img').src='img/d-'+e[0]+'.jpg';$('ds-ad').textContent=e[1];$('ds-tip').textContent=e[2];$('ds-karsi').textContent='Karşı koy: '+e[3].replace(/^[^A-Za-zÇĞİÖŞÜ]+/,'');
     [].forEach.call(nok.children,function(n,j){n.className=j===i%L.length?'on':''});i++;}
   goster();window.__dosya=setInterval(goster,2600);
   var M=['Kale kapıları açılıyor…','Yumaklar sarılıyor…','Askerler içtima ediyor…','Fırın ısınıyor…','Gözcüler ufku tarıyor…'],m=0;
