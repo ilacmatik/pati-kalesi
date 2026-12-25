@@ -1,9 +1,9 @@
 // v158: Fetih haritası sayfası ve bina yolu kartları (Panels'e karışır)
-import { BOLGE, YURT, BOLGE_MAX, FETIH_KALE } from './fetih.js?v=158';
-import { B, RES, ENEMY } from './data.js?v=158';
-import { YOL, YOL_LV, yolSinif } from './yol.js?v=158';
-import { TIPLER, tipi, KADEME, kademeOdul, doluluk, EN_AZ } from './aileHedef.js?v=158';
-import { fmtTime } from './economy.js?v=158';
+import { BOLGE, YURT, BOLGE_MAX, FETIH_KALE } from './fetih.js?v=159';
+import { B, RES, ENEMY } from './data.js?v=159';
+import { YOL, YOL_LV, yolSinif } from './yol.js?v=159';
+import { TIPLER, tipi, KADEME, kademeOdul, doluluk, EN_AZ } from './aileHedef.js?v=159';
+import { fmtTime } from './economy.js?v=159';
 const say = (n) => Math.round(n).toLocaleString('tr-TR'), kisa = (v) => v >= 1e6 ? (v / 1e6).toFixed(1).replace('.0', '').replace('.', ',') + 'M' : v >= 1e4 ? Math.round(v / 1000) + 'B' : say(v);
 const ARAZI = { cayir: ['#9ccb62', '#7fb04a'], orman: ['#5f9a4c', '#477c39'], dag: ['#b3a893', '#8d826d'], col: ['#ecca7e', '#d0a653'], kar: ['#e6f0f7', '#b9cfde'], kristal: ['#a99be0', '#7f6fc4'] };
 // arazi süsü: [şekil, dx, dy]
