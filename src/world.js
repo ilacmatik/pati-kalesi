@@ -446,7 +446,7 @@ export class World {
         const x = KR[0] + 2 + R() * (KR[2] - KR[0] - 4), z = KR[1] + 2 + R() * (KR[3] - KR[1] - 4); if (!free(x, z, 1.2) || Math.hypot(x + 34, z + 27) < 3.5) continue;
         const c = [0x7fe3ff, 0xb59cff, 0x9ff0ff][i % 3];
         for (let j = 0; j < 3; j++) { const h = .6 + R() * 1.1; kp.push(P(K(.16 + R() * .1, h, 6), c, [x + (j - 1) * .25, h / 2, z + (R() - .5) * .4], [(R() - .5) * .5, R() * 3, (R() - .5) * .5])); }
-        this.colliders.push({ x, z, r: .6 });
+        this.colliders.push({ x, z, r: .6 }); (this.kristaller ??= []).push({ position: new THREE.Vector3(x, 0, z), visible: true, userData: { r: .7 } }); // madenciler buraya yürür
       }
       const km = new THREE.Mesh(merge(kp), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .25, metalness: .1, emissive: 0x2a3a6a, emissiveIntensity: .35 }));
       km.castShadow = true; s.add(km);

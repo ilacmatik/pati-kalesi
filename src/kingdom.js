@@ -412,7 +412,7 @@ export const Kingdom = {
     if (busy && t !== 'balikci') {
       const s = Math.sin(ph); a.rotation.x = -1.2 - s * 1.0; w.body.rotation.x = Math.max(0, s) * .15;
       if (t !== 'tarla' && Math.sin(ph - .2) < -.97 && Math.random() < .5 && this.nearCam(w.root.position, 9)) this.sfx.play('chop', .3);
-      if (t !== 'tarla' && Math.sin(ph - .2) < -.97 && Math.random() < .5) this.parts.emit(V(w.root.position.x + Math.sin(w.root.rotation.y) * .5, .3, w.root.position.z + Math.cos(w.root.rotation.y) * .5), { count: 2, color: t === 'oduncu' ? 0xd6a35f : (t === 'tasocagi' ? 0xb0b2b8 : 0xffffff), speed: 2, life: .4, size: .1, gravity: 8, up: 1 });
+      if (t !== 'tarla' && Math.sin(ph - .2) < -.97 && Math.random() < .5) this.parts.emit(V(w.root.position.x + Math.sin(w.root.rotation.y) * .5, .3, w.root.position.z + Math.cos(w.root.rotation.y) * .5), { count: 2, color: t === 'oduncu' ? 0xd6a35f : ({ tasocagi: 0xb0b2b8, demir: 0x8a93a6, kmaden: 0x8fe0ff }[t] || 0xffffff), speed: 2, life: .4, size: .1, gravity: 8, up: 1 });
     } else if (t === 'balikci') { a.rotation.x = -1.0 + Math.sin(w.phase * 2) * .1; }
     else { a.rotation.x = damp(a.rotation.x, -.3, 6, dt); w.body.rotation.x = 0; }
     w.tail.rotation.y = Math.sin(this.time * 2.5 + w.phase) * .35;

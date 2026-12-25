@@ -2,7 +2,7 @@
 import { sim } from './simge.js?v=160';
 import * as THREE from 'three';
 import { merge, P, C, S, B as BX, vcMat, mesh } from './models.js?v=160';
-import { B, RES } from './data.js?v=160';
+import { B, RES, REGIONS } from './data.js?v=160';
 const odulAd = (k, v) => RES[k] ? `+${v} ${RES[k].ad.toLowerCase()}` : `${v} ${{ h5: "adet 5 dk hızlandırma", h60: "adet 1 saat hızlandırma", anahtar: "altın anahtar" }[k] || k}`;
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -15,9 +15,12 @@ const MAT = vcMat();
 const POND = { x: 4, z: 14 };
 const TREE_STOCK = 3, ROCK_STOCK = 3, REGROW = 150;
 
-let _log, _stone, _fish;
+const YURUR = new Set(['oduncu', 'tasocagi', 'tarla', 'demir', 'kmaden']); // işinin başına yürüyen işçiler
+let _log, _stone, _fish, _dem, _kri;
 const carryGeo = (t) => t === 'oduncu' ? (_log ??= merge([P(C(.08, .08, .5, 8), 0x8a5a35, [0, 0, 0], [0, 0, Math.PI / 2]), P(C(.065, .065, .01, 8), 0xe8c79a, [.25, 0, 0], [0, 0, Math.PI / 2])]))
   : t === 'tasocagi' ? (_stone ??= merge([P(S(.13, 7, 5), 0x9a9ca3, [0, 0, 0], [0, 0, 0], [1.2, .9, 1])]))
+  : t === 'demir' ? (_dem ??= merge([P(S(.13, 6, 4), 0x5d6b80, [0, 0, 0], [0, 0, 0], [1.2, .9, 1]), P(S(.07, 5, 4), 0xc98a4a, [.07, .07, .05])]))
+  : t === 'kmaden' ? (_kri ??= merge([P(S(.11, 4, 2), 0x5fd0ff, [0, .04, 0], [0, 0, 0], [.8, 1.7, .8]), P(S(.08, 4, 2), 0x9be6ff, [.11, 0, .02], [0, 0, -.5], [.8, 1.5, .8])]))
   : (_fish ??= merge([P(S(.1, 8, 6), 0x7fb6d9, [0, 0, 0], [0, 0, 0], [1.8, .7, .7])]));
 
 export const Gather = {
@@ -74,7 +77,7 @@ export const Gather = {
   // ======================================================== işçiler işine yürür
   workerAI(w, b, r, dt, busy) {
     const t = b.t;
-    if (t !== 'oduncu' && t !== 'tasocagi' && t !== 'tarla') return this.animWorker(w, dt, busy, t);
+    if (!YURUR.has(t)) return this.animWorker(w, dt, busy, t);
     const A = (w.ai ??= { s: 'idle', t: rnd(.2, 1.5), home: w.root.position.clone() });
     if (!w.carry && t !== 'tarla') { w.carry = mesh(carryGeo(t), MAT); w.carry.position.set(0, .55, .32); w.carry.visible = false; w.body.add(w.carry); }
     const go = (p, sp) => {
@@ -85,13 +88,15 @@ export const Gather = {
       w.arms[0].rotation.x = damp(w.arms[0].rotation.x, A.s === 'back' ? -1.2 : -.3, 8, dt);
       return false;
     };
-    if (!busy && A.s !== 'back') A.s = 'idle';
+    // v161: bina dolunca da donup kalmazlar: arayı uzatıp ağır ağır çalışırlar
+    const agir = !busy; if (agir && t === 'tarla' && A.s !== 'back') A.s = 'idle'; if (agir && t !== 'tarla') busy = true;
     if (A.s === 'idle') {
       if (Math.hypot(A.home.x - w.root.position.x, A.home.z - w.root.position.z) > .3) go(A.home, 1.6);
       else this.animWorker(w, dt, false, t);
-      if (busy && (A.t -= dt) <= 0) { A.tgt = this.workSpot(t, r); A.s = 'go'; }
+      if (busy && (A.t -= dt) <= 0) { A.tgt = this.workSpot(t, r); A.s = 'go'; A.sure = 0; }
     } else if (A.s === 'go') {
-      if (go(A.tgt.p, 1.7)) { A.s = 'work'; A.t = t === 'tarla' ? rnd(2, 3.5) : rnd(3.5, 5); }
+      A.sure = (A.sure || 0) + dt;
+      if (go(A.tgt.p, 1.9) || A.sure > 16) { A.s = 'work'; A.t = t === 'tarla' ? rnd(2, 3.5) : rnd(5, 8); }
     } else if (A.s === 'work') {
       if (A.tgt.face) w.root.rotation.y = angDamp(w.root.rotation.y, Math.atan2(A.tgt.face.x - w.root.position.x, A.tgt.face.z - w.root.position.z), 10, dt);
       const before = Math.sin(w.phase * 5);
@@ -102,22 +107,40 @@ export const Gather = {
         else { A.s = 'back'; w.carry.visible = true; }
       }
     } else if (A.s === 'back') {
-      if (go(A.home, 1.4)) { w.carry.visible = false; A.s = 'idle'; A.t = rnd(.3, 1); this.dust(V(w.root.position.x, .2, w.root.position.z), 3, .4); }
+      if (go(A.home, 1.4)) { w.carry.visible = false; A.s = 'idle'; A.t = agir ? rnd(6, 12) : rnd(.4, 1.4); this.dust(V(w.root.position.x, .2, w.root.position.z), 3, .4); }
     }
   },
   workSpot(t, r) {
     if (t === 'tarla') { const lp = V(rnd(-1.4, 1.4), 0, rnd(-.9, .9)); return { p: r.pos.clone().add(lp), face: null }; }
-    const list = t === 'oduncu' ? this.world.trees : this.world.rocks;
-    const cands = (list || []).filter((m) => Math.hypot(m.position.x - r.pos.x, m.position.z - r.pos.z) < 11);
-    if (cands.length) {
-      const m = cands[Math.floor(Math.random() * Math.min(cands.length, 4))];
-      cands.sort((a, b) => Math.hypot(a.position.x - r.pos.x, a.position.z - r.pos.z) - Math.hypot(b.position.x - r.pos.x, b.position.z - r.pos.z));
-      const o = cands[Math.floor(Math.random() * Math.min(cands.length, 3))] || m;
-      const a = Math.atan2(r.pos.x - o.position.x, r.pos.z - o.position.z) + rnd(-.6, .6), rr = (o.userData.r || .8) + .45;
+    // v161: yalnız görünen ve yolu açık ağaç/kayalar (bina kurulurken gizlenenler sayılmaz); liste arada bir yenilenir
+    if (!r.isYeri || this.time > r.isYeriT || this.time < r.isYeriT - 60) { r.isYeri = this.isYerleri(t, r); r.isYeriT = this.time + 40; }
+    const L = r.isYeri.filter((o) => o.visible && !(o.userData.stock <= 0) && !((o.userData.isT || 0) > this.time)), o = L[Math.floor(Math.random() * L.length)];
+    if (o) {
+      o.userData.isT = this.time + 9; // iki kedi aynı ağaca yığılmasın
+      const a = Math.atan2(r.pos.x - o.position.x, r.pos.z - o.position.z) + rnd(-.35, .35), rr = (o.userData.r || .8) + .4;
       return { p: V(o.position.x + Math.sin(a) * rr, 0, o.position.z + Math.cos(a) * rr), face: o.position, obj: o };
     }
     // yakında yoksa binanın kendi kayası/odun yığını
     const a = rnd(0, 6.28); return { p: V(r.pos.x + Math.cos(a) * 1.8, 0, r.pos.z + Math.sin(a) * 1.8), face: r.pos };
+  },
+
+  isYerleri(t, r) {
+    const W = this.world, P0 = r.pos, uz = (m) => Math.hypot(m.position.x - P0.x, m.position.z - P0.z);
+    const kapali = Object.entries(REGIONS).filter(([id]) => !this.eco.regionOpen(id)).map(([, R]) => R.box);
+    const engel = W.colliders.filter((c) => c !== r.col && !c.box && Math.hypot(c.x - P0.x, c.z - P0.z) < 20 + c.r), kutu = W.colliders.filter((c) => c.box && c !== r.col);
+    const acik = (m) => {
+      const mx = m.position.x, mz = m.position.z, dx = mx - P0.x, dz = mz - P0.z, d = Math.hypot(dx, dz), son = d - (m.userData.r || .8) - .3;
+      for (let u = 2; u < son; u += .5) {
+        const x = P0.x + dx / d * u, z = P0.z + dz / d * u;
+        for (const c of engel) if ((c.x !== mx || c.z !== mz) && Math.hypot(c.x - x, c.z - z) < c.r + .1) return false;
+        for (const { box: b } of kutu) if (x > b[0] && x < b[2] && z > b[1] && z < b[3]) return false;
+        for (const [ax, az, bx, bz] of this.walls || []) { const ex = bx - ax, ez = bz - az, k = clamp(((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1), 0, 1); if (Math.hypot(x - ax - ex * k, z - az - ez * k) < .5) return false; }
+      }
+      return true;
+    };
+    const aday = ((t === 'oduncu' ? W.trees : t === 'kmaden' ? W.kristaller : W.rocks) || []).filter((m) => m.visible && uz(m) > 2.6 && uz(m) < 17 && !kapali.some((b) => m.position.x > b[0] && m.position.x < b[2] && m.position.z > b[1] && m.position.z < b[3])).sort((a, b) => uz(a) - uz(b));
+    const L = []; for (const m of aday.slice(0, 45)) { if (acik(m)) L.push(m); if (L.length >= 7) break; }
+    return L;
   },
 
   // ======================================================== yer seçerek inşa
