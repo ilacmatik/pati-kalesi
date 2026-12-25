@@ -667,14 +667,14 @@ export const HEROES = {
     desc: 'Büyüsü bütün askerlere işler: her türün hasarı ve canı artar.' },
   cark: { ad: 'Mühendis Çark', img: 'img/h-cark.jpg', per: .07, up: 'demir', shardOnly: true,
     desc: 'Kuleler ve kapı tuzakları çok daha sert vurur.' },
-  tekboynuz: { ad: 'Korsan Tekboynuz', img: 'img/h-tekboynuz.jpg', per: .08, up: 'demir', shardOnly: true,
+  tekboynuz: { ad: 'Korsan Tekboynuz', kisa: 'Korsan', img: 'img/h-tekboynuz.jpg', per: .08, up: 'demir', shardOnly: true,
     desc: 'Liman seferleri daha kısa sürer ve daha çok ganimet getirir.' },
   pasa: { ad: 'Koca Paşa', img: 'img/h-pasa.jpg', units: ['kalkanli'], per: .07, up: 'peynir', shardOnly: true,
     desc: 'Dev Maine Coon: kalkanlıların canı ve hasarı artar, kale kapısı sağlamlaşır.' },
   // v158: kale seviyesiyle gelen kahramanlar (gelince 10 parçası hediye)
-  ayaz: { ad: 'Kar Prensi Ayaz', img: 'img/h-ayaz.jpg', units: ['sovalye', 'mizrakli', 'akinci'], per: .06, up: 'et', shardOnly: true, castle: 31,
+  ayaz: { ad: 'Kar Prensi', kisa: 'Kar Prensi', img: 'img/h-ayaz.jpg', units: ['sovalye', 'mizrakli', 'akinci'], per: .06, up: 'et', shardOnly: true, castle: 31,
     desc: 'Kuzeyin kar kedisi: Şövalye, Mızraklı ve Akıncıların hasarı ve canı artar.' },
-  sema: { ad: 'Yıldız Kraliçesi Sema', img: 'img/h-sema.jpg', units: ['yildizok', 'buyucu', 'avci'], per: .06, up: 'bal', shardOnly: true, castle: 38,
+  sema: { ad: 'Yıldız Kraliçesi', kisa: 'Yıldız', img: 'img/h-sema.jpg', units: ['yildizok', 'buyucu', 'avci'], per: .06, up: 'bal', shardOnly: true, castle: 38,
     desc: 'Gökyüzünü okur: Yıldız Okçusu, Büyücü ve Avcıların hasarı ve canı artar.' },
 };
 // ---------------- Kapı tuzakları (Kale paneli) ----------------

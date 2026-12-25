@@ -2292,3 +2292,6 @@ body.savasta #ipucu { bottom: calc(env(safe-area-inset-bottom) + 276px) !importa
 .pj-adim { display: none; } .pj-acik { margin: 2px 0 4px; }
 .isci-row .kisiler { display: none; }
 .sheet .birlik .costs + .btn { margin-top: -31px; align-self: flex-end; }
+/* v163: kahraman sayfası tek ekran */
+.khs { padding: 7px 10px; margin: 4px 0; } .khs-ad { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px; } .khs-ad > span:first-child { font-size: 15px; } .khs-sahne { margin: 5px 0; } .khs-sahne > img { max-width: 168px; } .khs-stat { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; margin-top: 5px; } .khs-stat span { min-height: 58px; padding: 4px 2px; } .khs-stat img { width: 24px; height: 24px; }
+.sheet .es-det .es-ust { padding: 6px 9px; margin-bottom: 6px; } .es-det .es-ik { width: 44px; height: 44px; } .es-det .es-ik img { width: 34px; height: 34px; } .es-tab { margin: 5px 0; }
