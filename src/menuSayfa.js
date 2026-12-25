@@ -50,7 +50,7 @@ export const MenuSayfa = {
     const e = this.eco, U = e.w.uu || {}, oran = (k) => { const s = e.uuSeviye(k); return s >= USTALIK.seviye ? -1 : (U[k] || 0) / e.uuHedef(k, s); };
     const ks = Object.keys(RES).filter((k) => (RES[k].fiyat || RES[k].deger) && ((U[k] || 0) > 0 || GOODS.includes(k) || ['odun', 'tas', 'demir'].includes(k))).sort((a, b) => oran(b) - oran(a));
     return ['⭐ Ürün ustalığı', `<p class="desc">Ürettikçe ustalaşırsın. Her seviye o ürünü <b>%5 hızlı</b> ve <b>%2 kaliteli</b> yapar.</p><div class="us-izgara">${ks.map((k) => { const s = e.uuSeviye(k), n = Math.floor(U[k] || 0), son = s >= USTALIK.seviye, hd = son ? n : e.uuHedef(k, s);
-      return `<div><img src="${RES[k].img}" alt=""><b>${RES[k].ad}</b><i style="background:${['#7d6c4c', '#96591f', '#626c78', '#8f6100', '#1f7393', '#8534ae'][s]}">${UST_AD[s]}</i><div class="pbar"><i style="width:${son ? 100 : Math.min(100, n / hd * 100)}%"></i></div><small>${son ? 'Tamamlandı' : `${kisa(n)} / ${kisa(hd)}`}</small></div>`; }).join('')}</div>`];
+      return `<div><img src="${RES[k].img}" alt=""><b>${RES[k].ad}</b><i class="${s ? '' : 'acemi'}" style="background:${['#7d6c4c', '#96591f', '#626c78', '#8f6100', '#1f7393', '#8534ae'][s]}">${UST_AD[s]}</i><div class="pbar"><i style="width:${son ? 100 : Math.min(100, n / hd * 100)}%"></i></div><small>${son ? 'Tamamlandı' : `${kisa(n)} / ${kisa(hd)}`}</small></div>`; }).join('')}</div>`];
   },
   // ---------- kervan (v156: tek ekrana sığar; ürünler küçük kutuda, ince ayar altta tek yerde) ----------
   kvHesap() {

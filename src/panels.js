@@ -303,7 +303,7 @@ export class Panels {
 
   vYenilik() {
     const e = this.eco, L = YENILIK.list;
-    return ['✨ Yenilikler', `<p class="desc">Krallığına yeni şeyler geldi! <b>Git</b>'e dokun, seni oraya götüreyim.</p><div class="yen-liste">${L.map(([ikon, ad, yazi, hedef], i) => `<div class="yen"><span>${ikon}</span><div><b>${ad}</b><small>${yazi}</small></div>${hedef ? `<button class="btn kucuk2" data-act="yen-git" data-arg="${hedef}">Git ›</button>` : '<span></span>'}</div>`).join('')}</div>
+    return ['✨ Yenilikler', `<p class="desc">Krallığına yeni şeyler geldi! <b>Git</b>'e dokun, seni oraya götüreyim.</p><div class="yen-liste">${((sat) => L.slice(0, 6).map(sat).join('') + `<details class="nasil"><summary>Daha eskiler (${L.length - 6})</summary>${L.slice(6).map(sat).join('')}</details>`)(([ikon, ad, yazi, hedef], i) => `<div class="yen"><span>${ikon}</span><div><b>${ad}</b><small>${yazi}</small></div>${hedef ? `<button class="btn kucuk2" data-act="yen-git" data-arg="${hedef}">Git ›</button>` : '<span></span>'}</div>`)}</div>
       <small>Bu listeye her zaman Menü › Yenilikler'den bakabilirsin.</small>`];
   }
   vTgemi() {
@@ -316,10 +316,10 @@ export class Panels {
     return ['⛵ Tüccar gemisi', h + '</div>'];
   }
   vBasarim() {
-    const e = this.eco; let h = `<p class="desc">Hedeflere ulaş, rozet ve ödül kazan. Her başarımın 4 kademesi var: ${BAS_KADEME.map(([a, c]) => `<b style="color:${c}">${a}</b>`).join(' → ')}. Rozetlerin ailenin ziyaret sayfasında görünür.</p><div class="bas-liste">`;
+    const e = this.eco; let h = `<p class="desc">Her başarımın 4 kademesi var: ${BAS_KADEME.map(([a, c]) => `<b style="color:${c}">${a}</b>`).join(' → ')}.</p><div class="bas-liste">`;
     for (const B0 of BASARIM) { const D = e.basarimDurum(B0), sira = Math.min(B0.t.length - 1, D.al + 1), hedef = B0.t[sira], son = D.al >= B0.t.length - 1;
-      h += `<div class="bas ${D.hazir ? 'hazir' : ''}"><span class="bas-ikon" style="border-color:${D.al >= 0 ? BAS_KADEME[D.al][1] : '#d8c9a8'}">${B0.ikon}</span><div><b>${B0.ad}${D.al >= 0 ? ` <i style="background:${BAS_KADEME[D.al][1]}">${BAS_KADEME[D.al][0]}</i>` : ''}</b>
-        <small>${son ? 'Bütün kademeler tamam! 💎' : `${hedef.toLocaleString('tr-TR')} ${B0.yazi}`}</small><div class="pbar"><i style="width:${son ? 100 : Math.min(100, D.v / hedef * 100)}%"></i></div><small>${Math.min(D.v, son ? D.v : hedef).toLocaleString('tr-TR')}${son ? '' : ' / ' + hedef.toLocaleString('tr-TR')}</small></div>
+      h += `<div class="bas ${D.hazir ? 'hazir' : ''}"><span class="bas-ikon" style="border-color:${D.al >= 0 ? BAS_KADEME[D.al][1] : '#d8c9a8'}">${B0.ikon}</span><div><b><u>${B0.ad}</u>${D.al >= 0 ? ` <i style="background:${BAS_KADEME[D.al][1]}">${BAS_KADEME[D.al][0]}</i>` : ''}</b>
+        <small>${son ? 'Bütün kademeler tamam! 💎' : `${hedef.toLocaleString('tr-TR')} ${B0.yazi}`}</small><div class="pbar"><i style="width:${son ? 100 : Math.min(100, D.v / hedef * 100)}%"></i></div></div><small class="bas-n">${kisaS(Math.min(D.v, son ? D.v : hedef))}${son ? '' : '/' + kisaS(hedef)}</small>
         ${D.hazir ? `<button class="btn kucuk2" data-act="bas-al" data-arg="${B0.id}">Al</button>` : '<span></span>'}</div>`; }
     return ['🏅 Başarımlar', h + '</div>'];
   }
@@ -414,24 +414,23 @@ export class Panels {
   }
   vBina(id) {
     const e = this.eco, b = e.byId(id), d = B[b.t], now = Date.now();
-    let h = `<button class="bina-goster" data-act="bina-goster" data-arg="${b.id}" aria-label="Haritada göster">📍</button><div class="bhead"><img src="${d.img}"><div><b>${d.ad}${e.ustaMi(b) ? ' <i class="usta-rozet">⭐ Usta</i>' : (d.prod || d.craft || d.farm) && b.ust ? ` <i class="usta-yol">⭐ ${Math.floor(Math.min(100, b.ust / 108))}%</i>` : ''}</b><small>Seviye ${b.lv}${b.lv < e.maxLv(b.t) ? ` / ${e.maxLv(b.t)}` : ' (en yüksek)'}</small><p class="desc">${d.desc}</p></div></div>`;
+    let h = `<button class="bina-goster" data-act="bina-goster" data-arg="${b.id}" aria-label="Haritada göster">📍</button><div class="bhead bina-bas"><img src="${d.img}"><div><b>Seviye ${b.lv}<small>${b.lv < e.maxLv(b.t) ? ` / ${e.maxLv(b.t)}` : ' (en yüksek)'}</small>${e.ustaMi(b) ? ' <i class="usta-rozet">⭐ Usta</i>' : (d.prod || d.craft || d.farm) && b.ust ? ` <i class="usta-yol">⭐ ${Math.floor(Math.min(100, b.ust / 108))}%</i>` : ''}</b><p class="desc">${d.desc}</p></div></div>`;
     if (b.until) {
       const k = Math.min(1, Math.max(0, (now - (b.start || now)) / Math.max(1, b.until - (b.start || now))));
       if (b.bitti) h += `<div class="sec bitti-kart"><b>🎉 ${b.lv ? `${b.to}. seviye hazır!` : 'İnşaat bitti!'}</b><button class="btn buyuk" data-act="onayla" data-arg="${b.proje ? 'proje:' + b.proje : 'bina:' + b.id}">${b.lv ? '⬆ Seviyeyi al' : '✅ İnşaatı tamamla'}</button></div>`;
       else h += `<div class="sec"><b>${b.lv ? `${b.to}. seviyeye yükseliyor` : 'İnşa ediliyor'}…</b><div class="pbar"><i style="width:${k * 100}%"></i></div><small>${fmtTime((b.until - now) / 1000)} kaldı${b.lv ? ' · bu sırada çalışmaya devam ediyor' : ''}</small>${b.proje ? '' : this.hizlan('bld', b.id)}</div>`;
       if (b.lv < 1) return [d.ad, h];
     }
-    if (b.lv > 0) h += this.tavsiyeHtml(b);
+    const yolK = b.lv > 0 ? this.yolKart(b.t) : ''; if (yolK.includes('yol-sat bos')) h += yolK; // seçim bekliyorsa üstte; yoksa öneriler gibi en altta
     // üretim
     if (d.prod) {
       const every = +e.every(b).toFixed(1), st = e.stock(b), cap = e.bufCap(b);
-      h += `<div class="sec"><div class="row"><img src="${RES[d.prod.res].img}"><span>Her işçi <b>${every} sn</b>'de 1 ${RES[d.prod.res].ad.toLowerCase()}</span></div>${b.t === 'balikci' ? `<div class="row"><img src="${RES.kilcik.img}"><span>${b.w > 0 ? `Saatte <b>${Math.round(e.kilcikHizi(b) * 60).toLocaleString('tr-TR')}</b> kılçık doğrudan depoya gider` : 'İşçi koyarsan balıktan kılçık da çıkar'}</span></div>` : ''}
-        <div class="row"><span>Birikmiş: <b>${st}/${cap}</b></span><button class="btn" data-act="topla" data-arg="${id}" ${st ? '' : 'disabled'}>Topla</button></div>
+      h += `<div class="sec"><div class="row tek-sat"><img src="${RES[d.prod.res].img}"><span>Birikmiş <b>${st}/${cap}</b><small>Her işçi ${every} sn'de 1 ${RES[d.prod.res].ad.toLowerCase()}</small></span><button class="btn" data-act="topla" data-arg="${id}" ${st ? '' : 'disabled'}>Topla</button></div>${b.t === 'balikci' ? `<div class="row"><img src="${RES.kilcik.img}"><span>${b.w > 0 ? `Saatte <b>${Math.round(e.kilcikHizi(b) * 60).toLocaleString('tr-TR')}</b> kılçık doğrudan depoya gider` : 'İşçi koyarsan balıktan kılçık da çıkar'}</span></div>` : ''}
         ${st >= cap ? '<small class="why">Bina dolu, üretim durdu! Topla.</small>' : ''}</div>`;
     }
     if (d.worker) {
       const slots = e.slotsOf(b);
-      h += `<div class="sec"><div class="row"><span><img class="ic isci-yuz" src="${ISCI_YUZ[b.t] ? `img/isci/${ISCI_YUZ[b.t]}.webp` : 'img/i-isci.png'}">İşçi <b>${b.w || 0}/${slots}</b> <small>(ekiplerde ${Math.max(0, e.free)})</small></span>
+      h += `<div class="sec isci-sec"><div class="row"><span><img class="ic isci-yuz" src="${ISCI_YUZ[b.t] ? `img/isci/${ISCI_YUZ[b.t]}.webp` : 'img/i-isci.png'}">İşçi <b>${b.w || 0}/${slots}</b> <small>· ekiplerde ${Math.max(0, e.free)}</small></span>
         <span><button class="btn kucuk" data-act="isci" data-arg="${id}:-1" ${b.w ? '' : 'disabled'}>−</button>
         <button class="btn kucuk" data-act="isci" data-arg="${id}:1" ${(b.w || 0) < slots && e.free > 0 ? '' : 'disabled'}>+</button></span></div>
         ${e.free <= 0 && (b.w || 0) < slots ? '<small class="why">Boşta işçi yok: Kedi Evi kur ya da yükselt.</small>' : ''}</div>`;
@@ -453,7 +452,7 @@ export class Panels {
         if (kl?.kale) return `<div class="tc kilitli"><div class="tc-ust"><span class="tc-res"><img src="${RES[k].img}" alt=""></span><b>${RES[k].ad}<small class="tc-q">🔒 Kilitli</small></b></div><small class="tc-kilit">${e.kilitYazi(k)}</small></div>`;
         const kac = Math.min(bos, ...Object.entries(v.in).map(([a, n]) => Math.floor((e.res[a] || 0) / n))), ok = kac >= 1, cok = Math.min(5, kac), sira = q.filter((x) => x.k === k).length, ist = e.ihtiyac(k), var_ = Math.floor(e.res[k] || 0);
         return `<div class="tc ${ok ? '' : 'yok'}"><div class="tc-ust"><span class="tc-res"><img src="${RES[k].img}" alt=""><i>${kisaS(var_)}</i></span><b>${RES[k].ad}<small class="tc-q">${sira ? `sırada ${sira}` : '&nbsp;'}</small></b></div>
-          <button class="tc-sip ${ist ? (var_ >= ist ? 'tamam' : '') : 'bos'}" ${ist ? 'data-act="ac" data-arg="siparis"' : 'disabled'}>${ist ? `📋 Sipariş ${Math.min(var_, ist)}/${ist}` : 'Sipariş yok'}</button>
+          ${ist ? `<button class="tc-sip ${var_ >= ist ? 'tamam' : ''}" data-act="ac" data-arg="siparis">📋 Sipariş ${Math.min(var_, ist)}/${ist}</button>` : ''}
           <div class="tc-gir">${Object.entries(v.in).map(([a, n]) => { const yok = (e.res[a] || 0) < n; return `<span class="${yok ? 'eksik' : ''}" ${yok ? `data-act="kaynak-git" data-arg="${a}" role="button" aria-label="${RES[a].ad} eksik, üretildiği yere git"` : ''}><img src="${RES[a].img}" alt="">${n}${yok ? ' ›' : ''}</span>`; }).join('')}<span class="tc-sure">⏱ ${fmtTime(CRAFT_K * v.time / wm)}</span></div>
           <div class="tc-btn"><button class="btn kucuk2" data-act="yap" data-arg="${id}:${k}:1" ${ok ? '' : 'disabled'}>+1</button><button class="btn kucuk2 ikincil" data-act="yap" data-arg="${id}:${k}:${Math.max(2, cok)}" ${kac >= 2 ? '' : 'disabled'}>+${Math.max(2, cok)}</button></div></div>`;
       }).join('');
@@ -464,11 +463,10 @@ export class Panels {
       h += `<div class="sec uretim2">
         <div class="u2-sira"><div class="u2-sira-bas"><b>⏳ Sıra ${q.length}/${max}</b><small>${b.w > 0 ? `${b.w} usta çalışıyor` : '⚠ İşçi yok'}</small></div>
           <div class="u2-cubuk">${parca}</div>
-          ${ilk ? `<div class="u2-simdi"><span><img src="${RES[ilk.k].img}" alt=""><b>${RES[ilk.k].ad}</b> pişiyor</span><em>${fmtTime((ilk.until - now) / 1000)}</em></div>` : '<div class="u2-simdi bos"><span>Sıra boş: aşağıdan bir tarif seç</span></div>'}
-          <div class="u2-sirada"><small>Sırada:</small>${Object.keys(say).length ? Object.entries(say).map(([k, n]) => `<em><img src="${RES[k].img}" alt="">×${n}</em>`).join('') : '<small>başka iş yok</small>'}</div></div>
+          ${ilk ? `<div class="u2-simdi"><span><img src="${RES[ilk.k].img}" alt=""><b>${RES[ilk.k].ad}</b><em>${fmtTime((ilk.until - now) / 1000)}</em></span><span class="u2-sirada">${Object.keys(say).length ? `<small>Sırada</small>${Object.entries(say).map(([k, n]) => `<i><img src="${RES[k].img}" alt="">×${n}</i>`).join('')}` : ''}</span></div>` : '<div class="u2-simdi bos"><span>Sıra boş: aşağıdan bir tarif seç</span></div>'}</div>
         <div class="hazir-serit ${e.stock(b) ? '' : 'bos'}"><span>${e.stock(b) ? `✅ Hazır: ${Object.entries(b.bag || {}).filter(([, v]) => Math.floor(v) > 0).map(([k, v]) => `<em><img src="${RES[k].img}">${Math.floor(v)}</em>`).join('')}` : 'Hazır ürün burada birikir'}</span><button class="btn kucuk2" data-act="topla" data-arg="${id}" ${e.stock(b) ? '' : 'disabled'}>Topla</button></div>
-        <div class="u2-elde"><small>Elindeki malzeme</small><div>${girdi.map((a) => `<em class="${(e.res[a] || 0) < 1 ? 'sifir' : ''}"><img src="${RES[a].img}" alt="">${kisaS(Math.floor(e.res[a] || 0))}</em>`).join('')}</div></div>
-        <div class="tc-izgara">${tarif}</div></div>`;
+        ${girdi.length > 5 ? `<details class="u2-elde"><summary>Elindeki malzeme (${girdi.length})</summary>` : '<div class="u2-elde yan"><small>Elinde</small>'}<div>${girdi.map((a) => `<em class="${(e.res[a] || 0) < 1 ? 'sifir' : ''}"><img src="${RES[a].img}" alt="">${kisaS(Math.floor(e.res[a] || 0))}</em>`).join('')}</div>${girdi.length > 5 ? '</details>' : '</div>'}
+        <div class="tc-izgara ${tarif.split('class="tc ').length < 3 ? 'tek' : ''}">${tarif}</div></div>`;
     }
     // v134: Büyük Çarşı sekmeleri
     if (d.market && b.lv > 0) { const T = this.pzTab || 'dukkan';
@@ -528,7 +526,6 @@ export class Panels {
           <div class="row"><span>Kazanç: <b>${L?.value || 0}</b> konserve</span><button class="btn" data-act="gonder" ${L?.value ? '' : 'disabled'}>🐴 Gönder</button></div>`}</div>`;
     }
     if (b.t === 'kuyumcu' && b.lv > 0) h += this.nisanKart();
-    if (b.lv > 0) h += this.yolKart(b.t);
     if (b.t === 'iksir' && b.lv > 0) {
       h += `<div class="sec"><b>🧪 Kazan</b>${b.brew ? `<div class="row"><img class="ikon32" src="${POTIONS[b.brew.id].img}"><span>${POTIONS[b.brew.id].ad} demleniyor: <b>${fmtTime((b.brew.until - now) / 1000)}</b></span></div>` : '<small>Bir iksir seç, kazana koy. İksirler çantana gelir; istediğin an iç.</small>'}
         <div class="iksirler">${Object.entries(POTIONS).map(([id, P]) => { const it = e.potionItem[id], n = e.item(it), on = e.buff(id, now);
@@ -582,14 +579,16 @@ export class Panels {
         ['🌾 Tarla, bahçe ve hayvan', ['havuc', 'marul', 'bugday', 'misir', 'cilek', 'uzum', 'elma', 'cay', 'sut', 'yumurta', 'bal', 'et', 'balik']],
         ['🍞 İşlenmiş ürünler', GOODS.filter((k) => !['havuc', 'marul', 'bugday', 'misir', 'cilek', 'uzum', 'elma', 'cay', 'sut', 'yumurta', 'bal', 'et', 'balik', 'kalas', 'tugla', 'celik', 'cam', 'mucevher', 'cini'].includes(k))]];
       const gor = (k) => RES[k] && ((e.res[k] || 0) > 0 || ['odun', 'tas', 'demir', 'kilcik'].includes(k) || (GOODS.includes(k) && e.goodsKnown().includes(k)) || (k === 'kristal' && e.w.castle >= 11) || (k === 'yildiz' && e.w.castle >= 25));
-      h += `<div class="sec"><b>Depoda</b><div class="dk-acik">Her üründe <b>eldeki / en fazla</b> yazar. Örnek: <b>916/1000</b> → 1000 olunca o ürün artık toplanmaz, tarla ve atölye durur. Kırmızı = dolu, sat ya da harca.</div>${DK.map(([ad, L]) => { const g = [...new Set(L)].filter(gor); if (!g.length) return '';
+      const [ds, dt] = this.icSek('depo', [['0', '🪵 Ham'], ['1', '🌾 Tarla'], ['2', '🍞 Ürün'], ['df', '📒 Defter'], ['bl', '📖 Bilgi']]); h += dt;
+      if (ds <= '2') h += `<div class="sec">${[DK[+ds]].map(([ad, L]) => { const g = [...new Set(L)].filter(gor); if (!g.length) return '';
         return `<div class="dk-bas">${ad}</div><div class="dk-liste">${g.map((k) => { const v = Math.floor(e.res[k] || 0), c = e.capOf(k), o = Math.min(1, v / Math.max(1, c));
-          return `<div class="dk ${o >= 1 ? 'dolu' : ''}" data-act="kaynak" data-arg="${k}"><img src="${RES[k].img}"><span>${RES[k].ad}</span><b>${kisaS(v)}<em>/${kisaS(c)}</em></b><i style="--o:${(o * 100).toFixed(0)}%"></i></div>`; }).join('')}</div>`; }).join('')}
+          return `<div class="dk ${o >= 1 ? 'dolu' : ''}" data-act="kaynak" data-arg="${k}"><img src="${RES[k].img}"><span>${RES[k].ad}</span><b>${kisaS(v)}<em>/${kisaS(c)}</em></b><i style="--o:${(o * 100).toFixed(0)}%"></i></div>`; }).join('')}</div>`; }).join('')}<small>Kırmızı = dolu: sat ya da harca. Dokun, nerede üretildiğini gör.</small></div>`;
+      if (ds === 'bl') h += `<div class="sec"><div class="dk-acik">Her üründe <b>eldeki / en fazla</b> yazar. Örnek: <b>916/1000</b> → 1000 olunca o ürün artık toplanmaz, tarla ve atölye durur.</div>
         <small>Bir ürüne dokun: ne işe yaradığını ve nerede üretildiğini söyler. 🔒 Her ürünün %${Math.round(Math.min(.6, .3 + e.depoLv * .01) * 100)}'i kasada korunur; hırsızlar sadece fazlasını çalabilir.</small>
         <small>Kral sırtında en çok <b>${e.carry}</b> kılçık taşır. Depoyu yükseltince ikisi de artar.</small></div>
-        ${Object.keys(e.w.emanet || {}).length ? `<div class="sec"><b>🎁 Emanet</b><small>Depoya sığmayan hediye ve ödüller. Yer açılınca kendiliğinden depoya girer.</small><div class="costs">${Object.entries(e.w.emanet).map(([k, n]) => `<span class="cost"><img src="${RES[k].img}">${kisaS(n)}</span>`).join('')}</div></div>` : ''}
-        ${this.defterHtml()}
-        <details class="nasil"><summary>📖 Ürünler ne işe yarar?</summary><div class="sec"><div class="takas">${['odun', 'tas', 'demir', ...GOODS, 'kristal'].map((k) => { const f = RES[k].from, fb = f && e.done(f)[0]; return `<div class="tk"><img src="${RES[k].img}"><span><b>${RES[k].ad}</b><small>${RES[k].use}</small></span>${f ? (fb ? `<button class="btn kucuk2 ikincil" data-act="git-bina" data-arg="${fb.id}">${B[f].ad}</button>` : `<button class="btn kucuk2 ikincil" data-act="ac-menu" data-arg="insa:${f}">Kur</button>`) : ''}</div>`; }).join('')}</div></div></details>
+`; if (Object.keys(e.w.emanet || {}).length && ds !== 'df') h += `<div class="sec"><b>🎁 Emanet</b><small>Depoya sığmayan hediye ve ödüller. Yer açılınca kendiliğinden depoya girer.</small><div class="costs">${Object.entries(e.w.emanet).map(([k, n]) => `<span class="cost"><img src="${RES[k].img}">${kisaS(n)}</span>`).join('')}</div></div>`;
+      if (ds === 'df') h += this.defterHtml();
+      if (ds === 'bl') h += `<details class="nasil"><summary>📖 Ürünler ne işe yarar?</summary><div class="sec"><div class="takas">${['odun', 'tas', 'demir', ...GOODS, 'kristal'].map((k) => { const f = RES[k].from, fb = f && e.done(f)[0]; return `<div class="tk"><img src="${RES[k].img}"><span><b>${RES[k].ad}</b><small>${RES[k].use}</small></span>${f ? (fb ? `<button class="btn kucuk2 ikincil" data-act="git-bina" data-arg="${fb.id}">${B[f].ad}</button>` : `<button class="btn kucuk2 ikincil" data-act="ac-menu" data-arg="insa:${f}">Kur</button>`) : ''}</div>`; }).join('')}</div></div></details>
         <div class="sec"><b>Hızlandırma kartları</b><div class="row">${Object.entries(SPEEDUP).map(([k, v]) => `<span class="cost"><img src="img/i-hizlan.png">${v.ad} ×${e.item(k)}</span>`).join('')}</div>
         <small>Haftalık sandıktan, seferlerden ve gezgin tüccardan çıkar. İnşaat, araştırma ve eğitimde kullanılır.</small></div>`;
     }
@@ -601,15 +600,18 @@ export class Panels {
     if (b.t === 'zindan') h += this.vZindan();
     if (b.t === 'revir') { const wn = e.armyCount(e.wounded); h += `<div class="sec"><b>Yaralılar: ${wn}/${e.revirCap}</b><div class="row">${Object.entries(e.wounded).filter(([, n]) => n).map(([k, n]) => `<span class="cost"><img src="${UNITS[k].img}">${n}</span>`).join('') || '<small>Revir boş.</small>'}</div><small>Her ${Math.max(1.5, 8 / b.lv).toFixed(1).replace('.0', '')} sn'de 1 yaralı iyileşip orduya döner, 1 balık yer (balık yoksa yavaş). Revir doluysa yaralananların yarısı kaçıp kurtulur, yarısı kaybolur. Ordun yaralıyken düşman daha geç gelir.</small></div>`; }
     if (b.t === 'kule') h += `<div class="sec"><span>Kuleler kale seviyesiyle sınırlı: <b>${e.list('kule').length}/${e.maxKule}</b></span></div>`;
+    if (b.lv > 0) h += this.tavsiyeHtml(b) + (yolK.includes('yol-sat bos') ? '' : yolK);
     // yükselt
     if (!b.until && b.lv < e.maxLv(b.t)) {
       const L = LV.info(b.t, b.lv + 1), ok = e.canUpgrade(b);
-      h += `<div class="sec up"><b>Seviye ${b.lv + 1}'e yükselt</b><div class="costs">${this.cost(L.cost)}<span class="cost"><img src="img/r-saat.png">${fmtTime(L.time)}</span></div>
+      h += `<div class="sec up alt-sabit"><div class="costs">${this.cost(L.cost)}<span class="cost"><img src="img/r-saat.png">${fmtTime(L.time)}</span></div>
         ${this.upNote(b)}
-        ${ok.ok ? `<button class="btn buyuk" data-act="yukselt" data-arg="${id}">Yükselt</button>` : `<small class="why">${ok.why}</small>`}</div>`;
+        ${ok.ok ? `<button class="btn buyuk" data-act="yukselt" data-arg="${id}">${b.lv + 1}. seviyeye yükselt</button>` : `<small class="why">${b.lv + 1}. seviye: ${ok.why}</small>`}</div>`;
     }
     return [d.ad, h];
   }
+  // v162: uzun sayfalar küçük sekmelere bölünür: [seçili, html]
+  icSek(id, L) { const S = (this._ic ??= {}), sec = L.some(([k]) => k === S[id]) ? S[id] : L[0][0]; return [sec, `<div class="sekme ic-sek">${L.map(([k, t]) => `<button class="${sec === k ? 'secili' : ''}" data-act="ic-sek" data-arg="${id}:${k}">${t}</button>`).join('')}</div>`]; }
   // v143: "şimdi ne yapmalı" kartı ve açık etkinlik ipucu
   tavsiyeHtml(b) {
     const e = this.eco, E = e.etkinlikIpucu(b), T = e.tavsiye(b);
@@ -655,8 +657,10 @@ export class Panels {
     const e = this.eco, now = Date.now(), q = b.tq || [];
     let h = `<div class="ordu-serit"><span>⚔ Ordu</span><div class="pbar"><i style="width:${Math.min(100, e.armyCount() / e.armyCap * 100)}%"></i></div><b>${e.armyCount() > e.armyCap ? `${e.armyCount()}/${e.armyCap} ⚠` : `${e.armyCount()}/${e.armyCap}`}</b>${e.trainingCount() ? `<small>+${e.trainingCount()} eğitimde</small>` : ''}</div>`;
     const oto = e.w.otoTakviye !== false;
-    h += `<div class="oto-tk ${oto ? 'acik' : ''}"><div><b>🔁 Otomatik takviye: ${oto ? 'AÇIK' : 'KAPALI'}</b><small>Savaşta düşen askerler bu binada kendiliğinden yeniden eğitilir (kaynak harcar). Ordun hiç bitmez, en yüksek sayına geri döner.</small></div><button class="btn kucuk2 ${oto ? 'ikincil' : ''}" data-act="oto-tk">${oto ? 'Kapat' : 'Aç'}</button></div>`;
-    for (const k of B[b.t].army) {
+    h += `<div class="oto-tk ${oto ? 'acik' : ''}"><div><b>🔁 Otomatik takviye: ${oto ? 'AÇIK' : 'KAPALI'}</b><small>Düşen askerler kendiliğinden yeniden eğitilir (kaynak harcar).</small></div><button class="btn kucuk2 ${oto ? 'ikincil' : ''}" data-act="oto-tk">${oto ? 'Kapat' : 'Aç'}</button></div>`;
+    const AR = B[b.t].army, ask = AR.includes(this._ask) ? this._ask : AR[0];
+    if (AR.length > 1) h += `<div class="as-sec">${AR.map((k) => `<button class="${k === ask ? 'secili' : ''} ${(UNITS[k].castle || 1) > e.w.castle ? 'kilitli' : ''}" data-act="as-sec" data-arg="${k}"><img src="${UNITS[k].img}" alt=""><small>${UNITS[k].ad.replace(' Kedi', '')}</small><b>${(UNITS[k].castle || 1) > e.w.castle ? `🔒 ${UNITS[k].castle}` : e.army[k] || 0}</b></button>`).join('')}</div>`;
+    for (const k of [ask]) {
       const U = UNITS[k], st = e.unitStats(k);
       const rk = e.rank(k), R = RANKS[rk - 1], cr = e.canRank(k);
       h += `<div class="asker-kart"><div class="ak-bas"><img class="rutbe" src="${R.img}" alt=""><b>${R.ad} ${U.ad}</b><span class="ak-elde">Elde <b>${e.army[k]}</b>${e.hedef[k] > e.army[k] ? `<small> / hedef ${e.hedef[k]}</small>` : ''}</span></div>
@@ -895,7 +899,7 @@ export class Panels {
       <div class="costs">${this.cost(r.cost)}<span class="cost"><img src="img/r-saat.png">${fmtTime(r.time)}</span></div>
       ${ok.ok ? '<button class="btn buyuk" data-act="cag">Kaleyi büyüt</button>' : `<small class="why">${ok.why}</small>`}
       <small>Büyüyünce: daha geniş alan, ${r.next.maxKule} kule, yeni binalar, daha güçlü kapı.</small></div>`;
-    return ['Kale', h + this.siradaKart() + this.vTuzak()];
+    const [ks, kt] = this.icSek('kale', [['up', '🏰 Büyüt'], ['on', '🔮 Önünde ne var'], ['tz', '🪤 Tuzaklar']]); return ['Kale', kt + (ks === 'up' ? h : ks === 'on' ? this.siradaKart() : this.vTuzak())];
   }
 
   // ---------------- hızlandırma düğmeleri
@@ -907,14 +911,16 @@ export class Panels {
   // ---------------- kahramanlar
   vSalon() {
     const e = this.eco;
-    let h = `<div class="sec"><b>Kahramanlar</b><small>Kahraman seviyesi en çok ${e.heroCap} olabilir (salon seviyesi × 5).</small></div>`;
-    for (const [id, H] of Object.entries(HEROES)) {
+    let h = `<small>Kahraman seviyesi en çok ${e.heroCap} olabilir (salon seviyesi × 5).</small>`, yok = '', yn = 0;
+    for (const [id, H] of Object.entries(HEROES)) { const l0 = h.length;
       const l = e.heroLv(id), c = e.canHero(id), b = Math.round(e.hero(id) * 100), nb = Math.round((l + 1) * H.per * 100);
       h += `<div class="sec birlik"><img src="${H.img}" alt=""><div><b>${H.ad}</b> <small>${l ? `Seviye ${l} · şu an +%${b}` : 'Henüz katılmadı'}</small>
         <small>${H.desc} Sonraki seviye: +%${nb}</small>
         <div class="costs">${this.cost(e.heroCost(id))}</div>
         ${c.ok ? `<button class="btn kucuk2" data-act="kahraman" data-arg="${id}">${l ? 'Yükselt' : 'Katıl'}</button>` : `<small class="why">${c.why}</small>`}</div></div>`;
+      if (!l && !c.ok) { yok += h.slice(l0); h = h.slice(0, l0); yn++; }
     }
+    if (yn) h += `<details class="nasil"><summary>🔒 Henüz katılmayanlar (${yn})</summary>${yok}</details>`;
     return h;
   }
   // ---------------- günlük giriş takvimi
@@ -1043,9 +1049,10 @@ export class Panels {
     const kart = (id) => { const i = this.karakterInfo(id), st = id === 'kral' ? 5 : e.star(id), [ik] = this.rolAd(id), t = e.tier(Math.floor(e.gearSum(id) / 4)), ihtiyac = e.starNeed(id) || 10;
       return `<button class="khk ${id === 'kral' || HEROES[id]?.shardOnly ? 'efsane' : 'nadir'} ${i.ok ? '' : 'kilitli'}" data-act="karakter" data-arg="${id}" style="--t:${t.c}" aria-label="${i.ad}"><span class="khk-r">${ik}</span>${id === kmt ? '<span class="khk-k">⚔ Komutan</span>' : id !== 'kral' && e.inTeam(id) ? `<span class="khk-k t">${CITY_HEROES.includes(id) ? '🏛 Vali' : '✓ Takım'}</span>` : ''}${e.charUp(id) ? '<span class="khk-u">▲</span>' : ''}
         <img src="${i.img}" alt=""><span class="khk-a"><b>${i.ad.split(' ').pop()}</b>${i.ok ? `<span class="khk-s"><em>Sv ${i.lv}</em>${id === 'kral' ? '<em>Kral</em>' : `<em>⚔ ${kisaS(this.guc(id))}</em>`}</span>` : `<span class="khk-p"><i style="width:${Math.min(100, e.shards(id) / ihtiyac * 100)}%"></i><em>${e.heroAcik(id) ? `${e.shards(id)}/${ihtiyac}` : `🔒 ${HEROES[id].castle}. kale`}</em></span>`}<span class="yildiz ${id !== 'kral' && e.efs(id) ? 'efs' : ''}">${'★'.repeat(st)}<s>${'★'.repeat(5 - st)}</s>${id !== 'kral' && e.efs(id) ? `<b>${e.efs(id)}</b>` : ''}</span></span></button>`; };
-    let h = `<div class="kh-toplam"><span>⚔ Toplam kahraman gücü<small>Aile sıralamasında da bu sayı görünür</small></span><b>${toplam.toLocaleString('tr-TR')}</b></div>` + this.vTakim() + `<div class="kh-bas"><b>Kahramanların</b><small>${var_.length} / ${tum.length}</small></div><div class="khk-izgara">${['kral', ...var_].map(kart).join('')}</div>`;
-    if (yok.length) h += `<div class="kh-bas"><b>Henüz katılmayanlar</b><small>Parça topla, katılsın</small></div><div class="khk-izgara">${yok.map(kart).join('')}</div>`;
-    h += this.vSandik() + this.vParcaTakas() + `<div class="sec sofra-sec"><img src="img/r-sofra.png" alt=""><div><b>🍽 Kral Sofrası</b><small>${e.sofraAktif() ? `Kahramanlar ziyafette: <b>${fmtTime((e.w.sofraUntil - Date.now()) / 1000)}</b> boyunca %20 güçlü` : `İkram et: kahramanlar 1 saat %20 güçlü · elinde ${Math.floor(e.res.sofra || 0)}`}</small></div><button class="btn kucuk2" data-act="sofra" ${(e.res.sofra || 0) >= 1 ? '' : 'disabled'}>İkram et</button></div>`;
+    let h = `<div class="kh-toplam"><span>⚔ Toplam kahraman gücü<small>Aile sıralamasında da bu sayı görünür</small></span><b>${toplam.toLocaleString('tr-TR')}</b></div>`; const [ks, kt] = this.icSek('kahraman', [['takim', '⚔ Takımım'], ['yok', `🔒 Katılacaklar${yok.length ? ` ${yok.length}` : ''}`], ['sandik', '🗝 Sandık']]);
+    h = kt + h; if (ks === 'takim') h += this.vTakim() + `<div class="kh-bas"><b>Kahramanların</b><small>${var_.length} / ${tum.length}</small></div><div class="khk-izgara">${['kral', ...var_].map(kart).join('')}</div>`;
+    if (ks === 'yok') h += yok.length ? '' : '<div class="sec"><b>🎉 Bütün kahramanlar katıldı</b></div>'; if (ks === 'yok' && yok.length) h += `<div class="kh-bas"><b>Henüz katılmayanlar</b><small>Parça topla, katılsın</small></div><div class="khk-izgara">${yok.map(kart).join('')}</div>`;
+    if (ks === 'sandik') h += this.vSandik() + this.vParcaTakas(); if (ks === 'takim') h += `<div class="sec sofra-sec"><img src="img/r-sofra.png" alt=""><div><b>🍽 Kral Sofrası</b><small>${e.sofraAktif() ? `Kahramanlar ziyafette: <b>${fmtTime((e.w.sofraUntil - Date.now()) / 1000)}</b> boyunca %20 güçlü` : `İkram et: kahramanlar 1 saat %20 güçlü · elinde ${Math.floor(e.res.sofra || 0)}`}</small></div><button class="btn kucuk2" data-act="sofra" ${(e.res.sofra || 0) >= 1 ? '' : 'disabled'}>İkram et</button></div>`;
     return ['Kahramanlar', h];
   }
   // v143: kahraman sayfası: ortada kahraman, dört yanında aksesuar yuvaları, altında güç, kılıç ve kalkan
@@ -1341,14 +1348,14 @@ export class Panels {
   // ---------------- Yeni Krallık (prestij)
   vKrallik() {
     const e = this.eco, P = e.prestige, c = e.canPrestige(), gain = e.prestigeGain();
-    let h = `<img class="yakinda genis" src="img/sahne-krallik.jpg" alt=""><div class="altin-pati"><img src="img/i-altinpati.png" alt=""><b>${P.pts}</b><span>Altın Pati</span><small>${P.n ? `${P.n + 1}. hükümdarlık` : 'İlk hükümdarlık'} · ${DIYAR[e.diyar].ikon} ${DIYAR[e.diyar].ad}</small></div>
-      <p class="desc">Krallığını bir kedi prensine devret, Altın Pati kazan. Altın Pati ile alınan bonuslar <b>bütün yeni krallıklarında kalıcıdır</b>; ikinci krallık çok daha hızlı büyür.</p>
-      <div class="sec"><b>Devredince</b><small>✅ Kalır: kahramanlar, parçalar, aksesuarlar, rütbeler, eşyalar, Kule rekoru, canavar avı, Büyük Eserler, nişanlar, Altın Pati bonusları<br>🔄 Sıfırlanır: binalar, kaynaklar, ordu, kale, araştırmalar, bölgeler</small>
+    const [ks, kt] = this.icSek('krallik', [['devir', '👑 Yeni krallık'], ['bonus', '🐾 Kalıcı bonuslar']]);
+    let h = `${kt}<div class="altin-pati"><img src="img/i-altinpati.png" alt=""><b>${P.pts}</b><span>Altın Pati</span><small>${P.n ? `${P.n + 1}. hükümdarlık` : 'İlk hükümdarlık'} · ${DIYAR[e.diyar].ikon} ${DIYAR[e.diyar].ad}</small></div>`; if (ks === 'devir') h += `<p class="desc">Krallığını bir kedi prensine devret, Altın Pati kazan. Altın Pati ile alınan bonuslar <b>bütün yeni krallıklarında kalıcıdır</b>; ikinci krallık çok daha hızlı büyür.</p>
+      <div class="sec"><b>Devredince</b><details class="nasil"><summary>Ne kalır, ne sıfırlanır?</summary><small>✅ Kalır: kahramanlar, parçalar, aksesuarlar, rütbeler, eşyalar, Kule rekoru, canavar avı, Büyük Eserler, nişanlar, Altın Pati bonusları<br>🔄 Sıfırlanır: binalar, kaynaklar, ordu, kale, araştırmalar, bölgeler</small></details>
       <div class="row"><span>Şimdi devredersen</span><b class="iyi">+${gain} Altın Pati</b></div>
       <small>Kale çağı, krallık seviyesi ve Kule rekoru arttıkça daha çok kazanırsın.</small>
       ${this.diyarKart()}
-      <button class="btn buyuk ${c.ok ? '' : 'ikincil'}" data-act="krallik-devret" ${c.ok ? '' : 'disabled'}>👑 ${c.ok ? `Devret ve başla: ${DIYAR[this.diyarSec || 'ova'].ad}` : c.why}</button></div>
-      <div class="sec"><b>Kalıcı bonuslar</b><div class="perkler">`;
+      <button class="btn buyuk ${c.ok ? '' : 'ikincil'}" data-act="krallik-devret" ${c.ok ? '' : 'disabled'}>👑 ${c.ok ? `Devret ve başla: ${DIYAR[this.diyarSec || 'ova'].ad}` : c.why}</button></div>`;
+    if (ks === 'devir') return ['Yeni Krallık', h]; h += `<div class="sec"><div class="perkler">`;
     for (const [id, Pk] of Object.entries(PRESTIGE.perks)) {
       const lv = e.perkLv(id), cost = PRESTIGE.cost(lv), max = lv >= Pk.max;
       h += `<div class="perk"><span class="ico">${Pk.ico}</span><span><b>${Pk.ad} <small>${lv}/${Pk.max}</small></b><small>${Pk.desc}</small></span><button class="btn kucuk2" data-act="perk" data-arg="${id}" ${max || P.pts < cost ? 'disabled' : ''}>${max ? 'Tam' : `${cost} 🐾`}</button></div>`;
@@ -1587,6 +1594,8 @@ export class Panels {
     else if (a === 'pz-alt') { this.pzAlt = arg; }
     else if (a === 'tk-kat') { this.tkKat = arg; this.tkSira = null; }
     else if (a === 'yk-kat') { this.ykKat = arg; }
+    else if (a === 'as-sec') { this._ask = arg; this.sfx.play('pop'); }
+    else if (a === 'ic-sek') { const [i, k] = arg.split(':'); (this._ic ??= {})[i] = k; this.body.scrollTop = 0; this.sfx.play('pop'); }
     else if (a === 'pz-tab') { this.pzTab = arg; this.rafSec = null; }
     else if (a === 'raf-sec') { this.rafSec = this.rafSec === +arg ? null : +arg; }
     else if (a === 'raf-kat') { this.rafKat = arg; }
