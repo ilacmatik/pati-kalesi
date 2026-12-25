@@ -827,7 +827,7 @@ export class Game {
     }
     if (this.mice.length) {
       let m = null, md = 1e9; for (const o of this.mice) { const d = Math.hypot(o.pos.x - K.pos.x, o.pos.z - K.pos.z); if (d < md) { md = d; m = o; } }
-      if (this.kills === 0 || md > 7) return { p: m.pos, hint: this.kills === 0 ? 'Krala dokun, farelerin yanına yolla: kendisi vurur!' : null };
+      if (this.kills === 0 || md > 7) return { p: m.pos, hint: this.kills === 0 ? 'Krala dokun, farelere yolla!' : null };
     }
     return null;
   }

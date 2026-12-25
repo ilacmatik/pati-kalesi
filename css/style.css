@@ -2240,3 +2240,4 @@ body:has(#komut:not(.hidden):not(.kucuk)) .savas-gir, .kmt-var .savas-gir { disp
 .yetenek { gap: 16px !important; }
 .toast { background: rgba(40,22,10,.97); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .savasta .ipucu { bottom: calc(env(safe-area-inset-bottom) + 272px); max-width: 92vw; font-size: 13px; }
+body.savasta #ipucu { bottom: calc(env(safe-area-inset-bottom) + 276px) !important; white-space: normal; width: max-content; max-width: 80vw; }
