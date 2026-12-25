@@ -1,7 +1,7 @@
 // Pati Kalesi — oyun döngüsü
 import { Efekt } from './efekt.js?v=160';
 import * as THREE from 'three';
-import { PARLAK, ORTA, APPLE, SonIslem, ortam, suZaman, suKarart } from './grafik.js?v=160';
+import { PARLAK, ORTA, APPLE, SonIslem, ortam, suZaman, suKarart, cubuk, yaz } from './grafik.js?v=160';
 import * as M from './models.js?v=160';
 import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=160';
 import { Particles, Slashes, Rings, Floaters } from './fx.js?v=160';
@@ -228,7 +228,7 @@ export class Game {
     const K = this.king; let el = this._kbar;
     if (!el) { el = this._kbar = document.createElement('div'); el.className = 'hpbar kral'; el.innerHTML = '<i></i>'; this.layer.appendChild(el); }
     const show = K.hp < K.hpMax - 1 || K.down > 0; el.style.display = show ? '' : 'none'; if (!show) return;
-    const p = this.project(V(K.pos.x, 2.3, K.pos.z)); el.style.transform = `translate3d(${p.x}px,${p.y}px,0)`; el.firstChild.style.width = Math.max(0, K.hp / K.hpMax * 100) + '%'; el.classList.toggle('bayildi', K.down > 0);
+    const p = this.project(V(K.pos.x, 2.3, K.pos.z)); el.style.transform = `translate3d(${p.x}px,${p.y}px,0)`; cubuk(el.firstChild, K.hp / K.hpMax); el.classList.toggle('bayildi', K.down > 0);
   }
   updateKing(dt) {
     if (!dt) return;
@@ -905,7 +905,7 @@ export class Game {
       if (m.hp < m.maxHp && !m.boss && this.time - (m.hpT || 0) < 3) {
         if (!m.hpEl) { m.hpEl = document.createElement('div'); m.hpEl.className = 'hpbar low mini'; m.hpEl.innerHTML = '<i></i>'; this.layer.appendChild(m.hpEl); }
         const s = this.project(V(m.pos.x, 1.35, m.pos.z));
-        m.hpEl.style.transform = `translate3d(${s.x}px,${s.y}px,0)`; m.hpEl.firstChild.style.width = Math.max(0, m.hp / m.maxHp * 100) + '%';
+        m.hpEl.style.transform = `translate3d(${s.x}px,${s.y}px,0)`; cubuk(m.hpEl.firstChild, m.hp / m.maxHp);
       }
     }
     if (this.bossM) $('boss-bar').style.width = Math.max(0, this.bossM.hp / this.bossM.maxHp * 100) + '%';
@@ -917,7 +917,7 @@ export class Game {
       const savas = this.raid && (this.raid.state === 'raid' || this.raid.warned), vis = !!this.paths[g.side] && !g.cats && (savas || this.time - (g.hitT ?? -99) < 4);
       el.style.display = vis ? '' : 'none'; if (!vis) continue;
       const s = this.project(V(g.cx, [1.9, 2.5, 3.0][Math.min(2, this.world.level)], g.cz));
-      el.style.transform = `translate3d(${s.x}px,${s.y}px,0)`; el.firstChild.style.width = f * 100 + '%';
+      el.style.transform = `translate3d(${s.x}px,${s.y}px,0)`; cubuk(el.firstChild, f);
       el.classList.toggle('low', f < .35); el.classList.toggle('hit', this.time - (g.hitT ?? -9) < .25);
     }
     const head = this.kittens.find((k) => k.state === 'queue' && k.slot === 0 && Math.hypot(k.pos.x - QUEUE[0].x, k.pos.z - QUEUE[0].z) < .3);
@@ -935,16 +935,16 @@ export class Game {
     const kv = kisa(this.konserve);
     if (k.textContent !== kv) { k.textContent = kv; if (bumpCoin) { const el = k.parentElement; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } }
     // v103: büyük sayı ambardaki kılçık; küçük yazı sırttaki yük
-    const ks = kisa(Math.floor(e?.res.kilcik || 0)); if (c.textContent !== ks) c.textContent = ks; $('kilcik-max').textContent = this.stack.length ? ` +${this.stack.length}/${this.carry}` : ` 0/${this.carry}`;
+    const ks = kisa(Math.floor(e?.res.kilcik || 0)); if (c.textContent !== ks) c.textContent = ks; yaz($('kilcik-max'), this.stack.length ? ` +${this.stack.length}/${this.carry}` : ` 0/${this.carry}`);
     c.parentElement.classList.toggle('full', this.stack.length >= this.carry);
     if (!e) return;
     for (const r of ['demir', 'kristal']) { const on = (e.res[r] || 0) > 0; $('c-' + r).classList.toggle('hidden', !on); if (on) { const t = kisa(Math.floor(e.res[r])); if ($('r-' + r).textContent !== t) $('r-' + r).textContent = t; } }
     for (const r of ['odun', 'tas']) { const el = $('r-' + r), v = Math.floor(e.res[r]), t = kisa(v); if (el.textContent !== t) el.textContent = t; el.parentElement.classList.toggle('full', v >= e.capOf(r)); }
-    $('lvl').textContent = e.w.lvl; $('xp-bar').style.width = Math.min(100, e.w.xp / (50 + e.w.lvl * 40) * 100) + '%';
-    $('pop').textContent = e.pop;
+    yaz($('lvl'), e.w.lvl); $('xp-bar').style.width = Math.min(100, e.w.xp / (50 + e.w.lvl * 40) * 100) + '%';
+    yaz($('pop'), e.pop);
     const gv = kisa(e.towerMyPower(true)); if ($('guc').textContent !== gv) $('guc').textContent = gv;
     this.questHud();
-    const dn = e.dailyClaimable(Date.now()), de = $('gunluk-n'); de.textContent = dn; de.classList.toggle('hidden', !dn);
+    const dn = e.dailyClaimable(Date.now()), de = $('gunluk-n'); yaz(de, dn); de.classList.toggle('hidden', !dn);
     // sipariş panosu, çark, sıradaki hedef
     const sb = $('btn-siparis'), so = e.ordersOpen(); if (sb.classList.contains('hidden') === so) sb.classList.toggle('hidden', !so);
     const sn = so ? e.deliverable() : 0, se = $('siparis-n'); if (se.textContent !== String(sn)) se.textContent = sn; se.classList.toggle('hidden', !sn);

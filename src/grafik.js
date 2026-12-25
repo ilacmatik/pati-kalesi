@@ -119,3 +119,7 @@ export class SonIslem {
     let k = this.ana.texture, kw = this.w, kh = this.h; this.b.forEach(([a, b], i) => { this.mIn.uniforms.s.value = k; this.mIn.uniforms.px.value.set(1 / kw, 1 / kh); this.mIn.uniforms.es.value = i ? 0 : 1; this.gec(this.mIn, a); this.mBl.uniforms.s.value = a.texture; this.mBl.uniforms.y.value.set(1 / a.width, 0); this.gec(this.mBl, b); this.mBl.uniforms.s.value = b.texture; this.mBl.uniforms.y.value.set(0, 1 / a.height); this.gec(this.mBl, a); k = a.texture; kw = a.width; kh = a.height; });
     const S = this.mSon.uniforms; S.s.value = this.ana.texture; S.a.value = this.seviye > 1 ? this.ao2.texture : this.beyaz; this.b.forEach(([a], i) => { S['b' + i].value = a.texture; }); this.gec(this.mSon, null); if (this.dogrulandi < 3 && ++this.dogrulandi === 3) this.dogrula(); }
 }
+
+// v161: ekrana yalnızca değişen yazılır. Çubuk genişlikle değil ölçekle dolar: sayfa düzeni yeniden hesaplanmaz
+export const cubuk = (i, f) => { f = Math.round(Math.max(0, f) * 100) / 100; if (i._f !== f) { i._f = f; i.style.transform = `scaleX(${f})`; } };
+export const yaz = (el, v) => { v = String(v); if (el.textContent !== v) el.textContent = v; };

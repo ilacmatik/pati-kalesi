@@ -344,7 +344,7 @@ async function boot() {
     if (!P.length && (e.w.castle || 1) >= 2) dikkat = ['ev', 'uretim', 'savas', 'krallik'].some((c) => e.projeTeklif(c));
     b.style.setProperty('--pj', (yuzde * 360).toFixed(0) + 'deg'); b.classList.toggle('insa', insa); b.classList.toggle('dikkat', dikkat);
     const biten = e.bitenler().length, now = Date.now(), sur = [e.w.castleUp?.until, ...Object.values(e.projeler).map((p) => p.until), ...e.w.bld.map((x) => x.until)].filter((t) => t > now), son = sur.length ? Math.min(...sur) - now : 0;
-    if (biten) dikkat = true; b.classList.toggle('biten', biten > 0); b.classList.toggle('dikkat', dikkat); $('proje-n').classList.toggle('hidden', !biten && !sur.length); $('proje-n').textContent = biten || sur.length;
+    if (biten) dikkat = true; b.classList.toggle('biten', biten > 0); b.classList.toggle('dikkat', dikkat); $('proje-n').classList.toggle('hidden', !biten && !sur.length); { const n = String(biten || sur.length); if ($('proje-n').textContent !== n) $('proje-n').textContent = n; }
     simYaz($('proje-y'), biten ? '✅ Bitti' : son ? (son >= 36e5 ? `${Math.floor(son / 36e5)}s ${Math.floor(son % 36e5 / 6e4)}dk` : son >= 6e4 ? `${Math.ceil(son / 6e4)} dk` : `${Math.ceil(son / 1e3)} sn`) : P.length ? `%${Math.round(yuzde * 100)}` : 'Proje');
     b.classList.toggle('hidden', (e.w.castle || 1) < 2 && !sur.length && !biten); }, 1000);
   $('z-in').onclick = () => game.setZoom(game.zoom / 1.25);
