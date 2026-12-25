@@ -5,7 +5,7 @@ import { TUR } from './saldiriTur.js?v=157';
 import { vidAcik, vidResim, vidYol } from './vidKart.js?v=157';
 import { sim } from './simge.js?v=157';
 
-export const VIDEO = ['ucan', 'kaptan', 'kopekler', 'tur-sis', 'tur-kusat', 'tur-simsek', 'tur-soygun', 'tur-dev', 'ejder', 'kurtkral', 'fareler', 'gece'];
+export const VIDEO = ['ucan', 'kaptan', 'kopekler', 'tur-sis', 'tur-kusat', 'tur-simsek', 'tur-soygun', 'tur-dev', 'ejder', 'kurtkral', 'fareler', 'gece', 'mamut', 'firtina'];
 const PATRON = ['firtina', 'ejder', 'mamut', 'kurtkral', 'kralbuldok', 'ayi', 'kaptan'], KOPEK = ['kralbuldok'], FARE = ['kilicli', 'mizrakci', 'sapanci', 'davulcu', 'koc', 'mancinik'];
 const kes = (k) => `<img src="img/g-${k}.webp?v=158" onerror="this.onerror=null;this.src='${ENEMY[k].img}'" alt="">`;
 // saldırının sahnesi: { ad, img, vid, on: önde duran düşman }

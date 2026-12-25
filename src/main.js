@@ -1,4 +1,5 @@
-import { sim, simYaz } from './simge.js?v=157';
+import { sim, simYaz, simSabit } from './simge.js?v=157';
+simSabit(document.body);
 import { SEF } from './sef.js?v=157';
 import { vidKart, vidHazirla, vidAcik, vidYol, vidResim } from './vidKart.js?v=157';
 import { gelisKart } from './uyari.js?v=157';

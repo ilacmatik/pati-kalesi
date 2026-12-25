@@ -783,7 +783,7 @@ export const Kingdom = {
   fetihHaber(e) {
     const R = BOLGE[e.i], f = e.tur === 'fetih', y = `${e.yarali} yaralı${e.kayip ? `, ${e.kayip} kayıp` : ''}`, o = e.odul ? ` Ödül: ${Object.entries(e.odul).filter(([k, v]) => v && !k.startsWith('p:')).map(([k, v]) => `${v.toLocaleString('tr-TR')} ${(RES[k] || ITEMS[k])?.ad.toLowerCase() || k}`).join(', ')}.` : '';
     this.sfx.play(e.win ? 'win' : 'pop'); this.eco.gunlukYaz?.('🚩', f ? `${R.ad} ${e.win ? 'alındı' : 'alınamadı'}` : `${R.ad} ${e.win ? 'savunuldu' : 'kaybedildi'}`);
-    if (f && e.win && this.raid?.state !== 'raid') return this.ui.modal({ title: `🚩 ${R.ad} senin!`, img: 'img/zafer.jpg', text: `Artık sana kendiliğinden ${RES[R.mal].ad.toLowerCase()} gönderecek. ${y}.${o}`, btn2: 'Haritayı aç', onBtn2: () => this.ui.panel('fetih', ''), btn: 'Tamam' });
+    if (f && e.win && this.raid?.state !== 'raid') return this.ui.modal({ title: `🚩 ${R.ad} senin!`, vid: 'fetih', tek: true, text: `Artık sana kendiliğinden ${RES[R.mal].ad.toLowerCase()} gönderecek. ${y}.${o}`, btn2: 'Haritayı aç', onBtn2: () => this.ui.panel('fetih', ''), btn: 'Tamam' });
     this.ui.toast(f ? (e.win ? `🚩 ${R.ad} senin!` : `${R.ad} alınamadı`) : e.win ? `🛡 ${R.ad} savunuldu` : `${R.ad} kaybedildi`, `${y}.${o}${!f && !e.win ? ' Geri almak daha kolay' : ''}`, 'img/i-harita.png', () => this.ui.panel('fetih', ''));
   },
   geceMi(n, P) { return !P.tur && this.eco.w.castle >= 3 && n % 7 === 3; },
