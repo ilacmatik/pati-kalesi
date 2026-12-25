@@ -1,7 +1,7 @@
 // Kayıt: hesaplar ve ilerleme telefonda (localStorage) tutulur; Firebase ayarlıysa buluta da yazılır.
 // Her kaydın sürüm numarası (v) vardır; oyun güncellenince migrate() eski kaydı
 // yeni biçime çevirir, hiçbir şey silinmez.
-import { cloudEnabled, cloudRegister, cloudLogin, cloudSave, cloudLogout, cloudPeek } from './cloud.js?v=163';
+import { cloudEnabled, cloudRegister, cloudLogin, cloudSave, cloudLogout, cloudPeek, cloudHesapSil } from './cloud.js?v=164';
 
 const KEY = 'pk_db';
 const V = 3;
@@ -106,6 +106,25 @@ export const Save = {
   // bekleyen kaydı hemen buluta gönder (çıkmadan önce)
   async flush() { clearTimeout(syncT); syncT = 0; return gonder(this.user); },
   async logout() { clearTimeout(syncT); syncT = 0; await Promise.race([gonder(this.user), new Promise((r) => setTimeout(r, 3000))]); db.current = ''; write(); cloudLogout(); },
+  // v164: hesabı her yerden siler. Hata yazısı ya da null döner
+  async hesapSil(pass) {
+    const k = db.current, u = db.users[k]; if (!u) return 'Açık hesap yok';
+    clearTimeout(syncT); syncT = 0; if (suruyor) await suruyor.catch(() => {});
+    if (u.uid) { const r = await cloudHesapSil(u.uid, u.name, pass); if (r.offline) return 'Hesabı silmek için internet gerekli'; if (!r.ok) return r.error || 'Silinemedi, tekrar dene'; }
+    else if (u.pass !== await hash(u.name, pass)) return 'Şifre yanlış';
+    this._unut(k); return null;
+  },
+  // yalnız bu telefondan kaldırır: son hâli buluta gitmeden silinmez
+  async telefondanKaldir() {
+    const k = db.current, u = db.users[k]; if (!u?.uid) return 'Bu hesap yalnız bu telefonda, kaldırılırsa kaybolur';
+    clearTimeout(syncT); syncT = 0; if (await gonder(u) !== true) return 'Son hâli buluta gönderilemedi. İnternetini kontrol edip tekrar dene';
+    this._unut(k); await cloudLogout(); return null;
+  },
+  _unut(k) { // hesabın telefondaki izi: kayıt ve yedekler
+    clearTimeout(syncT); syncT = 0; this.kilitli = true; const L = this._tumYedek().filter((y) => y.kim && y.kim !== k);
+    try { localStorage.setItem('pk_yedek', JSON.stringify(L)); localStorage.removeItem('pk_yedek_gun'); localStorage.removeItem('pk_admin'); } catch { /* yok */ }
+    delete db.users[k]; db.current = ''; bekle = false; write();
+  },
   update(fn) { const u = this.user; if (!u) return false; fn(u); u.updated = Date.now(); u.cihaz = CIHAZ; const ok = write(); pushCloud(u); this.yedekle(); return ok; },
   // başka cihazda daha yeni kayıt var mı? (varsa seçim yapılana kadar buluta yazılmaz)
   async bulutKontrol() { // hızlı ön bakış; cevap gecikirse sorun değil: gonder() yazmadan önce zaten kontrol eder
@@ -115,20 +134,21 @@ export const Save = {
     return null;
   },
   // seçilmeyen kayıt silinmez, telefondaki yedeklere eklenir
-  sakla(world, ad) { if (!world) return; let L = this.yedekler(); L.unshift({ gun: ad + Date.now(), ad, t: Date.now(), lvl: world.lvl, castle: world.castle, world }); try { localStorage.setItem('pk_yedek', JSON.stringify(L.slice(0, 4))); } catch { /* dolu */ } },
+  sakla(world, ad) { if (!world) return; let L = this._tumYedek(); L.unshift({ kim: db.current, gun: ad + Date.now(), ad, t: Date.now(), lvl: world.lvl, castle: world.castle, world }); try { localStorage.setItem('pk_yedek', JSON.stringify(L.slice(0, 4))); } catch { /* dolu */ } },
   bulutuAl(d) { const u = this.user; this.sakla(u.world, 'telefon'); db.users[db.current] = { ...u, ...pick({ ...USER_DEF, ...d }), uid: u.uid, pass: u.pass, bulutT: d.updated || 0 }; acilisTaban[db.current] = d.updated || 0; bekle = false; write(); },
   buradakiKalsin(d) { const u = this.user; if (d) { this.sakla(d.world, 'bulut'); u.bulutT = d.updated || 0; } bekle = false; u.updated = Date.now(); u.cihaz = CIHAZ; write(); pushCloud(u, true); },
   // günlük yedek: telefonda son 3 gün, bulutta 1 gün önceki
   yedekle() {
     const u = this.user; if (!u?.world) return; const gun = new Date().toISOString().slice(0, 10);
     if (localStorage.getItem('pk_yedek_gun') === gun) return; try { localStorage.setItem('pk_yedek_gun', gun); } catch {}
-    let L = []; try { L = JSON.parse(localStorage.getItem('pk_yedek') || '[]'); } catch {}
-    if (L.some((y) => y.gun === gun)) return;
-    L.unshift({ gun, t: Date.now(), lvl: u.world.lvl, castle: u.world.castle, world: u.world }); L = [...L.filter((y) => !y.ad).slice(0, 3), ...L.filter((y) => y.ad).slice(0, 1)];
+    let L = this._tumYedek();
+    if (L.some((y) => y.gun === gun && (!y.kim || y.kim === db.current))) return;
+    L.unshift({ kim: db.current, gun, t: Date.now(), lvl: u.world.lvl, castle: u.world.castle, world: u.world }); L = [...L.filter((y) => !y.ad).slice(0, 3), ...L.filter((y) => y.ad).slice(0, 1)];
     try { localStorage.setItem('pk_yedek', JSON.stringify(L)); } catch { try { localStorage.setItem('pk_yedek', JSON.stringify(L.slice(0, 1))); } catch {} }
     if (u.uid && !bekle) cloudSave(u.uid, { yedek: { gun, t: Date.now(), lvl: u.world.lvl, castle: u.world.castle, world: JSON.parse(JSON.stringify(u.world)) } }, benimMi(u));
   },
-  yedekler() { try { return JSON.parse(localStorage.getItem('pk_yedek') || '[]'); } catch { return []; } },
+  _tumYedek() { try { return JSON.parse(localStorage.getItem('pk_yedek') || '[]'); } catch { return []; } },
+  yedekler() { return this._tumYedek().filter((y) => !y.kim || y.kim === db.current); }, // başka hesabın yedeği görünmez
   async bulutYedek() { const u = this.user; if (!u?.uid) return null; const d = await cloudPeek(u.uid); return d?.yedek || null; },
   yedekYukle(world) { const u = this.user; if (!u) return; this.sakla(u.world, 'geri'); u.world = world; u.updated = Date.now(); u.cihaz = CIHAZ; write(); pushCloud(u, true); },
   // günlük ödül: her yeni günde bir kez, art arda gelince büyür

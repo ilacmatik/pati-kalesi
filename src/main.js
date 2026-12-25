@@ -1,22 +1,23 @@
-import { sim, simYaz, simSabit } from './simge.js?v=163';
+import { hesapSilAc } from './hesapSil.js?v=164';
+import { sim, simYaz, simSabit } from './simge.js?v=164';
 simSabit(document.body);
-import { SEF } from './sef.js?v=163';
-import { vidKart, vidKapat, vidHazirla, vidAcik, vidYol, vidResim } from './vidKart.js?v=163';
-import { gelisKart } from './uyari.js?v=163';
-import { HEROES } from './data.js?v=163';
-import { miniOyunAc, OYUNLAR } from './oyunlar.js?v=163';
+import { SEF } from './sef.js?v=164';
+import { vidKart, vidKapat, vidHazirla, vidAcik, vidYol, vidResim } from './vidKart.js?v=164';
+import { gelisKart } from './uyari.js?v=164';
+import { HEROES } from './data.js?v=164';
+import { miniOyunAc, OYUNLAR } from './oyunlar.js?v=164';
 // Açılış: yükleme → giriş/hesap → menü → oyun
-import { Game } from './game.js?v=163';
-import { Panels, YENILIK } from './panels.js?v=163';
-import { RAID, ENEMY, UNITS, RES } from './data.js?v=163';
-import { castleName } from './levels.js?v=163';
-import { fmtTime } from './economy.js?v=163';
-import { Sfx } from './audio.js?v=163';
-import { Save } from './save.js?v=163';
-import { startOnline } from './online.js?v=163';
-import { sohbetBaslat, sohbetAc, sohbetKapat, sohbetDur } from './sohbet.js?v=163';
+import { Game } from './game.js?v=164';
+import { Panels, YENILIK } from './panels.js?v=164';
+import { RAID, ENEMY, UNITS, RES } from './data.js?v=164';
+import { castleName } from './levels.js?v=164';
+import { fmtTime } from './economy.js?v=164';
+import { Sfx } from './audio.js?v=164';
+import { Save } from './save.js?v=164';
+import { startOnline } from './online.js?v=164';
+import { sohbetBaslat, sohbetAc, sohbetKapat, sohbetDur } from './sohbet.js?v=164';
 
-export const SURUM = 'v163'; window.PK_SURUM = SURUM;
+export const SURUM = 'v164'; window.PK_SURUM = SURUM;
 const $ = (id) => document.getElementById(id);
 const sfx = new Sfx();
 const IMGS = { konserve: 'img/konserve.png', kilcik: 'img/kilcik.png', yumak: 'img/yumak.png', logo: 'img/logo.png', menu: 'img/menu.jpg', panel: 'img/panel.png', pati: 'img/pati.png', cim: 'img/cim.jpg', toprak: 'img/toprak.jpg', p1: 'img/portre-mutlu.jpg' };
@@ -132,7 +133,10 @@ function showMenu() {
   $('menu').classList.remove('hidden');
   const u = Save.user;
   $('giris').classList.toggle('hidden', !!u); $('oyuncu').classList.toggle('hidden', !u);
-  if (!u) { setMode(Save.hasUsers() ? 'login' : 'register'); return; }
+  if (!u) {
+    let s = ''; try { s = sessionStorage.getItem('pk_silindi') || ''; sessionStorage.removeItem('pk_silindi'); } catch { /* yok */ }
+    setMode(s || Save.hasUsers() ? 'login' : 'register'); $('g-ad').value = $('g-sifre').value = ''; if (s) $('giris-baslik').textContent = s === 'silindi' ? 'Hesap silindi. Diğer hesabınla gir' : 'Hesap kaldırıldı. Diğer hesabınla gir'; return;
+  }
   $('o-ad').innerHTML = u.name.replace(/[<>&]/g, '') + (u.uid ? ' <i class="kim-bulut" title="Bulutta kayıtlı">' + sim('☁') + '</i>' : '');
   const w = u.world;
   $('btn-devam').classList.add('hidden');
@@ -158,6 +162,10 @@ $('giris').onsubmit = async (e) => {
   if (err) { $('g-hata').textContent = err; return; }
   $('g-sifre').value = ''; showMenu();
 };
+// v164: hesap silme; bitince sayfa yenilenir, giriş ekranı boş açılır
+ui.hesapSil = () => { const p = game?.paused; hesapSilAc({ onAc: () => { if (game?.eco) game.paused = true; }, onKapat: () => { if (game?.eco) { game.paused = p; game.last = performance.now(); } }, onBitti: (t) => { sohbetDur(); try { sessionStorage.setItem('pk_silindi', t); } catch { /* yok */ } go('menu'); } }); };
+ui.hesapCik = async () => { saveWorld(); Save.kilitli = true; sohbetDur(); await Save.logout(); go('menu'); };
+$('btn-hsil').onclick = () => ui.hesapSil();
 $('btn-cikis').onclick = async () => { sohbetDur(); await Save.logout(); showMenu(); };
 
 // ---------------------------------------------------------------- oyun başlatma

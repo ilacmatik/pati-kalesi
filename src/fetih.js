@@ -1,6 +1,6 @@
 // v158: Fetih haritası. Kalenin dışında 20 bölge: birliğini yolla, al, muhafız bırak. Bölgeler kendiliğinden ürün gönderir;
 // yabancı toprağa komşu olanlara düşman bazen saldırır. İç bölgelere saldırılmaz.
-import { RES, UNITS } from './data.js?v=163';
+import { RES, UNITS } from './data.js?v=164';
 const SAAT = 3600e3, DK = 60e3;
 // [kale, ad, arazi, ürün, bekçi, merkez x, y, komşular, sınır çizgisi]
 export const BOLGE = [

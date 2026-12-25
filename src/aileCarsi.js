@@ -1,9 +1,9 @@
 // v156: Aile pazarı baştan. Satış, takas ve istek ilanı; istenirse tek kişiye özel.
 // Mal ya da para ilan verilirken ayrılır, alışveriş tek işlemde "bitti" diye işaretlenir, ilan sahibi oyuna girince payını ilandan alır (çevrimdışıyken kaybolmaz).
-import { cloudPazar, cloudPazarYaz } from './cloud.js?v=163';
-import { kimim } from './online.js?v=163';
-import { sohbetKart, sohbetAcik, sohbetUyeler, yuz, esc } from './sohbet.js?v=163';
-import { RES, GOODS } from './data.js?v=163';
+import { cloudPazar, cloudPazarYaz } from './cloud.js?v=164';
+import { kimim } from './online.js?v=164';
+import { sohbetKart, sohbetAcik, sohbetUyeler, yuz, esc } from './sohbet.js?v=164';
+import { RES, GOODS } from './data.js?v=164';
 
 export const APZ = { belge: 'carsi', sure: 3 * 86400e3, yer: 5, alt: .5, ust: 2 };
 const TURLER = ['sat', 'takas', 'istek'], MALLAR = ['odun', 'tas', 'demir', 'kilcik', ...GOODS], tr = (n) => Math.round(n).toLocaleString('tr-TR');

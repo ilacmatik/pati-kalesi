@@ -1,6 +1,6 @@
 // Bulut kayıt (Firebase Authentication + Firestore).
 // firebase-config.js boşsa hiçbir şey yüklenmez; oyun telefondaki kayıtla çalışır.
-import { FIREBASE } from './firebase-config.js?v=163';
+import { FIREBASE } from './firebase-config.js?v=164';
 
 const VER = '11.0.2', BASE = `https://www.gstatic.com/firebasejs/${VER}/`;
 let ready = null;
@@ -50,8 +50,9 @@ export async function cloudLogin(name, pass) {
 }
 // v145: yazmadan önce buluttaki kaydı görür. Başka cihaz bizden sonra yazdıysa üstüne yazmaz, { cakisma } döner.
 // mergeFields: gönderilen alan olduğu gibi değişir (eskiden derin birleştirme silinen emanet/projeleri geri getiriyordu).
+let siliniyor = false; // hesap silinirken arkadan gelen kayıt silineni geri yazmasın
 export async function cloudSave(uid, data, benimMi) {
-  const c = await cloud(); if (!c || c.auth.currentUser?.uid !== uid) return false;
+  const c = await cloud(); if (!c || siliniyor || c.auth.currentUser?.uid !== uid) return false;
   const ref = c.fs.doc(c.db, 'oyuncular', uid), yaz = { ...JSON.parse(JSON.stringify(data)), sunucuZamani: c.fs.serverTimestamp() }; let cakisma = null;
   try {
     await c.fs.runTransaction(c.db, async (tx) => { cakisma = null; const d = await tx.get(ref), v = d.exists() ? d.data() : null; if (v && benimMi && !benimMi(v)) { cakisma = v; return; } tx.set(ref, yaz, { mergeFields: Object.keys(yaz) }); });
@@ -62,12 +63,24 @@ export async function cloudPeek(uid) {
   const c = await cloud(); if (!c || c.auth.currentUser?.uid !== uid) return null;
   try { const d = await c.fs.getDoc(c.fs.doc(c.db, 'oyuncular', uid)); return d.exists() ? d.data() : null; } catch { return null; }
 }
+// v164: hesabı kalıcı siler: önce şifreyi doğrular, sonra kayıtları, en son girişi. Yarıda kalırsa telefondaki kayıt durur
+export async function cloudHesapSil(uid, name, pass) {
+  const c = await cloud(); if (!c) return { offline: true }; let me;
+  try { const k = c.auth.currentUser; me = (await c.au.signInWithEmailAndPassword(c.auth, k?.uid === uid && k.email ? k.email : emailOf(name), pass)).user; } catch (e) { return offline(e) ? { offline: true } : { error: (e?.code || '').match(/credential|password|user-not/) ? 'Şifre yanlış' : msg(e) }; }
+  if (me.uid !== uid) return { error: 'Bu şifre başka bir hesaba ait' };
+  siliniyor = true; const { doc, deleteDoc, getDocs, collection } = c.fs;
+  try {
+    for (const b of ['pazar', 'carsi']) await cloudPazarYaz((L) => { for (const k of Object.keys(L)) if (L[k]?.uid === uid) delete L[k]; }, b);
+    try { for (const d of (await getDocs(collection(c.db, 'hediye', uid, 'kutu'))).docs) await deleteDoc(d.ref); } catch (e) { console.warn('Hediye kutusu silinemedi', e); }
+    await deleteDoc(doc(c.db, 'profil', uid)); await deleteDoc(doc(c.db, 'oyuncular', uid)); await c.au.deleteUser(me); return { ok: true };
+  } catch (e) { console.warn('Hesap silinemedi', e); return { error: 'Silme yarım kaldı. İnternetini kontrol edip tekrar dene' }; } finally { siliniyor = false; }
+}
 export async function cloudLogout() { const c = await cloud(); if (c) await c.au.signOut(c.auth).catch(() => {}); }
 
 // ---------------- Online: aile sıralaması ve hediyeler ----------------
 // profil/{uid}: herkesin okuyabildiği kısa özet (sıralama için)
 export async function cloudProfile(uid, p) {
-  const c = await cloud(); if (!c || c.auth.currentUser?.uid !== uid) return false;
+  const c = await cloud(); if (!c || siliniyor || c.auth.currentUser?.uid !== uid) return false;
   try { const temiz = JSON.parse(JSON.stringify(p, (k, v) => (typeof v === 'number' && !Number.isFinite(v) ? 0 : v))); await c.fs.setDoc(c.fs.doc(c.db, 'profil', uid), { ...temiz, at: c.fs.serverTimestamp() }); return true; }
   catch (e) { console.warn('Profil yazılamadı', e); return false; }
 }

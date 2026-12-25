@@ -1,7 +1,7 @@
 // Pati Kalesi — v143: depo güvenliği (defter, emanet, ayrılan mal), kilit tutarlılığı, sipariş ihtiyacı,
 // çeşitli kahraman/aksesuar maliyetleri, nüfus dengesi, onaylı inşaat bitişi ve eski kayıt düzeltmesi. Economy'ye karışır.
-import { RES, B, GOODS, HEROES, MAX_CASTLE } from './data.js?v=163';
-import { castleStep, LV } from './levels.js?v=163';
+import { RES, B, GOODS, HEROES, MAX_CASTLE } from './data.js?v=164';
+import { castleStep, LV } from './levels.js?v=164';
 
 const GUN = 864e5, gunu = (t) => Math.floor((t + 3 * 3600e3) / GUN);
 const deg = (k) => RES[k]?.fiyat || RES[k]?.deger || 1;

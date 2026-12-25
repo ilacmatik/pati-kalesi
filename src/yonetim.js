@@ -1,8 +1,8 @@
 // v163: Yönetim Merkezi (Panels'e karışır). Yetki telefondaki işaretten değil, sunucudan doğrulanır: üye listesine yalnız yönetici yazabilir.
-import { cloudYonetici } from './cloud.js?v=163';
-import { loadBoard, yonetimGonder, kimim } from './online.js?v=163';
-import { sohbetAc } from './sohbet.js?v=163';
-import { RES, ITEMS, HEROES } from './data.js?v=163';
+import { cloudYonetici } from './cloud.js?v=164';
+import { loadBoard, yonetimGonder, kimim } from './online.js?v=164';
+import { sohbetAc } from './sohbet.js?v=164';
+import { RES, ITEMS, HEROES } from './data.js?v=164';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const dk = (m) => (m >= 60 ? `${Math.floor(m / 60)} sa${m % 60 ? ` ${m % 60} dk` : ''}` : `${m || 0} dk`);
@@ -81,8 +81,8 @@ export const YonetimSayfa = {
       <div class="yn-kart"><h4>Son gönderdiklerin</h4>${Y.length ? Y.slice(0, 6).map((g) => `<p>${new Date(g.t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })} · <b>${esc(g.kime)}</b> · ${esc(g.bas)}${g.n ? ` · ${g.n} çeşit hediye` : ''}</p>`).join('') : '<p>Henüz bir şey göndermedin.</p>'}</div>`;
   },
   ynAyar(A) {
-    const K = !this.eco.w.kurGor;
-    return `<div class="yn-kart"><h4>👑 Kurucu nişanı</h4><p>${K ? 'Şu an kimse görmüyor. Açarsan sıralamada adının yanında altın nişan çıkar.' : 'Sıralamada adının yanında altın nişanı herkes görüyor.'}</p><button class="yn-btn ${K ? 'koyu' : ''}" data-act="yn" data-arg="nisan">${K ? 'Herkese göster' : 'Gizle'}</button></div>${this.admSohbet(A)}
+    const K = !this.eco.w.kurGor, eskiUye = (this._uye?.list || []).filter((u) => u.uid !== A.me && !A.list.some((p) => p.uid === u.uid));
+    return `<div class="yn-kart"><h4>👑 Kurucu nişanı</h4><p>${K ? 'Şu an kimse görmüyor. Açarsan sıralamada adının yanında altın nişan çıkar.' : 'Sıralamada adının yanında altın nişanı herkes görüyor.'}</p><button class="yn-btn ${K ? 'koyu' : ''}" data-act="yn" data-arg="nisan">${K ? 'Herkese göster' : 'Gizle'}</button></div>${this.admSohbet(A)}${eskiUye.length ? `<div class="yn-kart"><h4>Krallığı olmayan sohbet üyeleri</h4><p>Hesabı silinmiş ya da oyuna hiç girmemiş olabilir.</p><div class="yn-tus">${eskiUye.map((u) => `<button class="yn-btn koyu" data-act="uye" data-arg="${u.uid}">${esc(u.ad)}: çıkar</button>`).join('')}</div></div>` : ''}
       <div class="yn-kart"><h4>Bilgi</h4><p>Oynama süresi yalnız oyun ekranı açıkken sayılır. Bilgiler en geç 1,5 dakikada bir yenilenir.</p><p>Aldığın kaynakla büyüttüğün ordu ve binalar aile sıralamasında da sayılır.</p></div>`;
   },
   // metin kutuları durumla eşitlenir (yazarken dokunulmaz)

@@ -1,6 +1,6 @@
 // v149: kısa sahne videoları (sessiz, 3 sn). Pencerede resmin yerine, savaşta üstte küçük kart olarak oynar.
 // Telefon düşük kalitedeyse, veri tasarrufu açıksa ya da hareket azaltma istenmişse aynı sahnenin resmi görünür.
-import { sim } from './simge.js?v=163';
+import { sim } from './simge.js?v=164';
 
 const V = '?v=149', hazir = new Map(); // ad → blob adresi (tekrar tekrar indirilmesin)
 export const vidAcik = () => !(['endusuk', 'dusuk'].includes(localStorage.getItem('pk_kalite')) || navigator.connection?.saveData || matchMedia('(prefers-reduced-motion: reduce)').matches);

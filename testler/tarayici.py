@@ -16,7 +16,7 @@ export async function cloudRegister(){return {uid:'u1'}} export async function c
 export async function cloudSave(uid,data,benim){ await bek(); const v=oku(); if(v&&benim&&!benim(v)) return {cakisma:v}; yaz({...(v||{}),...JSON.parse(JSON.stringify(data))}); (window.__yaz??=[]).push(Object.keys(data).length); return true}
 export async function cloudPeek(){ await bek(); return oku()}
 export async function cloudInbox(){return JSON.parse(localStorage.getItem('mock_kutu')||'[]')} export async function cloudInboxSil(ids){ if(localStorage.getItem('mock_silme')==='bozuk') return; const L=JSON.parse(localStorage.getItem('mock_kutu')||'[]').filter(g=>!ids.includes(g._id)); localStorage.setItem('mock_kutu',JSON.stringify(L)); }
-export async function cloudLogout(){} export async function cloudProfile(){return true} export async function cloudBoard(){return {error:'x'}} export async function cloudGift(){return true} export async function cloudBoss(){return {error:'x'}} export async function cloudBossHit(){} const PZ=window.__pz={carsi:{},pazar:{}}; export async function cloudPazar(b='pazar'){return {ilan:structuredClone(PZ[b]),me:'u1'}} export async function cloudPazarYaz(f,b='pazar'){const L=structuredClone(PZ[b]),s=f(L,'u1');PZ[b]=L;return {ok:true,sonuc:s}}
+export async function cloudLogout(){} export async function cloudHesapSil(u,n,p){if(p!=='123456')return {error:'Şifre yanlış'};localStorage.removeItem('mock_bulut');(window.__sil??=[]).push(u);return {ok:true}} export async function cloudProfile(){return true} export async function cloudBoard(){return {error:'x'}} export async function cloudGift(){return true} export async function cloudBoss(){return {error:'x'}} export async function cloudBossHit(){} const PZ=window.__pz={carsi:{},pazar:{}}; export async function cloudPazar(b='pazar'){return {ilan:structuredClone(PZ[b]),me:'u1'}} export async function cloudPazarYaz(f,b='pazar'){const L=structuredClone(PZ[b]),s=f(L,'u1');PZ[b]=L;return {ok:true,sonuc:s}}
 const SB=window.__sb={d:{},M:{},uye:[{uid:'u1',ad:'Test'},{uid:'u2',ad:'Özge'},{uid:'u3',ad:'Anne'}],hata:'',yay(o){for(const f of this.d[o]||[])f([...(this.M[o]||[])],false)},ekle(o,v){(this.M[o]??=[]).push({id:'m'+Math.random().toString(36).slice(2),at:Date.now(),gidiyor:false,...v});this.yay(o)}};
 export async function cloudUyeler(){return SB.hata?{error:SB.hata}:{list:SB.uye,me:'u1'}} export async function cloudYonetici(){return window.__yon??true} export async function cloudUyeYaz(u,ad){SB.uye=SB.uye.filter(x=>x.uid!==u);if(ad)SB.uye.push({uid:u,ad});return true}
 export function cloudSohbetDinle(o,n,f){(SB.d[o]??=[]).push(f);setTimeout(()=>f([...(SB.M[o]||[])],false),30);return()=>{SB.d[o]=SB.d[o].filter(x=>x!==f)}}
@@ -106,5 +106,23 @@ with sync_playwright() as p:
     if e("(()=>{const m=document.querySelector('#modal'); if(m.classList.contains('hidden'))return 0; if(m.innerText.includes('İki farklı'))return 1; document.querySelector('#modal-btn').click(); return 0})()"): break
     pg.wait_for_timeout(1000)
   ok('İki farklı' in modal(),'menüde fark edilen başka kayıt oyuna girince soruluyor')
+  # --- v164 hesap silme: yanlış şifre, vazgeç, silme, silineni geri yazmama, boş giriş ekranı, diğer hesapla giriş
+  import os as _o; FT=_o.environ.get('FOTO')
+  foto=lambda a: FT and pg.screenshot(path=f'{FT}/g_{a}.png')
+  e("document.querySelector('#modal').classList.add('hidden');(()=>{const d=JSON.parse(localStorage.pk_db);d.users.eski={name:'Eski',pass:'x',world:{lvl:3,castle:1}};localStorage.yedekDb=JSON.stringify(d);localStorage.setItem('pk_yedek',JSON.stringify([{kim:'test',gun:'1',world:{lvl:1,castle:1},t:1},{kim:'eski',gun:'2',world:{lvl:3,castle:1},t:1}]))})()")
+  e("__panels.open('ayarlar')"); pg.wait_for_timeout(300); foto('hs_ayar'); e("document.querySelector('[data-act=hesap-sil]').scrollIntoView({block:'center'})"); pg.wait_for_timeout(300); foto('hs_ayar'); e("delete __pk.eco.w.kurucu;__pk.ui.save()"); e("document.querySelector('[data-act=hesap-sil]').click()"); pg.wait_for_timeout(400); foto('hs_pencere'); ok(e("document.querySelector('.hsl-k').getBoundingClientRect().width")>300,'hesap silme penceresi ekrana oturuyor')
+  pg.fill('#hsl-s','yanlis'); pg.click('.hsl-sil'); pg.wait_for_timeout(300); y=pg.inner_text('.hsl-h'); pg.click('.hsl-v'); ok(y=='Şifre yanlış' and not pg.query_selector('.hsl') and e("!!JSON.parse(localStorage.pk_db).users.test"),'yanlış şifre ve vazgeç hesabı silmiyor')
+  e("__pk.eco.w.kurucu=1;__pk.ui.save();document.querySelector('#btn-hsil').click()"); pg.wait_for_timeout(200); ok(not pg.query_selector('.hsl-sil'),'kurucu hesabı silinemiyor'); pg.click('.hsl-v'); e("delete __pk.eco.w.kurucu;__pk.ui.save()")
+  e("document.querySelector('#btn-hsil').click()"); pg.fill('#hsl-s','123456')
+  with pg.expect_navigation(timeout=20000): pg.click('.hsl-sil')
+  pg.wait_for_selector('#giris:not(.hidden)',timeout=20000); pg.wait_for_timeout(1200); foto('hs_giris')
+  ok(e("(()=>{const d=JSON.parse(localStorage.pk_db),y=JSON.parse(localStorage.pk_yedek);return !d.users.test&&d.current===''&&!localStorage.mock_bulut&&y.every(q=>q.kim==='eski')})()"),'hesap, bulut kaydı ve yedekleri silindi, geri yazılmadı')
+  ok('silindi' in pg.inner_text('#giris-baslik') and pg.input_value('#g-ad')=='' and pg.inner_text('#g-giris').lower()=='giriş','giriş ekranı boş açıldı')
+  pg.fill('#g-ad','Yeni'); pg.fill('#g-sifre','123456'); pg.click('#g-giris',force=True); pg.wait_for_timeout(1200); closem(); foto('hs_menu'); ok(pg.inner_text('#o-ad').startswith('Yeni'),'diğer hesapla girildi')
+  e("localStorage.setItem('mock_gecikme','0')"); oyna(); pg.wait_for_function("!!window.__pk?.eco&&!document.querySelector('#hud').classList.contains('hidden')",timeout=30000); pg.wait_for_timeout(1500); closem()
+  if pg.is_visible('#anl-gec'): pg.click('#anl-gec',force=True)
+  closem()
+  with pg.expect_navigation(timeout=20000): e("void __pk.ui.hesapCik()")
+  pg.wait_for_selector('#giris:not(.hidden)',timeout=20000); ok(pg.is_visible('#giris') and e("!!JSON.parse(localStorage.pk_db).users.yeni?.world"),'oyun içinden çıkış krallığı saklıyor')
   ok(not errs,'sayfa hatası yok '+' | '.join(errs[:4])); b.close()
 sys.exit(1 if kotu else 0)

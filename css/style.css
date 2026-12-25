@@ -2322,3 +2322,12 @@ body.savasta #ipucu { bottom: calc(env(safe-area-inset-bottom) + 276px) !importa
 .kur-n { font-style: normal; font-size: 11px; font-weight: 900; color: #4a2600; background: linear-gradient(#ffe996, #f0a92a); border-radius: 7px; padding: 1px 6px; margin-left: 4px; white-space: nowrap; }
 body.kurucu .hud-left .seviye { border-color: #ffd15c; box-shadow: 0 0 0 2px #a8690e, 0 0 9px 2px rgba(255,205,80,.8); }
 .sl-ben .kur-n { display: none; }
+/* v164: hesap silme */
+.hsil-btn { display: block; margin: 2px auto 0; font-size: 14px; min-height: 40px; opacity: .9; }
+.hsl-satir { display: flex; gap: 8px; } .hsl-satir .btn { flex: 1; min-height: 44px; } .sheet .btn.hsl-kirmizi { background: #b3261e; color: #fff; box-shadow: 0 3px 0 #74130e; }
+.hsl { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 14px; background: rgba(4,14,44,.78); overflow-y: auto; }
+.hsl-k { width: min(100%, 380px); background: #fff8e8; color: #3b2410; border: 3px solid #e9b949; border-radius: 22px; overflow: hidden; box-shadow: 0 12px 36px rgba(0,0,0,.5); } .hsl-k h3 { margin: 0; padding: 13px; text-align: center; font-size: 21px; color: #fff; background: linear-gradient(#a9602c, #7c3f17); }
+.hsl-ic { padding: 14px 16px 12px; display: grid; gap: 9px; } .hsl-ic p { margin: 0; font-size: 16px; line-height: 1.4; } .hsl-kim { display: flex; align-items: center; gap: 11px; background: #f6e6c4; border-radius: 14px; padding: 8px; } .hsl-kim img { width: 54px; height: 54px; border-radius: 12px; object-fit: cover; } .hsl-kim b { display: block; font-size: 20px; } .hsl-kim small { font-size: 14px; }
+.hsl-ic label { font-weight: 800; font-size: 15px; } .hsl-ic input[type=password] { font: inherit; font-size: 18px; padding: 11px 12px; border: 2px solid #b98b4a; border-radius: 12px; background: #fff; color: #2b1a0a; width: 100%; box-sizing: border-box; -webkit-user-select: text; user-select: text; }
+.hsl-ic .hsl-h { color: #a3160e; font-weight: 800; } .hsl-h:empty { display: none; } .hsl-ic button { font: inherit; font-weight: 900; font-size: 16px; min-height: 48px; border: 0; border-radius: 14px; cursor: pointer; } .hsl-ic button:disabled { opacity: .55; } .hsl-sil { background: #b3261e; color: #fff; box-shadow: 0 3px 0 #74130e; } .hsl-tel { background: #ead7ae; color: #4a2c10; } .hsl-v { background: none; color: #6b3f16; text-decoration: underline; } .hsl-not { font-size: 14px; margin-top: -3px; }
+.hsl-satir .btn { text-align: center; justify-content: center; }

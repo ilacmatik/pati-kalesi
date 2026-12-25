@@ -1,32 +1,32 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { sim, simYaz } from './simge.js?v=163';
-import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=163';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=163';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=163';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, hedefEsitle, ITT_CD } from './online.js?v=163';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=163';
-import { YETENEK } from './savas2.js?v=163';
-import { DIYAR, HATIRA_KALE } from './diyar.js?v=163';
-import { NISAN, NISAN_MAX } from './nisan.js?v=163';
-import { GUNLER, DAMGA, KISA_GUN } from './haftaGun.js?v=163';
-import { EserSayfa } from './eserSayfa.js?v=163';
-import { ESER } from './eserler.js?v=163';
-import { EFS, PARCA_TAKAS } from './efsane.js?v=163';
-import { MenuSayfa, YENI_MENU } from './menuSayfa.js?v=163';
-import { YonetimSayfa } from './yonetim.js?v=163';
-import { FetihSayfa } from './fetihSayfa.js?v=163';
-import { BOLGE } from './fetih.js?v=163';
-import { SeferSayfa } from './seferSayfa.js?v=163';
-import { BALIK, OLTA, oltaUcret, OYUNLAR } from './oyunlar.js?v=163';
-import { UNIFORMA } from './islev.js?v=163';
-import { DALLAR, ON_LV, UZ_LV } from './arastirma.js?v=163';
-import { uretenBina } from './denge.js?v=163';
-import { MUSTERI, KAT, katOfRes, CARSI_MAX, carsiAcik } from './carsi.js?v=163';
-import { KONULAR, panelKonu } from './kilavuz.js?v=163';
-import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=163';
-import { Save } from './save.js?v=163';
-import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=163';
-import { fmtTime } from './economy.js?v=163';
+import { sim, simYaz } from './simge.js?v=164';
+import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=164';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=164';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=164';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, hedefEsitle, ITT_CD } from './online.js?v=164';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=164';
+import { YETENEK } from './savas2.js?v=164';
+import { DIYAR, HATIRA_KALE } from './diyar.js?v=164';
+import { NISAN, NISAN_MAX } from './nisan.js?v=164';
+import { GUNLER, DAMGA, KISA_GUN } from './haftaGun.js?v=164';
+import { EserSayfa } from './eserSayfa.js?v=164';
+import { ESER } from './eserler.js?v=164';
+import { EFS, PARCA_TAKAS } from './efsane.js?v=164';
+import { MenuSayfa, YENI_MENU } from './menuSayfa.js?v=164';
+import { YonetimSayfa } from './yonetim.js?v=164';
+import { FetihSayfa } from './fetihSayfa.js?v=164';
+import { BOLGE } from './fetih.js?v=164';
+import { SeferSayfa } from './seferSayfa.js?v=164';
+import { BALIK, OLTA, oltaUcret, OYUNLAR } from './oyunlar.js?v=164';
+import { UNIFORMA } from './islev.js?v=164';
+import { DALLAR, ON_LV, UZ_LV } from './arastirma.js?v=164';
+import { uretenBina } from './denge.js?v=164';
+import { MUSTERI, KAT, katOfRes, CARSI_MAX, carsiAcik } from './carsi.js?v=164';
+import { KONULAR, panelKonu } from './kilavuz.js?v=164';
+import { FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=164';
+import { Save } from './save.js?v=164';
+import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=164';
+import { fmtTime } from './economy.js?v=164';
 
 const $ = (id) => document.getElementById(id);
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
@@ -84,10 +84,10 @@ function patch(a, b) {
   while (an.length > bn.length) a.removeChild(a.lastChild);
 }
 
-import { EKIP } from './ekip.js?v=163';
-import { CARSI_PANEL } from './aileCarsi.js?v=163';
-import { sohbetAc, sohbetYeni } from './sohbet.js?v=163';
-import { cloudUyeler, cloudUyeYaz } from './cloud.js?v=163';
+import { EKIP } from './ekip.js?v=164';
+import { CARSI_PANEL } from './aileCarsi.js?v=164';
+import { sohbetAc, sohbetYeni } from './sohbet.js?v=164';
+import { cloudUyeler, cloudUyeYaz } from './cloud.js?v=164';
 export class Panels {
   constructor(game, sfx) {
     this.g = game; this.sfx = sfx; this.cur = null;
@@ -771,6 +771,7 @@ export class Panels {
       <div class="sec ayar"><b>⚔ Saldırı sıklığı</b><div class="sekme">${sec('sik', 'normal', localStorage.getItem('pk_sik') !== 'az', 'Normal')}${sec('sik', 'az', localStorage.getItem('pk_sik') === 'az', 'Az')}</div><small>Az: saldırılar daha seyrek gelir, rahat oynarsın (bir sonraki saldırıdan itibaren).</small></div>
       <div class="sec ayar"><b>📳 Ekran sarsıntısı</b><div class="sekme">${sec('sars', '1', sars, 'Açık')}${sec('sars', '0', !sars, 'Kapalı')}</div></div>
       <div class="sec ayar"><b>💾 Yedekler</b>${this.yedekHtml()}</div>
+      <div class="sec ayar"><b>👤 Hesap</b><div class="ayar-satir hsl-satir"><button class="btn kucuk2 ikincil" data-act="hesap-cik">Çıkış yap</button><button class="btn kucuk2 hsl-kirmizi" data-act="hesap-sil">Hesabı sil</button></div><small>Çıkışta krallığın saklanır, başka hesapla girebilirsin.</small></div>
       ${this.hataHtml()}
       <div class="sec ayar"><b>ℹ️ Oyun</b><small data-act="surum-tik">Pati Kalesi · sürüm ${window.PK_SURUM || ''}</small></div>`];
   }
@@ -1467,7 +1468,7 @@ export class Panels {
     else if (a === 'kalite') { g.setQuality(arg); }
     else if (a === 'yn') { if (this.ynAct(arg) === false) return; }
     else if (a === 'kural-kopya') { navigator.clipboard.writeText(this._kural).then(() => g.ui.toast('Kural kopyalandı', 'Şimdi Firebase Rules sayfasına yapıştır'), () => g.ui.modal({ title: 'Elle kopyala', html: `<textarea readonly style="width:100%;height:220px;font-size:12px">${this._kural.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</textarea>`, btn: 'Tamam' })); return; }
-    else if (a === 'uye') { const v = this._uye?.list?.some((u) => u.uid === arg), p = this._admin?.list?.find((x) => x.uid === arg); if (!p) return; cloudUyeYaz(arg, v ? null : String(p.ad || 'Kedi')).then((ok) => { g.ui.toast(ok ? `${p.ad} ${v ? 'sohbetten çıkarıldı' : 'sohbete eklendi'}` : 'Kaydedilemedi', ok && !v ? 'Oyunu yeniden açınca sohbet düğmesi çıkar' : ''); this._uye = null; if (this.cur?.kind === 'admin') this.render(); }); return; }
+    else if (a === 'uye') { const v = this._uye?.list?.some((u) => u.uid === arg), p = this._admin?.list?.find((x) => x.uid === arg) || (v && this._uye.list.find((u) => u.uid === arg)); if (!p) return; cloudUyeYaz(arg, v ? null : String(p.ad || 'Kedi')).then((ok) => { g.ui.toast(ok ? `${p.ad} ${v ? 'sohbetten çıkarıldı' : 'sohbete eklendi'}` : 'Kaydedilemedi', ok && !v ? 'Oyunu yeniden açınca sohbet düğmesi çıkar' : ''); this._uye = null; if (this.cur?.kind === 'admin') this.render(); }); return; }
     else if (a === 'tavsiye') { const i = arg.indexOf(':'), k = arg.slice(0, i), v = arg.slice(i + 1); this.open(k, k === 'bina' ? +v : v); return; }
     else if (a === 'esya-sec') { this.esyaSec = arg; this.sfx.play('pop'); }
     else if (a === 'tahsil') { const r = e.tahsilEt(now); if (!r.ok) g.ui.toast(r.why); else { this.sfx.play('coin'); g.ui.toast(`💰 ${r.n} konserve vergi toplandı`, 'Kasa 6 saatte yeniden dolar', 'img/m3/vergid.webp'); g.hud(true); g.ui.save?.(); } }
@@ -1498,6 +1499,8 @@ export class Panels {
     else if (a === 'sus-goster') { const [x, z] = susYer(+arg, e.w.castle); this.close(); g.focus(x, z); return; }
     else if (a === 'yedek') { const [src, i] = arg.split(':'), y = src === 'bulut' ? this._bulutYedek : Save.yedekler()[+i]; if (!y?.world) return;
       g.ui.modal({ title: '💾 Yedeği geri yükle?', img: 'img/cevrimdisi.jpg', text: `Krallığın ${new Date(y.t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })} tarihindeki haline dönecek (Seviye ${y.lvl}). Şu anki ilerleme silinir. Emin misin?`, btn: 'Evet, geri yükle', btn2: 'Vazgeç', onBtn: () => { Save.yedekYukle(y.world); location.reload(); } }); return; }
+    else if (a === 'hesap-sil') { this.close(); g.ui.hesapSil(); return; }
+    else if (a === 'hesap-cik') { g.ui.modal({ title: 'Çıkış yapılsın mı?', img: 'img/portre-mutlu.jpg', text: 'Krallığın kaydedilir. Sonra kullanıcı adın ve şifrenle yine girersin.', btn: 'Çıkış yap', btn2: 'Vazgeç', onBtn: () => g.ui.hesapCik() }); return; }
     else if (a === 'sars') { localStorage.setItem('pk_sars', arg); }
     else if (a === 'yazi') { localStorage.setItem('pk_yazi', arg); document.body.classList.toggle('buyuk-yazi', arg === 'buyuk'); }
     else if (a === 'sik') { localStorage.setItem('pk_sik', arg); }

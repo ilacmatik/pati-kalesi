@@ -1,6 +1,6 @@
 // v161: yenilikleri yerinde gösteren küçük baloncuklar. Her biri oyuncuya bir kez çıkar, teker teker gelir, dokununca ya da 8 sn sonra gider.
 import * as THREE from 'three';
-import { sim } from './simge.js?v=163';
+import { sim } from './simge.js?v=164';
 const $ = (id) => document.getElementById(id), V = (x, y, z) => new THREE.Vector3(x, y, z);
 const kutu = (id) => { const e = $(id); if (!e?.offsetWidth) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top - 2 }; };
 const ekranda = (g, p) => { const s = g.project(p); return s.vis && s.x > 30 && s.x < g.W - 30 && s.y > 230 && s.y < g.H - 130 ? { x: s.x, y: s.y } : null; };

@@ -1,11 +1,11 @@
 // v153: Büyük Eserler'in haritadaki görünümü ve üstlerindeki balon (Game'e karışır)
-import { yanKay } from './dizi.js?v=163';
+import { yanKay } from './dizi.js?v=164';
 import * as THREE from 'three';
-import { ESER_YERI } from './data.js?v=163';
-import { ESER, ESER_MAX } from './eserler.js?v=163';
-import { eserMesh, eserArsaMesh } from './eserMesh.js?v=163';
-import { groundPatch } from './buildings3d.js?v=163';
-import { sim } from './simge.js?v=163';
+import { ESER_YERI } from './data.js?v=164';
+import { ESER, ESER_MAX } from './eserler.js?v=164';
+import { eserMesh, eserArsaMesh } from './eserMesh.js?v=164';
+import { groundPatch } from './buildings3d.js?v=164';
+import { sim } from './simge.js?v=164';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const EserCiz = {
   eserCiz() {
