@@ -80,7 +80,7 @@ export function miniOyunAc(id, { game, sfx, ui, bitti }) {
       else if (hal === 'cek') {
         yonT -= dt; if (yonT <= 0) { yon = Math.random() < .75 ? -yon : yon; yonT = yonT0 = rnd(1, 2.1) / (.7 + F.kac * .3); }
         const dogru = bas === -yon, yanlis = bas === yon; yol += dt * (dogru ? .24 / F.kac * hizK : -.05); ip += dt * (dogru ? .1 * F.kac * ipK : yanlis ? .95 * ipK : -.38);
-        mesaj(yon > 0 ? '➡ Sağa çekiyor: SOLA asıl' : '⬅ Sola çekiyor: SAĞA asıl', dogru ? 'iyi' : yanlis ? 'kotu' : '');
+        mesaj(yon > 0 ? 'Sağa çekiyor: SOLA asıl' : 'Sola çekiyor: SAĞA asıl', dogru ? 'iyi' : yanlis ? 'kotu' : '');
         if (Math.random() < dt * 9) { const p = yer(); parca.push({ x: p.sx + rnd(-8, 8), y: p.sy, vx: rnd(-40, 40), vy: rnd(-90, -30), t: .5 }); }
         if (ip >= 1) { mesaj('İp koptu!', 'kotu'); sfx.play('lose', .2); sifirla(); } else if (ip < 0) ip = 0;
         if (yol >= 1) { puan += F.p; tut[F.ad] = (tut[F.ad] || 0) + 1; for (const [k, v] of Object.entries(F.ek || {})) ek[k] = (ek[k] || 0) + v; { const E0 = BD.d[F.ad], ilk = !E0, rek = F.kg && E0 && (kg = F.kg[0] + (F.kg[1] - F.kg[0]) * Math.pow(Math.random(), 2.2 - lv * .15)) > (E0.kg || 0); if (F.kg && ilk) kg = F.kg[0] + (F.kg[1] - F.kg[0]) * Math.pow(Math.random(), 2.2 - lv * .15); if (!F.kg) kg = 0;

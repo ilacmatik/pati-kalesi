@@ -1,6 +1,6 @@
 // Pati Kalesi — görsel yenilikler (Game'e karışır): mevsim ve hava (kar, yağmur, yaprak, sis), gece baskını ışığı,
 // festival bayrakları, tüccar gemisi, hazine X'i ve kazı, yavru kediler, kale terasları, kral kostümü.
-import { simYaz } from './simge.js?v=157';
+import { sim, simYaz } from './simge.js?v=157';
 import * as THREE from 'three';
 import * as M from './models.js?v=157';
 import { merge, P, S, C, B as BX, K, mesh, vcMat, buildCat } from './models.js?v=157';
@@ -178,7 +178,7 @@ export const Sahne = {
     const d = Math.hypot(this.king.pos.x - H.x, this.king.pos.z - H.z);
     if (d < 1.4 && !this.over) {
       H.kaz = (H.kaz || 0) + dt;
-      if (!this.kazEl) { this.kazEl = document.createElement('div'); this.kazEl.className = 'kaz-bar'; this.kazEl.innerHTML = '<b>⛏ Kazılıyor…</b><div><i></i></div>'; this.layer.appendChild(this.kazEl); }
+      if (!this.kazEl) { this.kazEl = document.createElement('div'); this.kazEl.className = 'kaz-bar'; this.kazEl.innerHTML = sim('<b>⛏ Kazılıyor…</b><div><i></i></div>'); this.layer.appendChild(this.kazEl); }
       const s = this.project(V(H.x, 2.2, H.z)); this.kazEl.style.transform = `translate3d(${s.x}px,${s.y}px,0)`; this.kazEl.querySelector('i').style.width = Math.min(100, H.kaz / 2 * 100) + '%';
       if (Math.random() < dt * 8) this.dust?.(V(H.x + rnd(-.4, .4), .2, H.z + rnd(-.4, .4)), 3, .4, 0xb48a5c);
       if (H.kaz >= 2) {

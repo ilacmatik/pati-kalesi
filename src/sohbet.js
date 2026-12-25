@@ -3,7 +3,7 @@
 import { cloudUyeler, cloudBoard, cloudSohbetDinle, cloudSohbetYaz, cloudSohbetSil } from './cloud.js?v=157';
 import { onlineOn, sendGift, giftSentToday, sendHelp, helpsLeft } from './online.js?v=157';
 import { B, RES } from './data.js?v=157';
-import { sim } from './simge.js?v=157';
+import { sim, simYaz } from './simge.js?v=157';
 
 const $ = (id) => document.getElementById(id); export const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export const CIKARTMA = { mutlu: ['portre-mutlu.jpg', 'Mutluyum'], saskin: ['portre-saskin.jpg', 'Şaşırdım'], kararli: ['portre-kararli.jpg', 'Hazırım'], uzgun: ['portre-uzgun.jpg', 'Üzgünüm'], yavru: ['i-yavru.png', 'Çok tatlı'], isci: ['i-isci.png', 'Çalışıyorum'], tuccar: ['i-tuccar.png', 'Merhaba'], yardim: ['i-yardim.png', 'Anlaştık'], kahvalti: ['i-kahvalti.png', 'Kahvaltı vakti'], cay: ['r-cay.png', 'Çay içelim'], hediye: ['i-hediye.png', 'Sana hediye'], kupa: ['i-etkinlik.png', 'Tebrikler'] };
@@ -116,7 +116,7 @@ function ciz() { if (!S.acik) return; const ok = S.durum === 'acik'; $('sohbet')
 function baslikCiz() {
   const k = karsi(S.oda), t = nabiz[k]?.at, f = t ? (Date.now() - t) / 60000 : 0, u = S.uyeler.length;
   yaz('sb-bas', k ? `${yuz(k)}<div><b>${esc(adi(k))}</b><small>${!t ? 'Özel sohbet' : f < 3 ? 'Şu an oyunda' : f < 60 ? `${Math.round(f)} dk önce oyundaydı` : f < 1440 ? `${Math.round(f / 60)} saat önce oyundaydı` : `${Math.round(f / 1440)} gün önce oyundaydı`}</small></div>` : `<img src="img/i-aile.png" alt=""><div><b>Aile sohbeti</b><small>${u ? `${u} kişi` : 'Pati Ailesi'}</small></div>`);
-  const s = $('sb-ses'), z = sessiz(); s.setAttribute('aria-label', z ? 'Bildirimleri aç' : 'Bildirimleri kapat'); s.setAttribute('aria-pressed', z); s.classList.toggle('sus', z); s.textContent = '🔔';
+  const s = $('sb-ses'), z = sessiz(); s.setAttribute('aria-label', z ? 'Bildirimleri aç' : 'Bildirimleri kapat'); s.setAttribute('aria-pressed', z); s.classList.toggle('sus', z); simYaz(s, '🔔');
 }
 function odaCiz() {
   if (S.durum !== 'acik') return yaz('sb-oda', '');

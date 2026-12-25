@@ -202,7 +202,7 @@ export class Panels {
       const time = lv0.time;
       const locked = d.castle > e.w.castle;
       const hl = this.cur?.arg === t;
-      return `<div class="card ${locked ? 'kilitli' : ''} ${hl ? 'vurgu' : ''}" id="ins-${t}">${hl ? '<span class="hedef-etiket">👇 Bu bina</span>' : ''}
+      return `<div class="card ${locked ? 'kilitli' : ''} ${hl ? 'vurgu' : ''}" id="ins-${t}">${hl ? '<span class="hedef-etiket">Bu bina</span>' : ''}
         <img class="card-img" src="${d.img}" alt="">
         ${need.has(t) ? '<span class="rozet">🏰 Kale için</span>' : ''}
         <div class="card-in"><b>${d.ad}</b>${have ? `<small>×${have}</small>` : ''}
@@ -1136,7 +1136,7 @@ export class Panels {
       ['kervan', 'img/i-kervan.png', 'Kervan seferi', e.w.kervan ? `🐫 Yolda · ${fmtTime((e.w.kervan.until - now) / 1000)}` : 'Malını şehre sat', false],
       ['ustalik', 'img/i-basarim.png', 'Ürün ustalığı', 'Çok üret, ustalaş', false],
       ['oyunlar', 'img/i-oyun.png', 'Mini oyunlar', e.miniHazir('balik', now) || e.miniHazir('yumak', now) ? 'Oynamaya hazır!' : 'Yakında tekrar', e.miniHazir('balik', now) && e.miniHazir('yumak', now)],
-      ['plan', 'img/i-ordu.png', 'Savunma planı', ({ oto: '🤖 Otomatik', n: '⬆ Kuzey kapı', e: '➡ Doğu kapı', w: '⬅ Batı kapı' })[e.w.plan || 'oto'], false],
+      ['plan', 'img/i-ordu.png', 'Savunma planı', ({ oto: '🤖 Otomatik', n: 'Kuzey kapı', e: 'Doğu kapı', w: 'Batı kapı' })[e.w.plan || 'oto'], false],
       ...((Save.user && !Save.user.tutorFull) || (e.w.lvl || 1) < 25 ? [['egitim', 'img/portre-mutlu.jpg', 'Eğitim', Save.user?.tutorFull ? 'Baştan izle' : 'Adım adım öğren', !Save.user?.tutorFull && (e.w.lvl || 1) < 12]] : []),
       ...(yoneticiMi() ? [['admin', 'img/i-ayarlar.png', 'Yönetici paneli', 'Kim ne kadar oynadı', false]] : []),
       ['terhis', 'img/i-ordu.png', 'Terhis', e.orduFazlasi() ? `${e.orduFazlasi()} fazla asker` : 'Fazla askeri çıkar', e.orduFazlasi() > 0],

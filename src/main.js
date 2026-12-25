@@ -347,7 +347,7 @@ async function boot() {
     b.style.setProperty('--pj', (yuzde * 360).toFixed(0) + 'deg'); b.classList.toggle('insa', insa); b.classList.toggle('dikkat', dikkat);
     const biten = e.bitenler().length, now = Date.now(), sur = [e.w.castleUp?.until, ...Object.values(e.projeler).map((p) => p.until), ...e.w.bld.map((x) => x.until)].filter((t) => t > now), son = sur.length ? Math.min(...sur) - now : 0;
     if (biten) dikkat = true; b.classList.toggle('biten', biten > 0); b.classList.toggle('dikkat', dikkat); $('proje-n').classList.toggle('hidden', !biten && !sur.length); $('proje-n').textContent = biten || sur.length;
-    $('proje-y').textContent = biten ? '✅ Bitti' : son ? (son >= 36e5 ? `${Math.floor(son / 36e5)}s ${Math.floor(son % 36e5 / 6e4)}dk` : son >= 6e4 ? `${Math.ceil(son / 6e4)} dk` : `${Math.ceil(son / 1e3)} sn`) : P.length ? `%${Math.round(yuzde * 100)}` : 'Proje';
+    simYaz($('proje-y'), biten ? '✅ Bitti' : son ? (son >= 36e5 ? `${Math.floor(son / 36e5)}s ${Math.floor(son % 36e5 / 6e4)}dk` : son >= 6e4 ? `${Math.ceil(son / 6e4)} dk` : `${Math.ceil(son / 1e3)} sn`) : P.length ? `%${Math.round(yuzde * 100)}` : 'Proje');
     b.classList.toggle('hidden', (e.w.castle || 1) < 2 && !sur.length && !biten); }, 1000);
   $('z-in').onclick = () => game.setZoom(game.zoom / 1.25);
   $('z-out').onclick = () => game.setZoom(game.zoom * 1.25);
@@ -445,7 +445,7 @@ async function surumBak() {
 }
 function oyunda() { return playing || !$('hud').classList.contains('hidden'); }
 function surumDugme() {
-  if (!$('yeni-surum')) { const b = document.createElement('button'); b.id = 'yeni-surum'; b.className = 'yeni-surum'; b.textContent = `🔄 Yeni sürüm (${yeniSurum}) hazır · dokun, yenile`; b.onclick = () => { try { saveWorld(); } catch {} location.reload(); }; document.body.appendChild(b); }
+  if (!$('yeni-surum')) { const b = document.createElement('button'); b.id = 'yeni-surum'; b.className = 'yeni-surum'; simYaz(b, `🔄 Yeni sürüm (${yeniSurum}) hazır · dokun, yenile`); b.onclick = () => { try { saveWorld(); } catch {} location.reload(); }; document.body.appendChild(b); }
 }
 setInterval(surumBak, 600000); setTimeout(surumBak, 20000);
 // açılışta sürümü hemen kontrol et; bitene kadar (en çok 2,5 sn) giriş düğmesi bekler, böylece giriş sonrası yenileme olmaz

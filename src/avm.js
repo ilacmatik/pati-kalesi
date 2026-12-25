@@ -1,3 +1,4 @@
+import { sim, simYaz } from './simge.js?v=157';
 // v138: Büyük Çarşı'nın içi — köyden ayrı, kralın muhafızlarıyla yürüyerek gezdiği kapalı çarşı.
 // Her üretim yeri bir dükkân; dükkânın önüne gelince kartı açılır, sayfalar çarşının içinde açılır.
 import * as THREE from 'three';
@@ -197,12 +198,12 @@ export class Avm {
       if (d.sp && d.kapali !== !var_) { d.kapali = !var_; d.sp.material.map.dispose(); d.sp.material.map = this.rozet(d.t, d.ad, d.renk, !var_); } }
     const s = new Date().getHours(), gece = s >= 20 || s < 6; this.gece = gece;
     this.hemi.intensity = gece ? (PARLAK ? .4 : .6) : PARLAK ? .8 : 1.25; this.sun.intensity = gece ? .4 : PARLAK ? 2.7 : 1.7; if (PARLAK) this.sc.environmentIntensity = gece ? .18 : .5; this.lambalar.forEach((l) => { l.intensity = gece ? 9 : 0; });
-    const c = e.carsi; if (c && this.$ust) this.$ust.textContent = `Bugün ${c.mus || 0} müşteri · 💰 +${Math.round(c.gunKazanc || 0).toLocaleString('tr-TR')}`;
+    const c = e.carsi; if (c && this.$ust) simYaz(this.$ust, `Bugün ${c.mus || 0} müşteri · 💰 +${Math.round(c.gunKazanc || 0).toLocaleString('tr-TR')}`);
   }
 
   hud(on) {
     let h = document.getElementById('avm-hud');
-    if (!h) { h = document.createElement('div'); h.id = 'avm-hud'; h.innerHTML = `<div class="avm-ust"><img src="img/b-carsi.jpg" alt=""><div><b>Büyük Çarşı</b><small id="avm-bilgi"></small></div><button class="avm-raf" data-a="raf">📋 Raflar</button><button class="avm-geri" data-a="cik">🏡 Köye dön</button></div><div id="avm-kart" class="avm-kart hidden"></div>`;
+    if (!h) { h = document.createElement('div'); h.id = 'avm-hud'; h.innerHTML = sim(`<div class="avm-ust"><img src="img/b-carsi.jpg" alt=""><div><b>Büyük Çarşı</b><small id="avm-bilgi"></small></div><button class="avm-raf" data-a="raf">📋 Raflar</button><button class="avm-geri" data-a="cik">🏡 Köye dön</button></div><div id="avm-kart" class="avm-kart hidden"></div>`);
       document.body.appendChild(h); this.$ust = h.querySelector('#avm-bilgi'); this.$kart = h.querySelector('#avm-kart');
       h.addEventListener('click', (ev) => { const b = ev.target.closest('[data-a]'); if (b) this.tikla(b.dataset.a, b.dataset.v); }); }
     h.classList.toggle('hidden', !on);

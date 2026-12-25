@@ -1,3 +1,4 @@
+import { sim } from './simge.js?v=157';
 // Pati Kalesi — devriye kedileri (görsel), esir patronun zindana götürülmesi ve zindan nöbetçileri.
 // Game sınıfına karıştırılır. Ekonomiye etkisi yok; amaç haritada hareket.
 import * as THREE from 'three';
@@ -114,7 +115,7 @@ export const Patrol = {
   },
   esirIkonu(P0) {
     const p = this.eco.w.prison?.[0]; if (!p) return;
-    if (!this.esirIkon) { const el = document.createElement('div'); el.className = 'esir-ikon'; el.innerHTML = '<img alt=""><i>🔒</i>'; this.layer.appendChild(el); this.esirIkon = el; }
+    if (!this.esirIkon) { const el = document.createElement('div'); el.className = 'esir-ikon'; el.innerHTML = sim('<img alt=""><i>🔒</i>'); this.layer.appendChild(el); this.esirIkon = el; }
     const img = this.esirIkon.firstChild; if (img.dataset.k !== p.kind) { img.src = ENEMY[p.kind].img; img.dataset.k = p.kind; }
     this.esirIkon._p = V(P0.x, 3.2, P0.z);
   },
