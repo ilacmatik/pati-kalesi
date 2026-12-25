@@ -1,9 +1,9 @@
 // v155: aile sohbeti. Panellerden ayrı, tam ekran pencere: paneller yarım saniyede bir yeniden çizilir, yazı kutusu orada kaybolurdu.
 // Ortak "aile" odası + kişiye özel odalar (uid1_uid2). Oyun açıkken anlık gelir; kapalıyken telefona bildirim yok.
-import { cloudUyeler, cloudBoard, cloudSohbetDinle, cloudSohbetYaz, cloudSohbetSil } from './cloud.js?v=157';
-import { onlineOn, sendGift, giftSentToday, sendHelp, helpsLeft } from './online.js?v=157';
-import { B, RES } from './data.js?v=157';
-import { sim, simYaz } from './simge.js?v=157';
+import { cloudUyeler, cloudBoard, cloudSohbetDinle, cloudSohbetYaz, cloudSohbetSil } from './cloud.js?v=158';
+import { onlineOn, sendGift, giftSentToday, sendHelp, helpsLeft } from './online.js?v=158';
+import { B, RES } from './data.js?v=158';
+import { sim, simYaz } from './simge.js?v=158';
 
 const $ = (id) => document.getElementById(id); export const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export const CIKARTMA = { mutlu: ['portre-mutlu.jpg', 'Mutluyum'], saskin: ['portre-saskin.jpg', 'Şaşırdım'], kararli: ['portre-kararli.jpg', 'Hazırım'], uzgun: ['portre-uzgun.jpg', 'Üzgünüm'], yavru: ['i-yavru.png', 'Çok tatlı'], isci: ['i-isci.png', 'Çalışıyorum'], tuccar: ['i-tuccar.png', 'Merhaba'], yardim: ['i-yardim.png', 'Anlaştık'], kahvalti: ['i-kahvalti.png', 'Kahvaltı vakti'], cay: ['r-cay.png', 'Çay içelim'], hediye: ['i-hediye.png', 'Sana hediye'], kupa: ['i-etkinlik.png', 'Tebrikler'] };

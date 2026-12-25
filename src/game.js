@@ -1,26 +1,26 @@
 // Pati Kalesi — oyun döngüsü
-import { Efekt } from './efekt.js?v=157';
+import { Efekt } from './efekt.js?v=158';
 import * as THREE from 'three';
-import { PARLAK, SonIslem, ortam, suZaman, suKarart } from './grafik.js?v=157';
-import * as M from './models.js?v=157';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=157';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=157';
-import { ENEMY, RAID, REGIONS } from './data.js?v=157';
-import { Kingdom } from './kingdom.js?v=157';
-import { Gather } from './gather.js?v=157';
-import { Komutan } from './komutan.js?v=157';
-import { Zeka } from './zeka.js?v=157';
-import { GucOyun } from './savasGucu.js?v=157';
-import { TurOyun } from './saldiriTur.js?v=157';
-import { EserCiz } from './eserCiz.js?v=157';
-import { OyunEvi } from './oyunEvi.js?v=157';
-import { Army } from './army.js?v=157';
-import { Visitors } from './visitors.js?v=157';
-import { Patrol } from './patrol.js?v=157';
-import { Kafile } from './kafile.js?v=157';
-import { Sahne } from './sahne.js?v=157';
-import { Avm } from './avm.js?v=157';
-import { Savas2 } from './savas2.js?v=157';
+import { PARLAK, SonIslem, ortam, suZaman, suKarart } from './grafik.js?v=158';
+import * as M from './models.js?v=158';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=158';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=158';
+import { ENEMY, RAID, REGIONS } from './data.js?v=158';
+import { Kingdom } from './kingdom.js?v=158';
+import { Gather } from './gather.js?v=158';
+import { Komutan } from './komutan.js?v=158';
+import { Zeka } from './zeka.js?v=158';
+import { GucOyun } from './savasGucu.js?v=158';
+import { TurOyun } from './saldiriTur.js?v=158';
+import { EserCiz } from './eserCiz.js?v=158';
+import { OyunEvi } from './oyunEvi.js?v=158';
+import { Army } from './army.js?v=158';
+import { Visitors } from './visitors.js?v=158';
+import { Patrol } from './patrol.js?v=158';
+import { Kafile } from './kafile.js?v=158';
+import { Sahne } from './sahne.js?v=158';
+import { Avm } from './avm.js?v=158';
+import { Savas2 } from './savas2.js?v=158';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 

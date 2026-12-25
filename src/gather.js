@@ -1,8 +1,8 @@
 // Pati Kalesi — kral toplar (ağaç/kaya/göl), işçiler işine yürür, yer seçerek inşa, görevler
-import { sim } from './simge.js?v=157';
+import { sim } from './simge.js?v=158';
 import * as THREE from 'three';
-import { merge, P, C, S, B as BX, vcMat, mesh } from './models.js?v=157';
-import { B, RES } from './data.js?v=157';
+import { merge, P, C, S, B as BX, vcMat, mesh } from './models.js?v=158';
+import { B, RES } from './data.js?v=158';
 const odulAd = (k, v) => RES[k] ? `+${v} ${RES[k].ad.toLowerCase()}` : `${v} ${{ h5: "adet 5 dk hızlandırma", h60: "adet 1 saat hızlandırma", anahtar: "altın anahtar" }[k] || k}`;
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
