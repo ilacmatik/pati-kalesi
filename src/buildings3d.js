@@ -388,6 +388,14 @@ const BUILD = {
     if (lv >= 2) for (const x of [-.95, .95]) p.push(P(C(.05, .06, .9, 6), 0xf2c14e, [x, .45, .95]), P(new THREE.OctahedronGeometry(.13, 0), g[x > 0 ? 1 : 2], [x, 1.0, .95]));
     return M(p);
   },
+  cini(lv) {
+    const p = house(1.7, 1.35, 1.1, 0xf4f1e6, 0x1f6fa8, { windows: [1], base: 0x2f8fb0, ears: true }), r = [0x1f6fc8, 0xffffff, 0x2fb0a8, 0xd8402e];
+    for (let i = 0; i < 7; i++) p.push(P(B(.2, .2, .05), r[i % 2 ? 1 : i % 4 ? 2 : 0], [-.66 + i * .22, 1.02, .71]));
+    p.push(P(C(.36, .46, .8, 12), 0xb5553a, [-1.35, .4, .1]), P(new THREE.SphereGeometry(.36, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), 0xc4643e, [-1.35, .8, .1]), P(C(.1, .13, .4, 8), 0x7a3a28, [-1.35, 1.25, .1]), P(B(.26, .26, .08), 0xff8a3a, [-1.35, .28, .5]));
+    for (let i = 0; i < 2 + Math.min(3, lv); i++) p.push(P(C(.09, .13, .3, 12), r[i % 3], [.75 + (i % 3) * .3, .15, .95 + Math.floor(i / 3) * .28]), P(T(.09, .02, 5, 14), 0xffffff, [.75 + (i % 3) * .3, .3, .95 + Math.floor(i / 3) * .28], [Math.PI / 2, 0, 0]));
+    p.push(P(C(.42, .42, .05, 20), 0xffffff, [1.3, .8, .2], [Math.PI / 2, 0, -.2]), P(C(.3, .3, .06, 20), 0x1f6fc8, [1.3, .8, .2], [Math.PI / 2, 0, -.2]), P(C(.14, .14, .07, 8), 0xd8402e, [1.3, .8, .2], [Math.PI / 2, 0, -.2]), P(C(.03, .03, .5, 5), 0x7a4e2a, [1.3, .25, .18]));
+    return M(p);
+  },
   tugla(lv) {
     const p = [P(C(.95, 1.15, 1.6, 12), 0xb5553a, [0, .8, 0]), P(C(.5, .7, .8, 12), 0x9a4632, [0, 2.0, 0]), P(B(.5, .55, .1), 0x2a1a14, [0, .4, 1.0]), P(S(.18, 6, 4), 0xff8a3a, [0, .35, .98])];
     for (let i = 0; i < 4 + lv * 2; i++) p.push(P(B(.32, .14, .16), [0xc4643e, 0xb5553a][i % 2], [1.3 + (i % 3) * .34, .07 + Math.floor(i / 6) * .15, .5 + Math.floor(i / 3) % 2 * .2]));
@@ -499,7 +507,7 @@ const BUILD = {
     return M(p);
   },
 };
-export const BUILD_SIZE = { oyunevi: 1.6, kereste: 1.3, demirci: 1.3, tugla: 1.2, cam: 1.2, kuyumcu: 1.3, degirmen: 1.2, kumes: 1.2, cay: 1.4, meyve: 1.4, surlar: 1.3, talimhane: 1.3, gozcu: 1.1, kusatma: 1.3, vergid: 1.3, hamam: 1.3, kervansaray: 1.4, terzi: 1.2, postane: 1.2, arici: 1.3, bag: 1.6, kasap: 1.3, gozlem: 1.3, kedievi: 1.1, depo: 2, oduncu: 1.3, tasocagi: 1.4, balikci: 1.2, tarla: 1.8, pazar: 1.25, ahir: 1.6, suthane: 1.3, yardimci: 1.2, kule: .8, demir: 1.4, kisla: 1.6, okcu: 1.6, topcu: 1.5, akademi: 1.5, revir: 1.3, salon: 1.6, zindan: 1.2, firin: 1.3, iksir: 1.2, anit: 1.4, banka: 1.4, liman: 1.6, kmaden: 1.4 };
+export const BUILD_SIZE = { oyunevi: 1.6, kereste: 1.3, demirci: 1.3, tugla: 1.2, cam: 1.2, kuyumcu: 1.3, cini: 1.3, degirmen: 1.2, kumes: 1.2, cay: 1.4, meyve: 1.4, surlar: 1.3, talimhane: 1.3, gozcu: 1.1, kusatma: 1.3, vergid: 1.3, hamam: 1.3, kervansaray: 1.4, terzi: 1.2, postane: 1.2, arici: 1.3, bag: 1.6, kasap: 1.3, gozlem: 1.3, kedievi: 1.1, depo: 2, oduncu: 1.3, tasocagi: 1.4, balikci: 1.2, tarla: 1.8, pazar: 1.25, ahir: 1.6, suthane: 1.3, yardimci: 1.2, kule: .8, demir: 1.4, kisla: 1.6, okcu: 1.6, topcu: 1.5, akademi: 1.5, revir: 1.3, salon: 1.6, zindan: 1.2, firin: 1.3, iksir: 1.2, anit: 1.4, banka: 1.4, liman: 1.6, kmaden: 1.4 };
 export const BUILD_ROT = { balikci: Math.PI, tarla: 0, ahir: 0 };
 
 // 2.5D: Flow'dan çizilmiş bina görselleri (seviye kademesine göre). Olmayan binalar 3D modelle kalır.

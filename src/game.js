@@ -28,7 +28,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const VIS = 1.3; // karakterler yukarıdan da seçilsin diye biraz büyük
-const RANK = ['ejder', 'kurtkral', 'kralbuldok', 'kaptan', 'kartal', 'buldok', 'rakun', 'tilki', 'kostebek', 'kuzgun', 'kopek', 'kilicli', 'mizrakci'];
+const RANK = ['firtina', 'ejder', 'mamut', 'kurtkral', 'kralbuldok', 'kaptan', 'kartal', 'buldok', 'rakun', 'tilki', 'kostebek', 'kuzgun', 'kopek', 'kilicli', 'mizrakci'];
 const damp = (a, b, l, dt) => a + (b - a) * (1 - Math.exp(-l * dt));
 const wrapA = (a) => ((a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
 const angDamp = (a, b, l, dt) => a + wrapA(b - a) * (1 - Math.exp(-l * dt));
@@ -385,7 +385,7 @@ export class Game {
     const hp = Math.round((boss ? 1000 : st.hp) * (1 + Math.min(this.raid?.n || 0, 20) * .04) * (1 + .12 * Math.max(0, (this.eco?.w.castle || 1) - 3)) * (this.raid?.zor || this.eco?.zor || 1));
     const m = Object.assign(rig, {
       kind, st, side, hp, maxHp: hp, pos: rig.root.position, vel: V(), yaw: 0, pi: 1, state: 'walk', atkT: rnd(0, .8), flash: 0, squash: 0,
-      walk: rnd(0, 6), r: st.r || .3, slot: rnd(-1.05, 1.05), poke: 0, dead: false, boss: !!(boss || kind === 'kralbuldok' || kind === 'kurtkral' || kind === 'ejder' || kind === 'ayi'), hpEl: null, s0: (st.scale || 1) * VIS,
+      walk: rnd(0, 6), r: st.r || .3, slot: rnd(-1.05, 1.05), poke: 0, dead: false, boss: !!(boss || kind === 'kralbuldok' || kind === 'kurtkral' || kind === 'ejder' || kind === 'mamut' || kind === 'firtina' || kind === 'ayi'), hpEl: null, s0: (st.scale || 1) * VIS,
     });
     { const q = this.cikisYeri(m, p0); rig.root.position.set(q.x, 0, q.z); }
     this.mice.push(m); this.kusatmaGiydir?.(m);

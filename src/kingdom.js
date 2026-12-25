@@ -10,6 +10,7 @@ import { ESER } from './eserler.js?v=157';
 import { B, SLOTS, slotXZ, KEEP, OYUN_YERI, ESER_YERI, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=157';
 import { LV, castleName, castleImg, era } from './levels.js?v=157';
 import { ERAS } from './data.js?v=157';
+import { BOLGE } from './fetih.js?v=157';
 import { Economy, newWorld, fmtTime } from './economy.js?v=157';
 import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, depoKutu, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=157';
 import { PAL, LEVELS, GATE_HALF } from './world.js?v=157';
@@ -516,6 +517,10 @@ export const Kingdom = {
       else if (e.type === 'eser') { const E = ESER[e.id]; this.eserCiz(); this.sfx.play('win'); this.eco.gunlukYaz('🏛', `${E.ad} ${e.lv}. aşamaya ulaştı`); this.ui.modal({ title: `${E.ikon} ${E.ad}: ${e.lv}. aşama!`, img: `img/m3/eser-${e.id}.webp`, text: `${E.etki(e.lv)}.`, btn: 'Harika!', btn2: 'Haritada gör', onBtn2: () => { this.ui.panelKapat?.(); this.focus(...ESER_YERI[e.id]); } }); this.ui.save?.(); }
       else if (e.type === 'hazineSeviye') { this.ui.toast(`💰 Hazine ${e.lv}. seviye!`, `Kasaya sığmayan konserve hazineye aktı · kalıcı +%${(e.lv * .5).toFixed(1)} güç`, 'img/i-hazine.png', () => this.ui.panel?.('hazine')); this.eco.gunlukYaz('💰', `Kraliyet Hazinesi ${e.lv}. seviyeye çıktı`); }
       else if (e.type === 'maas') this.ui.toast('😿 Bir asker ayrıldı', 'Ordu sınırın üstünde ve maaş ödenemedi. Kışlayı yükselt ya da konserve biriktir', UNITS[e.k]?.img);
+      else if (e.type === 'kahGel') { const H = HEROES[e.id]; this.sfx.play('win'); this.ui.modal({ title: `🌟 ${H.ad} geldi!`, img: H.img, text: `${H.desc} 10 parçası hediye: hemen krallığına katabilirsin.`, btn2: 'Tanış', onBtn2: () => this.ui.panel('karakter', e.id), btn: 'Sonra' }); }
+      else if (e.type === 'bedava') this.floaters.spawn('Malzeme gitmedi!', p, 'gain', { life: 1.4 });
+      else if (e.type === 'fetihAkin') { this.sfx.play('wave'); this.ui.toast(`⚠️ ${BOLGE[e.i].ad} saldırıya uğrayacak`, '2 saat sonra. Muhafız eklemek için dokun', 'img/i-harita.png', () => this.ui.panel('fetih', '')); }
+      else if (e.type === 'fetih') this.fetihHaber(e);
       else if (e.type === 'ustalik') { this.ui.toast(`⭐ ${RES[e.k]?.ad} ustalığı: ${['Acemi', 'Çırak', 'Kalfa', 'Usta', 'Üstat', 'Efsane'][e.s]}!`, `${RES[e.k]?.ad} artık %${e.s * 5} hızlı ve daha kaliteli çıkıyor`, RES[e.k]?.img, () => this.ui.panel?.('ustalik')); this.eco.gunlukYaz('⭐', `${RES[e.k]?.ad} ustalığında ${['Acemi', 'Çırak', 'Kalfa', 'Usta', 'Üstat', 'Efsane'][e.s]} oldun`); }
       else if (e.type === 'kervan') { this.kervanGeldi(e); this.eco.gunlukYaz('🐫', e.haydut ? `Kervan haydutlara yakalandı, ${kisa(e.kaz)} konserveyle döndü` : `Kervan ${kisa(e.kaz)} konserveyle döndü`); }
       else if (e.type === 'unvan') { this.eco.gunlukYaz('📜', `Yeni unvan: ${e.ad}`); this.sfx.play('levelup'); this.ui.modal({ title: `📜 Yeni unvan: ${e.ad}!`, vid: 'unvan', tek: true, text: `Halkın sana artık "${e.ad}" diyor. Üretim ve ordu gücün kalıcı olarak %${e.i} arttı. Hediye: ${Object.entries(e.got).filter(([, v]) => v).map(([k, v]) => `${v} ${(ITEMS[k] || RES[k])?.ad?.toLowerCase() || k}`).join(', ')}.`, btn: 'Yaşasın!' }); }
@@ -730,7 +735,7 @@ export const Kingdom = {
       }
       // patron varsa saldırıdan 5 sn önce: kim, neye karşı iyi
       if (left <= 5 && R.warned && !R.bossWarned && this._plan) {
-        R.bossWarned = true; const bk = this._plan.list.find((q) => ['ejder', 'kurtkral', 'kralbuldok', 'ayi', 'kaptan'].includes(q.kind))?.kind;
+        R.bossWarned = true; const bk = this._plan.list.find((q) => ['firtina', 'ejder', 'mamut', 'kurtkral', 'kralbuldok', 'ayi', 'kaptan'].includes(q.kind))?.kind;
         if (bk) { const c = RAID.counter[bk], u = [c, 'topcu', 'mizrakli'].filter((x, i, a) => x && UNITS[x] && a.indexOf(x) === i).slice(0, 2).map((x) => UNITS[x].ad).join(' ve ');
           this.ui.banner(`${ENEMY[bk].ad} geliyor!`, `${u} gönder · gelince sağ alttan 🎯 komut ver`, ENEMY[bk].img, true); this.sfx.play('wave'); }
       }
@@ -764,9 +769,7 @@ export const Kingdom = {
     }
     const T = this.turListe(plan, list); if (T) { const tur = TUR[T.id], oner = c >= (UNITS[tur.oner].castle || 1) ? tur.oner : tur.yedek || 'kilicli'; if (plan.boss) T.list.push({ kind: 'kaptan', side: 'n', boss: true }); return this.gucEkle({ list: T.list, tur: T.id, gang: null, tip: oner }, n); }
     if (n >= 6 && n % 3 === 0) list.push({ kind: 'kaptan', side: plan.sides[1] || 'n' });
-    if (RAID.dragonBoss(n, c)) list.push({ kind: 'ejder', side: 'n' });
-    else if (RAID.wolfBoss(n, c)) list.push({ kind: 'kurtkral', side: 'n' });
-    else if (RAID.kingBoss(n, c)) list.push({ kind: 'kralbuldok', side: 'n' });
+    const pt = RAID.patron(n, c); if (pt) list.push({ kind: pt, side: 'n' });
     else if (plan.boss) list.push({ kind: 'kaptan', side: 'n', boss: true });
     return this.gucEkle({ list, gang, tip: this.raidTip(list, gang) }, n);
   },
@@ -775,6 +778,13 @@ export const Kingdom = {
     if (gang) return gang.tip;
     const w = {}; for (const q of list) { const t = RAID.counter[q.kind]; if (t) w[t] = (w[t] || 0) + ENEMY[q.kind].hp; }
     return Object.entries(w).sort((a, b) => b[1] - a[1])[0]?.[0] || 'kilicli';
+  },
+  // fetih ve bölge savunması sonucu
+  fetihHaber(e) {
+    const R = BOLGE[e.i], f = e.tur === 'fetih', y = `${e.yarali} yaralı${e.kayip ? `, ${e.kayip} kayıp` : ''}`, o = e.odul ? ` Ödül: ${Object.entries(e.odul).filter(([k, v]) => v && !k.startsWith('p:')).map(([k, v]) => `${v.toLocaleString('tr-TR')} ${(RES[k] || ITEMS[k])?.ad.toLowerCase() || k}`).join(', ')}.` : '';
+    this.sfx.play(e.win ? 'win' : 'pop'); this.eco.gunlukYaz?.('🚩', f ? `${R.ad} ${e.win ? 'alındı' : 'alınamadı'}` : `${R.ad} ${e.win ? 'savunuldu' : 'kaybedildi'}`);
+    if (f && e.win && this.raid?.state !== 'raid') return this.ui.modal({ title: `🚩 ${R.ad} senin!`, img: 'img/zafer.jpg', text: `Artık sana kendiliğinden ${RES[R.mal].ad.toLowerCase()} gönderecek. ${y}.${o}`, btn2: 'Haritayı aç', onBtn2: () => this.ui.panel('fetih', ''), btn: 'Tamam' });
+    this.ui.toast(f ? (e.win ? `🚩 ${R.ad} senin!` : `${R.ad} alınamadı`) : e.win ? `🛡 ${R.ad} savunuldu` : `${R.ad} kaybedildi`, `${y}.${o}${!f && !e.win ? ' Geri almak daha kolay' : ''}`, 'img/i-harita.png', () => this.ui.panel('fetih', ''));
   },
   geceMi(n, P) { return !P.tur && this.eco.w.castle >= 3 && n % 7 === 3; },
   startRaid(bonus) {
@@ -789,7 +799,7 @@ export const Kingdom = {
     const per = {}; for (const q of list) per[q.side] = (per[q.side] || 0) + 1; if (!bonus) this.deploySoldiers(this.planUygula ? this.planUygula(per) : per);
     this.interval = Math.max(.35, 1.1 - n * .05);
     const cnt = {}; for (const q of list) cnt[q.kind] = (cnt[q.kind] || 0) + 1;
-    const RANK = ['ejder', 'kurtkral', 'kralbuldok', 'ayi', 'kaptan', 'kaplumbaga', 'kartal', 'yarasa', 'kirpi', 'buldok', 'rakun', 'tilki', 'davulcu', 'kostebek', 'sapanci', 'kuzgun', 'kopek', 'kilicli', 'mizrakci'];
+    const RANK = ['firtina', 'ejder', 'mamut', 'kurtkral', 'kralbuldok', 'ayi', 'kaptan', 'kaplumbaga', 'kartal', 'yarasa', 'kirpi', 'buldok', 'rakun', 'tilki', 'davulcu', 'kostebek', 'sapanci', 'kuzgun', 'kopek', 'kilicli', 'mizrakci'];
     const kinds = Object.entries(cnt).map(([k, n]) => ({ k, n })).sort((a, b) => RANK.indexOf(a.k) - RANK.indexOf(b.k));
     this.ui.showcase(bonus ? 'Bir dalga daha!' : P.tur ? `${TUR[P.tur].ikon} ${TUR[P.tur].ad}!` : R.gece ? '🌙 Gece baskını! Ödül +%50' : P.gang ? `${P.gang.ad} geliyor!` : `${ENEMY[kinds[0].k].ad} geliyor!`, kinds, P.tip, { tur: P.tur, gece: R.gece, ordu: bonus ? '' : this._orduYazi }); this._orduYazi = '';
     this.sfx.play('wave');

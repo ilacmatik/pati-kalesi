@@ -1,7 +1,8 @@
 // Online: aile sıralaması ve günlük hediyeler (Firebase varsa)
-import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox, cloudInboxSil, cloudBoss, cloudBossHit } from './cloud.js?v=157';
+import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox, cloudInboxSil, cloudBoss, cloudBossHit, cloudPazar, cloudPazarYaz } from './cloud.js?v=157';
 import { B, UNITS, HEROES, RES } from './data.js?v=157';
 import { pazarKontrol } from './aileCarsi.js?v=157';
+import { hedefYaz } from './aileHedef.js?v=157';
 import { castleName } from './levels.js?v=157';
 
 let G = null, SAVE = null, timer = null;
@@ -131,13 +132,27 @@ async function claimEventRank() {
 }
 
 // ana ekranda aile bildirimi: canavara saldıran olursa haber ver, vuruş hakkın ya da yardım bekleyen varsa ikon parlasın
+// haftalık aile hedefi: payım en az 3 puan arttıysa (ya da zorla) yazar, güncel belgeyi döner
+let hdSira = null;
+export function hedefEsitle(zorla) { return (hdSira ??= hedefEs(zorla).catch((e) => { console.warn('Hedef', e); return null; }).finally(() => { hdSira = null; })); }
+async function hedefEs(zorla) {
+  if (!onlineOn()) return null; const e = G.eco, r = await cloudPazar('hedef'); if (r.error) return null; let D = r.ilan?.week ? r.ilan : null;
+  const H = e.hedefHafta(), pay = e.hedefPay(), var1 = D?.week === H.wk ? (D.kat?.[r.me] ?? -1) : -1;
+  if (var1 < 0 || pay >= var1 + 3 || (zorla && pay > var1)) {
+    let uye = D?.uye || 1; if (D?.week !== H.wk) { const L = await cloudBoard(); if (!L.error) uye = L.list.filter((p) => p.uid === L.me || (p.at?.toMillis?.() ?? +p.at ?? 0) > Date.now() - 7 * 864e5).length; }
+    const y = await cloudPazarYaz((x, uid) => hedefYaz(x, uid, SAVE.user.name, H.wk, pay, uye), 'hedef'); if (y.ok) D = y.sonuc;
+  }
+  G._hedef = { D, me: r.me }; const n = e.hedefHazir(D, r.me).length;
+  if (n && G._hdN !== n && G.raid?.state !== 'raid') G.ui.toast('🎁 Aile hedefi sandığı açıldı!', 'Ailece başardınız, ödülünü al', 'img/i-sandik-altin.png', () => G.ui.panel('aile', '')); G._hdN = n; return G._hedef;
+}
 async function aileKontrol() {
   if (!onlineOn()) return; await pazarKontrol(G).catch((e) => console.warn('Pazar', e));
+  await hedefEsitle();
   const [b, r] = await Promise.all([cloudBoss(), cloudBoard()]); if (b.error || r.error) return;
   const w = G.eco.w, now = Date.now(), wk = weekNo(now), boss = b.boss?.week === wk ? b.boss : null;
   const hazir = !w.aileVur || now - w.aileVur >= BOSS_CD, canli = !boss || boss.hp > 0, odul = boss && boss.hp <= 0 && boss.hits?.[b.me] && w.aileOdul !== wk;
   const yardim = r.list.some((p) => p.uid !== r.me && (p.insa || []).some((x) => x.until > now) && helpsLeft(p.uid) > 0);
-  G._aileDikkat = (canli && hazir && G.eco.armyCount(G.eco.army) > 0) || odul || yardim || G._apzYeni > 0;
+  G._aileDikkat = (canli && hazir && G.eco.armyCount(G.eco.army) > 0) || odul || yardim || G._hdN > 0 || G._apzYeni > 0;
   // yeni saldıranlar
   const eski = G._aileHits || (G._aileHits = { ...(boss?.hits || {}) }), yeni = Object.keys(boss?.hits || {}).filter((u) => u !== b.me && (boss.hits[u] || 0) > (eski[u] || 0));
   if (G._aileIlk && yeni.length) G.ui.toast(`${boss.names?.[yeni[0]] || 'Ailen'} aile canavarına saldırdı! ⚔`, odul ? 'Canavar yenildi, ödülünü al!' : 'Sen de saldır, birlikte yenelim', 'img/z-aile-canavar.jpg', () => G.ui.panel('aile'));

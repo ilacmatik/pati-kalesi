@@ -12,7 +12,7 @@ import { SefEko } from './sef.js?v=157';
 import { GucEco, calinacak, degerli } from './savasGucu.js?v=157';
 import { Birlik } from './birlik.js?v=157';
 import { DiyarEko } from './diyar.js?v=157';
-import { NisanEko, CIFTE } from './nisan.js?v=157';
+import { NisanEko, CIFTE, UCLU } from './nisan.js?v=157';
 import { TurEko } from './saldiriTur.js?v=157';
 import { HaftaEko } from './haftaGun.js?v=157';
 import { EserEko } from './eserler.js?v=157';
@@ -21,10 +21,13 @@ import { Islev } from './islev.js?v=157';
 import { Arastirma, ON_LV } from './arastirma.js?v=157';
 import { Denge, kaleIhtiyac } from './denge.js?v=157';
 import { EkipEko } from './ekip.js?v=157';
+import { YolEko } from './yol.js?v=157';
+import { FetihEko } from './fetih.js?v=157';
+import { HedefEko } from './aileHedef.js?v=157';
 
 const STAR_NEED_1 = 10;
 // v143: kahraman ve aksesuarlar hep peynir istemesin: her seviyede sıradaki ürün
-const KAH_MALZ = { karabas: ['peynir', 'et', 'ekmek', 'demir'], tarcin: ['balik', 'peynir', 'yumurta', 'et'], demirpati: ['demir', 'et', 'tugla', 'kalas'], pamuk: ['yogurt', 'peynir', 'cay', 'bal'], minnos: ['sut', 'bal', 'yogurt', 'cay'], golge: ['demir', 'balik', 'et'], pirlanta: ['bal', 'peynir', 'uzum', 'cay'], cark: ['demir', 'kalas', 'tugla'], tekboynuz: ['balik', 'demir', 'ekmek'], pasa: ['et', 'ekmek', 'peynir'] };
+const KAH_MALZ = { karabas: ['peynir', 'et', 'ekmek', 'demir'], tarcin: ['balik', 'peynir', 'yumurta', 'et'], demirpati: ['demir', 'et', 'tugla', 'kalas'], pamuk: ['yogurt', 'peynir', 'cay', 'bal'], minnos: ['sut', 'bal', 'yogurt', 'cay'], golge: ['demir', 'balik', 'et'], pirlanta: ['bal', 'peynir', 'uzum', 'cay'], cark: ['demir', 'kalas', 'tugla'], tekboynuz: ['balik', 'demir', 'ekmek'], pasa: ['et', 'ekmek', 'peynir'], ayaz: ['et', 'celik', 'balik'], sema: ['bal', 'kristal', 'cay'] };
 const ESYA_MALZ = { kilic: ['demir', 'kalas', 'celik'], pelerin: ['odun', 'yumurta', 'sut'], tac: ['bal', 'demir', 'yogurt', 'peynir'], muhur: ['tas', 'bal', 'tugla'], silah: ['demir', 'odun', 'celik'], zirh: ['tas', 'demir', 'tugla'], kask: ['demir', 'tas', 'kalas'], tilsim: ['bal', 'yogurt', 'cay', 'peynir'] };
 const OFFLINE_MAX = 8 * 3600e3;
 export const PROJE_INDIRIM = .9; // toplu yükseltme %10 ucuz
@@ -53,7 +56,7 @@ export function newWorld(now) {
 export const KILCIK = { iskele: 1 / 40, yemek: .25, kahraman: (l) => 1.1 * Math.pow(l, 1.75) };
 export const CITY_HEROES = ['pamuk', 'golge', 'tekboynuz'];
 // v143: işlenmiş ürünlerin rafı küçüldü (eldeki fazla mal silinmez, sadece yenisi girmez)
-export const CAPM = { cam: .1, mucevher: .03, bal: .5, uzum: .6, pekmez: .1, lokum: .08, sofra: .04, odun: 1.5, tas: 1.5, demir: .6, havuc: 1, marul: 1, balik: 1, sut: .8, peynir: .3, yogurt: .3, kek: .12, borek: .1, kristal: .3, et: .5, bugday: 1, misir: .8, cilek: .6, ekmek: .2, pasta: .08, yildiz: .2, kilcik: 1, un: .3, yumurta: .6, cay: .5, elma: .6, recel: .1, simit: .1, balikekmek: .1, firinbalik: .12, kalas: .5, tugla: .5, celik: .25 };
+export const CAPM = { cam: .1, mucevher: .03, cini: .03, bal: .5, uzum: .6, pekmez: .1, lokum: .08, sofra: .04, odun: 1.5, tas: 1.5, demir: .6, havuc: 1, marul: 1, balik: 1, sut: .8, peynir: .3, yogurt: .3, kek: .12, borek: .1, kristal: .3, et: .5, bugday: 1, misir: .8, cilek: .6, ekmek: .2, pasta: .08, yildiz: .2, kilcik: 1, un: .3, yumurta: .6, cay: .5, elma: .6, recel: .1, simit: .1, balikekmek: .1, firinbalik: .12, kalas: .5, tugla: .5, celik: .25 };
 export class Economy {
   constructor(world, now = Date.now()) {
     this.w = world || newWorld(now);
@@ -85,10 +88,10 @@ export class Economy {
   get free() { return this.pop - this.used; }
   get ayakIsi() { return .5 + .06 * (this.w.castle || 1); } // boştaki kedi başı dakikada konserve
   get building() { return this.w.bld.filter((b) => b.until && !b.proje && !b.bitti).length; }
-  slotsOf(b) { return B[b.t].slots ? LV.slots(b.t, Math.max(1, b.lv)) : 0; }
+  slotsOf(b) { return B[b.t].slots ? LV.slots(b.t, Math.max(1, b.lv)) + this.yolE(b.t, 'yer') : 0; }
   kilcikGir(n) { this.res.kilcik = Math.max(this.res.kilcik || 0, Math.min(this.capOf('kilcik'), (this.res.kilcik || 0) + n)); }
   kilcikHizi(b) { return b.w > 0 ? 60 * LV.verim(b.w) / this.every(b) * KILCIK.iskele * (1 + .04 * b.lv) : 0; } // dakikada
-  bufCap(b) { return B[b.t].buf ? LV.buf(b.t, Math.max(1, b.lv)) : 0; }
+  bufCap(b) { return B[b.t].buf ? Math.round(LV.buf(b.t, Math.max(1, b.lv)) * (1 + this.yolE(b.t, 'ambar'))) : 0; }
   maxLv(t) { return LV.max(t); }
   every(b) { const t = b.t, f = t === 'oduncu' ? this.tech('orman') : (t === 'tasocagi' || t === 'demir' ? this.tech('maden') : 0); let e = LV.every(t, b.lv) * (1 - Math.min(.6, f)); if (t === 'balikci' || t === 'ahir') e /= 1 + this.tech('tarim'); return e / (1 + this.hero('pamuk')) / (this.boosted ? 1.1 : 1) / this.uretimCarpan(b) / this.uuHiz(B[b.t].prod?.res); }
   byId(id) { return this.w.bld.find((b) => b.id === id); }
@@ -356,7 +359,7 @@ export class Economy {
     if (b.q.length >= LV.queue(b.lv)) return { ok: false, why: 'Sıra dolu' };
     if (this.kilit(item)?.kale) return { ok: false, why: this.kilitYazi(item) };
     if (!this.canAfford(r.in)) return { ok: false, why: 'Malzeme yetmiyor', cost: true };
-    this.pay(r.in, `Üretim: ${RES[item].ad}`); if (r.in.balik) this.kilcikGir(r.in.balik * KILCIK.yemek); // ayıklanan balığın kılçığı
+    if (Math.random() < this.yolE(b.t, 'bedava')) this.emit('bedava', { b, k: item }); else this.pay(r.in, `Üretim: ${RES[item].ad}`); if (r.in.balik) this.kilcikGir(r.in.balik * KILCIK.yemek); // ayıklanan balığın kılçığı
     const startAt = b.q.length ? b.q.at(-1).until : now;
     b.q.push({ k: item, until: Math.max(startAt, now) + CRAFT_K * r.time / (this.gunMu('mutfak', now) ? 1.25 : 1) / this.workMul(b) / this.uuHiz(item) * 1000 });
     return { ok: true };
@@ -370,7 +373,7 @@ export class Economy {
     const top = L.reduce((a, x) => a + (x.w = Math.sqrt(x.f) * Math.sqrt(RES[x.k].fiyat)), 0); let room = kap, value = 0;
     for (const x of L) { const n = Math.min(x.f, room, Math.floor(kap * x.w / top)); if (n > 0) { load[x.k] = n; room -= n; } }
     for (const x of L) { const n = Math.min(room, x.f - (load[x.k] || 0)); if (n > 0) { load[x.k] = (load[x.k] || 0) + n; room -= n; } }
-    for (const [k, n] of Object.entries(load)) value += n * RES[k].fiyat * (k === this.featured?.(Date.now()) ? 1.6 : 1);
+    for (const [k, n] of Object.entries(load)) value += n * RES[k].fiyat * this.yolSat(k) * (k === this.featured?.(Date.now()) ? 1.6 : 1);
     value = Math.round(value * (1 + this.tech('ticaret')));
     return { load, value, p };
   }
@@ -435,7 +438,7 @@ export class Economy {
     if (!done) return last || { ok: false, why: 'Olmadı' };
     return { ok: true, n: done, money, short: !!last };
   }
-  arabaKap(lv) { return LV.mcap(lv) * (this.w.castle >= CIFTE ? 2 : 1); }
+  arabaKap(lv) { return LV.mcap(lv) * (this.w.castle >= UCLU ? 3 : this.w.castle >= CIFTE ? 2 : 1); }
   // araba yükü: elle seçilen miktarlar (yoksa otomatik)
   cartLoadOf(sel) {
     const p = this.done('pazar')[0]; if (!p) return null;
@@ -443,7 +446,7 @@ export class Economy {
     let room = this.arabaKap(p.lv); const load = {}; let value = 0;
     for (const k of GOODS) {
       const n = Math.max(0, Math.min(room, Math.floor(sel[k] || 0), Math.floor(this.res[k] || 0))); if (!n) continue;
-      load[k] = n; room -= n; value += n * RES[k].fiyat * (k === this.featured?.(Date.now()) ? 1.6 : 1);
+      load[k] = n; room -= n; value += n * RES[k].fiyat * this.yolSat(k) * (k === this.featured?.(Date.now()) ? 1.6 : 1);
     }
     return { load, value: Math.round(value * (1 + this.tech('ticaret'))), p };
   }
@@ -519,7 +522,7 @@ export class Economy {
     this.moraleTick?.(from, now);
     if (!this.w.manuelIsci && this.free > 0) this.autoAssign(); // boşta kedi kalmasın
     // binalarda yer bulamayan kediler ekiplerde çalışır (ekip.js)
-    this.ekipTick(now - from);
+    this.ekipTick(now - from); this.fetihTick(from, now, offline); this.gelenKahraman();
     this.w.last = now;
     if (offline && now - from > 60e3) {
       const prev = JSON.parse(before); const gained = {};
@@ -566,7 +569,7 @@ export class Economy {
         b.bag = b.bag || {};
         while (b.q.length && b.q[0].until <= now && (b.w > 0)) {
           if (this.stock(b) >= this.bufCap(b)) break;
-          const it = b.q.shift(); b.bag[it.k] = (b.bag[it.k] || 0) + 1;
+          const it = b.q.shift(); b.bag[it.k] = (b.bag[it.k] || 0) + (Math.random() < this.yolE(b.t, 'cift') ? 2 : 1); this.hedefSay('mutfak', 1);
           this.emit('crafted', { b, k: it.k }); this.uuSay(it.k, 1);
           if (Math.random() < this.kaliteSans(b, it.k)) { b.bag[it.k]++; this.w.stats.kalite = (this.w.stats.kalite || 0) + 1; this.emit('kalite', { b, k: it.k }); }
         }
@@ -619,21 +622,21 @@ export class Economy {
   get army() { const a = (this.w.army ??= {}); for (const k in UNITS) if (!Number.isFinite(a[k]) || a[k] < 0) a[k] = Math.max(0, +a[k] || 0); return a; }
   get wounded() { const a = (this.w.wounded ??= {}); for (const k in UNITS) if (!Number.isFinite(a[k]) || a[k] < 0) a[k] = Math.max(0, +a[k] || 0); return a; }
   armyCount(o = this.army) { return Object.values(o).reduce((a, b) => a + b, 0); }
-  get armyCap() { return 10 + this.w.castle * 6 + ['kisla', 'okcu', 'topcu'].reduce((a, t) => a + this.lvOf(t) * 4, 0) + this.nufusAsker(); }
+  get armyCap() { return 10 + this.w.castle * 6 + ['kisla', 'okcu', 'topcu'].reduce((a, t) => a + this.lvOf(t) * 4, 0) + this.nufusAsker() + 5 * this.bolgeSay; }
   trainingCount() { let n = 0; for (const b of this.w.bld) for (const q of b.tq || []) n += q.n; return n; }
   unitHome(k) { return Object.keys(B).find((t) => B[t].army?.includes(k)); }
   unitLv(k) { return this.lvOf(this.unitHome(k)) || 1; }
   unitStats(k) {
-    const U = UNITS[k], m = (1 + .12 * (this.unitLv(k) - 1)) * this.rankMul(k) * this.orduCarpan(), h = 1 + this.heroFor(k);
-    return { ...U, hp: Math.round(U.hp * m * h * (1 + this.hero('minnos')) * (1 + this.tech('zirh'))), dmg: +(U.dmg * m * h * (1 + this.tech('saldiri'))).toFixed(1) };
+    const U = UNITS[k], m = (1 + .12 * (this.unitLv(k) - 1)) * this.rankMul(k) * this.orduCarpan(), h = 1 + this.heroFor(k), ev = this.unitHome(k);
+    return { ...U, hp: Math.round(U.hp * m * h * (1 + this.yolE(ev, 'can')) * (1 + this.hero('minnos')) * (1 + this.tech('zirh'))), dmg: +(U.dmg * m * h * (1 + this.yolE(ev, 'vur')) * (1 + this.tech('saldiri'))).toFixed(1) };
   }
   canTrain(b, k, n) {
     if (b.lv < 1) return { ok: false, why: 'Bina hazır değil' };
     if ((UNITS[k].castle || 1) > this.w.castle) return { ok: false, why: `Kale ${UNITS[k].castle}. seviyede açılır` };
-    if (this.armyCount() + this.trainingCount() + n > this.armyCap) return { ok: false, why: `Ordu dolu (${this.armyCap})` };
-    const U = UNITS[k], c = {}; for (const [r, v] of Object.entries(U.cost)) c[r] = v * n;
+    if (this.armyCount() + this.trainingCount() + this.fetihAsker() + n > this.armyCap) return { ok: false, why: `Ordu dolu (${this.armyCap})` };
+    const U = UNITS[k], c = {}; for (const [r, v] of Object.entries(U.cost)) c[r] = Math.max(1, Math.round(v * n * (1 - this.yolE(b.t, 'ucuz'))));
     if (!this.canAfford(c)) return { ok: false, why: 'Kaynak yetmiyor', cost: true };
-    return { ok: true, cost: c, time: U.time * n * (1 - Math.min(.7, this.tech('egitim') + (this.talimBonus?.() || 0))) };
+    return { ok: true, cost: c, time: U.time * n * (1 - Math.min(.7, this.tech('egitim') + (this.talimBonus?.() || 0) + this.yolE(b.t, 'egit'))) };
   }
   train(b, k, n, now) {
     const c = this.canTrain(b, k, n); if (!c.ok) return c;
@@ -644,7 +647,7 @@ export class Economy {
   }
   // v112: otomatik takviye. Hedef = ulaşılan en yüksek asker sayısı. Savaşta düşen asker
   // kendi binasında kaynak harcanarak kendiliğinden yeniden eğitilir; ordu hiç bitmez.
-  disarida() { const o = {}, ek = (u) => { for (const [k, v] of Object.entries(u || {})) o[k] = (o[k] || 0) + v; }; const w = this.w; ek(w.march?.units); ek(w.huntMarch?.units); ek(w.kervan?.esc); ek(w.hamal?.escort); return o; }
+  disarida() { const o = {}, ek = (u) => { for (const [k, v] of Object.entries(u || {})) o[k] = (o[k] || 0) + v; }; const w = this.w; ek(w.march?.units); ek(w.huntMarch?.units); ek(w.kervan?.esc); ek(w.hamal?.escort); if (w.fetih) { ek(w.fetih.yol?.units); for (const x of Object.values(w.fetih.b)) ek(x.gar); } return o; }
   get hedef() { const h = (this.w.hedefOrdu ??= {}); return h; }
   hedefGuncelle() { const d = this.disarida(), h = this.hedef; for (const k in UNITS) { const v = (this.army[k] || 0) + (this.wounded[k] || 0) + (d[k] || 0); if (v > (h[k] || 0)) h[k] = v; } }
   eksikAsker(k) { const d = this.disarida(), b = this.w.bld.filter((x) => x.tq).reduce((s, x) => s + x.tq.filter((q) => q.k === k).reduce((a, q) => a + q.n, 0), 0); return Math.max(0, (this.hedef[k] || 0) - (this.army[k] || 0) - (this.wounded[k] || 0) - (d[k] || 0) - b); }
@@ -702,7 +705,7 @@ export class Economy {
       got = {}; const gg = 1 + this.hero('golge'); for (const [k, v] of Object.entries(this.campReward(m.id, m.lvl))) got[k] = this.add(k, Math.round(v * gg), true);
       this.camps[m.id] = Math.max(this.camps[m.id], m.lvl + 1); this.gainXp(20 + m.lvl * 5);
       if (Math.random() < .2) this.haritaParca(1);
-      this.w.stats.camps = (this.w.stats.camps || 0) + 1;
+      this.w.stats.camps = (this.w.stats.camps || 0) + 1; this.hedefSay('sefer', 1);
       if (Math.random() < .35) { this.addItem('h5', 1); m.card = 1; }
     }
     const rep = { id: m.id, lvl: m.lvl, win, ap, cp, back, hurt, lost, got, card: m.card || 0, at: m.until };
@@ -914,7 +917,7 @@ export class Economy {
     const gece = !!this.w.raid.gece; this.w.raid.gece = false;
     if (won && gece) { this.w.stats.gece = (this.w.stats.gece || 0) + 1; this.res.konserve += Math.round(RAID.reward(n, this.w.castle) * .5); }
     if (won && Math.random() < (gece ? .25 : .08)) this.haritaParca(1);
-    if (won) { const r = Math.round(RAID.reward(n, this.w.castle) * (.6 + .4 * this.zor)); this.res.konserve += r; this.gainXp(20 + Math.min(n, 40) * 3); this.w.stats.raids++; }
+    if (won) { const r = Math.round(RAID.reward(n, this.w.castle) * (.6 + .4 * this.zor)); this.res.konserve += r; this.gainXp(20 + Math.min(n, 40) * 3); this.w.stats.raids++; this.hedefSay('savas', 1); }
     this.w.raid.n++;
     // ordu yaralıysa ya da azaldıysa düşman toparlanmana fırsat verir (en çok 2 katı süre)
     const cap = Math.max(1, this.armyCap), yara = this.armyCount(this.wounded) / cap, az = this.armyCount() < cap * .3 && (this.done('kisla').length) ? .5 : 0;
@@ -928,7 +931,7 @@ export class Economy {
   steal(frac = .05, kat = 1) {
     // v143: hırsız en değerli yığına gider ama bir seferde az taşır; kasadaki pay ve Kral Sofrası çalınmaz
     const free = (k) => Math.max(0, (this.res[k] || 0) - this.safe(k)), dg = (k) => RES[k].fiyat || RES[k].deger || 1;
-    const k = calinacak(['odun', 'tas', 'demir', ...GOODS].filter((q) => q !== 'sofra' && q !== 'mucevher' && free(q) >= 1), this._sonCal); if (!k) return null; this._sonCal = k;
+    const k = calinacak(['odun', 'tas', 'demir', ...GOODS].filter((q) => q !== 'sofra' && q !== 'mucevher' && q !== 'cini' && free(q) >= 1), this._sonCal); if (!k) return null; this._sonCal = k;
     const ust = Math.max(1, Math.round((1 - this.bekciCal()) * kat * (60 + 25 * this.w.castle) / dg(k)));
     const got = Math.floor(Math.min(Math.max(dg(k) >= 20 ? 1 : 3, Math.ceil(free(k) * frac * (1 - this.bekciCal()))), free(k), ust)); if (got < 1) return null; this.res[k] -= got; this.yaz(k, got, 'Hırsız çaldı');
     return { k, n: got, deger: got * dg(k) };
@@ -962,3 +965,6 @@ Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Haft
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(NisanEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(DiyarEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(EkipEko));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(YolEko));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(FetihEko));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(HedefEko));

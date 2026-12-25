@@ -19,7 +19,7 @@ export const GOSTERI = {
 // aşamanın büyüklüğü: kalenin kaç saatlik üretimi kadar
 const SAAT = [3, 6, 10, 15, 22, 30, 38, 46, 55, 65];
 const gunu = (now) => Math.floor((now + 3 * 3600e3) / 864e5);
-const AGIR = ['sofra', 'kalas', 'tugla', 'celik', 'cam', 'mucevher'];
+const AGIR = ['sofra', 'kalas', 'tugla', 'celik', 'cam', 'mucevher', 'cini'];
 
 export const EserEko = {
   get eserler() { return (this.w.eser ??= {}); },

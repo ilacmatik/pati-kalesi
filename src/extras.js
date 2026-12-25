@@ -50,7 +50,7 @@ export const Extras = {
     for (const [k, n] of Object.entries(o.items)) { this.res[k] -= n; this.yaz(k, n, 'Sipariş'); }
     this.res.konserve += o.r.konserve; this.gainXp(o.xp);
     const got = o.bonus ? this.give(o.bonus) : null;
-    this.w.stats.orders = (this.w.stats.orders || 0) + 1; this.evPts('toplama', 25);
+    this.w.stats.orders = (this.w.stats.orders || 0) + 1; this.hedefSay('siparis', 1); this.evPts('toplama', 25);
     this.w.orders[i] = { wait: now + ri(...ORDERS.refill) * 1000 };
     return { ok: true, o, got };
   },
@@ -214,7 +214,7 @@ export const Extras = {
     const got = {};
     for (const [k, v] of Object.entries(r)) {
       this.ilk?.(k);
-      if (k === 'parca') { const ids = Object.keys(HEROES); for (let i = 0; i < v; i++) { const id = ids[ri(0, ids.length - 1)]; this.addShard(id, 1); got['p:' + id] = (got['p:' + id] || 0) + 1; } continue; }
+      if (k === 'parca') { const ids = this.kahHavuz(); for (let i = 0; i < v; i++) { const id = ids[ri(0, ids.length - 1)]; this.addShard(id, 1); got['p:' + id] = (got['p:' + id] || 0) + 1; } continue; }
       if (ITEMS[k]) { this.addItem(k, v); got[k] = v; continue; }
       got[k] = this.add(k, v, true);
     }
@@ -235,7 +235,12 @@ export const Extras = {
   addShard(id, n) { (this.w.shards ??= {})[id] = this.shards(id) + n; },
   star(id) { const s = (this.w.stars || {})[id]; return s ?? (this.heroLv(id) ? 1 : 0); },
   starNeed(id) { const s = this.star(id); return s >= 5 ? null : STAR_NEED[s]; },
-  canStar(id) { const n = this.starNeed(id); if (n == null) return { ok: false, why: '5 yıldız tamam' }; if (this.shards(id) < n) return { ok: false, why: `${n} parça gerekli` }; return { ok: true, n }; },
+  // kalesi gelen kahraman 10 parçasıyla gelir (bir kez)
+  gelenKahraman() { for (const id in HEROES) if (HEROES[id].castle && this.w.castle >= HEROES[id].castle && !this.w.kahGel?.[id]) { (this.w.kahGel ??= {})[id] = 1; this.addShard(id, 10); this.emit('kahGel', { id }); } },
+  // kale seviyesi gelmemiş kahramanın parçası düşmez
+  heroAcik(id) { const k = HEROES[id]?.castle; return !k || this.w.castle >= k || this.heroLv(id) > 0; },
+  kahHavuz() { return Object.keys(HEROES).filter((id) => this.heroAcik(id)); },
+  canStar(id) { if (!this.heroAcik(id)) return { ok: false, why: `${HEROES[id].castle}. kalede gelir` }; const n = this.starNeed(id); if (n == null) return { ok: false, why: '5 yıldız tamam' }; if (this.shards(id) < n) return { ok: false, why: `${n} parça gerekli` }; return { ok: true, n }; },
   upStar(id) {
     const c = this.canStar(id); if (!c.ok) return c;
     (this.w.shards ??= {})[id] -= c.n; (this.w.stars ??= {})[id] = this.star(id) + 1;
@@ -253,7 +258,7 @@ export const Extras = {
     const c = this.canGacha(now, useKey); if (!c.ok) return c;
     if (useKey) this.w.items.anahtar--; else { this.pay(c.cost); this.w.gacha.n++; }
     let r = Math.random(), row = GACHA.table[0]; for (const t of GACHA.table) { if (r < t[0]) { row = t; break; } r -= t[0]; }
-    const ids = Object.keys(HEROES), id = ids[ri(0, ids.length - 1)], n = Math.ceil(ri(...row[1]) * (this.gunMu('kahraman', now) ? 1.5 : 1));
+    const ids = this.kahHavuz(), id = ids[ri(0, ids.length - 1)], n = Math.ceil(ri(...row[1]) * (this.gunMu('kahraman', now) ? 1.5 : 1));
     this.addShard(id, n); this.w.stats.gacha = (this.w.stats.gacha || 0) + 1;
     return { ok: true, id, n, tag: row[2], rare: row[1][0] >= 10 };
   },

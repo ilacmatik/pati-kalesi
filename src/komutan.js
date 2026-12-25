@@ -14,6 +14,7 @@ export const GORUNUM = {
   demirpati: { fur: 0x8a8d96, furD: 0x5a5d66, stripes: true, cape: 0x8a4a22 }, minnos: { fur: 0xfaf3e8, furD: 0xe0d2be, belly: 0xffffff, cape: 0xe86a9a },
   golge: { fur: 0x34323c, furD: 0x1e1c26, eye: 0xe8c542, cape: 0x3a2a5a }, pirlanta: { fur: 0xd8d4ea, furD: 0xa8a2c8, belly: 0xffffff, cape: 0x7a3ab8 },
   cark: { fur: 0xc99a5e, furD: 0x8a6232, stripes: true, cape: 0xb8862a }, tekboynuz: { fur: 0x9a6a3c, furD: 0x5a3a1e, cape: 0x1e5a7a }, pasa: { fur: 0xe8a04a, furD: 0xb5702a, stripes: true, cape: 0xa81e2a },
+  ayaz: { fur: 0xeef3f8, furD: 0xaebccb, belly: 0xffffff, eye: 0x4a9ae0, stripes: true, cape: 0x2a6ab0 }, sema: { fur: 0x3a3560, furD: 0x231f40, belly: 0xc9c2ee, eye: 0xffd86a, cape: 0xc79a2a },
 };
 
 export const Komutan = {

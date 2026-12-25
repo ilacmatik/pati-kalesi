@@ -1,6 +1,7 @@
 // v153: 11-25 arası yenilikler: Cam Ocağı, Kuyumcu ve Kraliyet Nişanları, üçüncü inşaat ustası, çifte at. Ayrıca "sırada ne açılıyor" listesi.
-import { RES, B, UNITS, CAMPS } from './data.js?v=157';
+import { RES, B, UNITS, CAMPS, HEROES, ENEMY } from './data.js?v=157';
 import { ESER } from './eserler.js?v=157';
+import { BOLGE } from './fetih.js?v=157';
 import { TUR } from './saldiriTur.js?v=157';
 
 export const NISAN_MAX = 20;
@@ -12,7 +13,7 @@ export const NISAN = {
   terazi: { ad: 'Terazi Nişanı', ikon: '⚖', yazi: 'satış geliri', per: .03, tech: ['ticaret'] },
   sandik: { ad: 'Sandık Nişanı', ikon: '📦', yazi: 'depo yeri', per: .04, tech: ['depo'] },
 };
-export const USTA3 = 22, CIFTE = 24; // kale seviyeleri
+export const USTA3 = 22, CIFTE = 24, USTA4 = 33, UCLU = 40; // kale seviyeleri
 export const NisanEko = {
   nisan(id) { return this.w.nisan?.[id] || 0; },
   nisanUcret(id) { const l = this.nisan(id); return { mucevher: 3 + 2 * l, cam: 6 + 4 * l, konserve: Math.round(40000 * Math.pow(1.22, l) / 1000) * 1000 }; },
@@ -22,7 +23,7 @@ export const NisanEko = {
   },
   upNisan(id) { const c = this.canNisan(id); if (!c.ok) return c; this.pay(c.cost, NISAN[id].ad); (this.w.nisan ??= {})[id] = this.nisan(id) + 1; this.gainXp(40); return { ok: true, lv: this.w.nisan[id] }; },
   nisanTech(t) { if (!this.w.nisan) return 0; let v = 0; for (const [id, N] of Object.entries(NISAN)) if (N.tech.includes(t)) v += this.nisan(id) * N.per; return v; },
-  get ustaSayi() { return this.w.castle >= USTA3 ? 3 : 2; },
+  get ustaSayi() { return this.w.castle >= USTA4 ? 4 : this.w.castle >= USTA3 ? 3 : 2; },
   // önümüzdeki kalelerde açılacaklar: { kale: [{ ad, img?, ikon?, yazi }] }
   siradakiler(kac = 3) {
     const o = {}, c = this.w.castle, ekle = (k, x) => { if (k > c) (o[k] ??= []).push(x); };
@@ -33,6 +34,10 @@ export const NisanEko = {
     for (const [k, E] of Object.entries(ESER)) ekle(E.kale, { ad: E.ad, img: `img/m3/eser-${k}.webp`, yazi: E.kisa });
     for (const T of Object.values(TUR)) ekle(T.kale, { ad: T.ad, img: T.img, yazi: 'Yeni saldırı türü' });
     ekle(USTA3, { ad: 'Üçüncü inşaat ustası', img: 'img/i-insa.png', yazi: 'Aynı anda 3 inşaat' }); ekle(CIFTE, { ad: 'Çifte at', img: 'img/m3/kervansaray.webp', yazi: 'At arabası iki kat yük taşır' });
+    ekle(USTA4, { ad: 'Dördüncü inşaat ustası', img: 'img/i-insa.png', yazi: 'Aynı anda 4 inşaat' }); ekle(UCLU, { ad: 'Üçlü at', img: 'img/m3/kervansaray.webp', yazi: 'At arabası üç kat yük taşır' });
+    for (const H of Object.values(HEROES)) if (H.castle) ekle(H.castle, { ad: H.ad, img: H.img, yazi: 'Yeni kahraman, 10 parçası hediye' });
+    ekle(30, { ad: ENEMY.mamut.ad, img: ENEMY.mamut.img, yazi: 'Yeni patron' }); ekle(36, { ad: ENEMY.firtina.ad, img: ENEMY.firtina.img, yazi: 'Yeni patron' });
+    for (const R of BOLGE) ekle(R.kale, { ad: R.ad, img: 'img/i-harita.png', yazi: 'Yeni fetih bölgesi' });
     return Object.keys(o).map(Number).sort((a, b) => a - b).slice(0, kac).map((k) => ({ kale: k, L: o[k] }));
   },
 };

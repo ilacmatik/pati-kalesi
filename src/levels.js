@@ -7,7 +7,7 @@ const r5 = (v) => (v < 50 ? Math.round(v) : Math.round(v / 5) * 5);
 // v105: işlenmiş ürünlerin (un, kek, çelik, tuğla…) pişme süresi çarpanı — eskiden 1,3 idi, çok hızlıydı
 export const CRAFT_K = 3.2;
 // v153: 20. seviyeden sonra maliyet üretimle birlikte büyür. Eskiden 30. kale için 6 gün, 40. kale için aylarca taş birikmesi gerekiyordu
-export const yumusa = (L) => L <= 20 ? L : L <= 40 ? 20 + (L - 20) * .45 : 29 + (L - 40) * .12;
+export const yumusa = (L) => L <= 20 ? L : L <= 30 ? 20 + (L - 20) * .45 : L <= 40 ? 24.5 + (L - 30) * .15 : 26 + (L - 40) * .12; // v158: 30-40 arası da yumuşadı (40. kalenin odunu 85 saatten 34 saate indi)
 export const LV = {
   max(t) { return t === 'kule' ? 1 : MAX_LV; },
   // v93: oyuncular yoruluyordu → üretim yavaşladı; hızlı olanlar daha çok (en hızlı binalar en az 6 sn'de bir)

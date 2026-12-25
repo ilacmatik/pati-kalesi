@@ -9,7 +9,7 @@ export const KAT = {
   firin: { ad: 'Fırın', ikon: '🥖', L: ['ekmek', 'simit', 'kek', 'borek', 'pasta', 'recel', 'pekmez', 'balikekmek', 'firinbalik', 'un'] },
   sut: { ad: 'Süthane', ikon: '🧀', L: ['peynir', 'yogurt', 'lokum'] },
   solen: { ad: 'Şölen', ikon: '🍗', L: ['sofra'] },
-  malzeme: { ad: 'Malzeme', ikon: '🧱', L: ['kalas', 'tugla', 'celik', 'cam', 'mucevher'] },
+  malzeme: { ad: 'Malzeme', ikon: '🧱', L: ['kalas', 'tugla', 'celik', 'cam', 'mucevher', 'cini'] },
 };
 export const katOfRes = (k) => Object.keys(KAT).find((c) => KAT[c].L.includes(k)) || 'ham';
 
@@ -135,7 +135,7 @@ export const Carsi = {
     c.un += un;
     let bahsis = null;
     if (M.bahsis && Math.random() < M.bahsis) { this.res.kristal = (this.res.kristal || 0) + 1; bahsis = '💎 +1 kristal'; }
-    if (M.parca && Math.random() < M.parca) { const H = Object.keys(HEROES); const h = H[Math.floor(Math.random() * H.length)]; this.addShard?.(h, 1); bahsis = `🧩 ${HEROES[h].ad} parçası`; }
+    if (M.parca && Math.random() < M.parca) { const H = this.kahHavuz(); const h = H[Math.floor(Math.random() * H.length)]; this.addShard?.(h, 1); bahsis = `🧩 ${HEROES[h].ad} parçası`; }
     if (sevdi) c.mutlu = (c.mutlu || 0) + 1;
     const kayit = { id, k: x.r.k, adet, para, sevdi, bahsis, t: now };
     c.log.unshift(kayit); c.log.length = Math.min(c.log.length, 12);

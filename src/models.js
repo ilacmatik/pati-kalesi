@@ -282,12 +282,13 @@ export function helmetGeo(kind = 'mizrakci') { if (kind === 'kuzgun' || kind ===
 // =====================================================================
 // KÖPEKLER (sokak köpeği / buldok asker / Kral Buldok) — farelerle aynı iskelet
 // =====================================================================
-const DOGS = new Set(['kopek', 'buldok', 'kralbuldok', 'kurtkral', 'rakun', 'tilki', 'ejder', 'kirpi', 'ayi', 'kaplumbaga']);
+const DOGS = new Set(['kopek', 'buldok', 'kralbuldok', 'kurtkral', 'rakun', 'tilki', 'ejder', 'kirpi', 'ayi', 'kaplumbaga', 'mamut', 'firtina']);
 const dogGeoCache = {};
 function dogGeos(kind) {
   if (dogGeoCache[kind]) return dogGeoCache[kind];
   if (kind === 'kurtkral') return (dogGeoCache[kind] = wolfGeos());
-  if (kind === 'rakun' || kind === 'tilki' || kind === 'ejder' || kind === 'kirpi' || kind === 'ayi' || kind === 'kaplumbaga') return (dogGeoCache[kind] = beastGeos(kind));
+  if (kind === 'mamut') return (dogGeoCache[kind] = mamutGeos());
+  if (kind === 'firtina' || kind === 'rakun' || kind === 'tilki' || kind === 'ejder' || kind === 'kirpi' || kind === 'ayi' || kind === 'kaplumbaga') return (dogGeoCache[kind] = beastGeos(kind));
   const bull = kind !== 'kopek', king = kind === 'kralbuldok';
   const fur = bull ? (king ? 0xc9a27a : 0xb8a48e) : 0xa86a3a, furL = bull ? 0xeadbc8 : 0xe8c79a, dark = bull ? 0x5a4636 : 0x5a3a20;
   const parts = [
@@ -328,8 +329,8 @@ function dogGeos(kind) {
 }
 // Rakun (maskeli hırsız, çuval), Tilki (turuncu, gür kuyruk), Kertenkele Ejder (yeşil pullu, kanatçıklı boss)
 function beastGeos(kind) {
-  const R = kind === 'rakun', F = kind === 'tilki', D = kind === 'ejder', KP = kind === 'kirpi', AY = kind === 'ayi', KB = kind === 'kaplumbaga';
-  const fur = R ? 0x8a8d93 : F ? 0xe0782a : KP ? 0x9a7a5a : AY ? 0x6b4426 : KB ? 0x7fae5a : 0x3f8f4a, furL = R ? 0xe2e3e6 : F ? 0xfff3e6 : KP ? 0xeed8b8 : AY ? 0xc79a6a : 0xb9d86a, dark = R ? 0x2a2b30 : F ? 0x2a1a10 : KP ? 0x3a2a1a : AY ? 0x2e1d10 : 0x1f5a2e;
+  const R = kind === 'rakun', F = kind === 'tilki', FT = kind === 'firtina', D = kind === 'ejder' || FT, KP = kind === 'kirpi', AY = kind === 'ayi', KB = kind === 'kaplumbaga';
+  const fur = R ? 0x8a8d93 : F ? 0xe0782a : KP ? 0x9a7a5a : AY ? 0x6b4426 : KB ? 0x7fae5a : FT ? 0x3a6ad0 : 0x3f8f4a, furL = R ? 0xe2e3e6 : F ? 0xfff3e6 : KP ? 0xeed8b8 : AY ? 0xc79a6a : FT ? 0xbfe4ff : 0xb9d86a, dark = R ? 0x2a2b30 : F ? 0x2a1a10 : KP ? 0x3a2a1a : AY ? 0x2e1d10 : FT ? 0x1c3a80 : 0x1f5a2e;
   const parts = [
     P(S(.27, 14, 10), fur, [0, .34, 0], [0, 0, 0], [1.1, 1.05, D ? 1.2 : 1]), P(S(.19), furL, [0, .31, .11], [0, 0, 0], [1, 1.1, .6]),
     P(S(.26, 16, 12), fur, [0, .74, .02], [0, 0, 0], F ? [.95, .9, 1.05] : D ? [1.1, .85, 1.25] : [1.05, .95, 1]),
@@ -337,13 +338,14 @@ function beastGeos(kind) {
     P(S(.05, 8, 6), 0x1b1717, [0, .7, F ? .44 : D ? .42 : .36]),
   ];
   for (const sx of [1, -1]) {
-    parts.push(P(S(.066, 8, 6), D ? 0xffd23f : COL.white, [.11 * sx, .8, .225], [0, 0, 0], [1, 1, .6]), P(S(.044, 8, 6), COL.black, [.112 * sx, .795, .252]), P(S(.018, 6, 4), COL.white, [.1 * sx, .815, .28]), P(B(.1, .025, .02), 0x2a1e18, [.11 * sx, .87, .255], [0, 0, -.45 * sx]));
+    const gz = D ? .075 : 0; // ejderin başı uzun: gözler öne
+    parts.push(P(S(.066, 8, 6), D ? 0xffd23f : COL.white, [.11 * sx, .8, .225 + gz], [0, 0, 0], [1, 1, .6]), P(S(.044, 8, 6), COL.black, [.112 * sx, .795, .252 + gz]), P(S(.018, 6, 4), COL.white, [.1 * sx, .815, .28 + gz]), P(B(.1, .025, .02), 0x2a1e18, [.11 * sx, .87, .255 + gz], [0, 0, -.45 * sx]));
     if (R) parts.push(P(S(.1, 10, 8), dark, [.1 * sx, .79, .2], [0, 0, 0], [1.2, .55, .6]), P(K(.07, .14, 6), fur, [.17 * sx, 1.0, 0], [0, 0, -.3 * sx]));
     if (F) parts.push(P(K(.08, .2, 6), fur, [.15 * sx, 1.04, 0], [0, 0, -.25 * sx]), P(K(.05, .12, 6), dark, [.16 * sx, 1.08, .02], [0, 0, -.25 * sx]));
-    if (D) parts.push(P(K(.06, .22, 6), 0xf2c14e, [.13 * sx, 1.0, -.05], [-.5, 0, -.3 * sx]), P(B(.5, .03, .32), 0x2f7a3a, [.38 * sx, .62, -.12], [0, 0, .5 * sx]));
+    if (D) parts.push(P(K(.06, .22, 6), 0xf2c14e, [.13 * sx, 1.0, -.05], [-.5, 0, -.3 * sx]), P(B(FT ? .72 : .5, .03, .32), FT ? 0x7ac0ff : 0x2f7a3a, [.38 * sx, .62, -.12], [0, 0, .5 * sx]));
   }
   if (R) parts.push(P(S(.2, 10, 8), 0x9c7a4a, [0, .5, -.27], [0, 0, 0], [1, 1.1, .8]), P(T(.07, .02, 4, 10), 0x6e4325, [0, .68, -.25], [Math.PI / 2, 0, 0]));
-  if (D) for (let i = 0; i < 5; i++) parts.push(P(K(.05, .14, 5), 0xd94a2a, [0, .98 - i * .1, -.05 - i * .07], [-.6, 0, 0]));
+  if (D) for (let i = 0; i < 5; i++) parts.push(P(K(.05, FT ? .2 : .14, 5), FT ? 0xffe04a : 0xd94a2a, [0, .98 - i * .1, -.05 - i * .07], [-.6, 0, 0]));
   // kirpi: sırtında diken kalkanı
   if (KP) for (let i = 0; i < 26; i++) { const u = i / 26 * Math.PI * 2, v = .3 + (i % 3) * .35, x = Math.sin(u) * Math.cos(v) * .3, y = .5 + Math.sin(v) * .35, z = -Math.abs(Math.cos(u)) * .28 - .02; parts.push(P(K(.035, .2, 4), i % 2 ? 0x3a2a1a : 0x6a5030, [x, y, z], [-1.1 - v * .5, 0, -x * 2])); }
   // kaplumbağa: sırtta altıgen desenli dev kabuk
@@ -356,7 +358,7 @@ function beastGeos(kind) {
   if (R) for (const t of [.35, .55, .75]) { const q = tc.getPoint(t); parts.push(P(S(.075, 8, 6), dark, [q.x, q.y, q.z])); }
   if (F) { const q = tc.getPoint(1); parts.push(P(S(.11, 8, 6), 0xffffff, [q.x, q.y, q.z])); }
   const body = merge(parts);
-  const leg = merge([P(Cap(.065, .06), fur, [0, -.08, 0]), P(S(.075), D ? 0x2f7a3a : furL, [0, -.16, .04], [0, 0, 0], [1, .55, 1.4])]);
+  const leg = merge([P(Cap(.065, .06), fur, [0, -.08, 0]), P(S(.075), FT ? 0x2a4ea0 : D ? 0x2f7a3a : furL, [0, -.16, .04], [0, 0, 0], [1, .55, 1.4])]);
   const armL = merge([P(Cap(.06, .1), fur, [0, -.08, 0]), P(S(.065), furL, [0, -.16, 0])]);
   const a = 1.3, dir = [0, Math.cos(a), Math.sin(a)], at = (d) => [0, -.16 + dir[1] * d, dir[2] * d];
   const w = [P(Cap(.06, .1), fur, [0, -.08, 0]), P(S(.065), furL, [0, -.16, 0])];
@@ -366,6 +368,21 @@ function beastGeos(kind) {
   return { body, leg, armL, armR, helmet: merge([P(S(.01), fur)]), top: null };
 }
 // Kurt Kral: gri kurt, sivri kulaklar, demir zırh, mor pelerin, dikenli taç, dev topuz
+// Buz Mamutu: kahverengi tüylü dev, kıvrık dişler, hortum, sırtında buz
+function mamutGeos() {
+  const fur = 0x6e4a34, furD = 0x4e3324, ice = 0xa8e2f8, dis = 0xf6ecd2;
+  const parts = [P(S(.34, 14, 10), fur, [0, .38, -.04], [0, 0, 0], [1.12, 1.05, 1.15]), P(S(.31, 16, 12), fur, [0, .82, .04], [0, 0, 0], [1.02, 1.05, 1]), P(S(.2, 12, 8), furD, [0, 1.08, .02], [0, 0, 0], [1.05, .8, 1])];
+  const eg = (L, r, c) => P(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(L.map((q) => new THREE.Vector3(...q))), 12, r, 7), c);
+  parts.push(eg([[0, .78, .3], [0, .6, .46], [0, .4, .48], [0, .28, .58], [0, .34, .68]], .065, fur));
+  for (const x of [1, -1]) {
+    parts.push(P(S(.055, 8, 6), COL.white, [.13 * x, .9, .28], [0, 0, 0], [1, 1, .6]), P(S(.036, 8, 6), COL.black, [.132 * x, .895, .306]), P(B(.13, .035, .04), 0x2a1a12, [.13 * x, .97, .29], [0, 0, .4 * x]), P(S(.17, 12, 8), furD, [.34 * x, .84, -.02], [0, 0, .25 * x], [.35, 1.15, .95]));
+    parts.push(eg([[.13 * x, .7, .28], [.22 * x, .5, .46], [.24 * x, .42, .66], [.14 * x, .55, .8]], .036, dis));
+  }
+  for (let i = 0; i < 6; i++) parts.push(P(K(.055 + (i % 2) * .025, .24 + (i % 3) * .06, 5), i % 2 ? ice : 0xd8f4ff, [(i % 3 - 1) * .15, .72 - Math.floor(i / 3) * .2, -.36], [-.9, 0, (i % 3 - 1) * -.35]));
+  for (let i = 0; i < 9; i++) { const u = i / 9 * Math.PI * 2; parts.push(P(K(.07, .2, 5), furD, [Math.sin(u) * .3, .2, Math.cos(u) * .32 - .04], [Math.PI, 0, 0])); }
+  const body = merge(parts), leg = merge([P(C(.1, .11, .2, 9), furD, [0, -.09, 0]), P(S(.03, 6, 4), dis, [.05, -.17, .09]), P(S(.03, 6, 4), dis, [-.05, -.17, .09])]), arm = merge([P(C(.085, .1, .26, 9), furD, [0, -.12, 0]), P(S(.03, 6, 4), dis, [0, -.23, .08])]);
+  return { body, leg, armL: arm, armR: arm, helmet: merge([P(S(.01), fur)]), top: null };
+}
 function wolfGeos() {
   const fur = 0x7d8590, furL = 0xd3d7dd, dark = 0x3f444c, iron = 0x4a4f58;
   const parts = [

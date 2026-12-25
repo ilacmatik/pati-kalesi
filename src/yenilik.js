@@ -84,7 +84,7 @@ export const Yenilik = {
   },
   tarlaHiz(now = Date.now()) { const m = this.mevsim(now).id, h = this.hava(now); return (DIYAR[this.diyar]?.tarla || 1) * (m === 'yaz' ? 1.15 : 1) * (h === 'yagmur' ? 1.15 : 1); },
   dusmanHiz(now = Date.now()) { return (this.mevsim(now).id === 'kis' ? .9 : 1) * (this.hava(now) === 'kar' ? .92 : 1); },
-  satisCarpan(k, now = Date.now()) { return (this.vergi?.().gelir || 1) * this.gunFiyat(k, now) * (this.mevsim(now).id === 'sonbahar' ? 1.1 : 1) * (this.festival(now) ? 1.2 : 1); },
+  satisCarpan(k, now = Date.now()) { return this.yolSat(k) * (this.vergi?.().gelir || 1) * this.gunFiyat(k, now) * (this.mevsim(now).id === 'sonbahar' ? 1.1 : 1) * (this.festival(now) ? 1.2 : 1); },
   // ---------- günlük pazar fiyatı (0,75–1,35) ----------
   gunFiyat(k, now = Date.now()) { const i = Object.keys(RES).indexOf(k); return +(.75 + tohum(gunNo(now) * 31 + i * 7) * .6).toFixed(2); },
   // ---------- unvanlar ----------
@@ -96,7 +96,7 @@ export const Yenilik = {
   },
   // üretim bonusu: unvan (%1 her biri) ve usta bina (%20)
   ustaMi(b) { return (b.ust || 0) >= USTA_SN; },
-  uretimCarpan(b) { return (1 + .01 * this.unvanNo() + (this.hazineBonus?.() || 0) + (this.susBonus?.('uretim') || 0)) * (b && this.ustaMi(b) ? 1.2 : 1); },
+  uretimCarpan(b) { return (1 + .01 * this.unvanNo() + (this.hazineBonus?.() || 0) + (this.susBonus?.('uretim') || 0)) * (b && this.ustaMi(b) ? 1.2 : 1) * (1 + (b ? this.yolE(b.t, 'hiz') : 0)); },
   orduCarpan() { return (1 + .01 * this.unvanNo() + (this.hazineBonus?.() || 0) + (this.susBonus?.('ordu') || 0)) * (this.mevsim().id === 'kis' && (this.res.pekmez || 0) >= 1 ? 1.05 : 1) * (this.w.sofraUntil > Date.now() ? 1 : 1); },
   ustaIlerle(b, dt) { if (b.w > 0 && !this.ustaMi(b)) { b.ust = (b.ust || 0) + dt * Math.min(3, b.w); if (this.ustaMi(b)) this.emit('usta', { b }); } },
   kaliteSans(b, k) { return .07 + (k ? this.uuSeviye(k) * .02 : 0) + (this.ustaMi(b) ? .05 : 0) + ((this.moral?.mut ?? 50) >= 70 ? .03 : 0); },

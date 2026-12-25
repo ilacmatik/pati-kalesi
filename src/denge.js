@@ -8,7 +8,7 @@ const deg = (k) => RES[k]?.fiyat || RES[k]?.deger || 1;
 // kaynağı üreten bina
 export const uretenBina = (k) => RES[k]?.from && B[RES[k].from] ? RES[k].from : Object.keys(B).find((t) => B[t].prod?.res === k || B[t].craft?.[k] || B[t].crops?.[k]) || null;
 // elle seçilmedikçe satılmayan mallar: emek isteyen yemekler ve inşaat malzemeleri
-export const DEGERLI = ['sofra', 'lokum', 'pasta', 'kek', 'borek', 'pekmez', 'recel', 'simit', 'balikekmek', 'firinbalik', 'ekmek', 'kalas', 'tugla', 'celik', 'cam', 'mucevher'];
+export const DEGERLI = ['sofra', 'lokum', 'pasta', 'kek', 'borek', 'pekmez', 'recel', 'simit', 'balikekmek', 'firinbalik', 'ekmek', 'kalas', 'tugla', 'celik', 'cam', 'mucevher', 'cini'];
 // tarifin kendi kale şartı (malzemesinin şartı ayrıca aranır)
 const TARIF_KALE = { ekmek: 4, sofra: 6 };
 
@@ -27,7 +27,7 @@ export const Denge = {
   },
   // kendiliğinden satışta (raf doldurma, otomatik araba) dokunulmayacak miktar
   ayrilan(k) {
-    if (k === 'sofra' || ['kalas', 'tugla', 'celik', 'cam', 'mucevher'].includes(k)) return Infinity;
+    if (k === 'sofra' || ['kalas', 'tugla', 'celik', 'cam', 'mucevher', 'cini'].includes(k)) return Infinity;
     return Math.max(this.ihtiyac(k), Math.ceil(this.capOf(k) * .1));
   },
   // ---------------- siparişlerin, mektubun ve toptancının istediği toplam

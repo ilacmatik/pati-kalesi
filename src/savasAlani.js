@@ -11,7 +11,7 @@ import { UNITS, ENEMY, HEROES, CAMPS } from './data.js?v=157';
 import { sim } from './simge.js?v=157';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a), kis = (v, a, b) => Math.max(a, Math.min(b, v)), say = (n) => Math.round(n).toLocaleString('tr-TR');
-const { P, C, K, S, B } = M, MENZIL = new Set(['okcu', 'avci', 'topcu', 'sapanci']);
+const { P, C, K, S, B } = M, MENZIL = new Set(['okcu', 'avci', 'topcu', 'sapanci', 'buyucu', 'yildizok']);
 const DUSMAN = { fare: { boss: 'kaptan', L: [['mizrakci', .45], ['kilicli', .33], ['sapanci', .22]] }, kopek: { boss: 'kralbuldok', L: [['kopek', .45], ['buldok', .33], ['tilki', .22]] }, kurt: { boss: 'kurtkral', L: [['tilki', .4], ['kopek', .35], ['buldok', .25]] } };
 const T0 = 1.7, SON = 6.6, BITIS = 8.0; // karşılaşma, son vuruş, sahnenin kapanışı
 const EN_COK = 24;

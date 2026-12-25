@@ -11,7 +11,7 @@ export const TUR = {
   soygun: { ad: 'Büyük Soygun', ikon: '💰', kale: 11, img: 'img/tur-soygun.jpg', yazi: 'Hiçbir şey kaptırmazsan 2 anahtar', oner: 'kazmaci', liste: { rakun: 4, kostebek: 3, tilki: 2, mizrakci: 3 }, say: .8, odul: 1.2 },
   dev: { ad: 'Devler Geçidi', ikon: '🐻', kale: 12, img: 'img/tur-dev.jpg', yazi: 'Az ama dev gibiler', oner: 'mizrakli', liste: { ayi: 1, kaplumbaga: 4, buldok: 3, kirpi: 2 }, say: .35, odul: 1.6 },
 };
-const buyukPatron = (n, c) => RAID.dragonBoss(n, c) || RAID.wolfBoss(n, c) || RAID.kingBoss(n, c);
+const buyukPatron = (n, c) => RAID.patron(n, c);
 export const turu = (n, c, diyar) => {
   const D = DIYAR[diyar]?.tur; // diyarın kendi düşmanları 5. kaleden sonra gelir
   if (n % 3 !== 2 || c < (D ? 5 : 8) || buyukPatron(n, c)) return null; if (D) return D[Math.floor(n / 3) % D.length];
@@ -24,7 +24,7 @@ export const TurEko = {
     for (let i = 0; i < adet; i++) {
       const n = this.w.raid.n + i, t = turu(n, c, this.diyar), G = Object.entries(RAID.gangs).filter(([, g]) => c >= g.castle), oner = (k) => `${UNITS[k].ad} iyi gelir`;
       if (t) out.push({ img: TUR[t].img, ad: `${TUR[t].ikon} ${TUR[t].ad}`, not: `${TUR[t].yazi} · ${oner(TUR[t].oner)}` });
-      else if (buyukPatron(n, c)) { const k = RAID.dragonBoss(n, c) ? 'ejder' : RAID.wolfBoss(n, c) ? 'kurtkral' : 'kralbuldok'; out.push({ ad: `👑 ${ENEMY[k].ad}`, not: oner(RAID.counter[k]) }); }
+      else if (buyukPatron(n, c)) { const k = RAID.patron(n, c); out.push({ ad: `👑 ${ENEMY[k].ad}`, not: oner(RAID.counter[k]) }); }
       else if (G.length && n % 3 === 1) { const g = G[(n + Math.floor(n / 3)) % G.length][1]; out.push({ ad: `⚔ ${g.ad}`, not: oner(g.tip) }); }
       else if (n % 7 === 3) out.push({ ad: '🌙 Gece baskını', not: 'Karanlıkta yarasalar da gelir · ödül +%50' });
       else out.push({ ad: '🐭 Olağan saldırı', not: 'Karışık düşmanlar' });

@@ -86,17 +86,17 @@ export const Ekonomi2 = {
   uuHedef(k, i) { return Math.max(5, Math.ceil(USTALIK.taban * Math.pow(USTALIK.kat, i) / Math.pow(deger(k), USTALIK.us))); },
   uuSeviye(k) { const n = (this.w.uu || {})[k] || 0; let i = 0; while (i < USTALIK.seviye && n >= this.uuHedef(k, i)) i++; return i; },
   uuHiz(k) { return 1 + this.uuSeviye(k) * USTALIK.hiz; },
-  uuSay(k, n) { if (!k || !(n > 0)) return; const U = (this.w.uu ??= {}), once = this.uuSeviye(k); U[k] = (U[k] || 0) + n; const s = this.uuSeviye(k); if (s > once) this.emit('ustalik', { k, s }); },
+  uuSay(k, n) { if (!k || !(n > 0)) return; this.hedefHam(k, n); const U = (this.w.uu ??= {}), once = this.uuSeviye(k); U[k] = (U[k] || 0) + n; const s = this.uuSeviye(k); if (s > once) this.emit('ustalik', { k, s }); },
   // ---------- kervan seferleri ----------
   // v156: her şehir her gün üç ürün arar, onları %40 pahalıya alır
   kervanTalep(id, now = Date.now()) {
     const L = GOODS.filter((k) => k !== 'sofra' && this.acikMi(k)), gun = Math.floor((now + 3 * SAAT) / (24 * SAAT)), o = []; let s = (gun * 7919 + id.length * 104729 + id.charCodeAt(0) * 31) >>> 0;
     while (o.length < Math.min(3, L.length)) { s = (s * 1103515245 + 12345) >>> 0; const k = L[(s >>> 8) % L.length]; if (!o.includes(k)) o.push(k); else L.splice(L.indexOf(k), 1); } return o;
   },
-  kervanFazla() { const Y = {}; for (const k of GOODS) { if (['sofra', 'mucevher'].includes(k)) continue; const n = Math.floor((this.res[k] || 0) - Math.max(this.ihtiyac(k), this.capOf(k) * .2)); if (n > 0) Y[k] = n; } return Y; },
+  kervanFazla() { const Y = {}; for (const k of GOODS) { if (['sofra', 'mucevher', 'cini'].includes(k)) continue; const n = Math.floor((this.res[k] || 0) - Math.max(this.ihtiyac(k), this.capOf(k) * .2)); if (n > 0) Y[k] = n; } return Y; },
   kervanHesap(id, yuk, eskort, now = Date.now()) {
     const K = KERVAN.find((x) => x.id === id), T = this.kervanTalep(id, now);
-    return { deg: Math.round(Object.entries(yuk).reduce((s, [k, n]) => s + deger(k) * n * (T.includes(k) ? 1.4 : 1), 0) * K.carpan * this.vergi().gelir * (1 + (this.kervanBonus?.() || 0))), risk: Math.max(.02, K.risk * (1 - .12 * Math.min(8, eskort)) * (1 - (this.kervanRiskAz?.() || 0))) };
+    return { deg: Math.round(Object.entries(yuk).reduce((s, [k, n]) => s + deger(k) * this.yolSat(k) * n * (T.includes(k) ? 1.4 : 1), 0) * K.carpan * this.vergi().gelir * (1 + (this.kervanBonus?.() || 0))), risk: Math.max(.02, K.risk * (1 - .12 * Math.min(8, eskort)) * (1 - (this.kervanRiskAz?.() || 0))) };
   },
   kervanHizlandir(now = Date.now()) { const K = this.w.kervan; if (!K) return { ok: false }; if (this.item('h60') < 1) return { ok: false, why: '1 saat hızlandırma kartın yok' }; this.w.items.h60--; K.until = Math.max(now, K.until - SAAT); K.at -= SAAT; return { ok: true }; },
   kervanGonder(id, yuk, eskort, now) {
