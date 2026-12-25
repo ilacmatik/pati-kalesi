@@ -7,7 +7,7 @@ import { sim } from './simge.js?v=157';
 
 export const VIDEO = ['ucan', 'kaptan', 'kopekler', 'tur-sis', 'tur-kusat', 'tur-simsek', 'tur-soygun', 'tur-dev', 'ejder', 'kurtkral', 'fareler', 'gece'];
 const PATRON = ['firtina', 'ejder', 'mamut', 'kurtkral', 'kralbuldok', 'ayi', 'kaptan'], KOPEK = ['kralbuldok'], FARE = ['kilicli', 'mizrakci', 'sapanci', 'davulcu', 'koc', 'mancinik'];
-const kes = (k) => `<img src="img/g-${k}.webp?v=123" onerror="this.onerror=null;this.src='${ENEMY[k].img}'" alt="">`;
+const kes = (k) => `<img src="img/g-${k}.webp?v=158" onerror="this.onerror=null;this.src='${ENEMY[k].img}'" alt="">`;
 // saldırının sahnesi: { ad, img, vid, on: önde duran düşman }
 export function sahne(tur, kinds, gece) {
   const top = kinds.reduce((a, q) => a + q.n, 0), fare = kinds.reduce((a, q) => a + (FARE.includes(q.k) ? q.n : 0), 0) * 2 >= top; // ordunun yarısı fareyse fare ordusu sahnesi
