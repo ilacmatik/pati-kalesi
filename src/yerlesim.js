@@ -1,8 +1,8 @@
 // v166: bina yerleşimi kuralları (saf hesap, çizim yok; testler/yerlesim.mjs dener).
 // Zemin kare kare. w.konum: { 'firin:0': [x, z, dönem] } = oyuncunun taşıdığı binalar; yazılı olmayan bina ilk yerindedir.
 // Kurulmamış binanın yeri kapatılabilir: kurulurken en yakın uygun kareye geçer. Taşıma ancak kalan bütün binalara yer kalıyorsa olur.
-import { SLOTS, slotXZ, B, REGIONS, ESER_YERI, OYUN_YERI, KEEP_BUYUK } from './data.js?v=169';
-import { susYer } from './sezon.js?v=169';
+import { SLOTS, slotXZ, B, REGIONS, ESER_YERI, OYUN_YERI, KEEP_BUYUK } from './data.js?v=170';
+import { susYer } from './sezon.js?v=170';
 
 // ---- yollar (world.js bunları çizer, düşman, kervan ve ziyaretçi bunlardan yürür) ----
 export const KALE_ALAN = [{ x0: -9.5, x1: 9.5, z0: -8.5, z1: 7 }, { x0: -12, x1: 12, z0: -11, z1: 7 }, { x0: -14, x1: 14, z0: -13.5, z1: 7 }, { x0: -14, x1: 17.5, z0: -17.5, z1: 7 }];

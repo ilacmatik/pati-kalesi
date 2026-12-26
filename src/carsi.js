@@ -2,7 +2,7 @@
 // Oyuncu ürünü rafa koyar; müşteriler çarşıya girip sevdikleri ürünü raftan alır. Fiyat = ürün fiyatı × günün talebi
 // × doygunluk (aynı ürün çok satılınca o gün ucuzlar) × müşterinin cüzdanı. Satış ve çeşit "ün" getirir, ün çarşı seviyesini
 // yükseltir: daha çok raf, daha çok ve daha zengin müşteri. Oyun kapalıyken de yarı hızla satış sürer.
-import { RES, GOODS, HEROES } from './data.js?v=169';
+import { RES, GOODS, HEROES } from './data.js?v=170';
 
 export const KAT = {
   ham: { ad: 'Ham', ikon: '🌾', L: ['havuc', 'marul', 'balik', 'sut', 'bugday', 'misir', 'cilek', 'yumurta', 'uzum', 'elma', 'bal', 'cay', 'et'] },

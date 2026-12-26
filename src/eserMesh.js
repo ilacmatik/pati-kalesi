@@ -1,6 +1,6 @@
 // v153: Büyük Eserler'in 3B modelleri. İlk 5 aşamada yapı yükselir, 6-10 arasında altın süsler eklenir.
 import * as THREE from 'three';
-import { merge, P, S, C, B, K, T, vcMat, mesh, COL } from './models.js?v=169';
+import { merge, P, S, C, B, K, T, vcMat, mesh, COL } from './models.js?v=170';
 
 const MAT = vcMat(), TAS = 0xe9e0cb, TASK = 0xcbbd9f, KOYU = 0x6d5a46, MAVI = 0x2f6fc4, TURK = 0x1f9aa3, KIZIL = 0xc23a30, MOR = 0x7a46b4, CAM = 0xffe28a, ALTIN = COL.gold;
 const TAU = Math.PI * 2, halka = (n, r, f, a0 = 0) => { for (let i = 0; i < n; i++) { const a = a0 + i / n * TAU; f(Math.sin(a) * r, Math.cos(a) * r, a, i); } };

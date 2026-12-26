@@ -1,7 +1,7 @@
 // v169: ekonomi dengesi. Kraliyet Ocağı (ham maddeyi kraliyet altınına çevirir), kraliyet güçleri, sur kademeleri,
 // kaleyle birlikte sertleşen düşman ve ihmal edilen kaleden artan hırsızlık. Economy'ye karışır.
-import { castleStep } from './levels.js?v=169';
-import { UNITS, MAX_CASTLE } from './data.js?v=169';
+import { castleStep } from './levels.js?v=170';
+import { UNITS, MAX_CASTLE } from './data.js?v=170';
 export const OCAK_KALE = 8;
 const gunu = (now) => Math.floor((now + 3 * 3600e3) / 864e5), yuv = (n) => { const b = 10 ** Math.max(1, Math.floor(Math.log10(Math.max(10, n))) - 1); return Math.ceil(n / b) * b; };
 export const OCAK_GUC = {
@@ -55,6 +55,6 @@ export const OcakEko = {
   kapiVurus(guclu, can) { return this.sertVurus(this.dalgaVurus(guclu), can / KAPI0); },
   tepeYaz(g) { const R = this.w.raid; if (this.w.castle >= 6) R.tepe = Math.round(Math.max(g, (R.tepe || 0) * .97)); },
   // ---- ihmal: ordu boş, kale onarılmamış, üst üste yenilgi. 0 iyi, 1 terk edilmiş ----
-  ihmal(now = Date.now()) { if (this.w.castle < 6) return 0; const f = this.armyCount() / Math.max(1, this.armyCap); return Math.min(1, Math.max(0, .5 - f) + (this.kaleHasar?.(now) || 0) / 90 * .25 + (this.w.raid.yenik || 0) * .12); },
+  ihmal(now = Date.now()) { if (this.w.castle < 6) return 0; const f = (this.armyCount() + this.armyCount(this.disarida())) / Math.max(1, this.armyCap); return Math.min(1, Math.max(0, .5 - f) + (this.kaleHasar?.(now) || 0) / 90 * .25 + (this.w.raid.yenik || 0) * .12); },
   hirsizYuk() { return Math.max(60 + 25 * this.w.castle, this.kaleBedel().konserve * .012) * (1 - .02 * this.ocakLv('bekci')); },
 };

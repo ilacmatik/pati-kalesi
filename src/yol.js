@@ -1,5 +1,5 @@
 // v158: Bina yolları. Üretim, atölye ve asker binaları 10, 20 ve 30. seviyede iki yoldan birini seçer. Seçim o türün bütün binalarına işler.
-import { B, RES } from './data.js?v=169';
+import { B, RES } from './data.js?v=170';
 export const YOL_LV = [10, 20, 30];
 const BEDEL = [20000, 80000, 250000];
 // [ikon, ad, etki yazısı, { etki }]
