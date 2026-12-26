@@ -210,6 +210,7 @@ async function play2(kontrolEdildi) {
   $('menu').classList.add('hidden'); $('hud').classList.remove('hidden'); $('joy').classList.remove('hidden'); $('vinyet').classList.remove('hidden');
   game.start(); if (menudeCakisma) setTimeout(() => { if (menudeCakisma) Save.onCakisma(menudeCakisma); }, 1200);
   startOnline(game, Save); sohbetBaslat(game);
+  setTimeout(() => { const D = panels.devirEski(); if (D && D.until - Date.now() < 2 * 864e5) ui.toast('Denemenin son günleri', 'Eski krallığına dönmek istersen Menü, Krallık sayfasına bak', 'img/i-altinpati.png', () => panels.open('krallik')); }, 9000);
   history.pushState({ oyun: 1 }, '');
   clearInterval(saveTimer); saveTimer = setInterval(() => { if (!game.paused) saveWorld(); }, 15000);
   if (u && (!u.tutorialDone || fresh)) startTutor(u.name);

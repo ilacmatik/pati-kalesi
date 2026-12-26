@@ -5,8 +5,9 @@ import { cloudEnabled, cloudRegister, cloudLogin, cloudSave, cloudLogout, cloudP
 
 const KEY = 'pk_db';
 const V = 3;
-const USER_DEF = { name: '', pass: '', uid: '', created: 0, updated: 0, best: 0, won: false, tutorialDone: false, kills: 0, games: 0, checkpoint: null, world: null, lastDaily: '', streak: 0, bonus: 0 };
-const SYNC = ['cihaz', 'name', 'created', 'updated', 'best', 'won', 'tutorialDone', 'kills', 'games', 'checkpoint', 'world', 'lastDaily', 'streak', 'bonus'];
+const USER_DEF = { name: '', pass: '', uid: '', created: 0, updated: 0, best: 0, won: false, tutorialDone: false, kills: 0, games: 0, checkpoint: null, world: null, lastDaily: '', streak: 0, bonus: 0, devir: null };
+export const DEVIR_GUN = 7; // devredilen krallığın saklandığı süre
+const SYNC = ['cihaz', 'name', 'created', 'updated', 'best', 'won', 'tutorialDone', 'kills', 'games', 'checkpoint', 'world', 'lastDaily', 'streak', 'bonus', 'devir'];
 
 function read() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
 
@@ -150,7 +151,12 @@ export const Save = {
   _tumYedek() { try { return JSON.parse(localStorage.getItem('pk_yedek') || '[]'); } catch { return []; } },
   yedekler() { return this._tumYedek().filter((y) => !y.kim || y.kim === db.current); }, // başka hesabın yedeği görünmez
   async bulutYedek() { const u = this.user; if (!u?.uid) return null; const d = await cloudPeek(u.uid); return d?.yedek || null; },
-  yedekYukle(world) { const u = this.user; if (!u) return; this.sakla(u.world, 'geri'); u.world = world; u.updated = Date.now(); u.cihaz = CIHAZ; write(); pushCloud(u, true); },
+  // v169: devredilen krallık hesapta saklanır (metin olarak: bulutta tek alan). Süre bitince silinir
+  devirYaz(world, now = Date.now()) { const u = this.user; if (!u || !world) return false; const once = u.devir; u.devir = { t: now, until: now + DEVIR_GUN * 864e5, lvl: world.lvl || 1, castle: world.castle || 1, reign: world.reign || 1, world: JSON.stringify(world) }; if (write()) return true; u.devir = once || null; return false; },
+  devirBak(now = Date.now()) { const u = this.user, D = u?.devir; if (!D) return null; if (now > D.until) { this.devirSil(); return null; } return D; },
+  devirSil() { const u = this.user; if (!u?.devir) return; u.devir = null; u.updated = Date.now(); u.cihaz = CIHAZ; write(); pushCloud(u); },
+  devirDon() { const u = this.user, D = this.devirBak(); if (!D) return false; let w; try { w = JSON.parse(D.world); } catch { return false; } if (!w?.bld) return false; const yeni = u.world; u.world = w; u.devir = null; u.updated = Date.now(); u.cihaz = CIHAZ; if (!write()) { u.world = yeni; u.devir = D; return false; } this.kilitli = true; this.sakla(yeni, 'geri'); pushCloud(u, true); return true; },
+  yedekYukle(world) { const u = this.user; if (!u) return; this.kilitli = true; this.sakla(u.world, 'geri'); u.world = world; u.updated = Date.now(); u.cihaz = CIHAZ; write(); pushCloud(u, true); },
   // günlük ödül: her yeni günde bir kez, art arda gelince büyür
   daily() {
     const u = this.user; if (!u) return 0;

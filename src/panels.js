@@ -9,6 +9,7 @@ import { YETENEK } from './savas2.js?v=169';
 import { DIYAR, HATIRA_KALE } from './diyar.js?v=169';
 import { NISAN, NISAN_MAX } from './nisan.js?v=169';
 import { GUNLER, DAMGA, KISA_GUN } from './haftaGun.js?v=169';
+import { DevirSayfa } from './devirSayfa.js?v=169';
 import { OcakSayfa } from './ocakSayfa.js?v=169';
 import { EserSayfa } from './eserSayfa.js?v=169';
 import { ESER } from './eserler.js?v=169';
@@ -44,6 +45,7 @@ export const YENILIK = { id: 'v158', ad: 'v169', list: [
   ['👑', 'Kraliyet Ocağı', 'Fazla odun, taş ve konserveyi kraliyet altınına çevir. Altınla ordunu, ustalarını ve kilitlerini güçlendir, odun ve taşla suru yükselt.', 'yer:ocak'],
   ['⚔', 'Düşman da güçleniyor', 'Kalen büyüdükçe düşmanın vuruşu da artar. Ordunu boş, kaleni hasarlı bırakırsan hırsızlar daha çok mal taşır.', ''],
   ['🗺', 'Sefer ödülleri değişti', 'Yüksek kamplarda odun, taş ve konserve azaldı, yerine kahraman parçası ve hızlandırma geldi.', 'yer:sefer'],
+  ['↩', 'Devrettiğin krallığa dönebilirsin', 'Krallığını devredince eskisi 7 gün saklanır. Beğenmezsen kaldığın yerden devam edersin. Neyin kalıp neyin sıfırlandığı da açıkça yazıyor.', 'yer:krallik'],
   ['📦', 'Kervan ambarı', 'Savaş ganimetinin depoya sığmayanı ve kervanın kazancı burada bekler. Sen harcadıkça depon kendiliğinden dolar.', 'yer:kervan'],
   ['🌷', 'Kervansaray büyüdü', 'Avlulu, kuleli büyük bir han oldu. Binaların arasına taş yollar, çiçekler ve çalılar geldi.', ''],
   ['🔥', 'Patron kaleye giriyor', 'Gücü sana yakın ya da fazla olan akında patron kapıyı kırıp kaleyi yakabilir. Patronu yen, sonra kaleyi onar.', 'yer:kale'],
@@ -1170,7 +1172,7 @@ export class Panels {
       ['aile', 'img/i-aile.png', 'Aile ittifakı', 'Aileni ziyaret et', false],
       ['ziyafet', 'img/i-ziyafet.png', 'Ziyafet', Object.keys(FEASTS).some((id) => e.buff(id, now)) ? '🎉 Kediler coşkulu!' : e.w.castle >= 4 ? 'Üretimi coştur' : 'Kale 4. seviyede açılır', false, undefined, e.w.castle < 4],
       ['kule', 'img/i-kule.png', 'Sonsuz Kule', `Rekor: ${e.tower.best}. kat · ${e.towerTries(now)} hak`, e.towerTries(now) > 0 && e.armyCount(e.army) > 0, e.towerTries(now) || undefined],
-      ['krallik', 'img/i-krallik.png', 'Yeni Krallık ve diyarlar', e.canPrestige().ok ? `+${e.prestigeGain()} Altın Pati hazır` : `${e.prestige.pts} Altın Pati`, false],
+      ['krallik', 'img/i-krallik.png', 'Yeni Krallık ve diyarlar', this.devirEski() ? `Deneme: ${Math.max(1, Math.ceil((this.devirEski().until - Date.now()) / 864e5))} gün kaldı` : e.canPrestige().ok ? `+${e.prestigeGain()} Altın Pati hazır` : `${e.prestige.pts} Altın Pati`, false],
       ['giris', 'img/i-takvim.png', 'Giriş takvimi', A.giris ? 'Bugünün ödülü hazır' : '7 günlük ödüller', A.giris],
     ];
     if (A['btn-tuccar']) T.unshift(['tuccar', 'img/tuccar.jpg', 'Gezgin tüccar', 'Şimdi pazarda!', true]);
@@ -1352,23 +1354,6 @@ export class Panels {
       : extra ? `<button class="btn buyuk" data-act="kule-hak" ${e.canAfford(extra) ? '' : 'disabled'}>+1 hak · ${extra.konserve} konserve</button>` : `<button class="btn buyuk" disabled>Yarın yeni haklar gelir</button>`;
     return ['Sonsuz Kule', h + `<small>Her gün ${TOWER.tries} bedava hak. Ordunu güçlendirmek için asker eğit, rütbe atlat, kahramanlarını geliştir.</small>`];
   }
-  // ---------------- Yeni Krallık (prestij)
-  vKrallik() {
-    const e = this.eco, P = e.prestige, c = e.canPrestige(), gain = e.prestigeGain();
-    const [ks, kt] = this.icSek('krallik', [['devir', '👑 Yeni krallık'], ['bonus', '🐾 Kalıcı bonuslar']]);
-    let h = `${kt}<div class="altin-pati"><img src="img/i-altinpati.png" alt=""><b>${P.pts}</b><span>Altın Pati</span><small>${P.n ? `${P.n + 1}. hükümdarlık` : 'İlk hükümdarlık'} · ${DIYAR[e.diyar].ikon} ${DIYAR[e.diyar].ad}</small></div>`; if (ks === 'devir') h += `<p class="desc">Krallığını bir kedi prensine devret, Altın Pati kazan. Altın Pati ile alınan bonuslar <b>bütün yeni krallıklarında kalıcıdır</b>; ikinci krallık çok daha hızlı büyür.</p>
-      <div class="sec"><b>Devredince</b><details class="nasil"><summary>Ne kalır, ne sıfırlanır?</summary><small>✅ Kalır: kahramanlar, parçalar, aksesuarlar, rütbeler, eşyalar, Kule rekoru, canavar avı, Büyük Eserler, nişanlar, Altın Pati bonusları<br>🔄 Sıfırlanır: binalar, kaynaklar, ordu, kale, araştırmalar, bölgeler</small></details>
-      <div class="row"><span>Şimdi devredersen</span><b class="iyi">+${gain} Altın Pati</b></div>
-      <small>Kale çağı, krallık seviyesi ve Kule rekoru arttıkça daha çok kazanırsın.</small>
-      ${this.diyarKart()}
-      <button class="btn buyuk ${c.ok ? '' : 'ikincil'}" data-act="krallik-devret" ${c.ok ? '' : 'disabled'}>👑 ${c.ok ? `Devret ve başla: ${DIYAR[this.diyarSec || 'ova'].ad}` : c.why}</button></div>`;
-    if (ks === 'devir') return ['Yeni Krallık', h]; h += `<div class="sec"><div class="perkler">`;
-    for (const [id, Pk] of Object.entries(PRESTIGE.perks)) {
-      const lv = e.perkLv(id), cost = PRESTIGE.cost(lv), max = lv >= Pk.max;
-      h += `<div class="perk"><span class="ico">${Pk.ico}</span><span><b>${Pk.ad} <small>${lv}/${Pk.max}</small></b><small>${Pk.desc}</small></span><button class="btn kucuk2" data-act="perk" data-arg="${id}" ${max || P.pts < cost ? 'disabled' : ''}>${max ? 'Tam' : `${cost} 🐾`}</button></div>`;
-    }
-    return ['Yeni Krallık', h + '</div></div>'];
-  }
   // ---------------- Sipariş panosu
   vSiparis() {
     const e = this.eco, now = Date.now(), O = e.w.orders || [];
@@ -1466,12 +1451,7 @@ export class Panels {
     else if (a === 'hediye') { sendGift(arg).then((r) => { if (r.ok) { this.sfx.play('coin'); g.ui.toast('Hediye gönderildi! 🎁', 'Oyuna girince alacak', 'img/i-hediye.png'); } else g.ui.toast(r.why); this.render(); }); return; }
     else if (a === 'kule-hak') { const r = e.buyTowerTry(now); if (!r.ok) g.ui.toast(r.why); else { this.sfx.play('coin'); g.hud(true); } }
     else if (a === 'perk') { const r = e.buyPerk(arg); if (r.ok) { this.sfx.play('levelup'); g.ui.save?.(); } else g.ui.toast(r.why); }
-    else if (a === 'krallik-devret') {
-      const gain = e.prestigeGain();
-      g.ui.modal({ title: 'Krallığı devret?', img: `img/diyar-${this.diyarSec || 'ova'}.jpg`, text: `+${gain} Altın Pati kazanacaksın. Yeni yurdun: ${DIYAR[this.diyarSec || 'ova'].ad}. Binalar, kaynaklar, ordu ve kale sıfırlanır; kahramanlar, eşyalar, eserler, nişanlar ve bonuslar kalır. Bu geri alınamaz.`, btn: 'Vazgeç', btn2: '👑 Devret',
-        onBtn2: () => { const r = e.doPrestige(Date.now(), newWorld, this.diyarSec || 'ova'); if (!r.ok) { g.ui.toast(r.why); return; } g.ui.save?.(); g.ui.toast('Yeni krallık kuruluyor…', `+${r.gain} Altın Pati${r.hat ? ` · ${DIYAR[r.hat].hatira.ad} senin` : ''}`, 'img/i-altinpati.png'); g.paused = true; setTimeout(() => location.reload(), 1900); } });
-      return;
-    }
+    else if (['krallik-devret', 'devir-don', 'devir-kal'].includes(a)) { this.devirEylem(a); return; }
     else if (a === 'ac-menu' && arg === 'egitim') { this.close(); window.pkEgitim?.(); return; }
     else if (a === 'ac-menu') { const [k, x] = arg.split(':'); this.open(k, x ?? undefined); return; }
     else if (a === 'pazara') { const p = e.done('pazar')[0]; if (p) { this.open('bina', p.id); return; } }
@@ -1671,4 +1651,5 @@ Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(Sefer
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(MenuSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(EserSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(OcakSayfa));
+Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(DevirSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(CARSI_PANEL));

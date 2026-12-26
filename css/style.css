@@ -2387,3 +2387,14 @@ body.tasiyor #hud > *:not(.yer):not(.yer-pad), body.tasiyor #fx-layer, body.tasi
 .oc-kasa { position: absolute; left: 8px; bottom: 8px; display: flex; align-items: center; gap: 6px; background: rgba(40, 22, 8, .86); color: #fff3d6; border-radius: 99px; padding: 4px 14px 4px 6px; font-size: 14px; font-weight: 600; } .oc-kasa img { width: 30px; height: 30px; object-fit: contain; } .oc-kasa b { font-size: 20px; color: #ffd873; }
 .oc-guc .sec > img, .oc-sur > img, .oc-guc .btn img, .oc-git img { object-fit: contain; }
 .gk-hirsiz { width: 34px; height: 34px; object-fit: contain; float: left; margin-right: 6px; }
+
+/* v169: krallığı devretme */
+.dv-kazan { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 16px; font-weight: 700; } .dv-kazan b { font-size: 26px; color: #2f7a1c; } .dv-kazan img { width: 30px; height: 30px; vertical-align: -6px; }
+.dv-guven { display: flex; align-items: center; gap: 10px; margin: 8px 0; padding: 8px 10px; border-radius: 12px; background: #e6f3da; color: #274f16; font-size: 14px; font-weight: 600; line-height: 1.3; } .dv-guven img { width: 30px; height: 34px; object-fit: contain; }
+.dv-adim { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; } .dv-adim i { display: block; width: 32px; height: 32px; margin: 0 auto 4px; border-radius: 50%; background: #d98a1e; color: #fff; font-style: normal; font-weight: 800; font-size: 18px; line-height: 32px; } .dv-adim b { display: block; font-size: 14px; } .dv-adim small { margin: 2px 0 0; }
+.dv-iki { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .dv-iki .sec { margin: 0 0 8px; border: 2px solid #8cc06a; } .dv-iki .gider { border-color: #dd9a86; } .dv-iki .kalir > b { color: #2f6d1a; } .dv-iki .gider > b { color: #a23b24; }
+.dv-iki ul { list-style: none; margin: 6px 0 0; padding: 0; } .dv-iki li { display: flex; align-items: center; gap: 7px; min-height: 42px; font-size: 13px; line-height: 1.2; font-weight: 600; } .dv-iki li img { width: 28px; height: 28px; object-fit: contain; flex: none; border-radius: 6px; }
+.dv-hesap { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; margin: 6px 0; font-size: 14px; } .dv-hesap > :nth-last-child(-n+2) { border-top: 2px solid #e6cf9c; padding-top: 5px; font-size: 16px; }
+.dv-deneme { border: 2px solid #d9a441; } .dv-kalan { text-align: center; margin: 6px 0; } .dv-kalan b { font-size: 28px; } .dv-kalan small { display: inline; margin-left: 6px; font-size: 15px; }
+.dv-eski { display: flex; align-items: center; gap: 10px; margin: 10px 0; } .dv-eski img { width: 48px; height: 48px; object-fit: contain; } .dv-eski small { display: block; margin: 0; } .dv-eski b { font-size: 17px; }
+.dv-deneme .btn.ikincil { min-height: 48px; font-size: 16px; }
