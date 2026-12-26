@@ -1,8 +1,8 @@
 // v146: Menü beş sekme; ayrıca menüden açılan sezon, ustalık, kervan, savunma planı ve hikâye sayfaları
-import { HEROES, RES, GOODS, ITEMS, B } from './data.js?v=167';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul } from './sezon.js?v=167';
-import { KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=167';
-import { fmtTime } from './economy.js?v=167';
+import { HEROES, RES, GOODS, ITEMS, B } from './data.js?v=168';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul } from './sezon.js?v=168';
+import { KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=168';
+import { fmtTime } from './economy.js?v=168';
 
 const say = (n) => Math.floor(n).toLocaleString('tr-TR'), kisa = (v) => v >= 1e6 ? (v / 1e6).toFixed(1).replace('.0', '') + 'M' : v >= 1e4 ? Math.round(v / 1000) + 'B' : say(v);
 // sekme: [ad, simge, öne çıkan kartlar [iş, resim, açıklama], karolar]
@@ -62,14 +62,14 @@ export const MenuSayfa = {
     const e = this.eco, now = Date.now(), K = e.w.kervan, oto = `<button class="kv-oto ${e.w.kvOto ? 'acik' : ''}" data-act="kv-oto" role="switch" aria-checked="${!!e.w.kvOto}"><span><b>Dönünce yine gönder</b><small>Aynı şehre, deponun fazlasıyla</small></span><i></i></button>`;
     if (K) { const T = KERVAN.find((x) => x.id === K.id), o = Math.min(1, (now - K.at) / (K.until - K.at)), h = e.item('h60'), L = Object.entries(K.yuk).sort((a, b) => (RES[b[0]].fiyat || 1) * b[1] - (RES[a[0]].fiyat || 1) * a[1]);
       return ['🐫 Kervan seferi', `<div class="kv-yol"><div class="kv-yolbas"><b>${T.ad} yolunda</b><span>${fmtTime((K.until - now) / 1000)}</span></div><div class="kv-cizgi"><i style="width:${Math.round(o * 100)}%"></i><img src="img/sim/deve.webp" alt="" style="left:${Math.round(o * 100)}%"></div><div class="kv-ozet"><span><b>+${kisa(K.deg)}</b> konserve</span><span class="${K.risk > .25 ? 'kotu' : ''}">Haydut riski %${Math.round(K.risk * 100)}</span></div>
-        <button class="btn ikincil" data-act="kv-hiz" ${h ? '' : 'disabled'}><img class="mini" src="img/i-hizlan.png" alt=""> 1 saat hızlandır (${h} kart)</button></div>${oto}<div class="costs">${L.slice(0, 8).map(([k, n]) => `<span class="cost"><img src="${RES[k].img}">${say(n)}</span>`).join('')}${L.length > 8 ? `<span class="cost">+${L.length - 8} çeşit</span>` : ''}</div>`]; }
+        <button class="btn ikincil" data-act="kv-hiz" ${h ? '' : 'disabled'}><img class="mini" src="img/i-hizlan.png" alt=""> 1 saat hızlandır (${h} kart)</button></div>${oto}${this.ambarKart()}<div class="costs">${L.slice(0, 8).map(([k, n]) => `<span class="cost"><img src="${RES[k].img}">${say(n)}</span>`).join('')}${L.length > 8 ? `<span class="cost">+${L.length - 8} çeşit</span>` : ''}</div>`]; }
     const { T, Y, esk } = this.kvHesap(), tal = e.kervanTalep(T.id, now), mal = GOODS.filter((k) => (e.res[k] || 0) >= 1).sort((a, b) => tal.includes(b) - tal.includes(a) || (RES[b].fiyat || 1) * e.res[b] - (RES[a].fiyat || 1) * e.res[a]), u = mal.includes(this.kvUr) ? this.kvUr : mal[0], max = Math.floor(e.res[u] || 0);
     return ['🐫 Kervan seferi', `<div class="kv-sehir">${KERVAN.map((x) => `<button class="${T.id === x.id ? 'secili' : ''}" data-act="kv-sec" data-arg="${x.id}" aria-pressed="${T.id === x.id}"><b>${x.ad}</b><small>${x.saat} saat · <em>×${String(x.carpan).replace('.', ',')}</em></small></button>`).join('')}</div>
       ${tal.length ? `<div class="kv-talep"><span>Bugün arıyor, <b>%40 pahalıya alır</b></span>${tal.map((k) => `<img src="${RES[k].img}" alt="${RES[k].ad}" title="${RES[k].ad}">`).join('')}</div>` : ''}
       <div class="kv-hizli">${[['f', 'Fazlalar'], ['1', 'Hepsi'], ['.5', 'Yarısı'], ['0', 'Boşalt']].map(([a, t]) => `<button data-act="kv-hepsi" data-arg="${a}">${t}</button>`).join('')}</div>
       ${mal.length ? `<div class="kv-izgara">${mal.map((k) => { const m = Math.floor(e.res[k]), n = Y[k] || 0; return `<button class="${n ? 'dolu' : ''} ${k === u ? 'secili' : ''}" data-act="kv-tik" data-arg="${k}" style="--d:${n / m * 100}%" aria-pressed="${n > 0}" aria-label="${RES[k].ad}, ${n} / ${m}">${tal.includes(k) ? '<i>%40</i>' : ''}<img src="${RES[k].img}" alt=""><b id="kv-k-${k}">${kisa(n)}</b></button>`; }).join('')}</div>` : '<div class="sec"><small>Depoda ürün yok.</small></div>'}
       <div class="or-alt kv-alt2">${u ? `<div class="kv-ince"><img src="${RES[u].img}" alt=""><div><span><b>${RES[u].ad}</b><em id="kv-n-${u}">${say(Y[u] || 0)} / ${say(max)}</em></span><input class="kay" type="range" min="0" max="${max}" value="${Y[u] || 0}" data-kv="${u}" style="--d:${(Y[u] || 0) / Math.max(1, max) * 100}%" aria-label="${RES[u].ad} miktarı"></div></div>` : ''}
-        <div class="kv-muh"><span><b>Muhafız asker</b><small>Haydut gelirse kazancın %60'ı gider</small></span><button data-act="kv-esk" data-arg="-1" aria-label="Muhafız azalt">−</button><b>${esk}</b><button data-act="kv-esk" data-arg="1" aria-label="Muhafız artır">+</button></div><div id="kv-alt">${this.kvAlt()}</div></div>${oto}`];
+        <div class="kv-muh"><span><b>Muhafız asker</b><small>Haydut gelirse kazancın %60'ı gider</small></span><button data-act="kv-esk" data-arg="-1" aria-label="Muhafız azalt">−</button><b>${esk}</b><button data-act="kv-esk" data-arg="1" aria-label="Muhafız artır">+</button></div><div id="kv-alt">${this.kvAlt()}</div></div>${oto}${this.ambarKart()}`];
   },
   // ---------- savunma planı: kapılar pusula gibi dizili ----------
   vPlan() {

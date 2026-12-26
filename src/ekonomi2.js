@@ -1,8 +1,8 @@
 // Pati Kalesi — ekonomi dengesi (Economy'ye karışır): konserve kasası ve Kraliyet Hazinesi, vergi ve bütçe,
 // fazla asker maaşı, depo uyarısı, ürün ustalığı, kervan seferleri, mini oyun ödülleri, kralın günlüğü.
-import { RES, B, UNITS, GOODS, MAX_CASTLE, MAX_LV } from './data.js?v=167';
-import { castleStep, LV } from './levels.js?v=167';
-import { gunNo } from './yenilik.js?v=167';
+import { RES, B, UNITS, GOODS, MAX_CASTLE, MAX_LV } from './data.js?v=168';
+import { castleStep, LV } from './levels.js?v=168';
+import { gunNo } from './yenilik.js?v=168';
 
 const SAAT = 3600e3;
 // Kraliyet Hazinesi: kasaya sığmayan konserve buraya akar; her seviye kalıcı +%0,5 üretim ve ordu gücü
@@ -115,7 +115,8 @@ export const Ekonomi2 = {
     const K = this.w.kervan; if (!K) { const S = this.w.kvSon; if (this.w.kvOto && S && now > (this._kvDene || 0)) { this._kvDene = now + 60e3; this.kervanGonder(S.id, this.kervanFazla(), Math.min(S.n, this.armyCount()), now); } return; } if (now < K.until) return;
     for (const [k, n] of Object.entries(K.esc || {})) this.army[k] = (this.army[k] || 0) + n;
     const haydut = Math.random() < K.risk, kaz = haydut ? Math.round(K.deg * .4) : K.deg;
-    this.res.konserve += kaz; this.w.kervan = null; this.w.kvSon = { id: K.id, n: K.n ?? 2 }; this.w.stats.kervan = (this.w.stats.kervan || 0) + 1;
+    this.ambarKoy('konserve', kaz); this.emanetTick(); this.w.kervan = null; // kazanç önce kervan ambarına iner, kasada yer varsa hemen geçer
+    this.w.kvSon = { id: K.id, n: K.n ?? 2 }; this.w.stats.kervan = (this.w.stats.kervan || 0) + 1;
     this.emit('kervan', { haydut, kaz, deg: K.deg });
     if (this.w.kvOto) this.kervanGonder(K.id, this.kervanFazla(), Math.min(K.n ?? 2, this.armyCount()), now); // otomatik: aynı şehre fazlalarla yeniden çıkar
   },

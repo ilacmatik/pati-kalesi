@@ -1,7 +1,7 @@
 // Pati Kalesi — krallık binaları, işçi kediler, inek, at arabası (hepsi kodla)
-import { BOY } from './yerlesim.js?v=167';
+import { BOY } from './yerlesim.js?v=168';
 import * as THREE from 'three';
-import { ortak, merge, P, S, C, B, K, Cap, T, vcMat, mesh, buildCat, rockGeo, treeGeo, COL, blobShadow } from './models.js?v=167';
+import { ortak, merge, P, S, C, B, K, Cap, T, vcMat, mesh, buildCat, rockGeo, treeGeo, COL, blobShadow } from './models.js?v=168';
 
 const MAT = vcMat();
 const grp = (x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); return g; };
@@ -483,14 +483,26 @@ const BUILD = {
     p.push(P(C(.4, .45, .2, 14), 0xc9c2b4, [1.4, .1, 1.1]), P(C(.36, .36, .03, 14), 0x7cc8f0, [1.4, .21, 1.1]));
     return M(p);
   },
+  // v168: avlulu han. Eskisinin üç katı yer kaplar; seviye arttıkça kubbe altınlaşır, sancaklar ve ikinci kat gelir
   kervansaray(lv) {
-    const p = [P(B(2.8, .2, 2.4), 0xb0a080, [0, .1, 0])];
-    for (const [x, z, w, d] of [[0, -1, 2.6, .4], [-1.1, 0, .4, 2.4], [1.1, 0, .4, 2.4]]) p.push(P(B(w, 1.2, d), 0xe3c99a, [x, .8, z]));
-    p.push(P(B(.4, 1.2, .3), 0xe3c99a, [-.85, .8, 1.05]), P(B(.4, 1.2, .3), 0xe3c99a, [.85, .8, 1.05]), P(B(2.2, .4, .3), 0xe3c99a, [0, 1.2, 1.05]), P(T(.42, .08, 6, 12, Math.PI), 0xc9a06a, [0, .95, 1.06]));
-    p.push(P(B(2.8, .1, 2.4), 0xb8342a, [0, 1.45, 0]));
-    p.push(P(S(.3, 8, 6), 0xc9a06a, [.2, .5, 0], [0, 0, 0], [1.5, 1, .8]), P(S(.16, 8, 6), 0xc9a06a, [.7, .8, 0]), P(S(.18, 8, 6), 0xb08a5a, [.05, .78, 0]));
-    for (const x of [-.1, .5]) for (const z of [-.12, .12]) p.push(P(C(.04, .04, .45, 6), 0xc9a06a, [x, .22, z]));
-    p.push(...sack(-.5, .2, 0xd9343c), ...sack(-.4, -.3, 0x3b6fd0));
+    const D = 0xe9cf9e, D2 = 0xd2b07a, KIR = 0xb8432f, CIN = 0x2f7f93, KAP = 0x5b3517, ALT = lv >= 10 ? COL.gold : CIN, p = [P(B(4.9, .16, 4.9), 0xb9a884, [0, .08, 0]), P(B(3.1, .04, 2.9), 0xd9c7a0, [0, .18, .1])], kub = (r) => new THREE.SphereGeometry(r, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2);
+    // üç kanat: arka iki katlı, yanlar tek kat; avluya bakan kemerler
+    p.push(P(B(4.4, 1.9, .95), D, [0, 1.1, -1.85]), P(B(.95, 1.25, 3.4), D, [-1.95, .78, .1]), P(B(.95, 1.25, 3.4), D, [1.95, .78, .1]), P(B(4.55, .12, 1.1), D2, [0, 2.1, -1.85]), P(B(1.1, .12, 3.5), D2, [-1.95, 1.45, .1]), P(B(1.1, .12, 3.5), D2, [1.95, 1.45, .1]));
+    for (let i = -3; i <= 3; i++) p.push(P(B(.3, .2, .16), D, [i * .66, 2.25, -1.38]), P(B(.3, .2, .16), D, [i * .66, 2.25, -2.32])); for (let i = 0; i < 5; i++) for (const x of [-2.42, 2.42]) p.push(P(B(.16, .18, .3), D, [x, 1.58, -1.2 + i * .68]));
+    for (const x of [-1.05, 0, 1.05]) p.push(P(B(.6, .72, .06), 0x7c5228, [x, .56, -1.36]), P(T(.3, .06, 6, 12, Math.PI), D2, [x, .92, -1.35]), P(C(.3, .3, .06, 14, false, 0, Math.PI), 0x7c5228, [x, .92, -1.36], [Math.PI / 2, Math.PI / 2, 0]), P(B(.3, .36, .06), 0x35506e, [x, 1.62, -1.36]), P(B(.4, .06, .1), D2, [x, 1.4, -1.34]));
+    for (const z of [-.75, .15, 1.05]) for (const k of [-1, 1]) p.push(P(B(.06, .66, .5), 0x7c5228, [k * 1.46, .52, z]), P(T(.26, .05, 6, 10, Math.PI), D2, [k * 1.45, .85, z], [0, Math.PI / 2, 0]), P(B(.06, .3, .28), 0x35506e, [k * 2.44, .95, z]));
+    // taç kapı
+    p.push(P(B(1.1, 1.2, .55), D, [-1.65, .76, 2.05]), P(B(1.1, 1.2, .55), D, [1.65, .76, 2.05]), P(B(.42, 2.1, .75), D2, [-.78, 1.2, 2.1]), P(B(.42, 2.1, .75), D2, [.78, 1.2, 2.1]), P(B(1.98, .55, .75), D, [0, 2.05, 2.1]), P(B(2.15, .12, .9), D2, [0, 2.38, 2.1]), P(T(.57, .1, 8, 16, Math.PI), CIN, [0, 1.2, 2.45]), P(B(.52, 1.25, .06), KAP, [-.52, .78, 2.3], [0, .9, 0]), P(B(.52, 1.25, .06), KAP, [.52, .78, 2.3], [0, -.9, 0]), P(kub(.42), ALT, [0, 2.42, 2.1]), P(S(.07, 8, 6), COL.gold, [0, 2.9, 2.1]));
+    for (const x of [-.7, .7]) p.push(P(S(.09, 8, 6), 0xffd873, [x, 1.75, 2.52]), P(B(.05, .12, .05), KAP, [x, 1.87, 2.5]));
+    // köşe kuleleri
+    for (const [x, z, h] of [[-2.1, -2.05, 2.7], [2.1, -2.05, 2.7], [-2.15, 2.05, 1.85], [2.15, 2.05, 1.85]]) p.push(P(C(.46, .52, h, 12), D, [x, h / 2, z]), P(C(.54, .54, .12, 12), D2, [x, h, z]), P(kub(.46), z < 0 ? ALT : KIR, [x, h + .05, z]), P(S(.06, 6, 5), COL.gold, [x, h + .55, z]), P(B(.12, .3, .05), 0x35506e, [x, h * .68, z + .5]));
+    // avlu: şadırvan, develer, halı tezgahı, çuvallar, palmiye
+    p.push(P(C(.42, .46, .2, 12), 0xd9d2c4, [-.45, .28, .25]), P(C(.36, .36, .03, 12), 0x6fc4ee, [-.45, .39, .25]), P(C(.06, .08, .4, 8), 0xd9d2c4, [-.45, .55, .25]), P(S(.1, 8, 6), 0x9fdcf7, [-.45, .78, .25]));
+    const deve = (x, z, a, renk) => { const c = Math.cos(a), s = Math.sin(a), q = (dx, dy, dz) => [x + dx * c + dz * s, .2 + dy, z - dx * s + dz * c]; p.push(P(S(.26, 9, 7), 0xcfa26a, q(0, .48, 0), [0, a, 0], [1.45, .85, .8]), P(S(.14, 8, 6), 0xb98a55, q(.02, .72, 0)), P(C(.055, .08, .42, 7), 0xcfa26a, q(.4, .66, 0), [0, a, -.5]), P(S(.1, 8, 6), 0xcfa26a, q(.53, .88, 0), [0, a, 0], [1.45, .9, .9]), P(B(.34, .06, .46), renk, q(-.02, .68, 0), [0, a, 0])); for (const dx of [-.22, .22]) for (const dz of [-.11, .11]) p.push(P(C(.035, .03, .42, 5), 0xb98a55, q(dx, .2, dz))); };
+    deve(.55, .75, -.7, 0xc93a3a); if (lv >= 4) deve(.75, -.45, 2.5, 0x3b6fd0);
+    p.push(P(B(.75, .05, .5), 0xc93a3a, [-.85, 1.0, 1.15], [.25, 0, 0]), P(B(.75, .052, .16), 0xf6e7c4, [-.85, 1.005, 1.15], [.25, 0, 0]), P(C(.03, .03, .8, 5), KAP, [-1.18, .6, 1.35]), P(C(.03, .03, .8, 5), KAP, [-.52, .6, 1.35]), P(B(.6, .3, .28), 0x9a6b3a, [-.85, .34, 1.1])); p.push(...sack(1.05, .25, 0xd9b36a), ...sack(1.12, 0, 0xe3cf9e));
+    p.push(P(C(.06, .09, 1.5, 7), 0x8a6238, [-1.05, .95, -.75], [0, 0, .08])); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; p.push(P(S(.3, 6, 4), 0x4a9a3a, [-1.1 + Math.cos(a) * .28, 1.68, -.75 + Math.sin(a) * .28], [0, -a, -.35], [1.2, .16, .42])); }
+    if (lv >= 7) for (const x of [-1.5, 1.5]) p.push(P(C(.03, .03, 1.1, 5), KAP, [x, 2.65, -1.85]), P(B(.42, .26, .03), KIR, [x + .23, 3.02, -1.85]));
     return M(p);
   },
   terzi(lv) {

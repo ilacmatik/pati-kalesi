@@ -1,9 +1,9 @@
 // v156: kervan kafilesi. Kervan yola çıkınca ve dönünce haritada görünür: yüklü at arabaları ve develer kuzey yolundan peş peşe geçer.
 // Sadece görüntü; kazanç ve süre ekonomi2.js'te. Dönünce solda yuvarlak "Kervan geldi" düğmesi çıkar, bakınca gider.
 import * as THREE from 'three';
-import { merge, mesh, vcMat, P, S, C, B, K, Cap } from './models.js?v=167';
-import { buildCart } from './buildings3d.js?v=167';
-import { KERVAN } from './ekonomi2.js?v=167';
+import { merge, mesh, vcMat, P, S, C, B, K, Cap } from './models.js?v=168';
+import { buildCart } from './buildings3d.js?v=168';
+import { KERVAN } from './ekonomi2.js?v=168';
 
 const MAT = vcMat(), grp = (x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); return g; }, $ = (id) => document.getElementById(id);
 const ARA = 3.1, HIZ = 2.3, say = (n) => Math.round(n).toLocaleString('tr-TR');
@@ -69,6 +69,6 @@ export const Kafile = {
     const kal = K0 ? Math.max(0, Math.ceil((K0.until - Date.now()) / 60e3)) : 0, y = D ? 'Kervan geldi' : gecis && this._kf.yon > 0 ? 'Yola çıktı' : K0 ? (kal >= 60 ? `${Math.floor(kal / 60)} sa ${kal % 60} dk` : `${kal} dk`) : 'Kervan'; if (b.lastElementChild.textContent !== y) { b.lastElementChild.textContent = y; b.setAttribute('aria-label', yolda ? `Kervan yolda, ${y}` : y); }
     if (yolda) { b.onclick = () => { this.sfx.play('pop'); if (this._kf?.yon) this.kafileIzle(true); else this.ui.panel?.('kervan'); }; return; }
     b.onclick = () => { const Q = this.eco.w.kvGeldi; if (!Q) return; delete this.eco.w.kvGeldi; this.kervanDugme(); this.sfx.play('coin'); this.ui.save?.(); const K = this.eco.w.kervan, T = K && KERVAN.find((x) => x.id === K.id);
-      this.ui.modal({ title: Q.haydut === Q.n ? '🐫 Kervana haydut saldırdı' : '🐫 Kervan geldi!', img: 'img/i-kervan.png', text: `${Q.n > 1 ? `${Q.n} sefer döndü. ` : ''}Kazanç: +${say(Q.kaz)} konserve.${Q.haydut ? ` ${Q.n > 1 ? `${Q.haydut} seferde` : 'Yolda'} haydutlar malın bir kısmını aldı, daha çok muhafız ver.` : ''}${T ? ` Yeni kervan ${T.ad} yolunda.` : ''}`, btn: 'Harika!', btn2: K ? '' : 'Yeni kervan gönder', onBtn2: () => this.ui.panel?.('kervan') }); };
+      this.ui.modal({ title: Q.haydut === Q.n ? '🐫 Kervana haydut saldırdı' : '🐫 Kervan geldi!', img: 'img/i-kervan.png', text: `${Q.n > 1 ? `${Q.n} sefer döndü. ` : ''}Kazanç: +${say(Q.kaz)} konserve.${this.eco.w.emanet?.konserve >= 1 ? ` Kasaya sığmayan ${say(this.eco.w.emanet.konserve)} konserve kervan ambarında, harcadıkça gelir.` : ''}${Q.haydut ? ` ${Q.n > 1 ? `${Q.haydut} seferde` : 'Yolda'} haydutlar malın bir kısmını aldı, daha çok muhafız ver.` : ''}${T ? ` Yeni kervan ${T.ad} yolunda.` : ''}`, btn: 'Harika!', btn2: K ? '' : 'Yeni kervan gönder', onBtn2: () => this.ui.panel?.('kervan') }); };
   },
 };

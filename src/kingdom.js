@@ -1,24 +1,24 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
-import { solDizi, balonDizi } from './dizi.js?v=167';
-import { sim } from './simge.js?v=167';
+import { solDizi, balonDizi } from './dizi.js?v=168';
+import { sim } from './simge.js?v=168';
 import * as THREE from 'three';
-import * as M from './models.js?v=167';
-import { TUR } from './saldiriTur.js?v=167';
-import { vidHazirla } from './vidKart.js?v=167';
-import { planVid, ucanIcerik, ucanSahne } from './uyari.js?v=167';
-import { ESER } from './eserler.js?v=167';
-import { yerXZ } from './yerlesim.js?v=167';
-import { B, SLOTS, KEEP, OYUN_YERI, ESER_YERI, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=167';
-import { LV, castleName, castleImg, era } from './levels.js?v=167';
-import { ERAS } from './data.js?v=167';
-import { BOLGE } from './fetih.js?v=167';
-import { Economy, newWorld, fmtTime } from './economy.js?v=167';
-import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, depoKutu, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=167';
-import { PAL, LEVELS, GATE_HALF } from './world.js?v=167';
-import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=167';
-import { SavasAlani } from './savasAlani.js?v=167';
-import { savasSahne } from './savasSahne.js?v=167';
+import * as M from './models.js?v=168';
+import { TUR } from './saldiriTur.js?v=168';
+import { vidHazirla } from './vidKart.js?v=168';
+import { planVid, ucanIcerik, ucanSahne } from './uyari.js?v=168';
+import { ESER } from './eserler.js?v=168';
+import { yerXZ } from './yerlesim.js?v=168';
+import { B, SLOTS, KEEP, OYUN_YERI, ESER_YERI, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=168';
+import { LV, castleName, castleImg, era } from './levels.js?v=168';
+import { ERAS } from './data.js?v=168';
+import { BOLGE } from './fetih.js?v=168';
+import { Economy, newWorld, fmtTime } from './economy.js?v=168';
+import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, depoKutu, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=168';
+import { PAL, LEVELS, GATE_HALF } from './world.js?v=168';
+import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=168';
+import { SavasAlani } from './savasAlani.js?v=168';
+import { savasSahne } from './savasSahne.js?v=168';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -71,7 +71,7 @@ export const Kingdom = {
   loadWorld(data) {
     const now = Date.now();
     for (const [, r] of this.bm) this.dropRec(r);
-    this.bm.clear(); this.kiSil(); this.yanginSil();
+    this.bm.clear(); this.kiSil(); this.yanginSil(); this.cevreSil();
     for (const h of this.helpers) this.sil(h.root); this.helpers = [];
     this.eco = new Economy(data && data.v ? data : newWorld(now), now);
     this.eco.tick(now, true);
@@ -289,7 +289,7 @@ export const Kingdom = {
   },
   seferIzle(r) {
     const top = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0); let son = (yalniz) => this.savasGoster({ yalnizSonuc: yalniz, baslik: `⚔ Sefer: ${CAMPS[r.id].ad} ${r.lvl}`, biz: this.ssBiz(r.ap), onlar: { ad: `${CAMPS[r.id].ad} ${r.lvl}`, img: CAMPS[r.id].img, guc: r.cp }, win: r.win, ganimet: r.win ? this.ssGanimet(r.got) : [], yarali: top(r.hurt), kayip: top(r.lost),
-      alt: r.win ? `${CAMPS[r.id].ad} ${r.lvl} yenildi! Ordu ganimetle dönüyor.` : 'Düşman bu sefer güçlüydü. Ordu kaleye dönüyor.', not: r.win ? `Sonraki kamp seviye ${r.lvl + 1}.${r.card ? ' Bonus: 1 hızlandırma kartı!' : ''}` : 'Daha çok asker eğit, Akademi\'de ordu araştır ya da kahramanlarını güçlendir.' });
+      alt: r.win ? `${CAMPS[r.id].ad} ${r.lvl} yenildi! Ordu ganimetle dönüyor.` : 'Düşman bu sefer güçlüydü. Ordu kaleye dönüyor.', not: r.win ? `Sonraki kamp seviye ${r.lvl + 1}.${r.card ? ' Bonus: 1 hızlandırma kartı!' : ''}${Object.keys(r.got || {}).some((k) => this.eco.w.emanet?.[k] >= 1) ? ' Depoya sığmayanlar kervansarayda bekliyor.' : ''}` : 'Daha çok asker eğit, Akademi\'de ordu araştır ya da kahramanlarını güçlendir.' });
     if (this.alan) return;
     if (r.yeni) { r.yeni = 0; this.savasGirCiz(); this.ui.save?.(); const son0 = son; son = (y) => { son0(y); if (r.win) for (const [k, v] of Object.entries(r.got || {})) if (v) this.flyIcons(k, V(this.king.pos.x, 1.5, this.king.pos.z), v); }; }
     this.panels?.close?.(); this.alanAc(r, son);
@@ -402,7 +402,7 @@ export const Kingdom = {
     }
     // kale binası tepe bayrağı
     if (this.keep) this.keep.rotation.y = Math.PI / 4 + Math.sin(this.time * .6) * .01;
-    this.kaleInsaat(dt); this.kaleYanginTick(dt);
+    this.kaleInsaat(dt); this.kaleYanginTick(dt); this.cevreTick();
     if ((eco.w.castleUp && !eco.w.castleUp.bitti || eco.w.kaleH?.on) && Math.random() < dt * 1.5) this.dust(V(KEEP.x + rnd(-1.5, 1.5), rnd(.3, 2.5), KEEP.z + rnd(-1.5, 1.5)), 2, .5);
     this.updateHelpers(dt);
     this.updateBadges(true);

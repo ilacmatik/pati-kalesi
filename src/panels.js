@@ -1,34 +1,34 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { sim, simYaz } from './simge.js?v=167';
-import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=167';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=167';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=167';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, hedefEsitle, ITT_CD } from './online.js?v=167';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=167';
-import { YETENEK } from './savas2.js?v=167';
-import { DIYAR, HATIRA_KALE } from './diyar.js?v=167';
-import { NISAN, NISAN_MAX } from './nisan.js?v=167';
-import { GUNLER, DAMGA, KISA_GUN } from './haftaGun.js?v=167';
-import { EserSayfa } from './eserSayfa.js?v=167';
-import { ESER } from './eserler.js?v=167';
-import { EFS, PARCA_TAKAS } from './efsane.js?v=167';
-import { MenuSayfa, YENI_MENU } from './menuSayfa.js?v=167';
-import { tasinirMi } from './tasi.js?v=167';
-import { onarKart } from './kaleHasar.js?v=167';
-import { YonetimSayfa } from './yonetim.js?v=167';
-import { FetihSayfa } from './fetihSayfa.js?v=167';
-import { BOLGE } from './fetih.js?v=167';
-import { SeferSayfa } from './seferSayfa.js?v=167';
-import { BALIK, OLTA, oltaUcret, OYUNLAR } from './oyunlar.js?v=167';
-import { UNIFORMA } from './islev.js?v=167';
-import { DALLAR, ON_LV, UZ_LV } from './arastirma.js?v=167';
-import { uretenBina } from './denge.js?v=167';
-import { MUSTERI, KAT, katOfRes, CARSI_MAX, carsiAcik } from './carsi.js?v=167';
-import { KONULAR, panelKonu } from './kilavuz.js?v=167';
-import { KEEP, FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=167';
-import { Save } from './save.js?v=167';
-import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=167';
-import { fmtTime } from './economy.js?v=167';
+import { sim, simYaz } from './simge.js?v=168';
+import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=168';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=168';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=168';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, hedefEsitle, ITT_CD } from './online.js?v=168';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=168';
+import { YETENEK } from './savas2.js?v=168';
+import { DIYAR, HATIRA_KALE } from './diyar.js?v=168';
+import { NISAN, NISAN_MAX } from './nisan.js?v=168';
+import { GUNLER, DAMGA, KISA_GUN } from './haftaGun.js?v=168';
+import { EserSayfa } from './eserSayfa.js?v=168';
+import { ESER } from './eserler.js?v=168';
+import { EFS, PARCA_TAKAS } from './efsane.js?v=168';
+import { MenuSayfa, YENI_MENU } from './menuSayfa.js?v=168';
+import { tasinirMi } from './tasi.js?v=168';
+import { onarKart } from './kaleHasar.js?v=168';
+import { YonetimSayfa } from './yonetim.js?v=168';
+import { FetihSayfa } from './fetihSayfa.js?v=168';
+import { BOLGE } from './fetih.js?v=168';
+import { SeferSayfa } from './seferSayfa.js?v=168';
+import { BALIK, OLTA, oltaUcret, OYUNLAR } from './oyunlar.js?v=168';
+import { UNIFORMA } from './islev.js?v=168';
+import { DALLAR, ON_LV, UZ_LV } from './arastirma.js?v=168';
+import { uretenBina } from './denge.js?v=168';
+import { MUSTERI, KAT, katOfRes, CARSI_MAX, carsiAcik } from './carsi.js?v=168';
+import { KONULAR, panelKonu } from './kilavuz.js?v=168';
+import { KEEP, FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=168';
+import { Save } from './save.js?v=168';
+import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=168';
+import { fmtTime } from './economy.js?v=168';
 
 const $ = (id) => document.getElementById(id);
 // dar kartlar için tek satıra sığan süreler
@@ -39,7 +39,9 @@ const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'paz
 const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', demir: 'madenci', kmaden: 'madenci', tugla: 'madenci', cam: 'madenci', kuyumcu: 'madenci', cini: 'madenci', tarla: 'ciftci', bag: 'ciftci', cay: 'ciftci', meyve: 'ciftci', degirmen: 'ciftci', kumes: 'ciftci', arici: 'ciftci', balikci: 'balikci', ahir: 'sutcu', suthane: 'sutcu', kule: 'yumakci' };
 // kahramanın kısa adı: kendi kısa adı varsa o, yoksa son sözcük
 const kisaAd = (ad) => Object.values(HEROES).find((h) => h.ad === ad)?.kisa || ad.split(' ').pop();
-export const YENILIK = { id: 'v158', ad: 'v167', list: [
+export const YENILIK = { id: 'v158', ad: 'v168', list: [
+  ['📦', 'Kervan ambarı', 'Savaş ganimetinin depoya sığmayanı ve kervanın kazancı burada bekler. Sen harcadıkça depon kendiliğinden dolar.', 'yer:kervan'],
+  ['🌷', 'Kervansaray büyüdü', 'Avlulu, kuleli büyük bir han oldu. Binaların arasına taş yollar, çiçekler ve çalılar geldi.', ''],
   ['🔥', 'Patron kaleye giriyor', 'Gücü sana yakın ya da fazla olan akında patron kapıyı kırıp kaleyi yakabilir. Patronu yen, sonra kaleyi onar.', 'yer:kale'],
   ['🏰', 'Kale inşaatı canlandı', 'Kaleyi yükseltirken çevresine iskele kurulur. İşçi kediler çalışır, at arabası tuğla ve taş getirir.', ''],
   ['🐫', 'Kervanı izle', 'Kervan çıkarken ve dönerken kamera onu gösterir. Yoldayken solda yuvarlak düğmesi durur. "Dönünce yine gönder" düzeldi.', 'yer:kervan'],
@@ -93,10 +95,10 @@ function patch(a, b) {
   while (an.length > bn.length) a.removeChild(a.lastChild);
 }
 
-import { EKIP } from './ekip.js?v=167';
-import { CARSI_PANEL } from './aileCarsi.js?v=167';
-import { sohbetAc, sohbetYeni } from './sohbet.js?v=167';
-import { cloudUyeler, cloudUyeYaz } from './cloud.js?v=167';
+import { EKIP } from './ekip.js?v=168';
+import { CARSI_PANEL } from './aileCarsi.js?v=168';
+import { sohbetAc, sohbetYeni } from './sohbet.js?v=168';
+import { cloudUyeler, cloudUyeYaz } from './cloud.js?v=168';
 export class Panels {
   constructor(game, sfx) {
     this.g = game; this.sfx = sfx; this.cur = null;
@@ -561,7 +563,7 @@ export class Panels {
       h += `<div class="sec is-kart ${T.hazir ? 'hazir' : ''}"><b>💰 Vergi tahsilatı</b><small>Kediler 6 saat boyunca vergi biriktirir. Nüfus, kale ve bina seviyesi arttıkça tutar büyür.</small><div class="pbar"><i style="width:${(T.doluluk * 100).toFixed(1)}%"></i></div><small>${T.n} / ${T.tam} konserve${T.hazir ? ' · kasa dolu, topla!' : ` · ${fmtTime(T.kalan)} sonra dolar`}</small><button class="btn ${T.hazir ? 'buyuk' : ''}" data-act="tahsil" ${T.doluluk >= .1 ? '' : 'disabled'}>Vergiyi topla · ${T.n}</button></div>
         <div class="sec"><b>⚖️ Vergi oranı</b><small>Satıştan alınan payı buradan ayarla.</small><button class="btn kucuk2 ikincil" data-act="ac" data-arg="butce">Bütçeyi aç ›</button></div>`; }
     if (b.t === 'kervansaray' && b.lv > 0) { const K = e.konuk(now), ok = K && e.canAfford(K.ver);
-      h += `<div class="sec is-kart ${K.ok ? '' : 'hazir'}"><b>🐫 Handaki konuk</b><div class="konuk"><img src="${K.img}" alt=""><div><b>${K.ad}</b><small>“${K.soz}”</small></div></div>
+      h += `${this.ambarKart(true)}<div class="sec is-kart ${K.ok ? '' : 'hazir'}"><b>🐫 Handaki konuk</b><div class="konuk"><img src="${K.img}" alt=""><div><b>${K.ad}</b><small>“${K.soz}”</small></div></div>
         ${K.ok ? `<small class="bekl">✅ Ağırladın. Yeni konuk ${fmtTime(K.kalan)} sonra gelir.</small>` : `<div class="kn-tk"><div><small>İstediği</small><div class="costs">${this.cost(K.ver)}</div></div><span>→</span><div><small>Bırakacağı</small><div class="costs">${this.odul(K.al)}${K.asker ? `<span class="cost bonus"><img src="${UNITS.kilicli.img}">${K.asker} asker</span>` : ''}</div></div></div><button class="btn buyuk" data-act="konuk" ${ok ? '' : 'disabled'}>${ok ? 'Ağırla' : 'Depoda eksik'}</button><small>${fmtTime(K.kalan)} sonra yola çıkar.</small>`}</div>
         <div class="sec"><b>🏙 Kervan seferi</b><small>${e.w.kervan ? `Kervan yolda: ${fmtTime((e.w.kervan.until - now) / 1000)}` : 'Fazla malını uzak şehirlerde pahalıya sat.'}</small><button class="btn kucuk2 ikincil" data-act="ac" data-arg="kervan">Kervanı aç ›</button></div>`; }
     if (b.t === 'terzi' && b.lv > 0) {
@@ -600,7 +602,7 @@ export class Panels {
       if (ds === 'bl') h += `<div class="sec"><div class="dk-acik">Her üründe <b>eldeki / en fazla</b> yazar. Örnek: <b>916/1000</b> → 1000 olunca o ürün artık toplanmaz, tarla ve atölye durur.</div>
         <small>Bir ürüne dokun: ne işe yaradığını ve nerede üretildiğini söyler. 🔒 Her ürünün %${Math.round(Math.min(.6, .3 + e.depoLv * .01) * 100)}'i kasada korunur; hırsızlar sadece fazlasını çalabilir.</small>
         <small>Kral sırtında en çok <b>${e.carry}</b> kılçık taşır. Depoyu yükseltince ikisi de artar.</small></div>
-`; if (Object.keys(e.w.emanet || {}).length && ds !== 'df') h += `<div class="sec"><b>🎁 Emanet</b><small>Depoya sığmayan hediye ve ödüller. Yer açılınca kendiliğinden depoya girer.</small><div class="costs">${Object.entries(e.w.emanet).map(([k, n]) => `<span class="cost"><img src="${RES[k].img}">${kisaS(n)}</span>`).join('')}</div></div>`;
+`; if (ds !== 'df') h += this.ambarKart();
       if (ds === 'df') h += this.defterHtml();
       if (ds === 'bl') h += `<details class="nasil"><summary>📖 Ürünler ne işe yarar?</summary><div class="sec"><div class="takas">${['odun', 'tas', 'demir', ...GOODS, 'kristal'].map((k) => { const f = RES[k].from, fb = f && e.done(f)[0]; return `<div class="tk"><img src="${RES[k].img}"><span><b>${RES[k].ad}</b><small>${RES[k].use}</small></span>${f ? (fb ? `<button class="btn kucuk2 ikincil" data-act="git-bina" data-arg="${fb.id}">${B[f].ad}</button>` : `<button class="btn kucuk2 ikincil" data-act="ac-menu" data-arg="insa:${f}">Kur</button>`) : ''}</div>`; }).join('')}</div></div></details>
         <div class="sec"><b>Hızlandırma kartları</b><div class="row">${Object.entries(SPEEDUP).map(([k, v]) => `<span class="cost"><img src="img/i-hizlan.png">${v.ad} ×${e.item(k)}</span>`).join('')}</div>
@@ -875,6 +877,11 @@ export class Panels {
         <div class="pj-tus"><button class="btn kucuk2" data-act="pj-baslat" data-arg="${cat}">Projeyi başlat</button></div>` : '<small>Yükseltilecek bina yok (hepsi en üst seviyede, inşaatta ya da kale yetmiyor).</small>'}</div></div>`;
     }
     return h + '</div>';
+  }
+  // kervan ambarı: depoya ve kasaya sığmayanlar
+  ambarKart(hep) {
+    const e = this.eco, L = Object.entries(e.w.emanet || {}).filter(([k, n]) => n >= 1 && RES[k]).sort((a, b) => (b[0] === 'konserve') - (a[0] === 'konserve') || b[1] - a[1]); if (!L.length && !hep) return '';
+    return `<div class="sec ambar-kart"><b>🐫 Kervan ambarı</b><div class="amb-yol"><span><i>⚔</i>Ganimet ve kervan kazancı gelir</span><em>›</em><span><i>🐫</i>Depoya sığmayan burada bekler</span><em>›</em><span><i>📦</i>Sen harcadıkça depona geçer</span></div>${L.length ? '' : '<small>Şu an boş.</small>'}${L.length ? `<div class="costs">${L.map(([k, n]) => `<span class="cost"><img src="${RES[k].img}" alt="${RES[k].ad}">${kisaS(n)}</span>`).join('')}</div>` : ''}</div>`;
   }
   vKale() {
     const e = this.eco, w = e.w, cur = { ad: castleName(w.castle), img: castleImg(w.castle) }, now = Date.now();

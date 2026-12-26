@@ -318,7 +318,7 @@ export const B = {
   },
   kervansaray: {
     ad: 'Kervansaray', img: 'img/m3/kervansaray.webp', castle: 5, yeni: true,
-    desc: 'Kervanların konakladığı han. Her seviye kervan kazancını %4 artırır (en çok %50) ve haydut riskini azaltır.',
+    desc: 'Yedek depon: depoya sığmayan mal burada bekler. Her seviye kervan kazancını %4 artırır (en çok %50), haydut riskini azaltır.',
     lv: [{ cost: { konserve: 1400, odun: 600, tas: 500 }, time: 700 }, { cost: { konserve: 2380, odun: 1020, tas: 850 }, time: 1400 }, { cost: { konserve: 3920, odun: 1680, tas: 1400, demir: 35 }, time: 2800 }],
   },
   terzi: {
@@ -367,9 +367,9 @@ export const SLOTS = {
   arici: [[14, 31, 4]],
   bag: [[21, 32.5, 5]],
   firin: [[-1, 29.5, 3]],
-  banka: [[10, -32, 3]],
+  banka: [[9.2, -33, 3]],
   anit: [[27, 20, 3]],
-  iksir: [[19, -25, 3]],
+  iksir: [[20.3, -24.2, 3]],
   liman: [[-14.5, 52.8, 3, 'gol']],
   kmaden: [[-34, -27, 10, 'kristal']],
   kasap: [[4.5, 30, 4]],
@@ -378,7 +378,7 @@ export const SLOTS = {
   kereste: [[-30, 13, 3, 'orman']], demirci: [[29, 26, 4]], tugla: [[25.5, 9.5, 5]], cam: [[31.5, 7.5, 11]], kuyumcu: [[37, 12, 15]], cini: [[36.5, 17.5, 28]],
   degirmen: [[18, 27, 4]], kumes: [[-18.5, 21.5, 3]], cay: [[29.5, 13.5, 5]], meyve: [[20.5, 19.5, 6]],
   surlar: [[-19.5, -25, 3]], talimhane: [[-14, -27, 4]], gozcu: [[-6.5, -21.5, 5]], kusatma: [[-18, -31, 6]],
-  vergid: [[14, -22, 3]], hamam: [[15, -35, 4]], kervansaray: [[14, -28, 5]], terzi: [[20, -32, 6]], postane: [[24, -28, 2]],
+  vergid: [[14, -22, 3]], hamam: [[15, -35.8, 4]], kervansaray: [[14.3, -28.4, 5]], terzi: [[21.3, -33, 6]], postane: [[26, -29, 2]],
 };
 // kale içi merkezdeki ana yapı (dokununca Kale paneli)
 // Büyük Kale'de (kale 4+) kuleler kapılara ve duvarlara yaklaşır; çakışan kedi evleri kayar

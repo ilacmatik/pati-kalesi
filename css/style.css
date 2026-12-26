@@ -2357,3 +2357,10 @@ body.tasiyor #hud > *:not(.yer):not(.yer-pad), body.tasiyor #fx-layer, body.tasi
 /* v167: kale yangını ve onarım */
 .onar-kart { border: 2px solid #e0a13a; } .onar-kart.kotu { border-color: #d6452f; background: linear-gradient(#fff6ee, #ffe6d6); } .onar-ust { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; } .onar-ust > img { width: 62px; height: 62px; border-radius: 12px; object-fit: cover; } .onar-ust > span { font-size: 30px; } .onar-ust > div { flex: 1; } .onar-ust b { display: block; font-size: 16.5px; } .onar-ust small { font-size: 13.5px; } .onar-ust em { font-style: normal; font-weight: 900; font-size: 20px; } .onar-kart .costs { margin: 9px 0; } .onar-kart .btn { width: 100%; }
 .bb.kale-bb { margin-left: 0; padding: 4px 10px; } .bb.kale-bb b { font-size: 14px; white-space: nowrap; } .bb.kale-bb.hazir { background: linear-gradient(#ffe996, #f3ac2a); color: #4a2600; border-color: #fff; } .bb.kale-bb.savas { flex-direction: column; gap: 3px; pointer-events: none; background: rgba(60,10,4,.9); color: #fff; border: 2px solid #ffb04a; } .bb.kale-bb.savas i { width: 118px; height: 9px; border-radius: 5px; background: rgba(0,0,0,.5); overflow: hidden; } .bb.kale-bb.savas u { display: block; height: 100%; background: linear-gradient(90deg, #ff5a2a, #ffc23a); transition: width .3s; }
+
+/* v168: kervan ambarı üç adımda */
+.amb-yol { display: flex; align-items: flex-start; gap: 4px; margin: 8px 0; }
+.amb-yol span { flex: 1; min-width: 0; text-align: center; font-size: 13px; line-height: 1.25; font-weight: 600; }
+.amb-yol i { display: block; font-style: normal; font-size: 24px; line-height: 30px; margin-bottom: 2px; }
+.amb-yol i img { width: 30px; height: 30px; }
+.amb-yol em { font-style: normal; font-size: 22px; font-weight: 800; line-height: 30px; color: #b5793a; }

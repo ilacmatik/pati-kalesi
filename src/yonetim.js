@@ -1,8 +1,8 @@
 // v163: Yönetim Merkezi (Panels'e karışır). Yetki telefondaki işaretten değil, sunucudan doğrulanır: üye listesine yalnız yönetici yazabilir.
-import { cloudYonetici } from './cloud.js?v=167';
-import { loadBoard, yonetimGonder, kimim } from './online.js?v=167';
-import { sohbetAc } from './sohbet.js?v=167';
-import { RES, ITEMS, HEROES } from './data.js?v=167';
+import { cloudYonetici } from './cloud.js?v=168';
+import { loadBoard, yonetimGonder, kimim } from './online.js?v=168';
+import { sohbetAc } from './sohbet.js?v=168';
+import { RES, ITEMS, HEROES } from './data.js?v=168';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const dk = (m) => (m >= 60 ? `${Math.floor(m / 60)} sa${m % 60 ? ` ${m % 60} dk` : ''}` : `${m || 0} dk`);
@@ -102,7 +102,7 @@ export const YonetimSayfa = {
     else if (a === 'kat') this._ynKat = v; else if (a === 'hs') this._ynHs = v; else if (a === 'gs') this._ynGs = v; else if (a === 'adet') this._ynAdet = +v; else if (a === 'oz') this._ynt = v;
     else if (a === 'ekle') { G.r[v] = Math.min(1e6, (G.r[v] || 0) + n); this.sfx.play('pop'); } else if (a === 'cikar') delete G.r[v];
     else if (a === 'nisan') { w.kurGor = w.kurGor ? 0 : 1; g.ui.save?.(); }
-    else if (a === 'al') { if (RES[v]) { e.ilk?.(v); e.res[v] = (e.res[v] || 0) + n; } else e.give({ [v]: Math.min(n, v === 'parca' ? 1000 : 1e5) }); this.ynAldi(`+${sayi(n)} ${bilgi(v).ad}`, bilgi(v).img); }
+    else if (a === 'al') { if (RES[v]) e.add(v, n, true); else e.give({ [v]: Math.min(n, v === 'parca' ? 1000 : 1e5) }); this.ynAldi(`+${sayi(n)} ${bilgi(v).ad}${e.w.emanet?.[v] ? ' (fazlası kervan ambarında)' : ''}`, bilgi(v).img); }
     else if (a === 'doldur') { for (const k of Object.keys(RES)) if (k !== 'konserve' && RES[k].img) { e.res[k] = Math.max(e.res[k] || 0, e.capOf(k) || 0); } this.ynAldi('Depo ağzına kadar dolu', 'img/r-odun.png'); }
     else if (a === 'kah') { e.addShard(v, 10); this.ynAldi(`+10 ${HEROES[v].ad} parçası`, HEROES[v].img); }
     else if (a === 'bit') {

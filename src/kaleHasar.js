@@ -1,6 +1,6 @@
 // v167: kale hasarı, onarım bedeli ve süresi (saf hesap; görüntüsü kaleYangin.js'te)
 // w.kaleH: { h: hasar 0-100, on: { start, until, h0 } | null }
-import { RES } from './data.js?v=167';
+import { RES } from './data.js?v=168';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const KaleHasarEko = {
   kaleHasar(now = Date.now()) { const H = this.w.kaleH; if (!H) return 0; if (!H.on) return H.h; const k = clamp((now - H.on.start) / Math.max(1, H.on.until - H.on.start), 0, 1); return H.on.h0 * (1 - k); },

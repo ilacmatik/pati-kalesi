@@ -1,32 +1,33 @@
 // Pati Kalesi — oyun döngüsü
-import { Efekt } from './efekt.js?v=167';
+import { Efekt } from './efekt.js?v=168';
 import * as THREE from 'three';
-import { PARLAK, ORTA, APPLE, SonIslem, ortam, suZaman, suKarart, cubuk, yaz } from './grafik.js?v=167';
-import * as M from './models.js?v=167';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=167';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=167';
-import { ENEMY, RAID, REGIONS } from './data.js?v=167';
-import { Kingdom } from './kingdom.js?v=167';
-import { Gather } from './gather.js?v=167';
-import { Komutan } from './komutan.js?v=167';
-import { Zeka } from './zeka.js?v=167';
-import { GucOyun } from './savasGucu.js?v=167';
-import { TurOyun } from './saldiriTur.js?v=167';
-import { EserCiz } from './eserCiz.js?v=167';
-import { OyunEvi } from './oyunEvi.js?v=167';
-import { Army } from './army.js?v=167';
-import { Visitors } from './visitors.js?v=167';
-import { Patrol } from './patrol.js?v=167';
-import { Kafile } from './kafile.js?v=167';
-import { Sahne } from './sahne.js?v=167';
-import { Avm } from './avm.js?v=167';
-import { Savas2 } from './savas2.js?v=167';
-import { KaleYangin } from './kaleYangin.js?v=167';
-import { KaleInsaat } from './kaleInsaat.js?v=167';
-import { Tasi } from './tasi.js?v=167';
-import { Kral } from './kral.js?v=167';
-import { BalonAnlat } from './balonAnlat.js?v=167';
-import { YetGor } from './yetGor.js?v=167';
+import { PARLAK, ORTA, APPLE, SonIslem, ortam, suZaman, suKarart, cubuk, yaz } from './grafik.js?v=168';
+import * as M from './models.js?v=168';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=168';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=168';
+import { ENEMY, RAID, REGIONS } from './data.js?v=168';
+import { Kingdom } from './kingdom.js?v=168';
+import { Gather } from './gather.js?v=168';
+import { Komutan } from './komutan.js?v=168';
+import { Zeka } from './zeka.js?v=168';
+import { GucOyun } from './savasGucu.js?v=168';
+import { TurOyun } from './saldiriTur.js?v=168';
+import { EserCiz } from './eserCiz.js?v=168';
+import { OyunEvi } from './oyunEvi.js?v=168';
+import { Army } from './army.js?v=168';
+import { Visitors } from './visitors.js?v=168';
+import { Patrol } from './patrol.js?v=168';
+import { Kafile } from './kafile.js?v=168';
+import { Sahne } from './sahne.js?v=168';
+import { Avm } from './avm.js?v=168';
+import { Savas2 } from './savas2.js?v=168';
+import { Cevre } from './cevre.js?v=168';
+import { KaleYangin } from './kaleYangin.js?v=168';
+import { KaleInsaat } from './kaleInsaat.js?v=168';
+import { Tasi } from './tasi.js?v=168';
+import { Kral } from './kral.js?v=168';
+import { BalonAnlat } from './balonAnlat.js?v=168';
+import { YetGor } from './yetGor.js?v=168';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -995,4 +996,4 @@ export class Game {
 
 function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 
-Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Kafile, Sahne, Savas2, Kral, Tasi, KaleInsaat, KaleYangin, BalonAnlat, YetGor, Efekt, Komutan, Zeka, GucOyun, OyunEvi, EserCiz, TurOyun);
+Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Kafile, Sahne, Savas2, Kral, Tasi, KaleInsaat, KaleYangin, Cevre, BalonAnlat, YetGor, Efekt, Komutan, Zeka, GucOyun, OyunEvi, EserCiz, TurOyun);

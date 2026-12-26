@@ -1,32 +1,32 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, STAR_PER, TIERS, MAX_LV } from './data.js?v=167';
-import { KaleHasarEko } from './kaleHasar.js?v=167';
-import { yerXZ, bosYerler, tasiKontrol, yerDuzelt } from './yerlesim.js?v=167';
-import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=167';
-import { Extras } from './extras.js?v=167';
-import { Yenilik } from './yenilik.js?v=167';
-import { Ekonomi2 } from './ekonomi2.js?v=167';
-import { Carsi, katOfRes } from './carsi.js?v=167';
-import { Sezon } from './sezon.js?v=167';
-import { Binalar2 } from './binalar2.js?v=167';
-import { SefEko } from './sef.js?v=167';
-import { GucEco, calinacak, degerli } from './savasGucu.js?v=167';
-import { Birlik } from './birlik.js?v=167';
-import { DiyarEko } from './diyar.js?v=167';
-import { NisanEko, CIFTE, UCLU } from './nisan.js?v=167';
-import { TurEko } from './saldiriTur.js?v=167';
-import { HaftaEko } from './haftaGun.js?v=167';
-import { EserEko } from './eserler.js?v=167';
-import { EfsaneEko } from './efsane.js?v=167';
-import { Islev } from './islev.js?v=167';
-import { Arastirma, ON_LV } from './arastirma.js?v=167';
-import { Denge, kaleIhtiyac } from './denge.js?v=167';
-import { EkipEko } from './ekip.js?v=167';
-import { KesifEko } from './kesif.js?v=167';
-import { YolEko } from './yol.js?v=167';
-import { FetihEko } from './fetih.js?v=167';
-import { HedefEko } from './aileHedef.js?v=167';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, STAR_PER, TIERS, MAX_LV } from './data.js?v=168';
+import { KaleHasarEko } from './kaleHasar.js?v=168';
+import { yerXZ, bosYerler, tasiKontrol, yerDuzelt } from './yerlesim.js?v=168';
+import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=168';
+import { Extras } from './extras.js?v=168';
+import { Yenilik } from './yenilik.js?v=168';
+import { Ekonomi2 } from './ekonomi2.js?v=168';
+import { Carsi, katOfRes } from './carsi.js?v=168';
+import { Sezon } from './sezon.js?v=168';
+import { Binalar2 } from './binalar2.js?v=168';
+import { SefEko } from './sef.js?v=168';
+import { GucEco, calinacak, degerli } from './savasGucu.js?v=168';
+import { Birlik } from './birlik.js?v=168';
+import { DiyarEko } from './diyar.js?v=168';
+import { NisanEko, CIFTE, UCLU } from './nisan.js?v=168';
+import { TurEko } from './saldiriTur.js?v=168';
+import { HaftaEko } from './haftaGun.js?v=168';
+import { EserEko } from './eserler.js?v=168';
+import { EfsaneEko } from './efsane.js?v=168';
+import { Islev } from './islev.js?v=168';
+import { Arastirma, ON_LV } from './arastirma.js?v=168';
+import { Denge, kaleIhtiyac } from './denge.js?v=168';
+import { EkipEko } from './ekip.js?v=168';
+import { KesifEko } from './kesif.js?v=168';
+import { YolEko } from './yol.js?v=168';
+import { FetihEko } from './fetih.js?v=168';
+import { HedefEko } from './aileHedef.js?v=168';
 
 const STAR_NEED_1 = 10;
 // v143: kahraman ve aksesuarlar hep peynir istemesin: her seviyede sıradaki ürün
@@ -277,7 +277,7 @@ export class Economy {
   }
   projeIptal(cat) {
     const P = this.projeler[cat]; if (!P || P.until) return { ok: false, why: 'İnşaat başladı, iptal edilemez' };
-    for (const [k, v] of Object.entries(P.kasa)) this.res[k] = (this.res[k] || 0) + v;
+    for (const [k, v] of Object.entries(P.kasa)) this.add(k, v, true);
     delete this.projeler[cat]; return { ok: true };
   }
   projeTick(now) {
