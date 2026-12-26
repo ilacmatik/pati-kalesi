@@ -1,6 +1,6 @@
 // v158: Haftalık aile hedefi. Herkesin payı kendi krallığına göre belirlenir, katkı yüzdeyle sayılır: küçük kale de büyük kale kadar yardım eder.
 // Belge: aile/hedef → { week, uye, kat: { uid: % }, names, once }
-import { B, RES } from './data.js?v=165';
+import { B, RES } from './data.js?v=166';
 export const hafta = (t = Date.now()) => Math.floor((t + 3 * 3600e3 - 4 * 86400e3) / (7 * 86400e3)); // pazartesi başlar
 const ISLENMIS = new Set(Object.values(B).flatMap((d) => Object.keys(d.craft || {})));
 export const EN_COK = 150, EN_AZ = 10; // kişi payı en çok %150 sayılır; ödül için en az %10 katkı

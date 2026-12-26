@@ -1,5 +1,5 @@
 // v157: binalarda yer bulamayan kediler dört ekipte çalışır. Oyuncu ağırlık verir, sayı kendiliğinden paylaşılır; boş kedi kalmaz.
-import { RES, GOODS } from './data.js?v=165';
+import { RES, GOODS } from './data.js?v=166';
 const f = (n) => n / (n + 60); // ilk kediler çok, sonrakiler az katar
 const HAM = ['odun', 'tas', 'demir', ...GOODS.filter((k) => ['havuc', 'marul', 'balik', 'sut', 'bugday', 'misir', 'cilek', 'uzum', 'elma', 'yumurta'].includes(k))];
 export const EKIP = {

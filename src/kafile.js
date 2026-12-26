@@ -1,9 +1,9 @@
 // v156: kervan kafilesi. Kervan yola çıkınca ve dönünce haritada görünür: yüklü at arabaları ve develer kuzey yolundan peş peşe geçer.
 // Sadece görüntü; kazanç ve süre ekonomi2.js'te. Dönünce solda yuvarlak "Kervan geldi" düğmesi çıkar, bakınca gider.
 import * as THREE from 'three';
-import { merge, mesh, vcMat, P, S, C, B, K, Cap } from './models.js?v=165';
-import { buildCart } from './buildings3d.js?v=165';
-import { KERVAN } from './ekonomi2.js?v=165';
+import { merge, mesh, vcMat, P, S, C, B, K, Cap } from './models.js?v=166';
+import { buildCart } from './buildings3d.js?v=166';
+import { KERVAN } from './ekonomi2.js?v=166';
 
 const MAT = vcMat(), grp = (x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); return g; }, $ = (id) => document.getElementById(id);
 const ARA = 3.1, HIZ = 2.3, say = (n) => Math.round(n).toLocaleString('tr-TR');

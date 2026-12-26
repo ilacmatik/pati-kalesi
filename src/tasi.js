@@ -1,8 +1,8 @@
 // v166: binaları kare kare taşıma (harita tarafı). Kurallar yerlesim.js'te; burada sürükleme, oklar, renkli kareler ve sahnenin yenilenmesi var.
 import * as THREE from 'three';
-import { B } from './data.js?v=165';
-import { BUILD_SIZE } from './buildings3d.js?v=165';
-import { uygunKareler, tasiKontrol, grup, engelYaz, yerImza } from './yerlesim.js?v=165';
+import { B } from './data.js?v=166';
+import { BUILD_SIZE } from './buildings3d.js?v=166';
+import { uygunKareler, tasiKontrol, grup, engelYaz, yerImza } from './yerlesim.js?v=166';
 const $ = (id) => document.getElementById(id), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const YON = { yukari: [-1, -1], asagi: [1, 1], sol: [-1, 1], sag: [1, -1] }; // kamera çapraz baktığı için ekrandaki yönler
 const duz = (g, renk, op) => { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: renk, transparent: true, opacity: op, depthWrite: false, fog: false, toneMapped: false })); m.renderOrder = 7; return m; };
