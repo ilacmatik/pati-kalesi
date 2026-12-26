@@ -46,7 +46,7 @@ const kisaAd = (ad) => Object.values(HEROES).find((h) => h.ad === ad)?.kisa || a
 export const YENILIK = { id: 'v158', ad: 'v171', list: [
   ['👨‍🍳', 'Kalfalar işine göre giyindi', 'Fırında aşçı, demirci ve kerestede zanaatkâr, çinide ressam. Öğretmen, doktor ve esnaf da kendi binasının sayfasında.', 'yer:kalfa'],
   ['🗝', 'Bildirimin yeri belli', 'Kahramanlar sayfasında hangi sekmede yükseltme ya da açılacak sandık varsa üstünde işaret çıkar.', 'yer:karakter:'],
-  ['👨‍🍳', 'Kalfa Kedi geldi', 'Bir üretim binasına yerleşir, yazdığın listeyi kendisi yapar: 15 kek, 5 simit, 8 Kral Sofrası gibi. Sen yokken de çalışır, bitenleri depoya taşır.', 'yer:kalfa'],
+  ['👨‍🍳', 'Kalfa Kedi geldi', 'Bir üretim binasına yerleşir, yazdığın listeyi kendisi yapar: 15 kek, 5 simit, 8 Kral Sofrası gibi. Adedi kutuya kendin yazabilirsin. Sen yokken de çalışır, bitenleri depoya taşır.', 'yer:kalfa'],
   ['🐔', 'Krallık canlandı', 'Kümeste tavuk ve tavşanlar, ahırda koyun, keçi ve kuzu geziyor. Kışlada askerler, Akademi\'de öğretmen, Revir\'de doktor, çarşıda esnaf seni bekliyor.', ''],
   ['🏛', 'Kraliyet Ambarı taşındı', 'Göl kıyısına geçti, büyüdü ve kapısına iki nöbetçi kondu. Bütün binalar taş yollarla birbirine bağlandı.', ''],
   ['⚔', 'Demirden silah', 'Kraliyet Ocağı\'nda biriken demirle askerlerinin silahlarını yükselt. Her kademe asker hasarını artırır, usta beklemez.', 'yer:ocak'],
@@ -131,9 +131,10 @@ export class Panels {
       else if (t.id === 'ses-vol') { this.sfx.setVol(+t.value); }
       else if (t.classList.contains('yk-in')) { const cur = { ...(this.eco.cartLoadOf(this.cartSel)?.load || {}) }; cur[t.dataset.k] = Math.max(0, Math.floor(+t.value || 0)); this.cartSel = cur; }
     });
-    this.body.addEventListener('change', (e) => { if (e.target.classList.contains('yk-in') || e.target.classList.contains('kay')) { this._typing = false; this.render(); } });
+    this.body.addEventListener('change', (e) => { if (e.target.classList.contains('kf-say')) { const [b, i] = e.target.dataset.i.split(':'); if (this.eco.kalfaYaz(+b, +i, e.target.value)) { this.sfx.play('pop'); this.g.ui.save?.(); } const q = this.eco.kalfaOf(+b)?.L[+i]; if (q) e.target.value = q.n; } if (e.target.classList.contains('yk-in') || e.target.classList.contains('kay')) { this._typing = false; this.render(); } });
     this.body.addEventListener('toggle', (e) => { if (e.target.classList?.contains('nasil')) this._nasil = e.target.open; }, true);
-    this.body.addEventListener('focusin', (e) => { if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) this._typing = true; });
+    this.body.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList?.contains('kf-say')) e.target.blur(); });
+    this.body.addEventListener('focusin', (e) => { if (e.target.classList?.contains('kf-say')) e.target.select(); if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) this._typing = true; });
     this.body.addEventListener('focusout', (e) => { if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) { this._typing = false; this.render(); } });
     setInterval(() => { if (this.cur && !this._typing && !this.el.classList.contains('hidden')) this.render(); }, 500);
   }
@@ -220,6 +221,7 @@ export class Panels {
       const same = this._key === c.kind + ':' + c.arg;
       if (same && this.body.firstChild) { const t = document.createElement('div'); t.innerHTML = html; patch(this.body, t); }
       else this.body.innerHTML = html;
+      for (const t of this.body.querySelectorAll('.kf-say')) { const v = t.getAttribute('value'); if (t.value !== v && t !== document.activeElement) t.value = v; }
       for (const t of this.body.querySelectorAll('input[data-kv]')) { const v = t.getAttribute('value'); if (t.value !== v && !t.matches(':active')) t.value = v; } // kaydırıcının topuzu sayıyla aynı yerde dursun
       this._last = html; this._key = c.kind + ':' + c.arg;
       this.ynKutu();
