@@ -1,6 +1,6 @@
 // v153: Büyük Eserler: biriken ürün ve konserveyle aşama aşama yapılan dev yapılar. Her biri krallığın bir kuralını değiştirir.
 // Durum w.eser[id] = { lv, need: {ürün: adet}, ver: {ürün: adet} }. Yeni Krallık'ta kalır.
-import { RES, GOODS } from './data.js?v=168';
+import { RES, GOODS } from './data.js?v=169';
 
 export const ESER_MAX = 10;
 const yuzde = (v) => `%${Math.round(v * 100)}`;
@@ -36,6 +36,7 @@ export const EserEko = {
     const E = (this.eserler[id] ??= { lv: 0 }); if (E.lv >= ESER_MAX) return null;
     if (!E.need) { const V = 4500 * Math.max(8, this.w.castle) * SAAT[E.lv], U = this.eserUrun(), n = { konserve: Math.round(V * .5 / 100) * 100 };
       for (const k of U.ham.slice(0, 3)) n[k] = this.eserMiktar(k, V * .16); for (const k of U.islenmis.slice(0, 1)) n[k] = this.eserMiktar(k, V * .1);
+      for (const k of ['odun', 'tas']) n[k] = Math.max(10, Math.ceil(Math.min(V * .1 / RES[k].deger, this.capOf(k) * 8) / 10) * 10); // v169: eserler odun ve taş da ister
       E.need = n; E.ver = {}; E.degis = 0; }
     return E;
   },
@@ -59,7 +60,7 @@ export const EserEko = {
   },
   // her aşamada bir kez: istenen ürünü başkasıyla değiştir (verilen kısım yeni ürüne değeriyle sayılır)
   eserDegis(id, k) {
-    const E = this.eserIhtiyac(id); if (!E || k === 'konserve' || !(k in E.need)) return { ok: false }; if (E.degis) return { ok: false, why: 'Bu aşamada bir kez değiştirilebilir' };
+    const E = this.eserIhtiyac(id); if (!E || ['konserve', 'odun', 'tas'].includes(k) || !(k in E.need)) return { ok: false }; if (E.degis) return { ok: false, why: 'Bu aşamada bir kez değiştirilebilir' };
     const U = this.eserUrun(Object.keys(E.need)), y = (RES[k].fiyat > 8 ? U.islenmis : U.ham)[0] || U.ham[0]; if (!y) return { ok: false, why: 'Değiştirecek ürün yok' };
     const or = (E.ver[k] || 0) / E.need[k], n = this.eserMiktar(y, E.need[k] * RES[k].fiyat), yeni = {}; for (const [q, v] of Object.entries(E.need)) yeni[q === k ? y : q] = q === k ? n : v;
     E.need = yeni; delete E.ver[k]; E.ver[y] = Math.floor(n * or); E.degis = 1; return { ok: true, y };
@@ -73,7 +74,7 @@ export const EserEko = {
     para = Math.round(para); if (para) { this.res.konserve += para; const A = (this.w.ambarSat ??= { g: 0, n: 0 }), g = gunu(now); if (A.g !== g) { A.g = g; A.n = 0; } A.n += para; }
   },
   // Saat Kulesi: inşaat süresi (sn)
-  saatDus(sn) { return Math.max(0, sn * (this.gunMu?.('insaat') ? .85 : 1) - this.eserLv('saat') * 180); },
+  saatDus(sn) { return Math.max(0, sn * (1 - .01 * (this.ocakLv?.('usta') || 0)) * (this.gunMu?.('insaat') ? .85 : 1) - this.eserLv('saat') * 180); },
   // Büyük Fener: günlük erteleme hakkı
   ertelemeHak(now = Date.now()) { const l = this.eserLv('fener'), D = this.w.fenerEr; return !l ? 0 : (l >= 5 ? 2 : 1) - (D?.g === gunu(now) ? D.n : 0); },
   saldiriErtele(now = Date.now()) { if (this.ertelemeHak(now) < 1) return { ok: false, why: 'Bugünkü erteleme hakkın bitti' }; const g = gunu(now), D = this.w.fenerEr; this.w.fenerEr = { g, n: (D?.g === g ? D.n : 0) + 1 }; const dk = 10 + 2 * this.eserLv('fener'); this.w.raid.next = Math.max(this.w.raid.next, now) + dk * 60e3; return { ok: true, dk }; },

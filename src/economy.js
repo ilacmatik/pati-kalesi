@@ -1,32 +1,33 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, STAR_PER, TIERS, MAX_LV } from './data.js?v=168';
-import { KaleHasarEko } from './kaleHasar.js?v=168';
-import { yerXZ, bosYerler, tasiKontrol, yerDuzelt } from './yerlesim.js?v=168';
-import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=168';
-import { Extras } from './extras.js?v=168';
-import { Yenilik } from './yenilik.js?v=168';
-import { Ekonomi2 } from './ekonomi2.js?v=168';
-import { Carsi, katOfRes } from './carsi.js?v=168';
-import { Sezon } from './sezon.js?v=168';
-import { Binalar2 } from './binalar2.js?v=168';
-import { SefEko } from './sef.js?v=168';
-import { GucEco, calinacak, degerli } from './savasGucu.js?v=168';
-import { Birlik } from './birlik.js?v=168';
-import { DiyarEko } from './diyar.js?v=168';
-import { NisanEko, CIFTE, UCLU } from './nisan.js?v=168';
-import { TurEko } from './saldiriTur.js?v=168';
-import { HaftaEko } from './haftaGun.js?v=168';
-import { EserEko } from './eserler.js?v=168';
-import { EfsaneEko } from './efsane.js?v=168';
-import { Islev } from './islev.js?v=168';
-import { Arastirma, ON_LV } from './arastirma.js?v=168';
-import { Denge, kaleIhtiyac } from './denge.js?v=168';
-import { EkipEko } from './ekip.js?v=168';
-import { KesifEko } from './kesif.js?v=168';
-import { YolEko } from './yol.js?v=168';
-import { FetihEko } from './fetih.js?v=168';
-import { HedefEko } from './aileHedef.js?v=168';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, STAR_PER, TIERS, MAX_LV } from './data.js?v=169';
+import { KaleHasarEko } from './kaleHasar.js?v=169';
+import { yerXZ, bosYerler, tasiKontrol, yerDuzelt } from './yerlesim.js?v=169';
+import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=169';
+import { Extras } from './extras.js?v=169';
+import { Yenilik } from './yenilik.js?v=169';
+import { Ekonomi2 } from './ekonomi2.js?v=169';
+import { Carsi, katOfRes } from './carsi.js?v=169';
+import { Sezon } from './sezon.js?v=169';
+import { Binalar2 } from './binalar2.js?v=169';
+import { SefEko } from './sef.js?v=169';
+import { OcakEko, kampKat } from './ocak.js?v=169';
+import { GucEco, calinacak, degerli } from './savasGucu.js?v=169';
+import { Birlik } from './birlik.js?v=169';
+import { DiyarEko } from './diyar.js?v=169';
+import { NisanEko, CIFTE, UCLU } from './nisan.js?v=169';
+import { TurEko } from './saldiriTur.js?v=169';
+import { HaftaEko } from './haftaGun.js?v=169';
+import { EserEko } from './eserler.js?v=169';
+import { EfsaneEko } from './efsane.js?v=169';
+import { Islev } from './islev.js?v=169';
+import { Arastirma, ON_LV } from './arastirma.js?v=169';
+import { Denge, kaleIhtiyac } from './denge.js?v=169';
+import { EkipEko } from './ekip.js?v=169';
+import { KesifEko } from './kesif.js?v=169';
+import { YolEko } from './yol.js?v=169';
+import { FetihEko } from './fetih.js?v=169';
+import { HedefEko } from './aileHedef.js?v=169';
 
 const STAR_NEED_1 = 10;
 // v143: kahraman ve aksesuarlar hep peynir istemesin: her seviyede sıradaki ürün
@@ -86,7 +87,7 @@ export class Economy {
   capOf(k) { const c = this.w.castle || 1; if (this._kiC !== c) { this._kiC = c; this._ki = {}; } const ist = (this._ki[k] ??= kaleIhtiyac(c, k)); return Math.max(30, Math.round(this.cap * (CAPM[k] ?? .3) / 10) * 10, ['kalas', 'tugla', 'celik'].includes(k) ? Math.ceil(ist * 1.2 / 10) * 10 : 0); }
   get carry() { return LV.carry(this.depoLv) + this.kingGear('tac'); }
   get pop() { return this.done('kedievi').reduce((s, b) => s + LV.pop(b.lv), 0) + (this.w.popBonus || 0); }
-  tech(id) { return ((this.w.tech || {})[id] || 0) * RESEARCH[id].per + (this.perkTech ? this.perkTech(id) : 0) + this.uzmanTech(id); }
+  tech(id) { return ((this.w.tech || {})[id] || 0) * RESEARCH[id].per + (this.perkTech ? this.perkTech(id) : 0) + this.uzmanTech(id) + this.ocakTech(id); }
   lvOf(t) { return Math.max(0, ...this.done(t).map((b) => b.lv)); }
   get used() { return this.w.bld.reduce((s, b) => s + (b.w || 0), 0) + (this.w.carsi?.esnaf || 0); }
   get free() { return this.pop - this.used; }
@@ -677,9 +678,9 @@ export class Economy {
   unitPower(k, camp) { const s = this.unitStats(k); return (s.hp * .25 + s.dmg * 3 * (k === 'topcu' ? 1.6 : 1)) / 10 * (CAMPS[camp].w[k] || 1); }
   armyPower(units, camp) { return Math.round(Object.entries(units).reduce((a, [k, n]) => a + n * this.unitPower(k, camp), 0)); }
   campReward(id, lvl = this.camps[id]) {
-    const g = Math.pow(1.2, lvl - 1), r = { konserve: Math.round(40 * g), odun: Math.round(30 * g), tas: Math.round(20 * g) };
+    const g = kampKat(lvl), r = { konserve: Math.round(40 * g), odun: Math.round(30 * g), tas: Math.round(20 * g) };
     if (id === 'kurt') return { konserve: Math.round(200 * g), kristal: Math.round(3 * Math.sqrt(g)), kilcik: Math.round(12 * g), mucevher: 1 + Math.floor(lvl / 4) }; // Kurt İni: değerli ganimet
-    if (lvl >= 3) r.demir = Math.round(4 * g);
+    if (lvl >= 3) r.demir = Math.round(4 * g); if (lvl >= 20) r.parca = 1 + Math.floor((lvl - 20) / 8); if (lvl >= 26 && lvl % 2 === 0) r.h5 = 1; // yüksek kampta mal yerine nadir ödül
     return r;
   }
   sendMarch(id, units, now) {
@@ -706,7 +707,7 @@ export class Economy {
     }
     let got = null;
     if (win) {
-      got = {}; const gg = 1 + this.hero('golge'); for (const [k, v] of Object.entries(this.campReward(m.id, m.lvl))) got[k] = this.add(k, Math.round(v * gg), true);
+      got = {}; const gg = 1 + this.hero('golge'); for (const [k, v] of Object.entries(this.campReward(m.id, m.lvl))) Object.assign(got, this.give({ [k]: k === 'parca' || k === 'h5' ? v : Math.round(v * gg) }));
       this.camps[m.id] = Math.max(this.camps[m.id], m.lvl + 1); this.gainXp(20 + m.lvl * 5);
       if (Math.random() < .2) this.haritaParca(1);
       this.w.stats.camps = (this.w.stats.camps || 0) + 1; this.hedefSay('sefer', 1);
@@ -934,10 +935,10 @@ export class Economy {
   ganimetAl() { const G = this.w.raid.ganimet; if (!G) return null; delete this.w.raid.ganimet; const o = {}; for (const [k, n] of Object.entries(G)) { const a = Math.ceil(n / 2); if (RES[k] && a > 0) { this.add(k, a, true); o[k] = a; } } return Object.keys(o).length ? o : null; }
   steal(frac = .05, kat = 1) {
     // v143: hırsız en değerli yığına gider ama bir seferde az taşır; kasadaki pay ve Kral Sofrası çalınmaz
-    const free = (k) => Math.max(0, (this.res[k] || 0) - this.safe(k)), dg = (k) => RES[k].fiyat || RES[k].deger || 1;
+    const ihm = this.ihmal(), free = (k) => Math.max(0, (this.res[k] || 0) - this.safe(k)), dg = (k) => RES[k].fiyat || RES[k].deger || 1;
     const k = calinacak(['odun', 'tas', 'demir', ...GOODS].filter((q) => q !== 'sofra' && q !== 'mucevher' && q !== 'cini' && free(q) >= 1), this._sonCal); if (!k) return null; this._sonCal = k;
-    const ust = Math.max(1, Math.round((1 - this.bekciCal()) * kat * (60 + 25 * this.w.castle) / dg(k)));
-    const got = Math.floor(Math.min(Math.max(dg(k) >= 20 ? 1 : 3, Math.ceil(free(k) * frac * (1 - this.bekciCal()))), free(k), ust)); if (got < 1) return null; this.res[k] -= got; this.yaz(k, got, 'Hırsız çaldı');
+    const ust = Math.max(1, Math.round((1 - this.bekciCal()) * kat * (1 + 2 * ihm) * this.hirsizYuk() / dg(k)));
+    const got = Math.floor(Math.min(Math.max(dg(k) >= 20 ? 1 : 3, Math.ceil(free(k) * frac * (1 + ihm) * (1 - this.bekciCal()) * (1 - .02 * this.ocakLv('bekci')))), free(k), ust)); if (got < 1) return null; this.res[k] -= got; this.yaz(k, got, 'Hırsız çaldı');
     return { k, n: got, deger: got * dg(k) };
   }
 }
@@ -974,3 +975,4 @@ Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(YolE
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(FetihEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(HedefEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(KaleHasarEko));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(OcakEko));

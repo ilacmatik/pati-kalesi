@@ -1,6 +1,6 @@
 // v153: Büyük Eserler sayfası (Panels'e karışır)
-import { RES } from './data.js?v=168';
-import { ESER, ESER_MAX, GOSTERI } from './eserler.js?v=168';
+import { RES } from './data.js?v=169';
+import { ESER, ESER_MAX, GOSTERI } from './eserler.js?v=169';
 
 const say = (n) => Math.floor(n).toLocaleString('tr-TR'), kisa = (v) => v >= 1e6 ? (v / 1e6).toFixed(1).replace('.0', '').replace('.', ',') + 'M' : v >= 1e4 ? Math.round(v / 1000) + 'B' : say(v);
 export const EserSayfa = {
@@ -20,7 +20,7 @@ export const EserSayfa = {
     const N = e.eserIhtiyac(id); if (!N) return [`${E.ikon} ${E.ad}`, h + '<div class="sec"><b>👑 Eser tamamlandı</b><small>Altın süsleriyle krallığının gururu.</small></div>'];
     const top = Object.keys(N.need).some((k) => e.eserVerilir(id, k) > 0);
     h += `<div class="sec"><b>${lv + 1}. aşamanın malzemesi</b><div class="es-mal">${Object.entries(N.need).map(([k, v]) => { const g = Math.min(v, N.ver[k] || 0), son = g >= v, var1 = Math.floor(e.res[k] || 0), verir = e.eserVerilir(id, k, true);
-      return `<div class="es-m ${son ? 'tam' : ''}"><img src="${RES[k].img}" alt=""><div><span><b>${RES[k].ad}</b><em>${kisa(g)} / ${kisa(v)}</em></span><i class="pbar"><i style="width:${g / v * 100}%"></i></i><small>${son ? 'Tamam' : `Elinde ${kisa(var1)}`}${!son && k !== 'konserve' && !N.degis ? ` <button class="es-degis" data-act="eser-degis" data-arg="${id}:${k}">Değiştir</button>` : ''}</small></div>${son ? '<b class="es-ok">✓</b>' : `<button class="btn kucuk2 ikincil" data-act="eser-ver" data-arg="${id}:${k}" ${verir > 0 ? '' : 'disabled'} aria-label="${RES[k].ad} ver">Ver<small>${kisa(verir)}</small></button>`}</div>`; }).join('')}</div>
+      return `<div class="es-m ${son ? 'tam' : ''}"><img src="${RES[k].img}" alt=""><div><span><b>${RES[k].ad}</b><em>${kisa(g)} / ${kisa(v)}</em></span><i class="pbar"><i style="width:${g / v * 100}%"></i></i><small>${son ? 'Tamam' : `Elinde ${kisa(var1)}`}${!son && !['konserve', 'odun', 'tas'].includes(k) && !N.degis ? ` <button class="es-degis" data-act="eser-degis" data-arg="${id}:${k}">Değiştir</button>` : ''}</small></div>${son ? '<b class="es-ok">✓</b>' : `<button class="btn kucuk2 ikincil" data-act="eser-ver" data-arg="${id}:${k}" ${verir > 0 ? '' : 'disabled'} aria-label="${RES[k].ad} ver">Ver<small>${kisa(verir)}</small></button>`}</div>`; }).join('')}</div>
       <button class="btn buyuk" data-act="eser-ver" data-arg="${id}" ${top ? '' : 'disabled'}>${top ? '📦 Fazla olanların hepsini ver' : 'Şu an fazlan yok'}</button><small class="es-not">Siparişlerin istediği ürün, deponun beşte biri ve konservenin yarısı sende kalır.</small>
       <button class="es-oto ${e.w.eserOto === id ? 'acik' : ''}" data-act="eser-oto" data-arg="${id}" aria-pressed="${e.w.eserOto === id}"><i></i><span><b>Taşan ürün kendiliğinden buraya gelsin</b><small>Deponun %80'ini geçen ürün dakikada bir eklenir</small></span></button></div>`;
     return [`${E.ikon} ${E.ad}`, h];

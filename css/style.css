@@ -2364,3 +2364,20 @@ body.tasiyor #hud > *:not(.yer):not(.yer-pad), body.tasiyor #fx-layer, body.tasi
 .amb-yol i { display: block; font-style: normal; font-size: 24px; line-height: 30px; margin-bottom: 2px; }
 .amb-yol i img { width: 30px; height: 30px; }
 .amb-yol em { font-style: normal; font-size: 22px; font-weight: 800; line-height: 30px; color: #b5793a; }
+
+/* v169: Kraliyet Ocağı */
+.oc-altin { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 0; font-size: 15px; font-weight: 600; }
+.oc-altin img { width: 34px; height: 34px; } .oc-altin b { font-size: 26px; }
+.oc-ates { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.oc-ates > img { width: 84px; height: 84px; } .oc-ates em { font-style: normal; font-size: 34px; font-weight: 800; color: #b5793a; }
+.oc-ates span { display: flex; align-items: center; gap: 6px; font-size: 26px; } .oc-ates span img { width: 52px; height: 52px; }
+.oc-mal { display: flex; gap: 8px; margin: 10px 0; }
+.oc-mal div { flex: 1; min-width: 0; text-align: center; background: #fff7e3; border: 2px solid #ecd6a6; border-radius: 14px; padding: 8px 4px; }
+.oc-mal img { display: block; width: 36px; height: 36px; object-fit: contain; margin: 0 auto; } .oc-mal b { display: block; font-size: 17px; } .oc-mal small { font-size: 12.5px; margin: 0; }
+.oc-mal .az { border-color: #d9705f; background: #fdeae4; } .oc-mal .az b { color: #a92c1c; }
+.oc-guc .sec { display: grid; grid-template-columns: 46px 1fr auto; column-gap: 10px; align-items: center; }
+.oc-guc .sec > img { width: 46px; height: 46px; grid-row: 1 / 3; } .oc-guc .sec > b i { font-style: normal; font-size: 13px; opacity: .75; margin-left: 6px; }
+.oc-guc .sec > small { grid-column: 2; margin: 0; } .oc-guc .sec > .btn, .oc-guc .sec > em { grid-column: 3; grid-row: 1 / 3; min-width: 76px; margin: 0; font-style: normal; } .oc-guc .btn img { width: 22px; height: 22px; vertical-align: -5px; margin-right: 4px; }
+.oc-sur { display: grid; grid-template-columns: 72px 1fr; gap: 12px; align-items: center; } .oc-sur > img { width: 72px; } .oc-sur b { font-size: 20px; } .oc-sur small { display: block; margin: 2px 0; }
+.oc-iki { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .oc-iki .btn { width: 100%; margin: 0 0 8px; min-height: 52px; justify-content: center; text-align: center; font-size: 17px; }
+.oc-git { display: block; width: 100%; margin: 8px 0; } .oc-git img { width: 24px; height: 24px; vertical-align: -6px; margin-right: 6px; }
