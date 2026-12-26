@@ -1,4 +1,4 @@
-// v161: soldaki kartlar ve düğmeler birbirinin üstüne binmez. Kart açılınca düğmeler altına iner; yer yetmezse önce Proje, sonra Çarşı gizlenir.
+// v161: soldaki kartlar ve düğmeler birbirinin üstüne binmez. Kart açılınca düğmeler altına iner; yer yetmezse önce yoldaki kervan, sonra Proje, sonra Çarşı gizlenir.
 const $ = (id) => document.getElementById(id);
 const acik = (el) => !!el && el.offsetWidth > 0;
 const KART = () => [$('gk-kart'), $('kmt-kart'), $('btn-savas'), $('komut')?.classList.contains('kucuk') ? null : $('komut')];
@@ -12,7 +12,7 @@ export function solDizi() {
   const ust = cam.offsetTop, alt = Math.max(0, ...K.map((k) => k.getBoundingClientRect().bottom)), yer = Math.max(ust, alt ? alt + 10 : 0);
   const joy = $('joy'), gorev = $('gorev'), sinir = Math.min(acik(joy) ? joy.getBoundingClientRect().top : 1e4, acik(gorev) ? gorev.getBoundingClientRect().top : 1e4) - 4;
   if (yer !== ust) cam.style.setProperty('top', yer + 'px', 'important');
-  for (const c of ['dar', 'dar2', 'dar3']) { if (yer + cam.offsetHeight + 14 <= sinir) break; cam.classList.add(c); }
+  cam.classList.remove('dar0'); for (const c of ['dar', 'dar0', 'dar2', 'dar3']) { if (yer + cam.offsetHeight + 14 <= sinir) break; cam.classList.add(c); }
 }
 // bina baloncukları: kenardaki düğmelerin altına girmez, birbirinin üstüne binmez (dx, dy kaydırma)
 let sol = null, sag = null, kt = 0;

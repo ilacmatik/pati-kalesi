@@ -33,7 +33,12 @@ export const Kafile = {
   },
   kafileBasla(yon, bak) {
     if (!this.paths?.n || document.hidden) return; const F = this.kafileKur(), Y = this.kafileYol(); let u = 0; F.yol = Y.map((p, i) => { if (i) u += Math.hypot(p[0] - Y[i - 1][0], p[1] - Y[i - 1][1]); return [p[0], p[1], u]; }); F.boy = u; F.yon = yon; F.s = 0;
-    this.sfx?.play?.('cart'); if (bak) { const m = F.yol[Math.floor(F.yol.length * .4)]; this.focus?.(m[0], m[1]); }
+    this.sfx?.play?.('cart'); this.kafileIzle(bak);
+  },
+  // kamera kafileyi takip eder; oyuncu ekrana dokununca ya da sayfa açınca bırakır, bitince eski yerine döner
+  kafileIzle(zorla) {
+    const F = this._kf; if (!F?.yon) return; const mesgul = document.body.classList.contains('panel-acik') || !$('modal').classList.contains('hidden') || this.raid?.state === 'raid' || this.raid?.warned || this.placing || this.alan || this.mini || this.avm?.acik || this.paused || this.joy || this.pan;
+    if (mesgul && !zorla) return; F.izle = { t: 0, x: this.camTarget.x, z: this.camTarget.z, serbest: this.camFree, z0: this.zoom, elle: !!zorla };
   },
   updateKafile(dt) {
     const w = this.eco?.w; if (!w || !dt) return; const K = w.kervan;
@@ -48,12 +53,21 @@ export const Kafile = {
       if (t === 'a') { U.wheels.forEach((c) => { c.rotation.x += dt * 5; }); U.horse.position.y = Math.abs(Math.sin(p)) * .04; } else { U.bas.position.y = Math.abs(Math.sin(p)) * .05; U.bas.rotation.z = Math.sin(p) * .025; }
       if (Math.random() < dt * 1.6) this.dust?.(new THREE.Vector3(o.position.x, .1, o.position.z), 1, .35);
     });
-    if (!var_) { F.yon = 0; F.L.forEach(({ o }) => { o.visible = false; o._yaw = undefined; o._j = 0; }); }
+    this.kafileKamera(dt); if (!var_) { F.yon = 0; F.L.forEach(({ o }) => { o.visible = false; o._yaw = undefined; o._j = 0; }); }
+  },
+  kafileKamera(dt) {
+    const F = this._kf, I = F?.izle; if (!I) return; I.t += dt; const birak = this.joy || this.pan || this.pinch || this.placing || this.raid?.state === 'raid' || (I.t > .5 && document.body.classList.contains('panel-acik')) || Math.hypot(this.input?.x || 0, this.input?.y || 0) > .1; if (birak) { F.izle = null; return; }
+    // çıkışta kapıdan ayrılana, dönüşte kapıya varana dek bakar
+    const orta = Math.min(F.s, (F.L.length - 1) * ARA) / 2, bas = F.yon > 0 ? F.s - orta : F.boy - F.s + orta, son = F.yon > 0 ? F.s > Math.min(F.boy * .75, 22) : F.s > F.boy + 5; if (son) { F.izle = null; if (I.serbest) this.focus(I.x, I.z); else this.camFree = false; return; }
+    const Y = F.yol, u = Math.max(0, Math.min(F.boy, bas)); let j = 0; while (j < Y.length - 2 && Y[j + 1][2] < u) j++; const a = Y[j], b = Y[j + 1], q = Math.max(0, Math.min(1, (u - a[2]) / Math.max(.001, b[2] - a[2]))), k = 1 - Math.exp(-2.6 * dt), C = this.camTarget, zz = Math.max(-34, a[1] + (b[1] - a[1]) * q);
+    this.camFree = true; C.x += (a[0] + (b[0] - a[0]) * q - C.x) * k; C.z += (zz - C.z) * k;
   },
   // dönüş: kafile gelir, sonuç düğmede bekler. Birkaç sefer üst üste dönerse toplanır
   kervanGeldi(e) { const w = this.eco.w, D = (w.kvGeldi ??= { n: 0, kaz: 0, haydut: 0 }); D.n++; D.kaz += e.kaz; D.haydut += e.haydut ? 1 : 0; if (this.time > 3) this.kafileBasla(-1, false); this.kervanDugme(); },
   kervanDugme() {
-    const b = $('btn-kervan'), D = this.eco?.w.kvGeldi; if (!b) return; b.classList.toggle('hidden', !D); if (!D) return; $('kervan-n').classList.toggle('hidden', D.n < 2); $('kervan-n').textContent = D.n;
+    const b = $('btn-kervan'), D = this.eco?.w.kvGeldi, K0 = this.eco?.w.kervan, gecis = !!this._kf?.yon; if (!b) return; const yolda = !D && (!!K0 || gecis); b.classList.toggle('hidden', !D && !yolda); b.classList.toggle('yolda', yolda); if (!D && !yolda) return; $('kervan-n').classList.toggle('hidden', !(D?.n >= 2)); if (D) $('kervan-n').textContent = D.n;
+    const kal = K0 ? Math.max(0, Math.ceil((K0.until - Date.now()) / 60e3)) : 0, y = D ? 'Kervan geldi' : gecis && this._kf.yon > 0 ? 'Yola çıktı' : K0 ? (kal >= 60 ? `${Math.floor(kal / 60)} sa ${kal % 60} dk` : `${kal} dk`) : 'Kervan'; if (b.lastElementChild.textContent !== y) { b.lastElementChild.textContent = y; b.setAttribute('aria-label', yolda ? `Kervan yolda, ${y}` : y); }
+    if (yolda) { b.onclick = () => { this.sfx.play('pop'); if (this._kf?.yon) this.kafileIzle(true); else this.ui.panel?.('kervan'); }; return; }
     b.onclick = () => { const Q = this.eco.w.kvGeldi; if (!Q) return; delete this.eco.w.kvGeldi; this.kervanDugme(); this.sfx.play('coin'); this.ui.save?.(); const K = this.eco.w.kervan, T = K && KERVAN.find((x) => x.id === K.id);
       this.ui.modal({ title: Q.haydut === Q.n ? '🐫 Kervana haydut saldırdı' : '🐫 Kervan geldi!', img: 'img/i-kervan.png', text: `${Q.n > 1 ? `${Q.n} sefer döndü. ` : ''}Kazanç: +${say(Q.kaz)} konserve.${Q.haydut ? ` ${Q.n > 1 ? `${Q.haydut} seferde` : 'Yolda'} haydutlar malın bir kısmını aldı, daha çok muhafız ver.` : ''}${T ? ` Yeni kervan ${T.ad} yolunda.` : ''}`, btn: 'Harika!', btn2: K ? '' : 'Yeni kervan gönder', onBtn2: () => this.ui.panel?.('kervan') }); };
   },

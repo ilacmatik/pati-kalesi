@@ -112,10 +112,10 @@ export const Ekonomi2 = {
     return { ok: true, deg, risk };
   },
   kervanTick(now) {
-    const K = this.w.kervan; if (!K || now < K.until) return;
+    const K = this.w.kervan; if (!K) { const S = this.w.kvSon; if (this.w.kvOto && S && now > (this._kvDene || 0)) { this._kvDene = now + 60e3; this.kervanGonder(S.id, this.kervanFazla(), Math.min(S.n, this.armyCount()), now); } return; } if (now < K.until) return;
     for (const [k, n] of Object.entries(K.esc || {})) this.army[k] = (this.army[k] || 0) + n;
     const haydut = Math.random() < K.risk, kaz = haydut ? Math.round(K.deg * .4) : K.deg;
-    this.res.konserve += kaz; this.w.kervan = null; this.w.stats.kervan = (this.w.stats.kervan || 0) + 1;
+    this.res.konserve += kaz; this.w.kervan = null; this.w.kvSon = { id: K.id, n: K.n ?? 2 }; this.w.stats.kervan = (this.w.stats.kervan || 0) + 1;
     this.emit('kervan', { haydut, kaz, deg: K.deg });
     if (this.w.kvOto) this.kervanGonder(K.id, this.kervanFazla(), Math.min(K.n ?? 2, this.armyCount()), now); // otomatik: aynı şehre fazlalarla yeniden çıkar
   },
