@@ -1,0 +1,67 @@
+// v170: Kalfa Kedi. Pahalı, kalıcı yardımcı: her biri tek bir üretim binasına bakar. Oyuncunun yazdığı listeyi (15 kek, 5 simit…) malzeme oldukça
+// kendiliğinden üretir ve depoya taşır; oyun kapalıyken de çalışır. Economy ve Panels'e karışır.
+import { B, RES } from './data.js?v=170';
+import { LV } from './levels.js?v=170';
+export const KALFA_KALE = 8, SATIR = 6, ENCOK = 999;
+const yuv = (n) => { const b = 10 ** Math.max(1, Math.floor(Math.log10(Math.max(10, n))) - 1); return Math.ceil(n / b) * b; };
+export const KalfaEko = {
+  get kalfalar() { return (this.w.kalfa ??= {}); }, // { binaId: { L: [{ k, n, y }], tur } }
+  kalfaSay() { return this.w.kalfaN || 0; },
+  kalfaOf(id) { return this.w.kalfa?.[id] || null; },
+  kalfaBos() { return Math.max(0, this.kalfaSay() - Object.keys(this.w.kalfa || {}).length); },
+  kalfaSinir(c = this.w.castle) { return c < KALFA_KALE ? 0 : 1 + Math.floor(c / 4); }, // 8. kalede 3, 20. kalede 6
+  kalfaBedel() { const n = this.kalfaSay(); return { konserve: yuv(this.kaleBedel().konserve * 1.5 * Math.pow(1.7, n)), altin: 10 + 6 * n }; },
+  kalfaTut() {
+    if (this.w.castle < KALFA_KALE) return { ok: false, why: `${KALFA_KALE}. kalede gelir` }; if (this.kalfaSay() >= this.kalfaSinir()) return { ok: false, why: 'Kaleyi büyütünce yeni kalfa gelir' };
+    const c = this.kalfaBedel(); if (this.res.konserve < c.konserve) return { ok: false, why: 'Konserve yetmiyor' }; if (this.ocak.al < c.altin) return { ok: false, why: `${c.altin} kraliyet altını gerekli, Kraliyet Ocağı'nda erit` };
+    this.res.konserve -= c.konserve; this.yaz('konserve', c.konserve, 'Kalfa ücreti'); this.ocak.al -= c.altin; this.w.kalfaN = this.kalfaSay() + 1; return { ok: true };
+  },
+  kalfaAta(id) { const b = this.byId(id); if (!b || !B[b.t].craft || b.lv < 1) return { ok: false }; if (this.kalfaOf(id)) return { ok: false }; if (this.kalfaBos() < 1) return { ok: false, why: 'Boşta kalfa yok' }; this.kalfalar[id] = { L: [], tur: true }; return { ok: true }; },
+  kalfaAl(id) { if (!this.kalfaOf(id)) return { ok: false }; delete this.w.kalfa[id]; return { ok: true }; },
+  kalfaEkle(id, k, n = 5) { const K = this.kalfaOf(id), b = this.byId(id); if (!K || !B[b.t].craft[k] || this.kilit(k)?.kale) return { ok: false }; const q = K.L.find((x) => x.k === k); if (q) { q.n = Math.min(ENCOK, q.n + n); return { ok: true }; } if (K.L.length >= SATIR) return { ok: false, why: `En çok ${SATIR} ürün` }; K.L.push({ k, n, y: 0 }); return { ok: true }; },
+  kalfaAdet(id, i, d) { const q = this.kalfaOf(id)?.L[i]; if (!q) return; q.n = Math.max(1, Math.min(ENCOK, q.n + d)); if (q.y > q.n) q.y = q.n; },
+  // sıradaki iş: bitmemiş ve malzemesi olan ilk satır
+  kalfaIs(b, K) {
+    const kalan = K.L.filter((q) => q.y < q.n && B[b.t].craft[q.k] && !this.kilit(q.k)?.kale); if (!kalan.length) return K.L.length ? { bitti: true } : { bos: true };
+    const q = kalan.find((x) => this.canAfford(B[b.t].craft[x.k].in)); if (q) return { q }; const r = B[b.t].craft[kalan[0].k].in; return { eksik: Object.keys(r).filter((a) => (this.res[a] || 0) < r[a]), k: kalan[0].k };
+  },
+  kalfaTasi(b) { let tot = 0; for (const [k, v] of Object.entries(b.bag || {})) { const n = Math.floor(v); if (n < 1) continue; const got = this.add(k, n); b.bag[k] -= got; tot += got; } if (tot) { this.gainXp(Math.ceil(tot / 3)); const K = this.kalfaOf(b.id); K.top = (K.top || 0) + tot; } },
+  // sık çağrılır; canlı oyunda sıranın en çok 2'sini doldurur ki oyuncu da elle ekleyebilsin
+  kalfaTick(now, canli) {
+    const H = this.w.kalfa; if (!H) return;
+    for (const id in H) {
+      const b = this.byId(+id), K = H[id]; if (!b || !B[b.t]?.craft) { delete H[id]; continue; } if (b.lv < 1) continue; this.kalfaTasi(b); if (!(b.w > 0)) continue;
+      const son = canli ? Math.min(2, LV.queue(b.lv)) : LV.queue(b.lv); let g = 0;
+      while ((b.q?.length || 0) < son && g++ < 60) { let is = this.kalfaIs(b, K); if (is.bitti && K.tur) { for (const q of K.L) q.y = 0; is = this.kalfaIs(b, K); } if (!is.q) { if (is.bitti && !K.haber) { K.haber = 1; this.emit('kalfa', { b }); } break; } K.haber = 0; if (!this.craft(b, is.q.k, now).ok) break; is.q.y++; }
+    }
+  },
+};
+const say = (n) => Math.floor(n).toLocaleString('tr-TR'), kisa = (v) => v >= 1e6 ? (v / 1e6).toFixed(1).replace('.0', '').replace('.', ',') + 'M' : v >= 1e4 ? Math.round(v / 1000) + 'B' : say(v);
+export const KalfaSayfa = {
+  kalfaTutDugme() { const e = this.eco, c = e.kalfaBedel(), ok = e.res.konserve >= c.konserve && e.ocak.al >= c.altin; return `<button class="btn kf-tut" data-act="kalfa-tut" ${ok ? '' : 'disabled'}>Kalfa tut <span><img src="${RES.konserve.img}" alt="konserve">${kisa(c.konserve)}</span><span><img src="img/ocak/altin.webp" alt="kraliyet altını">${c.altin}</span></button>${e.ocak.al < c.altin ? `<button class="kf-git" data-act="ocak-ac" data-arg="er">${c.altin - e.ocak.al} kraliyet altını eksik, Ocağa git ›</button>` : ''}`; },
+  kalfaKart(b) {
+    const e = this.eco, K = e.kalfaOf(b.id), id = b.id, d = B[b.t], bas = (y) => `<div class="kf-bas"><img src="img/kalfa.webp" alt=""><div><b>Kalfa Kedi</b><small>${y}</small></div>${K ? `<button class="kf-al" data-act="kalfa-al" data-arg="${id}">Buradan al</button>` : ''}</div>`;
+    if (!K) {
+      if (e.kalfaBos()) return `<div class="sec kf">${bas('Boşta kalfan var. Buraya gelirse yazdığın ürünleri kendisi yapar.')}<button class="btn kf-tut" data-act="kalfa-ata" data-arg="${id}">Buraya gelsin</button></div>`;
+      const s = e.kalfaSinir(); return `<div class="sec kf">${bas('Yazdığın ürünleri sen yokken de yapar. Her kalfa tek binaya bakar.')}${e.w.castle < KALFA_KALE ? `<small class="why">🔒 ${KALFA_KALE}. kalede gelir</small>` : e.kalfaSay() >= s ? `<small>Kalfaların ${e.kalfaSay()}/${s}, hepsi çalışıyor. Birini alıp buraya koyabilirsin.</small><button class="btn ikincil kf-tut" data-act="ac" data-arg="kalfa">Kalfaları gör</button>` : this.kalfaTutDugme()}</div>`;
+    }
+    const is = e.kalfaIs(b, K), acik = Object.keys(d.craft).filter((k) => !e.kilit(k)?.kale), durum = !(b.w > 0) ? '⚠ Bu binada işçi yok' : is.bos ? 'Aşağıdan ürün seç, kaç tane yapacağını yaz' : is.eksik ? `⚠ ${is.eksik.map((a) => RES[a].ad).join(', ')} bekliyor` : is.bitti && !K.tur ? '✓ Liste bitti' : 'Çalışıyor, bitenleri depoya taşıyor';
+    return `<div class="sec kf var">${bas(durum)}${K.L.map((q, i) => `<div class="kf-sat ${q.y >= q.n ? 'tam' : ''}"><img src="${RES[q.k].img}" alt=""><div><b>${RES[q.k].ad}</b><span class="pbar"><i style="width:${q.y / q.n * 100}%"></i></span></div><em>${q.y}/${q.n}</em><button data-act="kalfa-adet" data-arg="${id}:${i}:-1" aria-label="Bir azalt">−</button><button data-act="kalfa-adet" data-arg="${id}:${i}:1" aria-label="Bir artır">+</button><button data-act="kalfa-adet" data-arg="${id}:${i}:10" aria-label="On artır">+10</button><button class="kf-sil" data-act="kalfa-sil" data-arg="${id}:${i}" aria-label="${RES[q.k].ad} listeden çıkar">✕</button></div>`).join('')}
+      ${K.L.length < SATIR && acik.some((k) => !K.L.some((q) => q.k === k)) ? `<div class="kf-sec">${acik.filter((k) => !K.L.some((q) => q.k === k)).map((k) => `<button data-act="kalfa-ekle" data-arg="${id}:${k}"><img src="${RES[k].img}" alt=""><small>${RES[k].ad}</small></button>`).join('')}</div>` : ''}
+      <button class="es-oto ${K.tur ? 'acik' : ''}" data-act="kalfa-tur" data-arg="${id}" aria-pressed="${!!K.tur}"><i></i><span><b>Liste bitince baştan başla</b><small>${K.top ? `Şimdiye kadar ${say(K.top)} ürün taşıdı` : 'Kapalıysa bir kez yapıp durur'}</small></span></button></div>`;
+  },
+  vKalfa() {
+    const e = this.eco, s = e.kalfaSinir(), n = e.kalfaSay(); let h = `<div class="sec kf"><div class="kf-bas buyuk"><img src="img/kalfa.webp" alt=""><div><b>Kalfa Kedi <i>${n}/${s || 1}</i></b><small>Bir üretim binasına yerleşir. Yazdığın ürünleri sırayla yapar, depoya taşır. Sen yokken de çalışır.</small></div></div>${e.w.castle < KALFA_KALE ? `<small class="why">🔒 ${KALFA_KALE}. kalede gelir</small>` : n >= s ? `<small>Yeni kalfa ${(Math.floor(e.w.castle / 4) + 1) * 4}. kalede gelir.</small>` : this.kalfaTutDugme()}</div>`;
+    const L = e.w.bld.filter((b) => b.lv > 0 && B[b.t].craft); h += `<div class="kf-liste">${L.map((b) => { const K = e.kalfaOf(b.id), is = K && e.kalfaIs(b, K); return `<button class="${K ? 'var' : ''}" data-act="kalfa-bina" data-arg="${b.id}"><img src="${B[b.t].img}" alt=""><span><b>${B[b.t].ad}</b><small>${!K ? (e.kalfaBos() ? 'Kalfa koy' : 'Kalfa yok') : is.eksik ? `${is.eksik.map((a) => RES[a].ad).join(', ')} bekliyor` : K.L.length ? K.L.map((q) => `${q.n} ${RES[q.k].ad.toLowerCase()}`).join(', ') : 'Listesi boş'}</small></span>${K ? '<img class="kf-k" src="img/kalfa.webp" alt="Kalfa burada">' : '<em>›</em>'}</button>`; }).join('')}</div>`;
+    return ['Kalfa Kedi', h];
+  },
+  kalfaEylem(a, arg) {
+    const e = this.eco, g = this.g, [id, x, d] = String(arg ?? '').split(':'); let r = { ok: true };
+    if (a === 'kalfa-tut') { r = e.kalfaTut(); if (r.ok) { this.sfx.play('win'); const b = this.cur?.kind === 'bina' && e.byId(+this.cur.arg); if (b && B[b.t].craft && !e.kalfaOf(b.id)) e.kalfaAta(b.id); g.ui.toast('Kalfa Kedi işe başladı', b ? 'Ne yapacağını seç' : 'Bir üretim binasına yerleştir', 'img/kalfa.webp'); } }
+    else if (a === 'kalfa-ata') { r = e.kalfaAta(+id); if (r.ok) this.sfx.play('levelup'); }
+    else if (a === 'kalfa-al') { r = e.kalfaAl(+id); if (r.ok) { this.sfx.play('drop'); g.ui.toast('Kalfa boşta', 'Başka bir binaya koyabilirsin', 'img/kalfa.webp'); } }
+    else if (a === 'kalfa-ekle') { r = e.kalfaEkle(+id, x); if (r.ok) this.sfx.play('pop'); } else if (a === 'kalfa-adet') { e.kalfaAdet(+id, +x, +d); this.sfx.play('pop'); } else if (a === 'kalfa-sil') { e.kalfaOf(+id)?.L.splice(+x, 1); this.sfx.play('drop'); }
+    else if (a === 'kalfa-tur') { const K = e.kalfaOf(+id); if (K) K.tur = !K.tur; this.sfx.play('pop'); } else if (a === 'kalfa-bina') { this.open('bina', +id); setTimeout(() => this.body.querySelector('.kf')?.scrollIntoView({ block: 'center' }), 80); return; }
+    if (!r.ok) return r.why && g.ui.toast(r.why); g.hud?.(true); g.ui.save?.();
+  },
+};

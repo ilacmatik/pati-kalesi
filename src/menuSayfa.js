@@ -9,14 +9,14 @@ const say = (n) => Math.floor(n).toLocaleString('tr-TR'), kisa = (v) => v >= 1e6
 const SEKME = {
   bugun: ['Bugün', 'gunluk', [['gunluk', 'img/z-ozan-sahne.jpg', 'Beş görevi bitir, büyük ödülü al'], ['siparis', 'img/sahne-siparis.jpg', 'Müşterilere ürün teslim et']], ['giris', 'cark', 'etkinlik', 'sezon', 'festival', 'tgemi', 'tuccar']],
   savas: ['Savaş', 'ordu', [['fetih', 'img/av-harita.jpg', 'Bölge al, sana ürün göndersin'], ['sefer', 'img/savas-carpisma.jpg', 'Birlik kur, kamplara saldır'], ['kule', 'img/sahne-kule.jpg', 'Kat kat yüksel, her gün 5 hak']], ['karakter:', 'av:', 'plan', 'terhis']],
-  krallik: ['Krallık', 'kale', [['eser', 'img/sahne-eserler.jpg', 'Fazla ürününle beş dev eser yap'], ['krallik', 'img/diyar-kar.jpg', 'Kar, Çöl ya da Ada diyarında yeniden başla'], ['koy', 'img/z-posta-sahne.jpg', 'İşçiler, üretim ve moral burada']], ['ocak', 'proje', 'yollar', 'nisan', 'hazine', 'canta', 'hamal', 'kervan', 'ustalik', 'ziyafet', 'sus', 'kostum']],
+  krallik: ['Krallık', 'kale', [['eser', 'img/sahne-eserler.jpg', 'Fazla ürününle beş dev eser yap'], ['krallik', 'img/diyar-kar.jpg', 'Kar, Çöl ya da Ada diyarında yeniden başla'], ['koy', 'img/z-posta-sahne.jpg', 'İşçiler, üretim ve moral burada']], ['ocak', 'proje', 'yollar', 'nisan', 'hazine', 'canta', 'hamal', 'kalfa', 'kervan', 'ustalik', 'ziyafet', 'sus', 'kostum']],
   eglence: ['Eğlence', 'hikaye', [['oyunlar', 'img/mo/kapak-yumak.webp', 'Balık tut, yumak patlat, aşçı ol'], ['hikaye', '', 'Kralın kayıp yumağını bul']], ['harita', 'basarim', 'kgunluk']],
   aile: ['Aile', 'siralama', [['aile', 'img/sahne-krallik.jpg', 'Haftanın hedefi, yardım ve aile canavarı'], ['sohbet', 'img/z-ozan-sahne.jpg', 'Ailene yaz, çıkartma ve hediye gönder'], ['apazar', 'img/sahne-siparis.jpg', 'Ailenle sat, takas et, eksiğini iste']], ['siralama:genel', 'siralama:kale', 'siralama:ordu', 'siralama:kahraman', 'siralama:duello']],
 };
 const IKON = { gunluk: 'gunluk', sefer: 'ordu', 'karakter:': 'kahraman', plan: 'savunma', 'av:': 'av', terhis: 'terhis', koy: 'isci', ustalik: 'ustalik', sus: 'sus', kostum: 'dolap', hikaye: 'hikaye', kgunluk: 'defter', kilavuz: 'kilavuz', yenilik: 'yenilik', ayarlar: 'ayarlar', 'siralama:genel': 'siralama', 'siralama:kale': 'kale', 'siralama:ordu': 'ordu', 'siralama:kahraman': 'kahraman', 'siralama:duello': 'duello' };
 
 // son eklenenler: açılana kadar menüde "Yeni" yazar
-export const YENI_MENU = ['ocak', 'fetih', 'yollar', 'eser', 'krallik', 'nisan', 'apazar', 'sohbet'];
+export const YENI_MENU = ['kalfa', 'ocak', 'fetih', 'yollar', 'eser', 'krallik', 'nisan', 'apazar', 'sohbet'];
 
 export const MenuSayfa = {
   vMenu() {

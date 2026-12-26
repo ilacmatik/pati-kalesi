@@ -11,6 +11,7 @@ import { Carsi, katOfRes } from './carsi.js?v=170';
 import { Sezon } from './sezon.js?v=170';
 import { Binalar2 } from './binalar2.js?v=170';
 import { SefEko } from './sef.js?v=170';
+import { KalfaEko } from './kalfa.js?v=170';
 import { OcakEko, kampKat } from './ocak.js?v=170';
 import { GucEco, calinacak, degerli } from './savasGucu.js?v=170';
 import { Birlik } from './birlik.js?v=170';
@@ -514,7 +515,10 @@ export class Economy {
     this.onarTick(now); const before = offline ? JSON.stringify(this.res) : null;
     const bagBefore = offline ? this.w.bld.map((b) => this.stock(b)) : null;
     const h = this.w.hamal, n0 = h?.n || 0;
-    if (h && !h.bitti && h.until > from && now - from > 60e3) {
+    const kf = this.w.kalfa && Object.keys(this.w.kalfa).length; if (kf) this.kalfaTick(from, now - from < 60e3);
+    if (kf && now - from >= 60e3) { // kalfa sen yokken de çalışır: beş dakikalık dilimler
+      let t = from, hs = from; while (t < now) { const t2 = Math.min(now, t + 300e3); this.advance(t, t2); if (h && !h.bitti && t < h.until && t2 - hs >= 6e5) { hs = t2; this.hamalTopla(); } this.kalfaTick(t2, false); t = t2; }
+    } else if (h && !h.bitti && h.until > from && now - from > 60e3) {
       // hamal çalışırken zamanı 10 dakikalık dilimlerle ilerlet: dolan binayı boşaltır
       let t = from; const end = Math.min(now, h.until);
       while (t < end) { const t2 = Math.min(end, t + 600e3); this.advance(t, t2); this.hamalTopla(); t = t2; }
@@ -976,3 +980,4 @@ Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Feti
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(HedefEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(KaleHasarEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(OcakEko));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(KalfaEko));

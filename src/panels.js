@@ -10,6 +10,7 @@ import { DIYAR, HATIRA_KALE } from './diyar.js?v=170';
 import { NISAN, NISAN_MAX } from './nisan.js?v=170';
 import { GUNLER, DAMGA, KISA_GUN } from './haftaGun.js?v=170';
 import { DevirSayfa } from './devirSayfa.js?v=170';
+import { KalfaSayfa } from './kalfa.js?v=170';
 import { OcakSayfa } from './ocakSayfa.js?v=170';
 import { EserSayfa } from './eserSayfa.js?v=170';
 import { ESER } from './eserler.js?v=170';
@@ -42,6 +43,7 @@ const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', dem
 // kahramanın kısa adı: kendi kısa adı varsa o, yoksa son sözcük
 const kisaAd = (ad) => Object.values(HEROES).find((h) => h.ad === ad)?.kisa || ad.split(' ').pop();
 export const YENILIK = { id: 'v158', ad: 'v170', list: [
+  ['👨‍🍳', 'Kalfa Kedi geldi', 'Bir üretim binasına yerleşir, yazdığın listeyi kendisi yapar: 15 kek, 5 simit, 8 Kral Sofrası gibi. Sen yokken de çalışır, bitenleri depoya taşır.', 'yer:kalfa'],
   ['🐔', 'Krallık canlandı', 'Kümeste tavuk ve tavşanlar, ahırda koyun, keçi ve kuzu geziyor. Kışlada askerler, Akademi\'de öğretmen, Revir\'de doktor, çarşıda esnaf seni bekliyor.', ''],
   ['🏛', 'Kraliyet Ambarı taşındı', 'Göl kıyısına geçti, büyüdü ve kapısına iki nöbetçi kondu. Bütün binalar taş yollarla birbirine bağlandı.', ''],
   ['⚔', 'Demirden silah', 'Kraliyet Ocağı\'nda biriken demirle askerlerinin silahlarını yükselt. Her kademe asker hasarını artırır, usta beklemez.', 'yer:ocak'],
@@ -191,6 +193,7 @@ export class Panels {
     else if (c.kind === 'ustalik') [title, html] = this.vUstalik();
     else if (c.kind === 'oyunlar') [title, html] = this.vOyunlar();
     else if (c.kind === 'nisan') [title, html] = ['🎖 Kraliyet Nişanları', this.nisanKart() + (this.eco.lvOf('kuyumcu') ? '' : `<div class="sec"><small>Nişan yapmak için Kuyumcu binası gerekir. Kuyumcu 15. kalede açılır, mücevheri de orada işlenir.</small></div>`)];
+    else if (c.kind === 'kalfa') [title, html] = this.vKalfa();
     else if (c.kind === 'ocak') [title, html] = this.vOcak();
     else if (c.kind === 'eser') [title, html] = this.vEser(c.arg);
     else if (c.kind === 'kgunluk') [title, html] = this.vKgunluk();
@@ -487,6 +490,7 @@ export class Panels {
       // v123: sıra artık kaydırılmaz: dolu/boş bölmeli çubuk + şu an pişen + sıradakilerin toplu sayısı
       const say = {}; q.forEach((it, n) => { if (n) say[it.k] = (say[it.k] || 0) + 1; });
       const parca = Array.from({ length: max }, (_, n) => `<i class="${n === 0 && ilk ? 'su' : n < q.length ? 'dolu' : ''}" ${n === 0 && ilk ? `style="--k:${(kf * 100).toFixed(0)}%"` : ''}></i>`).join('');
+      if (b.lv > 0) h += this.kalfaKart(b);
       h += `<div class="sec uretim2">
         <div class="u2-sira"><div class="u2-sira-bas"><b>⏳ Sıra ${q.length}/${max}</b><small>${b.w > 0 ? `${b.w} usta çalışıyor` : '⚠ İşçi yok'}</small></div>
           <div class="u2-cubuk">${parca}</div>
@@ -1170,6 +1174,7 @@ export class Panels {
       ['kostum', 'img/i-kostum.png', 'Kral dolabı', `${e.kostum().ad} · ${e.unvan().ad}`, false],
       ...(e.festival(now) ? [['festival', 'img/i-festival.png', 'Festival', e.festivalHazir(now) ? 'Sandık hazır!' : 'Pazar %20 kârlı', e.festivalHazir(now)]] : []),
       ...(e.tuccarGemi(now) ? [['tgemi', 'img/i-gemi-tuccar.png', 'Tüccar gemisi', `Limanda · ${fmtTime((e.tuccarGemi(now).until - now) / 1000)}`, true]] : []),
+      ['kalfa', 'img/kalfa.webp', 'Kalfa Kedi', e.w.castle < 8 ? '8. kalede gelir' : e.kalfaSay() ? `${e.kalfaSay()}/${e.kalfaSinir()} kalfa${e.kalfaBos() ? `, ${e.kalfaBos()} boşta` : ''}` : 'Ürünü kendisi yapar', false, undefined, e.w.castle < 8],
       ['hamal', 'img/i-hamal.png', 'Hamal Kedi', e.hamalAktif() ? `🎒 Çalışıyor · ${fmtTime((e.w.hamal.until - Date.now()) / 1000)}` : e.w.castle < HAMAL.castle ? `🔒 Kale ${HAMAL.castle}` : 'Sen yokken toplar', !e.hamalAktif() && e.hamalKosul().ok, 0, e.w.castle < HAMAL.castle],
       ['canta', 'img/i-depo.png', 'Çanta', 'Kaynak ve eşyalar', false],
       ['koy', 'img/i-isci.png', 'Köy durumu', e.moral.tok < 40 ? '😿 Kediler aç' : `${e.used}/${e.pop} kedi çalışıyor`, e.moral.tok < 40],
@@ -1537,6 +1542,7 @@ export class Panels {
     else if (a === 'hd-al') { const H = g._hedef, r = H && e.hedefAl(H.D, H.me); if (r) { g._hdN = 0; this.sfx.play('levelup'); g.ui.modal({ title: '🎁 Aile hedefi ödülü', img: 'img/i-sandik-altin.png', text: this.odulYazi(r), btn: 'Yaşasın!' }); } }
     else if (a === 'ekip') { const [k, d] = arg.split(':'); if (e.ekipAyar(k, +d)) { this.sfx.play('pop'); if (g.raid?.state !== 'raid') g.refreshGate?.(); g.ui.save?.(); } else g.ui.toast('En az bir ekip çalışmalı'); }
     else if (a === 'vergi') { e.w.vergi = arg; this.sfx.play('pop'); }
+    else if (['kalfa-tut', 'kalfa-ata', 'kalfa-al', 'kalfa-ekle', 'kalfa-adet', 'kalfa-sil', 'kalfa-tur', 'kalfa-bina'].includes(a)) { this.kalfaEylem(a, arg); if (a === 'kalfa-bina') return; }
     else if (a === 'ocak-ac') { this.ocakEylem(a, arg); return; }
     else if (['ocak-erit', 'ocak-guc', 'ocak-sur', 'ocak-silah'].includes(a)) this.ocakEylem(a, arg);
     else if (['menu-tab', 'kv-hepsi', 'kv-tik', 'kv-oto', 'kv-hiz', 'sezon-hepsi'].includes(a)) this.menuEylem(a, arg);
@@ -1661,5 +1667,6 @@ Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(Sefer
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(MenuSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(EserSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(OcakSayfa));
+Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(KalfaSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(DevirSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(CARSI_PANEL));
