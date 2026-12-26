@@ -2381,3 +2381,9 @@ body.tasiyor #hud > *:not(.yer):not(.yer-pad), body.tasiyor #fx-layer, body.tasi
 .oc-sur { display: grid; grid-template-columns: 72px 1fr; gap: 12px; align-items: center; } .oc-sur > img { width: 72px; } .oc-sur b { font-size: 20px; } .oc-sur small { display: block; margin: 2px 0; }
 .oc-iki { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .oc-iki .btn { width: 100%; margin: 0 0 8px; min-height: 52px; justify-content: center; text-align: center; font-size: 17px; }
 .oc-git { display: block; width: 100%; margin: 8px 0; } .oc-git img { width: 24px; height: 24px; vertical-align: -6px; margin-right: 6px; }
+
+.oc-sahne { position: relative; aspect-ratio: 16 / 8; border-radius: 18px; overflow: hidden; border: 3px solid #d9a441; margin: 8px 0; background: #3a2412; }
+.oc-sahne > img, .oc-sahne video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .oc-sahne video { opacity: 0; transition: opacity .25s; } .oc-sahne video.var { opacity: 1; }
+.oc-kasa { position: absolute; left: 8px; bottom: 8px; display: flex; align-items: center; gap: 6px; background: rgba(40, 22, 8, .86); color: #fff3d6; border-radius: 99px; padding: 4px 14px 4px 6px; font-size: 14px; font-weight: 600; } .oc-kasa img { width: 30px; height: 30px; object-fit: contain; } .oc-kasa b { font-size: 20px; color: #ffd873; }
+.oc-guc .sec > img, .oc-sur > img, .oc-guc .btn img, .oc-git img { object-fit: contain; }
+.gk-hirsiz { width: 34px; height: 34px; object-fit: contain; float: left; margin-right: 6px; }

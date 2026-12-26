@@ -885,7 +885,7 @@ export class Panels {
   }
   // kervan ambarı: depoya ve kasaya sığmayanlar
   ambarKart(hep) {
-    const e = this.eco, L = Object.entries(e.w.emanet || {}).filter(([k, n]) => n >= 1 && RES[k]).sort((a, b) => (b[0] === 'konserve') - (a[0] === 'konserve') || b[1] - a[1]); const dolu = ['odun', 'tas'].filter((k) => e.varTop(k) >= e.capOf(k) * .95), kul = dolu.length && e.ocakAcik() ? `<button class="btn oc-git" data-act="ac" data-arg="ocak"><img src="img/sim/alev.webp" alt="">${kisaS(e.varTop(dolu[0]))} ${RES[dolu[0]].ad.toLowerCase()} birikti, ocakta kullan</button>` : ''; if (!L.length && !hep) return kul;
+    const e = this.eco, L = Object.entries(e.w.emanet || {}).filter(([k, n]) => n >= 1 && RES[k]).sort((a, b) => (b[0] === 'konserve') - (a[0] === 'konserve') || b[1] - a[1]); const dolu = ['odun', 'tas'].filter((k) => e.varTop(k) >= e.capOf(k) * .95), kul = dolu.length && e.ocakAcik() ? `<button class="btn oc-git" data-act="ac" data-arg="ocak"><img src="img/ocak/yigin.webp" alt="">${kisaS(e.varTop(dolu[0]))} ${RES[dolu[0]].ad.toLowerCase()} birikti, ocakta kullan</button>` : ''; if (!L.length && !hep) return kul;
     return `${kul}<div class="sec ambar-kart"><b>🐫 Kervan ambarı</b><div class="amb-yol"><span><i>⚔</i>Ganimet ve kervan kazancı gelir</span><em>›</em><span><i>🐫</i>Depoya sığmayan burada bekler</span><em>›</em><span><i>📦</i>Sen harcadıkça depona geçer</span></div>${L.length ? '' : '<small>Şu an boş.</small>'}${L.length ? `<div class="costs">${L.map(([k, n]) => `<span class="cost"><img src="${RES[k].img}" alt="${RES[k].ad}">${kisaS(n)}</span>`).join('')}</div>` : ''}</div>`;
   }
   vKale() {
@@ -1148,7 +1148,7 @@ export class Panels {
       ['nisan', 'img/ns-' + Object.keys(NISAN)[0] + '.png', 'Kraliyet Nişanları', (() => { const n = Object.keys(NISAN).filter((k) => e.nisan(k)).length; return n ? `${n}/${Object.keys(NISAN).length} nişan takılı` : e.lvOf('kuyumcu') ? 'İlk nişanını yap' : e.w.castle >= 15 ? 'Önce Kuyumcu kur' : '15. kalede açılır'; })(), false, undefined, e.w.castle < 15],
       ...(!e.eserVar() ? [['eser', 'img/m3/eser-ambar.webp', 'Büyük Eserler', '10. kalede açılır', false, undefined, true]] : []),
       ...(e.eserVar() ? [['eser', 'img/m3/eser-ambar.webp', 'Büyük Eserler', (() => { const L = Object.keys(ESER).filter((k) => e.eserAcik(k)), n = L.reduce((a, k) => a + e.eserLv(k), 0); return n ? `${L.length} eser · ${n} aşama` : 'Fazla ürününü esere dönüştür'; })(), Object.keys(ESER).some((k) => e.eserAcik(k) && !e.eserLv(k) && !e.w.eser?.[k]?.need)]] : []),
-      ['ocak', 'img/sim/alev.webp', 'Kraliyet Ocağı', e.ocakAcik() ? (e.ocak.al ? `${e.ocak.al} kraliyet altını` : 'Fazla malı altına çevir') : '8. kalede açılır', false, undefined, !e.ocakAcik()],
+      ['ocak', 'img/ocak/ocak.webp', 'Kraliyet Ocağı', e.ocakAcik() ? (e.ocak.al ? `${e.ocak.al} kraliyet altını` : 'Fazla malı altına çevir') : '8. kalede açılır', false, undefined, !e.ocakAcik()],
       ['kervan', 'img/i-kervan.png', 'Kervan seferi', e.w.kervan ? `Yolda · ${kisaSure((e.w.kervan.until - now) / 1000)}` : 'Malını şehre sat', false],
       ['ustalik', 'img/i-basarim.png', 'Ürün ustalığı', 'Çok üret, ustalaş', false],
       ['oyunlar', 'img/i-oyun.png', 'Mini oyunlar', e.miniHazir('balik', now) || e.miniHazir('yumak', now) ? 'Oynamaya hazır!' : 'Yakında tekrar', e.miniHazir('balik', now) && e.miniHazir('yumak', now)],

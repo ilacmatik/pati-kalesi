@@ -5,9 +5,9 @@ import { UNITS, MAX_CASTLE } from './data.js?v=169';
 export const OCAK_KALE = 8;
 const gunu = (now) => Math.floor((now + 3 * 3600e3) / 864e5), yuv = (n) => { const b = 10 ** Math.max(1, Math.floor(Math.log10(Math.max(10, n))) - 1); return Math.ceil(n / b) * b; };
 export const OCAK_GUC = {
-  pence: { ad: 'Keskin pençe', img: 'kilic', son: 30, yazi: (l) => `Asker hasarı +%${l * 2}` },
-  kurk: { ad: 'Kalın kürk', img: 'kalkan', son: 30, yazi: (l) => `Asker canı +%${l * 2}` },
-  usta: { ad: 'Usta eller', img: 'cekic', son: 30, yazi: (l) => `İnşaat süresi %${l} kısa` },
+  pence: { ad: 'Keskin pençe', img: 'pence', son: 30, yazi: (l) => `Asker hasarı +%${l * 2}` },
+  kurk: { ad: 'Kalın kürk', img: 'kurk', son: 30, yazi: (l) => `Asker canı +%${l * 2}` },
+  usta: { ad: 'Usta eller', img: 'usta', son: 30, yazi: (l) => `İnşaat süresi %${l} kısa` },
   bekci: { ad: 'Sağlam kilit', img: 'kilit', son: 20, yazi: (l) => `Hırsız %${l * 2} az taşır` },
 };
 // kamp ödülü: 22. seviyeye kadar eskisi gibi %20, sonra %13 büyür. Kale maliyetleri de kamp başına bu hızla artar.
