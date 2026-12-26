@@ -179,7 +179,7 @@ export class World {
     for (const [t, list] of Object.entries(SLOTS)) for (const [x, z] of list) if (!(x > -15 && x < 18.5 && z > -18.5 && z < 7.5)) keep.push([new THREE.Vector3(x, 0, z), t === 'oduncu' ? 3.2 : 3.6]);
     for (let x = 4; x <= 34; x += 2) keep.push([new THREE.Vector3(x, 0, 21.8 + (x - 4) * .05), 1.6]);
     keep.push([new THREE.Vector3(SOUTH_GATE, 0, 9), 2.2], [new THREE.Vector3(OYUN_YERI[0], 0, OYUN_YERI[1]), 3.1]);
-    for (const [x, z] of Object.values(ESER_YERI)) keep.push([new THREE.Vector3(x, 0, z), 3.4]);
+    for (const [id, [x, z]] of Object.entries(ESER_YERI)) keep.push([new THREE.Vector3(x, 0, z), id === 'ambar' ? 4.6 : 3.4]);
     this.buildRoad();
     const placed = [];
     const ok = (x, z, r) => {

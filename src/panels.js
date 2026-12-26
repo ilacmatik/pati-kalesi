@@ -42,6 +42,8 @@ const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', dem
 // kahramanın kısa adı: kendi kısa adı varsa o, yoksa son sözcük
 const kisaAd = (ad) => Object.values(HEROES).find((h) => h.ad === ad)?.kisa || ad.split(' ').pop();
 export const YENILIK = { id: 'v158', ad: 'v170', list: [
+  ['🐔', 'Krallık canlandı', 'Kümeste tavuk ve tavşanlar, ahırda koyun, keçi ve kuzu geziyor. Kışlada askerler, Akademi\'de öğretmen, Revir\'de doktor, çarşıda esnaf seni bekliyor.', ''],
+  ['🏛', 'Kraliyet Ambarı taşındı', 'Göl kıyısına geçti, büyüdü ve kapısına iki nöbetçi kondu. Bütün binalar taş yollarla birbirine bağlandı.', ''],
   ['⚔', 'Demirden silah', 'Kraliyet Ocağı\'nda biriken demirle askerlerinin silahlarını yükselt. Her kademe asker hasarını artırır, usta beklemez.', 'yer:ocak'],
   ['🎓', 'Akademi büyüdü', 'Kubbeli, gözlem kuleli büyük bir bina oldu ve surdan uzağa, batı çayırına taşındı.', ''],
   ['👑', 'Kraliyet Ocağı', 'Fazla odun, taş ve konserveyi kraliyet altınına çevir. Altınla ordunu, ustalarını ve kilitlerini güçlendir, odun ve taşla suru yükselt.', 'yer:ocak'],

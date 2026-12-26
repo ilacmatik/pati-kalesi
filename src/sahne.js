@@ -118,7 +118,7 @@ export const Sahne = {
       Y.position.set(c.x, 0, c.z); a.needsUpdate = true;
     }
     this.havaCip(now, mev, hava);
-    this._ortT -= dt; if (this._ortT <= 0) { this._ortT = 2; this.susKur(); this.festivalKur(e.festival(now)); this.terasKur(); this.kostumUygula(); this.binaAcikla(); }
+    this._ortT -= dt; if (this._ortT <= 0) { this._ortT = 2; this.susKur(); this.festivalKur(e.festival(now)); this.kostumUygula(); this.binaAcikla(); }
     this.updateTgemi(now); this.updateHazine(dt); this.updateYavru(dt); if (!this.hafif) this.updateCanli(dt);
   },
   havaCip(now, mev, hava) {
@@ -140,18 +140,6 @@ export const Sahne = {
     }
     for (const [x, z] of kose.slice(0, 4)) p.push(P(S(.22, 8, 6), 0xffd25a, [x, h + .4, z]));
     const m = mesh(merge(p), MAT); m._lv = this.world.level; this.scene.add(m); this.bayrak = m;
-  },
-  // ---------- kale terasları (kale 10+) ----------
-  terasKur() {
-    const on = (this.eco.w.castle || 1) >= 10; if (!!this.teras === on) return;
-    if (!on) { this.scene.remove(this.teras); this.teras = null; return; }
-    const p = [];
-    for (const [x, z] of [SLOTS.kedievi[10], SLOTS.kedievi[11]]) {
-      p.push(P(BX(4.4, .22, 3.6), 0xa9a59c, [x, .11, z]), P(BX(4.6, .08, 3.8), 0x8a867e, [x, .24, z]));
-      for (const dx of [-2.1, 2.1]) p.push(P(BX(.22, .5, 3.6), 0x8a867e, [x + dx, .45, z]), P(BX(.5, .25, .5), 0x6f9a3c, [x + dx, .82, z - 1.4]), P(S(.25, 8, 6), 0xff7fb0, [x + dx, 1.05, z - 1.4]));
-      p.push(P(BX(1.2, .12, .5), 0xa9a59c, [x, .06, z + 2.0]));
-    }
-    this.teras = mesh(merge(p), MAT); this.teras.receiveShadow = true; this.scene.add(this.teras);
   },
   kuleMenzil() { return this.menzilCarpan() * (this.eco?.w.castle || 1) >= 10 ? 1.15 : 1; },
 
