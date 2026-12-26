@@ -27,7 +27,7 @@ export const OcakEko = {
   odeTop(c, neden) { for (const [k, v] of Object.entries(c)) { const d = Math.min(v, this.res[k] || 0); this.res[k] = (this.res[k] || 0) - d; if (v > d) { this.w.emanet[k] -= v - d; if (!(this.w.emanet[k] > 0)) delete this.w.emanet[k]; } this.yaz(k, v, neden); } this.emanetTick(); },
   // ---- eritme: her gün ucuz başlar, her eritmede %40 pahalanır ----
   ocakSay(now = Date.now()) { return this.ocak.g === gunu(now) ? this.ocak.n : 0; },
-  ocakBedel(now = Date.now()) { const K = this.kaleBedel(), m = Math.pow(1.4, this.ocakSay(now)); return { odun: yuv(K.odun * .12 * m), tas: yuv(K.tas * .12 * m), konserve: yuv(K.konserve * .1 * m) }; },
+  ocakBedel(now = Date.now()) { const K = this.kaleBedel(), m = Math.pow(1.4, this.ocakSay(now)); return { odun: yuv(K.odun * .12 * m), tas: yuv(K.tas * .12 * m), demir: yuv(K.odun * .06 * m), konserve: yuv(K.konserve * .1 * m) }; },
   ocakVerim(now = Date.now()) { return Math.min(6, 1 + Math.floor(this.ocakSay(now) / 3)); },
   ocakErit(now = Date.now()) {
     if (!this.ocakAcik()) return { ok: false, why: `${OCAK_KALE}. kalede açılır` }; const c = this.ocakBedel(now), n = this.ocakVerim(now), O = this.ocak; if (!this.yeterTop(c)) return { ok: false, why: 'Kaynak yetmiyor' };
@@ -36,7 +36,7 @@ export const OcakEko = {
   // ---- güçler ----
   gucBedel(id) { return 4 + 2 * this.ocakLv(id); },
   gucAl(id) { const G = OCAK_GUC[id], O = this.ocak; if (!G || !this.ocakAcik()) return { ok: false }; if (this.ocakLv(id) >= G.son) return { ok: false, why: 'En yüksek seviye' }; const b = this.gucBedel(id); if (O.al < b) return { ok: false, why: `${b} kraliyet altını gerekli` }; O.al -= b; O.l[id] = this.ocakLv(id) + 1; return { ok: true, lv: O.l[id] }; },
-  ocakTech(id) { return id === 'saldiri' ? this.ocakLv('pence') * .02 : id === 'zirh' ? this.ocakLv('kurk') * .02 : 0; },
+  ocakTech(id) { return id === 'saldiri' ? this.ocakLv('pence') * .02 + this.silahK * .005 : id === 'zirh' ? this.ocakLv('kurk') * .02 : 0; },
   // ---- sur kademeleri: usta istemez, hemen biter ----
   get surK() { return this.w.surK || 0; },
   surSon() { return 5 * this.w.castle; },
@@ -45,6 +45,11 @@ export const OcakEko = {
     const T = { odun: 0, tas: 0 }; let n = 0, k = this.surK; while (k < this.surSon() && n < (cok ? 50 : 1)) { const b = this.surBedel(k); if (cok && (T.odun + b.odun > this.varTop('odun') || T.tas + b.tas > this.varTop('tas'))) break; T.odun += b.odun; T.tas += b.tas; n++; k++; } return { n, c: T };
   },
   surYap(cok) { if (!this.ocakAcik()) return { ok: false, why: `${OCAK_KALE}. kalede açılır` }; if (this.surK >= this.surSon()) return { ok: false, why: 'Kaleyi büyütünce yeni kademe açılır' }; const { n, c } = this.surOr(cok); if (!n || !this.yeterTop(c)) return { ok: false, why: 'Odun ya da taş yetmiyor' }; this.odeTop(c, 'Sur kademesi'); this.w.surK = this.surK + n; this.gainXp(4 * n); return { ok: true, n }; },
+  // ---- silah kademeleri (v170): yalnız demir ister, her kademe asker hasarı +%0,5 ----
+  get silahK() { return this.w.silahK || 0; },
+  silahBedel(k = this.silahK) { return { demir: yuv(this.kaleBedel().odun * .08 * Math.pow(1.03, k)) }; },
+  silahOr(cok) { let n = 0, k = this.silahK, t = 0; while (k < this.surSon() && n < (cok ? 50 : 1)) { const b = this.silahBedel(k).demir; if (cok && t + b > this.varTop('demir')) break; t += b; n++; k++; } return { n, c: { demir: t } }; },
+  silahYap(cok) { if (!this.ocakAcik()) return { ok: false, why: `${OCAK_KALE}. kalede açılır` }; if (this.silahK >= this.surSon()) return { ok: false, why: 'Kaleyi büyütünce yeni kademe açılır' }; const { n, c } = this.silahOr(cok); if (!n || !this.yeterTop(c)) return { ok: false, why: 'Demir yetmiyor' }; this.odeTop(c, 'Silah kademesi'); this.w.silahK = this.silahK + n; this.gainXp(4 * n); return { ok: true, n }; },
   // ---- düşmanın vuruşu ----
   // sertlik 0..1: rahat kazandıkça yavaş artar, kapı kırılınca hızla düşer
   get sert() { return this.w.raid.sert || 0; },

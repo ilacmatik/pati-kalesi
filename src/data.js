@@ -360,7 +360,7 @@ export const SLOTS = {
   okcu: [[-23, 0, 2]],
   revir: [[-18, -13.5, 2]],
   topcu: [[-18.5, 3.5, 3]],
-  akademi: [[-9.5, 8, 3]],     // güney kapısının önü (eskiden ineklerin dibindeydi)
+  akademi: [[-17.5, 11.5, 3]],  // v170: surdan uzakta, batı çayırında
   demir: [[34.5, 31, 3, 'dag']],
   salon: [[-18, -19.5, 3]],
   zindan: [[-12.5, -21.5, 3]],

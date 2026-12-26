@@ -324,11 +324,38 @@ const BUILD = {
     for (const x of [-.4, .1]) p.push(P(C(.18, .2, .3, 10), 0x9c6a3a, [x, .5, -.3]));
     return M(p);
   },
+  // v170: Kraliyet Akademisi. Eskisinin iki katı: kubbeli kütüphane, iki kanat, gözlem kulesi, önünde açık kitap anıtı
   akademi(lv) {
-    const p = [P(B(2.2, .18, 2.0), 0x9a9ca3, [0, .09, 0]), P(B(1.9, 1.3, 1.6), 0xe8dcc6, [0, .83, 0]), P(new THREE.SphereGeometry(.85, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), 0x3b6fd0, [0, 1.48, 0])];
-    for (const x of [-.7, -.23, .23, .7]) p.push(P(C(.08, .08, 1.3, 8), 0xffffff, [x, .83, .85]));
-    p.push(P(B(2.0, .12, .3), 0xd8ccb6, [0, 1.52, .85]), P(C(.05, .05, .6, 6), 0x7a4e2a, [.5, 2.2, 0], [0, 0, .5]), P(C(.08, .05, .4, 8), 0xc9922a, [.65, 2.45, 0], [0, 0, .5]));
-    p.push(P(B(.4, .6, .05), 0x6e4325, [0, .5, .81]), P(S(.12, 8, 6), 0xf2c14e, [0, 2.36, 0]));
+    const TAS = 0xf0e6d2, TAS2 = 0xd6c8ab, MAV = 0x2f63c4, MAV2 = 0x234c9c, ALT = COL.gold, CAM = 0xffdf8f, KAP = 0x6b4122, GRI = 0xa9a79f, yari = (r, n = 20) => new THREE.SphereGeometry(r, n, 9, 0, Math.PI * 2, 0, Math.PI / 2);
+    const p = [P(B(4.9, .16, 3.9), GRI, [0, .08, -.25]), P(B(4.6, .16, 3.6), 0xbdbab0, [0, .22, -.25])];
+    // kanatlar
+    for (const k of [-1, 1]) {
+      p.push(P(B(1.35, 1.35, 2.2), TAS, [k * 1.5, .97, -.35]), P(B(1.5, .12, 2.35), TAS2, [k * 1.5, 1.68, -.35]), P(K(1.02, .62, 4), MAV, [k * 1.5, 2.03, -.35], [0, Math.PI / 4, 0], [1.02, 1, 1.58]), P(S(.08, 8, 6), ALT, [k * 1.5, 2.38, -.35]));
+      p.push(P(B(.42, .66, .06), CAM, [k * 1.5, .95, .77]), P(T(.21, .05, 6, 12, Math.PI), TAS2, [k * 1.5, 1.28, .78]), P(B(.05, .66, .08), KAP, [k * 1.5, .95, .78]), P(B(.42, .05, .08), KAP, [k * 1.5, .98, .78]), P(B(.56, .08, .14), TAS2, [k * 1.5, .59, .8]));
+      for (const z of [-.95, -.2]) p.push(P(B(.06, .6, .36), CAM, [k * 2.18, .98, z]), P(B(.08, .6, .05), KAP, [k * 2.18, .98, z]), P(T(.18, .045, 6, 10, Math.PI), TAS2, [k * 2.19, 1.28, z], [0, Math.PI / 2, 0]));
+    }
+    // büyük salon ve kubbe
+    p.push(P(B(1.9, 2.0, 2.5), TAS, [0, 1.3, -.4]), P(B(2.1, .14, 2.7), TAS2, [0, 2.34, -.4]), P(C(.98, 1.04, .62, 20), TAS, [0, 2.7, -.45]), P(C(1.08, 1.08, .1, 20), TAS2, [0, 3.03, -.45]), P(yari(1.02), MAV, [0, 3.06, -.45], [0, 0, 0], [1, 1.08, 1]));
+    for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; p.push(P(B(.2, .34, .05), CAM, [Math.sin(a) * 1.0, 2.72, -.45 + Math.cos(a) * 1.0], [0, a, 0])); }
+    for (let i = 0; i < 4; i++) p.push(P(T(1.03, .035, 6, 22, Math.PI), ALT, [0, 3.06, -.45], [0, i * Math.PI / 4, 0], [1, 1.08, 1]));
+    p.push(P(C(.2, .24, .22, 10), TAS2, [0, 4.2, -.45]), P(yari(.21, 12), ALT, [0, 4.3, -.45]));
+    // halkalı küre: yükseldikçe büyür
+    const h = lv >= 15 ? .34 : .24; p.push(P(C(.025, .025, .3, 5), ALT, [0, 4.6, -.45]), P(S(h * .45, 10, 8), 0x6fc4ee, [0, 4.72 + h, -.45]), P(T(h, .028, 6, 20), ALT, [0, 4.72 + h, -.45], [Math.PI / 2 - .4, 0, 0]), P(T(h, .028, 6, 20), ALT, [0, 4.72 + h, -.45], [.3, .7, 0]));
+    // sütunlu giriş, alınlıkta altın pati
+    p.push(P(B(2.0, .14, .72), TAS2, [0, 1.86, 1.12]), P(new THREE.CylinderGeometry(1.12, 1.12, .66, 3, 1), TAS, [0, 2.15, 1.12], [Math.PI / 2, Math.PI, 0], [1, 1, .5]));
+    for (const x of [-.82, -.32, .32, .82]) p.push(P(C(.1, .12, 1.42, 10), 0xffffff, [x, 1.07, 1.3]), P(B(.3, .1, .3), TAS2, [x, .36, 1.3]), P(B(.28, .1, .28), TAS2, [x, 1.76, 1.3]));
+    p.push(P(S(.12, 10, 7), ALT, [0, 2.06, 1.47], [0, 0, 0], [1.15, .9, .4])); for (const [x, y] of [[-.14, 2.16], [-.05, 2.23], [.05, 2.23], [.14, 2.16]]) p.push(P(S(.045, 7, 5), ALT, [x, y, 1.47], [0, 0, 0], [1, 1, .5]));
+    p.push(P(B(.62, 1.0, .08), KAP, [0, .8, .88]), P(T(.31, .06, 6, 14, Math.PI), ALT, [0, 1.3, .9]), P(C(.31, .31, .06, 14, false, 0, Math.PI), CAM, [0, 1.3, .88], [Math.PI / 2, Math.PI / 2, 0]), P(B(.03, 1.0, .1), 0x4c2c14, [0, .8, .89]), P(S(.04, 6, 5), ALT, [-.09, .8, .95]), P(S(.04, 6, 5), ALT, [.09, .8, .95]));
+    for (let i = 0; i < 3; i++) p.push(P(B(2.1 + i * .22, .1, .26), 0xd9d4c6, [0, .25 - i * .09, 1.68 + i * .22])); p.push(P(B(.6, .02, .9), 0xb8323a, [0, .315, 1.35]));
+    // gözlem kulesi ve teleskop
+    p.push(P(C(.5, .6, 3.1, 14), TAS, [1.72, 1.7, -1.55]), P(C(.6, .6, .12, 14), TAS2, [1.72, 2.1, -1.55]), P(C(.66, .56, .16, 14), TAS2, [1.72, 3.28, -1.55]), P(yari(.58, 16), MAV2, [1.72, 3.36, -1.55]), P(B(.2, .56, .66), 0x1b2438, [1.72, 3.6, -1.24], [-.55, 0, 0]));
+    p.push(P(C(.1, .13, 1.0, 10), ALT, [1.72, 3.95, -1.0], [.85, 0, 0]), P(C(.15, .15, .1, 10), 0xffe9a8, [1.72, 4.28, -.63], [.85, 0, 0]), P(B(.2, .38, .06), CAM, [1.72, 2.65, -1.0]), P(B(.2, .38, .06), CAM, [1.72, 1.5, -.97]));
+    // önünde açık kitap anıtı, meşaleler, kitap yığını, dünya küresi
+    p.push(P(C(.34, .4, .34, 10), TAS2, [-1.72, .2, 1.72]), P(B(.44, .06, .56), 0xfff8e6, [-1.93, .52, 1.72], [0, 0, .32]), P(B(.44, .06, .56), 0xfff8e6, [-1.51, .52, 1.72], [0, 0, -.32]), P(B(.48, .04, .62), MAV, [-1.94, .47, 1.72], [0, 0, .32]), P(B(.48, .04, .62), MAV, [-1.5, .47, 1.72], [0, 0, -.32])); for (const z of [1.56, 1.7, 1.84]) for (const k of [-1, 1]) p.push(P(B(.28, .012, .03), 0x9a8a6c, [-1.72 + k * .22, .565 , z], [0, 0, -k * .32]));
+    p.push(P(C(.22, .28, .3, 10), TAS2, [1.72, .18, 1.72]), P(S(.26, 14, 10), 0x4aa3d8, [1.72, .66, 1.72]), P(S(.14, 7, 5), 0x6db84a, [1.63, .74, 1.88], [0, 0, 0], [1.1, .8, .5]), P(S(.11, 7, 5), 0x6db84a, [1.86, .6, 1.87], [0, 0, 0], [.8, 1.1, .5]), P(T(.31, .025, 6, 18), ALT, [1.72, .66, 1.72], [0, .4, .4]));
+    for (const [i, c] of [0xb8323a, 0x2f8a4a, 0xd98a1e].entries()) p.push(P(B(.42 - i * .04, .11, .3), c, [-2.2, .36 + i * .115, .95], [0, .3 - i * .35, 0]), P(B(.4 - i * .04, .07, .31), 0xfff4da, [-2.19, .36 + i * .115, .96], [0, .3 - i * .35, 0]));
+    if (lv >= 5) for (const x of [-1.15, 1.15]) p.push(P(C(.035, .05, .95, 6), 0x3a3a44, [x, .5, 2.0]), P(S(.12, 8, 6), 0xffd873, [x, 1.05, 2.0]), P(K(.14, .12, 6), 0x3a3a44, [x, 1.2, 2.0]));
+    if (lv >= 10) for (const k of [-1, 1]) p.push(P(C(.03, .03, 1.0, 5), KAP, [k * 1.5, 2.8, -.35]), P(B(.4, .26, .03), k < 0 ? 0xb8323a : ALT, [k * 1.5 + .21, 3.14, -.35]));
     return M(p);
   },
   revir(lv) {
@@ -571,9 +598,10 @@ export function oyunArsaMesh() {
   p.push(P(B(.12, 1.1, .12), 0x7a4e2a, [0, .55, 0]), P(B(1.1, .6, .1), 0xf2e2c2, [0, 1.05, .06]), P(S(.17, 12, 8), 0xff6fae, [-.25, 1.05, .13], [0, 0, 0], [1, 1, .4]), P(B(.36, .1, .06), 0xe0402f, [.25, 1.05, .13]), P(B(.1, .36, .06), 0xe0402f, [.25, 1.05, .13]));
   return M(p);
 }
+const TAMLV = new Set(['akademi', 'kervansaray']); // süsleri gerçek seviyeye göre artanlar
 export function buildingMesh(t, lv, castle = 1) {
   if (t === 'kedievi') return BUILD.kedievi(lv); if (t === 'depo') return BUILD.depo(lv, castle >= 4);
-  const m = BUILD[t](Math.max(1, Math.min(lv, 3))), r = lv < 8 ? 0 : lv < 15 ? 1 : lv < 28 ? 2 : 3; if (r && !ALAN.has(t)) m.add(rutbe(t, r)); return m;
+  const m = BUILD[t](Math.max(1, TAMLV.has(t) ? lv : Math.min(lv, 3))), r = lv < 8 ? 0 : lv < 15 ? 1 : lv < 28 ? 2 : 3; if (r && !ALAN.has(t)) m.add(rutbe(t, r)); return m;
 }
 // v143: bina yükseldikçe önüne rütbe süsü: 8+ mavi bayrak ve çiçek, 15+ mor bayrak ve fener, 28+ altın
 const ALAN = new Set(['tarla', 'balikci', 'liman', 'kule', 'bag', 'cay', 'meyve']);

@@ -36,7 +36,7 @@ export const EserEko = {
     const E = (this.eserler[id] ??= { lv: 0 }); if (E.lv >= ESER_MAX) return null;
     if (!E.need) { const V = 4500 * Math.max(8, this.w.castle) * SAAT[E.lv], U = this.eserUrun(), n = { konserve: Math.round(V * .5 / 100) * 100 };
       for (const k of U.ham.slice(0, 3)) n[k] = this.eserMiktar(k, V * .16); for (const k of U.islenmis.slice(0, 1)) n[k] = this.eserMiktar(k, V * .1);
-      for (const k of ['odun', 'tas']) n[k] = Math.max(10, Math.ceil(Math.min(V * .1 / RES[k].deger, this.capOf(k) * 8) / 10) * 10); // v169: eserler odun ve taş da ister
+      for (const k of ['odun', 'tas', 'demir']) n[k] = Math.max(10, Math.ceil(Math.min(V * (k === 'demir' ? .2 : .1) / RES[k].deger, this.capOf(k) * 8) / 10) * 10); // v169: eserler odun ve taş da ister
       E.need = n; E.ver = {}; E.degis = 0; }
     return E;
   },
@@ -60,7 +60,7 @@ export const EserEko = {
   },
   // her aşamada bir kez: istenen ürünü başkasıyla değiştir (verilen kısım yeni ürüne değeriyle sayılır)
   eserDegis(id, k) {
-    const E = this.eserIhtiyac(id); if (!E || ['konserve', 'odun', 'tas'].includes(k) || !(k in E.need)) return { ok: false }; if (E.degis) return { ok: false, why: 'Bu aşamada bir kez değiştirilebilir' };
+    const E = this.eserIhtiyac(id); if (!E || ['konserve', 'odun', 'tas', 'demir'].includes(k) || !(k in E.need)) return { ok: false }; if (E.degis) return { ok: false, why: 'Bu aşamada bir kez değiştirilebilir' };
     const U = this.eserUrun(Object.keys(E.need)), y = (RES[k].fiyat > 8 ? U.islenmis : U.ham)[0] || U.ham[0]; if (!y) return { ok: false, why: 'Değiştirecek ürün yok' };
     const or = (E.ver[k] || 0) / E.need[k], n = this.eserMiktar(y, E.need[k] * RES[k].fiyat), yeni = {}; for (const [q, v] of Object.entries(E.need)) yeni[q === k ? y : q] = q === k ? n : v;
     E.need = yeni; delete E.ver[k]; E.ver[y] = Math.floor(n * or); E.degis = 1; return { ok: true, y };
