@@ -71,7 +71,7 @@ export const Kingdom = {
   loadWorld(data) {
     const now = Date.now();
     for (const [, r] of this.bm) this.dropRec(r);
-    this.bm.clear();
+    this.bm.clear(); this.kiSil();
     for (const h of this.helpers) this.sil(h.root); this.helpers = [];
     this.eco = new Economy(data && data.v ? data : newWorld(now), now);
     this.eco.tick(now, true);
@@ -402,7 +402,8 @@ export const Kingdom = {
     }
     // kale binası tepe bayrağı
     if (this.keep) this.keep.rotation.y = Math.PI / 4 + Math.sin(this.time * .6) * .01;
-    if (eco.w.castleUp && Math.random() < dt * 3) this.dust(V(KEEP.x + rnd(-1.5, 1.5), rnd(.3, 2.5), KEEP.z + rnd(-1.5, 1.5)), 2, .5);
+    this.kaleInsaat(dt);
+    if (eco.w.castleUp && !eco.w.castleUp.bitti && Math.random() < dt * 1.5) this.dust(V(KEEP.x + rnd(-1.5, 1.5), rnd(.3, 2.5), KEEP.z + rnd(-1.5, 1.5)), 2, .5);
     this.updateHelpers(dt);
     this.updateBadges(true);
     this.updatePlace(dt);

@@ -35,7 +35,8 @@ const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'paz
 const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', demir: 'madenci', kmaden: 'madenci', tugla: 'madenci', cam: 'madenci', kuyumcu: 'madenci', cini: 'madenci', tarla: 'ciftci', bag: 'ciftci', cay: 'ciftci', meyve: 'ciftci', degirmen: 'ciftci', kumes: 'ciftci', arici: 'ciftci', balikci: 'balikci', ahir: 'sutcu', suthane: 'sutcu', kule: 'yumakci' };
 // kahramanın kısa adı: kendi kısa adı varsa o, yoksa son sözcük
 const kisaAd = (ad) => Object.values(HEROES).find((h) => h.ad === ad)?.kisa || ad.split(' ').pop();
-export const YENILIK = { id: 'v158', ad: 'v166', list: [
+export const YENILIK = { id: 'v158', ad: 'v167', list: [
+  ['🏰', 'Kale inşaatı canlandı', 'Kaleyi yükseltirken çevresine iskele kurulur. İşçi kediler çalışır, at arabası tuğla ve taş getirir.', ''],
   ['🔨', 'Binaların yerini değiştir', 'Binaya dokun, Taşı\'ya bas. Parmağınla sürükle ya da oklarla kare kare kaydır. Yeşil kareler uygun yerlerdir. Ücretsiz.', ''],
   ['👑', 'Kralı dokunarak yürüt', 'Krala dokun, sonra gideceği yere dokun: duvarı ve binaları dolanıp gider. Yürüme tuşu yalnız kral seçiliyken çıkar, haritada gezerken yanlışlıkla basılmaz.', ''],
   ['⚡', 'Kahraman güçleri canlandı', 'Savaşta düşmanlar buzla donuyor, gökten ok ve dev yumak yağıyor. Güç en kalabalık gruba kendisi gider, sonucu ekranda yazar.', 'yer:karakter'],

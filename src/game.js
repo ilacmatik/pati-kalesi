@@ -21,6 +21,7 @@ import { Kafile } from './kafile.js?v=166';
 import { Sahne } from './sahne.js?v=166';
 import { Avm } from './avm.js?v=166';
 import { Savas2 } from './savas2.js?v=166';
+import { KaleInsaat } from './kaleInsaat.js?v=166';
 import { Tasi } from './tasi.js?v=166';
 import { Kral } from './kral.js?v=166';
 import { BalonAnlat } from './balonAnlat.js?v=166';
@@ -560,7 +561,7 @@ export class Game {
   updateGates(dt) {
     const K = this.king;
     for (const g of this.world.gates) {
-      const near = !this.over && Math.hypot(K.pos.x - g.cx, K.pos.z - g.cz) < 2.1;
+      const near = !this.over && (Math.hypot(K.pos.x - g.cx, K.pos.z - g.cz) < 2.1 || (g.side === 's' && this.ki?.kapi));
       g.open = damp(g.open, near ? 1 : 0, 8, dt || .016);
       g.shake = Math.max(0, g.shake - (dt || 0));
       const sh = g.shake > 0 ? Math.sin(this.time * 70) * g.shake * .25 : 0;
@@ -991,4 +992,4 @@ export class Game {
 
 function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 
-Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Kafile, Sahne, Savas2, Kral, Tasi, BalonAnlat, YetGor, Efekt, Komutan, Zeka, GucOyun, OyunEvi, EserCiz, TurOyun);
+Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Kafile, Sahne, Savas2, Kral, Tasi, KaleInsaat, BalonAnlat, YetGor, Efekt, Komutan, Zeka, GucOyun, OyunEvi, EserCiz, TurOyun);
