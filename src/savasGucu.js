@@ -1,8 +1,8 @@
 // v146: Savaş gücü: bizim gücümüz ile gelen dalganın gücü aynı ölçekte hesaplanır.
 // Dalganın canı bu kıyasa göre ayarlanır; uyarı süresinde iki taraf yan yana gösterilir.
-import { UNITS, ENEMY, RES } from './data.js?v=166';
-import { TUR } from './saldiriTur.js?v=166';
-import { sim } from './simge.js?v=166';
+import { UNITS, ENEMY, RES } from './data.js?v=167';
+import { TUR } from './saldiriTur.js?v=167';
+import { sim } from './simge.js?v=167';
 
 const puan = (hp, dmg) => (hp * .25 + dmg * 3) / 10;
 const EN_COK = 28;       // army.js MAX_RIGS: figür başına düşen asker canı toplar, vuruşu karekökle artar
@@ -47,9 +47,9 @@ export const GucOyun = {
   gucBiz() { const id = this.komutanId?.(); return this.eco.bizGuc(this.gateHpMax(), id ? this.komutanGucu(id) : null); },
   // dalga listesi hazırken çağrılır: çarpanı ve karşılaştırmayı plana yazar
   gucEkle(P, n) {
-    const e = this.eco, B = this.gucBiz(); P.guclu = e.gucluMu(n) && !(P.tur && e.w.castle < 6); P.vur = e.dalgaVurus(P.guclu);
+    const e = this.eco, B = this.gucBiz(); P.guclu = e.gucluMu(n) && !(P.tur && e.w.castle < 6); P.vur = e.dalgaVurus(P.guclu); this.patronEkle(P);
      P.zor = e.dalgaZor(P.list, n, B.top, P.guclu);
-    P.biz = B; P.dus = Math.max(1, Math.round(e.dalgaGuc(P.list, n, P.zor, P.vur))); return P;
+    P.biz = B; P.dus = Math.max(1, Math.round(e.dalgaGuc(P.list, n, P.zor, P.vur))); return this.kusatHazir(P);
   },
   gucKart(P) {
     let el = document.getElementById('gk-kart'); if (!P) { el?.remove(); document.body.classList.remove('gk-tehlike'); return; }
@@ -59,7 +59,7 @@ export const GucOyun = {
     el.innerHTML = sim(`<button class="gk-x" data-gk="x" aria-label="Kapat">✕</button><b class="gk-bas">${P.guclu ? '⚠️ Güçlü akın geliyor!' : ad}</b>
       <div class="gk-sat biz"><span>Biz</span><div><i style="width:${(P.biz.top / mx * 100).toFixed(0)}%"></i></div><b>${s(P.biz.top)}</b></div>
       <div class="gk-sat dus"><span>Düşman</span><div><i style="width:${(P.dus / mx * 100).toFixed(0)}%"></i></div><b>${s(P.dus)}</b></div>
-      ${P.tur ? `<p class="gk-tur"><img src="${TUR[P.tur].img}" alt=""><span><b>${TUR[P.tur].ikon} ${TUR[P.tur].ad}</b>${TUR[P.tur].yazi}. ${UNITS[P.tip].ad} iyi gelir.</span></p>` : ''}<small>${P.guclu ? `${ad.replace('!', '')}. Kapı kırılırsa değerli malların çalınır, kazanırsan ödül büyük.` : o >= 1.6 ? 'Ordun üstün, yine de kapıda ol.' : o >= 1.17 ? 'Kapıda dur, birlikte tutarsınız.' : 'Hazırlan: iksir iç, kapını seç, kahramanlarını güçlendir.'}</small>
+      ${P.tur ? `<p class="gk-tur"><img src="${TUR[P.tur].img}" alt=""><span><b>${TUR[P.tur].ikon} ${TUR[P.tur].ad}</b>${TUR[P.tur].yazi}. ${UNITS[P.tip].ad} iyi gelir.</span></p>` : ''}<small>${P.kusat ? 'Patron kapıyı kırıp kaleyi yakabilir! Kralını kalenin yanında tut, birlikte devirin.' : P.guclu ? `${ad.replace('!', '')}. Kapı kırılırsa değerli malların çalınır, kazanırsan ödül büyük.` : o >= 1.6 ? 'Ordun üstün, yine de kapıda ol.' : o >= 1.17 ? 'Kapıda dur, birlikte tutarsınız.' : 'Hazırlan: iksir iç, kapını seç, kahramanlarını güçlendir.'}</small>
       <div class="gk-tus"><button data-gk="iksir">🧪 İksir</button><button data-gk="plan">🛡 Plan</button><button data-gk="karakter">🦸 Kahraman</button></div>`);
     el.onclick = (ev) => { const a = ev.target.closest('[data-gk]')?.dataset.gk; if (!a) return; if (a === 'x') return this.gucKart(null);
       if (a === 'iksir') { const b = this.eco.done('iksir')[0]; if (b) this.ui.panel?.('bina', b.id); else this.ui.toast('İksirhane yok', 'Kurunca kalkan iksiri içebilirsin', 'img/m3/iksir.webp'); } else this.ui.panel?.(a, ''); };

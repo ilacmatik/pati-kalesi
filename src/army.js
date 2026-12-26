@@ -1,8 +1,8 @@
 // Pati Kalesi — savaşçı kediler: saldırıda kapıdan çıkıp kendi kendilerine savaşırlar
 import * as THREE from 'three';
-import { merge, P, C, S, B as BX, K, T, vcMat, mesh, buildCat, ortak } from './models.js?v=166';
-import { UNITS, ENEMY } from './data.js?v=166';
-import { cubuk } from './grafik.js?v=166';
+import { merge, P, C, S, B as BX, K, T, vcMat, mesh, buildCat, ortak } from './models.js?v=167';
+import { UNITS, ENEMY } from './data.js?v=167';
+import { cubuk } from './grafik.js?v=167';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -132,7 +132,7 @@ export const Army = {
   },
   // fare askere yakınsa onunla dövüşür (kapıya gitmeden)
   mouseFight(m, dt) {
-    m.slowF = 1;
+    m.slowF = 1; if (m.koru && m.state === 'atk') return false; // kapıdaki patron askere bakmaz, kapıyı kırar
     if (!this.soldiers?.length) return false;
     let best = null, bd = 1e9;
     for (const s of this.soldiers) { if (s.dead || s.back) continue; const d = Math.hypot(s.pos.x - m.pos.x, s.pos.z - m.pos.z) - ((s.U || UNITS[s.k]).tank ? -.6 : 0); if (d < bd) { bd = d; best = s; } }

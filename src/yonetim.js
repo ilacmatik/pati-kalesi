@@ -1,8 +1,8 @@
 // v163: Yönetim Merkezi (Panels'e karışır). Yetki telefondaki işaretten değil, sunucudan doğrulanır: üye listesine yalnız yönetici yazabilir.
-import { cloudYonetici } from './cloud.js?v=166';
-import { loadBoard, yonetimGonder, kimim } from './online.js?v=166';
-import { sohbetAc } from './sohbet.js?v=166';
-import { RES, ITEMS, HEROES } from './data.js?v=166';
+import { cloudYonetici } from './cloud.js?v=167';
+import { loadBoard, yonetimGonder, kimim } from './online.js?v=167';
+import { sohbetAc } from './sohbet.js?v=167';
+import { RES, ITEMS, HEROES } from './data.js?v=167';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const dk = (m) => (m >= 60 ? `${Math.floor(m / 60)} sa${m % 60 ? ` ${m % 60} dk` : ''}` : `${m || 0} dk`);
@@ -66,7 +66,7 @@ export const YonetimSayfa = {
       <div class="yn-alt">${rk.length ? `<div class="yn-sepet">${rk.map((k) => `<button data-act="yn" data-arg="cikar:${k}" aria-label="${bilgi(k).ad} çıkar"><img src="${bilgi(k).img}" alt="">${kisa(G.r[k])}<i>✕</i></button>`).join('')}</div>` : ''}<button class="yn-btn genis" data-act="yn" data-arg="yolla" ${sec.length && !this._ynMes ? '' : 'disabled'}>${this._ynMes ? 'Gönderiliyor…' : sec.length ? `Gönder: ${sec.length > 2 ? `${sec.length} kişi` : sec.map((p) => esc(p.ad)).join(', ')}` : 'Önce kişi seç'}</button></div>`;
   },
   ynHazine() {
-    const e = this.eco, w = e.w, now = Date.now(), ins = w.bld.filter((b) => b.until > now).length + (w.castleUp?.until > now ? 1 : 0) + Object.values(e.projeler || {}).filter((P) => P?.until > now).length, egt = w.bld.reduce((n, b) => n + (b.tq?.length || 0), 0), yar = Object.values(e.wounded || {}).reduce((a, b) => a + b, 0);
+    const e = this.eco, w = e.w, now = Date.now(), ins = w.bld.filter((b) => b.until > now).length + (w.castleUp?.until > now ? 1 : 0) + Object.values(e.projeler || {}).filter((P) => P?.until > now).length + (w.kaleH?.on ? 1 : 0), egt = w.bld.reduce((n, b) => n + (b.tq?.length || 0), 0), yar = Object.values(e.wounded || {}).reduce((a, b) => a + b, 0);
     const hs = this._ynHs || 'mal', bas = `<div class="yn-kat ikili">${[['mal', '💰 Malzeme'], ['kah', '🦸 Kahraman'], ['bit', '🔨 Bitir']].map(([k, t]) => `<button class="${hs === k ? 'secili' : ''}" data-act="yn" data-arg="hs:${k}">${t}</button>`).join('')}</div>`;
     if (hs === 'mal') return bas + `<div class="yn-kart"><h4>Hazineden al <small>dokun, hemen eklenir</small></h4>${this.ynSecici('al', (k) => (RES[k] ? e.res[k] : k === 'parca' ? 0 : e.item(k)) || 0)}<button class="yn-btn genis" data-act="yn" data-arg="doldur">📦 Bütün depoyu doldur</button></div>`;
     if (hs === 'bit') return bas + `<div class="yn-kart"><h4>Hemen bitir</h4><div class="yn-tus"><button class="yn-btn mavi" data-act="yn" data-arg="bit:insa" ${ins ? '' : 'disabled'}>🔨 İnşaatlar (${ins})</button><button class="yn-btn mavi" data-act="yn" data-arg="bit:egitim" ${egt ? '' : 'disabled'}>⚔ Eğitim (${egt})</button><button class="yn-btn mavi" data-act="yn" data-arg="bit:arastirma" ${w.research?.until > now ? '' : 'disabled'}>📚 Araştırma</button><button class="yn-btn mavi" data-act="yn" data-arg="bit:yarali" ${yar ? '' : 'disabled'}>❤️ Yaralılar (${yar})</button></div></div>`;
@@ -106,7 +106,7 @@ export const YonetimSayfa = {
     else if (a === 'doldur') { for (const k of Object.keys(RES)) if (k !== 'konserve' && RES[k].img) { e.res[k] = Math.max(e.res[k] || 0, e.capOf(k) || 0); } this.ynAldi('Depo ağzına kadar dolu', 'img/r-odun.png'); }
     else if (a === 'kah') { e.addShard(v, 10); this.ynAldi(`+10 ${HEROES[v].ad} parçası`, HEROES[v].img); }
     else if (a === 'bit') {
-      if (v === 'insa') { for (const b of w.bld) if (b.until > now) b.until = now; if (w.castleUp?.until > now) w.castleUp.until = now; for (const P of Object.values(e.projeler || {})) if (P?.until > now) P.until = now; }
+      if (v === 'insa') { for (const b of w.bld) if (b.until > now) b.until = now; if (w.castleUp?.until > now) w.castleUp.until = now; if (w.kaleH?.on) w.kaleH.on.until = now; for (const P of Object.values(e.projeler || {})) if (P?.until > now) P.until = now; }
       else if (v === 'egitim') { for (const b of w.bld) for (const q of b.tq || []) q.until = now; } else if (v === 'arastirma') { if (w.research) w.research.until = now; }
       else if (v === 'yarali') { for (const k of Object.keys(e.wounded || {})) { e.army[k] = (e.army[k] || 0) + (e.wounded[k] || 0); e.wounded[k] = 0; } }
       this.ynAldi('Hepsi bitti', 'img/i-hizlan.png');

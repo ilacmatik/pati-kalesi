@@ -1,7 +1,7 @@
 // Pati Kalesi — v143: depo güvenliği (defter, emanet, ayrılan mal), kilit tutarlılığı, sipariş ihtiyacı,
 // çeşitli kahraman/aksesuar maliyetleri, nüfus dengesi, onaylı inşaat bitişi ve eski kayıt düzeltmesi. Economy'ye karışır.
-import { RES, B, GOODS, HEROES, MAX_CASTLE } from './data.js?v=166';
-import { castleStep, LV } from './levels.js?v=166';
+import { RES, B, GOODS, HEROES, MAX_CASTLE } from './data.js?v=167';
+import { castleStep, LV } from './levels.js?v=167';
 
 const GUN = 864e5, gunu = (t) => Math.floor((t + 3 * 3600e3) / GUN);
 const deg = (k) => RES[k]?.fiyat || RES[k]?.deger || 1;
@@ -85,7 +85,7 @@ export const Denge = {
   },
   onaylaKale() {
     const U = this.w.castleUp; if (!U?.bitti) return false;
-    this.w.castle = U.to; this.w.castleUp = null; this.evPts('insaat', 400); this.gainXp(60 * this.w.castle); this.emit('age', { castle: this.w.castle }); this.kilitKontrol(); return true;
+    this.w.castle = U.to; this.w.castleUp = null; delete this.w.kaleH; this.evPts('insaat', 400); this.gainXp(60 * this.w.castle); this.emit('age', { castle: this.w.castle }); this.kilitKontrol(); return true;
   },
   hepsiniOnayla(now) { let n = 0; for (const x of this.bitenler()) n += (x.tur === 'bina' ? this.onaylaBina(x.b, now) : x.tur === 'proje' ? this.onaylaProje(x.cat, now) : this.onaylaKale()) ? 1 : 0; return n; },
   dengeTick(now) { this.emanetTick(); if ((this._kkT || 0) < now) { this._kkT = now + 2000; this.kilitKontrol(); } if (this.otoOnay && this.bitenler().length) this.hepsiniOnayla(now); },

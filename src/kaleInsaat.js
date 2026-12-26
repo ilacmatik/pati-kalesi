@@ -1,11 +1,11 @@
 // v167: kale yükselirken inşaat sahnesi. Kalenin çevresi tahta iskeleyle sarılır, 5 işçi kedi çalışır (2 usta, 2 taşıyıcı, 1 arabacı).
 // At arabası sırayla tuğla ve taş getirir; taşıyıcılar depodan odun ve demir taşır. Hepsi yalnız görüntüdür, süreyi ve kaynağı etkilemez.
 import * as THREE from 'three';
-import * as M from './models.js?v=166';
-import { merge, P, S, C, B, mesh, vcMat } from './models.js?v=166';
-import { KEEP } from './data.js?v=166';
-import { buildCart, buildWorker } from './buildings3d.js?v=166';
-import { PATIKA } from './yerlesim.js?v=166';
+import * as M from './models.js?v=167';
+import { merge, P, S, C, B, mesh, vcMat } from './models.js?v=167';
+import { KEEP } from './data.js?v=167';
+import { buildCart, buildWorker } from './buildings3d.js?v=167';
+import { PATIKA } from './yerlesim.js?v=167';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), MAT = vcMat(), PI = Math.PI;
 const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), don = (a, b, k, dt) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * (1 - Math.exp(-k * dt));
 const HIZ = 3, ARA = 18, BEKLE = 5; // araba hızı, iki sefer arası, boşaltma süresi (sn)
@@ -61,7 +61,7 @@ export const KaleInsaat = {
   },
   kiNokta(L, U, s) { let i = 0; while (i < U.length - 2 && U[i + 1] < s) i++; const a = L[i], b = L[i + 1], k = Math.max(0, Math.min(1, (s - U[i]) / Math.max(.001, U[i + 1] - U[i]))), X = (p) => (p.isVector3 ? [p.x, p.z] : p), [ax, az] = X(a), [bx, bz] = X(b); return [ax + (bx - ax) * k, az + (bz - az) * k, Math.atan2(bx - ax, bz - az)]; },
   kaleInsaat(dt) {
-    const U = this.eco.w.castleUp; if (!U) { if (this.ki) { const q = this.ki; for (let i = 0; i < 6; i++) this.dust(V(KEEP.x + (Math.random() - .5) * 2 * q.w, .4 + Math.random() * 2, KEEP.z + (Math.random() - .5) * 2 * q.w), 4, .7); this.kiSil(); } return; }
+    const U = this.eco.w.castleUp || this.eco.w.kaleH?.on; if (!U) { if (this.ki) { const q = this.ki; for (let i = 0; i < 6; i++) this.dust(V(KEEP.x + (Math.random() - .5) * 2 * q.w, .4 + Math.random() * 2, KEEP.z + (Math.random() - .5) * 2 * q.w), 4, .7); this.kiSil(); } return; }
     if (!this.keep) return; if (!this.ki || this.ki.lv !== this.keepLv || this.ki.hafif !== this.hafif) this.kiKur();
     const q = this.ki, t = this.time, bitti = !!U.bitti || U.until <= Date.now(), savas = this.raid?.state === 'raid' || !!this.breach, yakin = this.nearCam(KEEP, 15) && !savas;
     q.kapi = false; if (q.imza !== this.yerImza() + this.world.level && !savas) this.kiYol();

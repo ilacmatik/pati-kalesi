@@ -1,31 +1,32 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, STAR_PER, TIERS, MAX_LV } from './data.js?v=166';
-import { yerXZ, bosYerler, tasiKontrol, yerDuzelt } from './yerlesim.js?v=166';
-import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=166';
-import { Extras } from './extras.js?v=166';
-import { Yenilik } from './yenilik.js?v=166';
-import { Ekonomi2 } from './ekonomi2.js?v=166';
-import { Carsi, katOfRes } from './carsi.js?v=166';
-import { Sezon } from './sezon.js?v=166';
-import { Binalar2 } from './binalar2.js?v=166';
-import { SefEko } from './sef.js?v=166';
-import { GucEco, calinacak, degerli } from './savasGucu.js?v=166';
-import { Birlik } from './birlik.js?v=166';
-import { DiyarEko } from './diyar.js?v=166';
-import { NisanEko, CIFTE, UCLU } from './nisan.js?v=166';
-import { TurEko } from './saldiriTur.js?v=166';
-import { HaftaEko } from './haftaGun.js?v=166';
-import { EserEko } from './eserler.js?v=166';
-import { EfsaneEko } from './efsane.js?v=166';
-import { Islev } from './islev.js?v=166';
-import { Arastirma, ON_LV } from './arastirma.js?v=166';
-import { Denge, kaleIhtiyac } from './denge.js?v=166';
-import { EkipEko } from './ekip.js?v=166';
-import { KesifEko } from './kesif.js?v=166';
-import { YolEko } from './yol.js?v=166';
-import { FetihEko } from './fetih.js?v=166';
-import { HedefEko } from './aileHedef.js?v=166';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, STAR_PER, TIERS, MAX_LV } from './data.js?v=167';
+import { KaleHasarEko } from './kaleHasar.js?v=167';
+import { yerXZ, bosYerler, tasiKontrol, yerDuzelt } from './yerlesim.js?v=167';
+import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=167';
+import { Extras } from './extras.js?v=167';
+import { Yenilik } from './yenilik.js?v=167';
+import { Ekonomi2 } from './ekonomi2.js?v=167';
+import { Carsi, katOfRes } from './carsi.js?v=167';
+import { Sezon } from './sezon.js?v=167';
+import { Binalar2 } from './binalar2.js?v=167';
+import { SefEko } from './sef.js?v=167';
+import { GucEco, calinacak, degerli } from './savasGucu.js?v=167';
+import { Birlik } from './birlik.js?v=167';
+import { DiyarEko } from './diyar.js?v=167';
+import { NisanEko, CIFTE, UCLU } from './nisan.js?v=167';
+import { TurEko } from './saldiriTur.js?v=167';
+import { HaftaEko } from './haftaGun.js?v=167';
+import { EserEko } from './eserler.js?v=167';
+import { EfsaneEko } from './efsane.js?v=167';
+import { Islev } from './islev.js?v=167';
+import { Arastirma, ON_LV } from './arastirma.js?v=167';
+import { Denge, kaleIhtiyac } from './denge.js?v=167';
+import { EkipEko } from './ekip.js?v=167';
+import { KesifEko } from './kesif.js?v=167';
+import { YolEko } from './yol.js?v=167';
+import { FetihEko } from './fetih.js?v=167';
+import { HedefEko } from './aileHedef.js?v=167';
 
 const STAR_NEED_1 = 10;
 // v143: kahraman ve aksesuarlar hep peynir istemesin: her seviyede sıradaki ürün
@@ -509,7 +510,7 @@ export class Economy {
     let from = this.w.last || now;
     if (now - from > OFFLINE_MAX) from = now - OFFLINE_MAX;
     if (now <= from) { this.w.last = Math.max(this.w.last, now); return; }
-    const before = offline ? JSON.stringify(this.res) : null;
+    this.onarTick(now); const before = offline ? JSON.stringify(this.res) : null;
     const bagBefore = offline ? this.w.bld.map((b) => this.stock(b)) : null;
     const h = this.w.hamal, n0 = h?.n || 0;
     if (h && !h.bitti && h.until > from && now - from > 60e3) {
@@ -972,3 +973,4 @@ Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Kesi
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(YolEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(FetihEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(HedefEko));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(KaleHasarEko));

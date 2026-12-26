@@ -1,9 +1,9 @@
 // Pati Kalesi — v143 savaş düzeni (Game'e karışır): komutan (kahraman) ve arkasındaki birlik, dokunarak hedef seçme,
 // kaçan hırsızı kovalama, düşmanların farklı yerlerden gelmesi, uçanların kale çevresinde tur atması.
-import { sim } from './simge.js?v=166';
+import { sim } from './simge.js?v=167';
 import * as THREE from 'three';
-import * as M from './models.js?v=166';
-import { HEROES, UNITS, ENEMY } from './data.js?v=166';
+import * as M from './models.js?v=167';
+import { HEROES, UNITS, ENEMY } from './data.js?v=167';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -104,8 +104,9 @@ export const Komutan = {
   },
   // kaçan içerideyse askerler onu kaçacağı duvarın dışında karşılar
   kesmeNoktasi(m) {
+    if (m.kaleci) return m.pos;
     if (!this.insideWalls(m.pos)) return V(m.pos.x + (m.thief === 'out' ? Math.sin(m.yaw) * .8 : 0), 0, m.pos.z + (m.thief === 'out' ? Math.cos(m.yaw) * .8 : 0));
-    if (!m.raider && this.breach) return V(this.breach.cx + this.breach.nx * 2.4, 0, this.breach.cz + this.breach.nz * 2.4);
+    if (!m.raider && !m.kaleci && this.breach) return V(this.breach.cx + this.breach.nx * 2.4, 0, this.breach.cz + this.breach.nz * 2.4);
     const F = this.world.F, cx = (F.x0 + F.x1) / 2, cz = (F.z0 + F.z1) / 2, H = m.home || V(cx, 0, F.z0 - 8), dx = H.x - cx, dz = H.z - cz, k = 1 / Math.max(Math.abs(dx) / ((F.x1 - F.x0) / 2 + 2), Math.abs(dz) / ((F.z1 - F.z0) / 2 + 2), .01);
     return V(cx + dx * k, 0, cz + dz * k);
   },

@@ -1,31 +1,32 @@
 // Pati Kalesi — oyun döngüsü
-import { Efekt } from './efekt.js?v=166';
+import { Efekt } from './efekt.js?v=167';
 import * as THREE from 'three';
-import { PARLAK, ORTA, APPLE, SonIslem, ortam, suZaman, suKarart, cubuk, yaz } from './grafik.js?v=166';
-import * as M from './models.js?v=166';
-import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=166';
-import { Particles, Slashes, Rings, Floaters } from './fx.js?v=166';
-import { ENEMY, RAID, REGIONS } from './data.js?v=166';
-import { Kingdom } from './kingdom.js?v=166';
-import { Gather } from './gather.js?v=166';
-import { Komutan } from './komutan.js?v=166';
-import { Zeka } from './zeka.js?v=166';
-import { GucOyun } from './savasGucu.js?v=166';
-import { TurOyun } from './saldiriTur.js?v=166';
-import { EserCiz } from './eserCiz.js?v=166';
-import { OyunEvi } from './oyunEvi.js?v=166';
-import { Army } from './army.js?v=166';
-import { Visitors } from './visitors.js?v=166';
-import { Patrol } from './patrol.js?v=166';
-import { Kafile } from './kafile.js?v=166';
-import { Sahne } from './sahne.js?v=166';
-import { Avm } from './avm.js?v=166';
-import { Savas2 } from './savas2.js?v=166';
-import { KaleInsaat } from './kaleInsaat.js?v=166';
-import { Tasi } from './tasi.js?v=166';
-import { Kral } from './kral.js?v=166';
-import { BalonAnlat } from './balonAnlat.js?v=166';
-import { YetGor } from './yetGor.js?v=166';
+import { PARLAK, ORTA, APPLE, SonIslem, ortam, suZaman, suKarart, cubuk, yaz } from './grafik.js?v=167';
+import * as M from './models.js?v=167';
+import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=167';
+import { Particles, Slashes, Rings, Floaters } from './fx.js?v=167';
+import { ENEMY, RAID, REGIONS } from './data.js?v=167';
+import { Kingdom } from './kingdom.js?v=167';
+import { Gather } from './gather.js?v=167';
+import { Komutan } from './komutan.js?v=167';
+import { Zeka } from './zeka.js?v=167';
+import { GucOyun } from './savasGucu.js?v=167';
+import { TurOyun } from './saldiriTur.js?v=167';
+import { EserCiz } from './eserCiz.js?v=167';
+import { OyunEvi } from './oyunEvi.js?v=167';
+import { Army } from './army.js?v=167';
+import { Visitors } from './visitors.js?v=167';
+import { Patrol } from './patrol.js?v=167';
+import { Kafile } from './kafile.js?v=167';
+import { Sahne } from './sahne.js?v=167';
+import { Avm } from './avm.js?v=167';
+import { Savas2 } from './savas2.js?v=167';
+import { KaleYangin } from './kaleYangin.js?v=167';
+import { KaleInsaat } from './kaleInsaat.js?v=167';
+import { Tasi } from './tasi.js?v=167';
+import { Kral } from './kral.js?v=167';
+import { BalonAnlat } from './balonAnlat.js?v=167';
+import { YetGor } from './yetGor.js?v=167';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -398,7 +399,7 @@ export class Game {
     { const q = this.cikisYeri(m, p0); rig.root.position.set(q.x, 0, q.z); }
     this.mice.push(m); this.kusatmaGiydir?.(m);
     if (st.fly || st.dig) this.makeRaider(m);
-    this.tavirVer(m);
+    this.tavirVer(m); this.kusatDogdu(m);
     if (st.fly && !this._ucanKomut && this.soldiers?.length && !this.bossM) { this._ucanKomut = true; this.ui.komut?.(true, 'Uçanlar'); }
     if (m.boss) { $('boss').classList.remove('hidden'); $('boss').firstElementChild.textContent = st.ad; this.bossM = m; if (this.soldiers?.length) this.ui.komut?.(true, st.ad); }
     this.ui.newEnemy?.(kind);
@@ -432,7 +433,7 @@ export class Game {
       if (m.state === 'atk' && !atGate) m.state = 'walk';
       const nearGate = TP && m.pi >= pts.length - 3 && dn < 4 && Math.abs(dtg) < GATE_HALF + 2.5;
       if (nearGate && TP.dps) { m.trapAcc = (m.trapAcc || 0) + TP.dps * dt; if (m.trapAcc >= 3) { const d0 = Math.floor(m.trapAcc); m.trapAcc -= d0; if (this.hurt(m, d0, V(g.cx, 0, g.cz), false, .05)) continue; } }
-      if (m.state === 'walk' && !this.over) { const sp0 = st.speed * (this._dh || 1) * (nearGate ? 1 - TP.slow : 1) * (m.slowF || 1) * (m.drum || 1) * (m.zh || 1); vx = dx / d * sp0; vz = dz / d * sp0; if (d < .15) vx = vz = 0; }
+      if (m.state === 'walk' && !this.over) { const sp0 = st.speed * (this._dh || 1) * (nearGate ? 1 - TP.slow : 1) * (m.slowF || 1) * (m.drum || 1) * (m.zh || 1) * (m.koru ? this.patronHiz(m, dt) : 1); vx = dx / d * sp0; vz = dz / d * sp0; if (d < .15) vx = vz = 0; }
       for (const o of this.mice) {
         if (o === m || o.dead) continue;
         const ox = m.pos.x - o.pos.x, oz = m.pos.z - o.pos.z, od = Math.hypot(ox, oz), mm = m.r + o.r + .08;
@@ -516,13 +517,14 @@ export class Game {
     if (m.st.dodge && kbScale < 1 && Math.random() < m.st.dodge) { if (!(m._iskaT > this.time)) { m._iskaT = this.time + 1.5; this.floaters.spawn('ıska', V(m.pos.x, 1.1 * Math.max(1, m.s0 * .9), m.pos.z), 'iska', { life: .6, rise: 30 }); } return false; } // tilki savuşturur
     if (m.st.armor && kbScale < 1) dmg = Math.max(1, Math.round(dmg * m.st.armor));
     if (m.st.rArmor && kbScale < 1) dmg = Math.max(1, Math.round(dmg * m.st.rArmor));
+    if (this.raid?.kusat) dmg = this.kusatVurus(m, dmg);
     m.hp -= dmg;
     // v161: iri düşman (kaplumbağa, ayı, patron) beyaz parlamaz: herkes ona vurunca bembeyaz kalıyordu; vuruşu sayı, kıvılcım ve can çubuğu gösterir. Küçükler arada bir hafifçe parlar
     const iri = m.boss || m.s0 > 1.15;
     if (!iri && !(this.time < m._isT)) { m._isT = this.time + .5; m.flash = .09; }
     if (!(this.time < m._ezT)) { m._ezT = this.time + (iri ? .7 : .25); m.squash = iri ? .08 : .18; }
     const dx = m.pos.x - from.x, dz = m.pos.z - from.z, d = Math.hypot(dx, dz) || 1;
-    const kb = (crit ? 6.5 : 4.6) * kbScale * m.st.kb * (m.boss ? .12 : 1); m.vel.x += dx / d * kb; m.vel.z += dz / d * kb;
+    const kb = (crit ? 6.5 : 4.6) * kbScale * m.st.kb * (m.koru ? 0 : m.boss ? .12 : 1); m.vel.x += dx / d * kb; m.vel.z += dz / d * kb;
     const hp = V(m.pos.x - dx / d * .2, .65 * m.s0, m.pos.z - dz / d * .2);
     if (benim || this.time - (this._kvT || 0) > (iri ? .16 : .07)) { this._kvT = this.time; this.sparks.emit(hp, { count: benim ? (crit ? 14 : 8) : 3, color: crit ? 0xffe27a : iri ? 0xffc46a : 0xffffff, speed: crit ? 7 : 5, life: .25, size: .16, gravity: 3, drag: 5, up: .3, dir: { x: dx / d * 1.2, z: dz / d * 1.2, y: 0 } }); }
     m.hpT = this.time; if (benim) this.floaters.hasar(dmg, V(m.pos.x, 1.15 * Math.max(1, m.s0 * .9), m.pos.z), crit, this.time);
@@ -553,6 +555,7 @@ export class Game {
   // ======================================================== kapılar ve kale canı
   gateHit(dmg, m, g) {
     if (this.over || this.breach) return;
+    if (m.koru) dmg = Math.max(dmg, this.hpMax * .12); // patron kapıyı birkaç vuruşta kırar
     this.hp -= dmg; g.shake = .2; g.hitT = this.time; this.sfx.play('gate', .1);
     const col = [0xd2a56e, 0x8a5a35, 0xa9a59c][Math.min(2, this.world.level)];
     this.parts.emit(V(g.cx + g.nx * .3 + (m.pos.x - g.cx) * .3, .6, g.cz + g.nz * .3 + (m.pos.z - g.cz) * .3), { count: 3, color: col, speed: 3, life: .5, size: .14, gravity: 9, up: .9 });
@@ -992,4 +995,4 @@ export class Game {
 
 function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 
-Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Kafile, Sahne, Savas2, Kral, Tasi, KaleInsaat, BalonAnlat, YetGor, Efekt, Komutan, Zeka, GucOyun, OyunEvi, EserCiz, TurOyun);
+Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Kafile, Sahne, Savas2, Kral, Tasi, KaleInsaat, KaleYangin, BalonAnlat, YetGor, Efekt, Komutan, Zeka, GucOyun, OyunEvi, EserCiz, TurOyun);

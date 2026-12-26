@@ -1,24 +1,24 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
-import { solDizi, balonDizi } from './dizi.js?v=166';
-import { sim } from './simge.js?v=166';
+import { solDizi, balonDizi } from './dizi.js?v=167';
+import { sim } from './simge.js?v=167';
 import * as THREE from 'three';
-import * as M from './models.js?v=166';
-import { TUR } from './saldiriTur.js?v=166';
-import { vidHazirla } from './vidKart.js?v=166';
-import { planVid, ucanIcerik, ucanSahne } from './uyari.js?v=166';
-import { ESER } from './eserler.js?v=166';
-import { yerXZ } from './yerlesim.js?v=166';
-import { B, SLOTS, KEEP, OYUN_YERI, ESER_YERI, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=166';
-import { LV, castleName, castleImg, era } from './levels.js?v=166';
-import { ERAS } from './data.js?v=166';
-import { BOLGE } from './fetih.js?v=166';
-import { Economy, newWorld, fmtTime } from './economy.js?v=166';
-import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, depoKutu, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=166';
-import { PAL, LEVELS, GATE_HALF } from './world.js?v=166';
-import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=166';
-import { SavasAlani } from './savasAlani.js?v=166';
-import { savasSahne } from './savasSahne.js?v=166';
+import * as M from './models.js?v=167';
+import { TUR } from './saldiriTur.js?v=167';
+import { vidHazirla } from './vidKart.js?v=167';
+import { planVid, ucanIcerik, ucanSahne } from './uyari.js?v=167';
+import { ESER } from './eserler.js?v=167';
+import { yerXZ } from './yerlesim.js?v=167';
+import { B, SLOTS, KEEP, OYUN_YERI, ESER_YERI, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=167';
+import { LV, castleName, castleImg, era } from './levels.js?v=167';
+import { ERAS } from './data.js?v=167';
+import { BOLGE } from './fetih.js?v=167';
+import { Economy, newWorld, fmtTime } from './economy.js?v=167';
+import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, depoKutu, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=167';
+import { PAL, LEVELS, GATE_HALF } from './world.js?v=167';
+import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=167';
+import { SavasAlani } from './savasAlani.js?v=167';
+import { savasSahne } from './savasSahne.js?v=167';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -71,7 +71,7 @@ export const Kingdom = {
   loadWorld(data) {
     const now = Date.now();
     for (const [, r] of this.bm) this.dropRec(r);
-    this.bm.clear(); this.kiSil();
+    this.bm.clear(); this.kiSil(); this.yanginSil();
     for (const h of this.helpers) this.sil(h.root); this.helpers = [];
     this.eco = new Economy(data && data.v ? data : newWorld(now), now);
     this.eco.tick(now, true);
@@ -150,7 +150,7 @@ export const Kingdom = {
     }
   },
   refreshGate() { const m = this.gateHpMax(), k = this.hp / Math.max(1, this.hpMax || m); this.hpMax = m; this.hp = Math.round(k * m); },
-  gateHpMax() { const L = this.eco.w.castle, base = LEVELS[Math.min(L, 3) - 1].hp; return Math.round(base * (1 + .18 * Math.max(0, L - 3)) * (1 + this.eco.tech('kapi') + this.eco.hero('pasa') * .5 + (this.eco.surBonus?.() || 0) + this.eco.bekciKapi())); },
+  gateHpMax() { const L = this.eco.w.castle, base = LEVELS[Math.min(L, 3) - 1].hp; return Math.round(base * (1 + .18 * Math.max(0, L - 3)) * (1 + this.eco.tech('kapi') + this.eco.hero('pasa') * .5 + (this.eco.surBonus?.() || 0) + this.eco.bekciKapi()) * (1 - this.eco.kapiHasar())); },
   grow(obj, delay = 0, dur = .55) { (this.growers ??= []).push({ obj, t: -delay, dur }); },
   updateGrowers(dt) {
     if (!this.growers) return;
@@ -402,8 +402,8 @@ export const Kingdom = {
     }
     // kale binası tepe bayrağı
     if (this.keep) this.keep.rotation.y = Math.PI / 4 + Math.sin(this.time * .6) * .01;
-    this.kaleInsaat(dt);
-    if (eco.w.castleUp && !eco.w.castleUp.bitti && Math.random() < dt * 1.5) this.dust(V(KEEP.x + rnd(-1.5, 1.5), rnd(.3, 2.5), KEEP.z + rnd(-1.5, 1.5)), 2, .5);
+    this.kaleInsaat(dt); this.kaleYanginTick(dt);
+    if ((eco.w.castleUp && !eco.w.castleUp.bitti || eco.w.kaleH?.on) && Math.random() < dt * 1.5) this.dust(V(KEEP.x + rnd(-1.5, 1.5), rnd(.3, 2.5), KEEP.z + rnd(-1.5, 1.5)), 2, .5);
     this.updateHelpers(dt);
     this.updateBadges(true);
     this.updatePlace(dt);
@@ -522,6 +522,7 @@ export const Kingdom = {
       else if (e.type === 'fetihAkin') { this.sfx.play('wave'); this.ui.toast(`⚠️ ${BOLGE[e.i].ad} saldırıya uğrayacak`, '2 saat sonra. Muhafız eklemek için dokun', 'img/i-harita.png', () => this.ui.panel('fetih', '')); }
       else if (e.type === 'fetih') this.fetihHaber(e);
       else if (e.type === 'ustalik') { this.ui.toast(`⭐ ${RES[e.k]?.ad} ustalığı: ${['Acemi', 'Çırak', 'Kalfa', 'Usta', 'Üstat', 'Efsane'][e.s]}!`, `${RES[e.k]?.ad} artık %${e.s * 5} hızlı ve daha kaliteli çıkıyor`, RES[e.k]?.img, () => this.ui.panel?.('ustalik')); this.eco.gunlukYaz('⭐', `${RES[e.k]?.ad} ustalığında ${['Acemi', 'Çırak', 'Kalfa', 'Usta', 'Üstat', 'Efsane'][e.s]} oldun`); }
+      else if (e.type === 'kaleOnarildi') { this.refreshGate(); this.sfx.play('levelup'); this.ui.toast('🏰 Kale onarıldı', 'Kapı yine tam gücünde', 'img/kale-saray.jpg'); this.ui.save?.(); }
       else if (e.type === 'kervan') { this.kervanGeldi(e); this.eco.gunlukYaz('🐫', e.haydut ? `Kervan haydutlara yakalandı, ${kisa(e.kaz)} konserveyle döndü` : `Kervan ${kisa(e.kaz)} konserveyle döndü`); }
       else if (e.type === 'unvan') { this.eco.gunlukYaz('📜', `Yeni unvan: ${e.ad}`); this.sfx.play('levelup'); this.ui.modal({ title: `📜 Yeni unvan: ${e.ad}!`, vid: 'unvan', tek: true, text: `Halkın sana artık "${e.ad}" diyor. Üretim ve ordu gücün kalıcı olarak %${e.i} arttı. Hediye: ${Object.entries(e.got).filter(([, v]) => v).map(([k, v]) => `${v} ${(ITEMS[k] || RES[k])?.ad?.toLowerCase() || k}`).join(', ')}.`, btn: 'Yaşasın!' }); }
       else if (e.type === 'yavru') this.ui.toast(`🐱 Yavru doğdu: ${e.ad}!`, 'Kedi evinin önünde oynuyor · 12 saatte büyür', 'img/i-yavru.png', () => this.ui.panel?.('koy'));
@@ -552,7 +553,7 @@ export const Kingdom = {
   // hizli: içerik saniyede 5 kez yenilenir, aradaki karelerde baloncuklar yalnızca kamerayı izler
   updateBadges(hizli) {
     const eco = this.eco, now = Date.now();
-    this.regionBadges ??= {}; this.oyunEviBalon(); this.eserBalon(); this.savasGirCiz(); this.kervanDugme();
+    this.regionBadges ??= {}; this.oyunEviBalon(); this.eserBalon(); this.kaleBalon(); this.savasGirCiz(); this.kervanDugme();
     for (const [id, R] of Object.entries(REGIONS)) {
       let el = this.regionBadges[id];
       if (eco.regionOpen(id)) { if (el) { el.remove(); delete this.regionBadges[id]; } continue; }
@@ -802,7 +803,7 @@ export const Kingdom = {
     const R = this.raid, plan = this.eco.raidPlan(), n = plan.n;
     R.state = 'raid'; R.n = n; R.stolen = 0; R.killed = 0; if (!bonus || !R.bil) R.bil = { kayip: {}, yarali: {}, kacti: 0, calinan: {}, kurtarilan: {}, kral: 0, kirik: false }; R.bossWarned = false; R.bonus = !!bonus; R.hp0 = this.hp;
     for (const s of plan.sides) this.activateSide(s, true);
-    const P = bonus || this._plan || this.buildRaid(plan); this._plan = null; this.gucKart(null); R.tur = P.tur || null; if (!bonus) { R.zor = P.zor; R.guclu = !!P.guclu; R.vur = P.vur || 1; } // ek dalga aynı çarpanla gelir
+    const P = bonus || this._plan || this.buildRaid(plan); this._plan = null; this.gucKart(null); R.tur = P.tur || null; if (!bonus) { R.zor = P.zor; R.guclu = !!P.guclu; R.vur = P.vur || 1; R.oran = P.oran || 0; R.kusat = !!P.kusat; R.patron = null; R.yandi = R.yakti = R.icT = R.kaleciN = R.cekildi = 0; } // ek dalga aynı çarpanla gelir
     const list = P.list, c0 = this.eco.w.castle;
     R.gece = !bonus && this.geceMi(n, P); this.eco.w.raid.gece = R.gece;
     if (R.gece) for (let i = 0; i < Math.min(8, 2 + c0); i++) list.push({ kind: c0 >= 6 ? 'yarasa' : 'kuzgun', side: plan.sides[i % plan.sides.length] });
@@ -835,13 +836,14 @@ export const Kingdom = {
   },
   bilanco(R, reward, extra) {
     const Bl = R.bil, top = (o) => Object.values(o).reduce((a, b) => a + b, 0), kayip = top(Bl.kayip), yarali = top(Bl.yarali), cal = top(Bl.calinan), kur = top(Bl.kurtarilan);
-    if (!kayip && !yarali && !cal && !Bl.kirik && !Bl.kral) return;
+    if (!kayip && !yarali && !cal && !Bl.kirik && !Bl.kral && !Bl.yangin) return;
     const cip = (o, sinif) => Object.entries(o).filter(([, n]) => n > 0).map(([k, n]) => `<span class="bl-cip ${sinif}"><img src="${(UNITS[k] || RES[k])?.img}" alt="">${n}</span>`).join('');
     const satir = (ikon, ad, deger, ic = '') => `<div class="bl-satir"><span>${ikon}</span><b>${ad}</b><em>${deger}</em>${ic ? `<div class="bl-cipler">${ic}</div>` : ''}</div>`;
     const el = document.getElementById('bilanco'); if (!el) return; if (el.parentElement !== document.body) document.body.appendChild(el); // HUD'un içinde kalınca açık paneller üstüne biniyordu
-    el.innerHTML = sim(`<div class="bl-kart"><div class="bl-bas ${Bl.kirik ? 'kotu' : 'iyi'}">${Bl.kirik ? '😿 Yenildik, kapı kırıldı' : '🛡 Saldırı püskürtüldü'}<small>${R.n + 1}. saldırı · ${R.killed} düşman yenildi</small></div>
+    el.innerHTML = sim(`<div class="bl-kart"><div class="bl-bas ${Bl.kirik ? 'kotu' : 'iyi'}">${Bl.kirik ? '😿 Yenildik, kapı kırıldı' : Bl.yangin ? '🔥 Kale yandı ama patronu yendik!' : '🛡 Saldırı püskürtüldü'}<small>${R.n + 1}. saldırı · ${R.killed} düşman yenildi</small></div>
       ${reward ? satir('🪙', 'Kazanç', `+${reward}${extra?.konserve ? ' +' + extra.konserve : ''} konserve`) : ''}
       ${Bl.kirik && cal ? '<p class="bl-geri">Sıradaki saldırıyı püskürt, çalınanların yarısını geri al!</p>' : ''}
+      ${Bl.yangin ? satir('🔥', 'Kale hasarı', `%${Bl.yangin}`) : ''}
       ${kayip ? satir('💀', 'Kayıp asker', kayip, cip(Bl.kayip, 'kotu')) : ''}
       ${yarali ? satir('🩹', 'Yaralı (Revir\'de)', yarali, cip(Bl.yarali, '')) : ''}
       ${Bl.kacti ? satir('🏃', 'Revir dolu, kaçıp kurtulan', Bl.kacti) : ''}
@@ -850,10 +852,11 @@ export const Kingdom = {
       ${Bl.kral ? satir('😵', 'Kral bayıldı', `${Bl.kral} kez`) : ''}
       <small class="bl-not">${kayip ? 'Kayıpları azaltmak için: Revir\'i yükselt, doğru askerleri eğit, kahraman yeteneklerini kullan.' : yarali ? 'Yaralılar Revir\'de iyileşip orduya döner.' : cal ? 'Hırsızları kaçmadan yakalarsan ürünler geri gelir.' : ''}</small>
       ${Bl.kirik || cal > 0 || kayip > 3 ? this.yenilgiRehberi(Bl, cal) : ''}
-      <div class="bl-tus">${kayip ? '<button class="btn ikincil" data-bl="egit">⚔ Kayıpları yeniden eğit</button>' : ''}<button class="btn" data-bl="tamam">Tamam</button></div></div>`);
+      <div class="bl-tus">${kayip ? '<button class="btn ikincil" data-bl="egit">⚔ Kayıpları yeniden eğit</button>' : ''}${Bl.yangin ? '<button class="btn" data-bl="onar">🔨 Kaleyi onar</button>' : ''}<button class="btn ${Bl.yangin ? 'ikincil' : ''}" data-bl="tamam">Tamam</button></div></div>`);
     el.classList.remove('hidden'); clearTimeout(this._blT);
     el.querySelectorAll('[data-git]').forEach((b) => { b.onclick = () => { el.classList.add('hidden'); const [k, a] = b.dataset.git.split(':'); this.ui.panel?.(k, k === 'bina' ? +a : a); }; });
     const kapat = () => el.classList.add('hidden'); el.querySelector('[data-bl=tamam]').onclick = kapat; this._blT = setTimeout(kapat, 30000);
+    const on = el.querySelector('[data-bl=onar]'); if (on) on.onclick = () => { kapat(); this.ui.panel?.('kale'); };
     const eg = el.querySelector('[data-bl=egit]'); if (eg) eg.onclick = () => { const now = Date.now(); let n = 0, eksik = 0; for (const [k, c] of Object.entries(Bl.kayip)) { const t = this.eco.unitHome(k), b = this.eco.done(t)[0]; if (!b) { eksik += c; continue; } const r = this.eco.train(b, k, c, now); if (r.ok) n += c; else eksik += c; } this.ui.toast(n ? `⚔ ${n} asker eğitime girdi` : 'Eğitilemedi', eksik ? `${eksik} asker için kaynak ya da yer yetmedi` : 'Kışlalarda sıraya girdiler', 'img/i-ordu.png'); kapat(); this.hud(true); };
   },
   endRaid() {
@@ -869,27 +872,27 @@ export const Kingdom = {
         this.startRaid({ list, gang: g, tip: g.tip }); return;
       }
     }
-    R.state = 'calm'; R.warned = false; this.recallSoldiers(false); this._ucanKomut = false;
-    if (!R.bonusWon || R.bonus) this.eco.zorAfter(hpR, !!this.breach, R.bonus);
+    const kirik = this.kaleYenildiMi(), kusat = R.kusat && !!this.breach; R.state = 'calm'; R.warned = false; this.hpMax = this.gateHpMax(); this.recallSoldiers(false); this._ucanKomut = false;
+    if (!R.bonusWon || R.bonus) this.eco.zorAfter(kusat && !kirik ? .5 : hpR, kirik, R.bonus);
     const extra = R.bonus ? this.eco.bonusLoot() : null; R.bonusWon = false;
-    if (R.guclu && !this.breach) { const c1 = this.eco.w.castle, od = { konserve: 60 * c1, parca: 3, anahtar: 1 }; this.eco.give(od); setTimeout(() => this.ui.toast('🏆 Güçlü akını durdurdun!', `Ödül: ${od.konserve} konserve, 3 parça, 1 anahtar`, 'img/i-buyuk-sandik.png'), 2200); }
-    if (this.breach) this.eco.w.raid.seri = 0;
+    if (R.guclu && !kirik) { const c1 = this.eco.w.castle, od = { konserve: 60 * c1, parca: 3, anahtar: 1 }; this.eco.give(od); setTimeout(() => this.ui.toast('🏆 Güçlü akını durdurdun!', `Ödül: ${od.konserve} konserve, 3 parça, 1 anahtar`, 'img/i-buyuk-sandik.png'), 2200); }
+    if (kirik) this.eco.w.raid.seri = 0;
     const gece0 = this.eco.w.raid.gece, n0 = this.eco.w.raid.n;
-    const kirik = !!this.breach, geri = kirik ? null : this.eco.ganimetAl(); if (kirik) this.eco.ganimetYaz(R.bil?.calinan || {});
+    const geri = kirik ? null : this.eco.ganimetAl(); if (kirik) this.eco.ganimetYaz(R.bil?.calinan || {});
     const reward = this.eco.raidDone(now, !kirik || this.eco.w.castle < 6);
     if (geri) setTimeout(() => this.ui.toast('💪 Malını geri aldın!', Object.entries(geri).slice(0, 4).map(([k, n]) => `${n} ${RES[k].ad.toLowerCase()}`).join(', '), RES[Object.keys(geri)[0]].img), 4200);
-    this.eco.gunlukYaz(this.breach ? '🔥' : gece0 ? '🌙' : '🛡', this.breach ? `${n0 + 1}. saldırıda yenildik: kapı kırıldı, ${R.stolen || 0} ürün çalındı` : `${gece0 ? 'Gece baskını' : `${n0 + 1}. saldırı`} püskürtüldü: +${reward} konserve`);
+    this.eco.gunlukYaz(kirik || R.yandi ? '🔥' : gece0 ? '🌙' : '🛡', R.yandi && !kirik ? `${n0 + 1}. saldırı: patron kaleyi yaktı ama yenildi, +${reward} konserve` : kirik ? `${n0 + 1}. saldırıda yenildik: kapı kırıldı, ${R.stolen || 0} ürün çalındı` : `${gece0 ? 'Gece baskını' : `${n0 + 1}. saldırı`} püskürtüldü: +${reward} konserve`);
     if (this.eco.w.raid.huzur === now) setTimeout(() => this.ui.toast('🕊 Huzur zamanı', '3 zafer üst üste! Düşman toparlanıyor, sonraki saldırı geç gelecek', 'img/i-iksir-kalkan.png'), 3200);
     if (extra) setTimeout(() => this.ui.toast('Ek dalga da püskürtüldü! 🏆', 'Ödül: ' + Object.entries(extra).map(([k, v]) => `${v} ${(ITEMS[k] || RES[k])?.ad?.toLowerCase() || k}`).join(', '), 'img/i-buyuk-sandik.png'), 1600);
-    this.turOdul(R, reward, !!this.breach);
+    this.turOdul(R, reward, kirik);
     this.handleEvents();
     let kutla = false; // zafer kartı bitince bilanço açılır
     if (this.breach) {
       this.breach = null;
       this.world.buildFence(this.world.level, true); this.updateWalls();
-      this.refreshPaths(); this.ui.banner('Kapı onarıldı', R.stolen ? `Fareler ${R.stolen} ürün kaçırdı` : 'Çalınanlar geri alındı!');
-    } else kutla = true;
-    if (R.bil) { R.bil.kirik = R.bil.kirik || !!this._kirikOldu; const B1 = { ...R }, ac = () => this.bilanco(B1, reward, extra); if (kutla) this.ui.vidKart('zafer', 'Saldırı püskürtüldü!', `+${reward} konserve kazandın`, { son: ac }); else ac(); } else if (kutla) this.ui.vidKart('zafer', 'Saldırı püskürtüldü!', `+${reward} konserve kazandın`); this._kirikOldu = false;
+      this.refreshPaths(); if (kirik) this.ui.banner('Kapı onarıldı', R.stolen ? `Fareler ${R.stolen} ürün kaçırdı` : 'Çalınanlar geri alındı!');
+    } if (!kirik) kutla = true;
+    if (R.bil) { R.bil.kirik = R.bil.kirik || (!!this._kirikOldu && (kirik || !kusat)); R.bil.yangin = Math.round(R.yakti || 0); const B1 = { ...R }, ac = () => this.bilanco(B1, reward, extra); if (kutla) this.ui.vidKart('zafer', 'Saldırı püskürtüldü!', `+${reward} konserve kazandın`, { son: ac }); else ac(); } else if (kutla) this.ui.vidKart('zafer', 'Saldırı püskürtüldü!', `+${reward} konserve kazandın`); this._kirikOldu = false;
     this.hp = this.hpMax; this.sfx.play(kirik ? 'hit' : 'win');
     this.ui.save?.();
   },
@@ -897,12 +900,13 @@ export const Kingdom = {
   breachGate(g) {
     this._kirikOldu = true;
     if (this.breach) return;
-    this.breach = g; g.broken = true; this.hp = 0; this.eco.moral.kirik = Date.now();
+    this.breach = g; g.broken = true; this.hp = 0; const K = this.raid?.kusat; if (!K) this.eco.moral.kirik = Date.now();
     g.leaves.forEach((h) => { this.debris.push({ m: h, v: V(rnd(-2, 2) - g.nx * 3, 6, rnd(-2, 2) - g.nz * 3), spin: V(rnd(-6, 6), rnd(-3, 3), rnd(-6, 6)), t: 0, life: 2.5 }); });
     this.dust(V(g.cx, .5, g.cz), 30, 1, 0xcbb89a); this.shake = .9; this.freeze = .12;
     this.sfx.play('lose');
-    this.ui.vidKart('kapi', 'Kapı kırıldı!', 'Fareler depoya koşuyor, yakala!', { sinif: 'savas guclu', sure: 3100 });
+    this.ui.vidKart('kapi', 'Kapı kırıldı!', K ? `${this.raid.patron?.st.ad || 'Patron'} kaleye yürüyor, durdur!` : 'Fareler depoya koşuyor, yakala!', { sinif: 'savas guclu', sure: 3100 });
     for (const m of this.mice) if (!m.dead) this.makeThief(m);
+    if (K) this.kaleyiSavun();
   },
   // kuzgun ve köstebek kapıya uğramaz: doğrudan depoya
   makeRaider(m) {
@@ -929,7 +933,7 @@ export const Kingdom = {
     }
   },
   makeThief(m) {
-    if (m.thief) return;
+    if (m.thief) return; if (this.raid?.kusat && !this.raid.cekildi) return this.kaleciYap(m);
     const g = this.breach, depo = this.bm.get(this.eco.list('depo')[0]?.id);
     const dp = depo ? depo.pos : V(4.2, 0, 4.4);
     m.thief = 'in'; m.state = 'thief'; m.inside = false;
@@ -938,6 +942,7 @@ export const Kingdom = {
   },
   // fare hırsızı her kare (updateMice içinden)
   thiefStep(m, dt) {
+    if (m.kaleci) return this.kaleciAdim(m, dt);
     const tgt = m.route[m.ri];
     if (!tgt) return;
     const dx = tgt.x - m.pos.x, dz = tgt.z - m.pos.z, d = Math.hypot(dx, dz) || 1, sp = m.st.speed * (m.st.fly ? (m.thief === 'out' ? .95 : m.ri > 0 && m.ri < (m.turSon || 0) ? .72 : 1) : m.thief === 'out' ? 1.15 : 1.1);
