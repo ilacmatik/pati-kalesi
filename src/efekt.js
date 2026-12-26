@@ -1,7 +1,7 @@
 // v108: Flow'dan çıkan hareketli efektler (16 karelik şeritler). Sprite olarak sahneye konur:
 // derinlik testi açık (önündeki bina/ağaç onu doğal olarak örter), derinliğe yazmaz (arkadakini bozmaz).
 import * as THREE from 'three';
-import { B, KEEP } from './data.js?v=170';
+import { B, KEEP } from './data.js?v=171';
 
 const N = 16, ORAN = 80 / 144;
 const yk = new THREE.TextureLoader(), dokular = {}, bosta = {};

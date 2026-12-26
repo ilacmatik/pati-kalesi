@@ -1,24 +1,25 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
-import { solDizi, balonDizi } from './dizi.js?v=170';
-import { sim } from './simge.js?v=170';
+import { kalfaKilik } from './kalfa.js?v=171';
+import { solDizi, balonDizi } from './dizi.js?v=171';
+import { sim } from './simge.js?v=171';
 import * as THREE from 'three';
-import * as M from './models.js?v=170';
-import { TUR } from './saldiriTur.js?v=170';
-import { vidHazirla } from './vidKart.js?v=170';
-import { planVid, ucanIcerik, ucanSahne } from './uyari.js?v=170';
-import { ESER } from './eserler.js?v=170';
-import { yerXZ } from './yerlesim.js?v=170';
-import { B, SLOTS, KEEP, OYUN_YERI, ESER_YERI, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=170';
-import { LV, castleName, castleImg, era } from './levels.js?v=170';
-import { ERAS } from './data.js?v=170';
-import { BOLGE } from './fetih.js?v=170';
-import { Economy, newWorld, fmtTime } from './economy.js?v=170';
-import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, depoKutu, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=170';
-import { PAL, LEVELS, GATE_HALF } from './world.js?v=170';
-import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=170';
-import { SavasAlani } from './savasAlani.js?v=170';
-import { savasSahne } from './savasSahne.js?v=170';
+import * as M from './models.js?v=171';
+import { TUR } from './saldiriTur.js?v=171';
+import { vidHazirla } from './vidKart.js?v=171';
+import { planVid, ucanIcerik, ucanSahne } from './uyari.js?v=171';
+import { ESER } from './eserler.js?v=171';
+import { yerXZ } from './yerlesim.js?v=171';
+import { B, SLOTS, KEEP, OYUN_YERI, ESER_YERI, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=171';
+import { LV, castleName, castleImg, era } from './levels.js?v=171';
+import { ERAS } from './data.js?v=171';
+import { BOLGE } from './fetih.js?v=171';
+import { Economy, newWorld, fmtTime } from './economy.js?v=171';
+import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, depoKutu, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=171';
+import { PAL, LEVELS, GATE_HALF } from './world.js?v=171';
+import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=171';
+import { SavasAlani } from './savasAlani.js?v=171';
+import { savasSahne } from './savasSahne.js?v=171';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -254,7 +255,7 @@ export const Kingdom = {
     // butonlar: saniyede bir
     const t = performance.now(); if (t - (this._upBtnT || 0) < 1000) return; this._upBtnT = t;
     const tg = (id, on) => { const el = document.getElementById(id); if (el && el.classList.contains('yukselt') !== on) el.classList.toggle('yukselt', on); };
-    tg('a-kale', e.canAgeUp().ok); tg('btn-kahraman', e.anyCharUp()); tg('btn-ordu', e.anyRankUp());
+    tg('a-kale', e.canAgeUp().ok); tg('btn-kahraman', e.anyCharUp() || e.item('anahtar') > 0); tg('btn-ordu', e.anyRankUp());
     // bir mal depoda yeni dolduysa bir kez haber ver
     const full = new Set(['odun', 'tas', 'demir', ...GOODS].filter((k) => (e.res[k] || 0) >= e.capOf(k)));
     if (this._fullSet) for (const k of full) if (!this._fullSet.has(k)) this.ui.toast(`${RES[k].ad} deposu doldu`, 'Üretim durur · dokun, Pazar\'da sat', RES[k].img, () => this.openSell(k));
@@ -482,7 +483,7 @@ export const Kingdom = {
       else if (e.type === 'acildi') { this.sfx.play('levelup'); const L = e.L; this.ui.toast(`🔓 ${L.length > 1 ? `${L.length} yeni ürün açıldı` : `${RES[L[0]].ad} açıldı`}!`, L.slice(0, 4).map((k) => RES[k].ad).join(', ') + ' artık üretilebilir', RES[L[0]].img, () => this.ui.panel?.('koy')); this.eco.gunlukYaz('🔓', `Yeni ürün: ${L.map((k) => RES[k].ad).join(', ')}`); }
       else if (e.type === 'ageStart') { this.sfx.play('build'); this.ui.banner('Kale yükseliyor!', 'İşçiler çalışıyor…', 'img/i-kale.png'); }
       else if (e.type === 'cartGo') { this.sfx.play('cart'); }
-      else if (e.type === 'kalfa') { this.ui.toast('Kalfa listesini bitirdi', `${B[e.b.t].ad}: yeni ürün yaz ya da baştan başlat`, 'img/kalfa.webp', () => this.ui.panel?.('bina', e.b.id)); }
+      else if (e.type === 'kalfa') { this.ui.toast('Kalfa listesini bitirdi', `${B[e.b.t].ad}: yeni ürün yaz ya da baştan başlat`, kalfaKilik(e.b.t)[0], () => this.ui.panel?.('bina', e.b.id)); }
       else if (e.type === 'hamalBitti') { this.ui.toast('🎒 Hamal Kedi işini bitirdi', `${e.n} ürün taşıdı · askerler döndü. Menü › Hamal Kedi`, 'img/i-hamal.png', () => this.ui.panel?.('hamal')); }
       else if (e.type === 'cartBack') { this.floaters.spawn(`+${e.value} konserve`, p, 'gain', { life: 1.6, rise: 60 }); this.sfx.play('cart'); this.flyIcons('konserve', p, e.value); this.ui.toast('At arabası döndü', `+${e.value} konserve getirdi`, 'img/konserve.png'); }
       else if (e.type === 'crafted') { /* sessiz */ }

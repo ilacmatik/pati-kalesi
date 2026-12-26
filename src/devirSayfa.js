@@ -1,9 +1,9 @@
 // v169: Krallığı devretme sayfası: Devret, Nasıl olur, Bonuslar. Devredince eski krallık 7 gün saklanır, istenirse geri dönülür.
-import { PRESTIGE } from './data.js?v=170';
-import { DIYAR } from './diyar.js?v=170';
-import { newWorld } from './economy.js?v=170';
-import { castleName } from './levels.js?v=170';
-import { Save, DEVIR_GUN } from './save.js?v=170';
+import { PRESTIGE } from './data.js?v=171';
+import { DIYAR } from './diyar.js?v=171';
+import { newWorld } from './economy.js?v=171';
+import { castleName } from './levels.js?v=171';
+import { Save, DEVIR_GUN } from './save.js?v=171';
 const kalan = (ms) => { const s = Math.max(0, ms) / 36e5; return s >= 24 ? `${Math.floor(s / 24)} gün ${Math.floor(s % 24)} saat` : s >= 1 ? `${Math.floor(s)} saat` : `${Math.max(1, Math.round(s * 60))} dakika`; };
 const KALIR = [['img/i-kahraman.png', 'Kahramanlar, yıldızları ve aksesuarları'], ['img/i-anahtar.png', 'Çantadaki eşyalar ve anahtarlar'], ['img/m3/eser-ambar.webp', 'Büyük Eserler ve nişanlar'], ['img/ocak/altin.webp', 'Kraliyet altını, Ocak güçleri ve kalfalar'], ['img/i-kostum.png', 'Özel kostümler'], ['img/i-altinpati.png', 'Altın Pati ve kalıcı bonuslar']];
 const GIDER = [['img/i-kale.png', 'Kale 1. seviyeye iner'], ['img/m3/oduncu.webp', 'Bütün binalar ve surlar'], ['img/konserve.png', 'Konserve, odun, taş ve ürünler'], ['img/i-ordu.png', 'Ordu ve araştırmalar'], ['img/i-harita.png', 'Bölgeler ve fetihler'], ['img/i-gunluk.png', 'Krallık seviyesi, hikâye ve sezon kartı']];

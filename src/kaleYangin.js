@@ -1,8 +1,8 @@
 // v167: güçlü akında patron kapıyı kırar, yancılarıyla kaleye yürür; kale aşama aşama alev alır. Savaştan sonra kale hasara göre onarılır.
 // w.kaleH: { h: hasar 0-100, on: { start, until, h0 } | null }
 import * as THREE from 'three';
-import { KEEP, ENEMY } from './data.js?v=170';
-import { sim } from './simge.js?v=170';
+import { KEEP, ENEMY } from './data.js?v=171';
+import { sim } from './simge.js?v=171';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), PI = Math.PI, $ = (id) => document.getElementById(id);
 export const KUSAT_ORAN = .9; // düşman gücü bizim gücümüzün %90'ı ve üstündeyse patron kapıyı kırabilir
 const PATRON = ['firtina', 'ejder', 'mamut', 'kurtkral', 'kralbuldok', 'ayi', 'kaptan'], yaya = (k) => ENEMY[k] && !ENEMY[k].fly && !ENEMY[k].dig;

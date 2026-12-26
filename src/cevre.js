@@ -1,9 +1,9 @@
 // v168: bina aralarına taş patika, çiçek ve yeşillik. Binaların o anki yerine göre çizilir, bina taşınınca yeniden kurulur.
 // Hepsi iki parça halinde birleşir (yol ve bitki), her karede iş yapmaz.
 import * as THREE from 'three';
-import { merge, P, B, C, mesh, vcMat } from './models.js?v=170';
-import { BOY, grup, yolUzak, PATIKA, PAZAR_YOL, KALE_ALAN, kimlik } from './yerlesim.js?v=170';
-import { REGIONS, ESER_YERI, ESER_BOY, OYUN_YERI } from './data.js?v=170';
+import { merge, P, B, C, mesh, vcMat } from './models.js?v=171';
+import { BOY, grup, yolUzak, PATIKA, PAZAR_YOL, KALE_ALAN, kimlik } from './yerlesim.js?v=171';
+import { REGIONS, ESER_YERI, ESER_BOY, OYUN_YERI } from './data.js?v=171';
 const MAT = vcMat(), CICEK = [0xffffff, 0xffd84a, 0xff7fae, 0xb58cff, 0xff6a5a, 0x7fc8ff];
 const S = (r, a = 6, b = 4) => new THREE.SphereGeometry(r, a, b), K = (r, h) => new THREE.ConeGeometry(r, h, 3, 1, true);
 const uz = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), parca = (x, z, a, b) => { const dx = b.x - a.x, dz = b.z - a.z, k = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - a.x - dx * k, z - a.z - dz * k); };

@@ -1,11 +1,11 @@
 // v167: kale yükselirken inşaat sahnesi. Kalenin çevresi tahta iskeleyle sarılır, 5 işçi kedi çalışır (2 usta, 2 taşıyıcı, 1 arabacı).
 // At arabası sırayla tuğla ve taş getirir; taşıyıcılar depodan odun ve demir taşır. Hepsi yalnız görüntüdür, süreyi ve kaynağı etkilemez.
 import * as THREE from 'three';
-import * as M from './models.js?v=170';
-import { merge, P, S, C, B, mesh, vcMat } from './models.js?v=170';
-import { KEEP } from './data.js?v=170';
-import { buildCart, buildWorker } from './buildings3d.js?v=170';
-import { PATIKA } from './yerlesim.js?v=170';
+import * as M from './models.js?v=171';
+import { merge, P, S, C, B, mesh, vcMat } from './models.js?v=171';
+import { KEEP } from './data.js?v=171';
+import { buildCart, buildWorker } from './buildings3d.js?v=171';
+import { PATIKA } from './yerlesim.js?v=171';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), MAT = vcMat(), PI = Math.PI;
 const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), don = (a, b, k, dt) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * (1 - Math.exp(-k * dt));
 const HIZ = 3, ARA = 18, BEKLE = 5; // araba hızı, iki sefer arası, boşaltma süresi (sn)

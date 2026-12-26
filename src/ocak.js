@@ -1,7 +1,7 @@
 // v169: ekonomi dengesi. Kraliyet Ocağı (ham maddeyi kraliyet altınına çevirir), kraliyet güçleri, sur kademeleri,
 // kaleyle birlikte sertleşen düşman ve ihmal edilen kaleden artan hırsızlık. Economy'ye karışır.
-import { castleStep } from './levels.js?v=170';
-import { UNITS, MAX_CASTLE } from './data.js?v=170';
+import { castleStep } from './levels.js?v=171';
+import { UNITS, MAX_CASTLE } from './data.js?v=171';
 export const OCAK_KALE = 8;
 const gunu = (now) => Math.floor((now + 3 * 3600e3) / 864e5), yuv = (n) => { const b = 10 ** Math.max(1, Math.floor(Math.log10(Math.max(10, n))) - 1); return Math.ceil(n / b) * b; };
 export const OCAK_GUC = {

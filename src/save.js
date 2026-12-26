@@ -1,7 +1,7 @@
 // Kayıt: hesaplar ve ilerleme telefonda (localStorage) tutulur; Firebase ayarlıysa buluta da yazılır.
 // Her kaydın sürüm numarası (v) vardır; oyun güncellenince migrate() eski kaydı
 // yeni biçime çevirir, hiçbir şey silinmez.
-import { cloudEnabled, cloudRegister, cloudLogin, cloudSave, cloudLogout, cloudPeek, cloudHesapSil } from './cloud.js?v=170';
+import { cloudEnabled, cloudRegister, cloudLogin, cloudSave, cloudLogout, cloudPeek, cloudHesapSil } from './cloud.js?v=171';
 
 const KEY = 'pk_db';
 const V = 3;
