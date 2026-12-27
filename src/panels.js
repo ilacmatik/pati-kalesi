@@ -473,7 +473,7 @@ export class Panels {
       else h += `<div class="sec"><b>${b.lv ? `${b.to}. seviyeye yükseliyor` : 'İnşa ediliyor'}…</b><div class="pbar"><i style="width:${k * 100}%"></i></div><small>${fmtTime((b.until - now) / 1000)} kaldı${b.lv ? ' · bu sırada çalışmaya devam ediyor' : ''}</small>${b.proje ? '' : this.hizlan('bld', b.id)}</div>`;
       if (b.lv < 1) return [d.ad, h];
     }
-    const yolK = b.lv > 0 ? this.yolKart(b.t) : ''; if (yolK.includes('yol-sat bos')) h += yolK; // seçim bekliyorsa üstte; yoksa öneriler gibi en altta
+    const yolK = b.lv > 0 ? this.yolKart(b.t) : ''; if (yolK.includes('yol-sat bos')) h += d.craft || d.farm || d.prod ? `<details class="nasil yol-ac"><summary>🔀 Bina yolu seçimini bekliyor</summary>${yolK}</details>` : yolK; // seçim bekliyorsa üstte; üretim binalarında kapalı satır, üretim aşağı kaymasın
     // üretim
     if (d.prod) {
       const every = +e.every(b).toFixed(1), st = e.stock(b), cap = e.bufCap(b);
