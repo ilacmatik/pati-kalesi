@@ -1,5 +1,5 @@
 import bpy,numpy as np,math
-AD=['tahta','koyu','tas','siva','kiremit','boyali','kumas','halat','metal','altin','pencere','sandik','cuval','duz','guverte','govde','yaprak','kabuk','kaya','kum','palm','nilufer','yosun','tuy','saman','cini','tugla','parke','b1','b2','b3','b4']; SIRA=dict(tahta=3,koyu=2,guverte=4,boyali=4,govde=6)
+AD=['tahta','koyu','tas','siva','kiremit','boyali','kumas','halat','metal','altin','pencere','sandik','cuval','duz','guverte','govde','yaprak','kabuk','kaya','kum','palm','nilufer','yosun','tuy','saman','cini','tugla','parke','toprak','orgu','b3','b4']; SIRA=dict(tahta=3,koyu=2,guverte=4,boyali=4,govde=6)
 rng=np.random.default_rng(11); pi=math.pi; A=lambda *v:np.array(v,float)
 def hx(h): c=np.array([(h>>16)&255,(h>>8)&255,h&255])/255; return np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4)
 BEYAZ=A(1,1,1)

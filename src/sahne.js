@@ -1,6 +1,7 @@
 // Pati Kalesi — görsel yenilikler (Game'e karışır): mevsim ve hava (kar, yağmur, yaprak, sis), gece baskını ışığı,
 // festival bayrakları, tüccar gemisi, hazine X'i ve kazı, yavru kediler, kale terasları, kral kostümü.
 import { kralGiydir } from './kral3d.js?v=177';
+import { isaret } from './blender3d.js?v=177';
 import { GEMI } from './liman.js?v=177';
 import { sim, simYaz } from './simge.js?v=177';
 import * as THREE from 'three';
@@ -246,8 +247,8 @@ export const Sahne = {
       if (!T) {
         const p = [P(BX(.7, .4, 1.0), 0xc4322c, [0, .45, .25]), P(BX(.5, .3, .4), 0xc4322c, [0, .75, .5]), P(C(.32, .32, .16, 12), 0x222222, [-.42, .32, -.05], [0, 0, Math.PI / 2]), P(C(.32, .32, .16, 12), 0x222222, [.42, .32, -.05], [0, 0, Math.PI / 2]), P(C(.18, .18, .12, 10), 0x222222, [-.38, .18, .65], [0, 0, Math.PI / 2]), P(C(.18, .18, .12, 10), 0x222222, [.38, .18, .65], [0, 0, Math.PI / 2]),
           P(C(.05, .05, .4, 6), 0x444444, [.2, .95, .7]), P(S(.17, 8, 6), 0xf08a2c, [0, 1.0, -.1]), P(K(.07, .12, 4), 0xf08a2c, [-.1, 1.17, -.1]), P(K(.07, .12, 4), 0xf08a2c, [.1, 1.17, -.1]), P(BX(.8, .12, .9), 0x8a5a35, [0, .35, -.95]), P(C(.13, .13, .45, 8), 0x222222, [-.45, .18, -.95], [0, 0, Math.PI / 2]), P(C(.13, .13, .45, 8), 0x222222, [.45, .18, -.95], [0, 0, Math.PI / 2])];
-        const m = mesh(merge(p), MAT); m.castShadow = true;
-        const yuk = mesh(merge([P(C(.13, .13, .3, 8), renk, [-.2, .58, -.85]), P(C(.13, .13, .3, 8), renk, [.18, .58, -1.05]), P(C(.13, .13, .3, 8), renk, [.15, .58, -.75])]), MAT); m.add(yuk);
+        const m = isaret(mesh(merge(p), MAT), 'traktor'); m.castShadow = true;
+        const yuk = isaret(mesh(merge([P(C(.13, .13, .3, 8), renk, [-.2, .58, -.85]), P(C(.13, .13, .3, 8), renk, [.18, .58, -1.05]), P(C(.13, .13, .3, 8), renk, [.15, .58, -.75])]), MAT), a === 'ahir' ? 'yuk_sut' : 'yuk_uzum'); m.add(yuk);
         T = { id, m, yuk, k: 0, yon: 1, bek: 0 }; this.scene.add(m); this.traktor.push(T);
       }
       const p0 = this.slotPos(A), p1 = this.slotPos(Bb), ox = p1.x - p0.x, oz = p1.z - p0.z, L = Math.hypot(ox, oz) || 1, nx = -oz / L * 2.2, nz = ox / L * 2.2;

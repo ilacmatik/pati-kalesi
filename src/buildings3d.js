@@ -1,4 +1,5 @@
 // Pati Kalesi — krallık binaları, işçi kediler, inek, at arabası (hepsi kodla)
+import { isaret } from './blender3d.js?v=177';
 import { limanParca } from './liman.js?v=177';
 import { MERKEZ_BINA, MERKEZ_OLCEK } from './merkez.js?v=177';
 import { BOY } from './yerlesim.js?v=177';
@@ -634,7 +635,7 @@ function rutbe(t, r) {
     if (r >= 2) p.push(P(B(.16, .22, .16), 0xffe08a, [sx * s * .95, .55, s * .95 + .12]), P(K(.14, .12, 4), 0x5a3a20, [sx * s * .95, .72, s * .95 + .12], [0, Math.PI / 4, 0]));
   }
   if (r >= 3) p.push(P(B(s * 1.9, .05, .08), COL.gold, [0, .03, s * 1.18]));
-  return M(p);
+  const m = M(p); m.userData.b3 = 'rutbe'; m.userData.b3yer = [['sancak' + r, -s * .95, s * .95], ['sancak' + r, s * .95, s * .95], ['saksi', -s * .55, s * 1.02], ['saksi', s * .55, s * 1.02]]; return isaret(m, 'rutbe');
 }
 export const depoKutu = (castle) => castle >= 4 ? [4.1, 1.55] : null; // yarı genişlik, yarı derinlik
 
@@ -715,7 +716,7 @@ const CROP = {
 const _cropGeo = {};
 export function cropField(kind, lv) {
   const g = grp(), geo = (_cropGeo[kind] ??= CROP[kind]());
-  const w = 3 + lv * .3, d = 2.6;
+  const w = 3 + Math.min(lv, 3) * .3, d = 2.6; // tarla modeli 3. seviyeden sonra büyümez, ekin de taşmaz
   const im = new THREE.InstancedMesh(geo, MAT, 40), m4 = new THREE.Matrix4();
   let n = 0;
   const base = [];
@@ -762,7 +763,9 @@ export function buildWorker(kind) {
   return c;
 }
 
+let _inekNo = 0;
 export function buildCow() {
+  const cins = _inekNo++ % 3 === 1 ? 'sari' : 'inek';
   // v100: ayrı baş (otlarken eğilir), kuyruk, çan, benekler, parlak gözler
   const g = grp(), body = grp(), p = [
     P(Cap(.32, .7), 0xffffff, [0, .62, 0], [Math.PI / 2, 0, 0]),
@@ -770,8 +773,8 @@ export function buildCow() {
     P(S(.12, 8, 6), 0xf3a1a6, [0, .3, -.1]), ...[-.05, .05].map((x) => P(C(.02, .015, .08, 5), 0xf3a1a6, [x, .2, -.1])),
   ];
   for (const [x, z] of [[.18, .3], [-.18, .3], [.18, -.35], [-.18, -.35]]) p.push(P(C(.07, .07, .4, 6), 0xffffff, [x, .2, z]), P(C(.075, .075, .08, 6), 0x2b2522, [x, .03, z]));
-  body.add(mesh(merge(p), MAT)); g.add(body);
-  const head = grp(0, .82, .42); head.add(mesh(merge([
+  body.add(isaret(mesh(merge(p), MAT), cins + '_govde')); g.add(body);
+  const head = grp(0, .82, .42); head.add(isaret(mesh(merge([
     P(S(.24, 10, 8), 0xffffff, [0, .05, .18]), P(S(.16, 10, 8), 0xf3a1a6, [0, -.03, .36], [0, 0, 0], [1.2, .8, .8]),
     P(S(.025, 6, 4), 0x9a5a5a, [.05, -.02, .48]), P(S(.025, 6, 4), 0x9a5a5a, [-.05, -.02, .48]),
     P(K(.05, .14, 5), 0xf2e6c8, [.13, .26, .18], [0, 0, -.5]), P(K(.05, .14, 5), 0xf2e6c8, [-.13, .26, .18], [0, 0, .5]),
@@ -780,15 +783,15 @@ export function buildCow() {
     P(S(.045, 8, 6), 0xffffff, [-.1, .12, .36]), P(S(.03, 6, 4), 0x1b1717, [-.1, .12, .39]), P(S(.012, 4, 4), 0xffffff, [-.11, .135, .42]),
     P(S(.09, 8, 6), 0x2b2522, [.12, .2, .12], [0, 0, 0], [1, .6, 1]),
     P(T(.12, .02, 4, 12), 0xd8262e, [0, -.12, .12], [Math.PI / 2.4, 0, 0]), P(C(.045, .06, .08, 8), COL.gold, [0, -.24, .2]),
-  ]), MAT)); g.add(head);
-  const tail = grp(0, .7, -.38); tail.add(mesh(merge([P(C(.018, .018, .45, 4), 0xffffff, [0, -.22, 0]), P(S(.05, 6, 4), 0x2b2522, [0, -.46, 0])]), MAT)); tail.rotation.x = .35; g.add(tail);
+  ]), MAT), cins + '_bas')); g.add(head);
+  const tail = grp(0, .7, -.38); tail.add(isaret(mesh(merge([P(C(.018, .018, .45, 4), 0xffffff, [0, -.22, 0]), P(S(.05, 6, 4), 0x2b2522, [0, -.46, 0])]), MAT), cins + '_kuyruk')); tail.rotation.x = .35; g.add(tail);
   g.userData.head = head; g.userData.tail = tail; g.userData.body = body;
   g.scale.setScalar(.9); return g;
 }
 
 export function buildCart() {
   const g = grp(), horse = grp(0, 0, 1.0);
-  horse.add(mesh(merge([
+  horse.add(isaret(mesh(merge([
     P(Cap(.24, .6), 0xb07a45, [0, .7, 0], [Math.PI / 2, 0, 0]), P(Cap(.13, .3), 0xb07a45, [0, 1.05, .45], [-.6, 0, 0]),
     P(S(.17, 8, 6), 0xb07a45, [0, 1.22, .62], [0, 0, 0], [.9, .9, 1.4]), P(B(.06, .3, .4), 0x4a2e18, [0, 1.25, .35], [-.4, 0, 0]),
     P(K(.05, .12, 4), 0xb07a45, [.08, 1.38, .55]), P(K(.05, .12, 4), 0xb07a45, [-.08, 1.38, .55]),
@@ -798,16 +801,16 @@ export function buildCart() {
     ...[0, 1, 2, 3, 4].map((i) => P(S(.07, 6, 4), 0x3a2414, [0, 1.38 - i * .1, .5 - i * .13], [0, 0, 0], [.6, 1, 1.2])), // yele
     P(C(.05, .02, .45, 5), 0x3a2414, [0, .7, -.42], [.7, 0, 0]), // kuyruk
     P(T(.2, .025, 4, 14), 0xc4322c, [0, 1.0, .4], [Math.PI / 2 - .6, 0, 0]), P(S(.035, 6, 4), COL.gold, [0, .85, .5]), // koşum ve çıngırak
-  ]), MAT));
+  ]), MAT), 'at_govde'));
   const legs = [];
-  for (const [x, z] of [[.13, .25], [-.13, .25], [.13, -.25], [-.13, -.25]]) { const l = grp(x, .5, z); l.add(mesh(merge([P(C(.055, .05, .5, 6), 0xb07a45, [0, -.25, 0]), P(C(.06, .06, .06, 6), 0x3a2a1a, [0, -.48, 0])]), MAT)); horse.add(l); legs.push(l); }
+  for (const [x, z] of [[.13, .25], [-.13, .25], [.13, -.25], [-.13, -.25]]) { const l = grp(x, .5, z); l.add(isaret(mesh(merge([P(C(.055, .05, .5, 6), 0xb07a45, [0, -.25, 0]), P(C(.06, .06, .06, 6), 0x3a2a1a, [0, -.48, 0])]), MAT), 'at_bacak')); horse.add(l); legs.push(l); }
   g.add(horse);
   const cart = grp(0, 0, -.2);
-  cart.add(mesh(merge([P(B(.9, .35, 1.1), 0xc08a50, [0, .62, 0]), P(B(.96, .06, 1.16), 0x8a5a35, [0, .8, 0]), P(B(.05, .05, .9), 0x7a4e2a, [.22, .55, .8]), P(B(.05, .05, .9), 0x7a4e2a, [-.22, .55, .8])]), MAT));
+  cart.add(isaret(mesh(merge([P(B(.9, .35, 1.1), 0xc08a50, [0, .62, 0]), P(B(.96, .06, 1.16), 0x8a5a35, [0, .8, 0]), P(B(.05, .05, .9), 0x7a4e2a, [.22, .55, .8]), P(B(.05, .05, .9), 0x7a4e2a, [-.22, .55, .8])]), MAT), 'araba'));
   const wheels = [];
-  for (const s of [-1, 1]) { const w = mesh(merge([P(C(.3, .3, .08, 12), 0x6e4325, [0, 0, 0], [0, 0, Math.PI / 2]), P(B(.09, .5, .05), 0xd6a35f, [0, 0, 0]), P(B(.09, .05, .5), 0xd6a35f, [0, 0, 0])]), MAT); w.position.set(s * .5, .3, 0); cart.add(w); wheels.push(w); }
+  for (const s of [-1, 1]) { const w = isaret(mesh(merge([P(C(.3, .3, .08, 12), 0x6e4325, [0, 0, 0], [0, 0, Math.PI / 2]), P(B(.09, .5, .05), 0xd6a35f, [0, 0, 0]), P(B(.09, .05, .5), 0xd6a35f, [0, 0, 0])]), MAT), 'teker'); w.position.set(s * .5, .3, 0); cart.add(w); wheels.push(w); }
   const load = grp(); cart.add(load);
-  load.add(mesh(merge([...sack(-.2, -.2), ...sack(.2, .2, 0xd9c08a), ...crate(.2, -.25, .3), P(S(.12, 6, 4), 0xf08a2c, [-.2, .3, .25]), P(S(.14, 6, 4), 0x6fbf4a, [0, .3, .3])].map((q) => ({ ...q, pos: [q.pos[0], q.pos[1] + .78, q.pos[2]] }))), MAT));
+  load.add(isaret(mesh(merge([...sack(-.2, -.2), ...sack(.2, .2, 0xd9c08a), ...crate(.2, -.25, .3), P(S(.12, 6, 4), 0xf08a2c, [-.2, .3, .25]), P(S(.14, 6, 4), 0x6fbf4a, [0, .3, .3])].map((q) => ({ ...q, pos: [q.pos[0], q.pos[1] + .78, q.pos[2]] }))), MAT), 'yuk'));
   g.add(cart);
   g.userData = { horse, legs, wheels, load };
   return g;

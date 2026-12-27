@@ -55,8 +55,13 @@ def tugla():
 def parke():
     r=5; j=np.floor(Y*r).astype(int); xs=X*5+(j%2)*.5; i=np.floor(xs).astype(int); f=xs%1-.5; g=(Y*r)%1-.5; q=(np.abs(f)**4+np.abs(g)**4)**.25; d=.05*gur(3,3)+((np.sin(i*3.9+j*18.2)*43758.5)%1-.5)*.22-.5*(1/(1+np.exp(-(q-.44)/.014))); return boya((214,202,180),d)
 K=[tahta((214,160,100),3),tahta((146,96,58),2),tas(),siva(),kiremit(),tahta((255,252,246),4,.28,.55),kumas(),halat(),metal(),altin(),pencere(),sandik(),cuval(),duz(),tahta((196,140,86),4),tahta((224,222,220),6,.32,.6)]
-K+=[yaprakd(),kabuk(),kayad(),kumd(),palm(),nil(),yosun(),tuy(),saman(),cini(),tugla(),parke(),duz(),duz(),duz(),duz()]
-AD=['tahta','koyu','tas','siva','kiremit','boyali','kumas','halat','metal','altin','pencere','sandik','cuval','duz','guverte','govde','yaprak','kabuk','kaya','kum','palm','nilufer','yosun','tuy','saman','cini','tugla','parke','b1','b2','b3','b4']
+def toprakd():
+    d=.12*gur(5,5)+.09*gur(1.4,1.4)
+    for q in range(60): cx,cy=rng.random(2); r=.008+rng.random()*.016; R=np.hypot(X-cx,Y-cy); d+=np.where(R<r,.16*(1-(X-cx+Y-cy)/r),0)-.12*np.exp(-((R-r*1.25)/.006)**2)*(R>=r)
+    return boya((168,108,66),d)
+def orgu(): f=np.sin(X*np.pi*16)*np.sign(np.sin(Y*np.pi*12)); return boya((206,152,92),.20*f*np.abs(np.sin(Y*np.pi*12))-.30*np.exp(-(np.sin(Y*np.pi*12)/.25)**2)+.05*gur(6,1))
+K+=[yaprakd(),kabuk(),kayad(),kumd(),palm(),nil(),yosun(),tuy(),saman(),cini(),tugla(),parke(),toprakd(),orgu(),duz(),duz()]
+AD=['tahta','koyu','tas','siva','kiremit','boyali','kumas','halat','metal','altin','pencere','sandik','cuval','duz','guverte','govde','yaprak','kabuk','kaya','kum','palm','nilufer','yosun','tuy','saman','cini','tugla','parke','toprak','orgu','b3','b4']
 A=np.zeros((2048,1024,3),np.uint8)
 for i,k in enumerate(K): A[(i//4)*256:(i//4)*256+256,(i%4)*256:(i%4)*256+256]=np.clip(k,0,255)
 Image.fromarray(A).save('atlas.png'); Image.fromarray(A).save('atlas.jpg',quality=90); Image.fromarray(A).save('atlas.webp',quality=86); print(AD)

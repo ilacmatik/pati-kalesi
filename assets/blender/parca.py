@@ -11,7 +11,9 @@ def kaya(g,c,r,s=(1,.75,1),renk=BEYAZ,yos=0,n=11,m=6,q=None):
     q=q or rng; P=q.normal(size=(15,3)); P/=np.linalg.norm(P,axis=1)[:,None]; D=q.uniform(.72,.98,15); v=np.array(kure(n,m)); k=(v@P.T); R=np.min(np.where(k>.05,D/np.maximum(k,.05),9),axis=1); R=np.minimum(R,1.12); v=v*R[:,None]*r*A(*s); f=np.array(yuzler(n,m)); T=v[f]; nn=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]); L=np.linalg.norm(nn,axis=1); ok=L>1e-6; T,nn=T[ok],nn[ok]/L[ok][:,None]; c0=T.mean(1); flip=(nn*c0).sum(1)<0; T[flip]=T[flip][:,::-1]; nn[flip]*=-1
     V=T.reshape(-1,3); N_=np.repeat(nn,3,0)*.72+V/np.linalg.norm(V,axis=1)[:,None]*.28; ax=np.argmax(np.abs(np.repeat(nn,3,0)),1); uv=np.where((ax==1)[:,None],V[:,[0,2]],np.where((ax==0)[:,None],V[:,[2,1]],V[:,[0,1]]))/(2.4*r)+.5
     ust=np.clip((np.repeat(nn,3,0)[:,1]-.45)*2.2,0,1)[:,None]*yos; C=renk*(1-ust)+ust*hx(0x8fc04a)*1.1; o=len(g.V); g.ek(V+A(*c),N_,uv,np.arange(len(V)).reshape(-1,3),'kaya',BEYAZ); g.C[o]=C*(.92+.16*q.random())
+KUC=[1.]
 def top(g,c,r,doku='duz',renk=BEYAZ,n=12,m=8,mat=0,s=(1,1,1),R=(0,0,0),boz=None):
+    n=max(5,round(n*KUC[0])); m=max(3,round(m*KUC[0]))
     v=np.array(kure(n,m)); s=A(*s); k=boz(v) if boz else 1; p=v*s*r*(k[:,None] if boz else 1); nn=v/s; M=rot(*R); g.ek(p@M.T+A(*c),nn@M.T,[(abs((i/n*3)%2-1),j/m) for i in range(n+1) for j in range(m+1)],[(a,c_,b) for a,b,c_ in [(x,z,y) for x,y,z in yuzler(n,m)]],doku,renk,mat)
 # yaprak topu: dokulu iç gövde + dışa taşan yaprakçıklar
 def yaprakTopu(g,c,r,k0,k1,q,yap=26,s=(1,.86,1),merkez=None,n=9,m=6,L=.17):
