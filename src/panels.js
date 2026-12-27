@@ -1,42 +1,42 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { sim, simYaz } from './simge.js?v=174';
-import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=174';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=174';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=174';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, hedefEsitle, ITT_CD } from './online.js?v=174';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=174';
-import { YETENEK } from './savas2.js?v=174';
-import { DIYAR, HATIRA_KALE } from './diyar.js?v=174';
-import { NISAN, NISAN_MAX } from './nisan.js?v=174';
-import { GUNLER, DAMGA, KISA_GUN } from './haftaGun.js?v=174';
-import { DevirSayfa } from './devirSayfa.js?v=174';
-import { akvaryumAc } from './akvaryumSahne.js?v=174';
-import { AKV_KALE } from './akvaryum.js?v=174';
-import { KalfaSayfa } from './kalfa.js?v=174';
-import { OcakSayfa } from './ocakSayfa.js?v=174';
-import { EserSayfa } from './eserSayfa.js?v=174';
-import { haritaAc } from './mahalle.js?v=174';
-import { GarSayfa } from './garSayfa.js?v=174';
-import { GAR_KALE } from './gar.js?v=174';
-import { ESER } from './eserler.js?v=174';
-import { EFS, PARCA_TAKAS } from './efsane.js?v=174';
-import { MenuSayfa, YENI_MENU } from './menuSayfa.js?v=174';
-import { tasinirMi } from './tasi.js?v=174';
-import { onarKart } from './kaleHasar.js?v=174';
-import { YonetimSayfa } from './yonetim.js?v=174';
-import { FetihSayfa } from './fetihSayfa.js?v=174';
-import { BOLGE } from './fetih.js?v=174';
-import { SeferSayfa } from './seferSayfa.js?v=174';
-import { BALIK, OLTA, oltaUcret, OYUNLAR } from './oyunlar.js?v=174';
-import { UNIFORMA } from './islev.js?v=174';
-import { DALLAR, ON_LV, UZ_LV } from './arastirma.js?v=174';
-import { uretenBina } from './denge.js?v=174';
-import { MUSTERI, KAT, katOfRes, CARSI_MAX, carsiAcik } from './carsi.js?v=174';
-import { KONULAR, panelKonu } from './kilavuz.js?v=174';
-import { KEEP, FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=174';
-import { Save } from './save.js?v=174';
-import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=174';
-import { fmtTime } from './economy.js?v=174';
+import { sim, simYaz } from './simge.js?v=175';
+import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=175';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=175';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=175';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, hedefEsitle, ITT_CD } from './online.js?v=175';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=175';
+import { YETENEK } from './savas2.js?v=175';
+import { DIYAR, HATIRA_KALE } from './diyar.js?v=175';
+import { NISAN, NISAN_MAX } from './nisan.js?v=175';
+import { GUNLER, DAMGA, KISA_GUN } from './haftaGun.js?v=175';
+import { DevirSayfa } from './devirSayfa.js?v=175';
+import { akvaryumAc } from './akvaryumSahne.js?v=175';
+import { AKV_KALE } from './akvaryum.js?v=175';
+import { KalfaSayfa } from './kalfa.js?v=175';
+import { OcakSayfa } from './ocakSayfa.js?v=175';
+import { EserSayfa } from './eserSayfa.js?v=175';
+import { haritaAc } from './mahalle.js?v=175';
+import { GarSayfa } from './garSayfa.js?v=175';
+import { GAR_KALE } from './gar.js?v=175';
+import { ESER } from './eserler.js?v=175';
+import { EFS, PARCA_TAKAS } from './efsane.js?v=175';
+import { MenuSayfa, YENI_MENU } from './menuSayfa.js?v=175';
+import { tasinirMi } from './tasi.js?v=175';
+import { onarKart } from './kaleHasar.js?v=175';
+import { YonetimSayfa } from './yonetim.js?v=175';
+import { FetihSayfa } from './fetihSayfa.js?v=175';
+import { BOLGE } from './fetih.js?v=175';
+import { SeferSayfa } from './seferSayfa.js?v=175';
+import { BALIK, OLTA, oltaUcret, OYUNLAR } from './oyunlar.js?v=175';
+import { UNIFORMA } from './islev.js?v=175';
+import { DALLAR, ON_LV, UZ_LV } from './arastirma.js?v=175';
+import { uretenBina } from './denge.js?v=175';
+import { MUSTERI, KAT, katOfRes, CARSI_MAX, carsiAcik } from './carsi.js?v=175';
+import { KONULAR, panelKonu } from './kilavuz.js?v=175';
+import { KEEP, FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=175';
+import { Save } from './save.js?v=175';
+import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=175';
+import { fmtTime } from './economy.js?v=175';
 
 const $ = (id) => document.getElementById(id);
 // dar kartlar için tek satıra sığan süreler
@@ -123,10 +123,10 @@ function patch(a, b) {
   while (an.length > bn.length) a.removeChild(a.lastChild);
 }
 
-import { EKIP } from './ekip.js?v=174';
-import { CARSI_PANEL } from './aileCarsi.js?v=174';
-import { sohbetAc, sohbetYeni } from './sohbet.js?v=174';
-import { cloudUyeler, cloudUyeYaz } from './cloud.js?v=174';
+import { EKIP } from './ekip.js?v=175';
+import { CARSI_PANEL } from './aileCarsi.js?v=175';
+import { sohbetAc, sohbetYeni } from './sohbet.js?v=175';
+import { cloudUyeler, cloudUyeYaz } from './cloud.js?v=175';
 export class Panels {
   constructor(game, sfx) {
     this.g = game; this.sfx = sfx; this.cur = null;

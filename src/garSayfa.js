@@ -1,6 +1,6 @@
 // v175: Tren Garı sayfası (Panels'e karışır; kurallar: gar.js)
-import { RES } from './data.js?v=174';
-import { GAR_LV, GAR_KALE } from './gar.js?v=174';
+import { RES } from './data.js?v=175';
+import { GAR_LV, GAR_KALE } from './gar.js?v=175';
 const say = (n) => Math.floor(n).toLocaleString('tr-TR'), saat = (t) => new Date(t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }), sure = (ms) => { const d = Math.max(0, Math.ceil(ms / 60e3)); return d >= 60 ? `${Math.floor(d / 60)} sa ${d % 60} dk` : `${d} dk`; };
 export const GarSayfa = {
   vGar() {
