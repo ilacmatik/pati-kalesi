@@ -1200,7 +1200,7 @@ export class Panels {
       ...(e.tuccarGemi(now) ? [['tgemi', 'img/i-gemi-tuccar.png', 'Tüccar gemisi', `Limanda · ${fmtTime((e.tuccarGemi(now).until - now) / 1000)}`, true]] : []),
       ['akvaryum', 'img/akv/japon.webp', 'Akvaryum', e.w.castle < AKV_KALE ? `${AKV_KALE}. kalede açılır` : !e.akv ? 'Balık besle, inci topla' : e.akvIs() || `${e.akv.b.length} balık, ${e.akv.inci} inci`, !!e.akvIs(), undefined, e.w.castle < AKV_KALE],
       ['tamharita', 'img/tam-harita.webp', 'Krallığın haritası', 'Bütün mahalleler', false, undefined],
-      ['gar', 'img/m3/tren.webp', 'Tren Garı', e.w.castle < GAR_KALE ? `${GAR_KALE}. kalede açılır` : !e.garLv() ? 'Kurulmayı bekliyor' : e.garBalon() || `Sıradaki tren ${new Date(e.trenSonra()).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}`, !!e.garBalon?.(), undefined],
+      ['gar', 'img/gar-tren.webp', 'Tren Garı', e.w.castle < GAR_KALE ? `${GAR_KALE}. kalede açılır` : !e.garLv() ? 'Kurulmayı bekliyor' : e.garBalon() || `Sıradaki tren ${new Date(e.trenSonra()).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}`, !!e.garBalon?.(), undefined],
       ['kalfa', 'img/kalfa.webp', 'Kalfa Kedi', e.w.castle < 8 ? '8. kalede gelir' : e.kalfaSay() ? `${e.kalfaSay()}/${e.kalfaSinir()} kalfa${e.kalfaBos() ? `, ${e.kalfaBos()} boşta` : ''}` : 'Ürünü kendisi yapar', false, undefined, e.w.castle < 8],
       ['hamal', 'img/i-hamal.png', 'Hamal Kedi', e.hamalAktif() ? `🎒 Çalışıyor · ${fmtTime((e.w.hamal.until - Date.now()) / 1000)}` : e.w.castle < HAMAL.castle ? `🔒 Kale ${HAMAL.castle}` : 'Sen yokken toplar', !e.hamalAktif() && e.hamalKosul().ok, 0, e.w.castle < HAMAL.castle],
       ['canta', 'img/i-depo.png', 'Çanta', 'Kaynak ve eşyalar', false],

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { B, SLOTS, GAR_YER } from './data.js?v=174';
 import { GAR_KALE } from './gar.js?v=174';
 import { AKV_KALE } from './akvaryum.js?v=174';
+import { vidAcik, vidYol } from './vidKart.js?v=174';
 import { HARITA_TAM } from './haritaTam.js?v=174';
 import { sim } from './simge.js?v=174';
 export const MAHALLE = [
@@ -94,6 +95,11 @@ export function haritaAc(g, { tur = false, bitince } = {}) {
     if (b.classList.contains('th-kapat')) return kapat(); if (b.classList.contains('th-kat')) { kat(!bitmis); olcu(); return; } if (D.z) return buyut(+D.z, undefined, undefined, true); if (D.m) return sec(MAHALLE.find((M) => M.id === D.m)); if (D.geri) { liste(); s = 1; uygula(1); return; } if (D.tur) return turBas(true); if (D.ileri) return turAdim(1); if (D.onceki) return turAdim(-1);
     if (D.bitir) { const y = T?.ilk && tur; T = null; if (y) return kapat(); liste(); s = 1; uygula(1); return; } if (D.git) { const [x, z] = g.mahalleYer(secili); return kapat(() => g.focus(x, z)); }
   });
+  // ilk açılış: krallığın üstünden uçuş videosu, bitince tur başlar
+  if (tur && vidAcik()) {
+    const v = document.createElement('div'); v.className = 'th-vid'; v.innerHTML = `<video muted playsinline autoplay preload="auto"></video><b>Pati Kalesi</b><button class="btn ikincil">Geç</button>`; o.appendChild(v); const f = v.querySelector('video'); let bit = false; const son = () => { if (bit) return; bit = true; clearTimeout(z); v.classList.add('git'); setTimeout(() => { f.removeAttribute('src'); v.remove(); }, 450); }; let z = setTimeout(son, 5000);
+    f.muted = true; f.onplaying = () => { clearTimeout(z); z = setTimeout(son, 7500); v.classList.add('var'); }; f.ontimeupdate = () => f.currentTime > 3.1 && v.classList.add('ad'); f.onended = () => setTimeout(son, 500); f.onerror = son; f.src = vidYol('krallik'); f.play().catch(son); v.querySelector('button').onclick = (ev) => { ev.stopPropagation(); son(); };
+  }
   // sürükle, iki parmakla yakınlaştır, çift dokun
   const P = new Map(); let son = 0; pen.addEventListener('pointerdown', (ev) => { if (ev.target.closest('.th-zum, .th-kat')) return; P.set(ev.pointerId, [ev.clientX, ev.clientY]); if (P.size === 1) kay = 0; });
   pen.addEventListener('pointermove', (ev) => { const p = P.get(ev.pointerId); if (!p) return; const R = pen.getBoundingClientRect(), L = [...P.entries()], y = [ev.clientX, ev.clientY]; if (P.size === 1) { const dx = y[0] - p[0], dy = y[1] - p[1]; if (!kay && Math.hypot(dx, dy) < 6) return; if (!kay) { kay = 1; pen.setPointerCapture?.(ev.pointerId); } tx += dx; ty += dy; if (ic.classList.contains('odak') && Math.hypot(dx, dy) > 0 && (kay += Math.hypot(dx, dy)) > 60) odak(null); uygula(); } else { kay = 1; const q = L.find(([k]) => k !== ev.pointerId)[1], d0 = Math.hypot(p[0] - q[0], p[1] - q[1]), d1 = Math.hypot(y[0] - q[0], y[1] - q[1]); tx += (y[0] - p[0]) / 2; ty += (y[1] - p[1]) / 2; buyut(d1 / Math.max(20, d0), (y[0] + q[0]) / 2 - R.left, (y[1] + q[1]) / 2 - R.top); } P.set(ev.pointerId, y); });

@@ -97,8 +97,8 @@ export const GarSahne = {
   garDokun() { this.sfx.unlock(); this.ui.panel?.('gar'); },
   garIc(p) { return this._gr?.hal && (Math.abs(p.x - GAR_YER[0] - 2.2) < 6 && Math.abs(p.z - GAR_YER[1]) < 7.5); },
   garHaber(e) {
-    if (e.type === 'trenGeldi') { this._trGel = 1; this.sfx.play('duduk'); if (this.time > 3) this.ui.toast('🚂 Tren gara geliyor', `${this.eco.w.gar.t.V.map((v) => RES[v.k].ad).join(', ')} istiyor`, 'img/m3/tren.webp', () => { this.garGit(); this.ui.panel?.('gar'); }); }
-    else if (e.p && !e.tam) this.ui.toast('🚂 Tren kalktı', `Yarım kalan vagonlardan +${e.p.toLocaleString('tr-TR')} konserve`, 'img/m3/tren.webp');
+    if (e.type === 'trenGeldi') { this._trGel = 1; this.sfx.play('duduk'); if (this.time > 3) this.ui.toast('🚂 Tren gara geliyor', `${this.eco.w.gar.t.V.map((v) => RES[v.k].ad).join(', ')} istiyor`, 'img/gar-sef.webp', () => { this.garGit(); this.ui.panel?.('gar'); }); }
+    else if (e.p && !e.tam) this.ui.toast('🚂 Tren kalktı', `Yarım kalan vagonlardan +${e.p.toLocaleString('tr-TR')} konserve`, 'img/gar-sef.webp');
   },
   garBalonCiz() {
     const a = this._gr; let el = this._grEl; const s = this.raid?.state === 'raid' || !a?.hal ? '' : a.ev ? this.eco.garBalon() : 'Tren garı kur'; if (!s) { if (el) el.style.display = 'none'; return; }
