@@ -571,7 +571,7 @@ export class Game {
   updateGates(dt) {
     const K = this.king;
     for (const g of this.world.gates) {
-      const near = !this.over && (Math.hypot(K.pos.x - g.cx, K.pos.z - g.cz) < 2.1 || (g.side === 's' && this.ki?.kapi));
+      const near = !this.over && (Math.hypot(K.pos.x - g.cx, K.pos.z - g.cz) < 2.1 || (g.side === 's' && (this.ki?.kapi || this._yaya?.some((k) => k.L && k.m.visible && Math.hypot(k.x - g.cx, k.z - g.cz) < 1.9))));
       g.open = damp(g.open, near ? 1 : 0, 8, dt || .016);
       g.shake = Math.max(0, g.shake - (dt || 0));
       const sh = g.shake > 0 ? Math.sin(this.time * 70) * g.shake * .25 : 0;

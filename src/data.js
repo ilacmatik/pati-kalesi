@@ -399,7 +399,7 @@ export const ESER_YERI = { ambar: [11.2, 41.4] };
 export const HARITA = { x: 74, z0: -88, z1: 62 }; // v175: gezilebilen alanın sınırı (en ve boy 1,5 kat)
 // v175: çevresindekilere taş yolla bağlanan merkez binalar
 // v175: sur içindeki alanlar: [orta x, orta z, yarı en, yarı boy]
-export const MEYDAN = { bahce: [-7.9, -11.5, 4, 3.8], toren: [11.3, -11.4, 3.9, 3.8], cesme: [-2.5, -.5] };
+export const MEYDAN = { bahce: [-7, -11.4, 6, 5.1], toren: [10.45, -11.4, 5.85, 5.1], cesme: [-2.5, -.5] };
 export const MERA = { x: -31.6, z: 46.2, rx: 5.6, rz: 4.1, kapi: [-26.7, 43.9] }; // otlak
 export const MERKEZ = { tugla: 'anit', cam: 'anit', kuyumcu: 'anit', cini: 'anit', demirci: 'anit', tarla: 'degirmen', meyve: 'arici', cay: 'arici', bag: 'arici', hamam: 'kervansaray', terzi: 'kervansaray', postane: 'kervansaray', iksir: 'kervansaray', vergid: 'kervansaray', banka: 'kervansaray', suthane: 'pazar', firin: 'pazar', kasap: 'pazar', oduncu: 'kereste', kisla: 'salon', okcu: 'salon', revir: 'salon', topcu: 'salon', surlar: 'salon', talimhane: 'salon', kusatma: 'salon' };
 export const KEEP_BUYUK = { x: 1.8, z: -5.4 };

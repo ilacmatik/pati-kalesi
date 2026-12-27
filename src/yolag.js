@@ -1,7 +1,7 @@
 // v175: toprak yol ağı. Bütün binalar tek parça, kesintisiz toprak yollarla birbirine bağlı; yayalar, at arabaları, devriyeler ve traktör bu yollardan gider
 import * as THREE from 'three';
 import { ribbon } from './world.js?v=174';
-import { MERA } from './data.js?v=174';
+import { MERA, MEYDAN } from './data.js?v=174';
 import { DIS_YOL, BOY, grup } from './yerlesim.js?v=174';
 import { kisiModel } from './ahali.js?v=174';
 import { buildCart } from './buildings3d.js?v=174';
@@ -51,21 +51,33 @@ export const YolAg = {
   },
   // a'dan b'ye yoldan giden rota: [Vector3…] ya da null. ra, rb: binaların içinde kalan uçlar atılır
   yolTarif(a, b, ra = 0, rb = 0) {
-    if (!this._ag) return null; const L = agYol(this._ag, [a.x, a.z], [b.x, b.z]); if (!L) return null; const bd = L.bedel, D = (this._agB ??= this.eco.w.bld.filter((q) => q.lv > 0 && !['kale', 'kule'].includes(grup(q.t))).map((q) => { const p = this.slotPos(q); return { x: p.x, z: p.z, r: (q.t === 'tarla' ? 1.9 : BOY[q.t] || 1.3) + .4 }; })).filter((q) => hy(q.x - a.x, q.z - a.z) > .3 && hy(q.x - b.x, q.z - b.z) > .3), o = binaDolan(L.filter(([x, z]) => hy(x - a.x, z - a.z) >= ra && hy(x - b.x, z - b.z) >= rb), D); if (o.length < 2) return null; const V = o.map(([x, z]) => new THREE.Vector3(x, 0, z)); V.bedel = bd; return V;
+    if (!this._ag) return null; const L = agYol(this._ag, [a.x, a.z], [b.x, b.z]); if (!L) return null; const bd = L.bedel, D = (this._agB ??= this.eco.w.bld.filter((q) => q.lv > 0 && !['kale', 'kule'].includes(grup(q.t))).map((q) => { const p = this.slotPos(q); return { x: p.x, z: p.z, r: (q.t === 'tarla' ? 1.9 : BOY[q.t] || 1.3) + .4 }; }).concat(this.eco.w.castle >= 4 ? [{ x: MEYDAN.cesme[0], z: MEYDAN.cesme[1], r: 1.35 }] : [])).filter((q) => hy(q.x - a.x, q.z - a.z) > .3 && hy(q.x - b.x, q.z - b.z) > .3), o = binaDolan(L.filter(([x, z]) => hy(x - a.x, z - a.z) >= ra && hy(x - b.x, z - b.z) >= rb), D); if (o.length < 2) return null; const V = o.map(([x, z]) => new THREE.Vector3(x, 0, z)); V.bedel = bd; return V;
   },
   yolBina(A, B) { const a = this.slotPos(A), b = this.slotPos(B); return this.yolTarif(a, b, (BOY[A.t] || 1.3) + .35, (BOY[B.t] || 1.3) + .35); },
   // ---------- yayalar ve at arabaları ----------
+  // binanın kapısı: ön yüz (güney); yaya buradan içeri girer, buradan çıkar
+  kapiYer(b) { const p = this.slotPos(b), r = BOY[b.t] || 1.3; return [p.x, p.z + r * (b.t === 'tarla' ? 0 : .92)]; },
+  gezRota(a, b) { // kapıdan kapıya: yolu bulur, uçlarda binanın çevresinden kapıya döner
+    const L = this.yolBina(a, b); if (!L) return null; const uc = (B, q) => { const p = this.slotPos(B), r = (BOY[B.t] || 1.3) + .4, k = this.kapiYer(B); if (B.t === 'tarla') return [k]; const u0 = Math.atan2(q.z - p.z, q.x - p.x); let f = PI / 2 - u0; f = Math.atan2(Math.sin(f), Math.cos(f)); const n = Math.max(1, Math.round(Math.abs(f) * r / .8)), O = []; for (let i = 1; i <= n; i++) O.push([p.x + Math.cos(u0 + f * i / n) * r, p.z + Math.sin(u0 + f * i / n) * r]); return [...O, k]; };
+    const V = (q) => new THREE.Vector3(q[0], 0, q[1]), R = [...uc(a, L[0]).reverse().map(V), ...L, ...uc(b, L[L.length - 1]).map(V)]; R.bedel = L.bedel; return R;
+  },
+  // sıradaki durak: ev → iş → çarşı ya da başka iş → ev
+  durakSec(k) {
+    const B = this._yyB, sec = (L) => L[Math.floor(Math.random() * L.length)], ev = B.filter((b) => b.t === 'kedievi' && b.slot < 3), is = B.filter((b) => b.t !== 'kedievi' && b.t !== 'liman'), ca = B.filter((b) => ['pazar', 'firin', 'kasap', 'hamam', 'banka', 'terzi', 'postane'].includes(b.t));
+    if (k.at) return sec(is); k.ad = ((k.ad ?? Math.floor(Math.random() * 3)) + 1) % 3; return k.ad === 1 ? sec(is) : k.ad === 2 ? sec(ca.length ? ca : is) : ev.length && this.eco.w.castle >= 4 ? (k.evi && B.includes(k.evi) ? k.evi : (k.evi = sec(ev))) : sec(is);
+  },
   yolcuTick(dt) {
-    if (!this.eco || !this._ag || !dt) return; const hedef = this.hafif ? [3, 1] : [9, 2], savas = this.raid && (this.raid.state === 'raid' || this.raid.warned), Y = (this._yaya ??= []);
-    if (this.time >= (this._yyT || 0)) { this._yyT = this.time + 2; const B = this.eco.w.bld.filter((b) => b.lv > 0 && !['kale', 'kule'].includes(grup(b.t)) && !['depo', 'gozlem'].includes(b.t)); this._yyB = B; const n0 = Math.min(hedef[0], B.length >> 1), n1 = B.length > 8 ? hedef[1] : 0;
-      for (const [at, n] of [[0, n0], [1, n1]]) { const S = Y.filter((k) => !!k.at === !!at); while (S.length > n) { const k = S.pop(); this.scene.remove(k.m); Y.splice(Y.indexOf(k), 1); } while (S.length < n) { const m = at ? buildCart() : kisiModel(YAYA[(Y.length * 4 + 1) % YAYA.length]); m.scale.setScalar(at ? 1.05 : .84); if (at) m.userData.load.visible = Math.random() < .6; m.visible = false; this.scene.add(m); const k = { m, at, f: rnd(0, 6), bek: rnd(0, 3) }; Y.push(k); S.push(k); } } }
+    if (!this.eco || !this._ag || !dt) return; const hedef = this.hafif ? [3, 1] : [7, 2], savas = this.raid && (this.raid.state === 'raid' || this.raid.warned), Y = (this._yaya ??= []);
+    if (this.time >= (this._yyT || 0)) { this._yyT = this.time + 2; const B = this.eco.w.bld.filter((b) => b.lv > 0 && !['kule', 'yardimci', 'depo', 'gozlem'].includes(b.t)); this._yyB = B; const n0 = Math.min(hedef[0], B.length >> 1), n1 = B.length > 8 ? hedef[1] : 0;
+      for (const [at, n] of [[0, n0], [1, n1]]) { const S = Y.filter((k) => !!k.at === !!at); while (S.length > n) { const k = S.pop(); this.scene.remove(k.m); Y.splice(Y.indexOf(k), 1); } while (S.length < n) { const m = at ? buildCart() : kisiModel(YAYA[(Y.length * 4 + 1) % YAYA.length]); m.scale.setScalar(at ? 1.05 : .84); if (at) m.userData.load.visible = Math.random() < .6; m.visible = false; this.scene.add(m); const k = { m, at, f: rnd(0, 6), bek: rnd(0, 6) }; Y.push(k); S.push(k); } } }
     const B = this._yyB; let hesap = 0; for (const k of Y) {
       if (savas || this.placing) { k.m.visible = false; continue; }
-      if (!k.L) { if ((k.bek -= dt) > 0 || hesap || !B?.length) continue; hesap = 1; const a = k.son && B.includes(k.son) ? k.son : B[Math.floor(Math.random() * B.length)], b = B[Math.floor(Math.random() * B.length)], L = a !== b && this.yolBina(a, b); if (!L || L.bedel > 60) { k.bek = .4; if (Math.random() < .3) k.son = null; continue; } k.L = L; k.i = 0; k.son = b; if (k.at) k.m.userData.load.visible = Math.random() < .7; k.x = L[0].x; k.z = L[0].z; k.yaw = Math.atan2(L[1].x - k.x, L[1].z - k.z); k.gir = 0; }
-      const m = k.m, h = k.L[Math.min(k.i + 1, k.L.length - 1)], dx = h.x - k.x, dz = h.z - k.z, d = hy(dx, dz), v = k.at ? 1.7 : 1.15; k.gir = Math.min(1, k.gir + dt * 3);
-      if (d < .25) { if (k.i >= k.L.length - 2) { if ((k.cik = (k.cik ?? 1) - dt * 3) <= 0) { k.L = null; k.cik = undefined; m.visible = false; k.bek = rnd(1.5, 6); continue; } } else k.i++; } else { k.x += dx / d * Math.min(d, v * dt); k.z += dz / d * Math.min(d, v * dt); const y = Math.atan2(dx, dz), q = Math.atan2(Math.sin(y - k.yaw), Math.cos(y - k.yaw)); k.yaw += q * Math.min(1, dt * 4); }
-      // sağdan yürürler: karşılaşınca iç içe geçmesinler
-      const s = k.at ? .12 : .34, t = this.time * (k.at ? 9 : 8.5) + k.f; m.visible = this.nearCam(m.position, 30) || !this.hafif; m.position.set(k.x - Math.cos(k.yaw) * s, k.at ? 0 : Math.abs(Math.sin(t)) * .055, k.z + Math.sin(k.yaw) * s); m.rotation.set(0, k.yaw, k.at ? 0 : Math.sin(t) * .06); m.scale.setScalar((k.at ? 1.05 : .84) * Math.max(.01, Math.min(k.gir, k.cik ?? 1)));
+      if (!k.L) { if ((k.bek -= dt) > 0 || hesap || !(B?.length > 1)) continue; hesap = 1; const a = k.son && B.includes(k.son) ? k.son : (k.son = this.durakSec(k)), b = this.durakSec(k), L = a && b && a !== b && (k.at ? this.yolBina(a, b) : this.gezRota(a, b)); if (!L || L.bedel > (k.at ? 60 : 95)) { k.bek = .5; if (Math.random() < .25) k.son = null; continue; } k.L = L; k.i = 0; k.son = b; if (k.at) k.m.userData.load.visible = Math.random() < .7; k.x = L[0].x; k.z = L[0].z; k.yaw = Math.atan2(L[1].x - k.x, L[1].z - k.z); k.gir = 0; }
+      const m = k.m, h = k.L[Math.min(k.i + 1, k.L.length - 1)], dx = h.x - k.x, dz = h.z - k.z, d = hy(dx, dz), v = k.at ? 1.7 : 1.15; k.gir = Math.min(1, k.gir + dt * 2.5);
+      // kapıda küçülerek içeri girer; evde ve işte bir süre kalır
+      if (d < .25) { if (k.i >= k.L.length - 2) { if ((k.cik = (k.cik ?? 1) - dt * 2.5) <= 0) { k.L = null; k.cik = undefined; m.visible = false; k.bek = k.at ? rnd(3, 9) : k.son?.t === 'kedievi' ? rnd(12, 28) : rnd(5, 14); continue; } } else k.i++; } else { k.x += dx / d * Math.min(d, v * dt); k.z += dz / d * Math.min(d, v * dt); const y = Math.atan2(dx, dz), q = Math.atan2(Math.sin(y - k.yaw), Math.cos(y - k.yaw)); k.yaw += q * Math.min(1, dt * 4); }
+      // sağdan yürürler: karşılaşınca iç içe geçmesinler; kapıya yaklaşınca ortalanır
+      const uc = Math.min(1, Math.min(k.i, k.L.length - 2 - k.i) / 3), s = (k.at ? .12 : .34) * Math.max(0, uc), t = this.time * (k.at ? 9 : 8.5) + k.f; m.visible = this.nearCam(m.position, 30) || !this.hafif; m.position.set(k.x - Math.cos(k.yaw) * s, k.at ? 0 : Math.abs(Math.sin(t)) * .055, k.z + Math.sin(k.yaw) * s); m.rotation.set(0, k.yaw, k.at ? 0 : Math.sin(t) * .06); m.scale.setScalar((k.at ? 1.05 : .84) * Math.max(.01, Math.min(k.gir, k.cik ?? 1)));
       if (k.at) { const U = m.userData; U.legs.forEach((l, i) => { l.rotation.x = Math.sin(t + (i % 2) * PI) * .48; }); U.wheels.forEach((w) => { w.rotation.x += dt * 4; }); U.horse.position.y = Math.abs(Math.sin(t)) * .035; }
     }
   },
