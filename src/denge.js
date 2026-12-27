@@ -1,7 +1,7 @@
 // Pati Kalesi — v143: depo güvenliği (defter, emanet, ayrılan mal), kilit tutarlılığı, sipariş ihtiyacı,
 // çeşitli kahraman/aksesuar maliyetleri, nüfus dengesi, onaylı inşaat bitişi ve eski kayıt düzeltmesi. Economy'ye karışır.
-import { RES, B, GOODS, HEROES, MAX_CASTLE } from './data.js?v=171';
-import { castleStep, LV } from './levels.js?v=171';
+import { RES, B, GOODS, HEROES, MAX_CASTLE } from './data.js?v=172';
+import { castleStep, LV } from './levels.js?v=172';
 
 const GUN = 864e5, gunu = (t) => Math.floor((t + 3 * 3600e3) / GUN);
 const deg = (k) => RES[k]?.fiyat || RES[k]?.deger || 1;
@@ -67,7 +67,7 @@ export const Denge = {
   },
   // ---------------- maliyet malzemesi: her seviyede başka ürün ister, hep açık olanlardan seçer; adet ürünün değerine göre
   malzeme(L, n, hedefDeger) {
-    const A = L.filter((k) => this.acikMi(k)), k = (A.length ? A : [L[0]])[n % Math.max(1, A.length)];
+    const A = L.filter((k) => this.acikMi(k)), k = (A.length ? A : ['odun'])[n % Math.max(1, A.length)];
     return [k, Math.max(1, Math.min(Math.round(hedefDeger / deg(k)), Math.max(5, Math.floor(this.capOf(k) * .5))))];
   },
   // büyüme: ilk 10 seviye hızlı, sonra yumuşak

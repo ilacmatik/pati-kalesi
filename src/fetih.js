@@ -1,6 +1,6 @@
 // v158: Fetih haritası. Kalenin dışında 20 bölge: birliğini yolla, al, muhafız bırak. Bölgeler kendiliğinden ürün gönderir;
 // yabancı toprağa komşu olanlara düşman bazen saldırır. İç bölgelere saldırılmaz.
-import { RES, UNITS } from './data.js?v=171';
+import { RES, UNITS, B } from './data.js?v=172';
 const SAAT = 3600e3, DK = 60e3;
 // [kale, ad, arazi, ürün, bekçi, merkez x, y, komşular, sınır çizgisi]
 export const BOLGE = [
@@ -43,8 +43,9 @@ export const FetihEko = {
   bolgeSav(i) { const x = this.bolgem(i); return x ? Math.round(this.fetihGuc(x.gar) * this.surMul(i)) : 0; },
   // saatte gelen adet (konserve değeri kale^1,6 ile büyür)
   bolgeGelir(i, lv = this.bolgem(i)?.lv || 1) { const R = BOLGE[i], M = RES[R.mal]; return 45 * Math.pow(R.kale, 1.6) * (1 + .3 * (lv - 1)) / (M.fiyat || M.deger || 400); },
-  bolgeUcret(i) { const l = this.bolgem(i)?.lv || 1, k = BOLGE[i].kale; return { konserve: Math.round(9 * Math.pow(k, 2.8) * l / 100) * 100, ...(l < 3 ? { kalas: 10 * l + k, tugla: 10 * l + k } : { cini: 3 * (l - 2) + Math.round(k / 8) }) }; },
-  bolgeYukselt(i) { const x = this.bolgem(i); if (!x) return { ok: false }; if (x.lv >= BOLGE_MAX) return { ok: false, why: 'En yüksek seviye' }; const c = this.bolgeUcret(i); if (c.cini && !this.acikMi('cini')) return { ok: false, why: 'Çini gerekir: Çini Atölyesi 28. kalede açılır' }; if (!this.canAfford(c)) return { ok: false, why: 'Malzeme yetmiyor', cost: true }; this.pay(c, 'Bölge güçlendirme'); x.lv++; this.gainXp(30); return { ok: true, lv: x.lv }; },
+  // v172: istenen mal, bölge alınabildiği kalede yapılabilen mal olsun: 8-10. kale çelik+tuğla, 11-27 çelik+cam, 28 ve üstü çini
+  bolgeUcret(i) { const l = this.bolgem(i)?.lv || 1, k = BOLGE[i].kale; return { konserve: Math.round(9 * Math.pow(k, 2.8) * l / 100) * 100, ...(l < 3 ? { kalas: 10 * l + k, tugla: 10 * l + k } : ((n) => k >= B.cini.castle ? { cini: n } : { celik: 5 * n, ...(k >= B.cam.castle ? { cam: 3 * n } : { tugla: 12 * n }) })(3 * (l - 2) + Math.round(k / 8))) }; },
+  bolgeYukselt(i) { const x = this.bolgem(i); if (!x) return { ok: false }; if (x.lv >= BOLGE_MAX) return { ok: false, why: 'En yüksek seviye' }; const c = this.bolgeUcret(i); if (!this.canAfford(c)) return { ok: false, why: 'Malzeme yetmiyor', cost: true }; this.pay(c, 'Bölge güçlendirme'); x.lv++; this.gainXp(30); return { ok: true, lv: x.lv }; },
   // ordunun oranı (her türden aynı pay)
   orduPay(o) { const U = {}; for (const k in UNITS) { const n = Math.floor((this.army[k] || 0) * o); if (n > 0) U[k] = n; } return U; },
   fetihSans(U, i) { return kis((this.fetihGuc(U) / Math.max(1, this.bolgeGuc(i)) - .9) / .2, 0, 1); },

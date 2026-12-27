@@ -32,7 +32,7 @@ export const RES = {
   tugla: { ad: 'Tuğla', img: 'img/r-tugla.png', fiyat: 15, from: 'tugla', use: 'Tuğla Ocağı\'nda pişer. Kale 7\'den sonra kale yükseltmeleri ister.' },
   celik: { ad: 'Çelik', img: 'img/r-celik.png', fiyat: 45, from: 'demirci', use: 'Demirci\'de dövülür. Kale 9\'dan sonra kale yükseltmeleri ister.' },
   cam: { ad: 'Cam', img: 'img/r-cam.png', fiyat: 60, from: 'cam', use: 'Cam Ocağı\'nda üflenir. Kuyumcu\'da mücevher ve nişan olur.' },
-  cini: { ad: 'Çini', img: 'img/r-cini.png', fiyat: 420, from: 'cini', use: 'Çini Atölyesi\'nde boyanır. Çok pahalı satılır, fethettiğin bölgeleri güçlendirir.' },
+  cini: { ad: 'Çini', img: 'img/r-cini.png', fiyat: 420, from: 'cini', use: 'Çini Atölyesi\'nde boyanır. Çok pahalı satılır, Taş Ocakları ve ötesindeki bölgeleri güçlendirir.' },
   mucevher: { ad: 'Mücevher', img: 'img/r-mucevher.png', fiyat: 260, from: 'kuyumcu', use: 'Kuyumcu\'da işlenir. Kraliyet Nişanları\'nı yükseltir.' },
   un: { ad: 'Un', img: 'img/r-un.png', fiyat: 16, from: 'degirmen', use: 'Değirmende buğdaydan öğütülür. Fırında simit olur.' },
   yumurta: { ad: 'Yumurta', img: 'img/r-yumurta.png', fiyat: 4, from: 'kumes', use: 'Kümeste toplanır. Simit ve kahvaltı için.' },
@@ -826,8 +826,8 @@ export const PRESTIGE = {
 // ---------------- İksirler (30 dk) ----------------
 // Ziyafet: işlenmiş ürünler yenir, kediler coşar (Whiteout'taki ısı/moral gibi)
 export const FEASTS = {
-  sofra: { ad: 'Kedi Sofrası', img: 'img/i-ziyafet.png', castle: 4, cost: { et: 8, ekmek: 4, misir: 6 }, dur: 3600, prod: .25, desc: '1 saat bütün üretim +%25' },
-  kahvalti: { ad: 'Serpme Kahvaltı', img: 'img/i-kahvalti.png', castle: 4, cost: { simit: 4, cay: 6, yumurta: 4, peynir: 3, recel: 2 }, dur: 7200, prod: .2, army: .1, desc: '2 saat üretim +%20, askerler +%10 güçlü' },
+  sofra: { ad: 'Kedi Sofrası', img: 'img/i-ziyafet.png', castle: 4, cost: { et: 8, ekmek: 4, havuc: 10 }, dur: 3600, prod: .25, desc: '1 saat bütün üretim +%25' },
+  kahvalti: { ad: 'Serpme Kahvaltı', img: 'img/i-kahvalti.png', castle: 6, cost: { simit: 4, cay: 6, yumurta: 4, peynir: 3, recel: 2 }, dur: 7200, prod: .2, army: .1, desc: '2 saat üretim +%20, askerler +%10 güçlü' },
   kraliyet: { ad: 'Kraliyet Ziyafeti', img: 'img/i-ziyafet.png', castle: 6, cost: { sofra: 2, lokum: 4, pekmez: 4, bal: 20 }, dur: 10800, prod: .5, army: .25, desc: '3 saat üretim +%50, askerler +%25 güçlü' },
   solen: { ad: 'Büyük Şölen', img: 'img/i-ziyafet.png', castle: 8, cost: { et: 20, pasta: 4, borek: 4, kek: 4 }, dur: 7200, prod: .4, army: .15, desc: '2 saat üretim +%40, askerler +%15 güçlü' },
 };

@@ -1,34 +1,34 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, STAR_PER, TIERS, MAX_LV } from './data.js?v=171';
-import { KaleHasarEko } from './kaleHasar.js?v=171';
-import { yerXZ, bosYerler, tasiKontrol, yerDuzelt } from './yerlesim.js?v=171';
-import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=171';
-import { Extras } from './extras.js?v=171';
-import { Yenilik } from './yenilik.js?v=171';
-import { Ekonomi2 } from './ekonomi2.js?v=171';
-import { Carsi, katOfRes } from './carsi.js?v=171';
-import { Sezon } from './sezon.js?v=171';
-import { Binalar2 } from './binalar2.js?v=171';
-import { SefEko } from './sef.js?v=171';
-import { KalfaEko } from './kalfa.js?v=171';
-import { OcakEko, kampKat } from './ocak.js?v=171';
-import { GucEco, calinacak, degerli } from './savasGucu.js?v=171';
-import { Birlik } from './birlik.js?v=171';
-import { DiyarEko } from './diyar.js?v=171';
-import { NisanEko, CIFTE, UCLU } from './nisan.js?v=171';
-import { TurEko } from './saldiriTur.js?v=171';
-import { HaftaEko } from './haftaGun.js?v=171';
-import { EserEko } from './eserler.js?v=171';
-import { EfsaneEko } from './efsane.js?v=171';
-import { Islev } from './islev.js?v=171';
-import { Arastirma, ON_LV } from './arastirma.js?v=171';
-import { Denge, kaleIhtiyac } from './denge.js?v=171';
-import { EkipEko } from './ekip.js?v=171';
-import { KesifEko } from './kesif.js?v=171';
-import { YolEko } from './yol.js?v=171';
-import { FetihEko } from './fetih.js?v=171';
-import { HedefEko } from './aileHedef.js?v=171';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, STAR_PER, TIERS, MAX_LV } from './data.js?v=172';
+import { KaleHasarEko } from './kaleHasar.js?v=172';
+import { yerXZ, bosYerler, tasiKontrol, yerDuzelt } from './yerlesim.js?v=172';
+import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=172';
+import { Extras } from './extras.js?v=172';
+import { Yenilik } from './yenilik.js?v=172';
+import { Ekonomi2 } from './ekonomi2.js?v=172';
+import { Carsi, katOfRes } from './carsi.js?v=172';
+import { Sezon } from './sezon.js?v=172';
+import { Binalar2 } from './binalar2.js?v=172';
+import { SefEko } from './sef.js?v=172';
+import { KalfaEko } from './kalfa.js?v=172';
+import { OcakEko, kampKat } from './ocak.js?v=172';
+import { GucEco, calinacak, degerli } from './savasGucu.js?v=172';
+import { Birlik } from './birlik.js?v=172';
+import { DiyarEko } from './diyar.js?v=172';
+import { NisanEko, CIFTE, UCLU } from './nisan.js?v=172';
+import { TurEko } from './saldiriTur.js?v=172';
+import { HaftaEko } from './haftaGun.js?v=172';
+import { EserEko } from './eserler.js?v=172';
+import { EfsaneEko } from './efsane.js?v=172';
+import { Islev } from './islev.js?v=172';
+import { Arastirma, ON_LV } from './arastirma.js?v=172';
+import { Denge, kaleIhtiyac } from './denge.js?v=172';
+import { EkipEko } from './ekip.js?v=172';
+import { KesifEko } from './kesif.js?v=172';
+import { YolEko } from './yol.js?v=172';
+import { FetihEko } from './fetih.js?v=172';
+import { HedefEko } from './aileHedef.js?v=172';
 
 const STAR_NEED_1 = 10;
 // v143: kahraman ve aksesuarlar hep peynir istemesin: her seviyede sıradaki ürün
@@ -820,7 +820,7 @@ export class Economy {
   tier(n) { let t = TIERS[0]; for (const x of TIERS) if (n >= x.from) t = x; return t; }
   // ---------- Kapı tuzakları ----------
   trapLv(id) { return (this.w.traps || {})[id] || 0; }
-  trapCost(id) { const c = {}, l = this.trapLv(id); for (const [k, v] of Object.entries(TRAPS[id].base)) c[k] = Math.round(v * Math.pow(1.45, l) / 5) * 5; return c; }
+  trapCost(id) { const c = {}, l = this.trapLv(id); for (const [k, v] of Object.entries(TRAPS[id].base)) if (k !== 'demir' || this.w.castle >= B.demir.castle) c[k] = Math.round(v * Math.pow(1.45, l) / 5) * 5; return c; }
   canTrap(id) {
     if (this.w.castle < 2) return { ok: false, why: 'Tahta Kale gerekli' };
     if (this.trapLv(id) >= this.w.castle + 1) return { ok: false, why: 'Kale seviyesini yükselt' };

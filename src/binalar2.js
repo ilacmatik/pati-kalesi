@@ -1,6 +1,6 @@
 // Pati Kalesi — v90 yeni binaların etkileri, bir seferlik seviye eşitleme, terzi ve postane. Economy'ye karışır.
-import { B, RES, MAX_LV, UNITS } from './data.js?v=171';
-import { KOSTUM, gunNo } from './yenilik.js?v=171';
+import { B, RES, MAX_LV, UNITS } from './data.js?v=172';
+import { KOSTUM, gunNo } from './yenilik.js?v=172';
 
 export const YENI_BINA = Object.keys(B).filter((t) => B[t].yeni);
 const lvx = (e, t) => e.lvOf(t) || 0;
@@ -61,7 +61,7 @@ export const Binalar2 = {
     return { top: Math.round(O.top / 60), bugun: g7[6], hafta: g7.reduce((a, b) => a + b, 0), g7, giris: O.giris || 0 };
   },
   // ---------- terzi ----------
-  dikMaliyet(i) { const c = Math.max(1, this.w.castle); return { konserve: 1500 * c * (1 + i * .3), kristal: 5 + i * 2, kalas: 10 + i * 5 }; },
+  dikMaliyet(i) { const c = Math.max(1, this.w.castle); return { konserve: 1500 * c * (1 + i * .3), [c >= B.kmaden.castle ? 'kristal' : 'celik']: 5 + i * 2, kalas: 10 + i * 5 }; },
   kostumDik(id) {
     if (!lvx(this, 'terzi')) return { ok: false, why: 'Önce Terzi kur' };
     const i = KOSTUM.findIndex((k) => k.id === id), K = KOSTUM[i]; if (!K || K.sart(this)) return { ok: false };

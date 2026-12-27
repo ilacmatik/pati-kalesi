@@ -1,9 +1,9 @@
 // v158: Fetih haritası sayfası ve bina yolu kartları (Panels'e karışır)
-import { BOLGE, YURT, BOLGE_MAX, FETIH_KALE } from './fetih.js?v=171';
-import { B, RES, ENEMY } from './data.js?v=171';
-import { YOL, YOL_LV, yolSinif } from './yol.js?v=171';
-import { TIPLER, tipi, KADEME, kademeOdul, doluluk, EN_AZ } from './aileHedef.js?v=171';
-import { fmtTime } from './economy.js?v=171';
+import { BOLGE, YURT, BOLGE_MAX, FETIH_KALE } from './fetih.js?v=172';
+import { B, RES, ENEMY } from './data.js?v=172';
+import { YOL, YOL_LV, yolSinif } from './yol.js?v=172';
+import { TIPLER, tipi, KADEME, kademeOdul, doluluk, EN_AZ } from './aileHedef.js?v=172';
+import { fmtTime } from './economy.js?v=172';
 const say = (n) => Math.round(n).toLocaleString('tr-TR'), kisa = (v) => v >= 1e6 ? (v / 1e6).toFixed(1).replace('.0', '').replace('.', ',') + 'M' : v >= 1e4 ? Math.round(v / 1000) + 'B' : say(v);
 const ARAZI = { cayir: ['#9ccb62', '#7fb04a'], orman: ['#5f9a4c', '#477c39'], dag: ['#b3a893', '#8d826d'], col: ['#ecca7e', '#d0a653'], kar: ['#e6f0f7', '#b9cfde'], kristal: ['#a99be0', '#7f6fc4'] };
 // arazi süsü: [şekil, dx, dy]
@@ -32,7 +32,7 @@ export const FetihSayfa = {
     if (x) {
       const sin = e.bolgeSinir(i), sav = e.bolgeSav(i), teh = e.akinGuc(i) * 1.3, ol = sav >= teh;
       h += `<div class="ft-muh"><button class="btn kucuk" data-act="ft-muh" data-arg="${i}:-1" aria-label="Muhafız azalt" ${e.armyCount(x.gar) ? '' : 'disabled'}>−</button><div><b>${e.armyCount(x.gar)} muhafız</b><small class="${!sin ? 'iyi' : ol ? 'iyi' : 'kotu'}">${!sin ? 'İç bölge, saldırılmaz: askerini geri çekebilirsin' : ol ? `Savunma ${kisa(sav)}, güvende` : `Savunma ${kisa(sav)}, en az ${kisa(teh)} olsun`}</small></div><button class="btn kucuk" data-act="ft-muh" data-arg="${i}:1" aria-label="Muhafız ekle" ${e.armyCount() ? '' : 'disabled'}>+</button></div>`;
-      if (x.lv < BOLGE_MAX) { const c = e.bolgeUcret(i), kil = c.cini && !e.acikMi('cini'); h += `<div class="ft-yuk"><div class="costs">${this.cost(c)}</div><button class="btn" data-act="ft-yuk" data-arg="${i}" ${e.canAfford(c) && !kil ? '' : 'disabled'}>⬆ Güçlendir: saatte ${say(e.bolgeGelir(i, x.lv + 1))}</button>${kil ? '<small class="why">Çini gerekir. Çini Atölyesi 28. kalede açılır.</small>' : ''}</div>`; }
+      if (x.lv < BOLGE_MAX) { const c = e.bolgeUcret(i); h += `<div class="ft-yuk"><div class="costs">${this.cost(c)}</div><button class="btn" data-act="ft-yuk" data-arg="${i}" ${e.canAfford(c) ? '' : 'disabled'}>⬆ Güçlendir: saatte ${say(e.bolgeGelir(i, x.lv + 1))}</button></div>`; }
       else h += '<small class="iyi">✓ En yüksek seviye</small>';
     } else if (F.yol) h += F.yol.i === i ? `<b>⚔ Ordun yolda: ${fmtTime((F.yol.until - now) / 1000)}</b><div class="pbar"><i style="width:${Math.min(100, (now - F.yol.at) / (F.yol.until - F.yol.at) * 100)}%"></i></div><button class="btn ikincil" data-act="ft-geri">↩ Geri çağır</button>` : `<small>Ordun şu an ${BOLGE[F.yol.i].ad} yolunda. Dönünce buraya gönderebilirsin.</small>`;
     else if (d === 'acik') {
