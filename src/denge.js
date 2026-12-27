@@ -1,7 +1,7 @@
 // Pati Kalesi — v143: depo güvenliği (defter, emanet, ayrılan mal), kilit tutarlılığı, sipariş ihtiyacı,
 // çeşitli kahraman/aksesuar maliyetleri, nüfus dengesi, onaylı inşaat bitişi ve eski kayıt düzeltmesi. Economy'ye karışır.
-import { RES, B, GOODS, HEROES, MAX_CASTLE } from './data.js?v=173';
-import { castleStep, LV } from './levels.js?v=173';
+import { RES, B, GOODS, HEROES, MAX_CASTLE } from './data.js?v=174';
+import { castleStep, LV } from './levels.js?v=174';
 
 const GUN = 864e5, gunu = (t) => Math.floor((t + 3 * 3600e3) / GUN);
 const deg = (k) => RES[k]?.fiyat || RES[k]?.deger || 1;
@@ -23,6 +23,8 @@ export const Denge = {
   defterOku(k) { const D = this.w.defter, g = gunu(Date.now()); if (!D) return { bugun: [], dun: [] }; const L = (o) => Object.entries(o?.[k] || {}).sort((a, b) => b[1] - a[1]); return D.g === g ? { bugun: L(D.b), dun: L(D.d) } : { bugun: [], dun: D.g === g - 1 ? L(D.b) : [] }; },
   // ---------------- emanet: depoya sığmayan hediye ve ödüller silinmez, yer açılınca depoya girer
   ambarKoy(k, n) { if (n > 0) { const E = (this.w.emanet ??= {}); E[k] = (E[k] || 0) + n; } },
+  get yedekAmbar() { return this.eserLv('ambar') > 0; }, // yedek mal nerede durur: Kraliyet Ambarı kuruluysa orada, değilse Kervansaray'da
+  elde(k) { return this.yedekAmbar ? (this.res[k] || 0) + (this.w.emanet?.[k] || 0) : this.res[k] || 0; }, // harcanabilecek toplam
   emanetTick() {
     // v168: kervan ambarı. Depo sınırını aşan mal buraya geçer, depodan kullanıldıkça sınıra kadar geri gelir
     for (const k of AMBAR) { const f = Math.floor((this.res[k] || 0) - this.capOf(k)); if (f > 0) { this.res[k] -= f; this.ambarKoy(k, f); } }

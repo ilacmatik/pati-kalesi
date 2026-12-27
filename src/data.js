@@ -318,7 +318,7 @@ export const B = {
   },
   kervansaray: {
     ad: 'Kervansaray', img: 'img/m3/kervansaray.webp', castle: 5, yeni: true,
-    desc: 'Yedek depon: depoya sığmayan mal burada bekler. Her seviye kervan kazancını %4 artırır (en çok %50), haydut riskini azaltır.',
+    desc: 'Kervanlarının hanı. Kraliyet Ambarı kurulana kadar depoya sığmayan mal da burada bekler. Her seviye kervan kazancını %4 artırır (en çok %50), haydut riskini azaltır.',
     lv: [{ cost: { konserve: 1400, odun: 600, tas: 500 }, time: 700 }, { cost: { konserve: 2380, odun: 1020, tas: 850 }, time: 1400 }, { cost: { konserve: 3920, odun: 1680, tas: 1400, demir: 35 }, time: 2800 }],
   },
   terzi: {

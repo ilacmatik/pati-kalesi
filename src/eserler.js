@@ -1,11 +1,11 @@
 // v153: Büyük Eserler: biriken ürün ve konserveyle aşama aşama yapılan dev yapılar. Her biri krallığın bir kuralını değiştirir.
 // Durum w.eser[id] = { lv, need: {ürün: adet}, ver: {ürün: adet} }. Yeni Krallık'ta kalır.
-import { RES, GOODS } from './data.js?v=173';
+import { RES, GOODS } from './data.js?v=174';
 
 export const ESER_MAX = 10;
 const yuzde = (v) => `%${Math.round(v * 100)}`;
 export const ESER = {
-  ambar: { ad: 'Kraliyet Ambarı', ikon: '🏛', kale: 10, kisa: 'Taşan ürünü kendiliğinden satar', etki: (l) => `Deposu dolan ürünü ${yuzde(.4 + .04 * l)} fiyatına kendiliğinden satar` },
+  ambar: { ad: 'Kraliyet Ambarı', ikon: '🏛', kale: 10, kisa: 'Yedek depon. Taşan ürünü de satar', etki: (l) => `Taşan ürün ${yuzde(.4 + .04 * l)} fiyatına satılır` },
   fener: { ad: 'Büyük Fener', ikon: '🗼', kale: 12, kisa: 'Gelecek saldırıları önceden gösterir', etki: (l) => `Sıradaki ${1 + Math.ceil(l / 2)} saldırıyı gösterir, günde ${l >= 5 ? 2 : 1} saldırıyı ${10 + 2 * l} dk erteler` },
   saat: { ad: 'Saat Kulesi', ikon: '⏱', kale: 14, kisa: 'Kısa inşaatları anında bitirir', etki: (l) => `Her inşaattan ${3 * l} dk düşer; daha kısası anında biter` },
   pinar: { ad: 'Şifa Pınarı', ikon: '💚', kale: 16, kisa: 'Düşen askerleri geri getirir', etki: (l) => `Savaşta düşen askerlerin ${yuzde(.08 * l)} kadarı yaralı olarak geri döner` },

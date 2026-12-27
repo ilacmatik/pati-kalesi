@@ -1,39 +1,39 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { sim, simYaz } from './simge.js?v=173';
-import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=173';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=173';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=173';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, hedefEsitle, ITT_CD } from './online.js?v=173';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=173';
-import { YETENEK } from './savas2.js?v=173';
-import { DIYAR, HATIRA_KALE } from './diyar.js?v=173';
-import { NISAN, NISAN_MAX } from './nisan.js?v=173';
-import { GUNLER, DAMGA, KISA_GUN } from './haftaGun.js?v=173';
-import { DevirSayfa } from './devirSayfa.js?v=173';
-import { akvaryumAc } from './akvaryumSahne.js?v=173';
-import { AKV_KALE } from './akvaryum.js?v=173';
-import { KalfaSayfa } from './kalfa.js?v=173';
-import { OcakSayfa } from './ocakSayfa.js?v=173';
-import { EserSayfa } from './eserSayfa.js?v=173';
-import { ESER } from './eserler.js?v=173';
-import { EFS, PARCA_TAKAS } from './efsane.js?v=173';
-import { MenuSayfa, YENI_MENU } from './menuSayfa.js?v=173';
-import { tasinirMi } from './tasi.js?v=173';
-import { onarKart } from './kaleHasar.js?v=173';
-import { YonetimSayfa } from './yonetim.js?v=173';
-import { FetihSayfa } from './fetihSayfa.js?v=173';
-import { BOLGE } from './fetih.js?v=173';
-import { SeferSayfa } from './seferSayfa.js?v=173';
-import { BALIK, OLTA, oltaUcret, OYUNLAR } from './oyunlar.js?v=173';
-import { UNIFORMA } from './islev.js?v=173';
-import { DALLAR, ON_LV, UZ_LV } from './arastirma.js?v=173';
-import { uretenBina } from './denge.js?v=173';
-import { MUSTERI, KAT, katOfRes, CARSI_MAX, carsiAcik } from './carsi.js?v=173';
-import { KONULAR, panelKonu } from './kilavuz.js?v=173';
-import { KEEP, FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=173';
-import { Save } from './save.js?v=173';
-import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=173';
-import { fmtTime } from './economy.js?v=173';
+import { sim, simYaz } from './simge.js?v=174';
+import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=174';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=174';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=174';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, hedefEsitle, ITT_CD } from './online.js?v=174';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=174';
+import { YETENEK } from './savas2.js?v=174';
+import { DIYAR, HATIRA_KALE } from './diyar.js?v=174';
+import { NISAN, NISAN_MAX } from './nisan.js?v=174';
+import { GUNLER, DAMGA, KISA_GUN } from './haftaGun.js?v=174';
+import { DevirSayfa } from './devirSayfa.js?v=174';
+import { akvaryumAc } from './akvaryumSahne.js?v=174';
+import { AKV_KALE } from './akvaryum.js?v=174';
+import { KalfaSayfa } from './kalfa.js?v=174';
+import { OcakSayfa } from './ocakSayfa.js?v=174';
+import { EserSayfa } from './eserSayfa.js?v=174';
+import { ESER } from './eserler.js?v=174';
+import { EFS, PARCA_TAKAS } from './efsane.js?v=174';
+import { MenuSayfa, YENI_MENU } from './menuSayfa.js?v=174';
+import { tasinirMi } from './tasi.js?v=174';
+import { onarKart } from './kaleHasar.js?v=174';
+import { YonetimSayfa } from './yonetim.js?v=174';
+import { FetihSayfa } from './fetihSayfa.js?v=174';
+import { BOLGE } from './fetih.js?v=174';
+import { SeferSayfa } from './seferSayfa.js?v=174';
+import { BALIK, OLTA, oltaUcret, OYUNLAR } from './oyunlar.js?v=174';
+import { UNIFORMA } from './islev.js?v=174';
+import { DALLAR, ON_LV, UZ_LV } from './arastirma.js?v=174';
+import { uretenBina } from './denge.js?v=174';
+import { MUSTERI, KAT, katOfRes, CARSI_MAX, carsiAcik } from './carsi.js?v=174';
+import { KONULAR, panelKonu } from './kilavuz.js?v=174';
+import { KEEP, FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=174';
+import { Save } from './save.js?v=174';
+import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=174';
+import { fmtTime } from './economy.js?v=174';
 
 const $ = (id) => document.getElementById(id);
 // dar kartlar için tek satıra sığan süreler
@@ -45,7 +45,9 @@ const BINA_KISI = { akademi: 'hoca', revir: 'doktor', surlar: 'tasci', banka: 'b
 const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', demir: 'madenci', kmaden: 'madenci', tugla: 'madenci', cam: 'madenci', kuyumcu: 'madenci', cini: 'madenci', tarla: 'ciftci', bag: 'ciftci', cay: 'ciftci', meyve: 'ciftci', degirmen: 'ciftci', kumes: 'ciftci', arici: 'ciftci', balikci: 'balikci', ahir: 'sutcu', suthane: 'sutcu', kule: 'yumakci' };
 // kahramanın kısa adı: kendi kısa adı varsa o, yoksa son sözcük
 const kisaAd = (ad) => Object.values(HEROES).find((h) => h.ad === ad)?.kisa || ad.split(' ').pop();
-export const YENILIK = { id: 'v158', ad: 'v173', list: [
+export const YENILIK = { id: 'v158', ad: 'v174', list: [
+  ['🏛', 'İki ambar birleşti', 'Kraliyet Ambarı kurulunca Kervansaray\'daki yedek mallar oraya geçer. Yükseltme ve inşaat, depo yetmezse yedekten de harcar.', 'yer:eser'],
+  ['👨‍🍳', 'Kalfa tek satıra indi', 'Bina sayfasında üretim yine yukarıda. Kalfanın listesi dokununca açılır.', 'yer:kalfa'],
   ['🐠', 'Akvaryum geldi', 'Akademi’nin yanındaki arsaya kur ya da soldaki Akvaryum düğmesine bas. Balık besle, camı parmağınla sil, çiftleri eşleştirip yavru büyüt. Mutlu balığın incisiyle değerli ödüller alınır.', 'yer:akvaryum'],
   ['🗺', 'Bölge güçlendirmek kolaylaştı', 'Bölgeler artık çini yerine çelik ve cam ister. Çini yalnız 28. kalede açılan bölgelerden başlayarak istenir.', 'yer:fetih'],
   ['👨‍🍳', 'Kalfalar işine göre giyindi', 'Fırında aşçı, demirci ve kerestede zanaatkâr, çinide ressam. Öğretmen, doktor ve esnaf da kendi binasının sayfasında.', 'yer:kalfa'],
@@ -114,10 +116,10 @@ function patch(a, b) {
   while (an.length > bn.length) a.removeChild(a.lastChild);
 }
 
-import { EKIP } from './ekip.js?v=173';
-import { CARSI_PANEL } from './aileCarsi.js?v=173';
-import { sohbetAc, sohbetYeni } from './sohbet.js?v=173';
-import { cloudUyeler, cloudUyeYaz } from './cloud.js?v=173';
+import { EKIP } from './ekip.js?v=174';
+import { CARSI_PANEL } from './aileCarsi.js?v=174';
+import { sohbetAc, sohbetYeni } from './sohbet.js?v=174';
+import { cloudUyeler, cloudUyeYaz } from './cloud.js?v=174';
 export class Panels {
   constructor(game, sfx) {
     this.g = game; this.sfx = sfx; this.cur = null;
@@ -152,8 +154,8 @@ export class Panels {
   close() { this.cur = null; this.stack = []; document.body.classList.remove('panel-acik'); this.el.classList.add('hidden'); }
   cost(c, mult = 1) {
     // v127: istenen miktar depo sınırını aşıyorsa uyarır (yoksa oyuncu hiç ulaşamayacağı sayıyı bekler)
-    const asan = Object.entries(c).filter(([k, v]) => k !== 'konserve' && RES[k] && Math.ceil(v * mult) > this.eco.capOf(k)).map(([k]) => `${this.eco.capOf(k).toLocaleString('tr-TR')} ${RES[k].ad.toLowerCase()}`);
-    return (Object.entries(c).map(([k, v]) => { const n = Math.ceil(v * mult), ok = (this.eco.res[k] || 0) >= n; return `<span class="cost ${ok ? '' : 'eksik'}" data-act="kaynak" data-arg="${k}" role="button"><img src="${RES[k].img}">${n}</span>`; }).join('') || '<span class="cost">Bedava</span>')
+    const asan = Object.entries(c).filter(([k, v]) => k !== 'konserve' && RES[k] && Math.ceil(v * mult) > this.eco.capOf(k) && this.eco.elde(k) < Math.ceil(v * mult)).map(([k]) => `${this.eco.capOf(k).toLocaleString('tr-TR')} ${RES[k].ad.toLowerCase()}`);
+    return (Object.entries(c).map(([k, v]) => { const n = Math.ceil(v * mult), ok = this.eco.elde(k) >= n; return `<span class="cost ${ok ? '' : 'eksik'}" data-act="kaynak" data-arg="${k}" role="button"><img src="${RES[k].img}">${n}</span>`; }).join('') || '<span class="cost">Bedava</span>')
       + (asan.length ? `<small class="depo-uyari" data-act="ac" data-arg="depo" role="button">⚠ Depon en çok ${asan.join(', ')} alıyor; bu kadarını biriktirmek için önce Depoyu yükselt ›</small>` : '');
   }
   odulYazi(r) { return Object.entries(r || {}).filter(([, v]) => v).map(([k, v]) => k === 'anahtar' ? `${v} 🗝 anahtar (Karakterler'de sandık açar)` : k === 'parca' ? `${v} kahraman parçası` : `${v} ${/^\d/.test(ITEMS[k]?.ad || '') ? 'adet ' : ''}${(ITEMS[k] || RES[k])?.ad?.toLowerCase() || k}`).join(', '); }
@@ -475,7 +477,7 @@ export class Panels {
       h += `<div class="sec isci-sec"><div class="row"><span><img class="ic isci-yuz" src="${ISCI_YUZ[b.t] ? `img/isci/${ISCI_YUZ[b.t]}.webp` : 'img/i-isci.png'}">İşçi <b>${b.w || 0}/${slots}</b> <small>· ekiplerde ${Math.max(0, e.free)}</small></span>
         <span><button class="btn kucuk" data-act="isci" data-arg="${id}:-1" ${b.w ? '' : 'disabled'}>−</button>
         <button class="btn kucuk" data-act="isci" data-arg="${id}:1" ${(b.w || 0) < slots && e.free > 0 ? '' : 'disabled'}>+</button></span></div>
-        ${e.free <= 0 && (b.w || 0) < slots ? '<small class="why">Boşta işçi yok: Kedi Evi kur ya da yükselt.</small>' : ''}</div>`;
+        ${e.free <= 0 && (b.w || 0) < slots ? '<small class="why">Boşta işçi yok: Kedi Evi kur ya da yükselt.</small>' : ''}${d.craft && b.lv > 0 ? this.kalfaKart(b) : ''}</div>`;
     }
     if (d.farm) {
       const ready = e.cropReady(b, now), c = b.crop, ct = c && d.crops[c.k];
@@ -503,7 +505,6 @@ export class Panels {
       // v123: sıra artık kaydırılmaz: dolu/boş bölmeli çubuk + şu an pişen + sıradakilerin toplu sayısı
       const say = {}; q.forEach((it, n) => { if (n) say[it.k] = (say[it.k] || 0) + 1; });
       const parca = Array.from({ length: max }, (_, n) => `<i class="${n === 0 && ilk ? 'su' : n < q.length ? 'dolu' : ''}" ${n === 0 && ilk ? `style="--k:${(kf * 100).toFixed(0)}%"` : ''}></i>`).join('');
-      if (b.lv > 0) h += this.kalfaKart(b);
       h += `<div class="sec uretim2">
         <div class="u2-sira"><div class="u2-sira-bas"><b>⏳ Sıra ${q.length}/${max}</b><small>${b.w > 0 ? `${b.w} usta çalışıyor` : '⚠ İşçi yok'}</small></div>
           <div class="u2-cubuk">${parca}</div>
@@ -592,7 +593,7 @@ export class Panels {
       h += `<div class="sec is-kart ${T.hazir ? 'hazir' : ''}"><b>💰 Vergi tahsilatı</b><small>Kediler 6 saat boyunca vergi biriktirir. Nüfus, kale ve bina seviyesi arttıkça tutar büyür.</small><div class="pbar"><i style="width:${(T.doluluk * 100).toFixed(1)}%"></i></div><small>${T.n} / ${T.tam} konserve${T.hazir ? ' · kasa dolu, topla!' : ` · ${fmtTime(T.kalan)} sonra dolar`}</small><button class="btn ${T.hazir ? 'buyuk' : ''}" data-act="tahsil" ${T.doluluk >= .1 ? '' : 'disabled'}>Vergiyi topla · ${T.n}</button></div>
         <div class="sec"><b>⚖️ Vergi oranı</b><small>Satıştan alınan payı buradan ayarla.</small><button class="btn kucuk2 ikincil" data-act="ac" data-arg="butce">Bütçeyi aç ›</button></div>`; }
     if (b.t === 'kervansaray' && b.lv > 0) { const K = e.konuk(now), ok = K && e.canAfford(K.ver);
-      h += `${this.ambarKart(true)}<div class="sec is-kart ${K.ok ? '' : 'hazir'}"><b>🐫 Handaki konuk</b><div class="konuk"><img src="${K.img}" alt=""><div><b>${K.ad}</b><small>“${K.soz}”</small></div></div>
+      h += `${this.ambarKart('han')}<div class="sec is-kart ${K.ok ? '' : 'hazir'}"><b>🐫 Handaki konuk</b><div class="konuk"><img src="${K.img}" alt=""><div><b>${K.ad}</b><small>“${K.soz}”</small></div></div>
         ${K.ok ? `<small class="bekl">✅ Ağırladın. Yeni konuk ${fmtTime(K.kalan)} sonra gelir.</small>` : `<div class="kn-tk"><div><small>İstediği</small><div class="costs">${this.cost(K.ver)}</div></div><span>→</span><div><small>Bırakacağı</small><div class="costs">${this.odul(K.al)}${K.asker ? `<span class="cost bonus"><img src="${UNITS.kilicli.img}">${K.asker} asker</span>` : ''}</div></div></div><button class="btn buyuk" data-act="konuk" ${ok ? '' : 'disabled'}>${ok ? 'Ağırla' : 'Depoda eksik'}</button><small>${fmtTime(K.kalan)} sonra yola çıkar.</small>`}</div>
         <div class="sec"><b>🏙 Kervan seferi</b><small>${e.w.kervan ? `Kervan yolda: ${fmtTime((e.w.kervan.until - now) / 1000)}` : 'Fazla malını uzak şehirlerde pahalıya sat.'}</small><button class="btn kucuk2 ikincil" data-act="ac" data-arg="kervan">Kervanı aç ›</button></div>`; }
     if (b.t === 'terzi' && b.lv > 0) {
@@ -908,10 +909,12 @@ export class Panels {
     }
     return h + '</div>';
   }
-  // kervan ambarı: depoya ve kasaya sığmayanlar
-  ambarKart(hep) {
-    const e = this.eco, L = Object.entries(e.w.emanet || {}).filter(([k, n]) => n >= 1 && RES[k]).sort((a, b) => (b[0] === 'konserve') - (a[0] === 'konserve') || b[1] - a[1]); const kul = this.ocGit(['odun', 'tas', 'demir'].sort((a, b) => e.varTop(b) / e.capOf(b) - e.varTop(a) / e.capOf(a))[0]); if (!L.length && !hep) return kul;
-    return `${kul}<div class="sec ambar-kart"><b>🐫 Kervan ambarı</b><div class="amb-yol"><span><i>⚔</i>Ganimet ve kervan kazancı gelir</span><em>›</em><span><i>🐫</i>Depoya sığmayan burada bekler</span><em>›</em><span><i>📦</i>Sen harcadıkça depona geçer</span></div>${L.length ? '' : '<small>Şu an boş.</small>'}${L.length ? `<div class="costs">${L.map(([k, n]) => `<span class="cost"><img src="${RES[k].img}" alt="${RES[k].ad}">${kisaS(n)}</span>`).join('')}</div>` : ''}</div>`;
+  // yedek depo: depoya ve kasaya sığmayanlar. Kraliyet Ambarı kurulunca oraya taşınır, o zamana kadar Kervansaray'da durur
+  ambarKart(yer) {
+    const e = this.eco, ka = e.yedekAmbar, L = Object.entries(e.w.emanet || {}).filter(([k, n]) => n >= 1 && RES[k]).sort((a, b) => (b[0] === 'konserve') - (a[0] === 'konserve') || b[1] - a[1]); if (yer === 'han' && ka) return `<button class="amb-git" data-act="eser-ac" data-arg="ambar"><img src="img/m3/eser-ambar.webp" alt=""><span><b>Yedek mallar Kraliyet Ambarı'nda</b><small>${L.length ? `${L.length} çeşit mal bekliyor` : 'Şu an boş'}</small></span><em>›</em></button>`;
+    const kul = yer === 'ambar' ? '' : this.ocGit(['odun', 'tas', 'demir'].sort((a, b) => e.varTop(b) / e.capOf(b) - e.varTop(a) / e.capOf(a))[0]); if (!L.length && !yer) return kul; const C = L.length ? `<div class="costs">${L.map(([k, n]) => `<span class="cost"><img src="${RES[k].img}" alt="${RES[k].ad}">${kisaS(n)}</span>`).join('')}</div>` : '';
+    if (yer === 'ambar') return `<b>Yedek depo</b><small>Depoya sığmayan ganimet burada durur, yükseltmelerde kendiliğinden harcanır.</small>${C || '<small><b>Şu an boş.</b></small>'}`;
+    return `${kul}<div class="sec ambar-kart"><b>${ka ? '🏛 Kraliyet Ambarı\'nda bekleyen' : '🐫 Yedek depo'}</b>${ka ? '' : '<div class="amb-yol"><span><i>⚔</i>Ganimet ve kervan kazancı gelir</span><em>›</em><span><i>🐫</i>Depoya sığmayan burada bekler</span><em>›</em><span><i>📦</i>Sen harcadıkça depona geçer</span></div>'}${C || '<small>Şu an boş.</small>'}</div>`;
   }
   vKale() {
     const e = this.eco, w = e.w, cur = { ad: castleName(w.castle), img: castleImg(w.castle) }, now = Date.now();
@@ -1557,7 +1560,7 @@ export class Panels {
     else if (a === 'ekip') { const [k, d] = arg.split(':'); if (e.ekipAyar(k, +d)) { this.sfx.play('pop'); if (g.raid?.state !== 'raid') g.refreshGate?.(); g.ui.save?.(); } else g.ui.toast('En az bir ekip çalışmalı'); }
     else if (a === 'vergi') { e.w.vergi = arg; this.sfx.play('pop'); }
     else if (a === 'akv-kur') { const r = e.akvKur(now); if (r.ok) { this.sfx.play('build'); g.ui.save?.(); this.close(); g.akvEvCiz(); g.akvEvGit(); setTimeout(() => this.open('akvaryum'), 2200); return; } g.ui.toast(r.why || 'Kurulamadı'); }
-    else if (['kalfa-tut', 'kalfa-ata', 'kalfa-al', 'kalfa-ekle', 'kalfa-adet', 'kalfa-sil', 'kalfa-tur', 'kalfa-bina'].includes(a)) { this.kalfaEylem(a, arg); if (a === 'kalfa-bina') return; }
+    else if (['kalfa-tut', 'kalfa-ata', 'kalfa-al', 'kalfa-ekle', 'kalfa-adet', 'kalfa-sil', 'kalfa-tur', 'kalfa-ac', 'kalfa-bina'].includes(a)) { this.kalfaEylem(a, arg); if (a === 'kalfa-bina') return; }
     else if (a === 'ocak-ac') { this.ocakEylem(a, arg); return; }
     else if (['ocak-erit', 'ocak-guc', 'ocak-sur', 'ocak-silah'].includes(a)) this.ocakEylem(a, arg);
     else if (['menu-tab', 'kv-hepsi', 'kv-tik', 'kv-oto', 'kv-hiz', 'sezon-hepsi'].includes(a)) this.menuEylem(a, arg);

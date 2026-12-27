@@ -1,35 +1,35 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, STAR_PER, TIERS, MAX_LV } from './data.js?v=173';
-import { KaleHasarEko } from './kaleHasar.js?v=173';
-import { yerXZ, bosYerler, tasiKontrol, yerDuzelt } from './yerlesim.js?v=173';
-import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=173';
-import { Extras } from './extras.js?v=173';
-import { Yenilik } from './yenilik.js?v=173';
-import { Ekonomi2 } from './ekonomi2.js?v=173';
-import { Carsi, katOfRes } from './carsi.js?v=173';
-import { Sezon } from './sezon.js?v=173';
-import { Binalar2 } from './binalar2.js?v=173';
-import { SefEko } from './sef.js?v=173';
-import { AkvEko } from './akvaryum.js?v=173';
-import { KalfaEko } from './kalfa.js?v=173';
-import { OcakEko, kampKat } from './ocak.js?v=173';
-import { GucEco, calinacak, degerli } from './savasGucu.js?v=173';
-import { Birlik } from './birlik.js?v=173';
-import { DiyarEko } from './diyar.js?v=173';
-import { NisanEko, CIFTE, UCLU } from './nisan.js?v=173';
-import { TurEko } from './saldiriTur.js?v=173';
-import { HaftaEko } from './haftaGun.js?v=173';
-import { EserEko } from './eserler.js?v=173';
-import { EfsaneEko } from './efsane.js?v=173';
-import { Islev } from './islev.js?v=173';
-import { Arastirma, ON_LV } from './arastirma.js?v=173';
-import { Denge, kaleIhtiyac } from './denge.js?v=173';
-import { EkipEko } from './ekip.js?v=173';
-import { KesifEko } from './kesif.js?v=173';
-import { YolEko } from './yol.js?v=173';
-import { FetihEko } from './fetih.js?v=173';
-import { HedefEko } from './aileHedef.js?v=173';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, STAR_PER, TIERS, MAX_LV } from './data.js?v=174';
+import { KaleHasarEko } from './kaleHasar.js?v=174';
+import { yerXZ, bosYerler, tasiKontrol, yerDuzelt } from './yerlesim.js?v=174';
+import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=174';
+import { Extras } from './extras.js?v=174';
+import { Yenilik } from './yenilik.js?v=174';
+import { Ekonomi2 } from './ekonomi2.js?v=174';
+import { Carsi, katOfRes } from './carsi.js?v=174';
+import { Sezon } from './sezon.js?v=174';
+import { Binalar2 } from './binalar2.js?v=174';
+import { SefEko } from './sef.js?v=174';
+import { AkvEko } from './akvaryum.js?v=174';
+import { KalfaEko } from './kalfa.js?v=174';
+import { OcakEko, kampKat } from './ocak.js?v=174';
+import { GucEco, calinacak, degerli } from './savasGucu.js?v=174';
+import { Birlik } from './birlik.js?v=174';
+import { DiyarEko } from './diyar.js?v=174';
+import { NisanEko, CIFTE, UCLU } from './nisan.js?v=174';
+import { TurEko } from './saldiriTur.js?v=174';
+import { HaftaEko } from './haftaGun.js?v=174';
+import { EserEko } from './eserler.js?v=174';
+import { EfsaneEko } from './efsane.js?v=174';
+import { Islev } from './islev.js?v=174';
+import { Arastirma, ON_LV } from './arastirma.js?v=174';
+import { Denge, kaleIhtiyac } from './denge.js?v=174';
+import { EkipEko } from './ekip.js?v=174';
+import { KesifEko } from './kesif.js?v=174';
+import { YolEko } from './yol.js?v=174';
+import { FetihEko } from './fetih.js?v=174';
+import { HedefEko } from './aileHedef.js?v=174';
 
 const STAR_NEED_1 = 10;
 // v143: kahraman ve aksesuarlar hep peynir istemesin: her seviyede sıradaki ürün
@@ -104,8 +104,8 @@ export class Economy {
   byId(id) { return this.w.bld.find((b) => b.id === id); }
   get maxKule() { return maxKule(this.w.castle); }
 
-  canAfford(cost) { return Object.entries(cost).every(([k, v]) => (this.res[k] || 0) >= v); }
-  pay(cost, neden = 'Harcama') { for (const [k, v] of Object.entries(cost)) { this.res[k] -= v; this.yaz(k, v, neden); } }
+  canAfford(cost) { return Object.entries(cost).every(([k, v]) => this.elde(k) >= v); }
+  pay(cost, neden = 'Harcama') { if (Object.entries(cost).some(([k, v]) => (this.res[k] || 0) < v && this.elde(k) >= v)) return this.odeTop(cost, neden); for (const [k, v] of Object.entries(cost)) { this.res[k] -= v; this.yaz(k, v, neden); } }
   add(k, n, gift) {
     if (n <= 0) return 0;
     if (!this.w.gordu?.[k]) this.ilk(k);

@@ -1,7 +1,7 @@
 // v169: ekonomi dengesi. Kraliyet Ocağı (ham maddeyi kraliyet altınına çevirir), kraliyet güçleri, sur kademeleri,
 // kaleyle birlikte sertleşen düşman ve ihmal edilen kaleden artan hırsızlık. Economy'ye karışır.
-import { castleStep } from './levels.js?v=173';
-import { UNITS, MAX_CASTLE } from './data.js?v=173';
+import { castleStep } from './levels.js?v=174';
+import { UNITS, MAX_CASTLE } from './data.js?v=174';
 export const OCAK_KALE = 8;
 const gunu = (now) => Math.floor((now + 3 * 3600e3) / 864e5), yuv = (n) => { const b = 10 ** Math.max(1, Math.floor(Math.log10(Math.max(10, n))) - 1); return Math.ceil(n / b) * b; };
 export const OCAK_GUC = {
@@ -24,7 +24,7 @@ export const OcakEko = {
   // depo ile kervan ambarının toplamı; harcarken önce depodan alınır
   varTop(k) { return Math.floor((this.res[k] || 0) + (this.w.emanet?.[k] || 0)); },
   yeterTop(c) { return Object.entries(c).every(([k, v]) => this.varTop(k) >= v); },
-  odeTop(c, neden) { for (const [k, v] of Object.entries(c)) { const d = Math.min(v, this.res[k] || 0); this.res[k] = (this.res[k] || 0) - d; if (v > d) { this.w.emanet[k] -= v - d; if (!(this.w.emanet[k] > 0)) delete this.w.emanet[k]; } this.yaz(k, v, neden); } this.emanetTick(); },
+  odeTop(c, neden) { for (const [k, v] of Object.entries(c)) { const d = Math.min(v, this.res[k] || 0); this.res[k] = (this.res[k] || 0) - d; if (v > d && this.w.emanet) { this.w.emanet[k] -= v - d; if (!(this.w.emanet[k] > 0)) delete this.w.emanet[k]; } this.yaz(k, v, neden); } this.emanetTick(); },
   // ---- eritme: her gün ucuz başlar, her eritmede %40 pahalanır ----
   ocakSay(now = Date.now()) { return this.ocak.g === gunu(now) ? this.ocak.n : 0; },
   ocakBedel(now = Date.now()) { const K = this.kaleBedel(), m = Math.pow(1.4, this.ocakSay(now)); return { odun: yuv(K.odun * .12 * m), tas: yuv(K.tas * .12 * m), demir: yuv(K.odun * .06 * m), konserve: yuv(K.konserve * .1 * m) }; },
