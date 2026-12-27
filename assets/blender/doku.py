@@ -59,9 +59,12 @@ def toprakd():
     d=.12*gur(5,5)+.09*gur(1.4,1.4)
     for q in range(60): cx,cy=rng.random(2); r=.008+rng.random()*.016; R=np.hypot(X-cx,Y-cy); d+=np.where(R<r,.16*(1-(X-cx+Y-cy)/r),0)-.12*np.exp(-((R-r*1.25)/.006)**2)*(R>=r)
     return boya((168,108,66),d)
+def celikd(): return boya((216,222,234),.04*gur(26,1.2)+.05*gur(20,20))
+def kristald():
+    d=np.zeros((N,N)); r=np.random.default_rng(4); P=r.random((26,2)); T_=r.normal(0,.13,26); D=np.stack([np.hypot(X-p[0],Y-p[1]) for p in P]); i=np.argsort(D,0); d=T_[i[0]]; e=np.take_along_axis(D,i[1:2],0)[0]-np.take_along_axis(D,i[:1],0)[0]; return boya((236,240,255),d+.22*np.exp(-(e/.012)**2)+.12*(1-Y))
 def orgu(): f=np.sin(X*np.pi*16)*np.sign(np.sin(Y*np.pi*12)); return boya((206,152,92),.20*f*np.abs(np.sin(Y*np.pi*12))-.30*np.exp(-(np.sin(Y*np.pi*12)/.25)**2)+.05*gur(6,1))
-K+=[yaprakd(),kabuk(),kayad(),kumd(),palm(),nil(),yosun(),tuy(),saman(),cini(),tugla(),parke(),toprakd(),orgu(),duz(),duz()]
-AD=['tahta','koyu','tas','siva','kiremit','boyali','kumas','halat','metal','altin','pencere','sandik','cuval','duz','guverte','govde','yaprak','kabuk','kaya','kum','palm','nilufer','yosun','tuy','saman','cini','tugla','parke','toprak','orgu','b3','b4']
+K+=[yaprakd(),kabuk(),kayad(),kumd(),palm(),nil(),yosun(),tuy(),saman(),cini(),tugla(),parke(),toprakd(),orgu(),celikd(),kristald()]
+AD=['tahta','koyu','tas','siva','kiremit','boyali','kumas','halat','metal','altin','pencere','sandik','cuval','duz','guverte','govde','yaprak','kabuk','kaya','kum','palm','nilufer','yosun','tuy','saman','cini','tugla','parke','toprak','orgu','celik','kristal']
 A=np.zeros((2048,1024,3),np.uint8)
 for i,k in enumerate(K): A[(i//4)*256:(i//4)*256+256,(i%4)*256:(i%4)*256+256]=np.clip(k,0,255)
 Image.fromarray(A).save('atlas.png'); Image.fromarray(A).save('atlas.jpg',quality=90); Image.fromarray(A).save('atlas.webp',quality=86); print(AD)

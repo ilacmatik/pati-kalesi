@@ -377,7 +377,7 @@ export class World {
       const x = O[0] + R() * (O[2] + 9 - O[0]), z = O[1] + R() * (O[3] - O[1]);
       if (!free(x, z, 1) || this.colliders.some((c) => !c.box && Math.hypot(c.x - x, c.z - z) < c.r + 1)) continue;
       const m = new THREE.Mesh(pg[n % 3], mat), sc = .85 + R() * .5; m.position.set(x, 0, z); m.scale.setScalar(sc); m.rotation.y = R() * 6; m.castShadow = m.receiveShadow = true; s.add(m);
-      m.userData.r = .6 * sc; this.trees.push(m); this.colliders.push({ x, z, r: .55 * sc }); n++;
+      m.userData.r = .6 * sc; m.userData.tur = 'cam'; this.trees.push(m); this.colliders.push({ x, z, r: .55 * sc }); n++;
     }
     // Büyük Göl
     const G = REGIONS.gol.box, lx = (G[0] + G[2]) / 2, lz = 50.5;
@@ -471,7 +471,7 @@ export class World {
     this.fog = {}; this.signs = {};
     const fm = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x9aa3b0, emissiveIntensity: .35 });
     for (const [id, r] of Object.entries(REGIONS)) {
-      const sm = new THREE.Mesh(sign, mat); sm.position.set(r.sign[0], 0, r.sign[1]); sm.castShadow = true; s.add(sm); this.signs[id] = sm;
+      const sm = new THREE.Mesh(sign, mat); sm.position.set(r.sign[0], 0, r.sign[1]); sm.castShadow = true; sm.userData.b3 = 'bolge'; s.add(sm); this.signs[id] = sm;
       // tek parça bulut (telefon için hafif): üst üste binen küreler birleştirilir
       const [x0, z0, x1, z1] = r.box, parts = [];
       for (let i = 0; i < 22; i++) { const sc = 2.8 + R() * 3.2; parts.push(P(S(1, 10, 6), [0xf6f8fb, 0xeef1f6, 0xe6eaf0][i % 3], [x0 + R() * (x1 - x0), 1.2 + R() * 2.2, z0 + R() * (z1 - z0)], [0, R() * 3, 0], [sc * 1.3, sc * .65, sc])); }
