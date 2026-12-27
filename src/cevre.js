@@ -40,7 +40,7 @@ export const Cevre = {
   cevreKur() {
     const k0 = this._cvK; this.cevreSil(); this._cvK = k0; const e = this.eco, w = e.w, F = KALE_ALAN[3];
     let s = 11; const R = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    const L = w.bld.filter((b) => b.lv > 0 && !['kale', 'kule'].includes(grup(b.t)) && !['depo', 'gozlem'].includes(b.t)).map((b) => { const p = this.slotPos(b); return { x: p.x, z: p.z, r: BOY[b.t] || 1.3, t: b.t, id: kimlik(b) }; }); for (const id in ESER_YERI) if (e.eserLv(id)) L.push({ x: ESER_YERI[id][0], z: ESER_YERI[id][1], r: ESER_BOY[id] || 1.8, t: 'eser' });
+    const L = w.bld.filter((b) => b.lv > 0 && !['kale', 'kule'].includes(grup(b.t)) && !['depo', 'gozlem'].includes(b.t)).map((b) => { const p = this.slotPos(b); return { x: p.x, z: p.z, r: BOY[b.t] || 1.3, t: b.t, id: kimlik(b) }; }); for (const id in ESER_YERI) if (e.eserBina) L.push({ x: ESER_YERI[id][0], z: ESER_YERI[id][1], r: ESER_BOY[id] || 1.8, t: 'eser' });
     const bolge = (x, z) => Object.keys(REGIONS).some((id) => { const q = REGIONS[id].box; return !e.regionOpen(id) && x > q[0] && x < q[2] && z > q[1] && z < q[3]; }), su = (x, z, p = 0) => ((x - 4) / (6.3 + p)) ** 2 + ((z - 14) / (4.7 + p)) ** 2 < 1 || ((x - 1) / (12.5 + p)) ** 2 + ((z - 43.5) / (7.6 + p)) ** 2 < 1 || z > 47;
     const olmaz = (x, z) => (x > F.x0 - .9 && x < F.x1 + .9 && z > F.z0 - .9 && z < F.z1 + .9) || su(x, z) || Math.hypot(x - 14, z - 15) < 5.4 || bolge(x, z), yapi = [...Object.values(ESER_YERI), OYUN_YERI, AKV_YERLER[0]];
     const N = patikaAglari(L, (a, b) => { for (let t = .1; t < 1; t += .1) if (olmaz(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t)) return true; return false; }), T = [], G = [], nok = [];

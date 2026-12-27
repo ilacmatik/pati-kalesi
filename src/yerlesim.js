@@ -67,7 +67,7 @@ export function zemin(w, t, x, z, dogal = true) {
   if (g === 'pazar') { let d = 1e9; for (const q of YOLLAR[1][0]) d = Math.min(d, uz(x, z, q)); if (d > 6.5) return 'Pazar araba yolunun kenarında kalmalı'; }
   if ((g === 'oduncu' || g === 'tasocagi') && !SLOTS[t].some((S) => (!S[3] || acik(w, S[3])) && uz(x, z, S) < 7)) return g === 'oduncu' ? 'Oduncu ağaçların yanında kalmalı' : 'Taş Ocağı kayaların yanında kalmalı';
   for (const [N, bos, neden] of YOLLAR) for (const q of N) if (uz(x, z, q) < r + bos) return neden;
-  for (const id in ESER_YERI) if (uz(x, z, ESER_YERI[id]) < r + (ESER_BOY[id] || 1.8) + 1.2) return 'Büyük Eser yerine çok yakın'; if (uz(x, z, OYUN_YERI) < r + 2.6) return 'Oyun Evi\'ne çok yakın'; if (uz(x, z, akvYeri(w)) < r + 2.4) return 'Akvaryuma çok yakın';
+  for (const id in ESER_YERI) if (uz(x, z, ESER_YERI[id]) < r + (ESER_BOY[id] || 1.8) + 1.2) return 'Kraliyet Ambarı\'na çok yakın'; if (uz(x, z, OYUN_YERI) < r + 2.6) return 'Oyun Evi\'ne çok yakın'; if (uz(x, z, akvYeri(w)) < r + 2.4) return 'Akvaryuma çok yakın';
   for (const [st, i] of SABITLER) if (uz(x, z, slotXZ(st, i, kale)) < r + (BOY[st] || 1.3) + ARA) return `${B[st].ad} yerine çok yakın`;
   for (const e of ENGEL) if (Math.hypot(x - e[0], z - e[1]) < r + e[2] + .1) return 'Orada kaya ya da çalı var';
   return '';

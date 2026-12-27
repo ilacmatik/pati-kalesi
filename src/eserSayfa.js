@@ -5,16 +5,15 @@ import { ESER, ESER_MAX, GOSTERI } from './eserler.js?v=174';
 
 const say = (n) => Math.floor(n).toLocaleString('tr-TR'), kisa = (v) => v >= 1e6 ? (v / 1e6).toFixed(1).replace('.0', '').replace('.', ',') + 'M' : v >= 1e4 ? Math.round(v / 1000) + 'B' : say(v);
 export const EserSayfa = {
-  vEser(id) { return id && ESER[id] ? this.vEserTek(id) : this.vEserler(); },
-  vEserler() {
-    const e = this.eco;
-    return ['🏛 Büyük Eserler', `<img class="es-sahne" src="img/sahne-eserler.jpg" alt=""><p class="desc">Biriken ürün ve konservenle dev eserler yap. Her biri krallığının bir kuralını kalıcı olarak değiştirir.</p><div class="es-liste">${Object.entries(ESER).map(([id, E]) => {
-      const lv = e.eserLv(id), ac = e.eserAcik(id), o = lv >= ESER_MAX ? 1 : e.eserOran(id);
-      return `<button class="es-kart ${ac ? '' : 'kilitli'}" data-act="eser-ac" data-arg="${id}"><img src="img/m3/eser-${id}.webp" alt=""><span><b>${E.ad}</b><small>${E.kisa}</small>${ac ? `<i class="pbar"><i style="width:${o * 100}%"></i></i>` : ''}</span><em>${!ac ? `🔒 ${E.kale}. kale` : lv >= ESER_MAX ? 'Tamam' : `${lv}/${ESER_MAX}`}</em></button>`; }).join('')}</div>`];
+  // v174: beş eser tek binada; üstteki sekmelerden seçilir
+  vEser(id) {
+    const e = this.eco; if (id && ESER[id] && this._esArg !== id) { this._esT = id; this._esArg = id; } const S = ESER[this._esT] ? this._esT : 'ambar';
+    const T = `<div class="es-sek" role="tablist">${Object.entries(ESER).map(([k, E]) => { const lv = e.eserLv(k), ac = e.eserAcik(k), N = e.w.eser?.[k]?.need, ver = ac && N && k !== S && Object.keys(N).some((q) => q !== 'konserve' && e.eserVerilir(k, q) >= (N[q] - (e.w.eser[k].ver[q] || 0)) * .25 && e.eserVerilir(k, q) > 0); return `<button role="tab" aria-selected="${k === S}" class="${k === S ? 'secili' : ''} ${ac ? '' : 'kilitli'}" data-act="es-tab" data-arg="${k}"><img src="img/m3/eser-${k}.webp" alt=""><b>${E.kis}</b><small>${ac ? `${lv}/${ESER_MAX}` : `${E.kale}. kale`}</small>${ver ? '<i></i>' : ''}</button>`; }).join('')}</div>`;
+    return ['🏛 Kraliyet Ambarı', `<div class="es-yan">${T}${this.vEserTek(S)[1]}</div>`];
   },
   vEserTek(id) {
     const e = this.eco, E = ESER[id], lv = e.eserLv(id), ac = e.eserAcik(id);
-    let h = `<div class="es-ust"><img src="img/m3/eser-${id}.webp" alt=""><div><b>${lv ? `${lv}. aşama` : 'Henüz başlanmadı'}</b><small>${E.kisa}</small><div class="es-nk">${Array.from({ length: ESER_MAX }, (_, i) => `<i class="${i < lv ? 'dolu' : ''}"></i>`).join('')}</div></div></div>`;
+    let h = `<div class="es-ust"><div><b>${E.ad}${lv ? `, ${lv}. aşama` : ''}</b><small>${E.kisa}</small><div class="es-nk">${Array.from({ length: ESER_MAX }, (_, i) => `<i class="${i < lv ? 'dolu' : ''}"></i>`).join('')}</div></div></div>`;
     if (!ac) return [`${E.ikon} ${E.ad}`, h + `<div class="sec"><b>🔒 ${E.kale}. kalede açılır</b><small>Tamamlanınca: ${E.etki(1)}.</small></div>`];
     h += `<div class="sec es-etki">${lv ? `<div><small>Şimdi</small><b>${E.etki(lv)}</b></div>` : ''}${lv < ESER_MAX ? `<div class="sonra"><small>${lv ? 'Sonraki aşama' : 'İlk aşama bitince'}</small><b>${E.etki(lv + 1)}</b></div>` : ''}</div>`;
     if (lv) h += this.eserOzel(id);
@@ -25,7 +24,7 @@ export const EserSayfa = {
       ${S ? `<div class="es-sec"><span><b>${RES[S].ad}</b><small>${kisa(g)} / ${kisa(v)} verildi · elinde ${kisa(e.res[S] || 0)}</small></span>${bitik(S) ? '<em>✓ Tamam</em>' : `<div>${ur ? `<button class="btn ikincil" data-act="kaynak-git" data-arg="${S}">${ur}</button>` : ''}${e.done('pazar').length ? `<button class="btn ikincil" data-act="pz-mal" data-arg="${S}">Pazar</button>` : ''}<button class="btn" data-act="eser-ver" data-arg="${id}:${S}" ${verir > 0 ? '' : 'disabled'}>Ver ${kisa(verir)}</button></div>${!['konserve', 'odun', 'tas', 'demir'].includes(S) && !N.degis ? `<button class="es-degis" data-act="eser-degis" data-arg="${id}:${S}">Başka ürünle değiştir</button>` : ''}`}</div>` : '<small class="es-ip">Ürüne dokun: üretim yerine git, pazardan al ya da ver.</small>'}
       ${S && !bitik(S) ? '' : `<button class="btn buyuk" data-act="eser-ver" data-arg="${id}" ${top ? '' : 'disabled'}>${top ? '📦 Fazla olanların hepsini ver' : 'Şu an fazlan yok'}</button>`}
       <button class="es-oto ${e.w.eserOto === id ? 'acik' : ''}" data-act="eser-oto" data-arg="${id}" aria-pressed="${e.w.eserOto === id}"><i></i><span><b>Taşan ürün kendiliğinden gelsin</b><small>Sipariş payın ve konservenin yarısı sende kalır</small></span></button></div>`;
-    return [`${E.ikon} ${E.ad}`, `<div class="es-yan">${h}</div>`];
+    return [E.ad, h];
   },
   uretenAd(k) { const t = uretenBina(k); return t ? B[t].ad.replace(/ (Kampı|Atölyesi|Ocağı|Madeni|Kulübesi)$/, '') : ''; },
   // eserin kendi düğmeleri

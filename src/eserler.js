@@ -5,11 +5,11 @@ import { RES, GOODS } from './data.js?v=174';
 export const ESER_MAX = 10;
 const yuzde = (v) => `%${Math.round(v * 100)}`;
 export const ESER = {
-  ambar: { ad: 'Kraliyet Ambarı', ikon: '🏛', kale: 10, kisa: 'Yedek depon. Taşan ürünü de satar', etki: (l) => `Taşan ürün ${yuzde(.4 + .04 * l)} fiyatına satılır` },
-  fener: { ad: 'Büyük Fener', ikon: '🗼', kale: 12, kisa: 'Gelecek saldırıları önceden gösterir', etki: (l) => `Sıradaki ${1 + Math.ceil(l / 2)} saldırıyı gösterir, günde ${l >= 5 ? 2 : 1} saldırıyı ${10 + 2 * l} dk erteler` },
-  saat: { ad: 'Saat Kulesi', ikon: '⏱', kale: 14, kisa: 'Kısa inşaatları anında bitirir', etki: (l) => `Her inşaattan ${3 * l} dk düşer; daha kısası anında biter` },
-  pinar: { ad: 'Şifa Pınarı', ikon: '💚', kale: 16, kisa: 'Düşen askerleri geri getirir', etki: (l) => `Savaşta düşen askerlerin ${yuzde(.08 * l)} kadarı yaralı olarak geri döner` },
-  tiyatro: { ad: 'Kraliyet Tiyatrosu', ikon: '🎭', kale: 18, kisa: 'Her gün bir gösteri seç', etki: (l) => `Seçtiğin günlük gösteri ${yuzde(.1 + .02 * l)} etki eder` },
+  ambar: { ad: 'Kraliyet Ambarı', kis: 'Ambar', ikon: '🏛', kale: 10, kisa: 'Yedek depon. Taşan ürünü de satar', etki: (l) => `Taşan ürün ${yuzde(.4 + .04 * l)} fiyatına satılır` },
+  fener: { ad: 'Büyük Fener', kis: 'Fener', ikon: '🗼', kale: 12, kisa: 'Gelecek saldırıları önceden gösterir', etki: (l) => `Sıradaki ${1 + Math.ceil(l / 2)} saldırıyı gösterir, günde ${l >= 5 ? 2 : 1} saldırıyı ${10 + 2 * l} dk erteler` },
+  saat: { ad: 'Saat Kulesi', kis: 'Saat', ikon: '⏱', kale: 14, kisa: 'Kısa inşaatları anında bitirir', etki: (l) => `Her inşaattan ${3 * l} dk düşer; daha kısası anında biter` },
+  pinar: { ad: 'Şifa Pınarı', kis: 'Pınar', ikon: '💚', kale: 16, kisa: 'Düşen askerleri geri getirir', etki: (l) => `Savaşta düşen askerlerin ${yuzde(.08 * l)} kadarı yaralı olarak geri döner` },
+  tiyatro: { ad: 'Kraliyet Tiyatrosu', kis: 'Tiyatro', ikon: '🎭', kale: 18, kisa: 'Her gün bir gösteri seç', etki: (l) => `Seçtiğin günlük gösteri ${yuzde(.1 + .02 * l)} etki eder` },
 };
 export const GOSTERI = {
   bolluk: { ad: 'Bolluk oyunu', ikon: '🌾', yazi: 'üretim', tech: ['orman', 'maden', 'tarim'] },
@@ -25,6 +25,7 @@ export const EserEko = {
   get eserler() { return (this.w.eser ??= {}); },
   eserLv(id) { return this.w.eser?.[id]?.lv || 0; },
   eserAcik(id) { return this.w.castle >= ESER[id].kale || this.eserLv(id) > 0; },
+  get eserBina() { const L = Object.keys(ESER).map((k) => this.eserLv(k)); return Math.min(ESER_MAX, Math.max(L[0], Math.ceil(L.reduce((a, b) => a + b, 0) / L.length))); }, // haritadaki tek binanın görünen aşaması
   eserVar() { return Object.keys(ESER).some((id) => this.eserAcik(id)); },
   // istenecek ürünler: en çok birikenlerden üçü ham, biri işlenmiş
   eserUrun(haric = []) {

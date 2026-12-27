@@ -23,7 +23,7 @@ export const Denge = {
   defterOku(k) { const D = this.w.defter, g = gunu(Date.now()); if (!D) return { bugun: [], dun: [] }; const L = (o) => Object.entries(o?.[k] || {}).sort((a, b) => b[1] - a[1]); return D.g === g ? { bugun: L(D.b), dun: L(D.d) } : { bugun: [], dun: D.g === g - 1 ? L(D.b) : [] }; },
   // ---------------- emanet: depoya sığmayan hediye ve ödüller silinmez, yer açılınca depoya girer
   ambarKoy(k, n) { if (n > 0) { const E = (this.w.emanet ??= {}); E[k] = (E[k] || 0) + n; } },
-  get yedekAmbar() { return this.eserLv('ambar') > 0; }, // yedek mal nerede durur: Kraliyet Ambarı kuruluysa orada, değilse Kervansaray'da
+  get yedekAmbar() { return this.eserBina > 0; }, // yedek mal nerede durur: Kraliyet Ambarı kuruluysa orada, değilse Kervansaray'da
   elde(k) { return this.yedekAmbar ? (this.res[k] || 0) + (this.w.emanet?.[k] || 0) : this.res[k] || 0; }, // harcanabilecek toplam
   emanetTick() {
     // v168: kervan ambarı. Depo sınırını aşan mal buraya geçer, depodan kullanıldıkça sınıra kadar geri gelir
