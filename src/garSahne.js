@@ -3,6 +3,7 @@ import { yanKay } from './dizi.js?v=177';
 import * as THREE from 'three';
 import { GAR_YER, RAY, GAR_YOL, RES } from './data.js?v=177';
 import { merge, P, S, C, B, K, T, COL, vcMat, mesh, copeAt } from './models.js?v=177';
+import { isaret } from './blender3d.js?v=177';
 import { buildCart, groundPatch } from './buildings3d.js?v=177';
 import { GAR_KALE } from './gar.js?v=177';
 import { sikLa } from './yolag.js?v=177';
@@ -16,7 +17,7 @@ function rayMesh() {
   const p = []; // traversler seyrek ve ince: aralarından çim görünür
   for (let u = .6; u < BOY; u += 1.45) { const [x, z, y] = hatta(u); p.push(P(b0(2.15, .09, .34), (u * 10 | 0) % 3 ? 0x6b4526 : 0x7c5230, [x, .045, z], [0, y, 0])); }
   for (const s of [-1, 1]) for (let i = 2; i < HAT.length; i += 2) { const [x, z, y] = hatta(UZ[i - 2]), [x2, z2, y2] = hatta(UZ[i]), a = [x + Math.cos(y) * s * .62, z - Math.sin(y) * s * .62], b = [x2 + Math.cos(y2) * s * .62, z2 - Math.sin(y2) * s * .62], d = hy(b[0] - a[0], b[1] - a[1]); p.push(P(b0(.1, .13, d + .02), 0xb9c0cc, [(a[0] + b[0]) / 2, .155, (a[1] + b[1]) / 2], [0, Math.atan2(b[0] - a[0], b[1] - a[1]), 0])); }
-  const m = mesh(merge(p), vcMat(), false); m.receiveShadow = true; return m;
+  const m = mesh(merge(p), vcMat(), false); m.receiveShadow = true; return isaret(m, 'ray');
 }
 export function garMesh() {
   const p = [], pen = (x, y, z, a = 0, w = .5, h = .85) => { p.push(P(b0(w + .16, h + .16, .06), KREM, [x, y, z], [0, a, 0]), P(b0(w, h, .09), CAM, [x, y, z], [0, a, 0]), P(b0(.05, h, .11), KREM, [x, y, z], [0, a, 0]), P(C(w / 2 + .08, w / 2 + .08, .06, 14), KREM, [x, y + h / 2, z], [PI / 2, 0, a]), P(C(w / 2, w / 2, .09, 14), CAM, [x, y + h / 2, z], [PI / 2, 0, a])); };
@@ -45,7 +46,7 @@ export function garMesh() {
   // peronda yük: sandık, çuval, fıçı, bank
   for (const [x, z, h, c] of [[3.1, 6.6, .6, 0xc08a50], [3.75, 7.2, .5, 0xb57a42], [3.15, 7.45, .45, 0xc99a5e], [3.1, -7.2, .55, 0xc08a50]]) p.push(P(B(h, h, h), c, [x, .3 + h / 2, z], [0, x * z, 0]), P(b0(h + .03, .06, h + .03), 0x6e4325, [x, .3 + h * .75, z], [0, x * z, 0]));
   for (const [x, z] of [[2.75, 5.8], [3.9, -7.1], [3.4, -6.5]]) p.push(P(S(.27, 9, 7), 0xe8d3a2, [x, .54, z], [0, 0, 0], [.9, 1.1, .8]), P(C(.08, .11, .1, 7), 0xc9a86a, [x, .86, z])); p.push(P(b0(.42, .08, 1.5), 0xc08a50, [2.75, .68, -1]), P(b0(.42, .08, 1.5), 0xc08a50, [2.75, .68, 2.4]));
-  return mesh(merge(p), vcMat());
+  return isaret(mesh(merge(p), vcMat()), 'gar');
 }
 export function lokomotifMesh() {
   const g = new THREE.Group(), p = []; p.push(P(b0(1.2, .22, 3.3), KOYU, [0, .55, 0]), P(C(.52, .52, 1.9, 20), 0xc4322c, [0, 1.15, .55], [PI / 2, 0, 0])); for (const z of [-.3, .3, .9]) p.push(P(T(.53, .035, 5, 22), COL.gold, [0, 1.15, z + .2]));
@@ -53,14 +54,14 @@ export function lokomotifMesh() {
   for (const s of [-1, 1]) p.push(P(K(.2, .36, 4), 0xc4322c, [s * .32, 1.74, 1.3], [0, PI / 4, 0]), P(S(.07, 8, 6), KOYU, [s * .15, 1.22, 1.69]), P(b0(.3, .018, .02), KOYU, [s * .3, 1.08, 1.7], [0, 0, s * .15]), P(b0(.3, .018, .02), KOYU, [s * .3, 1.02, 1.7], [0, 0, -s * .1])); p.push(P(S(.055, 8, 6), 0xff8fa8, [0, 1.1, 1.71]));
   p.push(P(C(.15, .19, .6, 12), KOYU, [0, 1.92, .95]), P(C(.27, .17, .24, 12), KOYU, [0, 2.3, .95]), P(T(.25, .035, 5, 16), COL.gold, [0, 2.42, .95], [PI / 2, 0, 0]), P(S(.21, 10, 7), COL.gold, [0, 1.72, .3]), P(C(.03, .03, .3, 6), COL.gold, [0, 1.75, -.02]));
   p.push(P(B(1.3, 1.25, 1.15), 0x2f5fa8, [0, 1.3, -1.0]), P(b0(1.55, .12, 1.45), 0xc4322c, [0, 2.0, -1.0]), P(b0(.62, .5, 1.2), CAM, [0, 1.55, -1.0], [0, 0, 0], [2.12, 1, .6]), P(b0(1.32, .09, 1.17), COL.gold, [0, 1.12, -1.0]));
-  p.push(P(new THREE.CylinderGeometry(.1, .75, .42, 4), COL.gold, [0, .38, 1.75], [0, PI / 4, 0], [1, 1, .7])); for (const s of [-1, 1]) p.push(P(b0(.05, .08, 1.7), 0xd6dbe4, [s * .72, .46, .1])); g.add(mesh(merge(p), vcMat())); teker(g, [[.42, .85], [.42, .05], [.42, -.75]], .02); return g;
+  p.push(P(new THREE.CylinderGeometry(.1, .75, .42, 4), COL.gold, [0, .38, 1.75], [0, PI / 4, 0], [1, 1, .7])); for (const s of [-1, 1]) p.push(P(b0(.05, .08, 1.7), 0xd6dbe4, [s * .72, .46, .1])); g.add(isaret(mesh(merge(p), vcMat()), 'loko')); teker(g, [[.42, .85], [.42, .05], [.42, -.75]], .02); return g;
 }
-function teker(g, L) { const W = (g.userData.teker = []); for (const [r, z] of L) { const q = []; for (const s of [-1, 1]) { q.push(P(C(r, r, .1, 16), KOYU, [s * .62, 0, 0], [0, 0, PI / 2]), P(C(r * .82, r * .82, .12, 16), 0xc4322c, [s * .62, 0, 0], [0, 0, PI / 2]), P(C(r * .25, r * .25, .14, 8), COL.gold, [s * .62, 0, 0], [0, 0, PI / 2])); for (let i = 0; i < 4; i++) q.push(P(b0(.13, r * 1.5, .06), KREM, [s * .62, 0, 0], [i * PI / 4, 0, 0])); } const m = mesh(merge(q), vcMat()); m.position.set(0, r, z); g.add(m); W.push({ m, r }); } }
+function teker(g, L) { const W = (g.userData.teker = []); for (const [r, z] of L) { const q = []; for (const s of [-1, 1]) { q.push(P(C(r, r, .1, 16), KOYU, [s * .62, 0, 0], [0, 0, PI / 2]), P(C(r * .82, r * .82, .12, 16), 0xc4322c, [s * .62, 0, 0], [0, 0, PI / 2]), P(C(r * .25, r * .25, .14, 8), COL.gold, [s * .62, 0, 0], [0, 0, PI / 2])); for (let i = 0; i < 4; i++) q.push(P(b0(.13, r * 1.5, .06), KREM, [s * .62, 0, 0], [i * PI / 4, 0, 0])); } const m = isaret(mesh(merge(q), vcMat()), r > .3 ? 'teker42' : 'teker27'); m.position.set(0, r, z); g.add(m); W.push({ m, r }); } }
 const VAGON_RENK = [0x3f8a4a, 0xd98a2c, 0x7a4aa8, 0x2f8fa0, 0xc4506a, 0x8a6a3a];
 export function vagonMesh(i = 0, dolu = 0) {
   const g = new THREE.Group(), c = VAGON_RENK[i % 6], p = [P(b0(1.15, .16, 2.3), KOYU, [0, .48, 0]), P(b0(1.3, .1, 2.35), 0x8a5a35, [0, .6, 0])]; for (const s of [-1, 1]) p.push(P(b0(.1, .62, 2.35), c, [s * .62, .95, 0]), P(b0(1.3, .62, .1), c, [0, .95, s * 1.15]), P(b0(.14, .08, 2.4), COL.gold, [s * .62, 1.28, 0]), P(b0(1.36, .08, .14), COL.gold, [0, 1.28, s * 1.15])); p.push(P(b0(.12, .1, .5), KOYU, [0, .48, 1.4]));
-  for (let k = 0; k < 4; k++) for (const s of [-1, 1]) p.push(P(b0(.13, .56, .07), 0xffffff, [s * .63, .95, -.85 + k * .57], [0, 0, 0], [1, 1, .6])); g.add(mesh(merge(p), vcMat())); teker(g, [[.27, .72], [.27, -.72]]);
-  const y = [], u = [[-.28, .7, 0xe8d3a2], [.28, .62, 0xc99a5e], [-.26, .05, 0xc08a50], [.3, -.02, 0xe8d3a2], [-.28, -.62, 0xc99a5e], [.27, -.68, 0xe8d3a2]]; u.forEach(([x, z, r], k) => y.push(k % 2 ? P(b0(.5, .5, .52), r, [x, 1.2, z], [0, k * .3, 0]) : P(S(.33, 8, 6), r, [x, 1.22, z], [0, 0, 0], [.85, 1.05, .9]))); const Y = mesh(merge(y), vcMat()); Y.visible = !!dolu; g.add(Y); g.userData.yuk = Y; return g;
+  for (let k = 0; k < 4; k++) for (const s of [-1, 1]) p.push(P(b0(.13, .56, .07), 0xffffff, [s * .63, .95, -.85 + k * .57], [0, 0, 0], [1, 1, .6])); g.add(isaret(mesh(merge(p), vcMat()), 'vagon' + i % 6)); teker(g, [[.27, .72], [.27, -.72]]);
+  const y = [], u = [[-.28, .7, 0xe8d3a2], [.28, .62, 0xc99a5e], [-.26, .05, 0xc08a50], [.3, -.02, 0xe8d3a2], [-.28, -.62, 0xc99a5e], [.27, -.68, 0xe8d3a2]]; u.forEach(([x, z, r], k) => y.push(k % 2 ? P(b0(.5, .5, .52), r, [x, 1.2, z], [0, k * .3, 0]) : P(S(.33, 8, 6), r, [x, 1.22, z], [0, 0, 0], [.85, 1.05, .9]))); const Y = isaret(mesh(merge(y), vcMat()), 'vagonyuk'); Y.visible = !!dolu; g.add(Y); g.userData.yuk = Y; return g;
 }
 export function trenGrup(n = 3) { const g = new THREE.Group(), l = lokomotifMesh(); l.position.z = 2.4; g.add(l); for (let i = 0; i < n; i++) { const v = vagonMesh(i, 1); v.position.z = -.7 - i * 2.75; g.add(v); } g.rotation.y = -.55; return g; }
 

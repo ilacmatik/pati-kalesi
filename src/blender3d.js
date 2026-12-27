@@ -1,7 +1,7 @@
 // v178: Blender'da yapılan binalar, gemiler, ağaçlar ve kıyı süsleri (img/3d/*.glb, hepsi tek dokuyu kullanır: img/3d/atlas.webp).
 // Kodla yapılan modeller yerinde durur; Blender modeli inince üstüne giydirilir. İnmezse ya da hafif ayarda eski görünüm kalır.
 import * as THREE from 'three';
-const S = '?k=1', DOSYA = ['doga', 'liman', 'balikci', 'basak', 'tomruk', 'petek', 'cevher'], L = {}, MAT = {}; let ist = null, hata = 0, tamam = false, acik = true;
+const S = '?k=1', DOSYA = ['doga', 'liman', 'balikci', 'basak', 'tomruk', 'petek', 'cevher', 'ocak', 'kervan'], L = {}, MAT = {}; let ist = null, hata = 0, tamam = false, acik = true;
 function malzeme() {
   const t = new THREE.TextureLoader().load('img/3d/atlas.webp' + S); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   for (const ad of ['doku', 'isik', 'kumas']) { const m = MAT[ad] = new THREE.MeshStandardMaterial({ map: t, vertexColors: true, roughness: .8, metalness: 0, side: ad === 'kumas' ? THREE.DoubleSide : THREE.FrontSide }); if (ad === 'isik') { m.emissive.set(0xffffff); m.emissiveMap = t; m.emissiveIntensity = .5; }
@@ -41,7 +41,7 @@ function doga(W, v) {
   if (W._b3kr) W._b3kr.visible = v; if (W.kristalM && L.kristaldag) giydir3(W.kristalM, 'kristaldag', v);
   if (W._b3g) W._b3g.visible = v; for (const m of W._calM || []) m.visible = !v; for (const m of W._ormanM || []) m.visible = !v;
 }
-const AYNI = 'arici meyve cay bag tasocagi demir kmaden'.split(' ');
+const AYNI = 'arici meyve cay bag tasocagi demir kmaden anit demirci tugla cam kuyumcu cini akademi kervansaray postane banka vergid hamam terzi iksir'.split(' ');
 const BINA = { ...Object.fromEntries(AYNI.map((a) => [a, a])), balikci: 'kulube', gozlem: 'gozlem', liman: 'rihtim', degirmen: 'degirmen', ahir: 'ahir', kumes: 'kumes', oduncu: 'oduncu', kereste: 'kereste', pazar: (b) => (b.lv < 8 ? 'pazar1' : 'pazar2'), suthane: 'suthane', firin: 'firin', kasap: 'kasap', tarla: (b) => 'tarla' + Math.max(1, Math.min(b.lv, 3)) }; // oyundaki bina -> Blender modeli
 export const Blender3 = {
   // yol kenarındaki bank, fener, fıçı, çömlek ve çalılar (cevre.js her yeniden kurduğunda listesini verir)
