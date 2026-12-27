@@ -149,7 +149,7 @@ export const Sahne = {
     if (G && !this.tgemiM && this.world.gemiM) {
       const m = this.world.gemiM.clone(); m.visible = true; m.scale.setScalar(1.7);
       m.add(mesh(merge([P(BX(1.3, .5, .05), 0x7a2a8a, [0, 2.2, .2]), P(S(.12, 8, 6), 0xf2c14e, [0, 2.95, 0])]), MAT));
-      m.position.set(-9.5, 0, 57); m.rotation.y = Math.PI / 2; this.scene.add(m); this.tgemiM = m;
+      m.position.set(-9.5, 0, 64); m.rotation.y = Math.PI / 2; this.scene.add(m); this.tgemiM = m;
     }
     if (!G && this.tgemiM) { this.scene.remove(this.tgemiM); this.tgemiM = null; }
     if (this.tgemiM) { this.tgemiM.position.y = Math.sin(now / 700) * .08; this.tgemiM.rotation.z = Math.sin(now / 900) * .04; }

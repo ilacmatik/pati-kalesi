@@ -23,6 +23,7 @@ import { Sahne } from './sahne.js?v=174';
 import { Avm } from './avm.js?v=174';
 import { Savas2 } from './savas2.js?v=174';
 import { Ahali } from './ahali.js?v=174';
+import { Meydan } from './meydan.js?v=174';
 import { Cevre } from './cevre.js?v=174';
 import { KaleYangin } from './kaleYangin.js?v=174';
 import { KaleInsaat } from './kaleInsaat.js?v=174';
@@ -51,8 +52,8 @@ const TABLE = { x: -4.2, z: 4.4 };
 const DEPOSIT = V(-2.75, 0, 4.4);
 const COIN_TILE = V(-2.75, 0, 2.2);
 const PILE = V(-4.2, .84, 4.4);
-const QUEUE = [[-5.3, 4.4], [-5.45, 5.35], [-5.7, 6.25], [-6, 7.4], [-6.5, 8.5], [-7.6, 9.5], [-9, 10.4]].map(([x, z]) => V(x, 0, z));
-const EXIT = [[-6.6, 5.2], [-6.5, 6.4], [-6.05, 7.9], [-8, 10.2], [-12, 12.6], [-19, 16.5]].map(([x, z]) => V(x, 0, z));
+const QUEUE = [[-5.3, 4.4], [-5.45, 5.35], [-5.7, 6.25], [-6, 7.4], [-6.5, 8.5], [-7.6, 9.6], [-9, 11.4]].map(([x, z]) => V(x, 0, z));
+const EXIT = [[-6.6, 5.2], [-6.5, 6.4], [-6.05, 7.9], [-8, 10.2], [-12, 15.6], [-18, 23.2]].map(([x, z]) => V(x, 0, z));
 const KITTEN_SPAWN = V(KITTEN_PATH.at(-1)[0], 0, KITTEN_PATH.at(-1)[1]);
 
 export class Game {
@@ -349,7 +350,7 @@ export class Game {
         }
       } else this.pushCircle(p, c.x, c.z, c.r, r);
     }
-    p.x = clamp(p.x, -HARITA.x, HARITA.x); p.z = clamp(p.z, HARITA.z0, 52.5);
+    p.x = clamp(p.x, -HARITA.x, HARITA.x); p.z = clamp(p.z, HARITA.z0, 59.5);
     // kilitli bölgelere girilmez
     if (this.eco) for (const [id, R] of Object.entries(REGIONS)) {
       if (this.eco.regionOpen(id)) continue;
@@ -998,4 +999,4 @@ export class Game {
 
 function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 
-Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Kafile, Sahne, Savas2, Kral, Tasi, KaleInsaat, KaleYangin, Cevre, Ahali, BalonAnlat, YetGor, Efekt, Komutan, Zeka, GucOyun, OyunEvi, AkvEv, EserCiz, TurOyun);
+Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Kafile, Sahne, Savas2, Kral, Tasi, KaleInsaat, KaleYangin, Cevre, Meydan, Ahali, BalonAnlat, YetGor, Efekt, Komutan, Zeka, GucOyun, OyunEvi, AkvEv, EserCiz, TurOyun);

@@ -17,7 +17,7 @@ export function patikaAglari(L, kapali) {
 
 // v171: birbirine bağlanmamış bina kümelerini engellerin çevresinden dolanan yolla bağlar. gecilmez(x, z): su, sur, tepe, kapalı bölge
 export function uzakYollar(L, N, gecilmez) {
-  const A = 1, X0 = -62, Z0 = -56, W = 105, H = 104, kok = new Map(L.map((o) => [o, o])), bul = (o) => { while (kok.get(o) !== o) o = kok.get(o); return o; }; for (const q of N) { const a = bul(q.a), b = bul(q.b); if (a !== b) kok.set(a, b); }
+  const A = 1, X0 = -62, Z0 = -56, W = 105, H = 112, kok = new Map(L.map((o) => [o, o])), bul = (o) => { while (kok.get(o) !== o) o = kok.get(o); return o; }; for (const q of N) { const a = bul(q.a), b = bul(q.b); if (a !== b) kok.set(a, b); }
   const sahip = new Array(W * H), dolu = new Uint8Array(W * H), ix = (x, z) => Math.round((x - X0) / A) + Math.round((z - Z0) / A) * W; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (gecilmez(X0 + i * A, Z0 + j * A)) dolu[i + j * W] = 1;
   for (const o of L) { const R = Math.ceil(o.r + .4); for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) { const x = Math.round(o.x) + i, z = Math.round(o.z) + j; if (x < X0 || z < Z0 || x >= X0 + W || z >= Z0 + H || Math.hypot(x - o.x, z - o.z) > o.r + .35) continue; const k = ix(x, z); if (!sahip[k]) sahip[k] = o; } }
   const out = [], yolda = new Set(), umutsuz = new Set();
@@ -41,8 +41,8 @@ export const Cevre = {
     const k0 = this._cvK; this.cevreSil(); this._cvK = k0; const e = this.eco, w = e.w, F = KALE_ALAN[3];
     let s = 11; const R = () => (s = (s * 16807) % 2147483647) / 2147483647;
     const L = w.bld.filter((b) => b.lv > 0 && !['kale', 'kule'].includes(grup(b.t)) && !['depo', 'gozlem'].includes(b.t)).map((b) => { const p = this.slotPos(b); return { x: p.x, z: p.z, r: BOY[b.t] || 1.3, t: b.t, id: kimlik(b) }; }); for (const id in ESER_YERI) if (e.eserBina) L.push({ x: ESER_YERI[id][0], z: ESER_YERI[id][1], r: ESER_BOY[id] || 1.8, t: 'eser' });
-    const bolge = (x, z) => Object.keys(REGIONS).some((id) => { const q = REGIONS[id].box; return !e.regionOpen(id) && x > q[0] && x < q[2] && z > q[1] && z < q[3]; }), su = (x, z, p = 0) => ((x - 4) / (6.3 + p)) ** 2 + ((z - 14) / (4.7 + p)) ** 2 < 1 || ((x - 1) / (12.5 + p)) ** 2 + ((z - 43.5) / (7.6 + p)) ** 2 < 1 || z > 47;
-    const olmaz = (x, z) => (x > F.x0 - .9 && x < F.x1 + .9 && z > F.z0 - .9 && z < F.z1 + .9) || su(x, z) || Math.hypot(x - 14, z - 15) < 5.4 || bolge(x, z), yapi = [...Object.values(ESER_YERI), OYUN_YERI, AKV_YERLER[0]];
+    const bolge = (x, z) => Object.keys(REGIONS).some((id) => { const q = REGIONS[id].box; return !e.regionOpen(id) && x > q[0] && x < q[2] && z > q[1] && z < q[3]; }), su = (x, z, p = 0) => ((x - 4) / (6.3 + p)) ** 2 + ((z - 21) / (4.7 + p)) ** 2 < 1 || ((x - 1) / (12.5 + p)) ** 2 + ((z - 50.5) / (7.6 + p)) ** 2 < 1 || z > 54;
+    const olmaz = (x, z) => (x > F.x0 - .9 && x < F.x1 + .9 && z > F.z0 - .9 && z < F.z1 + .9) || su(x, z) || Math.hypot(x - 14, z - 22) < 5.4 || bolge(x, z), yapi = [...Object.values(ESER_YERI), OYUN_YERI, AKV_YERLER[0]];
     const hub = (o) => MERKEZ[o.t] && L.find((q) => q.t === MERKEZ[o.t] && uz(q, o) < 15), MB = L.map((o) => ({ a: hub(o), b: o, ara: 0, genis: 1 })).filter((q) => q.a), bagli = new Set(MB.flatMap((q) => [q.a, q.b]));
     const N = patikaAglari(L, (a, b) => { for (let t = .1; t < 1; t += .1) if (olmaz(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t)) return true; return false; }).filter((q) => !(bagli.has(q.a) && bagli.has(q.b))).concat(MB), T = [], G = [], nok = [];
     // toprak yollar da ağın parçası: güney patikası ve pazar yolu

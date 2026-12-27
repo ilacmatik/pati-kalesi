@@ -4,7 +4,7 @@ import { PARLAK, cimMat, suMat, cimTutam } from './grafik.js?v=174';
 import { copeAt, merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=174';
 const BX = B;
 import { DUSMAN_YOL, YAVRU_YOL, PATIKA, PAZAR_YOL, KALE_ALAN } from './yerlesim.js?v=174';
-import { HARITA, SLOTS, REGIONS, OYUN_YERI, AKV_YERLER, ESER_YERI } from './data.js?v=174';
+import { MEYDAN, HARITA, SLOTS, REGIONS, OYUN_YERI, AKV_YERLER, ESER_YERI } from './data.js?v=174';
 
 // Kale seviyeleri: güney duvarı (tezgah tarafı) sabit, diğer kenarlar genişler
 export const LEVELS = [
@@ -176,14 +176,16 @@ export class World {
     for (const side of ['n', 'e', 'w']) { const c = new THREE.CatmullRomCurve3(pathPoints(side, 2).map(([x, z]) => new THREE.Vector3(x, 0, z))); for (let i = 0; i <= 80; i++) keep.push([c.getPoint(i / 80), 2.4]); }
     const kc = new THREE.CatmullRomCurve3(KITTEN_PATH.map(([x, z]) => new THREE.Vector3(x, 0, z))); for (let i = 0; i <= 30; i++) keep.push([kc.getPoint(i / 30), 1.6]);
     // kalenin arkası: gölet ve tepe (fareler buradan gelemez)
-    this.buildPond(4, 14);
-    keep.push([new THREE.Vector3(4, 0, 14), 6.2], [new THREE.Vector3(14, 0, 15), 5.5]);
+    this.buildPond(4, 21);
+    keep.push([new THREE.Vector3(4, 0, 21), 6.2], [new THREE.Vector3(14, 0, 22), 5.5]);
     // üretim binalarının yerleri ve pazar yolu boş kalsın
     for (const [t, list] of Object.entries(SLOTS)) for (const [x, z] of list) if (!(x > -15 && x < 18.5 && z > -18.5 && z < 7.5)) keep.push([new THREE.Vector3(x, 0, z), t === 'oduncu' ? 3.2 : 3.6]);
-    for (let x = 4; x <= 34; x += 2) keep.push([new THREE.Vector3(x, 0, 21.8 + (x - 4) * .05), 1.6]);
+    for (let x = 4; x <= 34; x += 2) keep.push([new THREE.Vector3(x, 0, 28.8 + (x - 4) * .05), 1.6]);
     keep.push([new THREE.Vector3(SOUTH_GATE, 0, 9), 2.2], [new THREE.Vector3(OYUN_YERI[0], 0, OYUN_YERI[1]), 3.1], ...AKV_YERLER.map((q) => [new THREE.Vector3(q[0], 0, q[1]), 3]));
     for (const [id, [x, z]] of Object.entries(ESER_YERI)) keep.push([new THREE.Vector3(x, 0, z), id === 'ambar' ? 4.6 : 3.4]);
     for (const P of Object.values(DIS_YOL)) { const c = new THREE.CatmullRomCurve3(P.map(([x, z]) => new THREE.Vector3(x, 0, z))); for (let i = 0; i <= 60; i++) keep.push([c.getPoint(i / 60), 2.4]); }
+    for (const [Y, g] of [[PATIKA, 2.2], [PAZAR_YOL, 2.4]]) for (let i = 1; i < Y.length; i++) for (let k = 0; k <= 1; k += .25) keep.push([new THREE.Vector3(Y[i - 1][0] + (Y[i][0] - Y[i - 1][0]) * k, 0, Y[i - 1][1] + (Y[i][1] - Y[i - 1][1]) * k), g]);
+    keep.push([new THREE.Vector3(3, 0, 11), 4]);
     this.buildRoad();
     const placed = [];
     const ok = (x, z, r) => {
@@ -195,7 +197,7 @@ export class World {
     const put = (geo, r, n, sc0, scv) => {
       let tries = 0;
       while (n > 0 && tries++ < 3000) {
-        const x = -34 + R() * 64, z = -44 + R() * 64, sc = sc0 + R() * scv;
+        const x = -34 + R() * 64, z = -44 + R() * 71, sc = sc0 + R() * scv;
         if (!ok(x, z, r * sc)) continue;
         const m = new THREE.Mesh(geo(Math.floor(R() * 99)), mat); m.position.set(x, 0, z); m.rotation.y = R() * 6; m.scale.setScalar(sc); m.castShadow = m.receiveShadow = true; s.add(m);
         if (geo === treeGeo) (this.trees ??= []).push(m);
@@ -209,16 +211,16 @@ export class World {
     const yarn = yarnGeo(.18);
     for (let i = 0; i < 6; i++) { const x = -26 + R() * 52, z = -36 + R() * 50; if (!ok(x, z, .3)) continue; const m = new THREE.Mesh(yarn, mat); m.position.set(x, .18, z); m.rotation.set(i, i * 2, 0); m.castShadow = true; s.add(m); }
     // haritanın geri kalanı: daha geniş alana seyrek ağaç, çalı ve kaya (göl, deniz ve bölgeler hariç)
-    const disari = (x, z, r) => { const L = this.lakeC || { x: 1, z: 43.5, rx: 12.5, rz: 7.6 }; if (((x - L.x) / (L.rx + 2.5)) ** 2 + ((z - L.z) / (L.rz + 2.5)) ** 2 < 1) return false; if (z > 49) return false; if (x > 23 && z > 23) return false; return ok(x, z, r); };
-    const put2 = (geo, r, n, sc0, scv) => { let tries = 0; while (n > 0 && tries++ < 4000) { const x = -46 + R() * 92, z = -54 + R() * 100, sc = sc0 + R() * scv; if (x > -34 && x < 30 && z > -44 && z < 20) continue; if (!disari(x, z, r * sc)) continue;
+    const disari = (x, z, r) => { const L = this.lakeC || { x: 1, z: 50.5, rx: 12.5, rz: 7.6 }; if (((x - L.x) / (L.rx + 2.5)) ** 2 + ((z - L.z) / (L.rz + 2.5)) ** 2 < 1) return false; if (z > 56) return false; if (x > 32 && z > 32) return false; return ok(x, z, r); };
+    const put2 = (geo, r, n, sc0, scv) => { let tries = 0; while (n > 0 && tries++ < 4000) { const x = -46 + R() * 92, z = -54 + R() * 107, sc = sc0 + R() * scv; if (x > -34 && x < 30 && z > -44 && z < 27) continue; if (!disari(x, z, r * sc)) continue;
       const m = new THREE.Mesh(geo(Math.floor(R() * 99)), mat); m.position.set(x, 0, z); m.rotation.y = R() * 6; m.scale.setScalar(sc); m.castShadow = m.receiveShadow = true; s.add(m);
       if (geo === treeGeo) (this.trees ??= []).push(m); if (geo === rockGeo) (this.rocks ??= []).push(m); if (geo === bushGeo) (this._calilar ??= []).push(m); m.userData.r = r * sc; placed.push([x, z, r * sc]); this.colliders.push({ x, z, r: r * sc * .8 }); n--; } };
     put2(treeGeo, .9, 70, .9, .6); put2(bushGeo, .5, 45, .9, .4); put2(rockGeo, .5, 30, .7, .8);
-    if (PARLAK) { const yol = [...keep, ...this.roadPts.map(([x, z]) => [{ x, z }, 1.3]), ...[[.5, 7.2], [-.4, 8.8], [-2.6, 10.2], [-3.2, 13.2], [-2.8, 16.4], [-1.4, 20.2], [1.5, 21]].map(([x, z]) => [{ x, z }, 1.3])], L = this.lakeC || { x: 1, z: 43.5, rx: 12.5, rz: 7.6 };
-      s.add(this.cimler = cimTutam((x, z) => !(x > -14.6 && x < 18.2 && z > -18.2 && z < 7.6 && !(Math.sin(x * 3.1) * Math.sin(z * 2.7) > .8 && x > -13 && x < 16.5 && z > -16.5 && z < 2 && Math.abs(z + 5.2) > 1.5 && Math.abs(x - 1.8) > 3.2)) && z < 47 && !(((x - L.x) / (L.rx + 2)) ** 2 + ((z - L.z) / (L.rz + 2)) ** 2 < 1) && !yol.some(([p, c]) => Math.hypot(p.x - x, p.z - z) < c * .82))); }
+    if (PARLAK) { const yol = [...keep, ...this.roadPts.map(([x, z]) => [{ x, z }, 1.3]), ...PATIKA.map(([x, z]) => [{ x, z }, 1.3])], L = this.lakeC || { x: 1, z: 50.5, rx: 12.5, rz: 7.6 };
+      s.add(this.cimler = cimTutam((x, z) => !Object.values(MEYDAN).some(([a, b, w = 1.5, d = 1.5]) => Math.abs(x - a) < w + .5 && Math.abs(z - b) < d + .5) && !(x > -14.6 && x < 18.2 && z > -18.2 && z < 7.6 && !(Math.sin(x * 3.1) * Math.sin(z * 2.7) > .8 && x > -13 && x < 16.5 && z > -16.5 && z < 2 && Math.abs(z + 5.2) > 1.5 && Math.abs(x - 1.8) > 3.2)) && z < 54 && !(((x - L.x) / (L.rx + 2)) ** 2 + ((z - L.z) / (L.rz + 2)) ** 2 < 1) && !yol.some(([p, c]) => Math.hypot(p.x - x, p.z - z) < c * .82))); }
     // v175: genişleyen kenarlar: orman öbekleri. Uzakta oldukları için bölge bölge tek parça çizilir
-    { const H = {}, dy = Object.values(DIS_YOL).flat(), N = Object.values(REGIONS).map((r) => r.box); let n = 0, t = 0; const ob = []; for (let i = 0; i < 46; i++) ob.push([-68 + R() * 136, -98 + R() * 144]);
-      while (n < 330 && t++ < 9000) { const [ox, oz] = ob[Math.floor(R() * 46)], x = ox + (R() + R() - 1) * 11, z = oz + (R() + R() - 1) * 11; if ((x > -46 && x < 46 && z > -54) || Math.abs(x) > 72 || z > 47 || z < -100) continue;
+    { const H = {}, dy = Object.values(DIS_YOL).flat(), N = Object.values(REGIONS).map((r) => r.box); let n = 0, t = 0; const ob = []; for (let i = 0; i < 46; i++) ob.push([-68 + R() * 136, -98 + R() * 151]);
+      while (n < 330 && t++ < 9000) { const [ox, oz] = ob[Math.floor(R() * 46)], x = ox + (R() + R() - 1) * 11, z = oz + (R() + R() - 1) * 11; if ((x > -46 && x < 46 && z > -54) || Math.abs(x) > 72 || z > 54 || z < -100) continue;
         if (N.some((b) => x > b[0] - 1 && x < b[2] + 1 && z > b[1] - 1 && z < b[3] + 1) || dy.some((q) => Math.hypot(q[0] - x, q[1] - z) < 5.4) || placed.some(([a, b, c]) => Math.abs(a - x) < 3 && Math.hypot(a - x, b - z) < c + 1)) continue;
         const k = R(), geo = k < .66 ? treeGeo : k < .88 ? bushGeo : rockGeo, r = (k < .66 ? .9 : .5), sc = .9 + R() * .7, g = geo(Math.floor(R() * 99)); g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), R() * 6), new THREE.Vector3(sc, sc, sc)));
         (H[Math.floor(x / 24) + ',' + Math.floor(z / 24)] ??= []).push(g); placed.push([x, z, r * sc]); this.colliders.push({ x, z, r: r * sc * .8 }); n++; }
@@ -244,7 +246,7 @@ export class World {
     const W = 300, N = 512, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), k = N / W, px = (v) => (v + W / 2) * k;
     x.fillStyle = 'rgba(232,240,228,.97)'; x.fillRect(0, 0, N, N);
     x.globalCompositeOperation = 'destination-out';
-    const ic = { x0: -HARITA.x - 1, x1: HARITA.x + 1, z0: HARITA.z0 - 15, z1: 88 }, adim = 16, gen = 11;
+    const ic = { x0: -HARITA.x - 1, x1: HARITA.x + 1, z0: HARITA.z0 - 15, z1: 95 }, adim = 16, gen = 11;
     for (let i = 0; i < adim; i++) { const d = gen * (1 - i / adim); x.fillStyle = `rgba(0,0,0,${1 / adim * 1.6})`; x.beginPath(); x.roundRect(px(ic.x0 + d), px(ic.z0 + d), (ic.x1 - ic.x0 - 2 * d) * k, (ic.z1 - ic.z0 - 2 * d) * k, 40 * k); x.fill(); }
     x.fillStyle = '#000'; x.beginPath(); x.roundRect(px(ic.x0 + gen), px(ic.z0 + gen), (ic.x1 - ic.x0 - 2 * gen) * k, (ic.z1 - ic.z0 - 2 * gen) * k, 30 * k); x.fill();
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
@@ -293,9 +295,9 @@ export class World {
     const deco = new THREE.Mesh(merge(p), mat); deco.castShadow = true; g.add(deco);
     // tepe ve kayalar
     const hill = new THREE.Mesh(merge([P(S(4.5, 20, 12), 0x79b64c, [0, -2.2, 0], [0, 0, 0], [1.25, .85, 1]), P(S(2.6, 16, 10), 0x86c257, [1.5, -.4, 1.2], [0, 0, 0], [1, .9, 1])]), mat);
-    hill.position.set(14 - cx, 0, 15 - cz); hill.receiveShadow = true; hill.castShadow = true; g.add(hill);
-    for (const [x, z, sc] of [[9, 12.5, 1.3], [11, 11, .9], [17.5, 12, 1.6], [16, 18.5, 1.1], [12.5, 19, 1.4]]) { const r = new THREE.Mesh(rockGeo(x), mat); r.position.set(x - cx, 0, z - cz); r.scale.setScalar(sc); r.castShadow = true; g.add(r); }
-    this.colliders.push({ x: cx, z: cz, r: 4.6 }, { x: cx - 2.6, z: cz, r: 3.4 }, { x: cx + 2.6, z: cz, r: 3.4 }, { x: 14, z: 15, r: 5 });
+    hill.position.set(14 - cx, 0, 22 - cz); hill.receiveShadow = true; hill.castShadow = true; g.add(hill);
+    for (const [x, z, sc] of [[9, 19.5, 1.3], [11, 18, .9], [17.8, 18.6, 1.6], [16, 25.5, 1.1], [12.5, 26, 1.4]]) { const r = new THREE.Mesh(rockGeo(x), mat); r.position.set(x - cx, 0, z - cz); r.scale.setScalar(sc); r.castShadow = true; g.add(r); }
+    this.colliders.push({ x: cx, z: cz, r: 4.6 }, { x: cx - 2.6, z: cz, r: 3.4 }, { x: cx + 2.6, z: cz, r: 3.4 }, { x: 14, z: 22, r: 5 });
   }
 
   // ---------- kale çiti ----------
@@ -373,7 +375,7 @@ export class World {
       m.userData.r = .6 * sc; this.trees.push(m); this.colliders.push({ x, z, r: .55 * sc }); n++;
     }
     // Büyük Göl
-    const G = REGIONS.gol.box, lx = (G[0] + G[2]) / 2, lz = 43.5;
+    const G = REGIONS.gol.box, lx = (G[0] + G[2]) / 2, lz = 50.5;
     const shore = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshLambertMaterial({ color: 0xd9c79a })); shore.rotation.x = -Math.PI / 2; shore.position.set(lx, .012, lz); shore.scale.set(12.5, 7.6, 1); shore.receiveShadow = true; s.add(shore);
     const lg = new THREE.CircleGeometry(1, 64), lpa = lg.attributes.position, lcol = [], lA = new THREE.Color(0x5d93b8), lB = new THREE.Color(0xffffff), ltc = new THREE.Color();
     for (let i = 0; i < lpa.count; i++) { const d = Math.hypot(lpa.getX(i), lpa.getY(i)); ltc.copy(lA).lerp(lB, Math.pow(d, 1.5)); lcol.push(ltc.r, ltc.g, ltc.b); }
@@ -389,7 +391,7 @@ export class World {
     this.lakeC = { x: lx, z: lz, rx: 12.5, rz: 7.6 };
     // Açık deniz: haritanın güneyi (ekranın sol altı) — Liman burada
     const kum = new THREE.Shape(), deniz = new THREE.Shape(), X0 = -130, X1 = 130, ZE = 150;
-    const kiyi = (x, o) => 53.6 + o + Math.sin(x * .23) * .7 + Math.sin(x * .07 + 1) * 1.1;
+    const kiyi = (x, o) => 60.6 + o + Math.sin(x * .23) * .7 + Math.sin(x * .07 + 1) * 1.1;
     kum.moveTo(X0, kiyi(X0, -2.2)); for (let x = X0; x <= X1; x += 2) kum.lineTo(x, kiyi(x, -2.2)); kum.lineTo(X1, ZE); kum.lineTo(X0, ZE);
     deniz.moveTo(X0, kiyi(X0, 0)); for (let x = X0; x <= X1; x += 2) deniz.lineTo(x, kiyi(x, 0)); deniz.lineTo(X1, ZE); deniz.lineTo(X0, ZE);
     const yatir = (g) => { g.rotateX(Math.PI / 2); return g; };
@@ -403,15 +405,15 @@ export class World {
     denizM.position.y = .035; s.add(denizM); this.sea = denizM;
     // açığa doğru koyulaşan derinlik örtüsü
     { const c = document.createElement('canvas'); c.width = 4; c.height = 256; const x = c.getContext('2d'), gr = x.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, 'rgba(10,40,90,0)'); gr.addColorStop(.25, 'rgba(10,40,90,.35)'); gr.addColorStop(1, 'rgba(8,30,70,.65)'); x.fillStyle = gr; x.fillRect(0, 0, 4, 256);
-      const dm = new THREE.Mesh(new THREE.PlaneGeometry(270, 90), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); dm.rotation.x = -Math.PI / 2; dm.position.set(0, .04, 53.6 + 45 + 1); s.add(dm); }
+      const dm = new THREE.Mesh(new THREE.PlaneGeometry(270, 90), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); dm.rotation.x = -Math.PI / 2; dm.position.set(0, .04, 60.6 + 45 + 1); s.add(dm); }
     // kıyı köpüğü ve açıkta koyu su bantları
     const kp = [];
     for (let x = X0; x < X1; x += 1.6) kp.push(P(BX(1.75, .02, .2), 0xffffff, [x + .8, .05, kiyi(x + .8, .35)]));
     const kopuk = new THREE.Mesh(merge(kp), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .55, depthWrite: false })); s.add(kopuk); this.kopuk = kopuk;
     const acik = new THREE.Mesh(new THREE.PlaneGeometry(260, 80), new THREE.MeshBasicMaterial({ color: 0x1d6fa3, transparent: true, opacity: .45, depthWrite: false }));
-    acik.rotation.x = -Math.PI / 2; acik.position.set(0, .04, 104); s.add(acik);
+    acik.rotation.x = -Math.PI / 2; acik.position.set(0, .04, 111); s.add(acik);
     // Liman seferi adaları
-    this.adalar = { balik: [-28, 66], baharat: [-2, 72], hazine: [24, 78] };
+    this.adalar = { balik: [-28, 73], baharat: [-2, 79], hazine: [24, 85] };
     const ap = [];
     for (const [id, [x, z]] of Object.entries(this.adalar)) {
       const r = id === 'hazine' ? 4.2 : 3.4;
@@ -431,11 +433,11 @@ export class World {
     // Dağ ve Maden
     const D = REGIONS.dag.box;
     const mp = [];
-    for (const [x, z, r, h] of [[40, 44, 6, 9], [33, 46, 5, 7], [44, 36, 4.5, 6.5], [28, 47, 4, 5]]) {
+    for (const [x, z, r, h] of [[49, 51, 6, 9], [42, 53, 5, 7], [53, 43, 4.5, 6.5], [37, 54, 4, 5]]) {
       mp.push(P(K(r, h, 9), 0x8e8478, [x, h / 2, z]), P(K(r * .43, h * .4, 9), 0xf4f7fb, [x, h - h * .2 + .12, z]), P(K(r * .8, h * .5, 9), 0x7f7569, [x + r * .3, h * .25, z - r * .3]));
       this.colliders.push({ x, z, r: r * .9 });
     }
-    mp.push(P(BX(2.2, 1.8, .4), 0x5a3a20, [30, .9, 39.5]), P(BX(1.5, 1.3, .45), 0x1b1717, [30, .7, 39.55]), P(BX(2.4, .25, .6), 0x7a4e2a, [30, 1.85, 39.6]));
+    mp.push(P(BX(2.2, 1.8, .4), 0x5a3a20, [40, .9, 46.5]), P(BX(1.5, 1.3, .45), 0x1b1717, [40, .7, 46.55]), P(BX(2.4, .25, .6), 0x7a4e2a, [40, 1.85, 46.6]));
     const mt = new THREE.Mesh(merge(mp), mat); mt.castShadow = true; mt.receiveShadow = false; s.add(mt);
     n = 0; tries = 0;
     while (n < 18 && tries++ < 3000) {
