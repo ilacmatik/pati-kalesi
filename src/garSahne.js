@@ -83,7 +83,7 @@ export const GarSahne = {
     if (var_ && (!t || t.no !== T.no || t.dur === 'git')) { if (t) this.trenSil(); t = this.trenKur(T.V.length); t.no = T.no; if (this._trGel) this._trGel = 0; else { t.dur = 'dur'; t.u = DUR; } }
     if (!t) return; if (var_ && t.P.length < T.V.length + 1) { const v = vagonMesh(t.P.length - 1); this.scene.add(v); t.P.push(v); } if (!var_ && t.dur !== 'git') { t.dur = 'git'; this.sfx.play('duduk'); }
     if (t.dur === 'gel') { const k = DUR - t.u; t.v = Math.min(9, Math.max(.35, Math.sqrt(2 * .85 * Math.max(0, k)))); t.u = Math.min(DUR, t.u + t.v * dt); if (DUR - t.u < .03) { t.dur = 'dur'; t.v = 0; } } else if (t.dur === 'git') { t.v = Math.min(9, t.v + dt * .9); t.u += t.v * dt; if (t.u > BOY + 22) return this.trenSil(); } else t.v = 0;
-    this.trenYaz(dt); T?.V.forEach((v, i) => { const y = t.P[i + 1]?.userData.yuk; if (y && t.no === T.no) { const o = v.ok ? 1 : v.y / v.n; y.visible = o > 0 && !(this._garAr || []).some((a) => a.i === i); y.scale.setScalar(.55 + .45 * o); y.position.y = (1 - (.55 + .45 * o)) * .75; } });
+    this.trenYaz(dt); T?.V.forEach((v, i) => { const y = t.P[i + 1]?.userData.yuk; if (y && t.no === T.no) { const o = v.ok ? 1 : v.n ? v.y / v.n : 0; y.visible = o > 0 && !(this._garAr || []).some((a) => a.i === i); y.scale.setScalar(.55 + .45 * o); y.position.y = (1 - (.55 + .45 * o)) * .75; } });
     const L = t.P[0]; if (L.visible && (t.dm = (t.dm || 0) - dt) <= 0 && this.nearCam(L.position, 26)) { t.dm = t.v > .5 ? .16 : .7; const a = L.rotation.y; this.parts.emit(V(L.position.x + Math.sin(a) * .95, 2.75, L.position.z + Math.cos(a) * .95), { count: 1, color: 0xf2f4f7, speed: .35, life: 2.2, size: .42, grow: 2.4, gravity: -.9, drag: 1.1, up: .7, jitter: .12 }); if (t.v > 1.5 && Math.random() < .5) this.sfx.play('cuf', .14); }
     this.garArabaTick(dt);
   },
@@ -97,8 +97,8 @@ export const GarSahne = {
   garDokun() { this.sfx.unlock(); this.ui.panel?.('gar'); },
   garIc(p) { return this._gr?.hal && (Math.abs(p.x - GAR_YER[0] - 2.2) < 6 && Math.abs(p.z - GAR_YER[1]) < 7.5); },
   garHaber(e) {
-    if (e.type === 'trenGeldi') { this._trGel = 1; this.sfx.play('duduk'); if (this.time > 3) this.ui.toast('🚂 Tren gara geliyor', `${this.eco.w.gar.t.V.map((v) => RES[v.k].ad).join(', ')} istiyor`, 'img/gar-sef.webp', () => { this.garGit(); this.ui.panel?.('gar'); }); }
-    else if (e.p && !e.tam) this.ui.toast('🚂 Tren kalktı', `Yarım kalan vagonlardan +${e.p.toLocaleString('tr-TR')} konserve`, 'img/gar-sef.webp');
+    if (e.type === 'trenGeldi') { this._trGel = 1; this.sfx.play('duduk'); if (this.time > 3) this.ui.toast('🚂 Tren gara geliyor', 'Vagonlar boş, dilediğin ürünü yükle', 'img/gar-sef.webp', () => { this.garGit(); this.ui.panel?.('gar'); }); }
+    else if (!e.tam && !e.eski) this.ui.toast('🚂 Tren kalktı', e.dolu ? 'Yüklediğin mallar yolda' : 'Bu sefer boş gitti', 'img/gar-sef.webp');
   },
   garBalonCiz() {
     const a = this._gr; let el = this._grEl; const s = this.raid?.state === 'raid' || !a?.hal ? '' : a.ev ? this.eco.garBalon() : 'Tren garı kur'; if (!s) { if (el) el.style.display = 'none'; return; }

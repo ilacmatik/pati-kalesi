@@ -48,9 +48,11 @@ const BINA_KISI = { akademi: 'hoca', revir: 'doktor', surlar: 'tasci', banka: 'b
 const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', demir: 'madenci', kmaden: 'madenci', tugla: 'madenci', cam: 'madenci', kuyumcu: 'madenci', cini: 'madenci', tarla: 'ciftci', bag: 'ciftci', cay: 'ciftci', meyve: 'ciftci', degirmen: 'ciftci', kumes: 'ciftci', arici: 'ciftci', balikci: 'balikci', ahir: 'sutcu', suthane: 'sutcu', kule: 'yumakci' };
 // kahramanın kısa adı: kendi kısa adı varsa o, yoksa son sözcük
 const kisaAd = (ad) => Object.values(HEROES).find((h) => h.ad === ad)?.kisa || ad.split(' ').pop();
-export const YENILIK = { id: 'v158', ad: 'v175', list: [
+export const YENILIK = { id: 'v158', ad: 'v177', list: [
+  ['👑', 'Kral Tekir yenilendi', 'Yeni kral köyde dolaşıyor. Eskisini istersen Ayarlar’dan geri seçebilirsin.', 'yer:ayarlar'],
+  ['🚂', 'Trene istediğini yükle', 'Vagonlar artık boş geliyor. Ürünü ve miktarını sen seçiyorsun, parası hemen geliyor.', 'yer:gar'],
   ['🗺', 'Harita yarı yarıya büyüdü', 'Her mahallenin ortasında kendine özgü bir ana bina ve kendi adı var. Tam haritayı Menü, Krallık sayfasından açabilirsin. Binaların yeni yerlerine kendiliğinden taşındı, hiçbir şey kaybolmadı.', 'yer:tamharita'],
-  ['🚂', 'Tren Garı açıldı', '8. kalede kurulur. Tren 4 saatte bir gelir, 1 saat bekler. Vagonları doldur, pazardan iki kattan fazla kazan.', 'yer:gar'],
+  ['🚂', 'Tren Garı açıldı', '8. kalede kurulur. Tren 4 saatte bir gelir, 1 saat bekler. Vagonlara istediğin ürünü koy, pazardan iki kattan fazla kazan.', 'yer:gar'],
   ['🏡', 'Kedi evleri birleşti', 'On yedi ev yerine surların içinde altı ev var. İşçi sayın aynı kaldı.', ''],
   ['🏛', 'Beş eser tek binada', 'Fener, saat kulesi, pınar ve tiyatro artık Kraliyet Ambarı\'nın içinde birer sekme. Aşamaların ve verdiğin mallar aynen duruyor, doğudaki arsalar kalktı.', 'yer:eser'],
   ['🏛', 'İki ambar birleşti', 'Kraliyet Ambarı kurulunca Kervansaray\'daki yedek mallar oraya geçer. Yükseltme ve inşaat, depo yetmezse yedekten de harcar.', 'yer:eser'],
@@ -141,6 +143,7 @@ export class Panels {
       else if (t.id === 'mq-in') { const v = Math.floor(+t.value / MKT.lot) * MKT.lot; if (v >= MKT.lot) { this.mq = v; this.render(); } }
       else if (t.classList.contains('kay') && t.dataset.k) { const S = this.seferElle(); S[t.dataset.k] = +t.value; const sa = document.getElementById('or-alt'); if (sa) sa.innerHTML = sim(this.seferAlt(S)); t.style.setProperty('--d', t.value / t.max * 100 + '%'); const el = document.getElementById('as-n-' + t.dataset.k); if (el) { el.textContent = t.value; el.parentElement.classList.toggle('var', +t.value > 0); } }
       else if (t.dataset.kv) { const k = t.dataset.kv; (this.kvYuk ??= {})[k] = +t.value; t.style.setProperty('--d', t.value / t.max * 100 + '%'); const n = document.getElementById('kv-n-' + k), al = document.getElementById('kv-alt'); const kk = document.getElementById('kv-k-' + k); if (kk) { kk.textContent = kisaS(+t.value); kk.parentElement.style.setProperty('--d', t.value / t.max * 100 + '%'); } if (n) n.textContent = `${(+t.value).toLocaleString('tr-TR')} / ${Math.floor(this.eco.res[k]).toLocaleString('tr-TR')}`; if (al) al.innerHTML = sim(this.kvAlt()); }
+      else if (t.dataset.gr) this.grKay(t);
       else if (t.id === 'ses-vol') { this.sfx.setVol(+t.value); }
       else if (t.classList.contains('yk-in')) { const cur = { ...(this.eco.cartLoadOf(this.cartSel)?.load || {}) }; cur[t.dataset.k] = Math.max(0, Math.floor(+t.value || 0)); this.cartSel = cur; }
     });
@@ -152,7 +155,7 @@ export class Panels {
     setInterval(() => { if (this.cur && !this._typing && !this.el.classList.contains('hidden')) this.render(); }, 500);
   }
   get eco() { return this.g.eco; }
-  open(kind, arg, back) { if (kind === 'tamharita') { (this.eco.w.mnGor ??= {}).tamharita = 1; this.close(); return haritaAc(this.g); } if (kind === 'akvaryum' && this.eco.akv) { (this.eco.w.mnGor ??= {}).akvaryum = 1; this.close(); return akvaryumAc(this.g && { game: this.g, sfx: this.sfx, ui: this.g.ui }); } if (YENI_MENU.includes(kind) && !this.eco.w.mnGor?.[kind]) (this.eco.w.mnGor ??= {})[kind] = 1; if (kind === 'sohbet') return sohbetAc(arg); if (kind === 'apazar') { this._apz = null; this.pz = null; } this.tkSira = null; this._esArg = null; if (kind === 'aile') this._aile = null; if (kind === 'siralama' && arg) this.siraTab = arg; if (kind === 'duello') this._duelSonuc = null; if (!back) { if (this.cur && this.cur.kind !== kind) (this.stack ??= []).push(this.cur); else if (!this.cur) this.stack = []; } if (kind === 'siralama' && !back) this._board = null; if (kind === 'insa') { this.insaTab = arg === 'yuksel' ? 'yuksel' : 'yeni'; this.insaKat = arg && arg !== 'yuksel' ? katOf(arg) || null : null; } this.cur = { kind, arg }; document.body.classList.add('panel-acik'); this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.body.scrollTop = 0; this.render(); this.sfx.play('pop');
+  open(kind, arg, back) { if (kind === 'gar') this.grS = null; if (kind === 'tamharita') { (this.eco.w.mnGor ??= {}).tamharita = 1; this.close(); return haritaAc(this.g); } if (kind === 'akvaryum' && this.eco.akv) { (this.eco.w.mnGor ??= {}).akvaryum = 1; this.close(); return akvaryumAc(this.g && { game: this.g, sfx: this.sfx, ui: this.g.ui }); } if (YENI_MENU.includes(kind) && !this.eco.w.mnGor?.[kind]) (this.eco.w.mnGor ??= {})[kind] = 1; if (kind === 'sohbet') return sohbetAc(arg); if (kind === 'apazar') { this._apz = null; this.pz = null; } this.tkSira = null; this._esArg = null; if (kind === 'aile') this._aile = null; if (kind === 'siralama' && arg) this.siraTab = arg; if (kind === 'duello') this._duelSonuc = null; if (!back) { if (this.cur && this.cur.kind !== kind) (this.stack ??= []).push(this.cur); else if (!this.cur) this.stack = []; } if (kind === 'siralama' && !back) this._board = null; if (kind === 'insa') { this.insaTab = arg === 'yuksel' ? 'yuksel' : 'yeni'; this.insaKat = arg && arg !== 'yuksel' ? katOf(arg) || null : null; } this.cur = { kind, arg }; document.body.classList.add('panel-acik'); this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.body.scrollTop = 0; this.render(); this.sfx.play('pop');
     if (kind === 'insa' && arg) setTimeout(() => document.getElementById('ins-' + arg)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 280); }
   back() { const p = this.stack?.pop(); if (p) this.open(p.kind, p.arg, true); else this.close(); }
   vAkvaryum() {
@@ -1573,7 +1576,7 @@ export class Panels {
     else if (a === 'vergi') { e.w.vergi = arg; this.sfx.play('pop'); }
     else if (a === 'akv-kur') { const r = e.akvKur(now); if (r.ok) { this.sfx.play('build'); g.ui.save?.(); this.close(); g.akvEvCiz(); g.akvEvGit(); setTimeout(() => this.open('akvaryum'), 2200); return; } g.ui.toast(r.why || 'Kurulamadı'); }
     else if (['kalfa-tut', 'kalfa-ata', 'kalfa-al', 'kalfa-ekle', 'kalfa-adet', 'kalfa-sil', 'kalfa-tur', 'kalfa-ac', 'kalfa-bina'].includes(a)) { this.kalfaEylem(a, arg); if (a === 'kalfa-bina') return; }
-    else if (a === 'gar-yap' || a === 'vagon' || a === 'vagon-hep') { this.garEylem(a, arg); if (a === 'gar-yap' && this.cur?.kind !== 'gar') return; }
+    else if (a === 'gar-yap' || a.startsWith('vagon')) { this.garEylem(a, arg); if (a === 'gar-yap' && this.cur?.kind !== 'gar') return; }
     else if (a === 'ocak-ac') { this.ocakEylem(a, arg); return; }
     else if (['ocak-erit', 'ocak-guc', 'ocak-sur', 'ocak-silah'].includes(a)) this.ocakEylem(a, arg);
     else if (['menu-tab', 'kv-hepsi', 'kv-tik', 'kv-oto', 'kv-hiz', 'sezon-hepsi'].includes(a)) this.menuEylem(a, arg);
