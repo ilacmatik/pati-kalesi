@@ -1,6 +1,7 @@
 // Dünya: zemin, fare yolları, seviyeyle büyüyen kale (3 kapı + kedi kapısı), bahçe süsleri
 import { LIMAN_ONU, GEMI } from './liman.js?v=177';
 import * as THREE from 'three';
+import { isaret } from './blender3d.js?v=177';
 import { PARLAK, cimMat, suMat, kumMat, yolMat, cimTutam } from './grafik.js?v=177';
 import { copeAt, merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=177';
 const BX = B;
@@ -331,13 +332,13 @@ export class World {
     const { x0, x1, z0, z1 } = this.F;
     this.yard.scale.set(x1 - x0, z1 - z0, 1); this.yard.position.set((x0 + x1) / 2, .008, (z0 + z1) / 2);
     this.yardTex.repeat.set((x1 - x0) / 4, (z1 - z0) / 4);
-    const g = new THREE.Group(), mat = vcMat(), plan = this.fencePlan(level);
+    const g = new THREE.Group(), mat = vcMat(), plan = this.fencePlan(level), b3 = (m, ad) => { m.userData.b3c = PAL[ERA]; isaret(m, ad); }, ek = ['a', 'b'][level] ?? '';
     const geos = [segGeo(level, .1), segGeo(level, .45), segGeo(level, .8)];
     const pieces = [];
-    plan.forEach((p, i) => { const m = new THREE.Mesh(geos[(i * 7) % 3], mat); m.position.set(p.x, 0, p.z); m.rotation.y = p.rot + ((i % 2) ? Math.PI : 0); m.castShadow = m.receiveShadow = true; g.add(m); pieces.push(m); });
+    plan.forEach((p, i) => { const m = new THREE.Mesh(geos[(i * 7) % 3], mat); m.position.set(p.x, 0, p.z); m.rotation.y = p.rot + ((i % 2) ? Math.PI : 0); m.castShadow = m.receiveShadow = true; g.add(m); pieces.push(m); b3(m, 'sur' + (ek || (i * 7) % 3)); });
     const cg = cornerGeo(level);
-    for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) { const m = new THREE.Mesh(cg, mat); m.position.set(x, 0, z); m.rotation.y = Math.atan2(x, z) + Math.PI; m.castShadow = m.receiveShadow = true; g.add(m); pieces.push(m); }
-    const pd = new THREE.Mesh(petDoorGeo(), mat); pd.position.set(PET_DOOR.x, 0, z1); pd.castShadow = true; g.add(pd); pieces.push(pd);
+    for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) { const m = new THREE.Mesh(cg, mat); m.position.set(x, 0, z); m.rotation.y = Math.atan2(x, z) + Math.PI; m.castShadow = m.receiveShadow = true; g.add(m); pieces.push(m); b3(m, 'kose' + (ek || (ERA < 2 ? 0 : 1))); }
+    const pd = new THREE.Mesh(petDoorGeo(), mat); pd.position.set(PET_DOOR.x, 0, z1); pd.castShadow = true; g.add(pd); pieces.push(pd); b3(pd, 'evkapi');
     // kapılar
     this.gates = gatesFor(level);
     const pg = pillarGeo(level);
@@ -345,9 +346,9 @@ export class World {
       const gg = new THREE.Group(); gg.position.set(gt.cx, 0, gt.cz); gg.rotation.y = gt.rot; g.add(gg);
       gt.leaves = [];
       for (const sx of [-1, 1]) {
-        const m = new THREE.Mesh(pg, mat); m.position.set(sx * (GATE_HALF + .15), 0, 0); m.castShadow = true; gg.add(m); pieces.push(m);
+        const m = new THREE.Mesh(pg, mat); m.position.set(sx * (GATE_HALF + .15), 0, 0); m.castShadow = true; gg.add(m); pieces.push(m); b3(m, 'direk' + ek);
         const hinge = new THREE.Group(); hinge.position.set(sx * GATE_HALF, 0, 0);
-        const leaf = new THREE.Mesh(leafGeo(level, -sx), mat); leaf.castShadow = true; hinge.add(leaf); gg.add(hinge); pieces.push(hinge); gt.leaves.push(hinge);
+        const leaf = new THREE.Mesh(leafGeo(level, -sx), mat); leaf.castShadow = true; b3(leaf, 'kanat' + ek + (sx < 0 ? 1 : 0)); hinge.add(leaf); gg.add(hinge); pieces.push(hinge); gt.leaves.push(hinge);
       }
       gt.open = 0; gt.shake = 0;
     }

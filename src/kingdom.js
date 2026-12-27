@@ -18,6 +18,7 @@ import { BOLGE } from './fetih.js?v=177';
 import { Economy, newWorld, fmtTime } from './economy.js?v=177';
 import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, depoKutu, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=177';
 import { meraIc } from './mera.js?v=177';
+import { isaret } from './blender3d.js?v=177';
 import { PAL, LEVELS, GATE_HALF } from './world.js?v=177';
 import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=177';
 import { SavasAlani } from './savasAlani.js?v=177';
@@ -108,8 +109,8 @@ export const Kingdom = {
     this._eraI = ei; this._eraF = this.world.level;
     if (this.decor) this.sil(this.decor);
     const P = M.P, parts = [], F = this.world.F, col = [0xc49a6c, 0xc4322c, 0x3b5fae, 0x2f7a3a, 0x7b3fb0, 0xf2c14e, 0x7fe3ff, 0xffe27a, 0x8fd0ff, 0xd94a2a, 0xfff3c2][ei] ?? 0xf2c14e;
-    if (ei >= 1) {
-      const pts = [[F.x0, F.z0], [F.x1, F.z0], [F.x0, F.z1], [F.x1, F.z1]];
+    let pts0 = []; if (ei >= 1) {
+      const pts = pts0 = [[F.x0, F.z0], [F.x1, F.z0], [F.x0, F.z1], [F.x1, F.z1]];
       if (ei >= 3) for (let x = F.x0 + 4; x < F.x1 - 2; x += 6) { pts.push([x, F.z0]); }
       for (const [x, z] of pts) parts.push(P(M.C(.05, .05, 2.6, 6), 0x7a4e2a, [x, 2.4, z]), P(M.B(.04, .55, .8), col, [x, 3.3, z + .42]), P(M.S(.08, 6, 4), 0xf2c14e, [x, 3.75, z]));
     }
@@ -117,7 +118,8 @@ export const Kingdom = {
     if (ei >= 4) for (const [dx, dz] of [[2.2, 2.2], [-2.2, 2.2], [2.2, -2.2], [-2.2, -2.2]]) parts.push(P(M.C(.12, .18, 1.1, 8), 0x5f6570, [KEEP.x + dx, .55, KEEP.z + dz]), P(M.C(.22, .14, .2, 8), 0x3a3a3a, [KEEP.x + dx, 1.2, KEEP.z + dz]), P(M.K(.16, .4, 7), 0xff9a2c, [KEEP.x + dx, 1.45, KEEP.z + dz]));
     if (ei >= 5) for (const dx of [-3.4, 3.4]) parts.push(P(M.B(.7, .6, .7), 0xe8dcc6, [KEEP.x + dx, .3, KEEP.z + 3]), P(M.Cap(.22, .35), 0xf2c14e, [KEEP.x + dx, 1.05, KEEP.z + 3]), P(M.S(.2, 10, 8), 0xf2c14e, [KEEP.x + dx, 1.5, KEEP.z + 3]), P(M.K(.12, .2, 5), 0xf2c14e, [KEEP.x + dx, 1.75, KEEP.z + 3]));
     if (!parts.length) { this.decor = null; return; }
-    this.decor = new THREE.Mesh(M.merge(parts), this.mat.vc); this.decor.castShadow = true; this.scene.add(this.decor);
+    this.decor = new THREE.Mesh(M.merge(parts), this.mat.vc); this.decor.castShadow = true;
+    { const Y = []; for (const [x, z] of pts0) Y.push(['surbayrak', x, z]); if (ei >= 4) for (const [dx, dz] of [[2.2, 2.2], [-2.2, 2.2], [2.2, -2.2], [-2.2, -2.2]]) Y.push(['mesale', KEEP.x + dx, KEEP.z + dz]); if (ei >= 5) for (const dx of [-3.4, 3.4]) Y.push(['heykel', KEEP.x + dx, KEEP.z + 3]); const u = this.decor.userData; u.b3yer = Y; u.b3c = { f: col }; isaret(this.decor, 'cagsus'); } this.scene.add(this.decor);
   },
   setCastle(lv, instant) {
     const L = clamp(lv - 1, 0, LEVELS.length - 1), era = Math.max(0, ERAS.reduce((a, e, i) => (lv >= e.from ? i : a), 0) - 2);
@@ -139,7 +141,7 @@ export const Kingdom = {
     if (this.keepLv !== lv) {
       if (this.keep) { this.sil(this.keep); }
       // v103: kale daha iri (iç model büyütülür, dış grup büyüme animasyonu için)
-      { const km = keepMesh(lv, PAL[era]); km.scale.setScalar((this.eco?.w.castle || 1) >= 4 ? 1.55 : 1.3); this.keep = new THREE.Group(); this.keep.add(km); }
+      { const km = keepMesh(lv, PAL[era]); km.scale.setScalar((this.eco?.w.castle || 1) >= 4 ? 1.55 : 1.3); km.userData.b3c = PAL[era]; isaret(km, 'kale' + (lv < 3 ? lv : lv < 6 ? 3 : lv < 10 ? 4 : lv < 15 ? 5 : 6)); this.keep = new THREE.Group(); this.keep.add(km); }
       this.keep.position.set(KEEP.x, 0, KEEP.z); this.keep.rotation.y = Math.PI / 4; this.scene.add(this.keep);
       if (!this.keepGround) { this.keepGround = groundPatch('suthane', 1.7); this.keepGround.position.set(KEEP.x, 0, KEEP.z); this.scene.add(this.keepGround); }
       if (!this._keepCol) { this._keepCol = { x: KEEP.x, z: KEEP.z, r: 2.2 }; this.world.colliders.push(this._keepCol); }

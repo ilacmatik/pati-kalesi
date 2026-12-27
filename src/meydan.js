@@ -1,5 +1,6 @@
 // v175: sur içindeki üç alan: Kraliyet Bahçesi, Tören Meydanı, Köy Çeşmesi (Büyük Kale'den sonra)
 import * as THREE from 'three';
+import { isaret } from './blender3d.js?v=177';
 import { MEYDAN, SLOT_BUYUK, UNITS } from './data.js?v=177';
 import { merge, P, S, C, B, K, T, COL, vcMat, mesh, copeAt } from './models.js?v=177';
 import { kisiModel } from './ahali.js?v=177';
@@ -68,7 +69,7 @@ export const Meydan = {
     const p = [], [b, t, k] = [MEYDAN.bahce, MEYDAN.toren, MEYDAN.cesme], D = SLOT_BUYUK.depo[0]; bahce(p, ...b); toren(p, ...t); depoKoruma(p, D);
     // yol kenarı: alçak yeşillik ve çiçekle ayrılan evler ve depo tarafı
     bordur(p, [[-11.9, -3.75], [-3.4, -3.75]], [], 1); bordur(p, [[-.35, .9], [-.75, 5.2]], [], 1); bordur(p, [[7, -3.75], [15.3, -3.75]], [], 1); bordur(p, [[2.75, -.7], [2.35, 2.3]], [], 1); bordur(p, [[2.05, 4.6], [1.95, 5.6]], [], 1); p.push(P(C(1.5, 1.5, .03, 26), 0xe9d9b0, [k[0], .02, k[1]])); cesme(p, k[0], k[1], .72);
-    const m = this._md = mesh(merge(p), vcMat()); m.receiveShadow = true; this.scene.add(m);
+    const m = this._md = isaret(mesh(merge(p), vcMat()), 'meydan'); m.receiveShadow = true; this.scene.add(m);
     this.world.colliders.push({ x: b[0], z: b[1] - 1.2, r: 1.45, meydan: 1 }, { x: k[0], z: k[1], r: .95, meydan: 1 }, { x: t[0], z: t[1] - t[3] + 1.6, r: 1.4, meydan: 1 }, ...[-1, 1].map((s) => ({ x: D[0] + s * 5.35, z: D[1] + .1, r: .55, meydan: 1 })));
     // depo nöbetçileri: her yanda iki asker
     const N = this._mdN = new THREE.Group(); for (const s of [-1, 1]) for (const u of [-1, 1]) { const m = kisiModel(u > 0 ? 'mizrakli' : 'kilicli'); m.scale.setScalar(.86); m.position.set(D[0] + s * 5.35 + u * .58, 0, D[1] + 1.3); m.rotation.y = u * .2; m.castShadow = true; N.add(m); } this.scene.add(N);

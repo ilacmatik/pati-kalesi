@@ -1,5 +1,6 @@
 // Pati Kalesi — oyun döngüsü
 import { Efekt } from './efekt.js?v=177';
+import { isaret } from './blender3d.js?v=177';
 import * as THREE from 'three';
 import { PARLAK, ORTA, APPLE, SonIslem, ortam, suZaman, suKarart, cubuk, yaz } from './grafik.js?v=177';
 import * as M from './models.js?v=177';
@@ -127,7 +128,7 @@ export class Game {
   }
 
   buildTezgah() {
-    const t = M.buildTezgah(); t.position.set(TABLE.x, 0, TABLE.z); t.rotation.y = -Math.PI / 2; this.scene.add(t);
+    const t = isaret(M.buildTezgah(), 'tezgah'); t.position.set(TABLE.x, 0, TABLE.z); t.rotation.y = -Math.PI / 2; this.scene.add(t);
     this.world.colliders.push({ box: [TABLE.x - .55, TABLE.z - 1.15, TABLE.x + .55, TABLE.z + 1.15] });
     this.depositMesh = this.groundTile(DEPOSIT, 'rgba(80,230,90,.45)', '#7dff6e', 'kilcik');
     this.coinMesh = this.groundTile(COIN_TILE, 'rgba(255,200,40,.4)', '#ffd84a', 'konserve');
@@ -588,7 +589,7 @@ export class Game {
 
   // ======================================================== kuleler
   buildTower(xz, instant = false) {
-    const [x, z] = xz, tree = M.buildCatTree(); tree.position.set(x, 0, z); tree.scale.set(1, .001, 1); tree.castShadow = true; this.scene.add(tree);
+    const [x, z] = xz, tree = isaret(M.buildCatTree(), 'yumakkule'); tree.position.set(x, 0, z); tree.scale.set(1, .001, 1); tree.castShadow = true; this.scene.add(tree);
     const cat = M.buildYumakci(); cat.root.position.set(x, 2.07 * 1.4, z); cat.root.scale.setScalar(.001); this.scene.add(cat.root); cat.shadow.visible = false;
     cat.arms[0].rotation.order = 'YXZ';
     const t = { pos: V(x, 0, z), tree, cat, cd: 1, th: -1, grow: instant ? 5 : 0, yaw: Math.PI };

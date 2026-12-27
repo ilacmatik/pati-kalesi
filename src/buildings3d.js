@@ -647,7 +647,7 @@ export function scaffold(size = 1.2) {
   p.push(P(B(s * 2 - .2, .06, .5), 0xc99a5e, [0, 1.3, s - .2]));
   p.push(P(B(s * 1.6, .12, s * 1.6), 0xb5a58c, [0, .06, 0]));
   p.push(...crate(s + .4, s - .2, .35), P(C(.05, .05, .4, 6), 0x7a4e2a, [-s - .3, .2, s], [0, 0, .4]));
-  return M(p);
+  { const m = M(p); m.userData.b3o = size / 1.2; return isaret(m, 'iskele'); }
 }
 
 // v143: 3. seviyeden sonra kale çağın renklerini giyer: dört köşe kuleli, sıcak taşlı, ışıklı pencereli; seviye arttıkça kat ve kule eklenir
