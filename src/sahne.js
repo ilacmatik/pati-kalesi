@@ -1,5 +1,6 @@
 // Pati Kalesi — görsel yenilikler (Game'e karışır): mevsim ve hava (kar, yağmur, yaprak, sis), gece baskını ışığı,
 // festival bayrakları, tüccar gemisi, hazine X'i ve kazı, yavru kediler, kale terasları, kral kostümü.
+import { GEMI } from './liman.js?v=175';
 import { sim, simYaz } from './simge.js?v=175';
 import * as THREE from 'three';
 import * as M from './models.js?v=175';
@@ -147,9 +148,8 @@ export const Sahne = {
   updateTgemi(now) {
     const G = this.eco.tuccarGemi(now);
     if (G && !this.tgemiM && this.world.gemiM) {
-      const m = this.world.gemiM.clone(); m.visible = true; m.scale.setScalar(1.7);
-      m.add(mesh(merge([P(BX(1.3, .5, .05), 0x7a2a8a, [0, 2.2, .2]), P(S(.12, 8, 6), 0xf2c14e, [0, 2.95, 0])]), MAT));
-      m.position.set(-9.5, 0, 64); m.rotation.y = Math.PI / 2; this.scene.add(m); this.tgemiM = m;
+      const m = mesh(merge(GEMI.tuccar()), MAT); m.castShadow = true;
+      m.position.set(-14.5, 0, 72.6); m.rotation.y = 1.05; this.scene.add(m); this.tgemiM = m;
     }
     if (!G && this.tgemiM) { this.scene.remove(this.tgemiM); this.tgemiM = null; }
     if (this.tgemiM) { this.tgemiM.position.y = Math.sin(now / 700) * .08; this.tgemiM.rotation.z = Math.sin(now / 900) * .04; }

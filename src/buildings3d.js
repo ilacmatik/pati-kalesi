@@ -1,4 +1,5 @@
 // Pati Kalesi — krallık binaları, işçi kediler, inek, at arabası (hepsi kodla)
+import { limanParca } from './liman.js?v=175';
 import { MERKEZ_BINA, MERKEZ_OLCEK } from './merkez.js?v=175';
 import { BOY } from './yerlesim.js?v=175';
 import * as THREE from 'three';
@@ -313,18 +314,7 @@ const BUILD = {
     for (const [x, z] of [[1.25, .85], [-1.25, .85]]) p.push(P(C(.14, .14, .06, 12), COL.gold, [x, .38, z]), P(C(.14, .14, .06, 12), COL.gold, [x, .45, z]));
     return M(p);
   },
-  liman(lv) {
-    const p = [];
-    for (let i = 0; i < 6; i++) p.push(P(B(.42, .08, 2.6), i % 2 ? 0xb98a55 : 0xc99a5e, [-1.05 + i * .42, .3, .6]));
-    for (const [x, z] of [[-1.2, -.6], [1.2, -.6], [-1.2, 1.8], [1.2, 1.8], [0, 1.8]]) p.push(P(C(.08, .09, .9, 6), 0x7a4e2a, [x, .1, z]));
-    // küçük deniz feneri
-    p.push(P(C(.3, .4, 1.8, 10), 0xffffff, [-1.0, 1.2, -.5]), P(C(.31, .33, .3, 10), 0xd9343c, [-1.0, 1.3, -.5]), P(C(.22, .22, .3, 10), 0xffe066, [-1.0, 2.25, -.5]), P(K(.32, .35, 10), 0xd9343c, [-1.0, 2.58, -.5]));
-    // yelkenli
-    const bx = .9, bz = 1.4;
-    p.push(P(B(.7, .32, 1.5), 0x8a5a35, [bx, .2, bz]), P(K(.35, .5, 4), 0x8a5a35, [bx, .2, bz + .95], [Math.PI / 2, Math.PI / 4, 0], [1, 1, .65]), P(C(.04, .04, 1.6, 6), 0x7a4e2a, [bx, 1.15, bz]), P(B(.04, .9, .8), 0xfffaf0, [bx + .03, 1.2, bz - .05]), P(B(.3, .18, .02), 0x3b6fd0, [bx, 1.95, bz]));
-    for (const x of [-.4, .1]) p.push(P(C(.18, .2, .3, 10), 0x9c6a3a, [x, .5, -.3]));
-    return M(p);
-  },
+  liman() { return M(limanParca()); },
   // v170: Kraliyet Akademisi. Eskisinin iki katı: kubbeli kütüphane, iki kanat, gözlem kulesi, önünde açık kitap anıtı
   akademi(lv) {
     const TAS = 0xf0e6d2, TAS2 = 0xd6c8ab, MAV = 0x2f63c4, MAV2 = 0x234c9c, ALT = COL.gold, CAM = 0xffdf8f, KAP = 0x6b4122, GRI = 0xa9a79f, yari = (r, n = 20) => new THREE.SphereGeometry(r, n, 9, 0, Math.PI * 2, 0, Math.PI / 2);

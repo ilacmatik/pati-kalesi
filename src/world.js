@@ -1,4 +1,5 @@
 // Dünya: zemin, fare yolları, seviyeyle büyüyen kale (3 kapı + kedi kapısı), bahçe süsleri
+import { LIMAN_ONU, GEMI } from './liman.js?v=175';
 import * as THREE from 'three';
 import { PARLAK, cimMat, suMat, cimTutam } from './grafik.js?v=175';
 import { copeAt, merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=175';
@@ -432,7 +433,7 @@ export class World {
     }
     const adaM = new THREE.Mesh(merge(ap), mat); adaM.castShadow = true; s.add(adaM);
     // sefere çıkan gemi
-    const gp = [P(BX(.9, .4, 2.0), 0x8a5a35, [0, .25, 0]), P(BX(.7, .1, 1.8), 0xc99a5e, [0, .48, 0]), P(C(.05, .05, 2.2, 6), 0x7a4e2a, [0, 1.5, 0]), P(BX(1.2, 1.2, .06), 0xfff6e0, [0, 1.7, .1]), P(BX(.04, .25, .4), 0xd9343c, [0, 2.65, -.1])];
+    const gp = GEMI.sefer();
     this.gemiM = new THREE.Mesh(merge(gp), mat); this.gemiM.castShadow = true; this.gemiM.visible = false; s.add(this.gemiM);
     // Dağ ve Maden
     const D = REGIONS.dag.box;
@@ -510,7 +511,7 @@ export class World {
     const m = this.gemiM; if (!m) return;
     if (!S || !this.adalar[S.id]) { m.visible = false; return; }
     const k = Math.min(1, Math.max(0, (now - S.at) / (S.until - S.at))), git = k < .5, u = git ? k * 2 : 2 - k * 2;
-    const h = [-14.5, 55.5], [ax, az] = this.adalar[S.id], hx = ax + (h[0] - ax) * .2, hz = az - 4.8;
+    const h = [-14.5 + LIMAN_ONU[0], 59.8 + LIMAN_ONU[1]], [ax, az] = this.adalar[S.id], hx = ax + (h[0] - ax) * .2, hz = az - 4.8;
     const e = u * u * (3 - 2 * u), x = h[0] + (hx - h[0]) * e + Math.sin(e * Math.PI) * 3, z = h[1] + (hz - h[1]) * e;
     m.visible = true; m.position.set(x, Math.sin(now / 600) * .06, z);
     m.rotation.y = Math.atan2(git ? hx - h[0] : h[0] - hx, git ? hz - h[1] : h[1] - hz); m.rotation.z = Math.sin(now / 800) * .05;

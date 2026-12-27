@@ -185,8 +185,8 @@ export const Kingdom = {
     if (r.group) this.sil(r.group);
     const g = r.group = new THREE.Group(); g.position.set(x, 0, z); this.scene.add(g);
     const spr = b.lv >= 1 && SPRITES[t];
-    if (!spr && t !== 'gozlem') g.add(groundPatch(t, BUILD_SIZE[t] || 1.2));
-    if (t === 'balikci') g.rotation.y = Math.atan2(4 - x, 14 - z);
+    if (!spr && t !== 'gozlem' && t !== 'liman') g.add(groundPatch(t, BUILD_SIZE[t] || 1.2));
+    if (t === 'balikci') { const G = this.world.lakeC; g.rotation.y = z > 30 ? Math.atan2((G.x - x) / G.rx ** 2, (G.z - z) / G.rz ** 2) : Math.atan2(4 - x, 14 - z); } // v176: iskele kendi gölüne bakar
     if (t === 'kule') {
       if (b.lv >= 1 && !r.tower) { r.tower = this.buildTower([x, z], instant); }
       if (b.lv < 1) { const sc = scaffold(.8); g.add(sc); r.scaf = sc; if (!instant) { sc.scale.set(1, .01, 1); this.grow(sc); } }
@@ -198,7 +198,7 @@ export const Kingdom = {
       }
       if (b.until) { const sc = scaffold(BUILD_SIZE[t] || 1.2); g.add(sc); r.scaf = sc; if (!instant) { sc.scale.set(1, .01, 1); this.grow(sc); } }
       if (t === 'tarla' && b.lv >= 1) { r.crop = null; }
-      if (!r.col && t !== 'tarla') { const dk = t === 'depo' && depoKutu(this.eco.w.castle); r.col = dk ? { x, z, r: 9, box: [x - dk[0], z - dk[1], x + dk[0], z + dk[1] - .3] } : { x, z, r: (BUILD_SIZE[t] || 1) * .95 }; this.world.colliders.push(r.col); }
+      if (!r.col && t !== 'tarla') { const dk = t === 'depo' && depoKutu(this.eco.w.castle) || t === 'liman' && [5.8, 2.2]; r.col = dk ? { x, z, r: 9, box: [x - dk[0], z - dk[1], x + dk[0], z + dk[1] - .3] } : { x, z, r: (BUILD_SIZE[t] || 1) * .95 }; this.world.colliders.push(r.col); }
     }
     if (!instant) { this.dust(V(x, .3, z), 14, .7); this.rings.spawn(V(x, 0, z), 0xffe27a, 2.4, .5); }
     this._lvDirty = true;
@@ -408,7 +408,7 @@ export const Kingdom = {
     }
     // kale binası tepe bayrağı
     if (this.keep) this.keep.rotation.y = Math.PI / 4 + Math.sin(this.time * .6) * .01;
-    this.kaleInsaat(dt); this.akvEvTick(dt); this.kaleYanginTick(dt); this.cevreTick(); this.meydanTick(); this.yolcuTick(dt); this.garTickCiz(dt); this.mahalleTick(dt); this.ahaliTick(dt);
+    this.kaleInsaat(dt); this.akvEvTick(dt); this.kaleYanginTick(dt); this.cevreTick(); this.meydanTick(); this.yolcuTick(dt); this.garTickCiz(dt); this.mahalleTick(dt); this.limanTick(dt); this.ahaliTick(dt);
     if ((eco.w.castleUp && !eco.w.castleUp.bitti || eco.w.kaleH?.on) && Math.random() < dt * 1.5) this.dust(V(KEEP.x + rnd(-1.5, 1.5), rnd(.3, 2.5), KEEP.z + rnd(-1.5, 1.5)), 2, .5);
     this.updateHelpers(dt);
     this.updateBadges(true);
@@ -660,6 +660,7 @@ export const Kingdom = {
     if (Math.hypot(p.x - OYUN_YERI[0], p.z - OYUN_YERI[1]) < 2.1) return this.oyunEviDokun();
     if (this._ae?.hal && Math.hypot(p.x - this._ae.x, p.z - this._ae.z) < 2.1) return this.akvEvDokun();
     if (!best && this.garIc(p)) return this.garDokun();
+    if (!best) best = this.limanIc(p);
     if (this.eserDokun(p)) return;
     if (best) return this.tapBuilding(best.id, false);
     if (Math.hypot(p.x + 4.2, p.z - 4.4) < 1.4) return this.ui.panel?.('tezgah');
