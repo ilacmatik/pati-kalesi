@@ -291,17 +291,17 @@ export class World {
     // kıyı köpüğü halkası ve kenar taşları
     const kp = new THREE.Mesh(new THREE.RingGeometry(3.82, 4.05, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .45, depthWrite: false })); kp.rotation.x = -Math.PI / 2; kp.position.y = .036; kp.scale.set(1.35, 1, 1); if (!PARLAK) { g.add(kp); this.golKopuk = kp; }
     { const tp = []; for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2 + Math.sin(i) * .1; if (a > 2.3 && a < 4.9 && i % 2) continue; tp.push(P(new THREE.DodecahedronGeometry(.16 + (i % 3) * .06, 0), [0xb8b2a6, 0xa49e92, 0xc8c2b6][i % 3], [Math.cos(a) * 4.15 * 1.35, .06, Math.sin(a) * 4.15], [i, i * 2, 0], [1.3, .6, 1])); }
-      const tm = new THREE.Mesh(merge(tp), vcMat()); tm.receiveShadow = true; g.add(tm); }
+      const tm = new THREE.Mesh(merge(tp), vcMat()); tm.receiveShadow = true; tm.userData.b3 = 'bos'; tm.userData.b3yer = []; g.add(tm); }
     water.rotation.x = -Math.PI / 2; water.position.y = .03; water.scale.set(1.35, 1, 1); water.renderOrder = -2; shore.renderOrder = -3; g.add(water); this.water = water;
     const mat = vcMat(), p = [];
     for (let i = 0; i < 7; i++) { const a = i * 2.3, r = 1.2 + (i % 3) * .9; p.push(P(C(.38, .38, .02, 10, false, 0, Math.PI * 1.8), 0x5c9e3c, [Math.cos(a) * r * 1.3, .05, Math.sin(a) * r], [0, a, 0])); if (i % 2) p.push(P(S(.08, 6, 4), 0xff9ec4, [Math.cos(a) * r * 1.3, .1, Math.sin(a) * r])); }
     for (let i = 0; i < 16; i++) { const a = 2.4 + i * .16, r = 4.3; p.push(P(K(.05, .9 + (i % 3) * .25, 4), 0x6f9a3c, [Math.cos(a) * r * 1.3, .45, Math.sin(a) * r])); if (i % 3 === 0) p.push(P(C(.06, .06, .3, 6), 0x7a4e2a, [Math.cos(a) * r * 1.3, 1.05, Math.sin(a) * r])); }
     // küçük iskele
-    const deco = new THREE.Mesh(merge(p), mat); deco.castShadow = true; g.add(deco);
+    const deco = new THREE.Mesh(merge(p), mat); deco.castShadow = true; deco.userData.b3 = 'goletsus'; g.add(deco);
     // tepe ve kayalar
     const hill = new THREE.Mesh(merge([P(S(4.5, 20, 12), 0x79b64c, [0, -2.2, 0], [0, 0, 0], [1.25, .85, 1]), P(S(2.6, 16, 10), 0x86c257, [1.5, -.4, 1.2], [0, 0, 0], [1, .9, 1])]), mat);
-    hill.position.set(14 - cx, 0, 22 - cz); hill.receiveShadow = true; hill.castShadow = true; g.add(hill);
-    for (const [x, z, sc] of [[9, 19.5, 1.3], [11, 18, .9], [17.8, 18.6, 1.6], [16, 25.5, 1.1], [12.5, 26, 1.4]]) { const r = new THREE.Mesh(rockGeo(x), mat); r.position.set(x - cx, 0, z - cz); r.scale.setScalar(sc); r.castShadow = true; g.add(r); }
+    hill.position.set(14 - cx, 0, 22 - cz); hill.receiveShadow = true; hill.castShadow = true; hill.userData.b3 = 'tepe'; g.add(hill);
+    for (const [x, z, sc] of [[9, 19.5, 1.3], [11, 18, .9], [17.8, 18.6, 1.6], [16, 25.5, 1.1], [12.5, 26, 1.4]]) { const r = new THREE.Mesh(rockGeo(x), mat); r.position.set(x - cx, 0, z - cz); r.scale.setScalar(sc); r.castShadow = true; r.userData.b3 = 'kaya' + (Math.round(x) % 3); g.add(r); }
     this.colliders.push({ x: cx, z: cz, r: 4.6 }, { x: cx - 2.6, z: cz, r: 3.4 }, { x: cx + 2.6, z: cz, r: 3.4 }, { x: 14, z: 22, r: 5 });
   }
 
@@ -443,13 +443,13 @@ export class World {
       this.colliders.push({ x, z, r: r * .9 });
     }
     mp.push(P(BX(2.2, 1.8, .4), 0x5a3a20, [36, .9, 46.5]), P(BX(1.5, 1.3, .45), 0x1b1717, [36, .7, 46.55]), P(BX(2.4, .25, .6), 0x7a4e2a, [36, 1.85, 46.6]));
-    const mt = new THREE.Mesh(merge(mp), mat); mt.castShadow = true; mt.receiveShadow = false; s.add(mt);
+    const mt = new THREE.Mesh(merge(mp), mat); mt.castShadow = true; mt.receiveShadow = false; mt.userData.b3 = 'daglar'; s.add(mt);
     n = 0; tries = 0;
     while (n < 18 && tries++ < 3000) {
       const x = D[0] + 1 + R() * (D[2] - D[0] - 2), z = D[1] + 1 + R() * (D[3] - D[1] - 2);
       if (!free(x, z, 1) || this.colliders.some((c) => !c.box && Math.hypot(c.x - x, c.z - z) < c.r + .9)) continue;
       const m = new THREE.Mesh(rockGeo(n * 7), mat), sc = 1 + R() * .7; m.position.set(x, 0, z); m.scale.setScalar(sc); m.rotation.y = R() * 6; m.castShadow = m.receiveShadow = true; s.add(m);
-      m.userData.r = .5 * sc; this.rocks.push(m); this.colliders.push({ x, z, r: .45 * sc }); n++;
+      m.userData.r = .5 * sc; m.userData.tur = 'kaya'; this.rocks.push(m); this.colliders.push({ x, z, r: .45 * sc }); n++;
     }
     // Kristal Mağaraları: mor kayalar ve parlayan kristal kümeleri
     const KR = REGIONS.kristal?.box;
@@ -463,7 +463,7 @@ export class World {
         for (let j = 0; j < 3; j++) { const h = .6 + R() * 1.1; kp.push(P(K(.16 + R() * .1, h, 6), c, [x + (j - 1) * .25, h / 2, z + (R() - .5) * .4], [(R() - .5) * .5, R() * 3, (R() - .5) * .5])); }
         this.colliders.push({ x, z, r: .6 }); (this.kristaller ??= []).push({ position: new THREE.Vector3(x, 0, z), visible: true, userData: { r: .7 } }); // madenciler buraya yürür
       }
-      const km = new THREE.Mesh(merge(kp), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .25, metalness: .1, emissive: 0x2a3a6a, emissiveIntensity: .35 }));
+      const km = this.kristalM = new THREE.Mesh(merge(kp), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .25, metalness: .1, emissive: 0x2a3a6a, emissiveIntensity: .35 }));
       km.castShadow = true; s.add(km);
     }
     // tabelalar ve sis

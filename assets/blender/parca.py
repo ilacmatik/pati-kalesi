@@ -91,3 +91,16 @@ def kedicik(g,p,a,k,ust=hx(0x3b6fd0),o=1): # sandaldaki balıkçı kedi
     T0=g.T; M=rot(0,a,0); g.T=(T0[0]@M*o,T0[0]@A(*p)+T0[1]); top(g,(0,.17,0),.17,'kumas',ust,10,7,s=(1,1.1,.92)); top(g,(0,.46,.02),.19,'tuy',k,12,8,s=(1.05,.95,.98)); top(g,(0,.40,.17),.085,'tuy',BEYAZ,8,6,s=(1.35,.8,.7)); top(g,(0,.435,.235),.024,renk=hx(0xff8fa0),n=6,m=4)
     for s in(-1,1): top(g,(s*.078,.49,.165),.04,renk=BEYAZ,n=7,m=5); top(g,(s*.080,.488,.187),.028,renk=BEYAZ*.02,n=6,m=4); top(g,(s*.072,.50,.212),.008,renk=BEYAZ,n=4,m=3); g.silindir((s*.12,.56,0),(s*.175,.70,-.01),.062,.008,n=5,doku='tuy',renk=k); g.silindir((s*.15,.26,.02),(s*.13,.16,.21),.05,.055,n=6,doku='kumas',renk=ust); top(g,(s*.12,.155,.23),.055,'tuy',k,7,5)
     g.torna((0,.575,-.01),[(.27,-.03),(.29,-.015),(.17,.02),(.155,.10),(.10,.145),(.001,.15)],14,doku='saman',ux=2,keskin=False); g.halka((0,.60,-.01),.165,.018,14,4,doku='duz',renk=KIR); g.T=T0
+
+def yuzUV(T,nn,S,q): # her üçgene baktığı eksene göre doku yeri: uzama olmaz
+    ax=np.argmax(np.abs(nn),1); uv=np.zeros((len(T),3,2))
+    for i,(t,a) in enumerate(zip(T,ax)): p=t[:,[0,2]] if a==1 else (t[:,[2,1]] if a==0 else t[:,[0,1]]); p=p/S; p=p-p.min(0); b=np.maximum(p.max(0),1e-6); uv[i]=p/np.maximum(b,1)+q.random(2)*np.maximum(0,1-b)
+    return uv.reshape(-1,2)
+def yuzey3(g,V,F,renkF,doku,S,q,duzluk=.6,yumusak=None):
+    # V köşe, F üçgen; renkF(merkez,normal)->(renk,doku adı); düz yüzlü çizim
+    V=np.array(V);F=np.array(F);T=V[F];nn=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);L=np.linalg.norm(nn,axis=1);ok=L>1e-7;F,T,nn=F[ok],T[ok],nn[ok]/L[ok][:,None]
+    fl=nn[:,1]<0; T[fl]=T[fl][:,::-1]; F[fl]=F[fl][:,::-1]; nn[fl]*=-1
+    vn=np.zeros_like(V); [np.add.at(vn,F[:,k],nn) for k in range(3)]; vn/=np.maximum(np.linalg.norm(vn,axis=1)[:,None],1e-9)
+    D={}; 
+    for i in range(len(F)): r,dk=renkF(T[i].mean(0),nn[i]); D.setdefault(dk,[]).append((i,r))
+    for dk,I in D.items(): ii=[i for i,_ in I]; t=T[ii]; o=len(g.V); g.ek(t.reshape(-1,3),(np.repeat(nn[ii],3,0)*duzluk+vn[F[ii]].reshape(-1,3)*(1-duzluk)),yuzUV(t,nn[ii],S,q),np.arange(len(ii)*3).reshape(-1,3),dk,BEYAZ,0); g.C[o]=np.repeat(np.array([r for _,r in I]),3,0)

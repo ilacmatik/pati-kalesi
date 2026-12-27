@@ -1,11 +1,11 @@
 // v178: Blender'da yapılan binalar, gemiler, ağaçlar ve kıyı süsleri (img/3d/*.glb, hepsi tek dokuyu kullanır: img/3d/atlas.webp).
 // Kodla yapılan modeller yerinde durur; Blender modeli inince üstüne giydirilir. İnmezse ya da hafif ayarda eski görünüm kalır.
 import * as THREE from 'three';
-const S = '?k=1', DOSYA = ['doga', 'liman', 'balikci', 'basak', 'tomruk'], L = {}, MAT = {}; let ist = null, hata = 0, tamam = false, acik = true;
+const S = '?k=1', DOSYA = ['doga', 'liman', 'balikci', 'basak', 'tomruk', 'petek', 'cevher'], L = {}, MAT = {}; let ist = null, hata = 0, tamam = false, acik = true;
 function malzeme() {
   const t = new THREE.TextureLoader().load('img/3d/atlas.webp' + S); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   for (const ad of ['doku', 'isik', 'kumas']) { const m = MAT[ad] = new THREE.MeshStandardMaterial({ map: t, vertexColors: true, roughness: .8, metalness: 0, side: ad === 'kumas' ? THREE.DoubleSide : THREE.FrontSide }); if (ad === 'isik') { m.emissive.set(0xffffff); m.emissiveMap = t; m.emissiveIntensity = .5; }
-    m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb*=vColor*vColor;').replace('#include <opaque_fragment>', 'float kn=pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.); outgoingLight+=kn*(.35+.65*saturate(normal.y))*vec3(1.,.9,.72)*(.05+.20*diffuseColor.rgb);\n#include <opaque_fragment>'); }; }
+    m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb*=vColor*vColor;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifdef USE_EMISSIVEMAP\n totalEmissiveRadiance*=vColor*vColor;\n#endif').replace('#include <opaque_fragment>', 'float kn=pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.); outgoingLight+=kn*(.35+.65*saturate(normal.y))*vec3(1.,.9,.72)*(.05+.20*diffuseColor.rgb);\n#include <opaque_fragment>'); }; }
 }
 // dosyalar sırayla iner; oyun açılırken yükü bölünür
 const yukle = () => ist ??= import('../lib/gltf.min.js').then(async (G) => { if (!MAT.doku) malzeme(); const y = new G.GLTFLoader(); for (const d of DOSYA) { const g = await y.loadAsync(`img/3d/${d}.glb${S}`); for (const o of [...g.scene.children]) { o.traverse((m) => { if (m.isMesh) { m.material = MAT[m.material.name] || MAT.doku; m.castShadow = m.receiveShadow = true; m.geometry.userData.ortak = true; } }); L[o.name] = o; } } tamam = true; })
@@ -33,13 +33,16 @@ function topluca(H) {
 }
 const obek = (H, ad, c, d = 24) => { const k = `${ad}|${Math.floor(c.x / d)},${Math.floor(c.z / d)}`; (H.get(k) || H.set(k, []).get(k)).push(c); };
 function doga(W, v) {
-  if (W._b3 === v || !L.kaya0 || !L.cam0) return; W._b3 = v;
+  if (W._b3 === v || !tamam) return; W._b3 = v;
   for (const m of [...(W.trees || []), ...(W.rocks || [])]) { const u = m.userData, t = u.tur; if (!t) continue; if (v) { u.esk ??= [m.geometry, m.material]; m.geometry = geo(dogaAd(t, m.position.x, m.position.z)); m.material = MAT.kumas; } else if (u.esk) [m.geometry, m.material] = u.esk; }
   // çalılar ve kenar ormanları: 24 birimlik bölgeler hâlinde, aynı modelden tek seferde çizilir
   if (v && !W._b3g) { const H = new Map(); for (const c of W._calP || []) { c.a = c.x * 7; c.s = .95 + sec(c.z, c.x, 5) * .08; obek(H, dogaAd('cali', c.x, c.z), c); } for (const c of W._orman || []) obek(H, dogaAd(c.tur, c.x, c.z), c); W.scene.add(W._b3g = topluca(H)); }
+  if (v && !W._b3kr && W.kristaller && L.kristal0) { const H = new Map(); for (const k of W.kristaller) { const x = k.position.x, z = k.position.z; obek(H, 'kristal' + sec(x, z, 3), { x, z, s: .85 + sec(z, x, 5) * .1, a: x * 5 }); } W.scene.add(W._b3kr = topluca(H)); }
+  if (W._b3kr) W._b3kr.visible = v; if (W.kristalM && L.kristaldag) giydir3(W.kristalM, 'kristaldag', v);
   if (W._b3g) W._b3g.visible = v; for (const m of W._calM || []) m.visible = !v; for (const m of W._ormanM || []) m.visible = !v;
 }
-const BINA = { balikci: 'kulube', gozlem: 'gozlem', liman: 'rihtim', degirmen: 'degirmen', ahir: 'ahir', kumes: 'kumes', oduncu: 'oduncu', kereste: 'kereste', pazar: (b) => (b.lv < 8 ? 'pazar1' : 'pazar2'), suthane: 'suthane', firin: 'firin', kasap: 'kasap', tarla: (b) => 'tarla' + Math.max(1, Math.min(b.lv, 3)) }; // oyundaki bina -> Blender modeli
+const AYNI = 'arici meyve cay bag tasocagi demir kmaden'.split(' ');
+const BINA = { ...Object.fromEntries(AYNI.map((a) => [a, a])), balikci: 'kulube', gozlem: 'gozlem', liman: 'rihtim', degirmen: 'degirmen', ahir: 'ahir', kumes: 'kumes', oduncu: 'oduncu', kereste: 'kereste', pazar: (b) => (b.lv < 8 ? 'pazar1' : 'pazar2'), suthane: 'suthane', firin: 'firin', kasap: 'kasap', tarla: (b) => 'tarla' + Math.max(1, Math.min(b.lv, 3)) }; // oyundaki bina -> Blender modeli
 export const Blender3 = {
   // yol kenarındaki bank, fener, fıçı, çömlek ve çalılar (cevre.js her yeniden kurduğunda listesini verir)
   b3Cevre(v) {
