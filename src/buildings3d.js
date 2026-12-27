@@ -630,7 +630,7 @@ export function akvArsaMesh() {
 }
 const TAMLV = new Set(['akademi', 'kervansaray']); // süsleri gerçek seviyeye göre artanlar
 export function buildingMesh(t, lv, castle = 1) {
-  if (t === 'kedievi') return BUILD.kedievi(lv); if (t === 'depo') return BUILD.depo(lv, castle >= 4);
+  if (t === 'kedievi') { const m = BUILD.kedievi(lv); m.scale.setScalar(.8); const g = new THREE.Group(); g.add(m); return g; } if (t === 'depo') return BUILD.depo(lv, castle >= 4);
   const m = BUILD[t](Math.max(1, TAMLV.has(t) ? lv : Math.min(lv, 3))), r = lv < 8 ? 0 : lv < 15 ? 1 : lv < 28 ? 2 : 3; if (r && !ALAN.has(t)) m.add(rutbe(t, r)); return m;
 }
 // v143: bina yükseldikçe önüne rütbe süsü: 8+ mavi bayrak ve çiçek, 15+ mor bayrak ve fener, 28+ altın

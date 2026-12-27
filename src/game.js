@@ -5,7 +5,7 @@ import { PARLAK, ORTA, APPLE, SonIslem, ortam, suZaman, suKarart, cubuk, yaz } f
 import * as M from './models.js?v=174';
 import { World, LEVELS, GATE_HALF, KITTEN_PATH } from './world.js?v=174';
 import { Particles, Slashes, Rings, Floaters } from './fx.js?v=174';
-import { ENEMY, RAID, REGIONS } from './data.js?v=174';
+import { HARITA, ENEMY, RAID, REGIONS } from './data.js?v=174';
 import { Kingdom } from './kingdom.js?v=174';
 import { Gather } from './gather.js?v=174';
 import { Komutan } from './komutan.js?v=174';
@@ -349,7 +349,7 @@ export class Game {
         }
       } else this.pushCircle(p, c.x, c.z, c.r, r);
     }
-    p.x = clamp(p.x, -46, 46); p.z = clamp(p.z, -42, 52.5);
+    p.x = clamp(p.x, -HARITA.x, HARITA.x); p.z = clamp(p.z, HARITA.z0, 52.5);
     // kilitli bölgelere girilmez
     if (this.eco) for (const [id, R] of Object.entries(REGIONS)) {
       if (this.eco.regionOpen(id)) continue;

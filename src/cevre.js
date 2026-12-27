@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { merge, P, B, C, mesh, vcMat } from './models.js?v=174';
 import { BOY, grup, yolUzak, PATIKA, PAZAR_YOL, KALE_ALAN, kimlik } from './yerlesim.js?v=174';
-import { REGIONS, ESER_YERI, ESER_BOY, OYUN_YERI, AKV_YERLER } from './data.js?v=174';
+import { MERKEZ, REGIONS, ESER_YERI, ESER_BOY, OYUN_YERI, AKV_YERLER } from './data.js?v=174';
 const MAT = vcMat(), CICEK = [0xffffff, 0xffd84a, 0xff7fae, 0xb58cff, 0xff6a5a, 0x7fc8ff];
 const S = (r, a = 6, b = 4) => new THREE.SphereGeometry(r, a, b), K = (r, h) => new THREE.ConeGeometry(r, h, 3, 1, true);
 const uz = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), parca = (x, z, a, b) => { const dx = b.x - a.x, dz = b.z - a.z, k = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - a.x - dx * k, z - a.z - dz * k); };
@@ -17,7 +17,7 @@ export function patikaAglari(L, kapali) {
 
 // v171: birbirine bağlanmamış bina kümelerini engellerin çevresinden dolanan yolla bağlar. gecilmez(x, z): su, sur, tepe, kapalı bölge
 export function uzakYollar(L, N, gecilmez) {
-  const A = 1, X0 = -42, Z0 = -39, W = 85, H = 87, kok = new Map(L.map((o) => [o, o])), bul = (o) => { while (kok.get(o) !== o) o = kok.get(o); return o; }; for (const q of N) { const a = bul(q.a), b = bul(q.b); if (a !== b) kok.set(a, b); }
+  const A = 1, X0 = -62, Z0 = -56, W = 105, H = 104, kok = new Map(L.map((o) => [o, o])), bul = (o) => { while (kok.get(o) !== o) o = kok.get(o); return o; }; for (const q of N) { const a = bul(q.a), b = bul(q.b); if (a !== b) kok.set(a, b); }
   const sahip = new Array(W * H), dolu = new Uint8Array(W * H), ix = (x, z) => Math.round((x - X0) / A) + Math.round((z - Z0) / A) * W; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (gecilmez(X0 + i * A, Z0 + j * A)) dolu[i + j * W] = 1;
   for (const o of L) { const R = Math.ceil(o.r + .4); for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) { const x = Math.round(o.x) + i, z = Math.round(o.z) + j; if (x < X0 || z < Z0 || x >= X0 + W || z >= Z0 + H || Math.hypot(x - o.x, z - o.z) > o.r + .35) continue; const k = ix(x, z); if (!sahip[k]) sahip[k] = o; } }
   const out = [], yolda = new Set(), umutsuz = new Set();
@@ -43,20 +43,21 @@ export const Cevre = {
     const L = w.bld.filter((b) => b.lv > 0 && !['kale', 'kule'].includes(grup(b.t)) && !['depo', 'gozlem'].includes(b.t)).map((b) => { const p = this.slotPos(b); return { x: p.x, z: p.z, r: BOY[b.t] || 1.3, t: b.t, id: kimlik(b) }; }); for (const id in ESER_YERI) if (e.eserBina) L.push({ x: ESER_YERI[id][0], z: ESER_YERI[id][1], r: ESER_BOY[id] || 1.8, t: 'eser' });
     const bolge = (x, z) => Object.keys(REGIONS).some((id) => { const q = REGIONS[id].box; return !e.regionOpen(id) && x > q[0] && x < q[2] && z > q[1] && z < q[3]; }), su = (x, z, p = 0) => ((x - 4) / (6.3 + p)) ** 2 + ((z - 14) / (4.7 + p)) ** 2 < 1 || ((x - 1) / (12.5 + p)) ** 2 + ((z - 43.5) / (7.6 + p)) ** 2 < 1 || z > 47;
     const olmaz = (x, z) => (x > F.x0 - .9 && x < F.x1 + .9 && z > F.z0 - .9 && z < F.z1 + .9) || su(x, z) || Math.hypot(x - 14, z - 15) < 5.4 || bolge(x, z), yapi = [...Object.values(ESER_YERI), OYUN_YERI, AKV_YERLER[0]];
-    const N = patikaAglari(L, (a, b) => { for (let t = .1; t < 1; t += .1) if (olmaz(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t)) return true; return false; }), T = [], G = [], nok = [];
+    const hub = (o) => MERKEZ[o.t] && L.find((q) => q.t === MERKEZ[o.t] && uz(q, o) < 15), MB = L.map((o) => ({ a: hub(o), b: o, ara: 0, genis: 1 })).filter((q) => q.a), bagli = new Set(MB.flatMap((q) => [q.a, q.b]));
+    const N = patikaAglari(L, (a, b) => { for (let t = .1; t < 1; t += .1) if (olmaz(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t)) return true; return false; }).filter((q) => !(bagli.has(q.a) && bagli.has(q.b))).concat(MB), T = [], G = [], nok = [];
     // toprak yollar da ağın parçası: güney patikası ve pazar yolu
     const DUR = [PATIKA[3], PATIKA[5], PAZAR_YOL[2], PAZAR_YOL[5], PAZAR_YOL[8]].map(([x, z]) => ({ x, z, r: .5, t: 'yol' })), N2 = DUR.slice(1).map((q, i) => ({ a: DUR[i], b: q })), UZ = uzakYollar([...L, ...DUR], [...N, ...N2], olmaz);
     // kervansaraydan kuzey yoluna geniş yol
-    const kv = L.find((o) => o.t === 'kervansaray'), Y = N.map(({ a, b }) => { const d = uz(a, b), ux = (b.x - a.x) / d, uz_ = (b.z - a.z) / d, e1 = (R() - .5) * .9; return { P: [[a.x + ux * a.r * .9, a.z + uz_ * a.r * .9], [(a.x + b.x) / 2 - uz_ * e1, (a.z + b.z) / 2 + ux * e1], [b.x - ux * b.r * .9, b.z - uz_ * b.r * .9]], g: 1, uc: [a, b] }; });
+    const kv = L.find((o) => o.t === 'kervansaray'), Y = N.map(({ a, b, genis }) => { const d = uz(a, b), ux = (b.x - a.x) / d, uz_ = (b.z - a.z) / d, e1 = (R() - .5) * .9; return { P: [[a.x + ux * a.r * .9, a.z + uz_ * a.r * .9], [(a.x + b.x) / 2 - uz_ * e1, (a.z + b.z) / 2 + ux * e1], [b.x - ux * b.r * .9, b.z - uz_ * b.r * .9]], g: genis ? 3 : 1, uc: [a, b] }; });
     if (kv) { let en = null, ed = 13; for (let i = 0; i < 48; i++) for (let q = 1; q < 11; q += .5) { const a = i / 48 * 6.283, x = kv.x + Math.sin(a) * (kv.r + q), z = kv.z + Math.cos(a) * (kv.r + q); if (yolUzak(x, z, 0) < .8 && q + (Math.cos(a) < .2 ? 2 : 0) < ed && !L.some((o) => o !== kv && parca(o.x, o.z, kv, { x, z }) < o.r + .8)) { ed = q + (Math.cos(a) < .2 ? 2 : 0); en = { x, z }; } } if (en) { const d = uz(kv, en), ux = (en.x - kv.x) / d, uz_ = (en.z - kv.z) / d; Y.push({ P: [[kv.x + ux * kv.r, kv.z + uz_ * kv.r], [(kv.x + en.x) / 2, (kv.z + en.z) / 2 + .4], [en.x, en.z]], g: 2, uc: [kv] }); } }
     for (const u of UZ) for (let i = 0; i + 1 < u.R.length; i += 2) { const a = u.R[i], b = u.R[Math.min(i + 2, u.R.length - 1)], m = u.R[i + 1]; Y.push({ P: [a, i + 2 < u.R.length ? [2 * m[0] - (a[0] + b[0]) / 2, 2 * m[1] - (a[1] + b[1]) / 2] : [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], b], g: 1, uc: [u.a, u.b] }); }
     const RENK = [0xcfc3a8, 0xbfb296, 0xd8cdb4, 0xb3a78d], engel = this.world.colliders.filter((c) => !c.box && c.r < 1.6), dolu = (x, z, p) => engel.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + p);
     for (const { P: [a, m, b], g, uc } of Y) {
       const boy = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(2, Math.round(boy / .58));
       for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t, x = u * u * a[0] + 2 * u * t * m[0] + t * t * b[0], z = u * u * a[1] + 2 * u * t * m[1] + t * t * b[1], dx = 2 * u * (m[0] - a[0]) + 2 * t * (b[0] - m[0]), dz = 2 * u * (m[1] - a[1]) + 2 * t * (b[1] - m[1]), h = Math.hypot(dx, dz) || 1, nx = -dz / h, nz = dx / h, yon = Math.atan2(dx, dz); nok.push([x, z]);
-        const sira = g === 2 ? [-.72, -.24, .24, .72] : [-.27, .27]; for (const o of sira) { const px = x + nx * o + (R() - .5) * .07, pz = z + nz * o + (R() - .5) * .07 + (o > 0 ? .12 : 0) * dz / h; if (yolUzak(px, pz, 0) < (g === 1 && Math.abs(px) < 40 ? .95 : 1.15) || olmaz(px, pz) || dolu(px, pz, .1)) continue; T.push(P(B(.45 + R() * .06, .05, .47 + R() * .07), RENK[Math.floor(R() * 4)], [px, .022 + R() * .008, pz], [0, yon + (R() - .5) * .22, 0])); }
+        const sira = g === 2 ? [-.72, -.24, .24, .72] : g === 3 ? [-.5, 0, .5] : [-.27, .27]; for (const o of sira) { const px = x + nx * o + (R() - .5) * .07, pz = z + nz * o + (R() - .5) * .07 + (o > 0 ? .12 : 0) * dz / h; if (yolUzak(px, pz, 0) < (g === 1 && Math.abs(px) < 40 ? .95 : 1.15) || olmaz(px, pz) || dolu(px, pz, .1)) continue; T.push(P(B(.45 + R() * .06, .05, .47 + R() * .07), RENK[Math.floor(R() * 4)], [px, .022 + R() * .008, pz], [0, yon + (R() - .5) * .22, 0])); }
         // iki yana çiçek öbeği, çalı, ot
-        if (this.hafif && i % 3) continue; if (R() > (g === 2 ? .8 : .62)) continue; const y = R() < .5 ? -1 : 1, o = (g === 2 ? 1.25 : .78) + R() * .35, px = x + nx * o * y, pz = z + nz * o * y; if (yolUzak(px, pz, 0) < 1.7 || olmaz(px, pz) || dolu(px, pz, .25) || uc.some((q) => Math.hypot(q.x - px, q.z - pz) < q.r + .15) || L.some((q) => Math.hypot(q.x - px, q.z - pz) < q.r + .1) || yapi.some((q) => Math.hypot(q[0] - px, q[1] - pz) < (q === ESER_YERI.ambar ? 3.2 : 2.1))) continue;
+        if (this.hafif && i % 3) continue; if (R() > (g === 2 ? .8 : .62)) continue; const y = R() < .5 ? -1 : 1, o = (g === 2 ? 1.25 : g === 3 ? 1.02 : .78) + R() * .35, px = x + nx * o * y, pz = z + nz * o * y; if (yolUzak(px, pz, 0) < 1.7 || olmaz(px, pz) || dolu(px, pz, .25) || uc.some((q) => Math.hypot(q.x - px, q.z - pz) < q.r + .15) || L.some((q) => Math.hypot(q.x - px, q.z - pz) < q.r + .1) || yapi.some((q) => Math.hypot(q[0] - px, q[1] - pz) < (q === ESER_YERI.ambar ? 3.2 : 2.1))) continue;
         this.cevreBitki(G, px, pz, R); }
     }
     // büyük kervansarayın çevresine çit ve ağaççık

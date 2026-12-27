@@ -4,7 +4,7 @@ import { PARLAK, cimMat, suMat, cimTutam } from './grafik.js?v=174';
 import { copeAt, merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=174';
 const BX = B;
 import { DUSMAN_YOL, YAVRU_YOL, PATIKA, PAZAR_YOL, KALE_ALAN } from './yerlesim.js?v=174';
-import { SLOTS, REGIONS, OYUN_YERI, AKV_YERLER, ESER_YERI } from './data.js?v=174';
+import { HARITA, SLOTS, REGIONS, OYUN_YERI, AKV_YERLER, ESER_YERI } from './data.js?v=174';
 
 // Kale seviyeleri: güney duvarı (tezgah tarafı) sabit, diğer kenarlar genişler
 export const LEVELS = [
@@ -20,6 +20,8 @@ export const SOUTH_GATE = .5;
 // Fare yolları yerlesim.js'te: bina taşıma kuralları da aynı yolları kullanır
 const FAR = DUSMAN_YOL;
 export const KITTEN_PATH = YAVRU_YOL;
+// v175: düşman yollarının haritanın yeni kenarlarına uzanan devamı (yalnız görüntü; düşman eski yerinden çıkar, savaş dengesi aynı)
+const DIS_YOL = { n: [[5, -46], [2, -54], [8, -63], [4, -73], [9, -84], [6, -102]], e: [[36, 5], [43, 6], [50, 1], [58, 4], [74, 0]], w: [[-38, -7], [-45, -5], [-52, -10], [-60, -6], [-74, -9]] };
 
 export function gatesFor(level) {
   const { x0, x1, z0 } = LEVELS[level].F, gz = Math.round((z0 + 7) / 2);
@@ -144,6 +146,7 @@ export class World {
     const dirt = tex(L, 'img/toprak.jpg', 1);
     this.pathMat = new THREE.MeshLambertMaterial({ map: dirt, alphaMap: edgeAlpha(), transparent: true, depthWrite: false, color: PARLAK ? 0xf4ecec : 0xf2dcc0, polygonOffset: true, polygonOffsetFactor: -1 });
     scene.add(ribbon(KITTEN_PATH, 1.5, this.pathMat, .014).mesh);
+    for (const y in DIS_YOL) scene.add(ribbon(DIS_YOL[y], 2.6, this.pathMat, .013).mesh);
     this.pathMeshes = {}; this.curves = {}; this.active = new Set();
     this.colliders = [];
     this.buildProps();
@@ -180,6 +183,7 @@ export class World {
     for (let x = 4; x <= 34; x += 2) keep.push([new THREE.Vector3(x, 0, 21.8 + (x - 4) * .05), 1.6]);
     keep.push([new THREE.Vector3(SOUTH_GATE, 0, 9), 2.2], [new THREE.Vector3(OYUN_YERI[0], 0, OYUN_YERI[1]), 3.1], ...AKV_YERLER.map((q) => [new THREE.Vector3(q[0], 0, q[1]), 3]));
     for (const [id, [x, z]] of Object.entries(ESER_YERI)) keep.push([new THREE.Vector3(x, 0, z), id === 'ambar' ? 4.6 : 3.4]);
+    for (const P of Object.values(DIS_YOL)) { const c = new THREE.CatmullRomCurve3(P.map(([x, z]) => new THREE.Vector3(x, 0, z))); for (let i = 0; i <= 60; i++) keep.push([c.getPoint(i / 60), 2.4]); }
     this.buildRoad();
     const placed = [];
     const ok = (x, z, r) => {
@@ -212,6 +216,13 @@ export class World {
     put2(treeGeo, .9, 70, .9, .6); put2(bushGeo, .5, 45, .9, .4); put2(rockGeo, .5, 30, .7, .8);
     if (PARLAK) { const yol = [...keep, ...this.roadPts.map(([x, z]) => [{ x, z }, 1.3]), ...[[.5, 7.2], [-.4, 8.8], [-2.6, 10.2], [-3.2, 13.2], [-2.8, 16.4], [-1.4, 20.2], [1.5, 21]].map(([x, z]) => [{ x, z }, 1.3])], L = this.lakeC || { x: 1, z: 43.5, rx: 12.5, rz: 7.6 };
       s.add(this.cimler = cimTutam((x, z) => !(x > -14.6 && x < 18.2 && z > -18.2 && z < 7.6 && !(Math.sin(x * 3.1) * Math.sin(z * 2.7) > .8 && x > -13 && x < 16.5 && z > -16.5 && z < 2 && Math.abs(z + 5.2) > 1.5 && Math.abs(x - 1.8) > 3.2)) && z < 47 && !(((x - L.x) / (L.rx + 2)) ** 2 + ((z - L.z) / (L.rz + 2)) ** 2 < 1) && !yol.some(([p, c]) => Math.hypot(p.x - x, p.z - z) < c * .82))); }
+    // v175: genişleyen kenarlar: orman öbekleri. Uzakta oldukları için bölge bölge tek parça çizilir
+    { const H = {}, dy = Object.values(DIS_YOL).flat(), N = Object.values(REGIONS).map((r) => r.box); let n = 0, t = 0; const ob = []; for (let i = 0; i < 46; i++) ob.push([-68 + R() * 136, -98 + R() * 144]);
+      while (n < 330 && t++ < 9000) { const [ox, oz] = ob[Math.floor(R() * 46)], x = ox + (R() + R() - 1) * 11, z = oz + (R() + R() - 1) * 11; if ((x > -46 && x < 46 && z > -54) || Math.abs(x) > 72 || z > 47 || z < -100) continue;
+        if (N.some((b) => x > b[0] - 1 && x < b[2] + 1 && z > b[1] - 1 && z < b[3] + 1) || dy.some((q) => Math.hypot(q[0] - x, q[1] - z) < 5.4) || placed.some(([a, b, c]) => Math.abs(a - x) < 3 && Math.hypot(a - x, b - z) < c + 1)) continue;
+        const k = R(), geo = k < .66 ? treeGeo : k < .88 ? bushGeo : rockGeo, r = (k < .66 ? .9 : .5), sc = .9 + R() * .7, g = geo(Math.floor(R() * 99)); g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), R() * 6), new THREE.Vector3(sc, sc, sc)));
+        (H[Math.floor(x / 24) + ',' + Math.floor(z / 24)] ??= []).push(g); placed.push([x, z, r * sc]); this.colliders.push({ x, z, r: r * sc * .8 }); n++; }
+      for (const L of Object.values(H)) { const g = new THREE.BufferGeometry(); for (const ad of ['position', 'normal', 'color']) { const A = L.map((q) => (q.index ? q.toNonIndexed() : q).attributes[ad].array), d = new Float32Array(A.reduce((a, q) => a + q.length, 0)); let o = 0; for (const q of A) { d.set(q, o); o += q.length; } g.setAttribute(ad, new THREE.BufferAttribute(d, 3)); } const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; s.add(m); } }
     this.buildSinir();
     // çalılar sabit: 16 birimlik bölgeler hâlinde birleşir, ekranda görünmeyen bölge çizilmez; ağaçlar rüzgârda sallandığı için ayrı kalır
     if (this._calilar?.length) { const H = {}; for (const m of this._calilar) { m.updateMatrix(); const g = m.geometry.clone(); g.applyMatrix4(m.matrix); s.remove(m); m.geometry.dispose(); (H[Math.floor(m.position.x / 16) + ',' + Math.floor(m.position.z / 16)] ??= []).push(g); } const birlestir = (L) => { const A = L.map((g) => (g.index ? g.toNonIndexed() : g)); const n = A.reduce((t, g) => t + g.attributes.position.count, 0), out = new THREE.BufferGeometry();
@@ -233,7 +244,7 @@ export class World {
     const W = 300, N = 512, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), k = N / W, px = (v) => (v + W / 2) * k;
     x.fillStyle = 'rgba(232,240,228,.97)'; x.fillRect(0, 0, N, N);
     x.globalCompositeOperation = 'destination-out';
-    const ic = { x0: -47, x1: 47, z0: -57, z1: 88 }, adim = 16, gen = 11;
+    const ic = { x0: -HARITA.x - 1, x1: HARITA.x + 1, z0: HARITA.z0 - 15, z1: 88 }, adim = 16, gen = 11;
     for (let i = 0; i < adim; i++) { const d = gen * (1 - i / adim); x.fillStyle = `rgba(0,0,0,${1 / adim * 1.6})`; x.beginPath(); x.roundRect(px(ic.x0 + d), px(ic.z0 + d), (ic.x1 - ic.x0 - 2 * d) * k, (ic.z1 - ic.z0 - 2 * d) * k, 40 * k); x.fill(); }
     x.fillStyle = '#000'; x.beginPath(); x.roundRect(px(ic.x0 + gen), px(ic.z0 + gen), (ic.x1 - ic.x0 - 2 * gen) * k, (ic.z1 - ic.z0 - 2 * gen) * k, 30 * k); x.fill();
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
@@ -346,7 +357,7 @@ export class World {
   buildRegions() {
     const s = this.scene, mat = vcMat(), R = rng(23);
     const keep = [];
-    for (const list of Object.values(SLOTS)) for (const [x, z, , reg] of list) if (reg) keep.push([x, z, 3.8]);
+    for (const list of Object.values(SLOTS)) for (const [x, z, , reg] of list) if (reg || x < -20) keep.push([x, z, 3.8]);
     for (const r of Object.values(REGIONS)) keep.push([r.sign[0], r.sign[1], 2]);
     const free = (x, z, rr) => keep.every(([a, b, c]) => Math.hypot(a - x, b - z) > c + rr);
     this.trees ??= []; this.rocks ??= [];
@@ -355,8 +366,8 @@ export class World {
     const pine = (seed) => { const h = 1 + (seed % 3) * .25, p = [P(C(.12, .16, .7 * h, 6), 0x7a4e2a, [0, .35 * h, 0])]; for (let i = 0; i < 3; i++) p.push(P(K(.95 - i * .22, 1.1 * h, 8), [0x2f7a3a, 0x3a8a44, 0x469a4e][i], [0, .9 * h + i * .62 * h, 0])); return merge(p); };
     const pg = [pine(0), pine(1), pine(2)];
     let n = 0, tries = 0;
-    while (n < 75 && tries++ < 4000) {
-      const x = O[0] + R() * (O[2] - O[0]), z = O[1] + R() * (O[3] - O[1]);
+    while (n < 100 && tries++ < 4000) {
+      const x = O[0] + R() * (O[2] + 9 - O[0]), z = O[1] + R() * (O[3] - O[1]);
       if (!free(x, z, 1) || this.colliders.some((c) => !c.box && Math.hypot(c.x - x, c.z - z) < c.r + 1)) continue;
       const m = new THREE.Mesh(pg[n % 3], mat), sc = .85 + R() * .5; m.position.set(x, 0, z); m.scale.setScalar(sc); m.rotation.y = R() * 6; m.castShadow = m.receiveShadow = true; s.add(m);
       m.userData.r = .6 * sc; this.trees.push(m); this.colliders.push({ x, z, r: .55 * sc }); n++;
@@ -437,10 +448,10 @@ export class World {
     const KR = REGIONS.kristal?.box;
     if (KR) {
       const kp = [];
-      for (const [x, z, r, h] of [[-42, -36, 5, 6], [-36, -38, 4, 5], [-44, -28, 4, 5.5]]) { kp.push(P(K(r, h, 8), 0x4a4f63, [x, h / 2, z]), P(K(r * .5, h * .45, 8), 0x7fe3ff, [x + r * .2, h * .6, z + r * .1])); this.colliders.push({ x, z, r: r * .85 }); }
-      kp.push(P(BX(2.6, 2.0, .5), 0x3a2a4a, [-34, 1, -31.5]), P(BX(1.8, 1.5, .55), 0x0f1020, [-34, .75, -31.45]));
+      for (const [x, z, r, h] of [[-60, -52, 5, 6], [-54, -54, 4, 5], [-62, -44, 4, 5.5]]) { kp.push(P(K(r, h, 8), 0x4a4f63, [x, h / 2, z]), P(K(r * .5, h * .45, 8), 0x7fe3ff, [x + r * .2, h * .6, z + r * .1])); this.colliders.push({ x, z, r: r * .85 }); }
+      kp.push(P(BX(2.6, 2.0, .5), 0x3a2a4a, [-52, 1, -47.5]), P(BX(1.8, 1.5, .55), 0x0f1020, [-52, .75, -47.45]));
       for (let i = 0; i < 26; i++) {
-        const x = KR[0] + 2 + R() * (KR[2] - KR[0] - 4), z = KR[1] + 2 + R() * (KR[3] - KR[1] - 4); if (!free(x, z, 1.2) || Math.hypot(x + 34, z + 27) < 3.5) continue;
+        const x = KR[0] + 2 + R() * (KR[2] - KR[0] - 4), z = KR[1] + 2 + R() * (KR[3] - KR[1] - 4); if (!free(x, z, 1.2) || Math.hypot(x + 52, z + 43) < 3.5) continue;
         const c = [0x7fe3ff, 0xb59cff, 0x9ff0ff][i % 3];
         for (let j = 0; j < 3; j++) { const h = .6 + R() * 1.1; kp.push(P(K(.16 + R() * .1, h, 6), c, [x + (j - 1) * .25, h / 2, z + (R() - .5) * .4], [(R() - .5) * .5, R() * 3, (R() - .5) * .5])); }
         this.colliders.push({ x, z, r: .6 }); (this.kristaller ??= []).push({ position: new THREE.Vector3(x, 0, z), visible: true, userData: { r: .7 } }); // madenciler buraya yürür

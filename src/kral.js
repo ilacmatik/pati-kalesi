@@ -1,6 +1,7 @@
 // v161: kralı yürütme. Yürüme tuşu gizlidir; krala dokununca çıkar. Kral seçiliyken boş yere dokununca oraya yürür.
 // Harita kaydırılınca ya da bir süre kullanılmayınca tuş yine gizlenir: gezerken yanlışlıkla basılmaz.
 import * as THREE from 'three';
+import { HARITA } from './data.js?v=174';
 const $ = (id) => document.getElementById(id), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), uz = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const BEKLE = 14;
 
@@ -24,14 +25,14 @@ export const Kral = {
   },
   kralAnlat() { const w = this.eco?.w; if (!w || w.kralIpucu) return; w.kralIpucu = 1; this.ui.toast('👑 Kralı yürütmek için', 'Önce krala dokun, sonra gideceği yere dokun', 'img/portre-mutlu.jpg', () => this.kralSecim(true)); this.ui.save?.(); },
   kralGit(p) {
-    const K = this.king; if (K.down > 0) return; const h = V(Math.max(-46, Math.min(46, p.x)), 0, Math.max(-42, Math.min(50, p.z))); this._ksT = this.time;
+    const K = this.king; if (K.down > 0) return; const h = V(Math.max(-HARITA.x, Math.min(HARITA.x, p.x)), 0, Math.max(HARITA.z0, Math.min(HARITA.z1, p.z))); this._ksT = this.time;
     K.yol = this.yolBul(K.pos, h); K.yolT = 0; K.yolN = 0; K.yolP = K.pos.clone(); this.camFree = false; this.ui.movedOnce?.(); if (K.yol) { const s = K.yol[K.yol.length - 1]; h.set(s.x, 0, s.z); }
     this.rings.spawn(V(h.x, .06, h.z), 0xffd23c, 1.3, .5); this.sfx.play('pickup');
   },
   // ızgarada en kısa yol: duvar, bina, ağaç ve su aşılmaz. Dokunulan yere gidilemiyorsa en yakın noktaya kadar yürür
   yolBul(a, b, sinir = 2400) {
-    const H = .75, dolu = new Map(), q = V(), N = 200, key = (i, j) => i * N + j, ix = (v) => Math.round(v / H) + 100;
-    const kapali = (i, j) => { const k = key(i, j); let d = dolu.get(k); if (d === undefined) { const x = (i - 100) * H, z = (j - 100) * H; q.set(x, 0, z); this.collide(q, .36); d = Math.hypot(q.x - x, q.z - z) > .03 || x < -46.5 || x > 46.5 || z < -42.5 || z > 50.5; dolu.set(k, d); } return d; };
+    const H = .75, dolu = new Map(), q = V(), N = 260, key = (i, j) => i * N + j, ix = (v) => Math.round(v / H) + 130;
+    const kapali = (i, j) => { const k = key(i, j); let d = dolu.get(k); if (d === undefined) { const x = (i - 130) * H, z = (j - 130) * H; q.set(x, 0, z); this.collide(q, .36); d = Math.hypot(q.x - x, q.z - z) > .03 || x < -HARITA.x - .5 || x > HARITA.x + .5 || z < HARITA.z0 - .5 || z > HARITA.z1 + .5; dolu.set(k, d); } return d; };
     const si = ix(a.x), sj = ix(a.z), ei = ix(b.x), ej = ix(b.z), h = (i, j) => { const x = Math.abs(i - ei), y = Math.abs(j - ej); return Math.max(x, y) + .414 * Math.min(x, y); };
     const G = new Map([[key(si, sj), 0]]), geldi = new Map(), kapandi = new Set(), O = [[h(si, sj), si, sj]]; let en = [si, sj], eh = h(si, sj), n = 0;
     const koy = (d) => { let i = O.push(d) - 1; while (i) { const u = (i - 1) >> 1; if (O[u][0] <= d[0]) break; O[i] = O[u]; i = u; } O[i] = d; };
@@ -40,7 +41,7 @@ export const Kral = {
       const [, i, j] = al(), k = key(i, j); if (kapandi.has(k)) continue; kapandi.add(k); const hh = h(i, j); if (hh < eh) { eh = hh; en = [i, j]; } if (i === ei && j === ej) break;
       for (let di = -1; di < 2; di++) for (let dj = -1; dj < 2; dj++) { if (!di && !dj) continue; const u = i + di, v = j + dj; if (kapali(u, v) || (di && dj && (kapali(u, j) || kapali(i, v)))) continue; const g = G.get(k) + (di && dj ? 1.414 : 1), kk = key(u, v); if (g < (G.get(kk) ?? 1e9)) { G.set(kk, g); geldi.set(kk, [i, j]); koy([g + h(u, v), u, v]); } }
     }
-    const P = []; let c = en; while (c && !(c[0] === si && c[1] === sj)) { P.push(V((c[0] - 100) * H, 0, (c[1] - 100) * H)); c = geldi.get(key(c[0], c[1])); } P.reverse(); if (!P.length) return null;
+    const P = []; let c = en; while (c && !(c[0] === si && c[1] === sj)) { P.push(V((c[0] - 130) * H, 0, (c[1] - 130) * H)); c = geldi.get(key(c[0], c[1])); } P.reverse(); if (!P.length) return null;
     if (en[0] === ei && en[1] === ej) P[P.length - 1].set(b.x, 0, b.z);
     // gereksiz kırıkları at: arası açık noktalar düz birleşir
     const acik = (p, r) => { const d = uz(p, r), m = Math.ceil(d / .35); for (let t = 1; t < m; t++) if (kapali(ix(p.x + (r.x - p.x) * t / m), ix(p.z + (r.z - p.z) * t / m))) return false; return true; };

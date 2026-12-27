@@ -11,7 +11,7 @@ import { vidHazirla } from './vidKart.js?v=174';
 import { planVid, ucanIcerik, ucanSahne } from './uyari.js?v=174';
 import { ESER } from './eserler.js?v=174';
 import { yerXZ } from './yerlesim.js?v=174';
-import { B, SLOTS, KEEP, OYUN_YERI, ESER_YERI, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=174';
+import { HARITA, B, SLOTS, KEEP, OYUN_YERI, ESER_YERI, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=174';
 import { LV, castleName, castleImg, era } from './levels.js?v=174';
 import { ERAS } from './data.js?v=174';
 import { BOLGE } from './fetih.js?v=174';
@@ -1053,16 +1053,16 @@ export const Kingdom = {
     const t = Math.tan(THREE.MathUtils.degToRad(16)) * 2, wpp = this.camDist * this.zoom * t / this.H;
     const rx = -dx * wpp, ry = -dy * wpp * ELEV;
     this.camTarget.x += (rx + ry) * Math.SQRT1_2; this.camTarget.z += (-rx + ry) * Math.SQRT1_2;
-    this.camTarget.x = clamp(this.camTarget.x, -46, 46); this.camTarget.z = clamp(this.camTarget.z, -42, 50);
+    this.camTarget.x = clamp(this.camTarget.x, -HARITA.x, HARITA.x); this.camTarget.z = clamp(this.camTarget.z, HARITA.z0, HARITA.z1);
     this.camFree = true;
   },
-  focus(x, z) { this.camTarget.set(clamp(x, -46, 46), 0, clamp(z, -42, 50)); this.camFree = true; this._focusT = .6; },
+  focus(x, z) { this.camTarget.set(clamp(x, -HARITA.x, HARITA.x), 0, clamp(z, HARITA.z0, HARITA.z1)); this.camFree = true; this._focusT = .6; },
   recenter() { this.camFree = false; },
   updateCamera(dt) {
     const k = this.king.pos;
     if (Math.hypot(this.input?.x || 0, this.input?.y || 0) > .1 || this.readKeysAny?.()) this.camFree = false;
     if (!this.camFree) {
-      const tx = clamp(k.x, -46, 46), tz = clamp(k.z, -42, 50);
+      const tx = clamp(k.x, -HARITA.x, HARITA.x), tz = clamp(k.z, HARITA.z0, HARITA.z1);
       if (dt === 0) this.camTarget.set(tx, 0, tz); else { this.camTarget.x = damp(this.camTarget.x, tx, 5, dt); this.camTarget.z = damp(this.camTarget.z, tz, 5, dt); }
     }
     this.shake = Math.max(0, this.shake - dt * 2.2);

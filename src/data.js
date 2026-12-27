@@ -345,24 +345,24 @@ export function towerCost(n) { return { konserve: 10 + 8 * n, odun: 5 + 5 * n };
 export const SLOTS = {
   depo: [[4.8, 4.4, 1]],
   // v93: yeni binalar işçi istediği için kale içinde 5 kedi evi yeri daha
-  kedievi: [[7.5, 1.4, 1], [-7.2, -5.6, 1], [6.5, -4.4, 1], [-4.2, -9.3, 2], [7.0, -9.8, 2], [-7.0, -12.0, 3], [11.4, -12.0, 3], [15.2, -6, 4], [-3, -15.3, 4], [15.2, 1.5, 6], [13, -16.2, 10], [-10.5, -16.2, 10], [0.5, -9, 5], [11, -7.5, 6], [11, -3, 7], [-3, 2.5, 8], [-11.5, 4, 9]],
+  kedievi: [[7.5, 1.4, 1], [-7.2, -5.6, 1], [6.5, -4.4, 1], [-4.2, -9.3, 2], [7.0, -9.8, 2], [-7.0, -12.0, 3]], // v175: 6 ev
   kule: [[5.2, -7.2, 1], [-0.7, -7.2, 1], [7.7, 4.8, 1], [-7.9, -2.2, 2], [10.3, -8.0, 2], [-11.9, -11.5, 3], [5.6, -12.0, 3]],
   // güney: güvenli üretim alanı (fareler buradan gelmez). Birden çok yer = oyuncu seçer
   balikci: [[-.6, 11.2, 1], [8.6, 9.8, 1], [-6, 38.5, 2, 'gol']],
   tarla: [[-7, 18.5, 1], [-13, 18.5, 1], [-7, 24.5, 1], [-13, 36, 2, 'gol'], [-7, 30.5, 4], [-13, 30.5, 6], [-13, 24.5, 8]],
-  oduncu: [[-24, 17.5, 1], [-24.5, 24, 1], [-24.5, 11.5, 1], [-33, 21, 1, 'orman']],
+  oduncu: [[-27.2, 20.6, 1], [-31.6, 26, 1], [-28.6, 12.6, 1], [-39.4, 17.4, 1, 'orman']],
   pazar: [[5, 22.6, 1], [12.5, 25.8, 1]],
   tasocagi: [[17.8, 8.6, 1], [24, 15, 1], [33, 33, 2, 'dag']],
   ahir: [[-19, 27.5, 2], [-19, 33.5, 2], [-24.5, 30.5, 2]],
   suthane: [[-1.5, 23, 2]],     // üretim alanının ortası, yol kenarı (eskiden evlerin arasında kayboluyordu)
   yardimci: [[-9.3, -8.6, 2]],
-  kisla: [[-19.5, -8, 2]],
-  okcu: [[-23, 0, 2]],
-  revir: [[-18, -13.5, 2]],
-  topcu: [[-18.5, 3.5, 3]],
+  kisla: [[-19.4, -11.6, 2]],
+  okcu: [[-25.6, -10.4, 2]],
+  revir: [[-19.2, -16.9, 2]],
+  topcu: [[-31.8, -13.4, 3]],
   akademi: [[-17.5, 11.5, 3]],  // v170: surdan uzakta, batı çayırında
   demir: [[34.5, 31, 3, 'dag']],
-  salon: [[-18, -19.5, 3]],
+  salon: [[-25.6, -17.8, 3]],
   zindan: [[-12.5, -21.5, 3]],
   arici: [[14, 31, 4]],
   bag: [[21, 32.5, 5]],
@@ -371,13 +371,13 @@ export const SLOTS = {
   anit: [[27, 20, 3]],
   iksir: [[20.3, -24.2, 3]],
   liman: [[-14.5, 52.8, 3, 'gol']],
-  kmaden: [[-34, -27, 10, 'kristal']],
+  kmaden: [[-52, -43, 10, 'kristal']],
   kasap: [[4.5, 30, 4]],
   gozlem: [[5.5, 15.5, 25]],
   // v90 yeni binalar
-  kereste: [[-30, 13, 3, 'orman']], demirci: [[29, 26, 4]], tugla: [[25.5, 9.5, 5]], cam: [[31.5, 7.5, 11]], kuyumcu: [[37, 12, 15]], cini: [[36.5, 17.5, 28]],
+  kereste: [[-33, 18.6, 3, 'orman']], demirci: [[29, 26, 4]], tugla: [[25.5, 9.5, 5]], cam: [[31.5, 7.5, 11]], kuyumcu: [[37, 12, 15]], cini: [[36.5, 17.5, 28]],
   degirmen: [[18, 27, 4]], kumes: [[-18.5, 21.5, 3]], cay: [[29.5, 13.5, 5]], meyve: [[20.5, 19.5, 6]],
-  surlar: [[-19.5, -25, 3]], talimhane: [[-14, -27, 4]], gozcu: [[-6.5, -21.5, 5]], kusatma: [[-18, -31, 6]],
+  surlar: [[-20.6, -23.2, 3]], talimhane: [[-26.4, -25.6, 4]], gozcu: [[-6.5, -21.5, 5]], kusatma: [[-32.4, -20.8, 6]],
   vergid: [[14, -22, 3]], hamam: [[15, -35.8, 4]], kervansaray: [[14.3, -28.4, 5]], terzi: [[21.3, -33, 6]], postane: [[26, -29, 2]],
 };
 // kale içi merkezdeki ana yapı (dokununca Kale paneli)
@@ -386,17 +386,19 @@ export const SLOT_BUYUK = {
   // v112: Büyük Kale düzeni: kale tam ortada, dört kapıya giden yollar boş; evler dört köşede düzgün sıralı,
   // kuleler duvar diplerinde kapıların iki yanında. İki ev yeri ileriki seviyeler için boş kalır.
   kule: [[-0.2, -16.4], [4.2, -16.4], [16.5, -7.4], [16.5, -2.6], [-13, -7.4], [-13, -2.6], [16.5, 5.9]],
-  kedievi: [[7.4, -10.8], [-3.4, -10.8], [11, -0.9], [-7, -0.2], [7.4, -14.4], [-3.4, -14.4], [11, -10.8], [-7, -10.8], [-7, 3.9], [-10.6, -0.2],
-    [10.8, -14.4], [-7, -14.4], [14.2, -10.8], [14.4, -0.9], [-10.6, 3.9], [14.2, -14.4], [-10.6, -14.4]],
-  depo: [[8.6, 4.2]],  // v143: üç ambarlı büyük depo güney duvarı boyunca; yanındaki ev batı bahçeye alındı
-  yardimci: [[-10.8, -10.4]],
+  kedievi: [[-5.6, -1.9], [-8.7, -1.6], [-11.7, -.7], [-5.8, 1.3], [-8.8, 1.5], [-11.8, 2.3]], // v175: güneybatıda küçük mahalle
+  depo: [[10, 1.7]],  // v143: üç ambarlı büyük depo güney duvarı boyunca; yanındaki ev batı bahçeye alındı
+  yardimci: [[-9.7, 5.2]],
 };
 // v146: Oyun Evi'nin ayrılmış boş parseli (güney kapısının önü; hiçbir binanın yeri değil)
 export const OYUN_YERI = [-7, 13.5];
-export const AKV_YERLER = [[-11.5, 9.5], [8.5, 25], [-10, 21.5]]; // v173: Akvaryum; ilki boş değilse (oyuncu oraya bina taşımışsa) sıradaki
+export const AKV_YERLER = [[18, 43], [8.5, 25], [-10, 21.5]]; // v173: Akvaryum; ilki boş değilse (oyuncu oraya bina taşımışsa) sıradaki
 // v174: beş eser tek binada (Kraliyet Ambarı). Eskiden doğudaki boşlukta ayrı arsalardı
 export const ESER_BOY = { ambar: 2.9 }; // yazılı olmayan 1.8
 export const ESER_YERI = { ambar: [8, 34.5] };
+export const HARITA = { x: 69, z0: -88, z1: 50 }; // v175: gezilebilen alanın sınırı (en ve boy 1,5 kat)
+// v175: çevresindekilere taş yolla bağlanan merkez binalar
+export const MERKEZ = { oduncu: 'kereste', kisla: 'salon', okcu: 'salon', revir: 'salon', topcu: 'salon', surlar: 'salon', talimhane: 'salon', kusatma: 'salon' };
 export const KEEP_BUYUK = { x: 1.8, z: -5.4 };
 export function slotXZ(t, i, castle) { const o = castle >= 4 && SLOT_BUYUK[t]?.[i]; const s = SLOTS[t][i]; return o || [s[0], s[1]]; }
 export const KEEP = { x: 1.2, z: -1.2 }; // kalenin merkezindeki ana yapı (Büyük Kale'de KEEP_BUYUK'a taşınır)
@@ -546,13 +548,13 @@ export const QUESTS = [
 
 // Haritanın uzak bölgeleri: sisle kapalı, açınca yeni kaynak ve bina yeri
 export const REGIONS = {
-  orman: { ad: 'Çam Ormanı', img: 'img/bolge-orman.jpg', box: [-46, 6, -25, 36], sign: [-24, 19], castle: 1, cost: { konserve: 60, odun: 20 },
+  orman: { ad: 'Çam Ormanı', img: 'img/bolge-orman.jpg', box: [-62, 4, -35, 40], sign: [-34.4, 22.4], castle: 1, cost: { konserve: 60, odun: 20 },
     desc: 'Sık çam ağaçları: kral ve oduncular burada çok odun keser. İkinci Oduncu Kampı kurulabilir.', bonus: { oduncu: 1 } },
   gol: { ad: 'Büyük Göl', img: 'img/bolge-gol.jpg', box: [-16, 33, 18, 52], sign: [2, 32.5], castle: 2, cost: { konserve: 150, odun: 80 },
     desc: 'Kocaman bir göl ve açık denize kıyı: bol balık, Liman denize açılır. İkinci Balıkçı İskelesi ve göl kenarına ikinci Tarla kurulabilir.', bonus: { balikci: 1, tarla: 1 } },
   dag: { ad: 'Dağ ve Maden', img: 'img/bolge-dag.jpg', box: [25, 25, 46, 47], sign: [25.5, 28], castle: 2, cost: { konserve: 220, odun: 120, tas: 30 },
     desc: 'Kayalık dağ: kral ve madenciler burada çok taş çıkarır. İkinci Taş Ocağı kurulabilir.', bonus: { tasocagi: 1 } },
-  kristal: { ad: 'Kristal Mağaraları', img: 'img/bolge-kristal.jpg', box: [-46, -40, -24, -16], sign: [-23, -16], castle: 10, cost: { konserve: 20000, odun: 5000, tas: 5000, demir: 800 },
+  kristal: { ad: 'Kristal Mağaraları', img: 'img/bolge-kristal.jpg', box: [-64, -56, -42, -32], sign: [-41, -33], castle: 10, cost: { konserve: 20000, odun: 5000, tas: 5000, demir: 800 },
     desc: 'Kuzeybatının parıldayan mağaraları: Kristal Madeni kurulur. Saray çağından sonra kale kristal ister.', bonus: {} },
 };
 
