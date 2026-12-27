@@ -1,6 +1,7 @@
 // v156: kervan kafilesi. Kervan yola çıkınca ve dönünce haritada görünür: yüklü at arabaları ve develer kuzey yolundan peş peşe geçer.
 // Sadece görüntü; kazanç ve süre ekonomi2.js'te. Dönünce solda yuvarlak "Kervan geldi" düğmesi çıkar, bakınca gider.
 import * as THREE from 'three';
+import { disDevam } from './yolag.js?v=174';
 import { merge, mesh, vcMat, P, S, C, B, K, Cap } from './models.js?v=174';
 import { buildCart } from './buildings3d.js?v=174';
 import { KERVAN } from './ekonomi2.js?v=174';
@@ -29,7 +30,7 @@ export const Kafile = {
     return (this._kf = { L, yon: 0, s: 0 });
   },
   kafileYol() { // kapının içinden başlar, düşmanın da geldiği kuzey yolunu izler
-    const g = this.gate('n'), P = [...this.paths.n].reverse().map((p) => [p.x, p.z]); return [[g.cx, g.cz + 4.5], [g.cx, g.cz], ...P];
+    const g = this.gate('n'), P = [...this.paths.n].reverse().map((p) => [p.x, p.z]); return [[g.cx, g.cz + 4.5], [g.cx, g.cz], ...P, ...disDevam('n', 26).slice(1)];
   },
   kafileBasla(yon, bak) {
     if (!this.paths?.n || document.hidden) return; const F = this.kafileKur(), Y = this.kafileYol(); let u = 0; F.yol = Y.map((p, i) => { if (i) u += Math.hypot(p[0] - Y[i - 1][0], p[1] - Y[i - 1][1]); return [p[0], p[1], u]; }); F.boy = u; F.yon = yon; F.s = 0;
@@ -59,7 +60,7 @@ export const Kafile = {
     const F = this._kf, I = F?.izle; if (!I) return; I.t += dt; const birak = this.joy || this.pan || this.pinch || this.placing || this.raid?.state === 'raid' || (I.t > .5 && document.body.classList.contains('panel-acik')) || Math.hypot(this.input?.x || 0, this.input?.y || 0) > .1; if (birak) { F.izle = null; return; }
     // çıkışta kapıdan ayrılana, dönüşte kapıya varana dek bakar
     const orta = Math.min(F.s, (F.L.length - 1) * ARA) / 2, bas = F.yon > 0 ? F.s - orta : F.boy - F.s + orta, son = F.yon > 0 ? F.s > Math.min(F.boy * .75, 22) : F.s > F.boy + 5; if (son) { F.izle = null; if (I.serbest) this.focus(I.x, I.z); else this.camFree = false; return; }
-    const Y = F.yol, u = Math.max(0, Math.min(F.boy, bas)); let j = 0; while (j < Y.length - 2 && Y[j + 1][2] < u) j++; const a = Y[j], b = Y[j + 1], q = Math.max(0, Math.min(1, (u - a[2]) / Math.max(.001, b[2] - a[2]))), k = 1 - Math.exp(-2.6 * dt), C = this.camTarget, zz = Math.max(-34, a[1] + (b[1] - a[1]) * q);
+    const Y = F.yol, u = Math.max(0, Math.min(F.boy, bas)); let j = 0; while (j < Y.length - 2 && Y[j + 1][2] < u) j++; const a = Y[j], b = Y[j + 1], q = Math.max(0, Math.min(1, (u - a[2]) / Math.max(.001, b[2] - a[2]))), k = 1 - Math.exp(-2.6 * dt), C = this.camTarget, zz = Math.max(-70, a[1] + (b[1] - a[1]) * q);
     this.camFree = true; C.x += (a[0] + (b[0] - a[0]) * q - C.x) * k; C.z += (zz - C.z) * k;
   },
   // dönüş: kafile gelir, sonuç düğmede bekler. Birkaç sefer üst üste dönerse toplanır

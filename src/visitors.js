@@ -2,6 +2,7 @@
 // Gelir Uzmanı kedi vergi toplar (ödeyince 10 dk üretim +%10),
 // polis kediler işçiler hiç dinlenmeden çalışınca uyarı cezası keser.
 import * as THREE from 'three';
+import { PATIKA } from './yerlesim.js?v=174';
 import { buildCat, P, S, C, B, K, T, merge, vcMat, mesh } from './models.js?v=174';
 import { RES } from './data.js?v=174';
 
@@ -76,8 +77,8 @@ export const Visitors = {
   callVisitor(kind) {
     this.visitBusy = true;
     // yoldan gelir: pazar yolunun doğu ucu → patika → güney kapısı → kalenin önü
-    const gs = this.world.gates.find((q) => q.side === 's'), road = [...(this.world.roadPts || [])].reverse();
-    const pat = [[-1.4, 20.2], [-2.8, 16.4], [-3.2, 13.2], [-2.6, 10.2], [-.4, 8.8]];
+    const gs = this.world.gates.find((q) => q.side === 's'), road = [...(this.world.roadPts || [])].reverse().slice(4);
+    const pat = [...PATIKA].reverse().slice(1, -1);
     const route = [...road.map(([x, z]) => V(x, 0, z)), ...pat.map(([x, z]) => V(x, 0, z))];
     if (gs) route.push(V(gs.cx, 0, gs.cz + 1.4), V(gs.cx, 0, gs.cz - 1.8));
     route.push(V(1.2 + rnd(-.4, .4), 0, 1.6));

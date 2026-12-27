@@ -1,4 +1,5 @@
 import { sim } from './simge.js?v=174';
+import { BOY } from './yerlesim.js?v=174';
 // Pati Kalesi — devriye kedileri (görsel), esir patronun zindana götürülmesi ve zindan nöbetçileri.
 // Game sınıfına karıştırılır. Ekonomiye etkisi yok; amaç haritada hareket.
 import * as THREE from 'three';
@@ -13,11 +14,17 @@ const angDamp = (a, b, l, dt) => { const d = ((b - a + Math.PI) % (Math.PI * 2) 
 const MAT = vcMat();
 const MERKEZ = { x: 2, z: -5 };
 // devriye bölgeleri: hangi binaların çevresinde gezerler
+// v175: her mahallenin kendi devriyesi var, bölgenin çevresini halka hâlinde dolaşır
 const DEVRIYE = [
-  { id: 'liman', list: ['liman'], sabit: [[-21, 51.3], [-14.5, 50.8], [-8, 51.3]] },
-  { id: 'orman', list: ['oduncu', 'kasap', 'firin'] },
-  { id: 'tarla', list: ['tarla', 'ahir', 'suthane'] },
-  { id: 'maden', list: ['tasocagi', 'demir', 'iksir', 'anit'] },
+  { id: 'liman', list: ['liman'], sabit: [[-21, 57.6], [-14.5, 57.2], [-8, 57.6]] },
+  { id: 'orman', list: ['kereste', 'oduncu'] },
+  { id: 'tarla', list: ['degirmen', 'tarla', 'ahir', 'kumes'] },
+  { id: 'carsi', list: ['pazar', 'suthane', 'firin', 'kasap'] },
+  { id: 'bahce', list: ['arici', 'meyve', 'cay', 'bag'] },
+  { id: 'usta', list: ['anit', 'tugla', 'cam', 'kuyumcu', 'cini', 'demirci', 'tasocagi:1'] },
+  { id: 'maden', list: ['tasocagi:2', 'demir', 'kmaden'] },
+  { id: 'kuzey', list: ['kervansaray', 'banka', 'hamam', 'terzi', 'postane', 'iksir', 'vergid'] },
+  { id: 'ordu', list: ['salon', 'kisla', 'okcu', 'revir', 'topcu', 'surlar', 'talimhane', 'kusatma'] },
 ];
 
 function devriyeKedi() {
@@ -35,11 +42,12 @@ export const Patrol = {
 
   devriyeRota(D) {
     if (D.sabit) return this.eco.done('liman').length ? D.sabit.map(([x, z]) => V(x, 0, z)) : null;
-    const bl = D.list.flatMap((t) => this.eco.done(t)).slice(0, 4); if (!bl.length) return null;
-    const rk = bl.map((b) => b.id).join() + this.yerImza() + this.world.level + (this.eco.w.regions || []).length; if (this._rotaK?.[D.id]?.k === rk) return this._rotaK[D.id].L;
+    const bl = D.list.flatMap((q) => { const [t, i] = q.split(':'); return this.eco.done(t).filter((b) => i == null || b.slot === +i); }); if (!bl.length) return null;
+    const rk = bl.map((b) => b.id).join() + this.yerImza() + this.world.level + (this.eco.w.regions || []).length + '.' + (this._agS || 0); if (this._rotaK?.[D.id]?.k === rk) return this._rotaK[D.id].L;
     const pts = bl.map((b) => { const p = this.slotPos(b), dx = p.x - MERKEZ.x, dz = p.z - MERKEZ.z, d = Math.hypot(dx, dz) || 1; return V(p.x + dx / d * 2.4, 0, p.z + dz / d * 2.4); });
     pts.sort((a, b) => Math.atan2(a.z - MERKEZ.z, a.x - MERKEZ.x) - Math.atan2(b.z - MERKEZ.z, b.x - MERKEZ.x));
     if (pts.length === 1) { const p = pts[0]; return [V(p.x - 2, 0, p.z), V(p.x + 2, 0, p.z + 1)]; }
+    if (this.bolgeHalka) { const H = this.bolgeHalka(bl.map((b) => { const p = this.slotPos(b); return { x: p.x, z: p.z, r: BOY[b.t] || 1.3 }; })); if (H) { const R = H.map(([x, z], i) => { const q = V(x, 0, z); q.gec = i % 11 !== 0; return q; }); R.halka = 1; (this._rotaK ??= {})[D.id] = { k: rk, L: R }; return R; } }
     let L = pts; // yeri değişmiş bina varsa aralarda düz gitmez: bina ve surların çevresinden dolanır
     if (this.eco.w.konum) { L = [pts[0]]; for (let i = 1; i < pts.length; i++) { const Y = this.dolanYol(pts[i - 1], pts[i], -.6, -.6); if (!Y) continue; Y.forEach((q, j) => { q.gec = j < Y.length - 1; L.push(q); }); } if (L.length < 2) L.push(V(L[0].x + 1.5, 0, L[0].z + .5)); }
     (this._rotaK ??= {})[D.id] = { k: rk, L }; return L;
@@ -56,7 +64,7 @@ export const Patrol = {
         g = { id: D.id, i: 0, yon: 1, bekle: 0, ic: false, kedi: [devriyeKedi(), devriyeKedi()] };
         g.kedi.forEach((c, j) => { c.root.position.set(rota[0].x + j * .7, 0, rota[0].z); c.yaw = 0; this.scene.add(c.root); });
       }
-      g.rota = rota; g.i = Math.min(g.i, rota.length - 1); yeni.push(g);
+      if (g.rota !== rota && rota.halka && !g.ic) { let e = 0, d = 1e9; const p = g.kedi[0].root.position; rota.forEach((q, i) => { const u = Math.hypot(q.x - p.x, q.z - p.z); if (u < d) { d = u; e = i; } }); g.i = e; } g.rota = rota; g.i = Math.min(g.i, rota.length - 1); yeni.push(g);
     }
     for (const g of sakli) if (!yeni.includes(g)) g.kedi.forEach((c) => this.sil(c.root));
     this.devriye = yeni;
@@ -69,7 +77,7 @@ export const Patrol = {
     for (const g of this.devriye) {
       const L = g.kedi[0];
       // savaş: kaleye koş; bitince rotaya dön
-      const golBati = g.id === 'liman' ? [V(-18, 0, 45), V(-15, 0, 30)] : []; // göle girmesinler: batıdan dolanırlar
+      const golBati = g.id === 'liman' ? [V(-18, 0, 52), V(-18.5, 0, 45)] : []; // göle girmesinler: batıdan dolanırlar
       if (savas && !g.ic) { g.ic = true; g.yol = [...golBati, ...this.routeTo(golBati[1] || L.root.position, V(1 + rnd(-2, 2), 0, -3 + rnd(-1.5, 1.5)), sg)]; g.yi = 0; }
       if (!savas && g.ic && !g.donus) { g.donus = true; g.yol = [...this.routeTo(L.root.position, golBati[1] || g.rota[g.i], sg), ...[...golBati].reverse(), g.rota[g.i]]; g.yi = 0; }
       let hedef, hiz = 1.5;
@@ -84,7 +92,7 @@ export const Patrol = {
         const dx = hedef.x - p.x, dz = hedef.z - p.z, d = Math.hypot(dx, dz);
         if (d < .35) {
           if (g.yol && g.yi < g.yol.length) g.yi++;
-          else { g.bekle = hedef.gec ? 0 : rnd(1.5, 3.5); if (g.i + g.yon >= g.rota.length || g.i + g.yon < 0) g.yon *= -1; g.i += g.yon; }
+          else { g.bekle = hedef.gec ? 0 : rnd(1.5, 3.5); if (g.rota.halka) g.i = (g.i + 1) % g.rota.length; else { if (g.i + g.yon >= g.rota.length || g.i + g.yon < 0) g.yon *= -1; g.i += g.yon; } }
         } else { sp = Math.min(hiz, d / dt); p.x += dx / d * sp * dt; p.z += dz / d * sp * dt; L.yaw = angDamp(L.yaw, Math.atan2(dx, dz), 8, dt); }
       }
       L.root.rotation.y = L.yaw; this.animCat(L, dt, sp / 2);

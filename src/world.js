@@ -143,8 +143,7 @@ export class World {
     this.yard.rotation.x = -Math.PI / 2; this.yard.position.y = .008; this.yard.receiveShadow = true; scene.add(this.yard);
     const dirt = tex(L, 'img/toprak.jpg', 1);
     this.pathMat = new THREE.MeshLambertMaterial({ map: dirt, alphaMap: edgeAlpha(), transparent: true, depthWrite: false, color: PARLAK ? 0xf4ecec : 0xf2dcc0, polygonOffset: true, polygonOffsetFactor: -1 });
-    scene.add(ribbon(KITTEN_PATH, 1.5, this.pathMat, .014).mesh);
-    for (const y in DIS_YOL) scene.add(ribbon(DIS_YOL[y], 2.6, this.pathMat, .013).mesh);
+    this.anaYol = [ribbon(KITTEN_PATH, 1.5, this.pathMat, .014).mesh]; scene.add(this.anaYol[0]);
     this.pathMeshes = {}; this.curves = {}; this.active = new Set();
     this.colliders = [];
     this.buildProps();
@@ -157,9 +156,9 @@ export class World {
   // Bir fare yolunu görünür yap (veya seviye değişince yeniden çiz)
   setPath(side, show = true) {
     if (this.pathMeshes[side]) { this.scene.remove(this.pathMeshes[side]); this.pathMeshes[side].geometry.dispose(); }
-    const r = ribbon(pathPoints(side, this.level), 2.6, this.pathMat);
-    this.curves[side] = r.curve; this.pathMeshes[side] = r.mesh;
-    if (show) { this.active.add(side); this.scene.add(r.mesh); }
+    const ic = pathPoints(side, this.level), r = ribbon([...[...DIS_YOL[side]].reverse().slice(0, -1), ...ic], 2.6, this.pathMat);
+    this.curves[side] = ribbon(ic, 2.6, this.pathMat).curve; this.pathMeshes[side] = r.mesh; // görüntü kenardan başlar, düşmanın yürüdüğü bölüm aynı
+    r.mesh.visible = !this.agVar; if (show) { this.active.add(side); this.scene.add(r.mesh); }
   }
   pathPts(side) {
     if (!this.curves[side]) this.setPath(side, false);
@@ -217,7 +216,7 @@ export class World {
     if (PARLAK) { const yol = [...keep, ...this.roadPts.map(([x, z]) => [{ x, z }, 1.3]), ...PATIKA.map(([x, z]) => [{ x, z }, 1.3])], L = this.lakeC || { x: 1, z: 50.5, rx: 12.5, rz: 7.6 };
       s.add(this.cimler = cimTutam((x, z) => !Object.values(MEYDAN).some(([a, b, w = 1.5, d = 1.5]) => Math.abs(x - a) < w + .5 && Math.abs(z - b) < d + .5) && !(x > -14.6 && x < 18.2 && z > -18.2 && z < 7.6 && !(Math.sin(x * 3.1) * Math.sin(z * 2.7) > .8 && x > -13 && x < 16.5 && z > -16.5 && z < 2 && Math.abs(z + 5.2) > 1.5 && Math.abs(x - 1.8) > 3.2)) && z < 54 && !(((x - L.x) / (L.rx + 2)) ** 2 + ((z - L.z) / (L.rz + 2)) ** 2 < 1) && !yol.some(([p, c]) => Math.hypot(p.x - x, p.z - z) < c * .82))); }
     // v175: genişleyen kenarlar: orman öbekleri. Uzakta oldukları için bölge bölge tek parça çizilir
-    { const H = {}, dy = Object.values(DIS_YOL).flat(), N = Object.values(REGIONS).map((r) => r.box); let n = 0, t = 0; const ob = []; for (let i = 0; i < 46; i++) ob.push([-73 + R() * 146, -98 + R() * 151]);
+    { const H = {}, dy = [...Object.values(DIS_YOL).flat(), ...PAZAR_YOL], N = Object.values(REGIONS).map((r) => r.box); let n = 0, t = 0; const ob = []; for (let i = 0; i < 46; i++) ob.push([-73 + R() * 146, -98 + R() * 151]);
       while (n < 330 && t++ < 9000) { const [ox, oz] = ob[Math.floor(R() * 46)], x = ox + (R() + R() - 1) * 11, z = oz + (R() + R() - 1) * 11; if ((x > -46 && x < 46 && z > -54) || Math.abs(x) > 77 || z > 54 || z < -100) continue;
         if (N.some((b) => x > b[0] - 1 && x < b[2] + 1 && z > b[1] - 1 && z < b[3] + 1) || dy.some((q) => Math.hypot(q[0] - x, q[1] - z) < 5.4) || placed.some(([a, b, c]) => Math.abs(a - x) < 3 && Math.hypot(a - x, b - z) < c + 1)) continue;
         const k = R(), geo = k < .66 ? treeGeo : k < .88 ? bushGeo : rockGeo, r = (k < .66 ? .9 : .5), sc = .9 + R() * .7, g = geo(Math.floor(R() * 99)); g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), R() * 6), new THREE.Vector3(sc, sc, sc)));
@@ -228,7 +227,7 @@ export class World {
     if (this._calilar?.length) { const H = {}; for (const m of this._calilar) { m.updateMatrix(); const g = m.geometry.clone(); g.applyMatrix4(m.matrix); s.remove(m); m.geometry.dispose(); (H[Math.floor(m.position.x / 16) + ',' + Math.floor(m.position.z / 16)] ??= []).push(g); } const birlestir = (L) => { const A = L.map((g) => (g.index ? g.toNonIndexed() : g)); const n = A.reduce((t, g) => t + g.attributes.position.count, 0), out = new THREE.BufferGeometry();
       for (const ad of ['position', 'normal', 'color']) { if (!A.every((g) => g.attributes[ad])) continue; const arr = new Float32Array(n * 3); let o = 0; for (const g of A) { arr.set(g.attributes[ad].array, o); o += g.attributes[ad].count * 3; } out.setAttribute(ad, new THREE.BufferAttribute(arr, 3)); }
       return out; };
-      for (const gs of Object.values(H)) { const tek = new THREE.Mesh(birlestir(gs), mat); tek.receiveShadow = true; s.add(tek); } this._calilar = null; }
+      for (const gs of Object.values(H)) { const bg = birlestir(gs), tek = new THREE.Mesh(bg, mat); tek.receiveShadow = true; s.add(tek); let o = 0; for (const g of gs) { const n = (g.index ? g.index.count : g.attributes.position.count); g.computeBoundingSphere(); const c = g.boundingSphere.center; (this._calP ??= []).push({ g: bg, o, n, x: c.x, z: c.z }); o += n; } } this._calilar = null; }
   }
 
   // bir binanın çevresindeki ağaç ve kayaları kaldırır (bina görünsün, yol tıkanmasın)
@@ -238,6 +237,11 @@ export class World {
       m.visible = false; m.userData.gizli = 1; const i = this.colliders.findIndex((c) => c.x === m.position.x && c.z === m.position.z); if (i >= 0) m.userData.carp = this.colliders.splice(i, 1)[0];
     }
   }
+
+  // yola denk gelen çim tutamlarını kısar
+  cimYol(N) { if (!this.cimler) return; const S = new Set(); for (const [x, z] of N) for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) S.add(Math.round((x + a * .5) * 2) + ',' + Math.round((z + b * .5) * 2)); for (const m of this.cimler.children) { const p = m.instanceMatrix.array; let d = 0; for (let i = 0; i < m.count; i++) { const o = i * 16; if (!S.has(Math.round(p[o + 12] * 2) + ',' + Math.round(p[o + 14] * 2))) continue; p[o] = p[o + 5] = p[o + 10] = 0; p[o + 1] = p[o + 2] = p[o + 4] = p[o + 6] = p[o + 8] = p[o + 9] = 0; d = 1; } if (d) m.instanceMatrix.needsUpdate = true; } }
+  // birleşik çizilen çalılardan yola denk geleni gizler
+  calGizle(x, z, r) { for (const c of this._calP || []) { if (c.yok || Math.hypot(c.x - x, c.z - z) > r + .5) continue; c.yok = 1; const a = c.g.attributes.position; for (let i = c.o; i < c.o + c.n; i++) a.setXYZ(i, c.x, -3, c.z); a.needsUpdate = true; const k = this.colliders.findIndex((q) => Math.hypot(q.x - c.x, q.z - c.z) < .35 && q.r < 1.2); if (k >= 0) this.colliders.splice(k, 1); } }
 
   // harita sınırı: tahta çit yerine keşfedilmemiş topraklar (yumuşak sis)
   buildSinir() {
@@ -256,9 +260,9 @@ export class World {
   buildRoad() {
     const pts = PAZAR_YOL;
     this.roadPts = pts;
-    this.scene.add(ribbon(pts, 1.6, this.pathMat, .013).mesh);
+    this.anaYol.push(ribbon(pts, 1.6, this.pathMat, .013).mesh);
     // kapıdan üretim alanına giden patika
-    this.scene.add(ribbon(PATIKA, 1.3, this.pathMat, .012).mesh);
+    this.anaYol.push(ribbon(PATIKA, 1.3, this.pathMat, .012).mesh); for (const m of this.anaYol.slice(1)) this.scene.add(m); // yol ağı kurulunca gizlenir, hepsini tek dokuyla o çizer
   }
 
   // v102: dalgalı su dokusu (ince dalga çizgileri ve parıltılar), UV kaydırılarak akar
@@ -408,7 +412,7 @@ export class World {
     const kp = [];
     for (let x = X0; x < X1; x += 1.6) kp.push(P(BX(1.75, .02, .2), 0xffffff, [x + .8, .05, kiyi(x + .8, .35)]));
     const kopuk = new THREE.Mesh(merge(kp), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .55, depthWrite: false })); s.add(kopuk); this.kopuk = kopuk;
-    const acik = new THREE.Mesh(new THREE.PlaneGeometry(260, 80), new THREE.MeshBasicMaterial({ color: 0x1d6fa3, transparent: true, opacity: .45, depthWrite: false }));
+    const acik = new THREE.Mesh(new THREE.PlaneGeometry(260, 80), new THREE.MeshBasicMaterial({ color: 0x1d6fa3, transparent: true, opacity: .16, depthWrite: false }));
     acik.rotation.x = -Math.PI / 2; acik.position.set(0, .04, 111); s.add(acik);
     // Liman seferi adaları
     this.adalar = { balik: [-28, 73], baharat: [-2, 79], hazine: [24, 85] };

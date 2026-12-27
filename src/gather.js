@@ -12,7 +12,7 @@ const damp = (a, b, l, dt) => a + (b - a) * (1 - Math.exp(-l * dt));
 const angDamp = (a, b, l, dt) => { const d = ((b - a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; return a + d * (1 - Math.exp(-l * dt)); };
 const $ = (id) => document.getElementById(id);
 const MAT = vcMat();
-const POND = { x: 4, z: 14 };
+const POND = { x: 4, z: 21 };
 const TREE_STOCK = 3, ROCK_STOCK = 3, REGROW = 150;
 
 const YURUR = new Set(['oduncu', 'tasocagi', 'tarla', 'demir', 'kmaden']); // işinin başına yürüyen işçiler

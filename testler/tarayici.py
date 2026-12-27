@@ -61,6 +61,8 @@ with sync_playwright() as p:
     except Exception as x: bozuk.append(k+': '+str(x)[:90]); continue
     pg.wait_for_timeout(150); t=pg.inner_text('#sheet') if pg.query_selector('#sheet') else ''
     if len(errs)>n or 'undefined' in t or 'NaN' in t: bozuk.append(k)
+  # v175: yol ağı bütün binaları birbirine bağlar, her yol iki ucunda binaya değer
+  print(('OK   ' if (yk:=e("(()=>{const g=__pk;g._cvK=null;g.cevreKur();const B=g.eco.w.bld.filter(b=>b.lv>0&&!['kedievi','yardimci','kule','depo','gozlem'].includes(b.t)&&g.slotPos(b));const A=B[0];return B.filter(b=>b!==A&&!g.yolBina(A,b)).map(b=>b.t+b.slot).join(' ')})()"))=='' else 'HATA ')+'toprak yollar bütün binalara ulaşıyor '+str(yk))
   ids=e("__pk.eco.w.bld.map(b=>[b.id,b.t])"); gor=set()
   for i,t in ids:
     if t in gor: continue

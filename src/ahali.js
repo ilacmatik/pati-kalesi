@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { merge, P, B, C, K, T, Cap, vcMat, COL } from './models.js?v=174';
 import { BOY, yolUzak, KALE_ALAN, kimlik, grup } from './yerlesim.js?v=174';
-import { ESER_YERI } from './data.js?v=174';
+import { MERA, ESER_YERI } from './data.js?v=174';
 import { kalfaKilik } from './kalfa.js?v=174';
 const MAT = vcMat(), S = (r, a = 9, b = 7) => new THREE.SphereGeometry(r, a, b), PI = Math.PI, rnd = (a, b) => a + Math.random() * (b - a), GEO = new Map();
 const geo = (ad, f) => { if (!GEO.has(ad)) GEO.set(ad, merge(f())); return GEO.get(ad); };
@@ -80,7 +80,7 @@ export const Ahali = {
     // hayvanlar: binanın çevresinde en boş çayıra yayılır
     const cayir = (o, uz) => { let en = null, s = -1; for (let i = 0; i < 16; i++) { const a = i / 16 * PI * 2, x = o.x + Math.sin(a) * uz, z = o.z + Math.cos(a) * uz; if (!uygun(x, z, o, .9)) continue; let d = 5; for (const q of tum) if (q !== o) d = Math.min(d, Math.hypot(q.x - x, q.z - z) - q.r); d += Math.cos(a - .6) * .5; if (d > s) { s = d; en = { x, z }; } } return en || { x: o.x + Math.sin(.6) * uz, z: o.z + Math.cos(.6) * uz }; };
     const suru = (o, turler, uz, r, boy) => { const M = cayir(o, uz); turler.forEach((t, i) => { const m = this.ahaliMesh(hayvanGeo(t === 'kuzu' ? 'koyun' : t), boy * (t === 'kuzu' ? .62 : 1)), a = i * 2.4; m.position.set(M.x + Math.cos(a) * r * .6, 0, M.z + Math.sin(a) * r * .6); m.rotation.y = rnd(-3, 3); L.push({ m, M, r, o: m.scale.x, t: rnd(0, 3), f: rnd(0, 6), tur: t.replace(/\d$/, ''), b: o, tum, dur: 'bekle' }); }); return M; };
-    const az = this.hafif; for (const o of D) if (o.b.t === 'kumes') { suru(o, ['tavuk0', 'tavuk1', 'tavuk2', 'tavuk0'].slice(0, az ? 2 : 4), o.r + .9, 1.25, 1.15); suru({ ...o, x: o.x - .6 }, ['tavsan0', 'tavsan1', 'tavsan2', 'tavsan0'].slice(0, az ? 2 : 4), o.r + 1.7, 1.3, 1.1); } else if (o.b.t === 'ahir') suru(o, ['koyun', 'keci', 'kuzu'].slice(0, az ? 2 : 3), o.r + 1.5, 1.3, 1);
+    const az = this.hafif; for (const o of D) if (o.b.t === 'kumes') { suru(o, ['tavuk0', 'tavuk1', 'tavuk2', 'tavuk0'].slice(0, az ? 2 : 4), o.r + .9, 1.25, 1.15); suru({ ...o, x: o.x - .6 }, ['tavsan0', 'tavsan1', 'tavsan2', 'tavsan0'].slice(0, az ? 2 : 4), o.r + 1.7, 1.3, 1.1); } else if (o.b.t === 'ahir') { const n0 = L.length; suru(o, ['koyun', 'keci', 'kuzu'].slice(0, az ? 2 : 3), o.r + 1.5, 1.3, 1); if (this.meraYakin(o)) for (const k of L.slice(n0)) { k.M = { x: MERA.x, z: MERA.z }; k.r = 3.2; const a = rnd(0, 6.28); k.m.position.set(MERA.x + Math.cos(a) * 2.8, 0, MERA.z + Math.sin(a) * 2.4); } }
   },
   hayvanAdim(k, dt, t) {
     const m = k.m, p = m.position, v = HIZ[k.tur]; k.t -= dt;

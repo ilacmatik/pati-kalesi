@@ -24,6 +24,8 @@ import { Avm } from './avm.js?v=174';
 import { Savas2 } from './savas2.js?v=174';
 import { Ahali } from './ahali.js?v=174';
 import { Meydan } from './meydan.js?v=174';
+import { Mera } from './mera.js?v=174';
+import { YolAg } from './yolag.js?v=174';
 import { Cevre } from './cevre.js?v=174';
 import { KaleYangin } from './kaleYangin.js?v=174';
 import { KaleInsaat } from './kaleInsaat.js?v=174';
@@ -403,7 +405,7 @@ export class Game {
     { const q = this.cikisYeri(m, p0); rig.root.position.set(q.x, 0, q.z); }
     this.mice.push(m); this.kusatmaGiydir?.(m);
     if (st.fly || st.dig) this.makeRaider(m);
-    this.tavirVer(m); this.kusatDogdu(m);
+    this.tavirVer(m); this.kusatDogdu(m); this.dusmanGel(m);
     if (st.fly && !this._ucanKomut && this.soldiers?.length && !this.bossM) { this._ucanKomut = true; this.ui.komut?.(true, 'Uçanlar'); }
     if (m.boss) { $('boss').classList.remove('hidden'); $('boss').firstElementChild.textContent = st.ad; this.bossM = m; if (this.soldiers?.length) this.ui.komut?.(true, st.ad); }
     this.ui.newEnemy?.(kind);
@@ -419,6 +421,7 @@ export class Game {
     const drums = this.mice.filter((d) => !d.dead && d.st.aura);
     for (const m of this.mice) {
       if (m.dead) continue;
+      if (m.gel) { this.dusmanGelis(m, dt); continue; }
       if (m.stunT > 0) { m.stunT -= dt; m.flash = 0; m.mat.emissiveIntensity = m.buz ? .55 : 0; continue; }
       m.drum = 1; for (const d of drums) if (d !== m && Math.hypot(d.pos.x - m.pos.x, d.pos.z - m.pos.z) < 3.8) { m.drum = 1 + d.st.aura; break; }
       const st = m.st, g = this.gate(m.side), pts = this.paths[m.side];
@@ -999,4 +1002,4 @@ export class Game {
 
 function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 
-Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Kafile, Sahne, Savas2, Kral, Tasi, KaleInsaat, KaleYangin, Cevre, Meydan, Ahali, BalonAnlat, YetGor, Efekt, Komutan, Zeka, GucOyun, OyunEvi, AkvEv, EserCiz, TurOyun);
+Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Kafile, Sahne, Savas2, Kral, Tasi, KaleInsaat, KaleYangin, Cevre, YolAg, Mera, Meydan, Ahali, BalonAnlat, YetGor, Efekt, Komutan, Zeka, GucOyun, OyunEvi, AkvEv, EserCiz, TurOyun);

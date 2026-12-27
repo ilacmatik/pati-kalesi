@@ -52,5 +52,19 @@ export const MERKEZ_BINA = {
     p.push(P(S(.36, 14, 10), COL.gold, [0, 2.25, 1.05], [0, 0, 0], [1, 1.15, .3]), P(S(.26, 14, 10), 0x2f5fc4, [0, 2.25, 1.1], [0, 0, 0], [1, 1.15, .3])); for (const s of [-1, 1]) p.push(P(B(.06, 1.0, .04), 0xe2e7ee, [0, 2.27, 1.03], [0, 0, s * .8]));
     p.push(P(B(1.1, .04, .8), 0xb81e2a, [0, .42, 1.0])); return p;
   },
+  // Gözlemevi: denizdeki kayalıkta fener kulesi biçiminde; uzun iskeleyle kıyıya bağlı, dev dürbünü açık denize bakar
+  gozlem(lv) {
+    const p = [P(S(2.7, 14, 9), 0x8e8a80, [0, -.55, 0], [0, 0, 0], [1.1, .36, 1]), P(C(2.05, 2.35, .3, 18), 0xe3cf98, [0, .42, 0]), P(C(1.6, 1.75, .2, 18), TAS, [0, .62, 0])];
+    for (let i = 0; i < 11; i++) { const a = i * .57 + .3; if (Math.cos(a) < -.86) continue; p.push(P(S(.5 + (i % 3) * .16, 6, 5), [0x9a958a, 0x7f7a70, 0xaaa598][i % 3], [Math.sin(a) * 2.5, .1, Math.cos(a) * 2.3], [i, i * 2, 0], [1.2, .8, 1])); }
+    p.push(P(C(.92, 1.22, 2.7, 16), 0xf7f1e4, [0, 2.05, 0]), P(C(1.06, 1.14, .5, 16), 0x2f5fc4, [0, 1.75, 0]), P(C(.97, 1.03, .4, 16), 0x2f5fc4, [0, 2.85, 0]), P(C(1.42, 1.2, .16, 18), COL.gold, [0, 3.45, 0]), P(S(1.12, 18, 10), 0x2b3a86, [0, 3.52, 0], [0, 0, 0], [1, .95, 1]), P(T(1.12, .06, 6, 24), COL.gold, [0, 3.55, 0], [PI / 2, 0, 0]));
+    for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2; p.push(P(C(.03, .03, .4, 5), 0xffffff, [Math.sin(a) * 1.34, 3.72, Math.cos(a) * 1.34])); } p.push(P(T(1.34, .035, 5, 26), 0xffffff, [0, 3.92, 0], [PI / 2, 0, 0]));
+    for (let i = 0; i < 7; i++) { const a = i * 1.9, y = 3.8 + (i % 3) * .26, r = 1.12 * Math.cos((y - 3.52) / 1.1) + .02; p.push(P(S(.07, 6, 4), 0xffe27a, [Math.sin(a) * r, y, Math.cos(a) * r])); }
+    // açık denize bakan dürbün
+    p.push(P(C(.2, .3, 1.9, 12), COL.gold, [.25, 4.35, .95], [1.15, 0, -.2]), P(C(.36, .33, .3, 14), 0x6b4122, [.42, 4.72, 1.8], [1.15, 0, -.2]), P(C(.3, .3, .05, 14), 0x8fe3ff, [.45, 4.79, 1.95], [1.15, 0, -.2]));
+    kapi(p, .72, 1.12, .56, .7); pencere(p, 0, 2.35, 1.03, .3, .4); if (lv >= 3) p.push(P(S(.13, 8, 6), COL.gold, [0, 4.66, -.1]));
+    // iskele: kıyıya kadar
+    p.push(P(B(1.15, .1, 5.6), 0xb57a42, [0, .44, -4.6])); for (let i = 0; i < 14; i++) p.push(P(B(1.25, .05, .28), i % 2 ? 0xc79056 : 0xa86c38, [0, .51, -2.1 - i * .4])); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) p.push(P(C(.08, .1, 1.3, 7), AH2, [s * .6, .35, -2.3 - i * 1.6]), P(S(.1, 6, 4), COL.gold, [s * .6, 1.03, -2.3 - i * 1.6]));
+    for (const s of [-1, 1]) p.push(P(B(.05, .05, 4.9), AH, [s * .6, .85, -4.7])); return p;
+  },
 };
 export const MERKEZ_OLCEK = { anit: 1.38 }; // anıtın biçimi zaten kendine özgü, yalnız büyür

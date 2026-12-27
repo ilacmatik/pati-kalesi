@@ -635,7 +635,7 @@ export function buildingMesh(t, lv, castle = 1) {
   const m = MERKEZ_BINA[t] ? M(MERKEZ_BINA[t](Math.max(1, Math.min(lv, 3)))) : BUILD[t](Math.max(1, TAMLV.has(t) ? lv : Math.min(lv, 3))), r = lv < 8 ? 0 : lv < 15 ? 1 : lv < 28 ? 2 : 3; if (MERKEZ_OLCEK[t]) { const g = new THREE.Group(); m.scale.setScalar(MERKEZ_OLCEK[t]); g.add(m); if (r) g.add(rutbe(t, r)); return g; } if (r && !ALAN.has(t)) m.add(rutbe(t, r)); return m;
 }
 // v143: bina yükseldikçe önüne rütbe süsü: 8+ mavi bayrak ve çiçek, 15+ mor bayrak ve fener, 28+ altın
-const ALAN = new Set(['tarla', 'balikci', 'liman', 'kule', 'bag', 'cay', 'meyve']);
+const ALAN = new Set(['tarla', 'balikci', 'liman', 'gozlem', 'kule', 'bag', 'cay', 'meyve']);
 function rutbe(t, r) {
   const s = BUILD_SIZE[t] || 1.2, c = [0, 0x2f7fe0, 0x8a3fc8, 0xf2b52e][r], p = [];
   for (const sx of [-1, 1]) {

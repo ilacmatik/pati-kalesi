@@ -17,6 +17,7 @@ import { ERAS } from './data.js?v=174';
 import { BOLGE } from './fetih.js?v=174';
 import { Economy, newWorld, fmtTime } from './economy.js?v=174';
 import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, depoKutu, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=174';
+import { meraIc } from './mera.js?v=174';
 import { PAL, LEVELS, GATE_HALF } from './world.js?v=174';
 import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=174';
 import { SavasAlani } from './savasAlani.js?v=174';
@@ -115,10 +116,6 @@ export const Kingdom = {
     if (ei >= 3) for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; parts.push(P(M.B(.7, .06, .5), i % 2 ? 0xb9b2a6 : 0xa39c90, [KEEP.x + Math.cos(a) * 2.6, .03, KEEP.z + Math.sin(a) * 2.6], [0, -a, 0])); }
     if (ei >= 4) for (const [dx, dz] of [[2.2, 2.2], [-2.2, 2.2], [2.2, -2.2], [-2.2, -2.2]]) parts.push(P(M.C(.12, .18, 1.1, 8), 0x5f6570, [KEEP.x + dx, .55, KEEP.z + dz]), P(M.C(.22, .14, .2, 8), 0x3a3a3a, [KEEP.x + dx, 1.2, KEEP.z + dz]), P(M.K(.16, .4, 7), 0xff9a2c, [KEEP.x + dx, 1.45, KEEP.z + dz]));
     if (ei >= 5) for (const dx of [-3.4, 3.4]) parts.push(P(M.B(.7, .6, .7), 0xe8dcc6, [KEEP.x + dx, .3, KEEP.z + 3]), P(M.Cap(.22, .35), 0xf2c14e, [KEEP.x + dx, 1.05, KEEP.z + 3]), P(M.S(.2, 10, 8), 0xf2c14e, [KEEP.x + dx, 1.5, KEEP.z + 3]), P(M.K(.12, .2, 5), 0xf2c14e, [KEEP.x + dx, 1.75, KEEP.z + 3]));
-    if (this.world.level >= 3) { // kale meydanından dört kapıya taş yol
-      const yol = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(x1 - x0, z1 - z0); for (let k = 0; k < L; k += .9) { const t = k / L; parts.push(P(M.B(1.3, .025, .75), (k / .9) % 2 < 1 ? 0xcdb68a : 0xc2a97a, [x0 + (x1 - x0) * t, .016, z0 + (z1 - z0) * t], [0, a, 0])); } };
-      yol(KEEP.x, KEEP.z - 3.4, 2, F.z0 + .4); yol(KEEP.x + 3.4, KEEP.z, F.x1 - .4, KEEP.z + .4); yol(KEEP.x - 3.4, KEEP.z, F.x0 + .4, KEEP.z + .4); yol(KEEP.x - .2, KEEP.z + 3.4, .5, F.z1 - .4);
-    }
     if (!parts.length) { this.decor = null; return; }
     this.decor = new THREE.Mesh(M.merge(parts), this.mat.vc); this.decor.castShadow = true; this.scene.add(this.decor);
   },
@@ -188,7 +185,7 @@ export const Kingdom = {
     if (r.group) this.sil(r.group);
     const g = r.group = new THREE.Group(); g.position.set(x, 0, z); this.scene.add(g);
     const spr = b.lv >= 1 && SPRITES[t];
-    if (!spr) g.add(groundPatch(t, BUILD_SIZE[t] || 1.2));
+    if (!spr && t !== 'gozlem') g.add(groundPatch(t, BUILD_SIZE[t] || 1.2));
     if (t === 'balikci') g.rotation.y = Math.atan2(4 - x, 14 - z);
     if (t === 'kule') {
       if (b.lv >= 1 && !r.tower) { r.tower = this.buildTower([x, z], instant); }
@@ -219,7 +216,7 @@ export const Kingdom = {
       let fs = 54; x.font = `900 ${fs}px Poppins, Arial, sans-serif`; while (x.measureText(ad).width > 410 && fs > 28) { fs -= 2; x.font = `900 ${fs}px Poppins, Arial, sans-serif`; }
       x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 8; x.strokeStyle = '#3a1e08'; x.strokeText(ad, 256, 60); x.fillStyle = '#fff3cf'; x.fillText(ad, 256, 60);
       const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; T[t] = tx; }
-    m.parent.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m, true), s = BUILD_SIZE[t] || 1.2, w = Math.min(2.4, 1.5 * s), h = w * 112 / 512;
+    m.parent.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m, true); if (t === 'gozlem') { const q = m.parent.position; bb.min.set(q.x - 1.4, 0, q.z - 1.4); bb.max.set(q.x + 1.4, 4.7, q.z + 1.4); } const s = BUILD_SIZE[t] || 1.2, w = Math.min(2.4, 1.5 * s), h = w * 112 / 512;
     const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: T[t], transparent: true, toneMapped: false }));
     // v104: tabela çatının kameradan görünen yüzüne yaslanır, tam kameraya bakar (kamera yönü sabit)
     const cd = this.camDir.clone().normalize(), yatay = V(cd.x, 0, cd.z).normalize(), gx = m.parent.position.x, gz = m.parent.position.z;
@@ -358,7 +355,13 @@ export const Kingdom = {
       for (const w of r.workers) this.workerAI(w, b, r, dt, !full);
       // ahırda inekler
       if (b.t === 'ahir') {
-        const cows = b.lv >= 1 ? Math.min(6, b.lv + 1) : 0;
+        const cows = b.lv >= 3 ? 2 : b.lv >= 1 ? 1 : 0; // v175: ahır başına en çok 2 inek
+        if (this.meraYakin(r.pos)) { // otlak yakınsa inekler orada otlar, ara sıra ahıra girip çıkar
+          while (r.cows.length > cows) this.sil(r.cows.pop());
+          while (r.cows.length < cows) { const c = buildCow(), [x, z] = meraIc(.7); c.position.set(x, 0, z); c.rotation.y = rnd(-3, 3); c.userData.ph = rnd(0, 6); this.scene.add(c); r.cows.push(c); }
+          if (r.id === this._inekI || !this._inekI || !this.bm.has(this._inekI)) { this._inekI = r.id; this._inek = [...this.bm.values()].flatMap((q) => (q.t === 'ahir' ? q.cows : [])); }
+          for (const c of r.cows) this.inekAdim(c, r, dt);
+        } else {
         // v136: mera, ahırın çevresinde diğer binalardan (tarlalardan) en uzak boş çayıra kurulur
         if (!r.mera || r.meraN !== this.bm.size) { r.meraN = this.bm.size; let en = null, enS = -1;
           for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, x = r.pos.x + Math.cos(a) * 3.4, z = r.pos.z + Math.sin(a) * 3.4; let sk = 9;
@@ -380,6 +383,7 @@ export const Kingdom = {
           if (u.body) u.body.position.y = yur ? Math.abs(Math.sin(this.time * 6 + u.ph)) * .03 : 0;
           for (const o of this.bm.values()) { if (o === r || !o.pos) continue; const ox = c.position.x - o.pos.x, oz = c.position.z - o.pos.z, od = Math.hypot(ox, oz), rr = 1.7 * (BUILD_SIZE[o.t] || 1); if (od < rr && od > 1e-3) { c.position.x += ox / od * (rr - od); c.position.z += oz / od * (rr - od); if (u.durum === 'yuru') { u.hx = M0.x; u.hz = M0.z; } } }
           for (const o of r.cows) { if (o === c) continue; const ox = c.position.x - o.position.x, oz = c.position.z - o.position.z, od = Math.hypot(ox, oz); if (od < 1.05 && od > 1e-3) { c.position.x += ox / od * (1.05 - od) * .5; c.position.z += oz / od * (1.05 - od) * .5; } } }
+        }
       }
       // tarla ürünleri
       if (b.t === 'tarla' && b.lv >= 1) {
@@ -404,7 +408,7 @@ export const Kingdom = {
     }
     // kale binası tepe bayrağı
     if (this.keep) this.keep.rotation.y = Math.PI / 4 + Math.sin(this.time * .6) * .01;
-    this.kaleInsaat(dt); this.akvEvTick(dt); this.kaleYanginTick(dt); this.cevreTick(); this.meydanTick(); this.ahaliTick(dt);
+    this.kaleInsaat(dt); this.akvEvTick(dt); this.kaleYanginTick(dt); this.cevreTick(); this.meydanTick(); this.yolcuTick(dt); this.ahaliTick(dt);
     if ((eco.w.castleUp && !eco.w.castleUp.bitti || eco.w.kaleH?.on) && Math.random() < dt * 1.5) this.dust(V(KEEP.x + rnd(-1.5, 1.5), rnd(.3, 2.5), KEEP.z + rnd(-1.5, 1.5)), 2, .5);
     this.updateHelpers(dt);
     this.updateBadges(true);
