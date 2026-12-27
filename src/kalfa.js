@@ -1,8 +1,8 @@
 // v170: Kalfa Kedi. Pahalı, kalıcı yardımcı: her biri tek bir üretim binasına bakar. Oyuncunun yazdığı listeyi (15 kek, 5 simit…) malzeme oldukça
 // kendiliğinden üretir ve depoya taşır; oyun kapalıyken de çalışır. Economy ve Panels'e karışır.
-import { B, RES } from './data.js?v=172';
-import { LV } from './levels.js?v=172';
-import { vidAcik, vidYol } from './vidKart.js?v=172';
+import { B, RES } from './data.js?v=173';
+import { LV } from './levels.js?v=173';
+import { vidAcik, vidYol } from './vidKart.js?v=173';
 export const KALFA_KALE = 8, SATIR = 6, ENCOK = 999;
 // v171: kalfa çalıştığı binaya göre giyinir (sayfadaki resim ve haritadaki kişi aynı): [resim, ahali türü, unvan]
 const KILIK = { firinci: ['img/kalfa.webp', 'kalfa', 'Aşçı kalfa'], zanaat: ['img/kisi/zanaat.webp', 'cirak', 'Usta kalfa'], cinici: ['img/kisi/cinici.webp', 'cinici', 'Çinici kalfa'] };

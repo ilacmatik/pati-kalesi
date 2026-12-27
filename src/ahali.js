@@ -1,10 +1,10 @@
 // v171: binaların yanındaki kişiler (nöbetçi asker, öğretmen, doktor, esnaf) ve kümesle ahırın hayvanları. Yalnız görüntü.
 // Her kişi ve hayvan tek parça çizilir, aynı türdekiler geometriyi paylaşır; savaşta kişiler yerinde kalır, hesap yalnız kameraya yakın olanlar için yapılır.
 import * as THREE from 'three';
-import { merge, P, B, C, K, T, Cap, vcMat, COL } from './models.js?v=172';
-import { BOY, yolUzak, KALE_ALAN, kimlik, grup } from './yerlesim.js?v=172';
-import { ESER_YERI } from './data.js?v=172';
-import { kalfaKilik } from './kalfa.js?v=172';
+import { merge, P, B, C, K, T, Cap, vcMat, COL } from './models.js?v=173';
+import { BOY, yolUzak, KALE_ALAN, kimlik, grup } from './yerlesim.js?v=173';
+import { ESER_YERI } from './data.js?v=173';
+import { kalfaKilik } from './kalfa.js?v=173';
 const MAT = vcMat(), S = (r, a = 9, b = 7) => new THREE.SphereGeometry(r, a, b), PI = Math.PI, rnd = (a, b) => a + Math.random() * (b - a), GEO = new Map();
 const geo = (ad, f) => { if (!GEO.has(ad)) GEO.set(ad, merge(f())); return GEO.get(ad); };
 

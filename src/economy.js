@@ -1,34 +1,35 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, STAR_PER, TIERS, MAX_LV } from './data.js?v=172';
-import { KaleHasarEko } from './kaleHasar.js?v=172';
-import { yerXZ, bosYerler, tasiKontrol, yerDuzelt } from './yerlesim.js?v=172';
-import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=172';
-import { Extras } from './extras.js?v=172';
-import { Yenilik } from './yenilik.js?v=172';
-import { Ekonomi2 } from './ekonomi2.js?v=172';
-import { Carsi, katOfRes } from './carsi.js?v=172';
-import { Sezon } from './sezon.js?v=172';
-import { Binalar2 } from './binalar2.js?v=172';
-import { SefEko } from './sef.js?v=172';
-import { KalfaEko } from './kalfa.js?v=172';
-import { OcakEko, kampKat } from './ocak.js?v=172';
-import { GucEco, calinacak, degerli } from './savasGucu.js?v=172';
-import { Birlik } from './birlik.js?v=172';
-import { DiyarEko } from './diyar.js?v=172';
-import { NisanEko, CIFTE, UCLU } from './nisan.js?v=172';
-import { TurEko } from './saldiriTur.js?v=172';
-import { HaftaEko } from './haftaGun.js?v=172';
-import { EserEko } from './eserler.js?v=172';
-import { EfsaneEko } from './efsane.js?v=172';
-import { Islev } from './islev.js?v=172';
-import { Arastirma, ON_LV } from './arastirma.js?v=172';
-import { Denge, kaleIhtiyac } from './denge.js?v=172';
-import { EkipEko } from './ekip.js?v=172';
-import { KesifEko } from './kesif.js?v=172';
-import { YolEko } from './yol.js?v=172';
-import { FetihEko } from './fetih.js?v=172';
-import { HedefEko } from './aileHedef.js?v=172';
+import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, STAR_PER, TIERS, MAX_LV } from './data.js?v=173';
+import { KaleHasarEko } from './kaleHasar.js?v=173';
+import { yerXZ, bosYerler, tasiKontrol, yerDuzelt } from './yerlesim.js?v=173';
+import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=173';
+import { Extras } from './extras.js?v=173';
+import { Yenilik } from './yenilik.js?v=173';
+import { Ekonomi2 } from './ekonomi2.js?v=173';
+import { Carsi, katOfRes } from './carsi.js?v=173';
+import { Sezon } from './sezon.js?v=173';
+import { Binalar2 } from './binalar2.js?v=173';
+import { SefEko } from './sef.js?v=173';
+import { AkvEko } from './akvaryum.js?v=173';
+import { KalfaEko } from './kalfa.js?v=173';
+import { OcakEko, kampKat } from './ocak.js?v=173';
+import { GucEco, calinacak, degerli } from './savasGucu.js?v=173';
+import { Birlik } from './birlik.js?v=173';
+import { DiyarEko } from './diyar.js?v=173';
+import { NisanEko, CIFTE, UCLU } from './nisan.js?v=173';
+import { TurEko } from './saldiriTur.js?v=173';
+import { HaftaEko } from './haftaGun.js?v=173';
+import { EserEko } from './eserler.js?v=173';
+import { EfsaneEko } from './efsane.js?v=173';
+import { Islev } from './islev.js?v=173';
+import { Arastirma, ON_LV } from './arastirma.js?v=173';
+import { Denge, kaleIhtiyac } from './denge.js?v=173';
+import { EkipEko } from './ekip.js?v=173';
+import { KesifEko } from './kesif.js?v=173';
+import { YolEko } from './yol.js?v=173';
+import { FetihEko } from './fetih.js?v=173';
+import { HedefEko } from './aileHedef.js?v=173';
 
 const STAR_NEED_1 = 10;
 // v143: kahraman ve aksesuarlar hep peynir istemesin: her seviyede sıradaki ürün
@@ -512,7 +513,7 @@ export class Economy {
     let from = this.w.last || now;
     if (now - from > OFFLINE_MAX) from = now - OFFLINE_MAX;
     if (now <= from) { this.w.last = Math.max(this.w.last, now); return; }
-    this.onarTick(now); const before = offline ? JSON.stringify(this.res) : null;
+    this.onarTick(now); this.akvTick(now); const before = offline ? JSON.stringify(this.res) : null;
     const bagBefore = offline ? this.w.bld.map((b) => this.stock(b)) : null;
     const h = this.w.hamal, n0 = h?.n || 0;
     const kf = this.w.kalfa && Object.keys(this.w.kalfa).length; if (kf) this.kalfaTick(from, now - from < 60e3);
@@ -981,3 +982,4 @@ Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Hede
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(KaleHasarEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(OcakEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(KalfaEko));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(AkvEko));

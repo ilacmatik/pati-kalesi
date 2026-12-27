@@ -1,7 +1,7 @@
 // Pati Kalesi — Kingshot tarzı eklentiler (Economy'ye karışır):
 // günlük giriş takvimi, kahraman sandığı (parça/yıldız), asker rütbeleri, canavar avı, etkinlikler.
-import { DIYAR, HATIRA_KALE } from './diyar.js?v=172';
-import { LOGIN, ITEMS, GACHA, STAR_NEED, STAR_PER, RANKS, RANK_PER, HUNT, EVENTS, EVENT_DAYS, EVENT_TIERS, HEROES, UNITS, B, SPEEDUP, KING_GEAR, HERO_GEAR, CUSTOMERS, ORDERS, WHEEL, WHEEL_PAID, RES, TOWER, PRESTIGE, ENEMY, B as BLD, POTIONS, BANK, ISLANDS, FEASTS, CONTRACT, GOODS, HAMAL } from './data.js?v=172';
+import { DIYAR, HATIRA_KALE } from './diyar.js?v=173';
+import { LOGIN, ITEMS, GACHA, STAR_NEED, STAR_PER, RANKS, RANK_PER, HUNT, EVENTS, EVENT_DAYS, EVENT_TIERS, HEROES, UNITS, B, SPEEDUP, KING_GEAR, HERO_GEAR, CUSTOMERS, ORDERS, WHEEL, WHEEL_PAID, RES, TOWER, PRESTIGE, ENEMY, B as BLD, POTIONS, BANK, ISLANDS, FEASTS, CONTRACT, GOODS, HAMAL } from './data.js?v=173';
 
 const DAY = 86400e3;
 const dayNo = (now) => { const d = new Date(now); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / DAY); };
@@ -134,7 +134,7 @@ export const Extras = {
     const c = this.canPrestige(); if (!c.ok) return c;
     const old = this.w, gain = this.prestigeGain(), P = this.prestige;
     P.pts += gain; P.total += gain; P.n++; const hat = old.castle >= HATIRA_KALE && !P.hatira?.[this.diyar] ? this.diyar : null; if (hat) (P.hatira ??= {})[hat] = 1;
-    const keep = ['prestige', 'heroes', 'shards', 'stars', 'efs', 'eser', 'nisan', 'gear', 'items', 'tower', 'login', 'wheel', 'gacha', 'event', 'rank', 'name', 'uid', 'stats', 'hunt', 'ocak', 'kalfaN', 'ozelKostum', 'kostum', 'kutuAlinan'];
+    const keep = ['prestige', 'heroes', 'shards', 'stars', 'efs', 'eser', 'nisan', 'gear', 'items', 'tower', 'login', 'wheel', 'gacha', 'event', 'rank', 'name', 'uid', 'stats', 'hunt', 'ocak', 'kalfaN', 'akv', 'ozelKostum', 'kostum', 'kutuAlinan'];
     const w = fresh(now); for (const k of keep) if (old[k] !== undefined) w[k] = old[k];
     const m = this.perkLvOf(P, 'miras'); w.res.konserve += 800 * m; w.res.odun += 200 * m; w.res.tas += 150 * m;
     w.reign = (old.reign || 1) + 1;
