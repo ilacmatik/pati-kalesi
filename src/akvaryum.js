@@ -1,5 +1,7 @@
 // v173: Akvaryum. Balık al, besle, camı ve suyu temiz tut, yavru büyüt. Tok ve mutlu balık inci biriktirir, inciyle değerli ödül alınır.
 // Bakımsız balık ölmez: acıkır, sonra hastalanır; hasta balık inci vermez, ilaçla iyileşir. Economy'ye karışır.
+import { AKV_YERLER } from './data.js?v=173';
+import { akvYeri } from './yerlesim.js?v=173';
 export const AKV_KALE = 6;
 const SAAT = 3600e3, GUN = 864e5, ADIM = 20 * 60e3, kis = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v)), gunu = (now) => Math.floor((now + 3 * SAAT) / GUN);
 // yer: kapladığı yer · inci: mutluyken günde · pay: kale bedelinin oranı (konserve) ya da inciF · boy: çizimdeki uzunluk · ham/buyu: saat
@@ -46,8 +48,8 @@ export const AkvEko = {
   akvBedel() { return { konserve: 4000, odun: 1500, tas: 1200 }; },
   akvKur(now = Date.now()) {
     if (this.akv) return { ok: false }; if (!this.akvAcik()) return { ok: false, why: `${AKV_KALE}. kalede açılır` }; const c = this.akvBedel(); if (!this.canAfford(c)) return { ok: false, why: 'Kaynak yetmiyor' };
-    this.pay(c, 'Akvaryum'); this.w.akv = { b: [], cam: 12, dip: 10, su: 8, tik: 0, at: now, inci: 0, bir: 0, yem: 12, ilac: 1, ek: { tank: 1, motor: 1, sepet: 1, isitici: 1, isik: 1 }, sepet: 0, sn: 1, alb: {}, us: {}, dog: 0 };
-    for (const t of ['lepistes', 'lepistes', 'copcu']) this.akvKoy(t, now, 1); this.gainXp(30); return { ok: true };
+    this.pay(c, 'Akvaryum'); const yr = AKV_YERLER.indexOf(akvYeri(this.w)); this.w.akv = { yr, b: [], cam: 30, dip: 10, su: 8, tik: 0, at: now, inci: 0, bir: 3, yem: 12, ilac: 1, ek: { tank: 1, motor: 1, sepet: 1, isitici: 1, isik: 1 }, sepet: 0, sn: 1, alb: {}, us: {}, dog: 0 };
+    for (const t of ['lepistes', 'lepistes', 'copcu']) this.akvKoy(t, now, 1).tok = 35; this.gainXp(30); return { ok: true };
   },
   akvKoy(t, now, buyuk, c) { const A = this.akv, f = { id: A.sn++, t, tok: 70, d: buyuk ? now - 30 * GUN : now }; if (c) f.c = c; A.b.push(f); const k = t + (c ? ':' + c : ''); const yeni = !A.alb[k]; A.alb[k] = (A.alb[k] || 0) + 1; if (yeni) A.inci += c ? 5 : 1; return f; },
   akvYer() { return tankYer(this.akv.ek.tank); },
@@ -144,6 +146,8 @@ export const AkvEko = {
     const O = AKV_ODUL[k], A = this.akv; if (!O) return { ok: false }; if (O.kale > this.w.castle) return { ok: false, why: `${O.kale}. kalede açılır` }; if (this.akvOdulKalan(k, now) < 1) return { ok: false, why: 'Bugünkü hakkın bitti' }; if (A.inci < O.inci) return { ok: false, why: 'İnci yetmiyor' };
     if (A.gun?.g !== gunu(now)) A.gun = { g: gunu(now) }; A.gun[k] = (A.gun[k] || 0) + 1; A.inci -= O.inci; let got = {}; if (O.altin) this.ocak.al += O.altin; else got = this.give(O.r); return { ok: true, got };
   },
+  // binanın üstündeki balon: ihtiyaç karşılanınca kendiliğinden kalkar
+  akvBalon() { const A = this.akv; if (!A) return ''; if (A.b.some((f) => f.h)) return 'İlaç ver'; if (A.b.some((f) => f.tok < 40)) return 'Balıkları besle'; if (this.akvTemiz() < 45) return 'Akvaryumu temizle'; if (A.bir >= Math.min(this.akvTavan(), 8)) return `${Math.floor(A.bir)} inci hazır`; return ''; },
   // menüdeki işaret: en acil iş
-  akvIs() { const A = this.akv; if (!A) return ''; if (A.b.some((f) => f.h)) return 'Hasta balık var'; if (A.b.some((f) => f.tok < 25)) return 'Balıklar acıktı'; if (this.akvTemiz() < 45) return 'Temizlik zamanı'; if (A.bir >= Math.min(this.akvTavan(), 8)) return `${Math.floor(A.bir)} inci hazır`; return ''; },
+  akvIs() { const A = this.akv; if (!A) return ''; if (A.b.some((f) => f.h)) return 'Hasta balık var'; if (A.b.some((f) => f.tok < 40)) return 'Balıklar acıktı'; if (this.akvTemiz() < 45) return 'Temizlik zamanı'; if (A.bir >= Math.min(this.akvTavan(), 8)) return `${Math.floor(A.bir)} inci hazır`; return ''; },
 };

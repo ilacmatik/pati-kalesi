@@ -5,6 +5,7 @@ import { SEF } from './sef.js?v=173';
 import { vidKart, vidKapat, vidHazirla, vidAcik, vidYol, vidResim } from './vidKart.js?v=173';
 import { gelisKart } from './uyari.js?v=173';
 import { HEROES } from './data.js?v=173';
+import { AKV_KALE } from './akvaryum.js?v=173';
 import { miniOyunAc, OYUNLAR } from './oyunlar.js?v=173';
 // Açılış: yükleme → giriş/hesap → menü → oyun
 import { Game } from './game.js?v=173';
@@ -217,9 +218,15 @@ async function play2(kontrolEdildi) {
   else if (u && !u.tutorFull && !u.tutorSoruldu && (game.eco.w.lvl || 1) < 12) { Save.update((x) => { x.tutorSoruldu = true; }); setTimeout(() => ui.modal({ title: '🎓 Eğitim', img: 'img/portre-mutlu.jpg', text: 'Krallığı adım adım öğreten eğitimi başlatayım mı? Bildiğin adımları kendiliğinden atlar. İstediğin an "Geç" ile çıkabilir, Menü › Eğitim\'den devam edebilirsin.', btn: 'Başlat', btn2: 'Şimdi değil', onBtn: () => startTutor(u.name, true) }), 3000); }
   else if (away) showAway(away);
   else loginPopup();
-  setTimeout(() => vidHazirla(['fareler', 'dusman', 'ucan', 'kaptan', 'kopekler', 'zafer', 'kapi', 'vergi', 'polis']), 12000); setTimeout(bilgiGoster, 9000); setTimeout(oyunEviTanit, 1500); setTimeout(hamalTanit, 4000); setTimeout(yenilikGoster, 2500); setTimeout(projeTanit, 6000);
+  setTimeout(() => vidHazirla(['fareler', 'dusman', 'ucan', 'kaptan', 'kopekler', 'zafer', 'kapi', 'vergi', 'polis']), 12000); setTimeout(bilgiGoster, 9000); setTimeout(oyunEviTanit, 1500); setTimeout(akvTanit, 12000); setTimeout(hamalTanit, 4000); setTimeout(yenilikGoster, 2500); setTimeout(projeTanit, 6000);
 }
 // v146: Oyun Evi kurulana kadar her girişte bir kez arsasına götürüp kurdurur
+// v173: akvaryum açılınca bir kez tanıtılır
+function akvTanit(n = 0) {
+  const e = game.eco; if (!e || e.akv || e.w.akvT) return;
+  if (e.w.castle < AKV_KALE || tutor || game.raid?.state === 'raid' || !$('modal').classList.contains('hidden') || document.body.classList.contains('panel-acik') || document.querySelector('.akv, .mo') || !otoIzin()) { if (n < 400) setTimeout(() => akvTanit(n + 1), 30000); return; }
+  e.w.akvT = 1; game.akvEvGit(); ui.modal({ title: '🐠 Akvaryum', img: 'img/akv/kapak.webp', text: 'Akademi’nin yanındaki boş arsaya kendi akvaryumunu kur. Balıklarını besle, yavru büyüt, incileriyle anahtar ve kahraman parçası al. İlk girişte nasıl oynanacağını adım adım gösteririm.', btn: 'Bakayım', btn2: 'Sonra', onBtn: () => panels.open('akvaryum') });
+}
 function oyunEviTanit(n = 0) {
   const e = game.eco; if (!e || e.w.oyunEvi) return;
   if (tutor || game.raid?.state === 'raid' || !$('modal').classList.contains('hidden') || document.body.classList.contains('panel-acik')) { if (n < 60) setTimeout(() => oyunEviTanit(n + 1), 4000); return; }
@@ -375,6 +382,8 @@ async function boot() {
     b.classList.toggle('hidden', (e.w.castle || 1) < 2 && !sur.length && !biten); }, 1000);
   $('z-in').onclick = () => game.setZoom(game.zoom / 1.25);
   $('z-out').onclick = () => game.setZoom(game.zoom * 1.25);
+  $('btn-akv').onclick = () => { sfx.play('pop'); panels.open('akvaryum'); };
+  setInterval(() => { const e = game?.eco, b = $('btn-akv'); if (!e || !b) return; b.classList.toggle('hidden', (e.w.castle || 1) < AKV_KALE); const s = e.akv ? e.akvBalon() : ''; $('akv-n').classList.toggle('hidden', !!e.akv && !s); }, 1000);
   $('btn-sohbet').onclick = () => { sfx.play('pop'); sohbetAc(); };
   $('btn-aile').onclick = () => panels.open('aile');
   // v124: emir verince küçülüp yetenek düğmelerinin yanına iner; küçük düğmeye basınca solda yeniden açılır

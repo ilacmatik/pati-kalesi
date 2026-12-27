@@ -608,6 +608,26 @@ export function oyunArsaMesh() {
   p.push(P(B(.12, 1.1, .12), 0x7a4e2a, [0, .55, 0]), P(B(1.1, .6, .1), 0xf2e2c2, [0, 1.05, .06]), P(S(.17, 12, 8), 0xff6fae, [-.25, 1.05, .13], [0, 0, 0], [1, 1, .4]), P(B(.36, .1, .06), 0xe0402f, [.25, 1.05, .13]), P(B(.1, .36, .06), 0xe0402f, [.25, 1.05, .13]));
   return M(p);
 }
+// v173: Akvaryum: üstü açık büyük cam havuz, arkasında incili dev istiridye. İçindeki balıklar g.userData.balik ile döner
+export function akvaryumMesh() {
+  const N = 8, R = 1.42, y0 = .5, H = 1.0, p = [P(C(1.86, 1.96, .2, 20), 0xd8c8a8, [0, .1, 0]), P(C(1.56, 1.66, .32, 18), 0x5f7f96, [0, .34, 0]), P(T(1.5, .06, 6, 24), COL.gold, [0, y0, 0], [Math.PI / 2, 0, 0]), P(C(R - .04, R - .04, .1, 18), 0xf0d898, [0, y0 + .06, 0]), P(T(R, .075, 7, 26), COL.gold, [0, y0 + H, 0], [Math.PI / 2, 0, 0])];
+  for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2 + .39; p.push(P(C(.045, .045, H, 6), COL.gold, [Math.sin(a) * R, y0 + H / 2, Math.cos(a) * R])); }
+  for (const [x, z, h, c] of [[-1.0, .1, .7, 0x4fae3a], [-.85, -.4, .85, 0x7ccc48], [1.0, .05, .75, 0x4fae3a], [.85, -.5, .9, 0x7ccc48], [-.95, .5, .5, 0x3f9a4a], [1.0, .45, .55, 0x3f9a4a]]) for (const d of [-.09, .09]) p.push(P(K(.09, h, 5), c, [x + d, y0 + .1 + h / 2, z + d], [.1, 0, d * 2]));
+  p.push(P(S(.16, 8, 6), 0xff6f5e, [.6, y0 + .18, .85]), P(K(.12, .36, 6), 0xff8f7e, [.75, y0 + .26, .72]), P(S(.13, 7, 5), 0x8f9aa6, [-.55, y0 + .16, .95], [0, 0, 0], [1.4, .8, 1]));
+  // arkada dik duran istiridye: yelpaze dilimleri ve kenar boncukları
+  const sy = y0 + H - .02, sz = -1.42; for (let i = 0; i < 9; i++) { const a = (i - 4) * .33, l = 1.25 - Math.abs(i - 4) * .05; p.push(P(K(.2, l, 6), i % 2 ? 0xffc9d6 : 0xff9fb6, [Math.sin(a) * l * .5, sy + Math.cos(a) * l * .5, sz], [0, 0, Math.PI - a], [1, 1, .55]), P(S(.19, 8, 6), i % 2 ? 0xffd9e2 : 0xffb3c4, [Math.sin(a) * l, sy + Math.cos(a) * l, sz], [0, 0, 0], [1, 1, .6])); }
+  p.push(P(S(.27, 14, 10), 0xfffafc, [0, sy + .34, sz + .2]), P(B(1.1, .16, .34), COL.gold, [0, sy - .02, sz + .02]), P(B(.9, 1.3, .22), 0x5f7f96, [0, .75, sz - .06]));
+  // yanda motor, hortum ve yem fıçısı
+  p.push(P(B(.4, .6, .34), 0x2f3b4a, [1.7, .5, .6]), P(B(.3, .18, .04), 0x5fd0e0, [1.7, .6, .79]), P(T(.34, .05, 5, 10, Math.PI), 0xdff6fc, [1.42, .98, .52]), P(C(.26, .22, .46, 10), 0x9a6236, [-1.68, .42, .8]), P(S(.22, 8, 5), 0xff9a4a, [-1.68, .64, .8], [0, 0, 0], [1, .4, 1]));
+  const G = new THREE.Group(), m = M(p); m.castShadow = false; G.add(m);
+  const su = new THREE.Mesh(new THREE.CylinderGeometry(R - .03, R - .03, H - .14, 22, 1, false), new THREE.MeshLambertMaterial({ color: 0x2fb4e6, emissive: 0x0a5a90, transparent: true, opacity: .5, depthWrite: false })); su.position.y = y0 + (H - .14) / 2 + .02; su.renderOrder = 3; G.add(su);
+  const b = grp(0, y0 + .62, .05), bp = []; for (const [a, y, c, k, r] of [[0, .12, 0xff7a10, 1.35, .82], [2.1, -.12, 0x2f5fe8, 1.15, .75], [4.1, .16, 0xffd02a, 1.2, .85], [5.3, -.05, 0xff4f7a, .9, .45]]) { const x = Math.cos(a) * r, z = Math.sin(a) * r, d = -a; bp.push(P(S(.15 * k, 9, 7), c, [x, y, z], [0, d, 0], [.6, .85, 1.5]), P(K(.15 * k, .24 * k, 4), c, [x - Math.sin(d) * .27 * k, y, z - Math.cos(d) * .27 * k], [Math.PI / 2, 0, -d], [1, 1, .5]), P(S(.045 * k, 6, 4), 0x1a1a24, [x + Math.sin(d) * .15 * k + Math.cos(d) * .07 * k, y + .05 * k, z + Math.cos(d) * .15 * k - Math.sin(d) * .07 * k])); } b.add(mesh(merge(bp), MAT)); G.add(b); G.userData.balik = b;
+  const g = new THREE.Mesh(merge([P(C(1.5, 1.6, 1.4, 12), 0xffffff, [0, .7, 0]), P(C(1.2, 1.2, .2, 10), 0xffffff, [0, 1.7, -1.45], [Math.PI / 2, 0, 0])]), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); g.castShadow = true; G.add(g); return G;
+}
+export function akvArsaMesh() {
+  const p = [P(C(2.0, 2.0, .04, 24), 0xcdb083, [0, .02, 0])]; for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + .3; p.push(P(B(.12, .5, .12), 0x9a6236, [Math.sin(a) * 1.95, .25, Math.cos(a) * 1.95]), P(S(.08, 6, 4), i % 2 ? 0x2f9fb4 : COL.gold, [Math.sin(a) * 1.95, .54, Math.cos(a) * 1.95])); }
+  p.push(P(B(.12, 1.1, .12), 0x7a4e2a, [0, .55, 0]), P(B(1.1, .6, .1), 0xdff4fb, [0, 1.05, .06]), P(S(.17, 10, 8), 0xff8a1e, [-.05, 1.05, .13], [0, 0, 0], [1.4, .9, .4]), P(K(.14, .22, 4), 0xff8a1e, [.28, 1.05, .13], [0, 0, Math.PI / 2], [1, 1, .4])); return M(p);
+}
 const TAMLV = new Set(['akademi', 'kervansaray']); // süsleri gerçek seviyeye göre artanlar
 export function buildingMesh(t, lv, castle = 1) {
   if (t === 'kedievi') return BUILD.kedievi(lv); if (t === 'depo') return BUILD.depo(lv, castle >= 4);

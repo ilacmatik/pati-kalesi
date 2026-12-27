@@ -14,6 +14,7 @@ import { GucOyun } from './savasGucu.js?v=173';
 import { TurOyun } from './saldiriTur.js?v=173';
 import { EserCiz } from './eserCiz.js?v=173';
 import { OyunEvi } from './oyunEvi.js?v=173';
+import { AkvEv } from './akvEv.js?v=173';
 import { Army } from './army.js?v=173';
 import { Visitors } from './visitors.js?v=173';
 import { Patrol } from './patrol.js?v=173';
@@ -997,4 +998,4 @@ export class Game {
 
 function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 
-Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Kafile, Sahne, Savas2, Kral, Tasi, KaleInsaat, KaleYangin, Cevre, Ahali, BalonAnlat, YetGor, Efekt, Komutan, Zeka, GucOyun, OyunEvi, EserCiz, TurOyun);
+Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Kafile, Sahne, Savas2, Kral, Tasi, KaleInsaat, KaleYangin, Cevre, Ahali, BalonAnlat, YetGor, Efekt, Komutan, Zeka, GucOyun, OyunEvi, AkvEv, EserCiz, TurOyun);

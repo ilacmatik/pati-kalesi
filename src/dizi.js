@@ -5,12 +5,12 @@ const KART = () => [$('gk-kart'), $('kmt-kart'), $('btn-savas'), $('komut')?.cla
 let imza = '';
 export function solDizi() {
   const cam = document.querySelector('.hud-cam'); if (!acik(cam)) { imza = ''; return; }
-  const K = KART().filter(acik), im = innerWidth + 'x' + innerHeight + K.map((k) => k.id + k.offsetHeight).join() + [...cam.children].map((b) => +!b.classList.contains('hidden')).join('') + document.body.className + acik($('joy'));
+  const K = KART().filter(acik), im = innerWidth + 'x' + innerHeight + K.map((k) => k.id + k.offsetHeight).join() + [...cam.children].map((b) => +!b.classList.contains('hidden')).join('') + document.body.className + acik($('joy')) + acik($('kral-bul'));
   if (im === imza) return; imza = im;
   cam.classList.remove('dar', 'dar2', 'dar3'); cam.style.removeProperty('top');
   if (innerWidth > innerHeight && innerHeight <= 560) return; // yatay ekran: düğmeler üstte sıra hâlinde (css)
   const ust = cam.offsetTop, alt = Math.max(0, ...K.map((k) => k.getBoundingClientRect().bottom)), yer = Math.max(ust, alt ? alt + 10 : 0);
-  const joy = $('joy'), gorev = $('gorev'), sinir = Math.min(acik(joy) ? joy.getBoundingClientRect().top : 1e4, acik(gorev) ? gorev.getBoundingClientRect().top : 1e4) - 4;
+  const joy = $('joy'), gorev = $('gorev'), kb = $('kral-bul'), sinir = Math.min(acik(kb) && kb.getBoundingClientRect().left < 70 ? kb.getBoundingClientRect().top + 6 : 1e4, acik(joy) ? joy.getBoundingClientRect().top : 1e4, acik(gorev) ? gorev.getBoundingClientRect().top : 1e4) - 4;
   if (yer !== ust) cam.style.setProperty('top', yer + 'px', 'important');
   cam.classList.remove('dar0'); for (const c of ['dar', 'dar0', 'dar2', 'dar3']) { if (yer + cam.offsetHeight + 14 <= sinir) break; cam.classList.add(c); }
 }

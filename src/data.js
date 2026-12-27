@@ -393,6 +393,7 @@ export const SLOT_BUYUK = {
 };
 // v146: Oyun Evi'nin ayrılmış boş parseli (güney kapısının önü; hiçbir binanın yeri değil)
 export const OYUN_YERI = [-7, 13.5];
+export const AKV_YERLER = [[-11.5, 9.5], [8.5, 25], [-10, 21.5]]; // v173: Akvaryum; ilki boş değilse (oyuncu oraya bina taşımışsa) sıradaki
 // v153: Büyük Eserler doğudaki boşlukta, doğu yolunun kuzeyinde
 export const ESER_BOY = { ambar: 2.9 }; // yazılı olmayan 1.8
 export const ESER_YERI = { ambar: [8, 34.5], fener: [30.5, -9.5], saat: [37.5, -9], pinar: [27, -16], tiyatro: [34.3, -17] };

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { merge, P, B, C, mesh, vcMat } from './models.js?v=173';
 import { BOY, grup, yolUzak, PATIKA, PAZAR_YOL, KALE_ALAN, kimlik } from './yerlesim.js?v=173';
-import { REGIONS, ESER_YERI, ESER_BOY, OYUN_YERI } from './data.js?v=173';
+import { REGIONS, ESER_YERI, ESER_BOY, OYUN_YERI, AKV_YERLER } from './data.js?v=173';
 const MAT = vcMat(), CICEK = [0xffffff, 0xffd84a, 0xff7fae, 0xb58cff, 0xff6a5a, 0x7fc8ff];
 const S = (r, a = 6, b = 4) => new THREE.SphereGeometry(r, a, b), K = (r, h) => new THREE.ConeGeometry(r, h, 3, 1, true);
 const uz = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), parca = (x, z, a, b) => { const dx = b.x - a.x, dz = b.z - a.z, k = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - a.x - dx * k, z - a.z - dz * k); };
@@ -42,7 +42,7 @@ export const Cevre = {
     let s = 11; const R = () => (s = (s * 16807) % 2147483647) / 2147483647;
     const L = w.bld.filter((b) => b.lv > 0 && !['kale', 'kule'].includes(grup(b.t)) && !['depo', 'gozlem'].includes(b.t)).map((b) => { const p = this.slotPos(b); return { x: p.x, z: p.z, r: BOY[b.t] || 1.3, t: b.t, id: kimlik(b) }; }); for (const id in ESER_YERI) if (e.eserLv(id)) L.push({ x: ESER_YERI[id][0], z: ESER_YERI[id][1], r: ESER_BOY[id] || 1.8, t: 'eser' });
     const bolge = (x, z) => Object.keys(REGIONS).some((id) => { const q = REGIONS[id].box; return !e.regionOpen(id) && x > q[0] && x < q[2] && z > q[1] && z < q[3]; }), su = (x, z, p = 0) => ((x - 4) / (6.3 + p)) ** 2 + ((z - 14) / (4.7 + p)) ** 2 < 1 || ((x - 1) / (12.5 + p)) ** 2 + ((z - 43.5) / (7.6 + p)) ** 2 < 1 || z > 47;
-    const olmaz = (x, z) => (x > F.x0 - .9 && x < F.x1 + .9 && z > F.z0 - .9 && z < F.z1 + .9) || su(x, z) || Math.hypot(x - 14, z - 15) < 5.4 || bolge(x, z), yapi = [...Object.values(ESER_YERI), OYUN_YERI];
+    const olmaz = (x, z) => (x > F.x0 - .9 && x < F.x1 + .9 && z > F.z0 - .9 && z < F.z1 + .9) || su(x, z) || Math.hypot(x - 14, z - 15) < 5.4 || bolge(x, z), yapi = [...Object.values(ESER_YERI), OYUN_YERI, AKV_YERLER[0]];
     const N = patikaAglari(L, (a, b) => { for (let t = .1; t < 1; t += .1) if (olmaz(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t)) return true; return false; }), T = [], G = [], nok = [];
     // toprak yollar da ağın parçası: güney patikası ve pazar yolu
     const DUR = [PATIKA[3], PATIKA[5], PAZAR_YOL[2], PAZAR_YOL[5], PAZAR_YOL[8]].map(([x, z]) => ({ x, z, r: .5, t: 'yol' })), N2 = DUR.slice(1).map((q, i) => ({ a: DUR[i], b: q })), UZ = uzakYollar([...L, ...DUR], [...N, ...N2], olmaz);

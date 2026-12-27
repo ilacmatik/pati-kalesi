@@ -46,7 +46,7 @@ const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', dem
 // kahramanın kısa adı: kendi kısa adı varsa o, yoksa son sözcük
 const kisaAd = (ad) => Object.values(HEROES).find((h) => h.ad === ad)?.kisa || ad.split(' ').pop();
 export const YENILIK = { id: 'v158', ad: 'v173', list: [
-  ['🐠', 'Akvaryum geldi', 'Menü › Eğlence. Balık besle, camı parmağınla sil, çiftleri eşleştirip yavru büyüt. Mutlu balığın incisiyle değerli ödüller alınır.', 'yer:akvaryum'],
+  ['🐠', 'Akvaryum geldi', 'Akademi’nin yanındaki arsaya kur ya da soldaki Akvaryum düğmesine bas. Balık besle, camı parmağınla sil, çiftleri eşleştirip yavru büyüt. Mutlu balığın incisiyle değerli ödüller alınır.', 'yer:akvaryum'],
   ['🗺', 'Bölge güçlendirmek kolaylaştı', 'Bölgeler artık çini yerine çelik ve cam ister. Çini yalnız 28. kalede açılan bölgelerden başlayarak istenir.', 'yer:fetih'],
   ['👨‍🍳', 'Kalfalar işine göre giyindi', 'Fırında aşçı, demirci ve kerestede zanaatkâr, çinide ressam. Öğretmen, doktor ve esnaf da kendi binasının sayfasında.', 'yer:kalfa'],
   ['🗝', 'Bildirimin yeri belli', 'Kahramanlar sayfasında hangi sekmede yükseltme ya da açılacak sandık varsa üstünde işaret çıkar.', 'yer:karakter:'],
@@ -1556,7 +1556,7 @@ export class Panels {
     else if (a === 'hd-al') { const H = g._hedef, r = H && e.hedefAl(H.D, H.me); if (r) { g._hdN = 0; this.sfx.play('levelup'); g.ui.modal({ title: '🎁 Aile hedefi ödülü', img: 'img/i-sandik-altin.png', text: this.odulYazi(r), btn: 'Yaşasın!' }); } }
     else if (a === 'ekip') { const [k, d] = arg.split(':'); if (e.ekipAyar(k, +d)) { this.sfx.play('pop'); if (g.raid?.state !== 'raid') g.refreshGate?.(); g.ui.save?.(); } else g.ui.toast('En az bir ekip çalışmalı'); }
     else if (a === 'vergi') { e.w.vergi = arg; this.sfx.play('pop'); }
-    else if (a === 'akv-kur') { const r = e.akvKur(now); if (r.ok) { this.sfx.play('levelup'); g.ui.save?.(); this.open('akvaryum'); return; } g.ui.toast(r.why || 'Kurulamadı'); }
+    else if (a === 'akv-kur') { const r = e.akvKur(now); if (r.ok) { this.sfx.play('build'); g.ui.save?.(); this.close(); g.akvEvCiz(); g.akvEvGit(); setTimeout(() => this.open('akvaryum'), 2200); return; } g.ui.toast(r.why || 'Kurulamadı'); }
     else if (['kalfa-tut', 'kalfa-ata', 'kalfa-al', 'kalfa-ekle', 'kalfa-adet', 'kalfa-sil', 'kalfa-tur', 'kalfa-bina'].includes(a)) { this.kalfaEylem(a, arg); if (a === 'kalfa-bina') return; }
     else if (a === 'ocak-ac') { this.ocakEylem(a, arg); return; }
     else if (['ocak-erit', 'ocak-guc', 'ocak-sur', 'ocak-silah'].includes(a)) this.ocakEylem(a, arg);

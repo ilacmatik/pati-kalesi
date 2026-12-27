@@ -1,7 +1,7 @@
 // v166: bina yerleşimi kuralları (saf hesap, çizim yok; testler/yerlesim.mjs dener).
 // Zemin kare kare. w.konum: { 'firin:0': [x, z, dönem] } = oyuncunun taşıdığı binalar; yazılı olmayan bina ilk yerindedir.
 // Kurulmamış binanın yeri kapatılabilir: kurulurken en yakın uygun kareye geçer. Taşıma ancak kalan bütün binalara yer kalıyorsa olur.
-import { SLOTS, slotXZ, B, REGIONS, ESER_YERI, ESER_BOY, OYUN_YERI, KEEP_BUYUK } from './data.js?v=173';
+import { SLOTS, slotXZ, B, REGIONS, ESER_YERI, ESER_BOY, OYUN_YERI, AKV_YERLER, KEEP_BUYUK } from './data.js?v=173';
 import { susYer } from './sezon.js?v=173';
 
 // ---- yollar (world.js bunları çizer, düşman, kervan ve ziyaretçi bunlardan yürür) ----
@@ -67,7 +67,7 @@ export function zemin(w, t, x, z, dogal = true) {
   if (g === 'pazar') { let d = 1e9; for (const q of YOLLAR[1][0]) d = Math.min(d, uz(x, z, q)); if (d > 6.5) return 'Pazar araba yolunun kenarında kalmalı'; }
   if ((g === 'oduncu' || g === 'tasocagi') && !SLOTS[t].some((S) => (!S[3] || acik(w, S[3])) && uz(x, z, S) < 7)) return g === 'oduncu' ? 'Oduncu ağaçların yanında kalmalı' : 'Taş Ocağı kayaların yanında kalmalı';
   for (const [N, bos, neden] of YOLLAR) for (const q of N) if (uz(x, z, q) < r + bos) return neden;
-  for (const id in ESER_YERI) if (uz(x, z, ESER_YERI[id]) < r + (ESER_BOY[id] || 1.8) + 1.2) return 'Büyük Eser yerine çok yakın'; if (uz(x, z, OYUN_YERI) < r + 2.6) return 'Oyun Evi\'ne çok yakın';
+  for (const id in ESER_YERI) if (uz(x, z, ESER_YERI[id]) < r + (ESER_BOY[id] || 1.8) + 1.2) return 'Büyük Eser yerine çok yakın'; if (uz(x, z, OYUN_YERI) < r + 2.6) return 'Oyun Evi\'ne çok yakın'; if (uz(x, z, akvYeri(w)) < r + 2.4) return 'Akvaryuma çok yakın';
   for (const [st, i] of SABITLER) if (uz(x, z, slotXZ(st, i, kale)) < r + (BOY[st] || 1.3) + ARA) return `${B[st].ad} yerine çok yakın`;
   for (const e of ENGEL) if (Math.hypot(x - e[0], z - e[1]) < r + e[2] + .1) return 'Orada kaya ya da çalı var';
   return '';
@@ -79,6 +79,8 @@ const ilkYer = (w, id, x, z) => { const [t, i] = id.split(':'), q = slotXZ(t, +i
 const hazirYer = (w, t, x, z) => { for (const ht in SLOTS) { if ((ht !== t && (!grup(t) || grup(ht) !== grup(t))) || (BOY[ht] || 1.3) < (BOY[t] || 1.3) - .05) continue; for (let i = 0; i < SLOTS[ht].length; i++) { const q = slotXZ(ht, i, w.castle || 1); if (Math.abs(q[0] - x) < .02 && Math.abs(q[1] - z) < .02) return true; } } return false; };
 const cakisan = (w, id, t, x, z, L) => { let ben; return L.find((o) => o.id !== id && dar(t, x, z, o) && !((ben ??= hazirYer(w, t, x, z)) && hazirYer(w, o.t, o.x, o.z))); };
 
+// akvaryumun yeri: ilk çakışmayan aday. Kurulunca w.akv.yr ile sabitlenir
+export function akvYeri(w) { if (w?.akv?.yr != null) return AKV_YERLER[w.akv.yr] || AKV_YERLER[0]; const L = kurulu(w || {}); return AKV_YERLER.find((q) => !L.some((o) => Math.hypot(q[0] - o.x, q[1] - o.z) < o.r + 1.9)) || AKV_YERLER[0]; }
 // kurulmamış bir yer nereye düşer? Boşsa kendi yeri, doluysa en yakın uygun kare, hiç yoksa null
 function bosYer(w, t, i, L) {
   const id = `${t}:${i}`, [x0, z0] = slotXZ(t, i, w.castle || 1); if (!cakisan(w, id, t, x0, z0, L)) return [x0, z0]; if (!grup(t) || t === 'balikci') return null;
