@@ -1,6 +1,7 @@
 // Pati Kalesi — kodla kurulan chibi 3D modeller.
 // Renkler arşivdeki Flow görsellerinden alındı (assets/arsiv/karakterler, dusmanlar).
 import * as THREE from 'three';
+import { isaret } from './blender3d.js?v=177';
 import { PARLAK, ORTA, pahli, yaprak, parlakMat } from './grafik.js?v=177';
 
 export const COL = {
@@ -75,7 +76,7 @@ export function blobShadow(r = 0.38) {
 export function buildCat(o) {
   const kim = JSON.stringify({ ...o, scale: 0 });
   const fur = o.fur, furD = o.furD ?? fur, belly = o.belly ?? COL.cream, eye = o.eye ?? COL.eyeG;
-  const mat = vcMat();
+  const mat = vcMat(), y3 = (m, ad, q) => { m.userData.b3c = q || QU; return isaret(m, ad); }, QU = { a: fur, c: belly, k: furD, e: eye, v: o.vest || 0 }, QA = o.patches ? { a: 0xf7f2ea, k: 0xf08a2c, c: 0x3a3230, e: eye } : QU;
   const root = grp();
   const body = grp(); root.add(body);
   const parts = [
@@ -120,20 +121,20 @@ export function buildCat(o) {
     for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; parts.push(P(K(.045, .11, 6), COL.gold, [Math.sin(a) * .15, 1.46, Math.cos(a) * .15])); }
   }
   if (o.hat) parts.push(P(C(.33, .33, .03, 18), 0xe3c27a, [0, 1.3, 0]), P(C(.17, .2, .16, 14), 0xe3c27a, [0, 1.38, 0]), P(C(.205, .205, .045, 14), 0xc4322c, [0, 1.33, 0]));
-  body.add(mesh(ortak(kim + 'govde', () => merge(parts)), mat));
+  body.add(y3(mesh(ortak(kim + 'govde', () => merge(parts)), mat), (o.patches ? 'kedi2' : o.stripes ? 'kedi1' : 'kedi0') + (o.vest ? '+yelek' : '') + (o.hat ? '+hasir' : '') + (o.crown ? '+tac' : ''), QA));
 
   // bacaklar
   const legs = [];
   for (const sx of [1, -1]) {
     const pv = grp(.13 * sx, .28, 0);
-    pv.add(mesh(ortak(kim + 'bacak', () => merge([P(Cap(.085, .12), fur, [0, -.12, 0]), P(S(.09), belly, [0, -.24, .04], [0, 0, 0], [1, .6, 1.3])])), mat));
+    pv.add(y3(mesh(ortak(kim + 'bacak', () => merge([P(Cap(.085, .12), fur, [0, -.12, 0]), P(S(.09), belly, [0, -.24, .04], [0, 0, 0], [1, .6, 1.3])])), mat), 'kedibacak'));
     root.add(pv); legs.push(pv);
   }
   // kollar (sağ kolda "el" bağlantı noktası)
   const arms = [];
   for (const sx of [1, -1]) {
     const pv = grp(.27 * sx, .62, 0);
-    pv.add(mesh(ortak(kim + 'kol', () => merge([P(Cap(.07, .14), fur, [0, -.12, 0]), P(S(.075), belly, [0, -.24, 0])])), mat));
+    pv.add(y3(mesh(ortak(kim + 'kol', () => merge([P(Cap(.07, .14), fur, [0, -.12, 0]), P(S(.075), belly, [0, -.24, 0])])), mat), 'kedikol'));
     const hand = grp(0, -.25, 0); pv.add(hand); pv.userData.hand = hand;
     pv.rotation.z = .25 * sx; pv.rotation.x = -.2;
     body.add(pv); arms.push(pv);
@@ -141,7 +142,7 @@ export function buildCat(o) {
   // kuyruk
   const tail = grp(0, .3, -.25);
   const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, .08, -.18), new THREE.Vector3(.08, .3, -.28), new THREE.Vector3(.18, .48, -.22)]);
-  tail.add(mesh(ortak(kim + 'kuyruk', () => merge([P(new THREE.TubeGeometry(curve, 12, .06, 6), fur), P(S(.065), furD, [.18, .48, -.22])])), mat));
+  tail.add(y3(mesh(ortak(kim + 'kuyruk', () => merge([P(new THREE.TubeGeometry(curve, 12, .06, 6), fur), P(S(.065), furD, [.18, .48, -.22])])), mat), 'kedikuyruk'));
   body.add(tail);
 
   // pelerin (çift taraflı, ayrı sallanır)
@@ -149,7 +150,7 @@ export function buildCat(o) {
   if (o.cape) {
     cape = grp(0, .78, 0);
     const cm = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-    cape.add(mesh(ortak(kim + 'pelerin', () => merge([
+    cape.add(y3(mesh(ortak(kim + 'pelerin', () => merge([
       // v129: pelerin sadece sırtta (ön açık), daha uzun ve arkaya doğru açılan
       P(C(.19, .5, .84, 22, true, .62 * Math.PI, .76 * Math.PI), o.cape, [0, -.42, -.07], [0, 0, 0], [1, 1, 1.05]),
       P(C(.495, .505, .06, 22, true, .62 * Math.PI, .76 * Math.PI), COL.gold, [0, -.82, -.07], [0, 0, 0], [1, 1, 1.05]),
@@ -157,7 +158,7 @@ export function buildCat(o) {
       // kürklü yaka (ak kürk, kara benekli) ve altın zincir
       ...Array.from({ length: 9 }, (_, i) => { const a = (.2 + i / 8 * .6) * Math.PI * 2 - Math.PI / 2 + Math.PI; return P(S(.075, 8, 6), i % 3 === 1 ? 0x2a2420 : 0xfaf7f0, [Math.cos(a) * .22, .02, Math.sin(a) * .22]); }),
       P(T(.16, .012, 4, 16, Math.PI), COL.gold, [0, -.08, .12], [Math.PI * .35, 0, Math.PI]), P(S(.04, 8, 6), 0xd8262e, [0, -.24, .2]),
-    ])), cm));
+    ])), cm), 'kpelerin', { x: o.cape }));
     body.add(cape);
   }
   const shadow = blobShadow(.42); root.add(shadow);
@@ -168,18 +169,20 @@ export function buildCat(o) {
 export function buildKing(o = {}) {
   const c = buildCat({ fur: o.fur ?? COL.orange, furD: o.furD ?? COL.orangeD, stripes: !o.fur, crown: o.crown ?? true, cape: o.cape ?? COL.blue });
   const sword = grp();
-  sword.add(mesh(ortak('kilic', () => merge([
+  sword.add(isaret(mesh(ortak('kilic', () => merge([
     P(B(.08, .5, .03), COL.wood, [0, -.3, 0]), P(K(.04, .09, 4), COL.wood, [0, -.59, 0], [Math.PI, Math.PI / 4, 0]),
     P(B(.22, .045, .07), COL.woodD, [0, -.05, 0]), P(C(.028, .028, .13, 6), COL.woodD, [0, .03, 0]), P(S(.04, 8, 6), COL.gold, [0, .1, 0]),
-  ])), c.mat));
+  ])), c.mat), 'el_kral'));
   c.arms[0].userData.hand.add(sword);
   c.sword = sword;
   return c;
 }
 
+// yumak: Blender'daki model birim yarıçaplı
+export const yumakB = (m, r) => { m.userData.b3o = r; return isaret(m, 'yumak'); };
 export function buildYumakci() {
   const c = buildCat({ fur: 0x9a9ca3, furD: 0x6a6c74, belly: 0xe8e8ea, stripes: true, vest: COL.leather, eye: 0x9ccf4a });
-  const ball = mesh(yarnGeo(.13), vcMat());
+  const ball = yumakB(mesh(yarnGeo(.13), vcMat()), .13);
   ball.position.set(0, -.05, .05); c.arms[0].userData.hand.add(ball); c.ball = ball;
   return c;
 }
@@ -268,11 +271,11 @@ export function buildMouse(kind) {
   const g = mouseGeos(kind);
   const mat = vcMat({ emissive: 0xffffff, emissiveIntensity: 0 });
   const root = grp(); const body = grp(); root.add(body);
-  body.add(mesh(g.body, mat, false));
+  body.add(isaret(mesh(g.body, mat, false), kind));
   const legs = [];
-  for (const sx of [1, -1]) { const pv = grp(.1 * sx, .18, 0); pv.add(mesh(g.leg, mat, false)); root.add(pv); legs.push(pv); }
-  const armR = grp(.22, .42, .05); armR.add(mesh(g.armR, mat, false)); body.add(armR);
-  const armL = grp(-.22, .42, 0); armL.add(mesh(g.armL, mat, false)); armL.rotation.z = -.3; body.add(armL);
+  for (const sx of [1, -1]) { const pv = grp(.1 * sx, .18, 0); pv.add(isaret(mesh(g.leg, mat, false), 'fare_bacak')); root.add(pv); legs.push(pv); }
+  const armR = grp(.22, .42, .05); armR.add(isaret(mesh(g.armR, mat, false), kind + '_kolR')); body.add(armR);
+  const armL = grp(-.22, .42, 0); armL.add(isaret(mesh(g.armL, mat, false), 'fare_kolL')); armL.rotation.z = -.3; body.add(armL);
   const shadow = blobShadow(.36); root.add(shadow);
   if (kind === 'kaptan') root.scale.setScalar(1.55);
   return { root, body, legs, armR, armL, mat, shadow };
@@ -434,9 +437,9 @@ export function buildCrow(kind = 'kuzgun') {
     crowGeo = crowGeos[kind] = { body, wing, leg, helmet };
   }
   const g = crowGeo, mat = vcMat({ emissive: 0xffffff, emissiveIntensity: 0 });
-  const root = grp(), body = grp(); root.add(body); body.add(mesh(g.body, mat, false));
-  const legs = []; for (const sx of [1, -1]) { const pv = grp(.08 * sx, .16, 0); pv.add(mesh(g.leg, mat, false)); body.add(pv); legs.push(pv); }
-  const wings = []; for (const sx of [1, -1]) { const pv = grp(.2 * sx, .45, 0); const m = mesh(g.wing, mat, false); m.scale.x = sx; pv.add(m); body.add(pv); wings.push(pv); }
+  const root = grp(), body = grp(); root.add(body); body.add(isaret(mesh(g.body, mat, false), kind));
+  const legs = []; for (const sx of [1, -1]) { const pv = grp(.08 * sx, .16, 0); pv.add(isaret(mesh(g.leg, mat, false), kind + '_ayak')); body.add(pv); legs.push(pv); }
+  const wings = []; for (const sx of [1, -1]) { const pv = grp(.2 * sx, .45, 0); const m = isaret(mesh(g.wing, mat, false), kind + '_kanat'); m.scale.x = sx; pv.add(m); body.add(pv); wings.push(pv); }
   const armR = grp(0, 0, 0), armL = grp(0, 0, 0); body.add(armR, armL);
   const shadow = blobShadow(.34); root.add(shadow);
   return { root, body, legs, armR, armL, mat, shadow, wings };
@@ -484,10 +487,10 @@ export function buildSiege(kind) {
     siegeGeos[kind] = { geo, wheel, arm };
   }
   const g = siegeGeos[kind], mat = vcMat({ emissive: 0xffffff, emissiveIntensity: 0 });
-  const root = grp(), body = grp(); root.add(body); body.add(mesh(g.geo, mat));
+  const root = grp(), body = grp(); root.add(body); body.add(isaret(mesh(g.geo, mat), kind));
   const legs = [];
-  for (const z of [-.55, .55]) { const pv = grp(0, .3, z); for (const x of [.6, -.6]) { const w = mesh(g.wheel, mat); w.position.x = x; pv.add(w); } root.add(pv); legs.push(pv); }
-  const armR = grp(0, 1.28, 0); armR.add(mesh(g.arm, mat)); armR.rotation.x = kind === 'mancinik' ? -.55 : 0; body.add(armR);
+  for (const z of [-.55, .55]) { const pv = grp(0, .3, z); for (const x of [.6, -.6]) { const w = isaret(mesh(g.wheel, mat), 'kusatma_teker'); w.position.x = x; pv.add(w); } root.add(pv); legs.push(pv); }
+  const armR = grp(0, 1.28, 0); armR.add(isaret(mesh(g.arm, mat), kind + '_kol')); armR.rotation.x = kind === 'mancinik' ? -.55 : 0; body.add(armR);
   const armL = grp(); body.add(armL);
   const shadow = blobShadow(.95); root.add(shadow);
   return { root, body, legs, armR, armL, mat, shadow, siege: true };
@@ -511,10 +514,10 @@ export function buildMole() {
     moleGeo = { body, leg, arm, helmet };
   }
   const g = moleGeo, mat = vcMat({ emissive: 0xffffff, emissiveIntensity: 0 });
-  const root = grp(), body = grp(); root.add(body); body.add(mesh(g.body, mat, false));
-  const legs = []; for (const sx of [1, -1]) { const pv = grp(.12 * sx, .18, 0); pv.add(mesh(g.leg, mat, false)); root.add(pv); legs.push(pv); }
-  const armR = grp(.26, .45, .05); armR.add(mesh(g.arm, mat, false)); body.add(armR);
-  const armL = grp(-.26, .45, .05); armL.add(mesh(g.arm, mat, false)); armL.rotation.z = -.3; body.add(armL);
+  const root = grp(), body = grp(); root.add(body); body.add(isaret(mesh(g.body, mat, false), 'kostebek'));
+  const legs = []; for (const sx of [1, -1]) { const pv = grp(.12 * sx, .18, 0); pv.add(isaret(mesh(g.leg, mat, false), 'kostebek_bacak')); root.add(pv); legs.push(pv); }
+  const armR = grp(.26, .45, .05); armR.add(isaret(mesh(g.arm, mat, false), 'kostebek_kol')); body.add(armR);
+  const armL = grp(-.26, .45, .05); armL.add(isaret(mesh(g.arm, mat, false), 'kostebek_kol')); armL.rotation.z = -.3; body.add(armL);
   const shadow = blobShadow(.4); root.add(shadow);
   return { root, body, legs, armR, armL, mat, shadow };
 }
@@ -522,12 +525,12 @@ export function buildMole() {
 export function buildDog(kind) {
   const g = dogGeos(kind), mat = vcMat({ emissive: 0xffffff, emissiveIntensity: 0 });
   const root = grp(); const body = grp(); root.add(body);
-  body.add(mesh(g.body, mat, false));
-  if (g.top) { const t = mesh(g.top, mat, false); t.position.set(0, kind === 'kralbuldok' ? 1.0 : (kind === 'kurtkral' ? 1.02 : .88), 0); body.add(t); }
+  body.add(isaret(mesh(g.body, mat, false), kind));
+  if (g.top) { const t = isaret(mesh(g.top, mat, false), 'dt_' + kind); t.position.set(0, kind === 'kralbuldok' ? 1.0 : (kind === 'kurtkral' ? 1.02 : .88), 0); body.add(t); }
   const legs = [];
-  for (const sx of [1, -1]) { const pv = grp(.12 * sx, .2, 0); pv.add(mesh(g.leg, mat, false)); root.add(pv); legs.push(pv); }
-  const armR = grp(.26, .46, .05); armR.add(mesh(g.armR, mat, false)); body.add(armR);
-  const armL = grp(-.26, .46, 0); armL.add(mesh(g.armL, mat, false)); armL.rotation.z = -.3; body.add(armL);
+  for (const sx of [1, -1]) { const pv = grp(.12 * sx, .2, 0); pv.add(isaret(mesh(g.leg, mat, false), kind + '_bacak')); root.add(pv); legs.push(pv); }
+  const armR = grp(.26, .46, .05); armR.add(isaret(mesh(g.armR, mat, false), kind + '_kolR')); body.add(armR);
+  const armL = grp(-.26, .46, 0); armL.add(isaret(mesh(g.armL, mat, false), kind + '_kolL')); armL.rotation.z = -.3; body.add(armL);
   const shadow = blobShadow(.4); root.add(shadow);
   return { root, body, legs, armR, armL, mat, shadow };
 }

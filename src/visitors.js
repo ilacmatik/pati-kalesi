@@ -2,6 +2,7 @@
 // Gelir Uzmanı kedi vergi toplar (ödeyince 10 dk üretim +%10),
 // polis kediler işçiler hiç dinlenmeden çalışınca uyarı cezası keser.
 import * as THREE from 'three';
+import { isaret } from './blender3d.js?v=177';
 import { PATIKA } from './yerlesim.js?v=177';
 import { buildCat, P, S, C, B, K, T, merge, vcMat, mesh } from './models.js?v=177';
 import { RES } from './data.js?v=177';
@@ -44,12 +45,12 @@ export function buildVisitor(kind) {
     else extra.push(P(S(.12, 8, 6), 0x16141a, [.18, 1.12, .14], [0, 0, 0], [.8, .45, .8]), P(S(.12, 8, 6), 0x16141a, [-.18, 1.12, .14], [0, 0, 0], [.8, .45, .8]));
     extra.push(P(B(.08, .1, .02), 0xf2c14e, [.12, .62, .27]), P(B(.4, .05, .3), 0x111111, [0, .37, 0]));
   }
-  const m = mesh(merge(extra), vcMat()); c.body.add(m);
+  const m = isaret(mesh(merge(extra), vcMat()), 'zi_' + kind); c.body.add(m);
   const hand = c.arms[0].userData.hand;
-  if (kind === 'vergi') hand.add(mesh(merge([P(B(.32, .24, .08), 0x5a3a20, [0, -.22, 0]), P(B(.12, .05, .03), 0xc9922a, [0, -.08, 0])]), vcMat()));
-  else if (kind === 'posta') hand.add(mesh(merge([P(B(.22, .15, .02), 0xfff6e0, [0, -.2, 0]), P(C(.03, .03, .02, 8), 0xd9343c, [0, -.2, .02], [Math.PI / 2, 0, 0])]), vcMat()));
-  else if (kind === 'ozan') hand.add(mesh(merge([P(S(.13, 10, 8), 0xb5773a, [0, -.22, .05], [0, 0, 0], [1, 1.25, .55]), P(B(.04, .55, .03), 0x6e4325, [0, .1, .05]), P(C(.03, .03, .02, 8), 0x2a1a10, [0, -.2, .12], [Math.PI / 2, 0, 0])]), vcMat()));
-  else hand.add(mesh(merge([P(B(.18, .26, .02), 0xf6f6f2, [0, -.2, 0]), P(B(.2, .02, .03), 0x7a4e2a, [0, -.08, 0])]), vcMat()));
+  if (kind === 'vergi') hand.add(isaret(mesh(merge([P(B(.32, .24, .08), 0x5a3a20, [0, -.22, 0]), P(B(.12, .05, .03), 0xc9922a, [0, -.08, 0])]), vcMat()), 'ze_vergi'));
+  else if (kind === 'posta') hand.add(isaret(mesh(merge([P(B(.22, .15, .02), 0xfff6e0, [0, -.2, 0]), P(C(.03, .03, .02, 8), 0xd9343c, [0, -.2, .02], [Math.PI / 2, 0, 0])]), vcMat()), 'ze_posta'));
+  else if (kind === 'ozan') hand.add(isaret(mesh(merge([P(S(.13, 10, 8), 0xb5773a, [0, -.22, .05], [0, 0, 0], [1, 1.25, .55]), P(B(.04, .55, .03), 0x6e4325, [0, .1, .05]), P(C(.03, .03, .02, 8), 0x2a1a10, [0, -.2, .12], [Math.PI / 2, 0, 0])]), vcMat()), 'ze_ozan'));
+  else hand.add(isaret(mesh(merge([P(B(.18, .26, .02), 0xf6f6f2, [0, -.2, 0]), P(B(.2, .02, .03), 0x7a4e2a, [0, -.08, 0])]), vcMat()), 'ze_polis'));
   return c;
 }
 

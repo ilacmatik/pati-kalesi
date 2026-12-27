@@ -1,6 +1,7 @@
 // v147: Sefer savaş alanı: ordu kampa varınca gönderilen takım ile düşman karşı karşıya gelir, birkaç saniye kendiliğinden savaşır.
 // Sonuç resolveMarch'ta bellidir (rapor); burası onu kendi askerlerinin modelleriyle canlandırır. Köyün sahnesinden ayrıdır, çizici ortaktır.
 import * as THREE from 'three';
+import { isaret } from './blender3d.js?v=177';
 import { PARLAK, ORTA, suZaman } from './grafik.js?v=177';
 import * as M from './models.js?v=177';
 import { Particles } from './fx.js?v=177';
@@ -23,8 +24,8 @@ function domuzYap() {
   const p = [P(S(.46, 14, 10), K0, [0, .62, -.08], [0, 0, 0], [.92, .88, 1.3]), P(S(.33, 12, 9), K0, [0, .66, .52], [0, 0, 0], [1, .95, 1]), P(C(.15, .18, .2, 10), 0xc98a7a, [0, .56, .88], [Math.PI / 2, 0, 0])];
   for (const x of [-1, 1]) p.push(P(S(.03, 6, 4), 0x3a1c14, [x * .06, .57, .985]), P(S(.045, 8, 6), 0x1a0c08, [x * .17, .76, .78]), P(K(.045, .26, 6), 0xf6ecd2, [x * .17, .56, .86], [.5, 0, x * -.5]), P(K(.1, .2, 5), K1, [x * .22, .97, .45], [-.2, 0, x * -.35]));
   for (let i = 0; i < 7; i++) p.push(P(K(.07, .24, 4), K1, [0, 1.04 - Math.abs(i - 2) * .025, .4 - i * .16], [-.5, 0, 0]));
-  p.push(P(C(.02, .03, .25, 5), K1, [0, .75, -.72], [-.8, 0, 0])); body.add(M.mesh(M.merge(p), mat));
-  const legs = [1, -1].map((q) => { const g = new THREE.Group(); g.position.set(0, .34, 0); g.add(M.mesh(M.merge([P(C(.1, .08, .36, 7), K1, [.24, -.16, .3 * q]), P(C(.1, .08, .36, 7), K1, [-.24, -.16, -.32 * q])]), mat)); root.add(g); return g; });
+  p.push(P(C(.02, .03, .25, 5), K1, [0, .75, -.72], [-.8, 0, 0])); body.add(isaret(M.mesh(M.merge(p), mat), 'domuz'));
+  const legs = [1, -1].map((q) => { const g = new THREE.Group(); g.position.set(0, .34, 0); g.add(isaret(M.mesh(M.merge([P(C(.1, .08, .36, 7), K1, [.24, -.16, .3 * q]), P(C(.1, .08, .36, 7), K1, [-.24, -.16, -.32 * q])]), mat), 'domuz_bacak' + (q > 0 ? 1 : 0))); root.add(g); return g; });
   const armR = new THREE.Group(); body.add(armR); return { root, body, legs, armR, armL: new THREE.Group(), mat };
 }
 const dusmanYap = (k) => { const E = ENEMY[k]; return k === 'domuz' ? domuzYap() : E.siege ? M.buildSiege(k) : E.model ? M.buildDog(k) : E.fly ? M.buildCrow(k) : E.dig ? M.buildMole() : E.dog ? M.buildDog(k) : M.buildMouse(k); };
@@ -147,7 +148,7 @@ export class SavasAlani {
   vurus(f, m) {
     if (f.menzil > 3) {
       const top = f.k === 'topcu' || f.k === 'sapanci', a = V(f.pos.x, 1, f.pos.z), b = V(m.pos.x, .7, m.pos.z), geo = top ? this.g.geo.yarn : M.ortak('alan-ok', () => M.merge([P(C(.022, .022, .6, 4), 0x8a5a35, [0, 0, 0], [Math.PI / 2, 0, 0]), P(K(.05, .14, 4), 0xdfe4ea, [0, 0, .33], [Math.PI / 2, 0, 0])]));
-      const o = new THREE.Mesh(geo, this.g.mat.vc); if (f.k === 'topcu') o.scale.setScalar(2); this.sc.add(o); this.ok.push({ m: o, a, b, t: 0, d: top ? .6 : .32, h: top ? 2.2 : .9, dik: !top }); if (Math.random() < .3) this.g.sfx.play('swing', .12); m.sars = Math.max(m.sars, 0);
+      const o = top ? M.yumakB(new THREE.Mesh(geo, this.g.mat.vc), .15) : isaret(new THREE.Mesh(geo, this.g.mat.vc), 'ok'); if (f.k === 'topcu') o.scale.setScalar(2); this.sc.add(o); this.ok.push({ m: o, a, b, t: 0, d: top ? .6 : .32, h: top ? 2.2 : .9, dik: !top }); if (Math.random() < .3) this.g.sfx.play('swing', .12); m.sars = Math.max(m.sars, 0);
     } else if (f.dev) { // canavarın darbesi yakındakileri savurur
       this.sars = .28; this.g.sfx.play('crit', .1); this.toz.emit(V(m.pos.x, .2, m.pos.z), { count: 16, color: 0xe0cfa8, speed: 5, life: .55, size: .7, gravity: 0, grow: 1.2 });
       for (const q of this.canli(1)) { const x = q.pos.x - f.pos.x, z = q.pos.z - f.pos.z, u = Math.hypot(x, z); if (u < f.r + 1.9) { q.sars = .14; q.pos.x += x / (u || 1) * .75; q.pos.z += z / (u || 1) * .75; } }

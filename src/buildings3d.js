@@ -756,9 +756,9 @@ export function buildWorker(kind) {
   if (w.tool === 'olta') tp.push(P(C(.015, .02, 1.3, 5), 0x7a4e2a, [0, -.2, .5], [1.2, 0, 0]));
   if (w.tool === 'capa') tp.push(P(C(.025, .025, .6, 6), 0x7a4e2a, [0, -.2, 0]), P(B(.2, .05, .14), 0x9298a2, [0, -.5, .06]));
   if (w.tool === 'kova') tp.push(P(C(.12, .09, .18, 10, true), 0xd8dce2, [0, -.12, 0]), P(T(.1, .012, 4, 10, Math.PI), 0x9298a2, [0, -.02, 0], [0, 0, 0]));
-  if (tp.length) hand.add(mesh(ortak('isci' + kind + 1, () => merge(tp)), MAT));
-  if (w.hat === 'kask') c.body.add(mesh(ortak('isci' + kind + 2, () => merge([P(S(.3, 12, 8, ), 0xf2c14e, [0, 1.2, 0], [0, 0, 0], [1.1, .6, 1.1]), P(C(.06, .06, .06, 8), 0xfff6c8, [0, 1.28, .28], [Math.PI / 2, 0, 0])])), MAT));
-  if (w.hat === 'sapka') c.body.add(mesh(ortak('isci' + kind + 3, () => merge([P(C(.2, .28, .18, 12), 0x3c5daa, [0, 1.35, 0])])), MAT));
+  if (tp.length) hand.add(isaret(mesh(ortak('isci' + kind + 1, () => merge(tp)), MAT), 'el_' + kind));
+  if (w.hat === 'kask') c.body.add(isaret(mesh(ortak('isci' + kind + 2, () => merge([P(S(.3, 12, 8, ), 0xf2c14e, [0, 1.2, 0], [0, 0, 0], [1.1, .6, 1.1]), P(C(.06, .06, .06, 8), 0xfff6c8, [0, 1.28, .28], [Math.PI / 2, 0, 0])])), MAT), 'is_madenci'));
+  if (w.hat === 'sapka') c.body.add(isaret(mesh(ortak('isci' + kind + 3, () => merge([P(C(.2, .28, .18, 12), 0x3c5daa, [0, 1.35, 0])])), MAT), 'is_balikci'));
   c.kind = kind; c.arms[0].rotation.order = 'YXZ';
   return c;
 }

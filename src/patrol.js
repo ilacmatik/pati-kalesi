@@ -3,6 +3,7 @@ import { BOY } from './yerlesim.js?v=177';
 // Pati Kalesi — devriye kedileri (görsel), esir patronun zindana götürülmesi ve zindan nöbetçileri.
 // Game sınıfına karıştırılır. Ekonomiye etkisi yok; amaç haritada hareket.
 import * as THREE from 'three';
+import { isaret } from './blender3d.js?v=177';
 import { merge, P, S, C, mesh, vcMat } from './models.js?v=177';
 import { buildSoldier } from './army.js?v=177';
 import { ENEMY, SLOTS } from './data.js?v=177';
@@ -30,7 +31,7 @@ const DEVRIYE = [
 function devriyeKedi() {
   const c = buildSoldier('mizrakli');
   // fener
-  const f = mesh(merge([P(C(.07, .07, .16, 8), 0x3a2a1a, [0, -.12, 0]), P(S(.08, 8, 6), 0xffd25a, [0, -.24, 0])]), MAT);
+  const f = mesh(merge([P(C(.07, .07, .16, 8), 0x3a2a1a, [0, -.12, 0]), P(S(.08, 8, 6), 0xffd25a, [0, -.24, 0])]), MAT); isaret(f, 'elfener');
   if (c.arms[1]) c.arms[1].add(f), f.position.set(0, -.4, .06);
   return c;
 }
@@ -139,7 +140,7 @@ export const Patrol = {
     const s0 = Math.min(1.6, (st.scale || 1) * .8); rig.root.scale.setScalar(s0); rig.root.position.set(from.x, 0, from.z); this.scene.add(rig.root);
     rig.root.traverse((o) => { if (o.material && !o.material._gri) { o.material = o.material.clone(); o.material.color?.multiplyScalar?.(.75); o.material._gri = 1; } });
     // ip: patronun boynunda kahverengi halka
-    rig.root.add(mesh(merge([P(new THREE.TorusGeometry(.32, .04, 6, 16), 0x8a5a35, [0, .7, 0], [Math.PI / 2, 0, 0])]), MAT));
+    rig.root.add(isaret(mesh(merge([P(new THREE.TorusGeometry(.32, .04, 6, 16), 0x8a5a35, [0, .7, 0], [Math.PI / 2, 0, 0])]), MAT), 'iphalka'));
     const kinds = ['mizrakli', 'kalkanli', 'kilicli', 'okcu', 'mizrakli', 'kalkanli', 'kilicli', 'okcu', 'mizrakli', 'kalkanli'];
     const asker = kinds.map((k, i) => { const c = buildSoldier(k); c.root.position.set(from.x + rnd(-2, 2), 0, from.z + rnd(-2, 2)); c.yaw = 0; this.scene.add(c.root); return c; });
     const near = ['n', 'e', 'w'].map((s) => this.gate(s)).sort((a, b) => Math.hypot(a.cx - from.x, a.cz - from.z) - Math.hypot(b.cx - from.x, b.cz - from.z))[0];

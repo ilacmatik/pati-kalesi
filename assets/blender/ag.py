@@ -4,7 +4,8 @@ rng=np.random.default_rng(11); pi=math.pi; A=lambda *v:np.array(v,float)
 def hx(h): c=np.array([(h>>16)&255,(h>>8)&255,h&255])/255; return np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4)
 BEYAZ=A(1,1,1)
 # çağa göre oyunda boyanan parçalar: PAL_* renk yerine verilir (w duvar, W koyu dokulu duvar, t kuşak, r çatı, f bayrak, d kapı, b demir)
-PAL_AD='wWtrfdb'; PW,PWW,PT,PR,PF,PD,PB_=[A(-(i+1),1,0) for i in range(7)]
+# k: kürk (köşe rengi ağırlık tutar: kürk, açık karın, koyu çizgi); e göz, v yelek, x ikinci kumaş
+PAL_AD='wWtrfdbkevx'; PW,PWW,PT,PR,PF,PD,PB_,_k,PE,PV,PX=[A(-(i+1),1,0) for i in range(11)]; KURK=10
 def rot(rx=0,ry=0,rz=0):
     cx,sx,cy,sy,cz,sz=math.cos(rx),math.sin(rx),math.cos(ry),math.sin(ry),math.cos(rz),math.sin(rz); return np.array([[1,0,0],[0,cx,-sx],[0,sx,cx]])@np.array([[cy,0,sy],[0,1,0],[-sy,0,cy]])@np.array([[cz,-sz,0],[sz,cz,0],[0,0,1]])
 class Ag:
@@ -87,7 +88,7 @@ KIR,MAV,LAC,ALT,KRM=hx(0xd9303a),hx(0x2f6fd6),hx(0x27406e),hx(0xffffff),hx(0xfff
 def cikis(L,dosya):
   bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; S.render.engine='CYCLES'; S.cycles.samples=48; w=bpy.data.worlds.new('w'); S.world=w; w.light_settings.distance=.75
   MT=[]
-  for ad in('doku','isik','kumas')+(tuple('p_'+c+str(i) for i,c in enumerate(PAL_AD)) if any((np.concatenate(g.C)[:,0]<0).any() for g in L) else ()):
+  for ad in('doku','isik','kumas')+(tuple('p_'+c+str(i) for i,c in enumerate(PAL_AD)) if any((np.concatenate(g.C)[:,0]<0).any() or (np.concatenate(g.M)>2).any() for g in L) else ()):
       m=bpy.data.materials.new(ad); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value=.78; m.use_backface_culling=ad!='kumas'
       pass
       MT.append(m)

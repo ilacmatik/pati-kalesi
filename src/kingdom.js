@@ -969,7 +969,7 @@ export const Kingdom = {
         const got = m.raider || this.eco.w.castle < 6 ? this.eco.steal(m.raider ? .02 : .05) : this.eco.steal(.1, 5);
         if (got && got.n) {
           m.loot = got; this.floaters.spawn(`-${got.n} ${RES[got.k].ad.toLowerCase()}`, V(m.pos.x, 1.6, m.pos.z), 'crit', { life: 1.2 });
-          const sack = new THREE.Mesh(M.merge([M.P(M.S(.22, 8, 6), 0xd9c08a, [0, 0, 0], [0, 0, 0], [1, .85, 1]), M.P(M.C(.06, .08, .1, 6), 0xd9c08a, [0, .2, 0])]), this.mat.vc);
+          const sack = new THREE.Mesh(M.merge([M.P(M.S(.22, 8, 6), 0xd9c08a, [0, 0, 0], [0, 0, 0], [1, .85, 1]), M.P(M.C(.06, .08, .1, 6), 0xd9c08a, [0, .2, 0])]), this.mat.vc); isaret(sack, 'cuval');
           sack.position.set(0, 1.1, -.1); m.root.add(sack); m.sack = sack; this.sfx.play('squeak'); this.hud();
         }
         const g = this.breach || this.gate(m.side), pts = this.paths[m.side];

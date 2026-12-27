@@ -2,6 +2,7 @@
 // savunma planı, "Bunu biliyor muydun?" ipuçları, kralın günlüğü kayıtları, mini oyunlar.
 import { sim } from './simge.js?v=177';
 import * as THREE from 'three';
+import { isaret } from './blender3d.js?v=177';
 import { merge, P, S, C, B as BX, mesh, vcMat } from './models.js?v=177';
 import { HEROES, RES, ENEMY } from './data.js?v=177';
 import { fmtTime } from './economy.js?v=177';
@@ -89,7 +90,7 @@ export const Savas2 = {
     const p = m.kind === 'koc'
       ? [P(BX(.9, .5, 1.8), 0x7a4e2a, [0, .55, 0]), P(C(.18, .2, 2.4, 8), 0x5a3a1e, [0, .7, .6], [Math.PI / 2, 0, 0]), P(S(.24, 8, 6), 0x8e909a, [0, .7, 1.8]), P(C(.28, .28, .12, 10), 0x3a2a1a, [-.5, .3, -.5], [0, 0, Math.PI / 2]), P(C(.28, .28, .12, 10), 0x3a2a1a, [.5, .3, -.5], [0, 0, Math.PI / 2]), P(C(.28, .28, .12, 10), 0x3a2a1a, [-.5, .3, .5], [0, 0, Math.PI / 2]), P(C(.28, .28, .12, 10), 0x3a2a1a, [.5, .3, .5], [0, 0, Math.PI / 2]), P(BX(1.0, .08, 1.9), 0x9a6a3a, [0, .95, 0])]
       : [P(BX(.9, .3, 1.4), 0x7a4e2a, [0, .4, 0]), P(BX(.1, 1.1, .1), 0x5a3a1e, [-.35, .95, 0]), P(BX(.1, 1.1, .1), 0x5a3a1e, [.35, .95, 0]), P(BX(.1, .1, 1.8), 0x6e4325, [0, 1.5, .2], [-.6, 0, 0]), P(S(.22, 8, 6), 0x8a867e, [0, 1.9, -.5]), P(C(.25, .25, .1, 10), 0x3a2a1a, [-.5, .25, -.4], [0, 0, Math.PI / 2]), P(C(.25, .25, .1, 10), 0x3a2a1a, [.5, .25, -.4], [0, 0, Math.PI / 2])];
-    const ek = mesh(merge(p), MAT); ek.castShadow = true; ek.position.z = .6; ek.scale.setScalar(1 / (m.s0 || 1)); m.root.add(ek);
+    const ek = isaret(mesh(merge(p), MAT), 'bos'); ek.castShadow = true; ek.position.z = .6; ek.scale.setScalar(1 / (m.s0 || 1)); m.root.add(ek);
   },
   // sağ sütun: en çok 4 bildirim simgesi, fazlası "+N" düğmesinde
   sagSutun() {

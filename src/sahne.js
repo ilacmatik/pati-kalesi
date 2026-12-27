@@ -22,7 +22,7 @@ function susModel(t) {
   if (t === 'bayrak') p.push(P(C(.05, .06, 3, 8), 0x6a5038, [0, 1.5, 0]), P(BX(1, .6, .04), 0xd9343c, [.52, 2.6, 0]), P(S(.08, 6, 4), 0xf3c33a, [0, 3.05, 0]), P(S(.14, 8, 6), 0xf3c33a, [.52, 2.6, .03]));
   if (t === 'heykel') p.push(P(BX(1, .5, 1), 0xb0a898, [0, .25, 0]), P(C(.32, .4, .9, 10), 0xd0c8b8, [0, .95, 0]), P(S(.34, 10, 8), 0xd0c8b8, [0, 1.6, 0]), P(K(.12, .22, 4), 0xd0c8b8, [-.18, 1.9, 0]), P(K(.12, .22, 4), 0xd0c8b8, [.18, 1.9, 0]), P(C(.25, .3, .2, 8), 0xf3c33a, [0, 1.95, 0]));
   if (t === 'sampiyon') p.push(P(BX(1.1, .3, 1.1), 0x6a2a9a, [0, .15, 0]), P(BX(.85, .5, .85), 0xd0c8b8, [0, .55, 0]), P(C(.12, .2, .5, 10), 0xf3c33a, [0, 1.05, 0]), P(C(.45, .15, .55, 14), 0xf3c33a, [0, 1.55, 0]), P(BX(.9, .08, .08), 0xf3c33a, [0, 1.5, 0]));
-  return p.length ? mesh(merge(p), MAT) : null;
+  return p.length ? isaret(mesh(merge(p), MAT), 'sus_' + t) : null;
 }
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -162,7 +162,7 @@ export const Sahne = {
     if (H.x == null) { if (this.hazX) { this.scene.remove(this.hazX); this.hazX = null; this.kazEl?.remove(); this.kazEl = null; } return; }
     if (!this.hazX) {
       const p = [P(BX(1.8, .05, .3), 0xd9343c, [0, .05, 0], [0, Math.PI / 4, 0]), P(BX(1.8, .05, .3), 0xd9343c, [0, .05, 0], [0, -Math.PI / 4, 0]), P(C(.05, .05, 1.2, 6), 0x7a4e2a, [1.2, .6, -.6]), P(BX(.6, .4, .05), 0xe3cf98, [1.2, 1.1, -.6]), P(BX(.3, .05, .06), 0xd9343c, [1.2, 1.1, -.57], [0, 0, .7]), P(BX(.3, .05, .06), 0xd9343c, [1.2, 1.1, -.57], [0, 0, -.7])];
-      this.hazX = mesh(merge(p), MAT); this.hazX.position.set(H.x, 0, H.z); this.scene.add(this.hazX);
+      this.hazX = isaret(mesh(merge(p), MAT), 'hazine'); this.hazX.position.set(H.x, 0, H.z); this.scene.add(this.hazX);
     }
     this.hazX.children; this.hazX.rotation.y = Math.sin(this.time) * .05;
     const d = Math.hypot(this.king.pos.x - H.x, this.king.pos.z - H.z);
@@ -229,7 +229,7 @@ export const Sahne = {
       ar.forEach((b) => { const q = this.slotPos(b), k = 1.3, cicek = [], kovan = [];
         for (let i = 0; i < 10; i++) { const aa = i * 2.4, r = .4 + (i % 3) * .25; cicek.push([q.x + k * (1.3 + Math.cos(aa) * r), .27 * k + .12, q.z + k * (-.6 + Math.sin(aa) * r)]); }
         for (let i = 0; i < 3; i++) kovan.push([q.x + k * (-1.4 + i * .7), .55 * k, q.z + k * .9]);
-        for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(g, MAT); const p0 = cicek[i % cicek.length]; m.position.set(p0[0], p0[1] + .5, p0[2]); m.userData = { cicek, kovan, f: i * 1.7, dur: 'uc', hedef: cicek[(i * 3) % 10], bek: 0, polen: 0 }; this.scene.add(m); this.arilar.push(m); } });
+        for (let i = 0; i < 6; i++) { const m = isaret(new THREE.Mesh(g, MAT), 'ari'); const p0 = cicek[i % cicek.length]; m.position.set(p0[0], p0[1] + .5, p0[2]); m.userData = { cicek, kovan, f: i * 1.7, dur: 'uc', hedef: cicek[(i * 3) % 10], bek: 0, polen: 0 }; this.scene.add(m); this.arilar.push(m); } });
     }
     for (const m of this.arilar) { const u = m.userData, P0 = m.position;
       if (u.dur === 'kon') { u.bek -= this.dt0 || .016; P0.y = u.hedef[1] + .05 + Math.abs(Math.sin(t * 9 + u.f)) * .03; m.rotation.y += .02;
@@ -266,7 +266,7 @@ const yk = `${A.id}.${Bb.id}.${this.world.level}.${this.yerImza()}${this._agS ||
     if (this._balT <= 0 && this.baliklar.length < 3) {
       this._balT = 1.5 + Math.random() * 2.5; const L = this.world.lakeC, gol = Math.random() < .55 && L;
       const a = Math.random() * 6.28, r = Math.random() * .7, cx = gol ? L.x + Math.cos(a) * L.rx * r : this.camTarget.x + rnd(-14, 14), cz = gol ? L.z + Math.sin(a) * L.rz * r : 58 + Math.random() * 10;
-      const f = mesh(merge([P(S(.16, 8, 6), 0x9cc6e0, [0, 0, 0], [0, 0, 0], [1, .8, 2.1]), P(K(.14, .2, 4), 0x7aa8c6, [0, 0, -.36], [Math.PI / 2, 0, 0], [1, 1, .3])]), MAT);
+      const f = mesh(merge([P(S(.16, 8, 6), 0x9cc6e0, [0, 0, 0], [0, 0, 0], [1, .8, 2.1]), P(K(.14, .2, 4), 0x7aa8c6, [0, 0, -.36], [Math.PI / 2, 0, 0], [1, 1, .3])]), MAT); isaret(f, 'zipbalik');
       const halka = new THREE.Mesh(new THREE.RingGeometry(.2, .3, 20), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .7, depthWrite: false })); halka.rotation.x = -Math.PI / 2; halka.position.set(cx, .06, cz);
       f.position.set(cx, 0, cz); f.rotation.y = Math.random() * 6.28; this.scene.add(f, halka); this.baliklar.push({ f, halka, k: 0 });
     }

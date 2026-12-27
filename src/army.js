@@ -1,6 +1,7 @@
 // Pati Kalesi — savaşçı kediler: saldırıda kapıdan çıkıp kendi kendilerine savaşırlar
 import * as THREE from 'three';
-import { merge, P, C, S, B as BX, K, T, vcMat, mesh, buildCat, ortak } from './models.js?v=177';
+import { isaret } from './blender3d.js?v=177';
+import { merge, P, C, S, B as BX, K, T, vcMat, mesh, buildCat, ortak, yumakB } from './models.js?v=177';
 import { UNITS, ENEMY } from './data.js?v=177';
 import { cubuk } from './grafik.js?v=177';
 
@@ -26,26 +27,26 @@ const LOOK = {
 export function buildSoldier(k) {
   const c = buildCat({ ...LOOK[k], scale: .92 }), hand = c.arms[0].userData.hand, p = [];
   if (k === 'kilicli') p.push(P(BX(.06, .5, .025), 0xd8dce2, [0, -.32, 0]), P(BX(.2, .04, .06), 0x7a4e2a, [0, -.06, 0]));
-  if (k === 'kalkanli') { const sh = mesh(ortak('asker' + k + 1, () => merge([P(C(.32, .32, .06, 16), 0x8a5a35, [0, 0, 0], [Math.PI / 2, 0, 0]), P(C(.1, .1, .07, 10), 0xf2c14e, [0, 0, .02], [Math.PI / 2, 0, 0])])), MAT); sh.position.set(-.3, .6, .25); c.body.add(sh); p.push(P(BX(.05, .32, .02), 0xd8dce2, [0, -.22, 0])); }
+  if (k === 'kalkanli') { const sh = mesh(ortak('asker' + k + 1, () => merge([P(C(.32, .32, .06, 16), 0x8a5a35, [0, 0, 0], [Math.PI / 2, 0, 0]), P(C(.1, .1, .07, 10), 0xf2c14e, [0, 0, .02], [Math.PI / 2, 0, 0])])), MAT); sh.position.set(-.3, .6, .25); isaret(sh, 'ks_kalkanli'); c.body.add(sh); p.push(P(BX(.05, .32, .02), 0xd8dce2, [0, -.22, 0])); }
   if (k === 'akinci') p.push(P(BX(.05, .46, .025), 0xe8ecf2, [0, -.3, 0], [.12, 0, 0]), P(BX(.18, .04, .06), 0xf2c14e, [0, -.06, 0]), P(BX(.04, .2, .024), 0xe8ecf2, [0, -.58, .07], [.55, 0, 0]));
   if (k === 'buyucu') p.push(P(C(.025, .03, 1.1, 6), 0x7a4e2a, [0, -.2, 0]), P(new THREE.OctahedronGeometry(.11, 0), 0x8fe0ff, [0, -.82, 0]), P(T(.13, .02, 5, 12), 0xf2c14e, [0, -.82, 0]));
   if (k === 'kazmaci') p.push(P(BX(.04, .5, .04), 0x7a4e2a, [0, -.25, 0]), P(BX(.28, .06, .06), 0x9298a2, [0, -.5, 0]), P(K(.04, .1, 4), 0x9298a2, [.15, -.5, 0], [0, 0, -Math.PI / 2]));
   if (k === 'mizrakli') p.push(P(C(.022, .022, 1.3, 6), 0x7a4e2a, [0, -.3, 0]), P(K(.05, .2, 6), 0xd8dce2, [0, -1.0, 0], [Math.PI, 0, 0]));
-  if (k === 'sovalye') { const sh = mesh(ortak('asker' + k + 1, () => merge([P(BX(.46, .5, .06), 0x2a4a9a, [0, .06, 0]), P(K(.325, .26, 4), 0x2a4a9a, [0, -.31, 0], [Math.PI, Math.PI / 4, 0], [1, 1, .14]), P(BX(.07, .62, .08), 0xf2c14e, [0, 0, 0]), P(BX(.46, .07, .08), 0xf2c14e, [0, .1, 0])])), MAT); sh.position.set(-.3, .6, .27); c.body.add(sh); p.push(P(BX(.075, .66, .03), 0xe8ecf2, [0, -.42, 0]), P(BX(.26, .05, .07), 0xf2c14e, [0, -.08, 0]), P(S(.045, 8, 6), 0xd8262e, [0, .02, 0])); }
-  if (k === 'okcu' || k === 'avci' || k === 'yildizok') { const bow = mesh(ortak('asker' + k + 2, () => merge([P(new THREE.TorusGeometry(k === 'yildizok' ? .4 : .32, k === 'yildizok' ? .034 : .025, 5, 14, Math.PI), k === 'yildizok' ? 0xf2c14e : 0x8a5a35, [0, 0, 0], [0, Math.PI / 2, Math.PI / 2])])), MAT); bow.position.set(0, -.25, .05); hand.add(bow); c.bow = bow; }
-  if (k === 'topcu') { const cat = mesh(ortak('asker' + k + 3, () => merge([P(BX(.6, .12, .4), 0x8a5a35, [0, .12, 0]), P(C(.09, .09, .45, 8), 0x5a3a20, [0, .1, .2], [0, 0, Math.PI / 2]), P(BX(.06, .5, .06), 0x7a4e2a, [0, .35, -.1], [-.6, 0, 0]), P(S(.13, 8, 6), 0x3c5daa, [0, .58, -.28])])), MAT); cat.position.set(.55, 0, .1); c.root.add(cat); c.cat = cat; }
-  if (p.length) hand.add(mesh(ortak('asker' + k + 4, () => merge(p)), MAT));
-  if (k === 'akinci') c.body.add(mesh(ortak('asker' + k + 7, () => merge([P(BX(.5, .62, .04), 0xb02a2a, [0, .42, -.3], [.22, 0, 0]), P(S(.05, 6, 4), 0xf2c14e, [.17, .72, -.2]), P(S(.05, 6, 4), 0xf2c14e, [-.17, .72, -.2])])), MAT));
+  if (k === 'sovalye') { const sh = mesh(ortak('asker' + k + 1, () => merge([P(BX(.46, .5, .06), 0x2a4a9a, [0, .06, 0]), P(K(.325, .26, 4), 0x2a4a9a, [0, -.31, 0], [Math.PI, Math.PI / 4, 0], [1, 1, .14]), P(BX(.07, .62, .08), 0xf2c14e, [0, 0, 0]), P(BX(.46, .07, .08), 0xf2c14e, [0, .1, 0])])), MAT); sh.position.set(-.3, .6, .27); isaret(sh, 'ks_sovalye'); c.body.add(sh); p.push(P(BX(.075, .66, .03), 0xe8ecf2, [0, -.42, 0]), P(BX(.26, .05, .07), 0xf2c14e, [0, -.08, 0]), P(S(.045, 8, 6), 0xd8262e, [0, .02, 0])); }
+  if (k === 'okcu' || k === 'avci' || k === 'yildizok') { const bow = mesh(ortak('asker' + k + 2, () => merge([P(new THREE.TorusGeometry(k === 'yildizok' ? .4 : .32, k === 'yildizok' ? .034 : .025, 5, 14, Math.PI), k === 'yildizok' ? 0xf2c14e : 0x8a5a35, [0, 0, 0], [0, Math.PI / 2, Math.PI / 2])])), MAT); bow.position.set(0, -.25, .05); isaret(bow, k === 'yildizok' ? 'el_yildizok' : 'el_okcu'); hand.add(bow); c.bow = bow; }
+  if (k === 'topcu') { const cat = mesh(ortak('asker' + k + 3, () => merge([P(BX(.6, .12, .4), 0x8a5a35, [0, .12, 0]), P(C(.09, .09, .45, 8), 0x5a3a20, [0, .1, .2], [0, 0, Math.PI / 2]), P(BX(.06, .5, .06), 0x7a4e2a, [0, .35, -.1], [-.6, 0, 0]), P(S(.13, 8, 6), 0x3c5daa, [0, .58, -.28])])), MAT); cat.position.set(.55, 0, .1); isaret(cat, 'topcu_mancinik'); c.root.add(cat); c.cat = cat; }
+  if (p.length) hand.add(isaret(mesh(ortak('asker' + k + 4, () => merge(p)), MAT), 'el_' + k));
+  if (k === 'akinci') c.body.add(isaret(mesh(ortak('asker' + k + 7, () => merge([P(BX(.5, .62, .04), 0xb02a2a, [0, .42, -.3], [.22, 0, 0]), P(S(.05, 6, 4), 0xf2c14e, [.17, .72, -.2]), P(S(.05, 6, 4), 0xf2c14e, [-.17, .72, -.2])])), MAT), 'bos'));
   // asker başlığı
-  c.body.add(mesh(ortak('asker' + k + 5, () => merge(k === 'buyucu' ? [P(C(.42, .44, .04, 18), 0x5a2f9a, [0, 1.24, 0]), P(K(.29, .62, 14), 0x6a3ab4, [0, 1.55, 0], [-.12, 0, 0]), P(T(.29, .03, 5, 16), 0xf2c14e, [0, 1.29, 0], [Math.PI / 2, 0, 0]), P(S(.06, 6, 5), 0xffe27a, [0, 1.86, -.04])] : [P(new THREE.SphereGeometry(.3, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), k === 'akinci' ? 0xb02a2a : k === 'sovalye' ? 0xc4ccd8 : k === 'yildizok' ? 0x2a3a8a : k === 'okcu' ? 0x2f7a3a : k === 'avci' ? 0x5a3a1a : k === 'kazmaci' ? 0xd9a62a : k === 'mizrakli' ? 0xb8862a : 0x9298a2, [0, 1.18, 0], [0, 0, 0], [1.1, .8, 1.1])])), MAT));
-  if (k === 'sovalye') c.body.add(mesh(ortak('asker' + k + 8, () => merge([P(K(.07, .42, 7), 0xd8262e, [0, 1.6, -.06], [-.3, 0, 0]), P(T(.31, .035, 5, 18), 0xf2c14e, [0, 1.2, 0], [Math.PI / 2, 0, 0]), P(C(.3, .33, .34, 14), 0xb8c0cc, [0, .5, 0])])), MAT));
-  if (k === 'yildizok') c.body.add(mesh(ortak('asker' + k + 8, () => merge([P(new THREE.OctahedronGeometry(.1, 0), 0xffe27a, [0, 1.5, .02]), P(BX(.5, .6, .04), 0x2a3a8a, [0, .42, -.3], [.2, 0, 0]), P(new THREE.OctahedronGeometry(.07, 0), 0xffe27a, [0, .5, -.36])])), MAT));
+  c.body.add(isaret(mesh(ortak('asker' + k + 5, () => merge(k === 'buyucu' ? [P(C(.42, .44, .04, 18), 0x5a2f9a, [0, 1.24, 0]), P(K(.29, .62, 14), 0x6a3ab4, [0, 1.55, 0], [-.12, 0, 0]), P(T(.29, .03, 5, 16), 0xf2c14e, [0, 1.29, 0], [Math.PI / 2, 0, 0]), P(S(.06, 6, 5), 0xffe27a, [0, 1.86, -.04])] : [P(new THREE.SphereGeometry(.3, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), k === 'akinci' ? 0xb02a2a : k === 'sovalye' ? 0xc4ccd8 : k === 'yildizok' ? 0x2a3a8a : k === 'okcu' ? 0x2f7a3a : k === 'avci' ? 0x5a3a1a : k === 'kazmaci' ? 0xd9a62a : k === 'mizrakli' ? 0xb8862a : 0x9298a2, [0, 1.18, 0], [0, 0, 0], [1.1, .8, 1.1])])), MAT), 'as_' + k));
+  if (k === 'sovalye') c.body.add(isaret(mesh(ortak('asker' + k + 8, () => merge([P(K(.07, .42, 7), 0xd8262e, [0, 1.6, -.06], [-.3, 0, 0]), P(T(.31, .035, 5, 18), 0xf2c14e, [0, 1.2, 0], [Math.PI / 2, 0, 0]), P(C(.3, .33, .34, 14), 0xb8c0cc, [0, .5, 0])])), MAT), 'bos'));
+  if (k === 'yildizok') c.body.add(isaret(mesh(ortak('asker' + k + 8, () => merge([P(new THREE.OctahedronGeometry(.1, 0), 0xffe27a, [0, 1.5, .02]), P(BX(.5, .6, .04), 0x2a3a8a, [0, .42, -.3], [.2, 0, 0]), P(new THREE.OctahedronGeometry(.07, 0), 0xffe27a, [0, .5, -.36])])), MAT), 'bos'));
   // v100: zırh: omuzluklar, kemer ve tokası, göğüste pati arması
   const zr = k === 'okcu' ? 0x3f8a4a : k === 'avci' ? 0x6a4a2a : 0xa8adb6, zp = [];
   for (const sx of [1, -1]) zp.push(P(new THREE.SphereGeometry(.13, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), zr, [.26 * sx, .7, 0], [0, 0, -.5 * sx], [1, .7, 1.1]), P(T(.13, .015, 4, 12), 0xf2c14e, [.26 * sx, .7, 0], [Math.PI / 2, -.5 * sx, 0]));
   zp.push(P(T(.29, .035, 6, 20), 0x6e4325, [0, .4, 0], [Math.PI / 2, 0, 0], [1, .92, 1]), P(BX(.1, .08, .04), 0xf2c14e, [0, .4, .28]));
   zp.push(P(C(.075, .075, .02, 12), 0xf2c14e, [0, .58, .27], [Math.PI / 2 - .2, 0, 0]), P(S(.022, 6, 4), 0xd8262e, [0, .585, .285]));
-  c.body.add(mesh(ortak('asker' + k + 6, () => merge(zp)), MAT));
+  c.body.add(isaret(mesh(ortak('asker' + k + 6, () => merge(zp)), MAT), 'bos'));
   c.arms[0].rotation.order = 'YXZ';
   return c;
 }
@@ -214,7 +215,7 @@ export const Army = {
   shoot(s, m, dmg) {
     const topcu = s.k === 'topcu';
     _arrow ??= merge([P(C(.015, .015, .5, 4), 0x8a5a35, [0, 0, 0], [Math.PI / 2, 0, 0]), P(K(.04, .1, 4), 0x9298a2, [0, 0, .28], [Math.PI / 2, 0, 0])]);
-    const mesh0 = topcu ? new THREE.Mesh(this.geo.yarn, this.mat.vc) : new THREE.Mesh(_arrow, MAT);
+    const mesh0 = topcu ? yumakB(new THREE.Mesh(this.geo.yarn, this.mat.vc), .15) : isaret(new THREE.Mesh(_arrow, MAT), 'ok');
     if (topcu) mesh0.scale.setScalar(2.2);
     const from = V(s.pos.x, 1.0, s.pos.z), to = V(m.pos.x, .4, m.pos.z), d = from.distanceTo(to);
     mesh0.position.copy(from); this.scene.add(mesh0);

@@ -556,7 +556,7 @@ export class Game {
     this.sparks.emit(V(p.x, .7, p.z), { count: 12 * big, color: 0xffd84a, speed: 6, life: .4, size: .2, gravity: 4, up: .8 });
     this.rings.spawn(p, 0xffffff, 1.4 * big, .3);
     this.sfx.play(m.st.dog ? 'bark' : 'squeak'); this.sfx.play('pop');
-    const h = new THREE.Mesh(M.helmetGeo(m.kind), this.mat.vc); h.castShadow = true;
+    const h = new THREE.Mesh(M.helmetGeo(m.kind), this.mat.vc); h.castShadow = true; isaret(h, 'dk_' + m.kind);
     h.position.set(m.pos.x, .85 * m.s0, m.pos.z); h.scale.setScalar(m.s0); this.scene.add(h);
     const dx = m.pos.x - from.x, dz = m.pos.z - from.z, d = Math.hypot(dx, dz) || 1;
     this.debris.push({ m: h, v: V(dx / d * 3 + rnd(-1, 1), rnd(5, 7), dz / d * 3 + rnd(-1, 1)), spin: V(rnd(-12, 12), rnd(-6, 6), rnd(-12, 12)), t: 0, life: 1.4 });
@@ -635,7 +635,7 @@ export class Game {
     const pts = this.paths[m.side], walking = m.state === 'walk' && m.pi < pts.length;
     const p = pts[Math.min(m.pi, pts.length - 1)], ddx = p.x - m.pos.x, ddz = p.z - m.pos.z, dl = Math.hypot(ddx, ddz) || 1, vel = walking ? m.st.speed * (this._dh || 1) : 0;
     const to = V(m.pos.x + ddx / dl * vel * dur, .3, m.pos.z + ddz / dl * vel * dur);
-    const mesh = new THREE.Mesh(this.geo.yarn, this.mat.vc); mesh.castShadow = true; mesh.position.copy(from); this.scene.add(mesh);
+    const mesh = M.yumakB(new THREE.Mesh(this.geo.yarn, this.mat.vc), .15); mesh.castShadow = true; mesh.position.copy(from); this.scene.add(mesh);
     this.projectiles.push({ mesh, from, to, t: 0, dur, h: 1.6 + d * .12 });
     this.sfx.play('throw');
   }
@@ -657,7 +657,7 @@ export class Game {
 
   // ======================================================== ganimet
   spawnDrop(at, inside) {
-    const mesh = new THREE.Mesh(this.geo.kilcik, this.mat.vc); mesh.castShadow = true; mesh.scale.setScalar(1.6);
+    const mesh = isaret(new THREE.Mesh(this.geo.kilcik, this.mat.vc), 'kilcik'); mesh.castShadow = true; mesh.scale.setScalar(1.6);
     mesh.position.set(at.x, .5, at.z); this.scene.add(mesh);
     const a = rnd(0, Math.PI * 2), s = rnd(1.2, 2.6);
     this.drops.push({ mesh, v: V(Math.cos(a) * s, rnd(4.5, 6.5), Math.sin(a) * s), state: 'air', t: 0, spin: rnd(-8, 8), inside: !!inside });
@@ -820,7 +820,7 @@ export class Game {
         // konserveler tezgahın yanındaki sarı alana düşer
         const pay = head.want * 2;
         for (let i = 0; i < pay; i++) {
-          const c = new THREE.Mesh(this.geo.coin, this.mat.coin); c.castShadow = true;
+          const c = new THREE.Mesh(this.geo.coin, this.mat.coin); c.castShadow = true; isaret(c, 'sikke');
           const n = this.coinPile.length + this.flyingTo('tcoin');
           this.fly(c, V(head.pos.x, .8, head.pos.z), this.coinSpot(n), .45, 1.6, () => { this.coinPile.push(c); this.sfx.play('coin'); }, 'tcoin', 8);
           this.fliers.at(-1).t = -i * .07;

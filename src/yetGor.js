@@ -1,7 +1,7 @@
 // v161: kahraman güçlerinin savaş alanındaki görüntüsü (Game'e karışır). Güç, en kalabalık düşman grubuna kendiliğinden gider; ne yaptığı sağ altta yazar.
 import { sim } from './simge.js?v=177';
 import * as THREE from 'three';
-import { merge, P, C, K, mesh, vcMat, yarnGeo } from './models.js?v=177';
+import { merge, P, C, K, mesh, vcMat, yarnGeo, yumakB } from './models.js?v=177';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a), uz = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S3 = V(), SIFIR = new THREE.Matrix4().makeScale(0, 0, 0);
@@ -15,7 +15,7 @@ export const YetGor = {
     G.ok = sayi(merge([P(C(.045, .045, 1.5, 5), 0x8a5a2c, [0, .75, 0]), P(K(.12, .34, 5), 0xd9dde6, [0, -.1, 0], [Math.PI, 0, 0]), P(K(.16, .4, 4), 0xe0392b, [0, 1.45, 0])]), vcMat(), OKN);
     G.buz = sayi(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ color: 0xaeeaff, emissive: 0x3fb4ff, emissiveIntensity: .35, roughness: .15, transparent: true, opacity: .5, depthWrite: false }), BUZN);
     const g = new THREE.CircleGeometry(1, 40); g.rotateX(-Math.PI / 2); G.alan = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0 })); G.alan.position.y = .05; G.alan.renderOrder = 3; G.alan.visible = false; this.scene.add(G.alan);
-    G.yumak = mesh(yarnGeo(1.1), vcMat()); G.yumak.visible = false; this.scene.add(G.yumak); return G;
+    G.yumak = yumakB(mesh(yarnGeo(1.1), vcMat()), 1.1); G.yumak.visible = false; this.scene.add(G.yumak); return G;
   },
   // en kalabalık grubun ortası (gizli köstebek sayılmaz); eşitlikte krala yakın olan
   yetMerkez(r) {

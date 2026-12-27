@@ -1,6 +1,7 @@
 // Pati Kalesi — kral toplar (ağaç/kaya/göl), işçiler işine yürür, yer seçerek inşa, görevler
 import { sim } from './simge.js?v=177';
 import * as THREE from 'three';
+import { isaret } from './blender3d.js?v=177';
 import { merge, P, C, S, B as BX, vcMat, mesh } from './models.js?v=177';
 import { B, RES, REGIONS } from './data.js?v=177';
 const odulAd = (k, v) => RES[k] ? `+${v} ${RES[k].ad.toLowerCase()}` : `${v} ${{ h5: "adet 5 dk hızlandırma", h60: "adet 1 saat hızlandırma", anahtar: "altın anahtar" }[k] || k}`;
@@ -79,7 +80,7 @@ export const Gather = {
     const t = b.t;
     if (!YURUR.has(t)) return this.animWorker(w, dt, busy, t);
     const A = (w.ai ??= { s: 'idle', t: rnd(.2, 1.5), home: w.root.position.clone() });
-    if (!w.carry && t !== 'tarla') { w.carry = mesh(carryGeo(t), MAT); w.carry.position.set(0, .55, .32); w.carry.visible = false; w.body.add(w.carry); }
+    if (!w.carry && t !== 'tarla') { w.carry = isaret(mesh(carryGeo(t), MAT), 'yuk_' + (['oduncu', 'tasocagi', 'demir', 'kmaden'].includes(t) ? t : 'balik')); w.carry.position.set(0, .55, .32); w.carry.visible = false; w.body.add(w.carry); }
     const go = (p, sp) => {
       const dx = p.x - w.root.position.x, dz = p.z - w.root.position.z, d = Math.hypot(dx, dz);
       if (d < .3) { this.animCat(w, dt, 0); return true; }

@@ -3,7 +3,7 @@ import { LIMAN_ONU, GEMI } from './liman.js?v=177';
 import * as THREE from 'three';
 import { isaret } from './blender3d.js?v=177';
 import { PARLAK, cimMat, suMat, kumMat, yolMat, cimTutam } from './grafik.js?v=177';
-import { copeAt, merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=177';
+import { copeAt, merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo, yumakB } from './models.js?v=177';
 const BX = B;
 import { DIS_YOL, DUSMAN_YOL, YAVRU_YOL, PATIKA, PAZAR_YOL, KALE_ALAN } from './yerlesim.js?v=177';
 import { MEYDAN, HARITA, SLOTS, REGIONS, OYUN_YERI, AKV_YERLER, ESER_YERI, GAR_YER, RAY, GAR_YOL } from './data.js?v=177';
@@ -210,7 +210,7 @@ export class World {
     };
     put(treeGeo, .9, 62, .9, .5); put(bushGeo, .5, 40, .9, .3); put(rockGeo, .5, 16, .8, .6);
     const yarn = yarnGeo(.18);
-    for (let i = 0; i < 6; i++) { const x = -26 + R() * 52, z = -36 + R() * 50; if (!ok(x, z, .3)) continue; const m = new THREE.Mesh(yarn, mat); m.position.set(x, .18, z); m.rotation.set(i, i * 2, 0); m.castShadow = true; s.add(m); }
+    for (let i = 0; i < 6; i++) { const x = -26 + R() * 52, z = -36 + R() * 50; if (!ok(x, z, .3)) continue; const m = yumakB(new THREE.Mesh(yarn, mat), .18); m.position.set(x, .18, z); m.rotation.set(i, i * 2, 0); m.castShadow = true; s.add(m); }
     // haritanın geri kalanı: daha geniş alana seyrek ağaç, çalı ve kaya (göl, deniz ve bölgeler hariç)
     const disari = (x, z, r) => { const L = this.lakeC || { x: 1, z: 50.5, rx: 12.5, rz: 7.6 }; if (((x - L.x) / (L.rx + 2.5)) ** 2 + ((z - L.z) / (L.rz + 2.5)) ** 2 < 1) return false; if (z > 56) return false; if (x > 32 && z > 32) return false; return ok(x, z, r); };
     const put2 = (geo, r, n, sc0, scv) => { let tries = 0; while (n > 0 && tries++ < 4000) { const x = -46 + R() * 92, z = -54 + R() * 107, sc = sc0 + R() * scv; if (x > -34 && x < 30 && z > -44 && z < 27) continue; if (!disari(x, z, r * sc)) continue;

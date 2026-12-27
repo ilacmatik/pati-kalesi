@@ -61,7 +61,7 @@ const HIZ = { tavuk: .55, tavsan: .9, koyun: .3, keci: .4, kuzu: .5 };
 // bina türü → yanındaki kişiler
 const KADRO = { kisla: ['kilicli', 'kilicli'], okcu: ['okcu', 'okcu'], topcu: ['topcu', 'topcu'], talimhane: ['kilicli', 'okcu'], kusatma: ['kazmaci', 'kazmaci'], salon: ['mizrakli', 'mizrakli'], surlar: ['usta'], revir: ['doktor'], akademi: ['hoca'], banka: ['banker'], hamam: ['hamamci'], kervansaray: ['kervanci'], terzi: ['terzi'], postane: ['postaci'], vergid: ['vergici'], iksir: ['iksirci'], gozcu: ['gozcu'] };
 
-export const kisiModel = (t) => new THREE.Mesh(kisiGeo(t), MAT);
+export const kisiModel = (t) => isaret(new THREE.Mesh(kisiGeo(t), MAT), 'k_' + t);
 export const Ahali = {
   ahaliSil() { for (const k of this._ah || []) this.scene.remove(k.m); this._ah = null; this._ahK = null; },
   ahaliMesh(g, o = 1) { const m = new THREE.Mesh(g, MAT); m.scale.setScalar(o); m.castShadow = !this.hafif; m.receiveShadow = false; this.scene.add(m); return m; },
@@ -74,8 +74,8 @@ export const Ahali = {
     this.ahaliSil(); const L = this._ah = [], e = this.eco, F = KALE_ALAN[Math.min(e.w.castle, 4) - 1], HP = e.w.bld.map((b) => { const p = this.slotPos(b); return { b, x: p.x, z: p.z, r: BOY[b.t] || 1.3 }; }), D = HP.filter((o) => o.b.lv > 0);
     const engel = this.world.colliders.filter((c) => !c.box && c.r < 1.6), es = Object.entries(ESER_YERI).filter(() => e.eserBina).map(([id, q]) => ({ x: q[0], z: q[1], r: id === 'ambar' ? 2.9 : 1.8 })), tum = [...D, ...es], yer = [];
     const uygun = (x, z, kendi, pay = .4) => !(x > F.x0 - .7 && x < F.x1 + .7 && z > F.z0 - .7 && z < F.z1 + .7) && yolUzak(x, z) > 1.3 && !tum.some((o) => o !== kendi && Math.hypot(o.x - x, o.z - z) < o.r + pay) && !engel.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + .3 && !(kendi && Math.hypot(c.x - kendi.x, c.z - kendi.z) < .3)) && !yer.some((q) => Math.hypot(q[0] - x, q[1] - z) < .8);
-    const koy = (tur, o, a0, uzak = .5) => { for (const d of [0, .3, -.3, .6, -.6, .9, -.9, 1.3, -1.3, 1.8, -1.8]) { const a = a0 + d, x = o.x + Math.sin(a) * (o.r + uzak), z = o.z + Math.cos(a) * (o.r + uzak); if (!uygun(x, z, o)) continue; yer.push([x, z]); const m = this.ahaliMesh(kisiGeo(tur), .86), yon = .45 + (a - .5) * .25; m.position.set(x, 0, z); m.rotation.y = yon; L.push({ m, kisi: 1, yon, f: rnd(0, 6), o: .86 }); return; } };
-    for (const o of D) { const K = KADRO[o.b.t]; if (!K) continue; if (o.b.t === 'gozcu') { const m = this.ahaliMesh(kisiGeo('gozcu'), .7); m.position.set(o.x, 4.98, o.z); L.push({ m, kisi: 1, yon: .6, f: 1, o: .7 }); continue; } if (K.length > 1) K.forEach((t, i) => koy(t, o, i ? .95 : -.3)); else koy(K[0], o, .62); }
+    const koy = (tur, o, a0, uzak = .5) => { for (const d of [0, .3, -.3, .6, -.6, .9, -.9, 1.3, -1.3, 1.8, -1.8]) { const a = a0 + d, x = o.x + Math.sin(a) * (o.r + uzak), z = o.z + Math.cos(a) * (o.r + uzak); if (!uygun(x, z, o)) continue; yer.push([x, z]); const m = isaret(this.ahaliMesh(kisiGeo(tur), .86), 'k_' + tur), yon = .45 + (a - .5) * .25; m.position.set(x, 0, z); m.rotation.y = yon; L.push({ m, kisi: 1, yon, f: rnd(0, 6), o: .86 }); return; } };
+    for (const o of D) { const K = KADRO[o.b.t]; if (!K) continue; if (o.b.t === 'gozcu') { const m = isaret(this.ahaliMesh(kisiGeo('gozcu'), .7), 'k_gozcu'); m.position.set(o.x, 4.98, o.z); L.push({ m, kisi: 1, yon: .6, f: 1, o: .7 }); continue; } if (K.length > 1) K.forEach((t, i) => koy(t, o, i ? .95 : -.3)); else koy(K[0], o, .62); }
     for (const o of D) if (e.kalfaOf(o.b.id)) koy(kalfaKilik(o.b.t)[1], o, .62, .45);
     const am = es.length ? es.find((q) => q.r === 2.9) : null; if (am) { koy('mizrakli', am, -.42, .4); koy('mizrakli', am, .42, .4); }
     // hayvanlar: binanın çevresinde en boş çayıra yayılır

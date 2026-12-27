@@ -1,6 +1,7 @@
 // v156: kervan kafilesi. Kervan yola çıkınca ve dönünce haritada görünür: yüklü at arabaları ve develer kuzey yolundan peş peşe geçer.
 // Sadece görüntü; kazanç ve süre ekonomi2.js'te. Dönünce solda yuvarlak "Kervan geldi" düğmesi çıkar, bakınca gider.
 import * as THREE from 'three';
+import { isaret } from './blender3d.js?v=177';
 import { disDevam } from './yolag.js?v=177';
 import { merge, mesh, vcMat, P, S, C, B, K, Cap } from './models.js?v=177';
 import { buildCart } from './buildings3d.js?v=177';
@@ -11,7 +12,7 @@ const ARA = 3.1, HIZ = 2.3, say = (n) => Math.round(n).toLocaleString('tr-TR');
 // tek hörgüçlü deve: iki yanında heybe, sırtında kilim ve sandık
 function buildDeve(kilim) {
   const g = grp(), T1 = 0xd3a262, T2 = 0xb98548, bas = grp(); g.add(bas);
-  bas.add(mesh(merge([
+  const dm = mesh(merge([
     P(Cap(.31, .72), T1, [0, 1.12, 0], [Math.PI / 2, 0, 0]), P(S(.3, 10, 8), T1, [0, 1.46, -.04], [0, 0, 0], [.8, .95, 1.05]), P(S(.15, 8, 6), T2, [0, 1.68, -.04], [0, 0, 0], [.8, .8, 1]),
     P(Cap(.12, .42), T1, [0, 1.24, .7], [.95, 0, 0]), P(Cap(.11, .42), T1, [0, 1.62, .92], [.12, 0, 0]), P(S(.16, 8, 6), T1, [0, 1.94, 1.02], [0, 0, 0], [.85, .85, 1.35]), P(S(.1, 8, 6), 0xe6c08a, [0, 1.89, 1.2], [0, 0, 0], [.95, .75, .9]),
     P(K(.05, .13, 5), T2, [.1, 2.09, .92], [-.3, 0, -.4]), P(K(.05, .13, 5), T2, [-.1, 2.09, .92], [-.3, 0, .4]), P(S(.04, 6, 4), 0x1b1717, [.12, 1.98, 1.12]), P(S(.04, 6, 4), 0x1b1717, [-.12, 1.98, 1.12]),
@@ -19,8 +20,8 @@ function buildDeve(kilim) {
     P(B(.74, .05, .62), kilim, [0, 1.42, -.04]), P(B(.05, .5, .62), kilim, [.36, 1.18, -.04]), P(B(.05, .5, .62), kilim, [-.36, 1.18, -.04]), P(B(.06, .06, .62), 0xf2c14e, [.37, .95, -.04]), P(B(.06, .06, .62), 0xf2c14e, [-.37, .95, -.04]),
     P(S(.24, 8, 6), 0xd9c08a, [.5, 1.08, -.04], [0, 0, 0], [.72, 1, .95]), P(S(.24, 8, 6), 0xcbae72, [-.5, 1.08, -.04], [0, 0, 0], [.72, 1, .95]), P(B(.44, .3, .4), 0x8a5a35, [0, 1.86, -.06]), P(B(.46, .05, .42), 0xf2c14e, [0, 1.9, -.06]),
     P(C(.13, .13, .06, 10), 0xc4322c, [0, 1.46, .84], [.35, 0, 0]), P(S(.045, 6, 4), 0xf2c14e, [0, 1.34, .98]),
-  ]), MAT));
-  const legs = []; for (const [x, z] of [[.17, .38], [-.17, .38], [.17, -.38], [-.17, -.38]]) { const l = grp(x, .92, z); l.add(mesh(merge([P(C(.075, .05, .5, 7), T1, [0, -.22, 0]), P(S(.065, 6, 4), T2, [0, -.46, 0]), P(C(.05, .045, .42, 7), T1, [0, -.66, 0]), P(S(.09, 6, 4), T2, [0, -.87, .03], [0, 0, 0], [1, .5, 1.3])]), MAT)); g.add(l); legs.push(l); }
+  ]), MAT); dm.userData.b3c = { x: kilim }; bas.add(isaret(dm, 'deve'));
+  const legs = []; for (const [x, z] of [[.17, .38], [-.17, .38], [.17, -.38], [-.17, -.38]]) { const l = grp(x, .92, z); l.add(isaret(mesh(merge([P(C(.075, .05, .5, 7), T1, [0, -.22, 0]), P(S(.065, 6, 4), T2, [0, -.46, 0]), P(C(.05, .045, .42, 7), T1, [0, -.66, 0]), P(S(.09, 6, 4), T2, [0, -.87, .03], [0, 0, 0], [1, .5, 1.3])]), MAT), 'deve_bacak')); g.add(l); legs.push(l); }
   g.userData = { legs, bas }; return g;
 }
 

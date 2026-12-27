@@ -47,7 +47,7 @@ def palm(): d=.05*gur(1,1)-.25*np.exp(-((Y-.5)/.02)**2)+.14*np.sin((X*18+np.abs(
 def nil():
     R=np.hypot(X-.5,Y-.5); a=np.arctan2(Y-.5,X-.5); return boya((214,240,170),-.20*np.exp(-(np.abs((a*9/np.pi+.5)%1-.5)/.07)**2)*(R>.05)+.05*gur(6,6)-.22*(R>.44)+.10*(R<.3))
 def yosun(): return boya((214,236,160),.16*gur(3,3)+.08*gur(1,1))
-def tuy(): return boya((250,246,240),.07*gur(1.2,7)+.03*gur(8,8))
+def tuy(): return boya((250,246,240),.030*gur(1.2,7)+.013*gur(8,8))
 def saman(): d=.12*gur(1.2,24)+.05*gur(1,4); d-=.32*np.exp(-(((Y*4)%1)/.10)**2); return boya((236,200,128),d)
 def cini(): d=.03*gur(8,8); e=np.minimum(np.abs((X*6)%1-.5),np.abs((Y*6)%1-.5)); d-=.25*(np.maximum(np.abs((X*6)%1-.5),np.abs((Y*6)%1-.5))>.46); return boya((246,246,250),d)
 def tugla():
