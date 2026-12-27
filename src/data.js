@@ -400,6 +400,9 @@ export const HARITA = { x: 74, z0: -88, z1: 62 }; // v175: gezilebilen alanın s
 // v175: çevresindekilere taş yolla bağlanan merkez binalar
 // v175: sur içindeki alanlar: [orta x, orta z, yarı en, yarı boy]
 export const MEYDAN = { bahce: [-7, -11.4, 6, 5.1], toren: [10.45, -11.4, 5.85, 5.1], cesme: [-2.5, -.5] };
+// Tren Garı: binanın yeri, rayın noktaları (doğudan girer, kuzeyden çıkar), at arabası yolu
+export const GAR_YER = [27.2, -48], RAY = [[82, -25], [64, -23], [52, -24], [42, -28], [35.6, -35], [33.2, -43], [32.9, -51], [33.5, -60], [36, -70], [37.5, -82], [37, -106]];
+export const GAR_YOL = [[14.3, -28.4], [18.4, -29.6], [21.8, -31.2], [25, -35.6], [27.2, -41.4]]; // Kervansaray'dan gara
 export const MERA = { x: -31.6, z: 46.2, rx: 5.6, rz: 4.1, kapi: [-26.7, 43.9] }; // otlak
 export const MERKEZ = { tugla: 'anit', cam: 'anit', kuyumcu: 'anit', cini: 'anit', demirci: 'anit', tarla: 'degirmen', meyve: 'arici', cay: 'arici', bag: 'arici', hamam: 'kervansaray', terzi: 'kervansaray', postane: 'kervansaray', iksir: 'kervansaray', vergid: 'kervansaray', banka: 'kervansaray', suthane: 'pazar', firin: 'pazar', kasap: 'pazar', oduncu: 'kereste', kisla: 'salon', okcu: 'salon', revir: 'salon', topcu: 'salon', surlar: 'salon', talimhane: 'salon', kusatma: 'salon' };
 export const KEEP_BUYUK = { x: 1.8, z: -5.4 };

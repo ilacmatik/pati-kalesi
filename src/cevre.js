@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { merge, P, B, C, mesh, vcMat } from './models.js?v=174';
 import { BOY, grup, yolUzak, PATIKA, PAZAR_YOL, YAVRU_YOL, DIS_YOL, KALE_ALAN, kimlik } from './yerlesim.js?v=174';
 import { pathPoints } from './world.js?v=174';
-import { MERA, MERKEZ, SLOTS, KEEP_BUYUK, REGIONS, ESER_YERI, ESER_BOY, OYUN_YERI, AKV_YERLER } from './data.js?v=174';
+import { GAR_YOL, GAR_YER, MERA, MERKEZ, SLOTS, KEEP_BUYUK, REGIONS, ESER_YERI, ESER_BOY, OYUN_YERI, AKV_YERLER } from './data.js?v=174';
 const MAT = vcMat(), CICEK = [0xffffff, 0xffd84a, 0xff7fae, 0xb58cff, 0xff6a5a, 0x7fc8ff];
 const S = (r, a = 6, b = 4) => new THREE.SphereGeometry(r, a, b), K = (r, h) => new THREE.ConeGeometry(r, h, 3, 1, true);
 const uz = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), parca = (x, z, a, b) => { const dx = b.x - a.x, dz = b.z - a.z, k = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - a.x - dx * k, z - a.z - dz * k); };
@@ -45,7 +45,7 @@ function yolEsya(G, tur, x, z, a) {
 
 export const Cevre = {
   cevreTick() {
-    if (this.time < (this._cvT || 0) || this.raid?.state === 'raid' || this.placing) return; this._cvT = this.time + 1.5; const w = this.eco.w, k = `${this.yerImza()}|${w.bld.filter((b) => b.lv > 0).length}.${w.bld.length}|${w.castle}|${(w.regions || []).length}|${Object.values(w.eser || {}).filter((q) => q.lv).length}|${this.hafif}|${this._ae?.x ?? ''}`; if (k === this._cvK) return; this._cvK = k; this.cevreKur();
+    if (this.time < (this._cvT || 0) || this.raid?.state === 'raid' || this.placing) return; this._cvT = this.time + 1.5; const w = this.eco.w, k = `${this.yerImza()}|${w.bld.filter((b) => b.lv > 0).length}.${w.bld.length}|${w.castle}|${(w.regions || []).length}|${Object.values(w.eser || {}).filter((q) => q.lv).length}|${this.hafif}|${this._ae?.x ?? ''}|${this._gr?.ev ? 1 : 0}`; if (k === this._cvK) return; this._cvK = k; this.cevreKur();
   },
   cevreSil() { for (const m of this._cv || []) { this.scene.remove(m); m.geometry.dispose(); } this._cv = null; this._cvK = null; },
   cevreKur() {
@@ -53,7 +53,7 @@ export const Cevre = {
     let s = 11; const R = () => (s = (s * 16807) % 2147483647) / 2147483647;
     const L = w.bld.filter((b) => b.lv > 0 && !['kale', 'kule'].includes(grup(b.t)) && !['depo', 'gozlem'].includes(b.t)).map((b) => { const p = this.slotPos(b); return { x: p.x, z: p.z, r: BOY[b.t] || 1.3, t: b.t, id: kimlik(b) }; }); if (e.done('gozlem').length) L.push({ x: SLOTS.gozlem[0][0], z: 60.6, r: .5, t: 'iskele' }); for (const id in ESER_YERI) if (e.eserBina) L.push({ x: ESER_YERI[id][0], z: ESER_YERI[id][1], r: ESER_BOY[id] || 1.8, t: 'eser' });
     const bolge = (x, z) => Object.keys(REGIONS).some((id) => { const q = REGIONS[id].box; return !e.regionOpen(id) && x > q[0] && x < q[2] && z > q[1] && z < q[3]; }), su = (x, z, p = 0) => ((x - 4) / (6.3 + p)) ** 2 + ((z - 21) / (4.7 + p)) ** 2 < 1 || ((x - 1) / (12.5 + p)) ** 2 + ((z - 50.5) / (7.6 + p)) ** 2 < 1 || z > 59;
-    const olmaz = (x, z) => (x > F.x0 - .9 && x < F.x1 + .9 && z > F.z0 - .9 && z < F.z1 + .9) || su(x, z) || Math.hypot(x - 14, z - 22) < 5.4 || Math.hypot(x - 46.5, z - 43.5) < 4.6 || bolge(x, z), yapi = [...Object.values(ESER_YERI), OYUN_YERI, AKV_YERLER[0]];
+    const olmaz = (x, z) => (x > F.x0 - .9 && x < F.x1 + .9 && z > F.z0 - .9 && z < F.z1 + .9) || su(x, z) || Math.hypot(x - 14, z - 22) < 5.4 || Math.hypot(x - 46.5, z - 43.5) < 4.6 || bolge(x, z), yapi = [...(this._gr?.hal ? [-5, -2, 1, 4].map((d) => [GAR_YER[0] + (d % 2 ? 2.4 : -1), GAR_YER[1] + d]) : []), ...Object.values(ESER_YERI), OYUN_YERI, AKV_YERLER[0]];
     const hub = (o) => MERKEZ[o.t] && L.find((q) => q.t === MERKEZ[o.t] && uz(q, o) < 15), MB = L.map((o) => ({ a: hub(o), b: o, ara: 0, genis: 1 })).filter((q) => q.a), bagli = new Set(MB.flatMap((q) => [q.a, q.b]));
     const N = patikaAglari(L, (a, b) => { for (let t = .1; t < 1; t += .1) if (olmaz(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t)) return true; return false; }).filter((q) => !(bagli.has(q.a) && bagli.has(q.b))).concat(MB), G = [];
     // toprak yollar da ağın parçası: güney patikası ve pazar yolu
@@ -73,6 +73,7 @@ export const Cevre = {
     if (ak || isk) { const o = yk(...AK, 'liman', 'balikci', 'iskele'); if (o) ekle([...AK], [(AK[0] + o.x) / 2 + .8, (AK[1] + o.z) / 2 + .6], [o.x, o.z]); } if (isk) ekle([isk.x, isk.z + .4], [10.5, 59], [15.5, 55.4], [...AK]);
     { const o = yk(-15, 43, 'liman', 'balikci', 'iskele'); if (lm) ekle([...OYUN_YERI], [-16, 51.6], [-17.9, 51.4]); else if (o) ekle([...OYUN_YERI], [-16.4, 49.6], [-16, 45.5], [o.x, o.z]); }
     const ah = L.filter((o) => o.t === 'ahir' && this.meraYakin(o)); this.meraKur(ah.length > 0); if (ah.length) { const o = ah.sort((a, b) => Math.hypot(a.x - MERA.kapi[0], a.z - MERA.kapi[1]) - Math.hypot(b.x - MERA.kapi[0], b.z - MERA.kapi[1]))[0]; ekle([MERA.kapi[0] - 1, MERA.kapi[1] + .5], [...MERA.kapi], [o.x, o.z]); }
+    if (this._gr?.ev) { if (kv && Math.hypot(kv.x - GAR_YOL[0][0], kv.z - GAR_YOL[0][1]) < 1) Y.push({ P: GAR_YOL, en: 2.2 }); else { Y.push({ P: GAR_YOL.slice(2), en: 2.2 }); const o = yk(18, -30, 'liman', 'balikci', 'iskele'); if (o) ekle([o.x, o.z], [(o.x + GAR_YOL[2][0]) / 2 + .3, (o.z + GAR_YOL[2][1]) / 2 + .3], [...GAR_YOL[2]]); } }
     this.yolAgKur(Y);
     // yol kenarı: çiçek, çalı ve sırayla bank, fener, fıçı, tabela, çömlek
     const AG = this._ag, kare = new Map(), kk = (x, z) => Math.floor(x / 2) + ',' + Math.floor(z / 2); for (const n of AG.N) { const k = kk(...n); if (!kare.has(k)) kare.set(k, []); kare.get(k).push(n); }

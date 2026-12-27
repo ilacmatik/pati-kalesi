@@ -1,6 +1,6 @@
 // v145: yazılardaki emojiler oyunun kendi simgeleriyle gösterilir (img/sim). Bütün telefonlarda aynı görünür.
 const E = { '🪨': 'tas', '🎯': 'hedef', '↩': 'donus', '🕸': 'ag', '🦁': 'aslan', '🏹': 'okyagmur', '💣': 'bomba', '💚': 'sifa', '🌱': 'filiz', '☀': 'gunes', '🍂': 'yaprak', '❄': 'kar', '🌤': 'acik', '🌧': 'yagmur', '🌨': 'karli', '🌙': 'ay',
-  '👑': 'tac', '🎉': 'parti', '🎊': 'parti', '💰': 'kese', '⚖': 'terazi', '📦': 'sandik', '🔨': 'cekic', '🏪': 'tezgah', '🐫': 'deve', '🏆': 'kupa', '🏗': 'vinc', '📜': 'ferman', '🎓': 'kep', '⛵': 'gemi', '📖': 'kitap', '🪙': 'para', '📈': 'grafik', '📊': 'grafik',
+  '🚂': 'tren', '👑': 'tac', '🎉': 'parti', '🎊': 'parti', '💰': 'kese', '⚖': 'terazi', '📦': 'sandik', '🔨': 'cekic', '🏪': 'tezgah', '🐫': 'deve', '🏆': 'kupa', '🏗': 'vinc', '📜': 'ferman', '🎓': 'kep', '⛵': 'gemi', '📖': 'kitap', '🪙': 'para', '📈': 'grafik', '📊': 'grafik',
   '😺': 'mutlu', '😸': 'mutlu', '🐱': 'mutlu', '😻': 'ask', '😿': 'uzgun', '😾': 'kizgin', '😴': 'uyku', '🥇': 'altin', '🏅': 'altin', '🥈': 'gumus', '🥉': 'bronz', '🍞': 'ekmek', '🍯': 'bal', '🧺': 'sepet', '🧪': 'iksir', '✉': 'mektup', '🎒': 'canta', '🩹': 'sargi', '🛠': 'alet', '🔧': 'alet',
   '⭐': 'yildiz', '✅': 'tamam', '❌': 'carpi', '⏳': 'saat', '⏱': 'saat', '🔒': 'kilit', '❤': 'kalp', '🔔': 'zil', '🗺': 'harita', '🐾': 'pati', '🛡': 'kalkan', '⚔': 'kilic', '⚙': 'carki', '🧶': 'yumak', '🎁': 'hediye', '🔑': 'anahtar', '🗝': 'anahtar', '💎': 'kristal', '🏰': 'kale', '🗼': 'kule', '🎣': 'olta',
   // v158: karşılığı elimizde olan öteki resimler (css'te kendi dosyalarına bağlı)

@@ -15,6 +15,8 @@ import { AKV_KALE } from './akvaryum.js?v=174';
 import { KalfaSayfa } from './kalfa.js?v=174';
 import { OcakSayfa } from './ocakSayfa.js?v=174';
 import { EserSayfa } from './eserSayfa.js?v=174';
+import { GarSayfa } from './garSayfa.js?v=174';
+import { GAR_KALE } from './gar.js?v=174';
 import { ESER } from './eserler.js?v=174';
 import { EFS, PARCA_TAKAS } from './efsane.js?v=174';
 import { MenuSayfa, YENI_MENU } from './menuSayfa.js?v=174';
@@ -45,7 +47,10 @@ const BINA_KISI = { akademi: 'hoca', revir: 'doktor', surlar: 'tasci', banka: 'b
 const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', demir: 'madenci', kmaden: 'madenci', tugla: 'madenci', cam: 'madenci', kuyumcu: 'madenci', cini: 'madenci', tarla: 'ciftci', bag: 'ciftci', cay: 'ciftci', meyve: 'ciftci', degirmen: 'ciftci', kumes: 'ciftci', arici: 'ciftci', balikci: 'balikci', ahir: 'sutcu', suthane: 'sutcu', kule: 'yumakci' };
 // kahramanın kısa adı: kendi kısa adı varsa o, yoksa son sözcük
 const kisaAd = (ad) => Object.values(HEROES).find((h) => h.ad === ad)?.kisa || ad.split(' ').pop();
-export const YENILIK = { id: 'v158', ad: 'v174', list: [
+export const YENILIK = { id: 'v158', ad: 'v175', list: [
+  ['🗺', 'Harita yarı yarıya büyüdü', 'Her mahallenin ortasında kendine özgü bir ana bina var; toprak yollar mahalleleri birbirine bağlıyor. Binaların yeni yerlerine kendiliğinden taşındı, hiçbir şey kaybolmadı.', ''],
+  ['🚂', 'Tren Garı açıldı', '8. kalede kurulur. Tren 4 saatte bir gelir, 1 saat bekler. Vagonları doldur, pazardan iki kattan fazla kazan.', 'yer:gar'],
+  ['🏡', 'Kedi evleri birleşti', 'On yedi ev yerine surların içinde altı ev var. İşçi sayın aynı kaldı.', ''],
   ['🏛', 'Beş eser tek binada', 'Fener, saat kulesi, pınar ve tiyatro artık Kraliyet Ambarı\'nın içinde birer sekme. Aşamaların ve verdiğin mallar aynen duruyor, doğudaki arsalar kalktı.', 'yer:eser'],
   ['🏛', 'İki ambar birleşti', 'Kraliyet Ambarı kurulunca Kervansaray\'daki yedek mallar oraya geçer. Yükseltme ve inşaat, depo yetmezse yedekten de harcar.', 'yer:eser'],
   ['👨‍🍳', 'Kalfa tek satıra indi', 'Bina sayfasında üretim yine yukarıda. Kalfanın listesi dokununca açılır.', 'yer:kalfa'],
@@ -209,6 +214,7 @@ export class Panels {
     else if (c.kind === 'nisan') [title, html] = ['🎖 Kraliyet Nişanları', this.nisanKart() + (this.eco.lvOf('kuyumcu') ? '' : `<div class="sec"><small>Nişan yapmak için Kuyumcu binası gerekir. Kuyumcu 15. kalede açılır, mücevheri de orada işlenir.</small></div>`)];
     else if (c.kind === 'kalfa') [title, html] = this.vKalfa();
     else if (c.kind === 'akvaryum') [title, html] = this.vAkvaryum();
+    else if (c.kind === 'gar') [title, html] = this.vGar();
     else if (c.kind === 'ocak') [title, html] = this.vOcak();
     else if (c.kind === 'eser') [title, html] = this.vEser(c.arg);
     else if (c.kind === 'kgunluk') [title, html] = this.vKgunluk();
@@ -1192,6 +1198,7 @@ export class Panels {
       ...(e.festival(now) ? [['festival', 'img/i-festival.png', 'Festival', e.festivalHazir(now) ? 'Sandık hazır!' : 'Pazar %20 kârlı', e.festivalHazir(now)]] : []),
       ...(e.tuccarGemi(now) ? [['tgemi', 'img/i-gemi-tuccar.png', 'Tüccar gemisi', `Limanda · ${fmtTime((e.tuccarGemi(now).until - now) / 1000)}`, true]] : []),
       ['akvaryum', 'img/akv/japon.webp', 'Akvaryum', e.w.castle < AKV_KALE ? `${AKV_KALE}. kalede açılır` : !e.akv ? 'Balık besle, inci topla' : e.akvIs() || `${e.akv.b.length} balık, ${e.akv.inci} inci`, !!e.akvIs(), undefined, e.w.castle < AKV_KALE],
+      ['gar', 'img/m3/tren.webp', 'Tren Garı', e.w.castle < GAR_KALE ? `${GAR_KALE}. kalede açılır` : !e.garLv() ? 'Kurulmayı bekliyor' : e.garBalon() || `Sıradaki tren ${new Date(e.trenSonra()).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}`, !!e.garBalon?.(), undefined],
       ['kalfa', 'img/kalfa.webp', 'Kalfa Kedi', e.w.castle < 8 ? '8. kalede gelir' : e.kalfaSay() ? `${e.kalfaSay()}/${e.kalfaSinir()} kalfa${e.kalfaBos() ? `, ${e.kalfaBos()} boşta` : ''}` : 'Ürünü kendisi yapar', false, undefined, e.w.castle < 8],
       ['hamal', 'img/i-hamal.png', 'Hamal Kedi', e.hamalAktif() ? `🎒 Çalışıyor · ${fmtTime((e.w.hamal.until - Date.now()) / 1000)}` : e.w.castle < HAMAL.castle ? `🔒 Kale ${HAMAL.castle}` : 'Sen yokken toplar', !e.hamalAktif() && e.hamalKosul().ok, 0, e.w.castle < HAMAL.castle],
       ['canta', 'img/i-depo.png', 'Çanta', 'Kaynak ve eşyalar', false],
@@ -1562,6 +1569,7 @@ export class Panels {
     else if (a === 'vergi') { e.w.vergi = arg; this.sfx.play('pop'); }
     else if (a === 'akv-kur') { const r = e.akvKur(now); if (r.ok) { this.sfx.play('build'); g.ui.save?.(); this.close(); g.akvEvCiz(); g.akvEvGit(); setTimeout(() => this.open('akvaryum'), 2200); return; } g.ui.toast(r.why || 'Kurulamadı'); }
     else if (['kalfa-tut', 'kalfa-ata', 'kalfa-al', 'kalfa-ekle', 'kalfa-adet', 'kalfa-sil', 'kalfa-tur', 'kalfa-ac', 'kalfa-bina'].includes(a)) { this.kalfaEylem(a, arg); if (a === 'kalfa-bina') return; }
+    else if (a === 'gar-yap' || a === 'vagon' || a === 'vagon-hep') { this.garEylem(a, arg); if (a === 'gar-yap' && this.cur?.kind !== 'gar') return; }
     else if (a === 'ocak-ac') { this.ocakEylem(a, arg); return; }
     else if (['ocak-erit', 'ocak-guc', 'ocak-sur', 'ocak-silah'].includes(a)) this.ocakEylem(a, arg);
     else if (['menu-tab', 'kv-hepsi', 'kv-tik', 'kv-oto', 'kv-hiz', 'sezon-hepsi'].includes(a)) this.menuEylem(a, arg);
@@ -1686,6 +1694,7 @@ Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(Yonet
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(SeferSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(MenuSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(EserSayfa));
+Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(GarSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(OcakSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(KalfaSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(DevirSayfa));

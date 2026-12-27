@@ -12,6 +12,7 @@ import { Sezon } from './sezon.js?v=174';
 import { Binalar2 } from './binalar2.js?v=174';
 import { SefEko } from './sef.js?v=174';
 import { AkvEko } from './akvaryum.js?v=174';
+import { Gar } from './gar.js?v=174';
 import { KalfaEko } from './kalfa.js?v=174';
 import { OcakEko, kampKat } from './ocak.js?v=174';
 import { GucEco, calinacak, degerli } from './savasGucu.js?v=174';
@@ -516,7 +517,7 @@ export class Economy {
     let from = this.w.last || now;
     if (now - from > OFFLINE_MAX) from = now - OFFLINE_MAX;
     if (now <= from) { this.w.last = Math.max(this.w.last, now); return; }
-    this.onarTick(now); this.akvTick(now); const before = offline ? JSON.stringify(this.res) : null;
+    this.onarTick(now); this.akvTick(now); this.garTick(now); const before = offline ? JSON.stringify(this.res) : null;
     const bagBefore = offline ? this.w.bld.map((b) => this.stock(b)) : null;
     const h = this.w.hamal, n0 = h?.n || 0;
     const kf = this.w.kalfa && Object.keys(this.w.kalfa).length; if (kf) this.kalfaTick(from, now - from < 60e3);
@@ -986,3 +987,4 @@ Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Kale
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(OcakEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(KalfaEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(AkvEko));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Gar));

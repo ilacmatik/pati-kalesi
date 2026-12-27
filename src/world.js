@@ -4,7 +4,7 @@ import { PARLAK, cimMat, suMat, cimTutam } from './grafik.js?v=174';
 import { copeAt, merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=174';
 const BX = B;
 import { DIS_YOL, DUSMAN_YOL, YAVRU_YOL, PATIKA, PAZAR_YOL, KALE_ALAN } from './yerlesim.js?v=174';
-import { MEYDAN, HARITA, SLOTS, REGIONS, OYUN_YERI, AKV_YERLER, ESER_YERI } from './data.js?v=174';
+import { MEYDAN, HARITA, SLOTS, REGIONS, OYUN_YERI, AKV_YERLER, ESER_YERI, GAR_YER, RAY, GAR_YOL } from './data.js?v=174';
 
 // Kale seviyeleri: güney duvarı (tezgah tarafı) sabit, diğer kenarlar genişler
 export const LEVELS = [
@@ -183,6 +183,8 @@ export class World {
     for (const P of Object.values(DIS_YOL)) { const c = new THREE.CatmullRomCurve3(P.map(([x, z]) => new THREE.Vector3(x, 0, z))); for (let i = 0; i <= 60; i++) keep.push([c.getPoint(i / 60), 2.4]); }
     for (const [Y, g] of [[PATIKA, 2.2], [PAZAR_YOL, 2.4]]) for (let i = 1; i < Y.length; i++) for (let k = 0; k <= 1; k += .25) keep.push([new THREE.Vector3(Y[i - 1][0] + (Y[i][0] - Y[i - 1][0]) * k, 0, Y[i - 1][1] + (Y[i][1] - Y[i - 1][1]) * k), g]);
     keep.push([new THREE.Vector3(3, 0, 11), 4]);
+    // tren hattı, gar ve at arabası yolu boş kalır
+    const garBos = [...[RAY, GAR_YOL].flatMap((Y) => Y.flatMap((q, i) => (i ? Array.from({ length: 14 }, (_, k) => [Y[i - 1][0] + (q[0] - Y[i - 1][0]) * k / 14, Y[i - 1][1] + (q[1] - Y[i - 1][1]) * k / 14, 2.3]) : []))), ...[-6, -2, 2, 6].map((d) => [GAR_YER[0] + 1, GAR_YER[1] + d, 5.4])]; for (const [x, z, r] of garBos) keep.push([new THREE.Vector3(x, 0, z), r]);
     this.buildRoad();
     const placed = [];
     const ok = (x, z, r) => {
@@ -218,7 +220,7 @@ export class World {
     // v175: genişleyen kenarlar: orman öbekleri. Uzakta oldukları için bölge bölge tek parça çizilir
     { const H = {}, dy = [...Object.values(DIS_YOL).flat(), ...PAZAR_YOL], N = Object.values(REGIONS).map((r) => r.box); let n = 0, t = 0; const ob = []; for (let i = 0; i < 46; i++) ob.push([-73 + R() * 146, -98 + R() * 151]);
       while (n < 330 && t++ < 9000) { const [ox, oz] = ob[Math.floor(R() * 46)], x = ox + (R() + R() - 1) * 11, z = oz + (R() + R() - 1) * 11; if ((x > -46 && x < 46 && z > -54) || Math.abs(x) > 77 || z > 54 || z < -100) continue;
-        if (N.some((b) => x > b[0] - 1 && x < b[2] + 1 && z > b[1] - 1 && z < b[3] + 1) || dy.some((q) => Math.hypot(q[0] - x, q[1] - z) < 5.4) || placed.some(([a, b, c]) => Math.abs(a - x) < 3 && Math.hypot(a - x, b - z) < c + 1)) continue;
+        if (N.some((b) => x > b[0] - 1 && x < b[2] + 1 && z > b[1] - 1 && z < b[3] + 1) || dy.some((q) => Math.hypot(q[0] - x, q[1] - z) < 5.4) || garBos.some((q) => Math.hypot(q[0] - x, q[1] - z) < q[2] + 1.2) || placed.some(([a, b, c]) => Math.abs(a - x) < 3 && Math.hypot(a - x, b - z) < c + 1)) continue;
         const k = R(), geo = k < .66 ? treeGeo : k < .88 ? bushGeo : rockGeo, r = (k < .66 ? .9 : .5), sc = .9 + R() * .7, g = geo(Math.floor(R() * 99)); g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), R() * 6), new THREE.Vector3(sc, sc, sc)));
         (H[Math.floor(x / 24) + ',' + Math.floor(z / 24)] ??= []).push(g); placed.push([x, z, r * sc]); this.colliders.push({ x, z, r: r * sc * .8 }); n++; }
       for (const L of Object.values(H)) { const g = new THREE.BufferGeometry(); for (const ad of ['position', 'normal', 'color']) { const A = L.map((q) => (q.index ? q.toNonIndexed() : q).attributes[ad].array), d = new Float32Array(A.reduce((a, q) => a + q.length, 0)); let o = 0; for (const q of A) { d.set(q, o); o += q.length; } g.setAttribute(ad, new THREE.BufferAttribute(d, 3)); } const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; s.add(m); } }

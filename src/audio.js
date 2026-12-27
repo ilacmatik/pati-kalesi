@@ -47,6 +47,8 @@ export class Sfx {
       case 'lose': [392, 330, 262, 196].forEach((f, i) => this.tone(f, .35, 'triangle', .2, null, i * .2)); break;
       case 'chop': this.noise(.06, .22, 900, 300, 2); this.tone(180, .05, 'triangle', .1, 120); break;
       case 'moo': this.tone(180, .5, 'sawtooth', .05, 140); this.tone(150, .45, 'triangle', .1, 120, .05); break;
+      case 'duduk': for (const [f, d, u] of [[466, 0, .34], [466, .46, .95]]) { this.tone(f, u, 'triangle', .16, null, d); this.tone(f * 1.26, u, 'triangle', .12, null, d); this.tone(f * 1.5, u, 'sine', .1, null, d); this.noise(u, .07, 1800, 1200, 1, 'bandpass', d); } break; // tren düdüğü
+      case 'cuf': this.noise(.11, .09, 520, 180, 1, 'lowpass'); break;
       case 'cart': [0, .18, .36].forEach((d) => this.noise(.07, .14, 700, 300, 2, 'bandpass', d)); this.tone(880, .25, 'sine', .06, null, .4); break;
       case 'collect': this.tone(784, .06, 'sine', .14, 1175); this.tone(1175, .08, 'sine', .1, 1568, .05); break;
       case 'levelup': [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => this.tone(f, .28, 'triangle', .2, null, i * .09)); this.noise(.6, .08, 4000, 8000, .5, 'highpass', .3); break;

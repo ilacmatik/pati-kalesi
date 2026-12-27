@@ -1,7 +1,7 @@
 // v166: bina yerleşimi kuralları (saf hesap, çizim yok; testler/yerlesim.mjs dener).
 // Zemin kare kare. w.konum: { 'firin:0': [x, z, dönem] } = oyuncunun taşıdığı binalar; yazılı olmayan bina ilk yerindedir.
 // Kurulmamış binanın yeri kapatılabilir: kurulurken en yakın uygun kareye geçer. Taşıma ancak kalan bütün binalara yer kalıyorsa olur.
-import { MERA, MEYDAN, SLOTS, slotXZ, B, REGIONS, ESER_YERI, ESER_BOY, OYUN_YERI, AKV_YERLER, KEEP_BUYUK } from './data.js?v=174';
+import { GAR_YER, RAY, GAR_YOL, MERA, MEYDAN, SLOTS, slotXZ, B, REGIONS, ESER_YERI, ESER_BOY, OYUN_YERI, AKV_YERLER, KEEP_BUYUK } from './data.js?v=174';
 import { LV } from './levels.js?v=174';
 import { susYer } from './sezon.js?v=174';
 
@@ -20,7 +20,7 @@ const dusman = KALE_ALAN.flatMap((F, i) => ['n', 'e', 'w'].flatMap((y) => egri([
 // (x, z) noktasının en yakın yola uzaklığı; i verilirse yalnız düşman/kervan yolu
 const HEPYOL = () => (yolUzak.L ??= YOLLAR.flatMap((y) => y[0].filter((_, k) => k % 3 === 0)));
 export function yolUzak(x, z) { let d = 1e9; for (const q of HEPYOL()) { const a = Math.abs(q[0] - x); if (a > d) continue; const u = Math.hypot(q[0] - x, q[1] - z); if (u < d) d = u; } return d; }
-const YOLLAR = [[dusman, 2, 'Düşmanın geldiği yolu daraltır'], [Object.values(DIS_YOL).flatMap(egri), 2, 'Düşmanın geldiği yolu daraltır'], [egri(PAZAR_YOL), 1, 'Pazar arabasının yolunu kapatır'], [egri(PATIKA), .7, 'Güney kapısının yolunu kapatır'], [egri(YAVRU_YOL), .7, 'Yavru kedilerin yolunu kapatır']];
+const YOLLAR = [[dusman, 2, 'Düşmanın geldiği yolu daraltır'], [Object.values(DIS_YOL).flatMap(egri), 2, 'Düşmanın geldiği yolu daraltır'], [egri(PAZAR_YOL), 1, 'Pazar arabasının yolunu kapatır'], [egri(RAY), 1.6, 'Tren yolunu kapatır'], [egri(GAR_YOL.slice(1)), .9, 'Gara giden yolu kapatır'], [egri(PATIKA), .7, 'Güney kapısının yolunu kapatır'], [egri(YAVRU_YOL), .7, 'Yavru kedilerin yolunu kapatır']];
 
 // ---- gruplar: bina yalnız kendi grubunun yerlerine gidebilir ----
 export const ASKERI = ['kisla', 'okcu', 'topcu', 'revir', 'salon', 'zindan', 'surlar', 'talimhane', 'kusatma', 'gozcu'];
@@ -30,7 +30,7 @@ export const grup = (t) => (ASKERI.includes(t) ? 'askeri' : SIVIL.includes(t) ? 
 export const SABIT_NEDEN = { gozlem: 'Gözlemevi denizdeki kayalığında kalır', balikci: 'Balıkçı suyun kenarında kalmalı', depo: 'Depo yerinde kalır: savunma ve taşıma ona göre kurulu', liman: 'Liman denizden ayrılamaz', demir: 'Demir Madeni dağdan ayrılamaz', kmaden: 'Kristal Madeni mağaradan ayrılamaz', kereste: 'Kereste binası ormandan ayrılamaz' };
 const CIFTLIK = ['tarla', 'ahir', 'bag', 'kumes']; // hayvan ve ekin düşman yolunun oradaki kuzey çarşısına gitmez
 
-export const BOY = { oyunevi: 1.6, kereste: 1.9, demirci: 1.3, tugla: 1.2, cam: 1.2, kuyumcu: 1.3, cini: 1.3, degirmen: 1.7, kumes: 1.2, cay: 1.4, meyve: 1.4, surlar: 1.3, talimhane: 1.3, gozcu: 1.1, kusatma: 1.3, vergid: 1.3, hamam: 1.3, kervansaray: 2.6, terzi: 1.2, postane: 1.2, arici: 1.9, bag: 1.6, kasap: 1.3, gozlem: 1.3, kedievi: .95, depo: 2, oduncu: 1.3, tasocagi: 1.4, balikci: 1.2, tarla: 1.8, pazar: 1.25, ahir: 1.6, suthane: 1.3, yardimci: 1.1, kule: .8, demir: 1.4, kisla: 1.6, okcu: 1.6, topcu: 1.5, akademi: 2.45, revir: 1.3, salon: 1.9, zindan: 1.2, firin: 1.3, iksir: 1.2, anit: 1.75, banka: 1.4, liman: 1.6, kmaden: 1.4 };
+export const BOY = { oyunevi: 1.6, gar: 1.6, kereste: 1.9, demirci: 1.3, tugla: 1.2, cam: 1.2, kuyumcu: 1.3, cini: 1.3, degirmen: 1.7, kumes: 1.2, cay: 1.4, meyve: 1.4, surlar: 1.3, talimhane: 1.3, gozcu: 1.1, kusatma: 1.3, vergid: 1.3, hamam: 1.3, kervansaray: 2.6, terzi: 1.2, postane: 1.2, arici: 1.9, bag: 1.6, kasap: 1.3, gozlem: 1.3, kedievi: .95, depo: 2, oduncu: 1.3, tasocagi: 1.4, balikci: 1.2, tarla: 1.8, pazar: 1.25, ahir: 1.6, suthane: 1.3, yardimci: 1.1, kule: .8, demir: 1.4, kisla: 1.6, okcu: 1.6, topcu: 1.5, akademi: 2.45, revir: 1.3, salon: 1.9, zindan: 1.2, firin: 1.3, iksir: 1.2, anit: 1.75, banka: 1.4, liman: 1.6, kmaden: 1.4 };
 
 const ARA = .9; // iki bina arasında kral ve işçiler geçebilsin
 const uz = (ax, az, b) => Math.hypot(ax - b[0], az - b[1]), donem = (w) => ((w?.castle || 1) >= 4 ? 1 : 0), icGrup = (g) => g === 'kale' || g === 'kule', acik = (w, r) => (w.regions || []).includes(r);
@@ -71,7 +71,7 @@ export function zemin(w, t, x, z, dogal = true) {
   if (g === 'pazar') { let d = 1e9; for (const q of YOLLAR[2][0]) d = Math.min(d, uz(x, z, q)); if (d > 6.5) return 'Pazar araba yolunun kenarında kalmalı'; }
   if ((g === 'oduncu' || g === 'tasocagi') && !SLOTS[t].some((S) => (!S[3] || acik(w, S[3])) && uz(x, z, S) < 7)) return g === 'oduncu' ? 'Oduncu ağaçların yanında kalmalı' : 'Taş Ocağı kayaların yanında kalmalı';
   for (const [N, bos, neden] of YOLLAR) for (const q of N) if (uz(x, z, q) < r + bos) return neden;
-  if (elips(x, z, MERA.x, MERA.z, MERA.rx + r + .6, MERA.rz + r + .6)) return 'Otlağın üstüne kurulamaz'; for (const id in ESER_YERI) if (uz(x, z, ESER_YERI[id]) < r + (ESER_BOY[id] || 1.8) + 1.2) return 'Kraliyet Ambarı\'na çok yakın'; if (uz(x, z, OYUN_YERI) < r + 2.6) return 'Oyun Evi\'ne çok yakın'; if (uz(x, z, akvYeri(w)) < r + 2.4) return 'Akvaryuma çok yakın';
+  if (elips(x, z, MERA.x, MERA.z, MERA.rx + r + .6, MERA.rz + r + .6)) return 'Otlağın üstüne kurulamaz'; if (Math.abs(x - GAR_YER[0] - 1) < 4.6 + r && Math.abs(z - GAR_YER[1]) < 9.5 + r) return 'Tren garının yerini kapatır'; for (const id in ESER_YERI) if (uz(x, z, ESER_YERI[id]) < r + (ESER_BOY[id] || 1.8) + 1.2) return 'Kraliyet Ambarı\'na çok yakın'; if (uz(x, z, OYUN_YERI) < r + 2.6) return 'Oyun Evi\'ne çok yakın'; if (uz(x, z, akvYeri(w)) < r + 2.4) return 'Akvaryuma çok yakın';
   for (const [st, i] of SABITLER) if (uz(x, z, slotXZ(st, i, kale)) < r + (BOY[st] || 1.3) + ARA) return `${B[st].ad} yerine çok yakın`;
   for (const e of ENGEL) if (Math.hypot(x - e[0], z - e[1]) < r + e[2] + .1) return 'Orada kaya ya da çalı var';
   return '';
