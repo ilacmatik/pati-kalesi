@@ -1,7 +1,7 @@
 // v178: Blender'da yapılan binalar, gemiler, ağaçlar ve kıyı süsleri (img/3d/*.glb, hepsi tek dokuyu kullanır: img/3d/atlas.webp).
 // Kodla yapılan modeller yerinde durur; Blender modeli inince üstüne giydirilir. İnmezse ya da hafif ayarda eski görünüm kalır.
 import * as THREE from 'three';
-const S = '?k=1', DOSYA = ['doga', 'liman', 'balikci', 'basak', 'tomruk', 'petek', 'cevher', 'ocak', 'kervan'], L = {}, MAT = {}; let ist = null, hata = 0, tamam = false, acik = true;
+const S = '?k=1', DOSYA = ['doga', 'liman', 'balikci', 'basak', 'tomruk', 'petek', 'cevher', 'ocak', 'kervan', 'pence'], L = {}, MAT = {}; let ist = null, hata = 0, tamam = false, acik = true;
 function malzeme() {
   const t = new THREE.TextureLoader().load('img/3d/atlas.webp' + S); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   for (const ad of ['doku', 'isik', 'kumas']) { const m = MAT[ad] = new THREE.MeshStandardMaterial({ map: t, vertexColors: true, roughness: .8, metalness: 0, side: ad === 'kumas' ? THREE.DoubleSide : THREE.FrontSide }); if (ad === 'isik') { m.emissive.set(0xffffff); m.emissiveMap = t; m.emissiveIntensity = .5; }
@@ -41,8 +41,8 @@ function doga(W, v) {
   if (W._b3kr) W._b3kr.visible = v; if (W.kristalM && L.kristaldag) giydir3(W.kristalM, 'kristaldag', v);
   if (W._b3g) W._b3g.visible = v; for (const m of W._calM || []) m.visible = !v; for (const m of W._ormanM || []) m.visible = !v;
 }
-const AYNI = 'arici meyve cay bag tasocagi demir kmaden anit demirci tugla cam kuyumcu cini akademi kervansaray postane banka vergid hamam terzi iksir'.split(' ');
-const BINA = { ...Object.fromEntries(AYNI.map((a) => [a, a])), balikci: 'kulube', gozlem: 'gozlem', liman: 'rihtim', degirmen: 'degirmen', ahir: 'ahir', kumes: 'kumes', oduncu: 'oduncu', kereste: 'kereste', pazar: (b) => (b.lv < 8 ? 'pazar1' : 'pazar2'), suthane: 'suthane', firin: 'firin', kasap: 'kasap', tarla: (b) => 'tarla' + Math.max(1, Math.min(b.lv, 3)) }; // oyundaki bina -> Blender modeli
+const AYNI = 'arici meyve cay bag tasocagi demir kmaden anit demirci tugla cam kuyumcu cini akademi kervansaray postane banka vergid hamam terzi iksir salon kisla okcu revir topcu surlar talimhane kusatma zindan gozcu yardimci'.split(' ');
+const BINA = { ...Object.fromEntries(AYNI.map((a) => [a, a])), balikci: 'kulube', gozlem: 'gozlem', liman: 'rihtim', degirmen: 'degirmen', ahir: 'ahir', kumes: 'kumes', oduncu: 'oduncu', kereste: 'kereste', pazar: (b) => (b.lv < 8 ? 'pazar1' : 'pazar2'), suthane: 'suthane', firin: 'firin', kasap: 'kasap', kedievi: (b) => 'kedievi' + (b.lv < 4 ? 0 : b.lv < 8 ? 1 : b.lv < 15 ? 2 : b.lv < 28 ? 3 : 4), depo: (b, c) => (c < 4 ? 'depo' : b.lv < 8 ? 'depob0' : 'depob1'), tarla: (b) => 'tarla' + Math.max(1, Math.min(b.lv, 3)) }; // oyundaki bina -> Blender modeli
 export const Blender3 = {
   // yol kenarındaki bank, fener, fıçı, çömlek ve çalılar (cevre.js her yeniden kurduğunda listesini verir)
   b3Cevre(v) {
@@ -56,7 +56,7 @@ export const Blender3 = {
     if ((this._b3t = (this._b3t ?? 1.5) - dt) > 0) return; this._b3t = 1; const v = !this.hafif, W = this.world; if (v && hata < 3) yukle(); if (!v && !ist) return;
     doga(W, v); giydir3(W.golSus, 'golsus', v); giydir3(W.adaM, 'adalar', v); if (L.sahil) { if (!W._sahil) W.scene.add(W._sahil = L.sahil); W._sahil.visible = v; }
     if (tamam && this._b3v !== v) { this._b3v = acik = v; tara(W.scene, v); }
-    for (const r of this.bm.values()) { const a = BINA[r.t]; if (!r.mesh || !a) continue; giydir3(r.mesh, typeof a === 'string' ? a : a(r), v); if (r.t === 'degirmen') this.b3Degirmen(r, v); if (r.t === 'tarla' && r.crop) this.b3Ekin(r.crop, v); }
+    for (const r of this.bm.values()) { const a = BINA[r.t]; if (!r.mesh || !a) continue; giydir3(r.mesh, typeof a === 'string' ? a : a(r, this.eco.w.castle), v); if (r.t === 'degirmen') this.b3Degirmen(r, v); if (r.t === 'tarla' && r.crop) this.b3Ekin(r.crop, v); }
     if (this._mr?.[1]) { giydir3(this._mr[1], 'mera', v); if (L.mera) this._mr[0].visible = !v; }
     const D = this._lmn; if (D) { for (const m of D.B) giydir3(m, m.userData.ad, v); D.A.forEach((m, i) => giydir3(m, 'sandal' + i, v)); } giydir3(this.tgemiM, 'tuccar', v); giydir3(W.gemiM, 'sefer', v);
     giydir3(this._oe?.m, 'oyunevi', v); this.b3Cevre(v); if (this._ae?.m) { giydir3(this._ae.m, 'akvaryum', v); giydir3(this._ae.b, 'akvbalik', v); }
