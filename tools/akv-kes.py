@@ -41,3 +41,12 @@ for i,ad in enumerate(['motor','isitici','isik','sepet','yem','ilac','sunger','d
     im.thumbnail((300,300),Image.LANCZOS); im.save(f'img/akv/i-{ad}.webp',quality=90,method=6); print(ad,im.size)
 # inci: kabuğun içindeki inci
 R=64; p=Image.fromarray(a[2200-R:2200+R,1209-R:1209+R,::-1].copy()).convert('RGBA'); k=np.zeros((2*R,2*R),np.uint8); cv2.circle(k,(R,R),R-1,255,-1,cv2.LINE_AA); p.putalpha(Image.fromarray(k)); p.save('img/akv/i-inci.webp',quality=92)
+# kalan küçük çizimler
+a=cv2.imread(U+'4250c772-image.jpg'); s0=a.shape[1]/1932
+for i,ad in enumerate(['i-su','i-tank','i-kalp','p-0','p-1','p-2','yosun','kir','kabarcik']):
+    q=[int(v*s0) for v in (44+i%3*631,44+i//3*631,626+i%3*631,626+i//3*631)]; c=a[q[1]:q[3],q[0]:q[2]].astype(np.float32); bg=np.median(np.concatenate([c[:30].reshape(-1,3),c[-30:].reshape(-1,3)]),0); d=np.abs(c-bg).max(2)
+    m=(d>(16 if ad!='yosun' else 34)).astype(np.uint8); n,l,s,_=cv2.connectedComponentsWithStats(m); m=np.isin(l,[k for k in range(1,n) if s[k,4]>(25 if ad=='kir' else 900)]).astype(np.uint8); f=m.copy(); ff=np.zeros((f.shape[0]+2,f.shape[1]+2),np.uint8); cv2.floodFill(f,ff,(0,0),1); ic=((f==0)|(m==1)).astype(np.uint8); al=cv2.GaussianBlur(cv2.erode(ic,np.ones((3,3),np.uint8)).astype(np.float32),(0,0),.9)
+    uz=cv2.distanceTransform(ic,cv2.DIST_L2,3); al*=np.where(uz<5,np.clip((d-10)/40,0,1),1)
+    if ad=='kabarcik': al*=np.clip(.1+d/55,.1,1)
+    if ad=='i-tank': al*=np.clip(.45+d/60,.45,1)
+    ys,xs=np.where(al>.04); b=(max(0,xs.min()-3),max(0,ys.min()-3),xs.max()+3,ys.max()+3); im=Image.fromarray(np.dstack([c[:,:,::-1],al*255]).clip(0,255).astype(np.uint8)[b[1]:b[3],b[0]:b[2]],'RGBA'); t={'p':64,'k':150,'y':300}.get(ad[0],200); im.thumbnail((t,t),Image.LANCZOS); im.save(f'img/akv/{ad}.webp',quality=90,method=6); print(ad,im.size)
