@@ -15,6 +15,7 @@ import { AKV_KALE } from './akvaryum.js?v=174';
 import { KalfaSayfa } from './kalfa.js?v=174';
 import { OcakSayfa } from './ocakSayfa.js?v=174';
 import { EserSayfa } from './eserSayfa.js?v=174';
+import { haritaAc } from './mahalle.js?v=174';
 import { GarSayfa } from './garSayfa.js?v=174';
 import { GAR_KALE } from './gar.js?v=174';
 import { ESER } from './eserler.js?v=174';
@@ -48,7 +49,7 @@ const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', dem
 // kahramanın kısa adı: kendi kısa adı varsa o, yoksa son sözcük
 const kisaAd = (ad) => Object.values(HEROES).find((h) => h.ad === ad)?.kisa || ad.split(' ').pop();
 export const YENILIK = { id: 'v158', ad: 'v175', list: [
-  ['🗺', 'Harita yarı yarıya büyüdü', 'Her mahallenin ortasında kendine özgü bir ana bina var; toprak yollar mahalleleri birbirine bağlıyor. Binaların yeni yerlerine kendiliğinden taşındı, hiçbir şey kaybolmadı.', ''],
+  ['🗺', 'Harita yarı yarıya büyüdü', 'Her mahallenin ortasında kendine özgü bir ana bina ve kendi adı var. Tam haritayı Menü, Krallık sayfasından açabilirsin. Binaların yeni yerlerine kendiliğinden taşındı, hiçbir şey kaybolmadı.', 'yer:tamharita'],
   ['🚂', 'Tren Garı açıldı', '8. kalede kurulur. Tren 4 saatte bir gelir, 1 saat bekler. Vagonları doldur, pazardan iki kattan fazla kazan.', 'yer:gar'],
   ['🏡', 'Kedi evleri birleşti', 'On yedi ev yerine surların içinde altı ev var. İşçi sayın aynı kaldı.', ''],
   ['🏛', 'Beş eser tek binada', 'Fener, saat kulesi, pınar ve tiyatro artık Kraliyet Ambarı\'nın içinde birer sekme. Aşamaların ve verdiğin mallar aynen duruyor, doğudaki arsalar kalktı.', 'yer:eser'],
@@ -151,7 +152,7 @@ export class Panels {
     setInterval(() => { if (this.cur && !this._typing && !this.el.classList.contains('hidden')) this.render(); }, 500);
   }
   get eco() { return this.g.eco; }
-  open(kind, arg, back) { if (kind === 'akvaryum' && this.eco.akv) { (this.eco.w.mnGor ??= {}).akvaryum = 1; this.close(); return akvaryumAc(this.g && { game: this.g, sfx: this.sfx, ui: this.g.ui }); } if (YENI_MENU.includes(kind) && !this.eco.w.mnGor?.[kind]) (this.eco.w.mnGor ??= {})[kind] = 1; if (kind === 'sohbet') return sohbetAc(arg); if (kind === 'apazar') { this._apz = null; this.pz = null; } this.tkSira = null; this._esArg = null; if (kind === 'aile') this._aile = null; if (kind === 'siralama' && arg) this.siraTab = arg; if (kind === 'duello') this._duelSonuc = null; if (!back) { if (this.cur && this.cur.kind !== kind) (this.stack ??= []).push(this.cur); else if (!this.cur) this.stack = []; } if (kind === 'siralama' && !back) this._board = null; if (kind === 'insa') { this.insaTab = arg === 'yuksel' ? 'yuksel' : 'yeni'; this.insaKat = arg && arg !== 'yuksel' ? katOf(arg) || null : null; } this.cur = { kind, arg }; document.body.classList.add('panel-acik'); this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.body.scrollTop = 0; this.render(); this.sfx.play('pop');
+  open(kind, arg, back) { if (kind === 'tamharita') { (this.eco.w.mnGor ??= {}).tamharita = 1; this.close(); return haritaAc(this.g); } if (kind === 'akvaryum' && this.eco.akv) { (this.eco.w.mnGor ??= {}).akvaryum = 1; this.close(); return akvaryumAc(this.g && { game: this.g, sfx: this.sfx, ui: this.g.ui }); } if (YENI_MENU.includes(kind) && !this.eco.w.mnGor?.[kind]) (this.eco.w.mnGor ??= {})[kind] = 1; if (kind === 'sohbet') return sohbetAc(arg); if (kind === 'apazar') { this._apz = null; this.pz = null; } this.tkSira = null; this._esArg = null; if (kind === 'aile') this._aile = null; if (kind === 'siralama' && arg) this.siraTab = arg; if (kind === 'duello') this._duelSonuc = null; if (!back) { if (this.cur && this.cur.kind !== kind) (this.stack ??= []).push(this.cur); else if (!this.cur) this.stack = []; } if (kind === 'siralama' && !back) this._board = null; if (kind === 'insa') { this.insaTab = arg === 'yuksel' ? 'yuksel' : 'yeni'; this.insaKat = arg && arg !== 'yuksel' ? katOf(arg) || null : null; } this.cur = { kind, arg }; document.body.classList.add('panel-acik'); this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.body.scrollTop = 0; this.render(); this.sfx.play('pop');
     if (kind === 'insa' && arg) setTimeout(() => document.getElementById('ins-' + arg)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 280); }
   back() { const p = this.stack?.pop(); if (p) this.open(p.kind, p.arg, true); else this.close(); }
   vAkvaryum() {
@@ -1198,6 +1199,7 @@ export class Panels {
       ...(e.festival(now) ? [['festival', 'img/i-festival.png', 'Festival', e.festivalHazir(now) ? 'Sandık hazır!' : 'Pazar %20 kârlı', e.festivalHazir(now)]] : []),
       ...(e.tuccarGemi(now) ? [['tgemi', 'img/i-gemi-tuccar.png', 'Tüccar gemisi', `Limanda · ${fmtTime((e.tuccarGemi(now).until - now) / 1000)}`, true]] : []),
       ['akvaryum', 'img/akv/japon.webp', 'Akvaryum', e.w.castle < AKV_KALE ? `${AKV_KALE}. kalede açılır` : !e.akv ? 'Balık besle, inci topla' : e.akvIs() || `${e.akv.b.length} balık, ${e.akv.inci} inci`, !!e.akvIs(), undefined, e.w.castle < AKV_KALE],
+      ['tamharita', 'img/tam-harita.webp', 'Krallığın haritası', 'Bütün mahalleler', false, undefined],
       ['gar', 'img/m3/tren.webp', 'Tren Garı', e.w.castle < GAR_KALE ? `${GAR_KALE}. kalede açılır` : !e.garLv() ? 'Kurulmayı bekliyor' : e.garBalon() || `Sıradaki tren ${new Date(e.trenSonra()).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}`, !!e.garBalon?.(), undefined],
       ['kalfa', 'img/kalfa.webp', 'Kalfa Kedi', e.w.castle < 8 ? '8. kalede gelir' : e.kalfaSay() ? `${e.kalfaSay()}/${e.kalfaSinir()} kalfa${e.kalfaBos() ? `, ${e.kalfaBos()} boşta` : ''}` : 'Ürünü kendisi yapar', false, undefined, e.w.castle < 8],
       ['hamal', 'img/i-hamal.png', 'Hamal Kedi', e.hamalAktif() ? `🎒 Çalışıyor · ${fmtTime((e.w.hamal.until - Date.now()) / 1000)}` : e.w.castle < HAMAL.castle ? `🔒 Kale ${HAMAL.castle}` : 'Sen yokken toplar', !e.hamalAktif() && e.hamalKosul().ok, 0, e.w.castle < HAMAL.castle],

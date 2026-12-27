@@ -1,3 +1,4 @@
+import { haritaAc } from './mahalle.js?v=174';
 import { hesapSilAc } from './hesapSil.js?v=174';
 import { sim, simYaz, simSabit } from './simge.js?v=174';
 simSabit(document.body);
@@ -214,11 +215,12 @@ async function play2(kontrolEdildi) {
   setTimeout(() => { const D = panels.devirEski(); if (D && D.until - Date.now() < 2 * 864e5) ui.toast('Denemenin son günleri', 'Eski krallığına dönmek istersen Menü, Krallık sayfasına bak', 'img/i-altinpati.png', () => panels.open('krallik')); }, 9000);
   history.pushState({ oyun: 1 }, '');
   clearInterval(saveTimer); saveTimer = setInterval(() => { if (!game.paused) saveWorld(); }, 15000);
-  if (u && (!u.tutorialDone || fresh)) startTutor(u.name);
+  const yeniOyuncu = u && (!u.tutorialDone || fresh);
+  if (yeniOyuncu) { if (game.eco.w.mhTur) startTutor(u.name); else haritaAc(game, { tur: true, bitince: () => startTutor(u.name) }); }
   else if (u && !u.tutorFull && !u.tutorSoruldu && (game.eco.w.lvl || 1) < 12) { Save.update((x) => { x.tutorSoruldu = true; }); setTimeout(() => ui.modal({ title: '🎓 Eğitim', img: 'img/portre-mutlu.jpg', text: 'Krallığı adım adım öğreten eğitimi başlatayım mı? Bildiğin adımları kendiliğinden atlar. İstediğin an "Geç" ile çıkabilir, Menü › Eğitim\'den devam edebilirsin.', btn: 'Başlat', btn2: 'Şimdi değil', onBtn: () => startTutor(u.name, true) }), 3000); }
   else if (away) showAway(away);
   else loginPopup();
-  setTimeout(() => vidHazirla(['fareler', 'dusman', 'ucan', 'kaptan', 'kopekler', 'zafer', 'kapi', 'vergi', 'polis']), 12000); setTimeout(bilgiGoster, 9000); setTimeout(oyunEviTanit, 1500); setTimeout(akvTanit, 12000); setTimeout(hamalTanit, 4000); setTimeout(yenilikGoster, 2500); setTimeout(projeTanit, 6000);
+  setTimeout(() => vidHazirla(['fareler', 'dusman', 'ucan', 'kaptan', 'kopekler', 'zafer', 'kapi', 'vergi', 'polis']), 12000); setTimeout(bilgiGoster, 9000); setTimeout(oyunEviTanit, 1500); setTimeout(akvTanit, 12000); setTimeout(hamalTanit, 4000); setTimeout(yenilikGoster, 2500); if (!yeniOyuncu) setTimeout(haritaTanit, 900); setTimeout(projeTanit, 6000);
 }
 // v146: Oyun Evi kurulana kadar her girişte bir kez arsasına götürüp kurdurur
 // v173: akvaryum açılınca bir kez tanıtılır
@@ -226,6 +228,12 @@ function akvTanit(n = 0) {
   const e = game.eco; if (!e || e.akv || e.w.akvT) return;
   if (e.w.castle < AKV_KALE || tutor || game.raid?.state === 'raid' || !$('modal').classList.contains('hidden') || document.body.classList.contains('panel-acik') || document.querySelector('.akv, .mo') || !otoIzin()) { if (n < 400) setTimeout(() => akvTanit(n + 1), 30000); return; }
   e.w.akvT = 1; game.akvEvGit(); ui.modal({ title: '🐠 Akvaryum', img: 'img/akv/kapak.webp', text: 'Akademi’nin yanındaki boş arsaya kendi akvaryumunu kur. Balıklarını besle, yavru büyüt, incileriyle anahtar ve kahraman parçası al. İlk girişte nasıl oynanacağını adım adım gösteririm.', btn: 'Bakayım', btn2: 'Sonra', onBtn: () => panels.open('akvaryum') });
+}
+// v175: büyüyen harita eski oyunculara da bir kez mahalle mahalle gezdirilir
+function haritaTanit(n = 0) {
+  const e = game.eco; if (!e || e.w.mhTur) return;
+  if (tutor || game.alan || game.mini || game.raid?.state === 'raid' || !$('modal').classList.contains('hidden') || document.body.classList.contains('panel-acik') || document.querySelector('.akv, .mo')) { if (n < 200) setTimeout(() => haritaTanit(n + 1), 1500); return; }
+  acilis.n++; haritaAc(game, { tur: true });
 }
 function oyunEviTanit(n = 0) {
   const e = game.eco; if (!e || e.w.oyunEvi) return;

@@ -34,6 +34,9 @@ with sync_playwright() as p:
   def oyna(): pg.wait_for_function("!document.querySelector('#btn-oyna').disabled",timeout=20000); pg.click('#btn-oyna',force=True); pg.wait_for_timeout(2500)
   pg.goto(U+'index.html'); pg.wait_for_timeout(3000)
   pg.fill('#g-ad','Test'); pg.fill('#g-sifre','123456'); pg.click('#g-giris',force=True); pg.wait_for_timeout(1500); closem(); oyna(); pg.wait_for_timeout(1500)
+  ok(pg.is_visible('.th'),'ilk girişte harita turu'); pg.screenshot(path='/tmp/ilk0.png'); n=0
+  while pg.is_visible('.th [data-ileri]') and n<20: n+=1; pg.click('.th [data-ileri]'); pg.wait_for_timeout(650 if n==3 else 80); n==3 and pg.screenshot(path='/tmp/ilk1.png')
+  ok(n>5 and pg.is_visible('.th [data-bitir]'),f'harita turu {n} adım'); pg.click('.th [data-bitir]'); pg.wait_for_timeout(500); ok(pg.is_visible('#anlatici'),'turdan sonra eğitim başlar'); pg.evaluate("document.querySelector('.th-kapat')?.click()"); pg.wait_for_timeout(400)
   if pg.is_visible('#anl-gec'): pg.click('#anl-gec',force=True)
   closem(); ok(e("!!__pk.eco"),'oyun açıldı')
   e("""(()=>{const g=__pk,e=g.eco; e.w.castle=9; g.setCastle(9,true); for(const k of Object.keys(e.res)) e.res[k]=0; Object.assign(e.res,{konserve:9e6,odun:9e5,tas:9e5,demir:9e4,havuc:300,marul:300,sut:200,et:50,ekmek:20,misir:40,pasta:5,borek:5,kek:5,bugday:60,cilek:20}); e.w.raid.next=Date.now()+1e9;
