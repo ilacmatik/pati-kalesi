@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { P, S, C, B, K, T, COL, merge, mesh, vcMat } from './models.js?v=175';
 const PI = Math.PI, SG = (r) => new THREE.SphereGeometry(r, 8, 6), BG = (x, y, z) => new THREE.BoxGeometry(x, y, z), TH = [0xb98a55, 0xc99a5e, 0xa8774a], AH = 0x7a4e2a, KREM = 0xfff3d6;
-export const LIMAN_ONU = [4.2, 9.8]; // sefer gemisinin kalktığı yer (limana göre)
+export const LIMAN_ONU = [5.8, 11.6]; // sefer gemisinin kalktığı yer (limana göre)
 // ---------- rıhtım ----------
 export function limanParca() {
   const p = [P(BG(11.6, .5, 2.9), 0xb9b2a2, [0, -.02, .55]), P(BG(11.7, .1, .16), 0xe8dfca, [0, .27, -.88])];
