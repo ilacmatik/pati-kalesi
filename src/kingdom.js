@@ -1,27 +1,27 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
-import { BALIK_TUR } from './akvaryum.js?v=176';
-import { kalfaKilik } from './kalfa.js?v=176';
-import { solDizi, balonDizi } from './dizi.js?v=176';
-import { sim } from './simge.js?v=176';
+import { BALIK_TUR } from './akvaryum.js?v=177';
+import { kalfaKilik } from './kalfa.js?v=177';
+import { solDizi, balonDizi } from './dizi.js?v=177';
+import { sim } from './simge.js?v=177';
 import * as THREE from 'three';
-import * as M from './models.js?v=176';
-import { TUR } from './saldiriTur.js?v=176';
-import { vidHazirla } from './vidKart.js?v=176';
-import { planVid, ucanIcerik, ucanSahne } from './uyari.js?v=176';
-import { ESER } from './eserler.js?v=176';
-import { yerXZ } from './yerlesim.js?v=176';
-import { HARITA, B, SLOTS, KEEP, OYUN_YERI, ESER_YERI, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=176';
-import { LV, castleName, castleImg, era } from './levels.js?v=176';
-import { ERAS } from './data.js?v=176';
-import { BOLGE } from './fetih.js?v=176';
-import { Economy, newWorld, fmtTime } from './economy.js?v=176';
-import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, depoKutu, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=176';
-import { meraIc } from './mera.js?v=176';
-import { PAL, LEVELS, GATE_HALF } from './world.js?v=176';
-import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=176';
-import { SavasAlani } from './savasAlani.js?v=176';
-import { savasSahne } from './savasSahne.js?v=176';
+import * as M from './models.js?v=177';
+import { TUR } from './saldiriTur.js?v=177';
+import { vidHazirla } from './vidKart.js?v=177';
+import { planVid, ucanIcerik, ucanSahne } from './uyari.js?v=177';
+import { ESER } from './eserler.js?v=177';
+import { yerXZ } from './yerlesim.js?v=177';
+import { HARITA, B, SLOTS, KEEP, OYUN_YERI, ESER_YERI, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=177';
+import { LV, castleName, castleImg, era } from './levels.js?v=177';
+import { ERAS } from './data.js?v=177';
+import { BOLGE } from './fetih.js?v=177';
+import { Economy, newWorld, fmtTime } from './economy.js?v=177';
+import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, depoKutu, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=177';
+import { meraIc } from './mera.js?v=177';
+import { PAL, LEVELS, GATE_HALF } from './world.js?v=177';
+import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=177';
+import { SavasAlani } from './savasAlani.js?v=177';
+import { savasSahne } from './savasSahne.js?v=177';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
