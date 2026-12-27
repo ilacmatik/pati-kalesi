@@ -46,7 +46,7 @@ const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', dem
 // kahramanın kısa adı: kendi kısa adı varsa o, yoksa son sözcük
 const kisaAd = (ad) => Object.values(HEROES).find((h) => h.ad === ad)?.kisa || ad.split(' ').pop();
 export const YENILIK = { id: 'v158', ad: 'v173', list: [
-  ['🐠', 'Akvaryum geldi', 'Menü › Eğlence. Balık al, besle, camı parmağınla sil, yavruları sepete al. Mutlu balığın incisiyle değerli ödüller alınır.', 'yer:akvaryum'],
+  ['🐠', 'Akvaryum geldi', 'Menü › Eğlence. Balık besle, camı parmağınla sil, çiftleri eşleştirip yavru büyüt. Mutlu balığın incisiyle değerli ödüller alınır.', 'yer:akvaryum'],
   ['🗺', 'Bölge güçlendirmek kolaylaştı', 'Bölgeler artık çini yerine çelik ve cam ister. Çini yalnız 28. kalede açılan bölgelerden başlayarak istenir.', 'yer:fetih'],
   ['👨‍🍳', 'Kalfalar işine göre giyindi', 'Fırında aşçı, demirci ve kerestede zanaatkâr, çinide ressam. Öğretmen, doktor ve esnaf da kendi binasının sayfasında.', 'yer:kalfa'],
   ['🗝', 'Bildirimin yeri belli', 'Kahramanlar sayfasında hangi sekmede yükseltme ya da açılacak sandık varsa üstünde işaret çıkar.', 'yer:karakter:'],
