@@ -9,7 +9,7 @@ KM={'kok':((0,0,0),(0,.1,0),None),'kalca':((0,.24,0),(0,.44,0),'kok'),'gogus':((
 for i in range(4): KM[f'kuy{i+1}']=(tuple(KE[i*4]),tuple(KE[i*4+4]),'kalca' if i==0 else f'kuy{i}')
 for s,h in((1,'S'),(-1,'D')):
     m=lambda p:(p[0]*s,p[1],p[2]); K0,K1,K2=KOL; uc=np.array(K2)+(np.array(K2)-np.array(K1))*.7
-    KM['kol'+h]=(m(K0),m(K1),'gogus'); KM['on'+h]=(m(K1),m(K2),'kol'+h); KM['el'+h]=(m(K2),m(uc),'on'+h); KM['bacak'+h]=(m((.165,.26,0)),m((.172,.09,0)),'kalca'); KM['ayak'+h]=(m((.172,.09,0)),m((.178,.05,.15)),'bacak'+h); KM['kulak'+h]=(m((.225,1.22,-.02)),m((.30,1.40,-.035)),'bas')
+    KM['kol'+h]=(m(K0),m(K1),'gogus'); KM['on'+h]=(m(K1),m(K2),'kol'+h); KM['el'+h]=(m(K2),m(uc),'on'+h); KM['bacak'+h]=(m((.165,.26,0)),m((.172,.09,0)),'kalca'); KM['ayak'+h]=(m((.172,.09,0)),m((.178,.05,.15)),'bacak'+h); KM['kulak'+h]=(m((.203,1.23,-.02)),m((.262,1.38,-.035)),'bas')
 ar=bpy.data.armatures.new('iskelet'); ao=bpy.data.objects.new('Kral',ar); C.collection.objects.link(ao); bpy.context.view_layer.objects.active=ao; bpy.ops.object.mode_set(mode='EDIT')
 for k,(a,b,u) in KM.items(): e=ar.edit_bones.new(k); e.head=B3(a); e.tail=B3(b); e.parent=ar.edit_bones[u] if u else None
 bpy.ops.object.mode_set(mode='OBJECT'); AD=list(KM)

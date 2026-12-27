@@ -62,7 +62,7 @@ def egriler(Q,k):
 u=np.linspace(0,1,9); ag=np.maximum(egriler([(0,.956),(0,.918)],.0055),egriler([(.108*q,.918-.024*np.sin(q*np.pi*.80)+.012*q**3) for q in u],.0058)); C=C+(O(96,40,26)-C)*(ag*.9)[:,None]
 for bx,by in((.052,.958),(.075,.948),(.060,.936),(.092,.962)): C=C+(O(150,84,50)-C)*(ss(.0042,.002,np.hypot(x-bx,y-by))*(z>.2)*.7)[:,None]
 # göz kenarı koyu, kendi gölgesi
-ge=L(s-A(*GOZ)); C=C*(1-.55*ss(.1085,.099,ge)*(z>.1))[:,None]
+ge=L(s-A(*GOZ)); C=C*(1-.55*ss(GR+.0105,GR+.001,ge)*(z>.1))[:,None]
 ao=np.zeros(len(p)); 
 for r,w in((.02,.3),(.05,.35),(.11,.35)): ao+=w*np.clip(alan(s+n*r)/r,0,1)
 C=1-(1-np.clip(C,0,1))**1.14; C=C*(.60+.40*ao)[:,None]**np.array([.8,1.,1.15]); C=C*(1+.05*n[:,1])[:,None]
