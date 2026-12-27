@@ -1,3 +1,4 @@
+import { kralGiydir, kral3dTick } from './kral3d.js?v=176';
 import { sim, simYaz } from './simge.js?v=176';
 // v138: Büyük Çarşı'nın içi — köyden ayrı, kralın muhafızlarıyla yürüyerek gezdiği kapalı çarşı.
 // Her üretim yeri bir dükkân; dükkânın önüne gelince kartı açılır, sayfalar çarşının içinde açılır.
@@ -167,7 +168,7 @@ export class Avm {
 
   kediler() {
     // kral + iki muhafız
-    this.kral = buildKing(); this.kral.root.scale.setScalar(1.25); this.sc.add(this.kral.root);
+    this.kral = buildKing(); this.kral.root.scale.setScalar(1.25); this.sc.add(this.kral.root); kralGiydir(this.kral, this.g.eco?.kostum?.(), { hafif: this.g.kalite === 'endusuk' });
     this.halka = this.add(new THREE.RingGeometry(.62, .8, 32), new THREE.MeshBasicMaterial({ color: 0xffd23c }), 0, .06, 0); this.halka.rotation.x = -Math.PI / 2; this.halka.castShadow = false;
     this.muh = [-1, 1].map((s) => { const m = buildSoldier('kalkanli'); m.root.scale.setScalar(1.1); this.sc.add(m.root); m.s = s; m.walk = m.walk || 0; return m; });
     // yavrular
@@ -243,7 +244,7 @@ export class Avm {
     if (mag > .05) { const l = Math.hypot(inp.x, inp.y); this.dx = inp.x / l; this.dz = inp.y / l; K.root.rotation.y = Math.atan2(this.dx, this.dz); }
     if (this.kSpeed > .05 && this.dx !== undefined) { R.x += this.dx * this.kSpeed * dt; R.z += this.dz * this.kSpeed * dt; }
     this.carp(R, .4);
-    g.animCat(K, dt, this.kSpeed / 5.2);
+    g.animCat(K, dt, this.kSpeed / 5.2); kral3dTick(K, dt, { hiz: this.kSpeed / 5.2 });
     this.halka.position.set(R.x, .06, R.z); this.halka.material.opacity = 1; this.halka.visible = this.kSpeed > .5;
     // muhafızlar kralı arkadan takip eder
     const ry = K.root.rotation.y, fx = Math.sin(ry), fz = Math.cos(ry);

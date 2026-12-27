@@ -27,6 +27,7 @@ import { Meydan } from './meydan.js?v=176';
 import { Mera } from './mera.js?v=176';
 import { GarSahne } from './garSahne.js?v=176';
 import { Liman } from './liman.js?v=176';
+import { kral3dTick } from './kral3d.js?v=176';
 import { MahalleOyun } from './mahalle.js?v=176';
 import { YolAg } from './yolag.js?v=176';
 import { Cevre } from './cevre.js?v=176';
@@ -170,7 +171,8 @@ export class Game {
   }
 
   // telefon zorlanırsa çözünürlük ve gölgeyi kendiliğinden düşür
-  setQuality(q) {
+  setQuality(q) { this._kostum = null; // kral görünüşü grafik ayarına göre yeniden kurulur
+   
     if (!APPLE && q !== this.kalite && [q, this.kalite].every((k) => k === 'orta' || k === 'yuksek')) { localStorage.setItem('pk_kalite', q); try { localStorage.removeItem('pk_son'); } catch { /* yok */ } this.ui.save?.(); this.ui.toast('🎨 Görüntü değişiyor', 'Oyun yeniden açılıyor', 'img/i-ayarlar.png'); setTimeout(() => location.reload(), 900); return; } // ışık ve malzeme açılışta kurulur
     if ((q === 'dusuk' || q === 'endusuk') === PARLAK) { localStorage.setItem('pk_kalite', q); this.ui.save?.(); this.ui.toast('🎨 Görüntü değişiyor', 'Oyun yeniden açılıyor', 'img/i-ayarlar.png'); setTimeout(() => location.reload(), 900); return; } // malzemeler açılışta kurulur
     if (q === 'yuksek') { try { localStorage.removeItem('pk_son'); } catch { /* yok */ } if (this.son && !this.son.seviye) { localStorage.setItem('pk_kalite', q); this.ui.save?.(); setTimeout(() => location.reload(), 300); return; } if (this.son) this.son.seviye = 2; }
@@ -298,6 +300,7 @@ export class Game {
       K.sword.rotation.x = damp(K.sword.rotation.x, -1.7, 12, dt);
       K.body.rotation.y = damp(K.body.rotation.y, 0, 12, dt);
     }
+    kral3dTick(K, dt, { hiz: K.speed / KING_SPEED, atk: K.atk, bayil: K.down > 0 });
   }
 
   kingHit() {

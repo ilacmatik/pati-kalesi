@@ -1,5 +1,6 @@
 // Pati Kalesi — görsel yenilikler (Game'e karışır): mevsim ve hava (kar, yağmur, yaprak, sis), gece baskını ışığı,
 // festival bayrakları, tüccar gemisi, hazine X'i ve kazı, yavru kediler, kale terasları, kral kostümü.
+import { kralGiydir } from './kral3d.js?v=176';
 import { GEMI } from './liman.js?v=176';
 import { sim, simYaz } from './simge.js?v=176';
 import * as THREE from 'three';
@@ -75,9 +76,9 @@ export const Sahne = {
     if (sapka === 'korsan') p.push(P(C(.36, .4, .12, 12), 0x1c1a1e, [0, 1.25, 0]), P(BX(.7, .22, .12), 0x1c1a1e, [0, 1.36, .05]), P(S(.06, 6, 4), 0xffffff, [0, 1.38, .13]));
     if (sapka === 'hasir') p.push(P(C(.55, .55, .04, 16), 0xe3c47a, [0, 1.22, 0]), P(C(.26, .3, .24, 12), 0xe3c47a, [0, 1.34, 0]), P(C(.31, .31, .05, 12), 0x4f8a3a, [0, 1.27, 0]));
     if (sapka === 'sarik') p.push(P(S(.36, 12, 8), 0xf6f1e6, [0, 1.3, 0], [0, 0, 0], [1, .7, 1]), P(S(.09, 8, 6), 0x2fb87a, [0, 1.38, .3]), P(BX(.03, .22, .03), 0xffffff, [0, 1.5, .28], [-.3, 0, 0]));
-    if (p.length) k.body.add(mesh(merge(p), k.mat));
+    let sapkaM = null; if (p.length) k.body.add(sapkaM = mesh(merge(p), k.mat));
     const old = this.king;
-    if (old) { k.root.position.copy(old.root.position); k.root.rotation.y = old.root.rotation.y; k.root.scale.copy(old.root.scale); this.sil(old.root); this.scene.add(k.root); k.arms[0].rotation.order = 'YXZ'; Object.assign(old, k, { pos: k.root.position }); }
+    if (old) { if (old.y3) { old.root.remove(old.y3.m); old.y3 = null; } k.root.position.copy(old.root.position); k.root.rotation.y = old.root.rotation.y; k.root.scale.copy(old.root.scale); this.sil(old.root); this.scene.add(k.root); k.arms[0].rotation.order = 'YXZ'; Object.assign(old, k, { pos: k.root.position }); kralGiydir(old, K0, { sapka: sapkaM, hafif: this.kalite === 'endusuk' }); }
   },
 
   // v153: diyarın toprağı ve göğü

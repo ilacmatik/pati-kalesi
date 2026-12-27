@@ -40,7 +40,7 @@ def mat(ad,rough,metal=0,renk=None,cift=False):
     MT[ad]=len(MT); return t
 from PIL import Image as PI
 PI.open('govde.png').resize((1024,1024),PI.LANCZOS).save('doku.jpg',quality=90); IMG=bpy.data.images.load('/home/claude/work/kral3d/doku.jpg')
-ms=[mat('kurk',.78),mat('kumas',.85,cift=True),mat('goz',.10),mat('altin',.32,.35,(1.0,.50,.09))]; MAT={'ahsap':'kurk','ciftyuz':'kumas'}
+ms=[mat('kurk',.78),mat('kumas',.85,cift=True),mat('goz',.10),mat('altin',.32,.35,(1.0,.50,.09)),mat('tac',.32,.35,(1.0,.50,.09))]; MAT={'ahsap':'kurk','ciftyuz':'kumas'}
 d=np.load('g1.npz'); h=.004; V=d['V'].astype(np.float32); n=np.stack([alan(V+A(*(h if i==j else 0 for j in range(3))))-alan(V-A(*(h if i==j else 0 for j in range(3)))) for i in range(3)],-1); n/=np.maximum(L(n)[:,None],1e-6)
 Fg,Ug=d['F'],d['U']; fn=np.cross(V[Fg[:,1]]-V[Fg[:,0]],V[Fg[:,2]]-V[Fg[:,0]]); ter=(fn*n[Fg[:,0]]).sum()<0; print('ters',ter)
 if ter: Fg=Fg[:,::-1]; Ug=Ug[:,::-1]
@@ -54,7 +54,7 @@ for ad,v,f,u,m,w in np.load('parca.npy',allow_pickle=True):
         _,ix=np.unique(np.round(v,5),axis=0,return_inverse=True); ix=ix.ravel(); s_=np.zeros((ix.max()+1,3)); np.add.at(s_,ix,q); q=s_[ix]
         c=v.mean(0); 
         if ad in('bros','goz') and ((q*(v-c)).sum()<0): f=f[:,::-1]; q=-q
-    q/=np.maximum(np.linalg.norm(q,axis=1)[:,None],1e-9); VV.append(v);FF.append(f+o);UU.append(u[f]);NN.append(q);MM.append(np.full(len(f),MT[MAT.get(m,m)]));WW.append(parcaW(v,w)); o+=len(v)
+    q/=np.maximum(np.linalg.norm(q,axis=1)[:,None],1e-9); VV.append(v);FF.append(f+o);UU.append(u[f]);NN.append(q);MM.append(np.full(len(f),MT['tac' if ad=='tac' else MAT.get(m,m)]));WW.append(parcaW(v,w)); o+=len(v)
 V=np.concatenate(VV);F=np.concatenate(FF);U=np.concatenate(UU);NR=np.concatenate(NN);M=np.concatenate(MM); W={k:np.concatenate([w[k] for w in WW]) for k in AD}
 B=np.stack([V[:,0],-V[:,2],V[:,1]],1); me=bpy.data.meshes.new('kral'); me.from_pydata(B.tolist(),[],F.tolist()); [me.materials.append(t) for t in ms]; me.polygons.foreach_set('material_index',M.astype(np.int32)); l=me.uv_layers.new(name='uv'); l.data.foreach_set('uv',U.astype(np.float32).ravel()); me.shade_smooth(); me.normals_split_custom_set_from_vertices(np.stack([NR[:,0],-NR[:,2],NR[:,1]],1).tolist())
 ob=bpy.data.objects.new('kral',me); C.collection.objects.link(ob); ob.parent=ao; md=ob.modifiers.new('a','ARMATURE'); md.object=ao
@@ -81,8 +81,10 @@ def ara(t,K):
 def vur(t):
     a=ara(t,[(0,0),(.32,1),(.5,-.9),(.62,-1),(1,0)]); r=ara(t,[(0,0),(.32,-125),(.5,-20),(.62,-5),(1,0)]); dondur('kolD',r,0,ara(t,[(0,6),(.32,22),(.55,-14),(1,6)])); dondur('onD',ara(t,[(0,-12),(.32,-55),(.5,-8),(1,-12)])); dondur('kolS',18*a,0,-10-10*abs(a)); dondur('gogus',ara(t,[(0,0),(.32,-9),(.5,15),(1,0)]),-20*a); dondur('kalca',0,-8*a); dondur('bas',ara(t,[(0,0),(.32,5),(.5,-12),(1,0)]),14*a); dondur('bacakS',-14*max(0,-a)); dondur('bacakD',12*max(0,-a)); kuyruk(t,10); dondur('pel1',10*max(0,-a)); dondur('pel2',14*max(0,-a)); tasi(.0,.05*max(0,-a))
 def sevin(t):
-    z=abs(S(t,1)); tasi(.16*z); dondur('kolD',-12,0,-74-9*S(t,2)); dondur('kolS',-12,0,74+9*S(t,2)); dondur('onD',0,0,-10); dondur('onS',0,0,10); dondur('elD',-20,0,72); dondur('bas',-9+4*z,0,5*S(t,1)); dondur('gogus',-4); [dondur('bacak'+h,-16*z,0,s*-10*z) for s,h in((1,'S'),(-1,'D'))]; kuyruk(t,22,2); dondur('pel1',12*z); dondur('pel2',16*z)
-for ad,fn,n in(('dur',dur,60),('yuru',yuru,20),('vur',vur,18),('sevin',sevin,24)):
+    z=abs(S(t,1)); tasi(.16*z); dondur('kolD',-12,0,-74-9*S(t,2)); dondur('kolS',-12,0,74+9*S(t,2)); dondur('onD',0,0,-10); dondur('onS',0,0,10); dondur('elD',0,0,86); dondur('bas',-9+4*z,0,5*S(t,1)); dondur('gogus',-4); [dondur('bacak'+h,-16*z,0,s*-10*z) for s,h in((1,'S'),(-1,'D'))]; kuyruk(t,22,2); dondur('pel1',12*z); dondur('pel2',16*z)
+def bayil(t):
+    dondur('kok',-84); tasi(.27,.45); dondur('kolD',-20,0,-40); dondur('kolS',-20,0,40); dondur('bacakS',-18,0,8); dondur('bacakD',-12,0,-8); dondur('bas',8+3*S(t),14,0); dondur('kuy1',50); dondur('pel1',-20); dondur('pel2',-10); dondur('gogus',2*S(t))
+for ad,fn,n in(('bayil',bayil,48),('dur',dur,60),('yuru',yuru,20),('vur',vur,18),('sevin',sevin,24)):
     ac=bpy.data.actions.new(ad); ao.animation_data.action=ac
     for f in range(0,n+1,2 if n<=24 else 4):
         for b in pb: b.rotation_quaternion=(1,0,0,0); b.location=(0,0,0)

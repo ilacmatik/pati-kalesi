@@ -49,7 +49,7 @@ for s in(-1,1):
         for i in range(6): F+=[(2*i,2*i+1,2*i+2),(2*i+2,2*i+1,2*i+3)]
         ek('biyik',V,F,U,'ciftyuz','bas')
 # tahta kılıç (sağ el: x eksi)
-el=np.array([-KOL[2][0]-.012,KOL[2][1]-.035,KOL[2][2]+.035]); y_=np.array([.10,.62,.78]); y_/=np.linalg.norm(y_); x_=np.cross(y_,[0,0,1.]); x_/=np.linalg.norm(x_); z_=np.cross(x_,y_); SR=np.stack([x_,y_,z_],1)
+el=np.array([-KOL[2][0]-.012,KOL[2][1]-.035,KOL[2][2]+.035]); y_=np.array([-.16,.93,.36]); y_/=np.linalg.norm(y_); x_=np.cross(y_,[0,0,1.]); x_/=np.linalg.norm(x_); z_=np.cross(x_,y_); SR=np.stack([x_,y_,z_],1)
 def prizma(kes):  # kesit listesi: (y, yarı en, yarı kalınlık), kenarı pahlı
     V=[];F=[];U=[]
     for y,w,d in kes:

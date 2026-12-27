@@ -49,7 +49,7 @@ export const Efekt = {
     else if (e.type === 'collect' && e.b?.t === 'tarla') this.fx('hasat', V3(x, .3, z), { genis: 2.2, tekrar: 1, fps: 12 });
     else if (e.type === 'cartBack' || e.type === 'kervan' || e.type === 'caravan') this.fx('para', V3(p.x, 1.2, p.z), { genis: 1.8, tekrar: 1, fps: 12 });
     else if (e.type === 'age') this.fx('konfeti', V3(KEEP.x, 4, KEEP.z), { genis: 6, tekrar: 2, fps: 12, cy: .5 });
-    else if (e.type === 'level' && this.king) this.fx('konfeti', V3(this.king.pos.x, 1.8, this.king.pos.z), { genis: 3.2, tekrar: 1, fps: 12, cy: .5 });
+    else if (e.type === 'level' && this.king && (this.king.sevin = 2.2)) this.fx('konfeti', V3(this.king.pos.x, 1.8, this.king.pos.z), { genis: 3.2, tekrar: 1, fps: 12, cy: .5 });
     else if (e.type === 'capture') this.fx('yildiz', V3(p.x, 1, p.z), { genis: 1.8, tekrar: 1, fps: 12 });
   },
   fxOlum(m) { if (m?.pos) this.fx(m.boss ? 'vurus' : 'toz', new THREE.Vector3(m.pos.x, .1, m.pos.z), { genis: m.boss ? 2.6 : 1.3, tekrar: 1, fps: 14, cy: .1 }); },
