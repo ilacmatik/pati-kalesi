@@ -1,11 +1,11 @@
 // Dünya: zemin, fare yolları, seviyeyle büyüyen kale (3 kapı + kedi kapısı), bahçe süsleri
-import { LIMAN_ONU, GEMI } from './liman.js?v=175';
+import { LIMAN_ONU, GEMI } from './liman.js?v=176';
 import * as THREE from 'three';
-import { PARLAK, cimMat, suMat, cimTutam } from './grafik.js?v=175';
-import { copeAt, merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=175';
+import { PARLAK, cimMat, suMat, cimTutam } from './grafik.js?v=176';
+import { copeAt, merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=176';
 const BX = B;
-import { DIS_YOL, DUSMAN_YOL, YAVRU_YOL, PATIKA, PAZAR_YOL, KALE_ALAN } from './yerlesim.js?v=175';
-import { MEYDAN, HARITA, SLOTS, REGIONS, OYUN_YERI, AKV_YERLER, ESER_YERI, GAR_YER, RAY, GAR_YOL } from './data.js?v=175';
+import { DIS_YOL, DUSMAN_YOL, YAVRU_YOL, PATIKA, PAZAR_YOL, KALE_ALAN } from './yerlesim.js?v=176';
+import { MEYDAN, HARITA, SLOTS, REGIONS, OYUN_YERI, AKV_YERLER, ESER_YERI, GAR_YER, RAY, GAR_YOL } from './data.js?v=176';
 
 // Kale seviyeleri: güney duvarı (tezgah tarafı) sabit, diğer kenarlar genişler
 export const LEVELS = [

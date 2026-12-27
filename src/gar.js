@@ -1,7 +1,7 @@
 // v175: Tren Garı (kurallar; çizimi garSahne.js). Tren 4 saatte bir saatinde gelir, 1 saat bekler, her vagon bu kalede yapılabilen bir ürün ister.
 // w.gar: { lv, at, t: garda duran tren { no, bit, git, V: [{ k, n, y, p, ok }] }, s: sıradaki trenin listesi { no, V } }
-import { RES } from './data.js?v=175';
-import { castleStep } from './levels.js?v=175';
+import { RES } from './data.js?v=176';
+import { castleStep } from './levels.js?v=176';
 const SAAT = 3600e3, deger = (k) => RES[k]?.fiyat || RES[k]?.deger || 1;
 export const GAR_KALE = 8, TREN_ARA = 4 * SAAT, TREN_BEKLE = SAAT;
 export const TREN_KAT = 2.35; // pazar fiyatının katı; kervanın en uzak şehri 1.85, o gün aradığı malda 2.59 verir ama haydut riski vardır

@@ -1,8 +1,8 @@
 // v173: akvaryumun tam ekran sahnesi. Zemin resim (varsa video), balıklar tek resimden dilim dilim bükülerek yüzer.
-import { sim } from './simge.js?v=175';
-import { RES, ITEMS } from './data.js?v=175';
-import { vidAcik, vidYol } from './vidKart.js?v=175';
-import { BALIK_TUR, RENK, EKIPMAN, AKV_ODUL, YEM_BEDEL, YEM_AL, ILAC_BEDEL, BALIK_SV, USTA_SON, svSaat } from './akvaryum.js?v=175';
+import { sim } from './simge.js?v=176';
+import { RES, ITEMS } from './data.js?v=176';
+import { vidAcik, vidYol } from './vidKart.js?v=176';
+import { BALIK_TUR, RENK, EKIPMAN, AKV_ODUL, YEM_BEDEL, YEM_AL, ILAC_BEDEL, BALIK_SV, USTA_SON, svSaat } from './akvaryum.js?v=176';
 
 const kis = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a), PI2 = Math.PI * 2, say = (n) => Math.round(n).toLocaleString('tr-TR');
 const SIM = { dukkan: 'sepet', bakim: 'alet', hasta: 'sargi', uyari: 'unlem' }, yolu = (k) => k === 'i-balik' ? 'img/akv/japon.webp' : k === 'i-ac' ? 'img/akv/i-yem.webp' : k === 'i-yavru' ? 'img/akv/i-kalp.webp' : k.startsWith('i-') && SIM[k.slice(2)] ? `img/sim/${SIM[k.slice(2)]}.webp` : `img/akv/${k}.webp`;
