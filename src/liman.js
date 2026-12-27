@@ -1,5 +1,6 @@
 // v176: büyük liman: rıhtım, iki iskele, deniz feneri, vinç, antrepo; bağlı gemiler ve açıkta balık tutan sandallar
 import * as THREE from 'three';
+import { giydir3 } from './liman3d.js?v=177';
 import { P, S, C, B, K, T, COL, merge, mesh, vcMat } from './models.js?v=177';
 const PI = Math.PI, SG = (r) => new THREE.SphereGeometry(r, 8, 6), BG = (x, y, z) => new THREE.BoxGeometry(x, y, z), TH = [0xb98a55, 0xc99a5e, 0xa8774a], AH = 0x7a4e2a, KREM = 0xfff3d6;
 export const LIMAN_ONU = [5.8, 11.6]; // sefer gemisinin kalktığı yer (limana göre)
@@ -55,13 +56,14 @@ export const GEMI = {
 const BAGLI = [['kalyon', -4.35, 5.3, 0, 1], ['balikci', -1.35, 4.1, 0, 1], ['yuk', 4.4, 5.1, 0, 1], ['yelkenli', 1.35, 6.9, 0, 3], ['kirmizi', -4.4, 9.9, .25, 6]];
 const ACIK = [[-23.2, 65.6, 1.3, 0xb8323a, 0xf0a04a], [-4.2, 68.2, 1.6, 0x2f7fc4, 0xffffff], [18, 67.6, 2.2, 0x3a9a5a, 0x9a9aa2]];
 const M = (p) => { const m = mesh(merge(p), vcMat()); m.castShadow = true; return m; };
-export const limanGemileri = (lv) => { const g = new THREE.Group(); for (const [t, x, z, r, s] of BAGLI) if (lv >= s) { const m = M(GEMI[t]()); m.position.set(x, 0, z); m.rotation.y = r; g.add(m); } return g; };
+export const limanGemileri = (lv) => { const g = new THREE.Group(); for (const [t, x, z, r, s] of BAGLI) if (lv >= s) { const m = M(GEMI[t]()); m.position.set(x, 0, z); m.rotation.y = r; m.userData.ad = t; g.add(m); } return g; };
 export const Liman = {
   limanBina() { return this.eco.w.bld.find((b) => b.t === 'liman' && b.lv >= 1); },
   limanTick(dt) {
     const b = this.limanBina(), n = b ? BAGLI.filter((q) => b.lv >= q[4]).length : 0; let L = this._lmn;
     if (L && L.n !== n) { this.scene.remove(L.g); L.g.traverse((o) => o.geometry?.dispose()); L = this._lmn = null; } if (!b) return;
     if (!L) { const p = this.slotPos(b), g = limanGemileri(b.lv); g.children.forEach((m) => { m.position.x += p.x; m.position.z += p.z; m.userData.f = Math.random() * 6; }); const A = ACIK.slice(0, this.hafif ? 2 : 3).map(([x, z, r, c, k], i) => { const m = M(GEMI.sandal(c, k)); m.scale.setScalar(1.25); m.userData = { a: i * 2.1, x, z, r, f: i * 1.7 }; g.add(m); return m; }); this.scene.add(g); L = this._lmn = { g, n, A, B: g.children.slice(0, n) }; }
+    if ((this._l3t = (this._l3t ?? .5) - dt) <= 0) { this._l3t = 1; const h = this.hafif, r = this.bm.get(b.id); giydir3(r?.mesh, 'rihtim', h); for (const m of L.B) giydir3(m, m.userData.ad, h); giydir3(this.tgemiM, 'tuccar', h); giydir3(this.world.gemiM, 'sefer', h); }
     if (!dt) return; const c = this.camTarget; if (c && c.z < 34) return; const t = this.time; // uzaktayken hesap yapma
     for (const m of L.B) { const f = m.userData.f; m.position.y = Math.sin(t * 1.1 + f) * .05; m.rotation.z = Math.sin(t * .8 + f) * .035; m.rotation.x = Math.sin(t * .6 + f) * .012; }
     // sandallar: ağır ağır süzülür, ara sıra durup olta bekler
