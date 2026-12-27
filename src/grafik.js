@@ -49,27 +49,57 @@ export function parlakMat(o = {}) {
 #include <opaque_fragment>`); };
   return m;
 }
-// ---------- zemin: tekrar eden doku kırılır, açık-koyu çayır lekeleri ----------
+// ---------- zemin: tekrar eden doku kırılır, açık-koyu çayır lekeleri, papatya öbekleri ----------
 export function cimMat(map, renk, ic) {
-  const m = new THREE.MeshStandardMaterial({ map, color: renk, roughness: .95 });
+  const m = new THREE.MeshStandardMaterial({ map, color: renk, roughness: .95 }); m.customProgramCacheKey = () => 'cim' + !!ic;
   m.onBeforeCompile = (sh) => { dunya(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `
- vec3 c1=texture2D(map,vMapUv).rgb, c2=texture2D(map,vMapUv*.37+vec2(.31,.17)).rgb; float a=n3(vec3(vDP.xz*.11,1.)), b=${ORTA ? 'a' : 'n3(vec3(vDP.xz*.42,4.))'}, ln=dot(mix(c1,c2,.35),vec3(.3,.6,.1));
- vec3 koyu=vec3(${ic ? '.045,.165,.020' : '.055,.135,.020'}), acik=vec3(${ic ? '.185,.385,.050' : '.205,.325,.052'}); vec3 y=mix(koyu,acik,clamp(a*.7+b*.4,0.,1.)); y*=.42+4.6*ln; vec3 cicek=max(c1-vec3(ln*2.4),0.); diffuseColor.rgb*=(y+cicek*1.4)${ORTA ? '*vec3(.70,.90,.42)' : ''};`); };
+ vec2 yp=vDP.xz; float ln=dot(texture2D(map,vMapUv*.8).rgb,vec3(.3,.6,.1)), a=n3(vec3(yp*.10,1.)), b=n3(vec3(yp*.55+a*2.,4.)), ot=n3(vec3(yp.x*7.+yp.y*2.,yp.y*3.2,2.));
+ vec3 koyu=vec3(${ic ? '.050,.190,.022' : '.052,.165,.020'}), orta=vec3(${ic ? '.125,.330,.040' : '.130,.300,.036'}), acik=vec3(${ic ? '.260,.470,.062' : '.285,.440,.058'});
+ float k=a*.62+b*.38; vec3 y=mix(koyu,orta,smoothstep(.18,.5,k)); y=mix(y,acik,smoothstep(.5,.82,k)); y*=(.70+.42*ot)*(.62+2.6*ln);
+ vec2 hc=floor(yp*2.4), hf=fract(yp*2.4)-.5; float hr=h31(vec3(hc,3.)); if(hr<.16*smoothstep(.56,.74,b)){ vec2 o=hf-(vec2(h31(vec3(hc,5.)),h31(vec3(hc,7.)))-.5)*.6; float q=length(o), an=atan(o.y,o.x); float yap=1.-smoothstep(.11,.14,q+.025*cos(an*5.)); y=mix(y,hr<.05?vec3(.95,.62,.10):vec3(.92,.90,.84),yap); y=mix(y,vec3(.95,.55,.05),1.-smoothstep(.035,.05,q)); }
+ diffuseColor.rgb*=y;`); };
   return m;
 }
-// ---------- su: derinlik rengi, dalga ışıltısı, kıyı köpüğü ----------
+// ---------- toprak yol: kenarı çime karışır, içinde gömülü yassı taşlar ----------
+export function yolMat(o) {
+  const m = new THREE.MeshLambertMaterial(o);
+  m.onBeforeCompile = (sh) => { dunya(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <alphamap_fragment>', `
+ vec2 yp=vDP.xz; float ya=texture2D(alphaMap,vAlphaMapUv).g, g1=n3(vec3(yp*2.6,1.)), g2=n3(vec3(yp*9.,2.)); ya=smoothstep(.30,.56,ya+(g1-.5)*.46+(g2-.5)*.16);
+ vec3 tr=mix(vec3(.50,.285,.135),vec3(.72,.47,.255),g1*.6+g2*.4); tr*=.86+.28*n3(vec3(yp*.7,5.));
+ vec2 tc=floor(yp*2.1), tf=fract(yp*2.1); float en=9.; vec3 tid=vec3(0.); for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){ vec2 c=vec2(float(i),float(j)); vec3 kk=vec3(tc+c,1.); float h=h31(kk), h2=h31(kk+3.); vec2 q=c+.5+(vec2(h,h2)-.5)*.62-tf; float an=atan(q.y,q.x); float d=length(q*vec2(1.,1.25))-(h2>.42?.20+.20*h:-1.)-.03*sin(an*3.+h*20.); if(d<en){en=d;tid=vec3(h,h2,0.);} }
+ float ts=1.-smoothstep(-.05,.02,en); vec3 tas=mix(vec3(.50,.44,.36),vec3(.74,.69,.60),tid.x)*(.80+.34*g2); tas*=.78+.34*smoothstep(0.,-.14,en); tr*=1.-.38*(1.-smoothstep(.0,.13,en))*(1.-ts); float ic=smoothstep(.55,.95,ya); tr=mix(tr,tas,ts*ic);
+ diffuseColor=vec4(tr*diffuse,ya*opacity);`); };
+  return m;
+}
+// ---------- kıyı: suya uzaklık (+ su, - kara). K: { deniz, ada:[[x,z,r]] } ya da { c:[x,z], r:[rx,rz] } ----------
+const kiyiGL = (K) => `float kiyi(vec2 p){ ${K.deniz ? `float d=p.y-(60.6+sin(p.x*.23)*.7+sin(p.x*.07+1.)*1.1); ${(K.ada || []).map(([x, z, r]) => `d=min(d,length(p-vec2(${x.toFixed(2)},${z.toFixed(2)}))-${r.toFixed(2)});`).join(' ')} return d;` : `vec2 q=(p-vec2(${K.c.map((v) => v.toFixed(2))}))/vec2(${K.r.map((v) => v.toFixed(2))}); float f=max(length(q),.001); return (.96-f)*f/length(q/vec2(${K.r.map((v) => v.toFixed(2))}));`} }`;
+// kum: ıslak kenar, rüzgâr izi, deniz kabukları; çime dağılarak karışır (en: kumsalın eni)
+export function kumMat(K, en = 1.6) {
+  const m = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, depthWrite: false, side: THREE.DoubleSide }); m.customProgramCacheKey = () => 'kum' + JSON.stringify(K) + en;
+  m.onBeforeCompile = (sh) => { dunya(sh); sh.fragmentShader = sh.fragmentShader.replace('void main() {', kiyiGL(K) + '\nvoid main() {').replace('#include <map_fragment>', `
+ vec2 yp=vDP.xz; float kd=kiyi(yp), g1=n3(vec3(yp*1.1,1.)), g2=n3(vec3(yp*8.,2.)); float iz=sin((yp.y+yp.x*.25)*7.+g1*7.)*.5+.5;
+ vec3 km=mix(vec3(.70,.50,.255),vec3(.90,.72,.43),g1*.55+iz*.18+g2*.27); km=mix(km,vec3(.42,.285,.14),(1.-smoothstep(.15,.75,-kd+(g1-.5)*.5))*.85);
+ vec2 hc=floor(yp*2.2); float hr=h31(vec3(hc,9.)); if(hr<.075&&kd<-.4){ vec2 o=fract(yp*2.2)-.5-(vec2(h31(vec3(hc,5.)),h31(vec3(hc,7.)))-.5)*.5; float q=length(o*vec2(1.,1.35)); km=mix(km*(1.-.35*(1.-smoothstep(.10,.2,q))),hr<.03?vec3(.95,.72,.62):hr<.055?vec3(.90,.87,.80):vec3(.50,.45,.40),1.-smoothstep(.08,.11,q)); }
+ diffuseColor.rgb=km; diffuseColor.a=smoothstep(.12,-.12,-kd-${en.toFixed(2)}+(g1-.5)*1.1+(g2-.5)*.3);`); };
+  return m;
+}
+// ---------- su: kıyıda saydam turkuaz, açıkta derin mavi; kıyıya vuran köpüklü dalgalar ----------
 export const suZaman = { value: 0 }, suKarart = { value: 1 };
-// tur: 'gol' (daire, R yarıçap) ya da 'deniz' (kıyı eğrisine uzaklık)
-export function suMat(R = 4, deniz = false) {
-  return new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { t: suZaman, kr: suKarart, gun: { value: new THREE.Vector3(-.68, .68, .27).normalize() } }, fog: false,
-    vertexShader: 'varying vec3 w; varying vec2 u; void main(){ u=position.xy; vec4 p=modelMatrix*vec4(position,1.); w=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }',
-    fragmentShader: `uniform float t,kr; uniform vec3 gun; varying vec3 w; varying vec2 u; ${GURULTU}
- float yk(vec2 p){ return n3(vec3(p*1.1+vec2(t*.22,t*.13),t*.25))*.6+n3(vec3(p*2.7-vec2(t*.2,-t*.27),t*.4+7.))*.3+n3(vec3(p*6.,t*.8))*.1; }
- void main(){ float d=${deniz ? '1.-clamp((w.z-(53.6+sin(w.x*.23)*.7+sin(w.x*.07+1.)*1.1))/13.,0.,1.)' : `length(u)/${R.toFixed(2)}`}; vec2 p=w.xz; float e=.06,h=yk(p); vec3 n=normalize(vec3((h-yk(p+vec2(e,0)))/e*.42,1.,(h-yk(p+vec2(0,e)))/e*.42)); vec3 v=normalize(cameraPosition-w);
- vec3 r=mix(vec3(.004,.10,.21),vec3(.02,.27,.36),smoothstep(.1,.75,d)); r=mix(r,vec3(.17,.55,.5),smoothstep(.72,1.,d)); r*=.8+.45*h;
- float ks=1.-abs(n3(vec3(p*1.7+n.xz*.5,t*.35))*2.-1.); r+=vec3(.16,.34,.32)*pow(ks,9.)*(.35+.65*d);
- float f=pow(1.-max(dot(n,v),0.),3.); r=mix(r,vec3(.55,.74,.9),.1+.6*f); vec3 hv=normalize(v+gun); r+=vec3(1.6,1.35,.95)*pow(max(dot(n,hv),0.),260.)*1.1;
- float kp=smoothstep(.93+.03*sin(t*1.3),1.,d+(n3(vec3(p*3.5,t*.5))-.5)*.1); r=mix(r,vec3(.9,.97,1.),kp*.8); gl_FragColor=vec4(r*kr,1.);
+export function suMat(K) {
+  return new THREE.ShaderMaterial({ side: THREE.DoubleSide, transparent: true, uniforms: { t: suZaman, kr: suKarart, gun: { value: new THREE.Vector3(-.68, .68, .27).normalize() } }, fog: false,
+    vertexShader: 'varying vec3 w; void main(){ vec4 p=modelMatrix*vec4(position,1.); w=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }',
+    fragmentShader: `uniform float t,kr; uniform vec3 gun; varying vec3 w; ${GURULTU}
+ ${kiyiGL(K)}
+ float yk(vec2 p){ float g=n3(vec3(p*.55+vec2(t*.10,t*.07),t*.12)); return g*.55+n3(vec3(p*2.1-vec2(t*.22,-t*.16),t*.3+7.))*.33+(sin(p.x*1.3+p.y*2.1+g*5.+t*1.1)*.5+.5)*.12; }
+ void main(){ vec2 p=w.xz; float e=.07,h=yk(p); vec3 n=normalize(vec3((h-yk(p+vec2(e,0)))/e*.55,1.,(h-yk(p+vec2(0,e)))/e*.55)); vec3 v=normalize(cameraPosition-w);
+ float g=n3(vec3(p*.9,t*.1)), g3=n3(vec3(p*4.2+n.xz*2.,t*.45)), d=kiyi(p)+(g-.5)*.55, s=d+.20*sin(t*.85+g*3.); if(s<0.) discard;
+ vec3 r=mix(vec3(.20,.66,.56),vec3(.022,.32,.44),smoothstep(.1,${K.deniz ? '4.5' : '2.8'},d)); r=mix(r,${K.deniz ? 'vec3(.006,.105,.30),smoothstep(2.5,15.,d)' : 'vec3(.012,.19,.34),smoothstep(2.2,6.5,d)'}); r*=.74+.56*h;
+ float ks=1.-abs(g3*2.-1.); r+=vec3(.24,.40,.34)*pow(ks,7.)*(1.-smoothstep(.3,5.,d))*.55;
+ r=mix(r,vec3(.50,.80,.90),smoothstep(.70,.74,h+(g3-.5)*.16)*.26);
+ float f=pow(1.-max(dot(n,v),0.),3.); r=mix(r,vec3(.50,.76,.95),.06+.55*f); vec3 hv=normalize(v+gun); r+=vec3(1.6,1.4,1.05)*pow(max(dot(n,hv),0.),300.)*1.3;
+ float ln=fract(d*.42+t*.13+g*.55), dl=smoothstep(.78,.95,ln)*(1.-smoothstep(.95,1.,ln))*(1.-smoothstep(1.,${K.deniz ? '4.8' : '2.4'},d))*smoothstep(.25,.62,g3+.12);
+ float kp=1.-smoothstep(.10,.34,s+(g3-.5)*.40); r=mix(r,vec3(.93,.98,1.),clamp(kp*.92+dl*.75,0.,1.));
+ float al=mix(.52,1.,smoothstep(0.,1.9,d)); al=max(al,kp)*smoothstep(0.,.06,s); gl_FragColor=vec4(r*kr,al);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }` });

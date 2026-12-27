@@ -29,8 +29,34 @@ def sandik():
 def cuval(): return boya((222,196,146),.07*np.sin(X*np.pi*2*40)*np.sin(Y*np.pi*2*40)+.06*gur(10,10)+.03*gur(1,1))
 def duz(): return boya((250,250,250),.02*gur(3,3))
 def siva(): return boya((252,246,232),.03*gur(12,12)+.03*gur(1.5,1.5)-.12*np.clip(Y-.8,0,1))
+
+def yaprakd():
+    c=np.zeros((N,N)); z=np.full((N,N),-9.); r=np.random.default_rng(3)
+    for q in range(420):
+        cx,cy=r.random(2); a=r.normal(0,.7)+np.pi/2; L=.075+r.random()*.035; W=L*.52; h=q/420
+        for ox in(-1,0,1):
+            for oy in(-1,0,1):
+                dx,dy=X-cx-ox,Y-cy-oy
+                if abs(cx+ox-.5)>.65 or abs(cy+oy-.5)>.65: continue
+                u=(dx*np.cos(a)+dy*np.sin(a))/L; w=(-dx*np.sin(a)+dy*np.cos(a))/W; e=1-np.abs(u)**1.7-np.abs(w)*1.05; m=e>0; k=.62+.30*h+.10*(w>0)+.12*u-.22*np.exp(-(w/.09)**2)*.6; k=np.where(e<.16,k*.72,k); c=np.where(m,k,c)
+    return boya((236,246,214),np.clip(c,.3,1.1)-1)
+def kabuk(): d=.13*gur(2,20)+.06*gur(1,3); d-=.30*(gur(3,26)>1.1); return boya((150,108,74),d)
+def kayad(): d=.10*gur(18,14)+.06*gur(4,4)+.05*gur(1,1); q=np.abs(gur(16,16)); d-=.22*np.exp(-(q/.05)**2); return boya((188,182,172),d)
+def kumd(): return boya((238,208,150),.05*gur(1,1)+.05*gur(14,14)+.04*np.sin((Y*7+.05*gur(14,14))*2*np.pi))
+def palm(): d=.05*gur(1,1)-.25*np.exp(-((Y-.5)/.02)**2)+.14*np.sin((X*18+np.abs(Y-.5)*6)*2*np.pi)*.6; return boya((214,236,170),d)
+def nil():
+    R=np.hypot(X-.5,Y-.5); a=np.arctan2(Y-.5,X-.5); return boya((214,240,170),-.20*np.exp(-(np.abs((a*9/np.pi+.5)%1-.5)/.07)**2)*(R>.05)+.05*gur(6,6)-.22*(R>.44)+.10*(R<.3))
+def yosun(): return boya((214,236,160),.16*gur(3,3)+.08*gur(1,1))
+def tuy(): return boya((250,246,240),.07*gur(1.2,7)+.03*gur(8,8))
+def saman(): d=.12*gur(1.2,24)+.05*gur(1,4); d-=.32*np.exp(-(((Y*4)%1)/.10)**2); return boya((236,200,128),d)
+def cini(): d=.03*gur(8,8); e=np.minimum(np.abs((X*6)%1-.5),np.abs((Y*6)%1-.5)); d-=.25*(np.maximum(np.abs((X*6)%1-.5),np.abs((Y*6)%1-.5))>.46); return boya((246,246,250),d)
+def tugla():
+    r=8; j=np.floor(Y*r).astype(int); xs=X*4+(j%2)*.5; i=np.floor(xs).astype(int); f=xs%1; g=(Y*r)%1; e=np.minimum(np.minimum(f,1-f)*.25,np.minimum(g,1-g)*.125); d=.05*gur(2,2)+((np.sin(i*12.9+j*78.2)*43758.5)%1-.5)*.24; c=boya((206,112,78),d); m=e<.011; c[m]=boya((214,200,178),.05*gur(1,1))[m]; return c
+def parke():
+    r=5; j=np.floor(Y*r).astype(int); xs=X*5+(j%2)*.5; i=np.floor(xs).astype(int); f=xs%1-.5; g=(Y*r)%1-.5; q=(np.abs(f)**4+np.abs(g)**4)**.25; d=.05*gur(3,3)+((np.sin(i*3.9+j*18.2)*43758.5)%1-.5)*.22-.5*(1/(1+np.exp(-(q-.44)/.014))); return boya((214,202,180),d)
 K=[tahta((214,160,100),3),tahta((146,96,58),2),tas(),siva(),kiremit(),tahta((255,252,246),4,.28,.55),kumas(),halat(),metal(),altin(),pencere(),sandik(),cuval(),duz(),tahta((196,140,86),4),tahta((224,222,220),6,.32,.6)]
-AD=['tahta','koyu','tas','siva','kiremit','boyali','kumas','halat','metal','altin','pencere','sandik','cuval','duz','guverte','govde']
-A=np.zeros((1024,1024,3),np.uint8)
+K+=[yaprakd(),kabuk(),kayad(),kumd(),palm(),nil(),yosun(),tuy(),saman(),cini(),tugla(),parke(),duz(),duz(),duz(),duz()]
+AD=['tahta','koyu','tas','siva','kiremit','boyali','kumas','halat','metal','altin','pencere','sandik','cuval','duz','guverte','govde','yaprak','kabuk','kaya','kum','palm','nilufer','yosun','tuy','saman','cini','tugla','parke','b1','b2','b3','b4']
+A=np.zeros((2048,1024,3),np.uint8)
 for i,k in enumerate(K): A[(i//4)*256:(i//4)*256+256,(i%4)*256:(i%4)*256+256]=np.clip(k,0,255)
-Image.fromarray(A).save('atlas.png'); Image.fromarray(A).save('atlas.jpg',quality=90); print(AD)
+Image.fromarray(A).save('atlas.png'); Image.fromarray(A).save('atlas.jpg',quality=90); Image.fromarray(A).save('atlas.webp',quality=86); print(AD)

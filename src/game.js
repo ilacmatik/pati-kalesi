@@ -27,6 +27,7 @@ import { Meydan } from './meydan.js?v=177';
 import { Mera } from './mera.js?v=177';
 import { GarSahne } from './garSahne.js?v=177';
 import { Liman } from './liman.js?v=177';
+import { Blender3 } from './blender3d.js?v=177';
 import { kral3dTick } from './kral3d.js?v=177';
 import { MahalleOyun } from './mahalle.js?v=177';
 import { YolAg } from './yolag.js?v=177';
@@ -1008,4 +1009,4 @@ export class Game {
 
 function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 
-Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Kafile, Sahne, Savas2, Kral, Tasi, KaleInsaat, KaleYangin, Cevre, YolAg, GarSahne, MahalleOyun, Liman, Mera, Meydan, Ahali, BalonAnlat, YetGor, Efekt, Komutan, Zeka, GucOyun, OyunEvi, AkvEv, EserCiz, TurOyun);
+Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Kafile, Sahne, Savas2, Kral, Tasi, KaleInsaat, KaleYangin, Cevre, YolAg, GarSahne, MahalleOyun, Liman, Blender3, Mera, Meydan, Ahali, BalonAnlat, YetGor, Efekt, Komutan, Zeka, GucOyun, OyunEvi, AkvEv, EserCiz, TurOyun);

@@ -157,7 +157,7 @@ export class Avm {
 
   gol() {
     const { x: gx, z: gz } = GOL, { add } = this;
-    this.golSu = add(new THREE.CircleGeometry(4.2, 40), PARLAK ? suMat(4.2) : new THREE.MeshStandardMaterial({ color: 0x4aa6d0, emissive: 0x0a2a40, roughness: .15 }), gx, .05, gz); this.golSu.rotation.x = -Math.PI / 2;
+    this.golSu = add(new THREE.CircleGeometry(4.2, 40), PARLAK ? suMat({ c: [gx, gz], r: [4.35, 4.35] }) : new THREE.MeshStandardMaterial({ color: 0x4aa6d0, emissive: 0x0a2a40, roughness: .15 }), gx, .05, gz); this.golSu.rotation.x = -Math.PI / 2;
     add(new THREE.RingGeometry(4.2, 4.9, 40), 0xe8d6a0, gx, .04, gz).rotation.x = -Math.PI / 2;
     for (let i = 0; i < 7; i++) { add(new THREE.CircleGeometry(.36, 10), 0x6fbf4a, gx + Math.cos(i) * 2.5, .07, gz + Math.sin(i) * 2.1).rotation.x = -Math.PI / 2; if (i % 2) this.top(.1, 0xff9fc0, gx + Math.cos(i) * 2.5, .14, gz + Math.sin(i) * 2.1); }
     for (let i = 0; i < 14; i++) { const a = i * .45; this.top(.32, 0xa9a59c, gx + Math.cos(a) * 4.7, .12, gz + Math.sin(a) * 4.7).scale.y = .6; }

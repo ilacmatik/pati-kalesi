@@ -13,7 +13,7 @@ export const OyunEvi = {
     if (this._oe && this._oe.kur === kur) return; if (this._oe) this.sil(this._oe.g);
     const g = new THREE.Group(); g.position.set(OX, 0, OZ); this.scene.add(g); this._oe = { g, kur };
     if (kur) {
-      g.add(groundPatch('oyunevi', BUILD_SIZE.oyunevi)); const m = oyunEviMesh(); g.add(m); this.tabelaEkle(m, 'oyunevi', 'Oyun Evi');
+      g.add(groundPatch('oyunevi', BUILD_SIZE.oyunevi)); const m = this._oe.m = oyunEviMesh(); g.add(m); this.tabelaEkle(m, 'oyunevi', 'Oyun Evi');
       if (!this._oeCol) { this._oeCol = { x: OX, z: OZ, r: 1.55 }; this.world.colliders.push(this._oeCol); }
       if (canli) { m.scale.set(1, .01, 1); this.grow(m, .05); this.dust(V(OX, .3, OZ), 18, .8); this.rings.spawn(V(OX, 0, OZ), 0xffe27a, 3, .6); }
     } else g.add(oyunArsaMesh());
