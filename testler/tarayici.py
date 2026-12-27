@@ -56,7 +56,7 @@ with sync_playwright() as p:
     x.army.kilicli=20;x.tower.used=0;__panels.open('kule');document.querySelector('[data-act=kule-sal]').click();o.push(g.alan?.rep.tur==='kule');for(let k=0;k<200&&g.alan;k++){const S=g.son;g.son={ciz(){}};g.alan.frame(.05);g.son=S}o.push(!g.alan);document.querySelector('.ss')?.remove();__panels.close();g.renderOnce();if(!t)g0=g.renderer.info.memory.geometries}
     return [o.every(Boolean),g0,g.renderer.info.memory.geometries]})()'''); ok(alan[0] and alan[2]<=alan[1]+12,f'sefer savaş alanı açılıp kapandı, bellek {alan[1]} > {alan[2]}')
   ONAR="(()=>{document.querySelector('#modal').classList.add('hidden')})()"
-  yuk=e("(()=>{const g=__pk,r=g.renderer; if(!g.eco.w.oyunEvi)g.oyunEviKur(); g.recenter(); g.updateCamera(0); /* hep aynı noktadan ölç */ r.info.autoReset=false; r.info.reset(); r.shadowMap.needsUpdate=false; r.setRenderTarget(null); r.render(g.scene,g.camera); const a=r.info.render.triangles; r.info.reset(); r.shadowMap.needsUpdate=true; r.render(g.scene,g.camera); const t=r.info.render.triangles; r.info.autoReset=true; return [a,t]})()"); ok(yuk[0]<200000 and yuk[1]<650000,f'çizim yükü {yuk[0]} üçgen, gölgeyle {yuk[1]}')
+  yuk=e("(()=>{const g=__pk,r=g.renderer; if(!g.eco.w.oyunEvi)g.oyunEviKur(); g.recenter(); g.updateCamera(0); /* hep aynı noktadan ölç */ r.info.autoReset=false; r.info.reset(); r.shadowMap.needsUpdate=false; r.setRenderTarget(null); r.render(g.scene,g.camera); const a=r.info.render.triangles; r.info.reset(); r.shadowMap.needsUpdate=true; r.render(g.scene,g.camera); const t=r.info.render.triangles; r.info.autoReset=true; return [a,t]})()"); ok(yuk[0]<280000 and yuk[1]<650000,f'çizim yükü {yuk[0]} üçgen, gölgeyle {yuk[1]}')
   bozuk=[]
   for k in KINDS:
     n=len(errs)

@@ -12,7 +12,7 @@ def catiP(g,L_,z0,y0,z1,y1,ky=1,doku='kiremit',renk=CATI,x=0,z=0,n=4,m=4,olc=.72
     l=math.hypot(z1-z0,y1-y0); e=math.atan2(y1-y0,z0-z1)
     for k in range(n):
         t=(k+.5)/n
-        for h in range(m): g.kutu((x-L_/2+(h+.5)*L_/m,y0+(y1-y0)*t+.03,z+ky*(z0+(z1-z0)*t+.02)),(L_/m+.012,.055,l/n+.06),r=(ky*(e+.05),0,0),doku=doku,renk=tj(renk,.06),pah=.014,olcek=olc)
+        for h in range(m): g.kutu((x-L_/2+(h+.5)*L_/m,y0+(y1-y0)*t+.03,z+ky*(z0+(z1-z0)*t+.02)),(L_/m+.012,.055,l/n+.06),r=(ky*(e+.05),0,0),doku=doku,renk=tj(renk,.06),pah=.012,olcek=olc)
 def ev(g,w,d,h,duvar='siva',dr=BEYAZ,cati='kiremit',cr=CATI,ah='koyu',ar=BEYAZ,taban='tas',c=(0,0),y0=.18,ry=None,tas=.20,kulak=True,sac=KRM,mah=None,n=4,m=4,caprazlar=True,olc=1.2,ust=True):
     x,z=c; ry=ry or d*.5; 
     if taban: g.kutu((x,y0/2,z),(w+.28,y0,d+.28),doku=taban,pah=.04,olcek=1.5)

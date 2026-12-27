@@ -1,8 +1,8 @@
 // Pati Kalesi — kodla kurulan chibi 3D modeller.
 // Renkler arşivdeki Flow görsellerinden alındı (assets/arsiv/karakterler, dusmanlar).
 import * as THREE from 'three';
-import { isaret } from './blender3d.js?v=177';
-import { PARLAK, ORTA, pahli, yaprak, parlakMat } from './grafik.js?v=177';
+import { isaret } from './blender3d.js?v=178';
+import { PARLAK, ORTA, pahli, yaprak, parlakMat } from './grafik.js?v=178';
 
 export const COL = {
   orange: 0xf08a2c, orangeD: 0xb9591a, cream: 0xfbe6c8, pink: 0xf3a1a6, blue: 0x2b4fa8, blueD: 0x1d3a80,
