@@ -639,7 +639,7 @@ export class Panels {
         <div class="sec"><b>Hızlandırma kartları</b><div class="row">${Object.entries(SPEEDUP).map(([k, v]) => `<span class="cost"><img src="img/i-hizlan.png">${v.ad} ×${e.item(k)}</span>`).join('')}</div>
         <small>Haftalık sandıktan, seferlerden ve gezgin tüccardan çıkar. İnşaat, araştırma ve eğitimde kullanılır.</small></div>`;
     }
-    if (b.t === 'kedievi') h += `<div class="sec"><span>Bu evde <b>${LV.pop(b.lv)}</b> işçi yaşıyor · sonraki seviye ${LV.pop(b.lv + 1)}.</span><small>Krallıkta ${e.pop} kedi var, ${e.used} tanesi binalarda çalışıyor. ${e.free > 0 ? `${e.free} kedi de ekiplerde: inşaatı hızlandırır, kapıyı korur, ürün ve konserve getirir.` : 'Ekiplere kedi kalmadı: yeni işler için kedi evini büyüt.'}</small></div>`;
+    if (b.t === 'kedievi') h += `<div class="sec"><span>Bu evde <b>${e.evPop(b.lv)}</b> işçi yaşıyor · sonraki seviye ${e.evPop(b.lv + 1)}.</span><small>İşçi yetmezse evlere kendiliğinden yeni kediler taşınır. Krallıkta ${e.pop} kedi var, ${e.used} tanesi binalarda çalışıyor. ${e.free > 0 ? `${e.free} kedi de ekiplerde: inşaatı hızlandırır, kapıyı korur, ürün ve konserve getirir.` : 'Ekiplere kedi kalmadı: yeni işler için kedi evini büyüt.'}</small></div>`;
     if (b.t === 'yardimci') h += `<div class="sec"><span><b>${LV.helpers(b.lv)}</b> yardımcı kedi kılçık topluyor.</span></div>`;
     if (d.army) h += this.vEgitim(b);
     if (b.t === 'akademi') h += this.vArastirma(); if (b.lv > 0 && ['demir', 'oduncu', 'tasocagi'].includes(b.t)) h += this.ocGit({ demir: 'demir', oduncu: 'odun', tasocagi: 'tas' }[b.t]);
@@ -689,7 +689,7 @@ export class Panels {
     const d = B[b.t], n = b.lv;
     if (b.t === 'depo') return `<small>Depo ${LV.cap(n)} → ${LV.cap(n + 1)} · Taşıma ${LV.carry(n)} → ${LV.carry(n + 1)}</small>`;
     if (d.prod) return `<small>Hız ${LV.every(b.t, n)} → ${LV.every(b.t, n + 1)} sn · İşçi yeri ${LV.slots(b.t, n)} → ${LV.slots(b.t, n + 1)} · Birikim ${LV.buf(b.t, n)} → ${LV.buf(b.t, n + 1)}</small>`;
-    if (b.t === 'kedievi') return `<small>İşçi ${LV.pop(n)} → ${LV.pop(n + 1)}</small>`;
+    if (b.t === 'kedievi') return `<small>İşçi ${this.eco.evPop(n)} → ${this.eco.evPop(n + 1)}</small>`;
     if (d.market) return `<small>Taşıma ${this.eco.arabaKap(n)} → ${this.eco.arabaKap(n + 1)} · Yol ${LV.trip(n)} → ${LV.trip(n + 1)} sn</small>`;
     if (d.farm) return `<small>Hasat havuç ${LV.yield('havuc', n)} → ${LV.yield('havuc', n + 1)}</small>`;
     if (d.helpers) return `<small>Yardımcı ${LV.helpers(n)} → ${LV.helpers(n + 1)}</small>`;

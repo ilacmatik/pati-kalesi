@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { PARLAK, cimMat, suMat, cimTutam } from './grafik.js?v=174';
 import { copeAt, merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo } from './models.js?v=174';
 const BX = B;
-import { DUSMAN_YOL, YAVRU_YOL, PATIKA, PAZAR_YOL, KALE_ALAN } from './yerlesim.js?v=174';
+import { DIS_YOL, DUSMAN_YOL, YAVRU_YOL, PATIKA, PAZAR_YOL, KALE_ALAN } from './yerlesim.js?v=174';
 import { MEYDAN, HARITA, SLOTS, REGIONS, OYUN_YERI, AKV_YERLER, ESER_YERI } from './data.js?v=174';
 
 // Kale seviyeleri: güney duvarı (tezgah tarafı) sabit, diğer kenarlar genişler
@@ -20,8 +20,6 @@ export const SOUTH_GATE = .5;
 // Fare yolları yerlesim.js'te: bina taşıma kuralları da aynı yolları kullanır
 const FAR = DUSMAN_YOL;
 export const KITTEN_PATH = YAVRU_YOL;
-// v175: düşman yollarının haritanın yeni kenarlarına uzanan devamı (yalnız görüntü; düşman eski yerinden çıkar, savaş dengesi aynı)
-const DIS_YOL = { n: [[5, -46], [2, -54], [8, -63], [4, -73], [9, -84], [6, -102]], e: [[36, 5], [43, 6], [50, 1], [58, 4], [74, 0]], w: [[-38, -7], [-45, -5], [-52, -10], [-60, -6], [-74, -9]] };
 
 export function gatesFor(level) {
   const { x0, x1, z0 } = LEVELS[level].F, gz = Math.round((z0 + 7) / 2);
@@ -219,8 +217,8 @@ export class World {
     if (PARLAK) { const yol = [...keep, ...this.roadPts.map(([x, z]) => [{ x, z }, 1.3]), ...PATIKA.map(([x, z]) => [{ x, z }, 1.3])], L = this.lakeC || { x: 1, z: 50.5, rx: 12.5, rz: 7.6 };
       s.add(this.cimler = cimTutam((x, z) => !Object.values(MEYDAN).some(([a, b, w = 1.5, d = 1.5]) => Math.abs(x - a) < w + .5 && Math.abs(z - b) < d + .5) && !(x > -14.6 && x < 18.2 && z > -18.2 && z < 7.6 && !(Math.sin(x * 3.1) * Math.sin(z * 2.7) > .8 && x > -13 && x < 16.5 && z > -16.5 && z < 2 && Math.abs(z + 5.2) > 1.5 && Math.abs(x - 1.8) > 3.2)) && z < 54 && !(((x - L.x) / (L.rx + 2)) ** 2 + ((z - L.z) / (L.rz + 2)) ** 2 < 1) && !yol.some(([p, c]) => Math.hypot(p.x - x, p.z - z) < c * .82))); }
     // v175: genişleyen kenarlar: orman öbekleri. Uzakta oldukları için bölge bölge tek parça çizilir
-    { const H = {}, dy = Object.values(DIS_YOL).flat(), N = Object.values(REGIONS).map((r) => r.box); let n = 0, t = 0; const ob = []; for (let i = 0; i < 46; i++) ob.push([-68 + R() * 136, -98 + R() * 151]);
-      while (n < 330 && t++ < 9000) { const [ox, oz] = ob[Math.floor(R() * 46)], x = ox + (R() + R() - 1) * 11, z = oz + (R() + R() - 1) * 11; if ((x > -46 && x < 46 && z > -54) || Math.abs(x) > 72 || z > 54 || z < -100) continue;
+    { const H = {}, dy = Object.values(DIS_YOL).flat(), N = Object.values(REGIONS).map((r) => r.box); let n = 0, t = 0; const ob = []; for (let i = 0; i < 46; i++) ob.push([-73 + R() * 146, -98 + R() * 151]);
+      while (n < 330 && t++ < 9000) { const [ox, oz] = ob[Math.floor(R() * 46)], x = ox + (R() + R() - 1) * 11, z = oz + (R() + R() - 1) * 11; if ((x > -46 && x < 46 && z > -54) || Math.abs(x) > 77 || z > 54 || z < -100) continue;
         if (N.some((b) => x > b[0] - 1 && x < b[2] + 1 && z > b[1] - 1 && z < b[3] + 1) || dy.some((q) => Math.hypot(q[0] - x, q[1] - z) < 5.4) || placed.some(([a, b, c]) => Math.abs(a - x) < 3 && Math.hypot(a - x, b - z) < c + 1)) continue;
         const k = R(), geo = k < .66 ? treeGeo : k < .88 ? bushGeo : rockGeo, r = (k < .66 ? .9 : .5), sc = .9 + R() * .7, g = geo(Math.floor(R() * 99)); g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), R() * 6), new THREE.Vector3(sc, sc, sc)));
         (H[Math.floor(x / 24) + ',' + Math.floor(z / 24)] ??= []).push(g); placed.push([x, z, r * sc]); this.colliders.push({ x, z, r: r * sc * .8 }); n++; }
@@ -433,11 +431,11 @@ export class World {
     // Dağ ve Maden
     const D = REGIONS.dag.box;
     const mp = [];
-    for (const [x, z, r, h] of [[49, 51, 6, 9], [42, 53, 5, 7], [53, 43, 4.5, 6.5], [37, 54, 4, 5]]) {
+    for (const [x, z, r, h] of [[43, 51, 6, 9], [36, 53, 5, 7], [46.5, 43.5, 4.2, 6.5], [31, 54, 4, 5]]) {
       mp.push(P(K(r, h, 9), 0x8e8478, [x, h / 2, z]), P(K(r * .43, h * .4, 9), 0xf4f7fb, [x, h - h * .2 + .12, z]), P(K(r * .8, h * .5, 9), 0x7f7569, [x + r * .3, h * .25, z - r * .3]));
       this.colliders.push({ x, z, r: r * .9 });
     }
-    mp.push(P(BX(2.2, 1.8, .4), 0x5a3a20, [40, .9, 46.5]), P(BX(1.5, 1.3, .45), 0x1b1717, [40, .7, 46.55]), P(BX(2.4, .25, .6), 0x7a4e2a, [40, 1.85, 46.6]));
+    mp.push(P(BX(2.2, 1.8, .4), 0x5a3a20, [36, .9, 46.5]), P(BX(1.5, 1.3, .45), 0x1b1717, [36, .7, 46.55]), P(BX(2.4, .25, .6), 0x7a4e2a, [36, 1.85, 46.6]));
     const mt = new THREE.Mesh(merge(mp), mat); mt.castShadow = true; mt.receiveShadow = false; s.add(mt);
     n = 0; tries = 0;
     while (n < 18 && tries++ < 3000) {
@@ -450,10 +448,10 @@ export class World {
     const KR = REGIONS.kristal?.box;
     if (KR) {
       const kp = [];
-      for (const [x, z, r, h] of [[-60, -52, 5, 6], [-54, -54, 4, 5], [-62, -44, 4, 5.5]]) { kp.push(P(K(r, h, 8), 0x4a4f63, [x, h / 2, z]), P(K(r * .5, h * .45, 8), 0x7fe3ff, [x + r * .2, h * .6, z + r * .1])); this.colliders.push({ x, z, r: r * .85 }); }
-      kp.push(P(BX(2.6, 2.0, .5), 0x3a2a4a, [-52, 1, -47.5]), P(BX(1.8, 1.5, .55), 0x0f1020, [-52, .75, -47.45]));
+      for (const [x, z, r, h] of [[60, 50.5, 5, 6.6], [55.6, 54, 3.4, 4.8], [64, 44.5, 4, 5.6]]) { kp.push(P(K(r, h, 8), 0x4a4f63, [x, h / 2, z]), P(K(r * .5, h * .45, 8), 0x7fe3ff, [x + r * .2, h * .6, z + r * .1])); this.colliders.push({ x, z, r: r * .85 }); }
+      kp.push(P(BX(2.6, 2.0, .5), 0x3a2a4a, [56, 1, 46.4]), P(BX(1.8, 1.5, .55), 0x0f1020, [56, .75, 46.45]));
       for (let i = 0; i < 26; i++) {
-        const x = KR[0] + 2 + R() * (KR[2] - KR[0] - 4), z = KR[1] + 2 + R() * (KR[3] - KR[1] - 4); if (!free(x, z, 1.2) || Math.hypot(x + 52, z + 43) < 3.5) continue;
+        const x = KR[0] + 2 + R() * (KR[2] - KR[0] - 4), z = KR[1] + 2 + R() * (KR[3] - KR[1] - 4); if (!free(x, z, 1.2) || Math.hypot(x - 53, z - 37.6) < 3.5) continue;
         const c = [0x7fe3ff, 0xb59cff, 0x9ff0ff][i % 3];
         for (let j = 0; j < 3; j++) { const h = .6 + R() * 1.1; kp.push(P(K(.16 + R() * .1, h, 6), c, [x + (j - 1) * .25, h / 2, z + (R() - .5) * .4], [(R() - .5) * .5, R() * 3, (R() - .5) * .5])); }
         this.colliders.push({ x, z, r: .6 }); (this.kristaller ??= []).push({ position: new THREE.Vector3(x, 0, z), visible: true, userData: { r: .7 } }); // madenciler buraya yürür

@@ -1,4 +1,5 @@
 // Pati Kalesi — krallık binaları, işçi kediler, inek, at arabası (hepsi kodla)
+import { MERKEZ_BINA, MERKEZ_OLCEK } from './merkez.js?v=174';
 import { BOY } from './yerlesim.js?v=174';
 import * as THREE from 'three';
 import { ortak, merge, P, S, C, B, K, Cap, T, vcMat, mesh, buildCat, rockGeo, treeGeo, COL, blobShadow } from './models.js?v=174';
@@ -631,7 +632,7 @@ export function akvArsaMesh() {
 const TAMLV = new Set(['akademi', 'kervansaray']); // süsleri gerçek seviyeye göre artanlar
 export function buildingMesh(t, lv, castle = 1) {
   if (t === 'kedievi') { const m = BUILD.kedievi(lv); m.scale.setScalar(.8); const g = new THREE.Group(); g.add(m); return g; } if (t === 'depo') return BUILD.depo(lv, castle >= 4);
-  const m = BUILD[t](Math.max(1, TAMLV.has(t) ? lv : Math.min(lv, 3))), r = lv < 8 ? 0 : lv < 15 ? 1 : lv < 28 ? 2 : 3; if (r && !ALAN.has(t)) m.add(rutbe(t, r)); return m;
+  const m = MERKEZ_BINA[t] ? M(MERKEZ_BINA[t](Math.max(1, Math.min(lv, 3)))) : BUILD[t](Math.max(1, TAMLV.has(t) ? lv : Math.min(lv, 3))), r = lv < 8 ? 0 : lv < 15 ? 1 : lv < 28 ? 2 : 3; if (MERKEZ_OLCEK[t]) { const g = new THREE.Group(); m.scale.setScalar(MERKEZ_OLCEK[t]); g.add(m); if (r) g.add(rutbe(t, r)); return g; } if (r && !ALAN.has(t)) m.add(rutbe(t, r)); return m;
 }
 // v143: bina yükseldikçe önüne rütbe süsü: 8+ mavi bayrak ve çiçek, 15+ mor bayrak ve fener, 28+ altın
 const ALAN = new Set(['tarla', 'balikci', 'liman', 'kule', 'bag', 'cay', 'meyve']);

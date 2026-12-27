@@ -2,7 +2,7 @@
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
 import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, STAR_PER, TIERS, MAX_LV } from './data.js?v=174';
 import { KaleHasarEko } from './kaleHasar.js?v=174';
-import { yerXZ, bosYerler, tasiKontrol, yerDuzelt } from './yerlesim.js?v=174';
+import { yerXZ, bosYerler, tasiKontrol, yerDuzelt, haritaGoc } from './yerlesim.js?v=174';
 import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=174';
 import { Extras } from './extras.js?v=174';
 import { Yenilik } from './yenilik.js?v=174';
@@ -52,7 +52,7 @@ export function newWorld(now) {
   const res = {}; for (const k in RES) res[k] = 0;
   res.konserve = 30; res.odun = 25;
   return {
-    v: 1, res, xp: 0, lvl: 1, castle: 1, castleUp: null,
+    v: 1, yerS: 2, res, xp: 0, lvl: 1, castle: 1, castleUp: null,
     bld: [{ id: 1, t: 'depo', slot: 0, lv: 1, until: 0, to: 1, w: 0, buf: 0 }],
     nextId: 2, raid: { n: 0, next: now + RAID.first * 1000 }, last: now, stats: { kills: 0, raids: 0 },
   };
@@ -71,7 +71,7 @@ export class Economy {
     // v126: bir bölgede binası olan ama bölgesi kapalı görünen kayıtlar (ör. Kristal Madeni var, mağara sisli) düzeltilir:
     // bina oradaysa bölge açılmış sayılır, sis kalkar ve kale şartı doğru görünür
     { const R = (this.w.regions ??= []); for (const b of this.w.bld || []) { const rg = B[b.t]?.region; if (rg && !R.includes(rg)) R.push(rg); } }
-    yerDuzelt(this.w);
+    haritaGoc(this.w); yerDuzelt(this.w);
     this.away = null;
     this.gocV143();
   }
@@ -88,7 +88,10 @@ export class Economy {
   safe(k) { return Math.floor(this.capOf(k) * Math.min(.6, .3 + this.depoLv * .01) * (degerli(k) ? .35 : 1)); }
   capOf(k) { const c = this.w.castle || 1; if (this._kiC !== c) { this._kiC = c; this._ki = {}; } const ist = (this._ki[k] ??= kaleIhtiyac(c, k)); return Math.max(30, Math.round(this.cap * (CAPM[k] ?? .3) / 10) * 10, ['kalas', 'tugla', 'celik'].includes(k) ? Math.ceil(ist * 1.2 / 10) * 10 : 0); }
   get carry() { return LV.carry(this.depoLv) + this.kingGear('tac'); }
-  get pop() { return this.done('kedievi').reduce((s, b) => s + LV.pop(b.lv), 0) + (this.w.popBonus || 0); }
+  get pop() { return Math.round(this.done('kedievi').reduce((s, b) => s + LV.pop(b.lv), 0) * (this.w.evK || 1)) + (this.w.popBonus || 0); }
+  evPop(lv) { return Math.round(LV.pop(lv) * (this.w.evK || 1)); }
+  // 10 dakikada bir: işçi azaldıysa evlere yeni kediler taşınır
+  evArtis(now) { const w = this.w, T = LV.evKat(w.castle); if (now < (w.evT || 0) || (w.evK || 1) >= T) return; w.evT = now + 6e5; if (this.list('kedievi').length > 5 && this.free < Math.max(2, this.pop * .12)) w.evK = Math.min(T, (w.evK || 1) + .06); }
   tech(id) { return ((this.w.tech || {})[id] || 0) * RESEARCH[id].per + (this.perkTech ? this.perkTech(id) : 0) + this.uzmanTech(id) + this.ocakTech(id); }
   lvOf(t) { return Math.max(0, ...this.done(t).map((b) => b.lv)); }
   get used() { return this.w.bld.reduce((s, b) => s + (b.w || 0), 0) + (this.w.carsi?.esnaf || 0); }

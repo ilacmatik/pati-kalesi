@@ -16,6 +16,9 @@ export const LV = {
   // 8. işçiden sonrası yarım verimle çalışır
   verim(w) { return w <= 8 ? w : 8 + (w - 8) * .5; },
   buf(t, lv) { const a = B[t].buf; return a ? grow(a, lv - 1, 1.22) : 0; },
+  // v175: ev sayısı en çok 6. Eskiden bu kalede kurulabilen fazla evlerin işçileri 6 eve bölünür; evKat bunun tavanı.
+  // w.evK bugünkü kat: 1'den başlar, işçi yetmeyince kendiliğinden tavana kadar artar (boşta kedi varken artmaz, yemek bitmesin)
+  evKat(kale) { return kale < 3 ? 1 : ([0, 0, 0, 7, 9, 10, 12, 13, 14, 15][kale] || 17) / 6; },
   pop(lv) { const a = B.kedievi.pop; return lv <= a.length ? a[lv - 1] : a[a.length - 1] + 2 * (lv - a.length); },
   cap(depoLv) { return grow(STORE_CAP, depoLv, 1.35); },
   carry(depoLv) { return Math.min(60, 12 + 4 * Math.max(0, depoLv - 1)); },
