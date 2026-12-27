@@ -11,7 +11,7 @@ def bordur(KS,ara=(),az=0):
         for i in range(m):
             t=(i+.5)/m; x,z=ax+(bx-ax)*t,az_+(bz-az_)*t
             if any(math.hypot(a[0]-x,a[1]-z)<a[2] for a in ara): continue
-            n+=1; yaprakTopu(g,(x+q.uniform(-.02,.02),.15,z+q.uniform(-.02,.02)),.27*q.uniform(.93,1.08),Y0,Y1*.92,q,6,s=(1,.80,1),n=7,m=4,L=.10)
+            n+=1; yaprakTopu(g,(x+q.uniform(-.02,.02),.15,z+q.uniform(-.02,.02)),.27*q.uniform(.93,1.08),Y0,Y1*.92,q,4,s=(1,.80,1),n=6,m=3,L=.10)
             if az and n%2: continue
             cic(x+q.uniform(-.08,.08),.37,z+q.uniform(-.08,.08),CIC[(n//2)%5],.10)
 def cesme(x,z,b):

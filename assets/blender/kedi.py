@@ -21,7 +21,7 @@ KT=[(0,0,0),(0,.05,-.13),(.03,.17,-.23),(.09,.32,-.27),(.155,.44,-.245),(.20,.53
 N_('kedikuyruk',lambda g:yont(g,[('k',a,b,r,s) for a,b,r,s in zip(KT[:-1],KT[1:],KR[:-1],KR[1:])],lambda P,N:kar(A_,(sm(.40,.46,P[:,1]+P[:,0]*.3),K_)),280,.04,.016,mat=KURK))
 N_('yelek',lambda g:(yelek(g,PV),kemer(g)))
 N_('hasir',lambda g:hasirH(g)); N_('tac',taç); N_('kpelerin',lambda g:pelerin(g,PX,.72,y=-.02))
-N_('yumak',lambda g:yumak(g,(0,0,0),1.,hx(0x4a80ea),6))
+N_('yumak',lambda g:yumak(g,(0,0,0),1.,hx(0x4a80ea),4,k_=10))
 # ---- askerlerin baş, zırh ve silahları ----
 def ters(g,f,y=-.24,z=0): # iskelette eşya elin altına doğru uzanır
     with yerde(g,(0,0,z),0,1,pi): f(g)
@@ -85,12 +85,12 @@ TUR_=dict(kilicli=dict(f=0xb07a48,k=0x6e4325,yelek=0x4a72d0,b=lambda g:migfer(g,
  kalfa=dict(f=0xf5b06a,k=0xc46a22,yelek=0xffffff,b=asciH,el='tepsi'),cirak=dict(f=0xa8aab2,k=0x62656e,yelek=0xa8703e,b=lambda g:baret(g,hx(0xc8843c)),el='cekic'),cinici=dict(f=0xfbe6c8,k=0xe0a860,yelek=0xf088b4,b=lambda g:bereH(g,hx(0x3f9ae0)),el='firca'),vergici=dict(f=0xf6f2ec,k=0xd0c8c0,yelek=0x6a52b0,b=topuzH,el='defter',gz=1),iksirci=dict(f=0x7a7ca0,k=0x46486a,c=0xd8d8ee,cuppe=0x7440c0,serit=0xf2c14e,b=cadiH,el='sise'))
 def kisi(ad,o):
     g=Ag('k_'+ad); f0,k0,c0=hx(o['f']),hx(o['k']),hx(o.get('c',0xfff6ea)); ky=hx(o['cuppe']) if 'cuppe' in o else hx(o['yelek']) if 'yelek' in o else f0
-    yont(g,BAS,lambda P,N:basRenk(P,1,f0,c0,k0)[0],1150,.07); yont(g,GOV,lambda P,N:govRenk(P,1,f0,c0,k0),420,.06); yuz(g,hx([0x3f9a3a,0xd89a20,0x3a86d8,0x5fa83a][len(ad)%4])); kulakIc(g)
+    yont(g,BAS,lambda P,N:basRenk(P,1,f0,c0,k0)[0],850,.07); yont(g,GOV,lambda P,N:govRenk(P,1,f0,c0,k0),260,.06); yuz(g,hx([0x3f9a3a,0xd89a20,0x3a86d8,0x5fa83a][len(ad)%4])); kulakIc(g)
     if 'cuppe' not in o: [yont(g,[('k',(s*.125,.27,0),(s*.13,.13,.005),.105,.080),('e',(s*.13,.055,.035),(.088,.056,.118))],lambda P,N:kar(f0,(sm(.12,.085,P[:,1]),c0)),200,.05,.018) for s in(-1,1)]
     else: [top(g,(s*.13,.045,.33),1,'tuy',c0,9,6,s=(.085,.045,.10)) for s in(-1,1)]
     yont(g,[('k',(a[0],a[1]+.27,a[2]-.24),(b[0],b[1]+.27,b[2]-.24),r,s) for a,b,r,s in zip(KT[:-1],KT[1:],KR[:-1],KR[1:])],lambda P,N:kar(f0,(sm(.66,.72,P[:,1]+P[:,0]*.3),k0)),190,.04,.02)
     for s,om,di,el in((-1,(-.245,.630,.0),(-.350,.50,.06),(-.345,.415,.15)),(1,(.245,.630,.0),(.350,.51,.10),(.345,.50,.255))):
-        yont(g,[('k',om,di,.085,.075),('k',di,el,.075,.062),('e',A(*el)+A(0,.0,.02),(.074,.070,.076))],lambda P,N:(lambda t:kar(ky,(sm(.62,.66,t),SARI if ky is not f0 else c0),(sm(.72,.76,t),c0)))(((P-A(*om))@(A(*el)-A(*om)))/np.sum((A(*el)-A(*om))**2)),240,.04,.018,doku='duz' if ky is not f0 else 'tuy')
+        yont(g,[('k',om,di,.085,.075),('k',di,el,.075,.062),('e',A(*el)+A(0,.0,.02),(.074,.070,.076))],lambda P,N:(lambda t:kar(ky,(sm(.62,.66,t),SARI if ky is not f0 else c0),(sm(.72,.76,t),c0)))(((P-A(*om))@(A(*el)-A(*om)))/np.sum((A(*el)-A(*om))**2)),150,.04,.018,doku='duz' if ky is not f0 else 'tuy')
     if 'cuppe' in o: etek(g,ky,hx(o['serit'])); 
     elif 'pes' in o:
         with boyut(g,1,1,.95): g.torna((0,0,0),[(.345,.16),(.350,.17),(.335,.30),(.322,.42),(.30,.43)],20,doku='kumas',renk=hx(o['pes']),ux=4); [g.halka((0,y,0),r,.012,20,4,doku='duz',renk=KRM) for y,r in((.20,.350),(.24,.345),(.40,.327))]
@@ -105,5 +105,6 @@ def kisi(ad,o):
     with yerde(g,(.345+dx,.50+dy,.275+dz),0,1,dict(kitap=.5,kilic=.15,firca=.1).get(o['el'],0)): H[o['el']]()
     L.append(g)
 if __name__=='__main__':
+    KUC[0]=.8
     for ad,o in TUR_.items(): kisi(ad,o)
     cikis(L,'/home/claude/work/liman3d/kedi')

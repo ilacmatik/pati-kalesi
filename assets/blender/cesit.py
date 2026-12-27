@@ -26,7 +26,7 @@ D_('deve',dv); D_('deve_bacak',lambda g:yont(g,[('k',(0,.08,0),(0,-.40,0),.115,.
 def ok(g): g.silindir((0,0,-.25),(0,0,.24),.013,n=5,doku='tahta'); g.torna((0,0,.23),[(.034,0),(.001,.12)],4,r=(pi/2,0,0),doku='celik'); [g.kutu((0,0,-.20),(.085,.006,.11),r=(0,0,a),doku='tuy',renk=KIR if a else BEYAZ,pah=0) for a in(0,2.09,4.19)]
 D_('ok',ok)
 def kil(g): # balık kılçığı
-    g.silindir((-.20,0,0),(.17,0,0),.018,.024,n=6,doku='duz',renk=KRM); top(g,(.225,.0,0),1,'duz',KRM,10,7,s=(.095,.078,.050)); [top(g,(.245,.022,s*.040),.018,renk=KOY,n=6,m=4) for s in(-1,1)]; [g.silindir((-.13+i*.065,0,0),(-.165+i*.065,(.105-abs(i-2.2)*.015)*s,0),.014,.007,n=5,doku='duz',renk=KRM) for i in range(5) for s in(-1,1)]; g.ek([(-.19,0,0),(-.31,.095,0),(-.27,0,0),(-.31,-.095,0)],[(0,0,1)]*4,[(.5,.5)]*4,[(0,1,2),(0,2,3)],'duz',KRM*.95,2)
+    g.silindir((-.20,0,0),(.17,0,0),.018,.024,n=4,doku='duz',renk=KRM); top(g,(.225,.0,0),1,'duz',KRM,10,7,s=(.095,.078,.050)); [top(g,(.245,.022,s*.040),.018,renk=KOY,n=4,m=3) for s in(-1,1)]; [g.silindir((-.13+i*.065,0,0),(-.165+i*.065,(.105-abs(i-2.2)*.015)*s,0),.014,.007,n=3,doku='duz',renk=KRM,kapak=False) for i in range(5) for s in(-1,1)]; g.ek([(-.19,0,0),(-.31,.095,0),(-.27,0,0),(-.31,-.095,0)],[(0,0,1)]*4,[(.5,.5)]*4,[(0,1,2),(0,2,3)],'duz',KRM*.95,2)
 D_('kilcik',kil)
 def sikke(g): r=.17; [g.torna((0,0,0),[(r*.76,sg*.018),(r*.80,sg*.032),(r*.97,sg*.034),(r,sg*.024)][::(1 if sg<0 else -1)],22,doku='altin') for sg in(-1,1)]; g.torna((0,0,0),[(r,-.024),(r,.024)],22,doku='altin',renk=hx(0xf0c060)); g.torna((0,.016,0),[(r*.78,0),(.001,.001)],20,doku='altin',renk=hx(0xf4c868)); g.torna((0,-.017,0),[(.001,0),(r*.78,0)],20,doku='altin',renk=hx(0xf4c868)); [pati(g,(0,sg*.022,0),1.35,R=(sg*-pi/2,0,0)) for sg in(-1,1)]
 D_('sikke',sikke)
@@ -69,4 +69,29 @@ def s_kupa(g): g.kutu((0,.15,0),(1.15,.30,1.15),doku='siva',renk=hx(0x8a4ac8),pa
 D_('sus_sampiyon',s_kupa)
 def hazine(g): [ (g.kutu((0,.05,0),(1.8,.06,.30),r=(0,a,0),doku='duz',renk=KIR,pah=.02)) for a in(pi/4,-pi/4)]; g.silindir((1.2,0,-.6),(1.2,1.3,-.6),.05,n=7,doku='kabuk'); g.kutu((1.2,1.1,-.55),(.70,.46,.05),doku='tahta',pah=.02); [g.kutu((1.2,1.1,-.515),(.30,.06,.02),r=(0,0,a),doku='duz',renk=KIR,pah=.005) for a in(.78,-.78)]; g.silindir((-.95,0,.35),(-.75,.95,.15),.03,n=6,doku='tahta'); g.kutu((-.96,.08,.36),(.22,.26,.04),r=(.2,0,.2),doku='celik',pah=.02); [top(g,(math.cos(a)*r,.02,math.sin(a)*r),.13,'toprak',n=7,m=4,s=(1,.6,1)) for a,r in((2.2,.9),(2.6,.75),(4.4,.95))]
 D_('hazine',hazine)
+# savaş alanı: düşman kampı ve taş salon
+def cadir(g,x,z,o,k,k2):
+    with yerde(g,(x,0,z),0,o):
+        n=10; R=lambda v:1.28*(1-v)**.85+.05
+        for i in range(n): a0,a1=i/n*2*pi,(i+1)/n*2*pi; g.yuzey(lambda u,v:((math.sin(a0+(a1-a0)*u))*R(v)*(1-.05*math.sin(u*pi)),1.95*v,(math.cos(a0+(a1-a0)*u))*R(v)*(1-.05*math.sin(u*pi))),2,6,'kumas',k if i%2 else k2)
+        g.halka((0,.05,0),1.30,.05,20,4,doku='halat'); g.yuzey(lambda u,v:((-.34+.68*u)*(1-v*.85),.95*v,1.02+.22*(1-v)-.42*v),3,3,'duz',KOY*1.2); [g.silindir((math.sin(a)*1.2,.35,math.cos(a)*1.2),(math.sin(a)*1.75,.02,math.cos(a)*1.75),.014,n=4,doku='halat') for a in np.arange(6)*pi/3+.5]; bayrakD(g,0,0,1.85,.85,KIR,.5,.32)
+def kampG(ad,k,k2):
+    def f(g):
+        [cadir(g,x,z,s,k,k2) for x,z,s in((-4.6,-13.5,1.2),(0,-15.6,1.6),(4.8,-13.2,1.15))]
+        for i in range(-7,8):
+            if abs(i)>1: x,z=i*.95,-10.6-abs(i%2)*.15; g.silindir((x,0,z),(x,1.05,z+.12),.13,.12,n=7,doku='kabuk'); g.silindir((x,1.05,z+.12),(x,1.40,z+.16),.12,.005,n=7,doku='halat',renk=hx(0xffe0b0))
+        [g.silindir((s*1.6,.62,-10.62),(s*6.8,.62,-10.62),.05,n=5,doku='halat') for s in(-1,1)]; [kaya(g,(2.4+math.cos(a)*.55,.06,-11.8+math.sin(a)*.55),.17,(1,.8,1),BEYAZ,0,7,5,q) for a in np.arange(8)*pi/4]; [g.silindir((2.4+math.cos(a)*.4,.05,-11.8+math.sin(a)*.4),(2.4-math.cos(a)*.1,.35,-11.8-math.sin(a)*.1),.07,n=6,doku='kabuk') for a in(0,2.1,4.2)]; [top(g,(2.4+dx,.45+dy,-11.8+dz),r,renk=c,n=8,m=6,mat=1,s=(1,1.7,1)) for dx,dy,dz,r,c in((0,0,0,.28,hx(0xff7a20)),(.1,.12,.08,.16,hx(0xffd040)),(-.1,.2,-.05,.13,hx(0xffb030)))]
+        [bayrakD(g,x,11.5,0,2.6,MAV,.95,.62) for x in(-4.4,4.4)]; [sandikci(g,x,z,.5,0,a) for x,z,a in((-2.2,-12.2,.2),(-2.8,-12.6,.6),(6.6,-12,.3))]; [fici(g,x,z,0,1.2) for x,z in((3.6,-12.6),(-6.6,-12.2))]
+    D_(ad,f)
+kampG('kamp0',hx(0x9a86c8),hx(0xd8d0ec)); kampG('kamp1',hx(0xb0623a),hx(0xf0d0a8))
+def aren(g):
+    MO=hx(0xa89cd0); g.torna((0,-.3,0),[(15.5,0),(15.5,.3)],40,doku='tas',renk=MO)
+    for r0,r1,n in((0,2.2,6),(2.2,4.4,12),(4.4,6.6,18),(6.6,8.8,24),(8.8,11,30),(11,12.3,34),(12.6,15.5,40)):
+        for i in range(n): a0,a1=(i+.02)/n*2*pi,(i+.98)/n*2*pi; f=q.uniform(.86,1.05); P=[(math.sin(a)*r,0.0,math.cos(a)*r) for a,r in((a0,r0+.04),((a0+a1)/2,r0+.04),(a1,r0+.04),(a1,r1-.04),((a0+a1)/2,r1-.04),(a0,r1-.04))]; g.ek([(x,.012,z) for x,_,z in P],[(0,1,0)]*6,[(x/3%1*.0+.5+.45*math.sin(x*1.3),.5+.45*math.sin(z*1.3)) for x,_,z in P],[(0,4,1),(0,5,4),(1,3,2),(1,4,3)] if True else [],'siva',MO*.95*f,2)
+    g.halka((0,.03,0),12.45,.13,60,6,doku='altin'); pati(g,(0,.05,0),22,R=(-pi/2,0,0))
+    for i in range(14):
+        a=i/14*6.283+.2; x,z=math.cos(a)*13.6,math.sin(a)*13.6
+        if x+z>9: continue
+        with yerde(g,(x,0,z),math.atan2(-x,-z)): g.kutu((0,.2,0),(1.7,.4,1.7),doku='tas',renk=MO,pah=.06); g.torna((0,.4,0),[(.80,0),(.80,.12),(.66,.22),(.60,2.4),(.58,4.6),(.72,4.8),(.80,4.95)],14,doku='siva',renk=MO*1.15,ux=4,keskin=False); [g.halka((0,y,0),.66,.05,16,5,doku='altin') for y in(.75,4.7)]; g.kutu((0,5.45,0),(1.8,.36,1.8),doku='tas',renk=MO,pah=.06); g.silindir((0,2.4,.62),(0,2.85,.95),.05,.07,n=7,doku='metal',renk=BEYAZ*1.6); [top(g,(dx,3.05+dy,.95),r,renk=k,n=8,m=6,mat=1,s=(1,1.7,1)) for dx,dy,r,k in((0,0,.20,hx(0xff7a20)),(.05,.10,.11,hx(0xffd040)))]; g.yuzey(lambda u,v:(-.36+.72*u,4.45-(1.5+.25*(1-abs(u*2-1)))*v,.66+.03*math.sin(v*5)),4,5,'kumas',[KIR,MAV][i%2]); top(g,(0,3.85,.72),.17,'altin',n=9,m=5,s=(1.1,.95,.25))
+D_('arena',aren)
 cikis(L,'/home/claude/work/liman3d/cesit')

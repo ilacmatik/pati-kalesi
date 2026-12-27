@@ -51,7 +51,7 @@ export class SavasAlani {
     const zemin = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), g.world.ground.material); zemin.rotation.x = -Math.PI / 2; zemin.receiveShadow = true; sc.add(zemin);
     sc.add(ribbon([[-2, 26], [.8, 15], [-.6, 6], [.5, -2], [-.4, -10], [1.5, -20], [-1, -30]], 9.5, g.world.pathMat, .014).mesh);
     // çevre: ağaç, çalı, kaya; ortadaki alan boş kalır
-    const kon = (geo, x, z, s) => { const m = M.mesh(geo, g.mat.vc); m.position.set(x, 0, z); m.scale.setScalar(s); m.rotation.y = rnd(0, 6); m.receiveShadow = true; sc.add(m); };
+    const kon = (geo, x, z, s) => { const m = isaret(M.mesh(geo, g.mat.vc), geo === ca ? 'cali1' : geo === ka ? 'kaya1' : geo === ag[0] ? 'agac0' : 'agac2'); m.position.set(x, 0, z); m.scale.setScalar(s); m.rotation.y = rnd(0, 6); m.receiveShadow = true; sc.add(m); };
     const ag = [M.treeGeo(1), M.treeGeo(2)], ca = M.bushGeo(3), ka = M.rockGeo(4);
     for (const [x, z] of [[-8, -12], [-9.5, -4], [-10, 5], [-8.5, 13], [8.5, -13], [10, -5], [10.5, 4], [9, 12], [-13, -9], [13, 9], [-6.8, -17.5], [7, 17.5]]) kon(ag[(x + z) & 1], x + rnd(-.6, .6), z + rnd(-.6, .6), rnd(1.2, 1.7));
     for (let i = 0; i < 9; i++) { const s = i % 2 ? 1 : -1; kon(i % 3 ? ca : ka, s * rnd(6, 8.4), rnd(-13, 13), rnd(.8, 1.4)); }
@@ -76,7 +76,7 @@ export class SavasAlani {
     for (let i = -7; i <= 7; i++) if (Math.abs(i) > 1) p.push(P(K(.16, 1.3, 5), 0x7a5230, [i * .95, .65, -10.6 - Math.abs(i % 2) * .15], [.12, 0, 0]));
     p.push(P(C(.5, .6, .15, 8), 0x6b625a, [2.4, .08, -11.8]), P(K(.32, .8, 6), 0xff8a2a, [2.4, .5, -11.8]), P(K(.18, .5, 6), 0xffd84a, [2.4, .45, -11.7]));
     for (const x of [-4.4, 4.4]) p.push(P(C(.06, .06, 2.6, 6), 0x7a4e2a, [x, 1.3, 11.5]), P(B(.95, .62, .04), 0x2f7fe0, [x + .5, 2.2, 11.5]), P(S(.12, 8, 6), 0xf2c14e, [x, 2.66, 11.5]));
-    const m = M.mesh(M.merge(p), this.g.mat.vc); m.receiveShadow = true; this.sc.add(m);
+    const m = isaret(M.mesh(M.merge(p), this.g.mat.vc), kopek ? 'kamp1' : 'kamp0'); m.receiveShadow = true; this.sc.add(m);
   }
   taraf(L, t) {
     for (const arka of [0, 1]) { const G = L.filter((q) => +MENZIL.has(q.k) === arka); let gen = G.map((q) => Math.min(4, Math.ceil(Math.sqrt(q.f * 1.3)))), top = gen.reduce((a, b) => a + b * .98 + .8, -.8), x = -top / 2;
@@ -87,7 +87,7 @@ export class SavasAlani {
     const p = [P(C(15.5, 15.5, .3, 40), 0x6f6880, [0, -.15, 0]), P(C(12.4, 12.4, .06, 40), 0x857d99, [0, .01, 0]), P(new THREE.TorusGeometry(12.4, .12, 6, 48), 0xd9a83a, [0, .05, 0], [Math.PI / 2, 0, 0])];
     for (let i = 0; i < 26; i++) { const a = rnd(0, 6.28), r = rnd(1, 11.5); p.push(P(B(rnd(.7, 1.5), .03, rnd(.5, 1)), i % 2 ? 0x7a728e : 0x9189a4, [Math.cos(a) * r, .045, Math.sin(a) * r], [0, rnd(0, 1.5), 0])); }
     for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283 + .2, x = Math.cos(a) * 13.6, z = Math.sin(a) * 13.6; if (x + z > 9) continue; p.push(P(C(.62, .72, 5.4, 10), 0x5a5470, [x, 2.7, z]), P(B(1.7, .4, 1.7), 0x7d7594, [x, .2, z]), P(B(1.6, .4, 1.6), 0x7d7594, [x, 5.4, z]), P(C(.05, .05, .7, 5), 0x5a3a20, [x * .945, 2.6, z * .945]), P(K(.2, .5, 6), 0xff9a2a, [x * .945, 3.15, z * .945]), P(K(.11, .32, 6), 0xffe27a, [x * .945, 3.1, z * .945])); }
-    const m = M.mesh(M.merge(p), this.g.mat.vc); m.receiveShadow = true; this.sc.add(m); for (const [x, z] of [[-9, -6], [6, -10], [-8, 7]]) { const l = new THREE.PointLight(0xff9a40, 60, 18, 1.8); l.position.set(x, 3.4, z); this.sc.add(l); }
+    const m = isaret(M.mesh(M.merge(p), this.g.mat.vc), 'arena'); m.receiveShadow = true; this.sc.add(m); for (const [x, z] of [[-9, -6], [6, -10], [-8, 7]]) { const l = new THREE.PointLight(0xff9a40, 60, 18, 1.8); l.position.set(x, 3.4, z); this.sc.add(l); }
   }
   dovuscu(k, t, p, b, onder, dev) {
     const E = ENEMY[k] || {}, r = t === 1 ? buildSoldier(k) : dusmanYap(k), s = dev ? dev.s : t === 1 ? 1.12 : (E.scale || 1) * (onder ? 1.05 : 1.12);

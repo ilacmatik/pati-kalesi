@@ -45,10 +45,10 @@ PEM=hx(0xff9aa8); KOY=hx(0x1a1012)
 def yuz(g,eye=PE,o=1,dy=0,kas=None): # göz, burun, ağız, bıyık
     for s in(-1,1):
         R_=(-.10,s*.34,0); c=A(s*.142,.992+dy,.272)
-        top(g,c,1,renk=KOY,n=14,m=9,s=(.083,.098,.052),R=R_); top(g,c+A(s*.002,-.002,.012),1,renk=eye*.72,n=14,m=9,s=(.073,.087,.050),R=R_); top(g,c+A(s*.002,-.020,.017),1,renk=eye*1.25,n=12,m=7,s=(.062,.062,.047),R=R_); top(g,c+A(s*.002,-.002,.031),1,renk=KOY,n=10,m=7,s=(.036,.067,.036),R=R_); top(g,c+A(-.022,.036,.060),.020,renk=BEYAZ,n=7,m=5,s=(1,1.1,.5),mat=1); top(g,c+A(.022,-.036,.056),.010,renk=BEYAZ,n=6,m=4,s=(1,1,.5),mat=1)
-        P=[c+A(s*(.078*math.cos(t)),.098*math.sin(t)+.004,.036-.022*max(0,math.cos(t))) for t in np.linspace(.15,2.6,6)]; [g.silindir(u,v,.009,n=4,doku='duz',renk=KOY,kapak=False) for u,v in zip(P[:-1],P[1:])]
+        top(g,c,1,renk=KOY,n=12,m=6,s=(.083,.098,.052),R=R_); top(g,c+A(s*.002,-.002,.012),1,renk=eye*.72,n=12,m=6,s=(.073,.087,.050),R=R_); top(g,c+A(s*.002,-.020,.017),1,renk=eye*1.25,n=9,m=5,s=(.062,.062,.047),R=R_); top(g,c+A(s*.002,-.002,.031),1,renk=KOY,n=8,m=5,s=(.036,.067,.036),R=R_); top(g,c+A(-.022,.036,.060),.020,renk=BEYAZ,n=6,m=4,s=(1,1.1,.5),mat=1); top(g,c+A(.022,-.036,.056),.010,renk=BEYAZ,n=5,m=3,s=(1,1,.5),mat=1)
+        P=[c+A(s*(.078*math.cos(t)),.098*math.sin(t)+.004,.036-.022*max(0,math.cos(t))) for t in np.linspace(.15,2.6,6)]; [g.silindir(u,v,.009,n=3,doku='duz',renk=KOY,kapak=False) for u,v in zip(P[:-1],P[1:])]
         [g.ek([(s*.15,.885+q_*.6+dy,.318),(s*.15,.891+q_*.6+dy,.318),(s*.40,.885+q_*2.0+dy,.245)],[(0,0,1)]*3,[(.5,.5)]*3,[(0,1,2)],'duz',BEYAZ,2) for q_ in(-.035,.0,.035)]
-        P=[A(0,.892+dy,.352),A(s*.018,.862+dy,.352),A(s*.052,.858+dy,.335),A(s*.072,.878+dy,.318)]; [g.silindir(u,v,.0065,n=4,doku='duz',renk=hx(0x5a2a24),kapak=False) for u,v in zip(P[:-1],P[1:])]
+        P=[A(0,.892+dy,.352),A(s*.018,.862+dy,.352),A(s*.052,.858+dy,.335),A(s*.072,.878+dy,.318)]; [g.silindir(u,v,.0065,n=3,doku='duz',renk=hx(0x5a2a24),kapak=False) for u,v in zip(P[:-1],P[1:])]
         if kas is not None: g.kutu((s*.145,1.105+dy,.285),(.10,.022,.03),r=(0,s*.3,s*kas),doku='duz',renk=KOY,pah=.008)
     top(g,(0,.915+dy,.350),1,renk=PEM,n=9,m=6,s=(.034,.024,.020))
 def kulakIc(g,k=PEM): # pembe kulak içi

@@ -8,8 +8,17 @@ function malzeme() {
     m.clone = function () { const c = THREE.MeshStandardMaterial.prototype.clone.call(this); c.onBeforeCompile = this.onBeforeCompile; c.clone = this.clone; return c; };
     m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb*=vColor*vColor;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifdef USE_EMISSIVEMAP\n totalEmissiveRadiance*=vColor*vColor;\n#endif').replace('#include <opaque_fragment>', 'float kn=pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.); outgoingLight+=kn*(.35+.65*saturate(normal.y))*vec3(1.,.9,.72)*(.05+.20*diffuseColor.rgb);\n#include <opaque_fragment>'); }; }
 }
+// gölge için sade üçgen listesi: köşeler küçük küplere toplanır, aynı geometrinin dizinine eklenir; gölge çizilirken yalnız o bölüm kullanılır
+function golgeEk(g, olc = 1) {
+  const p = g.attributes.position, I = g.index; if (!I || g.userData.gol || I.count < 900) return; g.boundingSphere ?? g.computeBoundingSphere(); const h = Math.min(.17, Math.max(.075, g.boundingSphere.radius * olc / 22)) / olc, n = p.count, R = new Uint32Array(n), H = new Map(), S = [], G = new Set();
+  for (let i = 0; i < n; i++) { const k = (Math.floor(p.getX(i) / h) + 2048) * 16777216 + (Math.floor(p.getY(i) / h) + 2048) * 4096 + Math.floor(p.getZ(i) / h) + 2048, v = H.get(k); if (v === undefined) { H.set(k, i); R[i] = i; } else R[i] = v; }
+  for (let i = 0; i < I.count; i += 3) { const a = R[I.getX(i)], b = R[I.getX(i + 1)], c = R[I.getX(i + 2)]; if (a === b || b === c || a === c) continue; const m = Math.min(a, b, c), y = Math.max(a, b, c), k = (m * 131072 + (a + b + c - m - y)) * 131072 + y; if (G.has(k)) continue; G.add(k); S.push(a, b, c); }
+  const N = new (n < 65536 ? Uint16Array : Uint32Array)(I.count + S.length); N.set(I.array); N.set(S, I.count); g.setIndex(new THREE.BufferAttribute(N, 1)); g.setDrawRange(0, I.count); g.userData.gol = [I.count, S.length];
+}
+const golOn = (r, o, c, sc, g) => { const u = g.userData.gol; if (u) g.setDrawRange(u[0], u[1]); }, golSon = (r, o, c, sc, g) => { const u = g.userData.gol; if (u) g.setDrawRange(0, u[0]); };
+const golBag = (m, olc) => { golgeEk(m.geometry, olc); m.onBeforeShadow = golOn; m.onAfterShadow = golSon; };
 // dosyalar sırayla iner; oyun açılırken yükü bölünür
-const yukle = () => ist ??= import('../lib/gltf.min.js').then(async (G) => { if (!MAT.doku) malzeme(); const y = new G.GLTFLoader(); for (const d of DOSYA) { const g = await y.loadAsync(`img/3d/${d}.glb${S}`); for (const o of [...g.scene.children]) { o.traverse((m) => { if (m.isMesh) { { const n = m.material.name; if (n[0] === 'p' && n[1] === '_') o.userData.pal = m.userData.pal = n[2]; m.material = MAT[n] || MAT.doku; } m.castShadow = m.receiveShadow = true; m.geometry.userData.ortak = true; } }); L[o.name] = o; } } tamam = true; })
+const yukle = () => ist ??= import('../lib/gltf.min.js').then(async (G) => { if (!MAT.doku) malzeme(); const y = new G.GLTFLoader(); for (const d of DOSYA) { const g = await y.loadAsync(`img/3d/${d}.glb${S}`); for (const o of [...g.scene.children]) { o.traverse((m) => { if (m.isMesh) { { const n = m.material.name; if (n[0] === 'p' && n[1] === '_') o.userData.pal = m.userData.pal = n[2]; m.material = MAT[n] || MAT.doku; } m.castShadow = m.receiveShadow = true; m.geometry.userData.ortak = true; golBag(m, o.scale.x); } }); L[o.name] = o; } } tamam = true; })
   .catch((e) => { ist = null; if (++hata === 1) window.pkHata?.(e, 'blender3d'); });
 // çağa göre renk değiştiren parçalar (sur, kapı, kale, bayrak): duvar, çatı ve kuşak renkleri paletten; hepsi tek geometride birleşir
 const BOYA = new Map(), KAT = { w: [1.02, 0], W: [2.7, 0], t: [1.1], r: [1.55], f: [1.15], d: [1.15], b: [1.1], e: [1], v: [1.25], x: [1.25] };
@@ -17,14 +26,14 @@ const BOYA = new Map(), KAT = { w: [1.02, 0], W: [2.7, 0], t: [1.1], r: [1.55], 
 const hz = (ad) => ad.split('+').every((a) => L[a] || a === 'bos'), _r = [0, 1, 2].map(() => new THREE.Color());
 function boyali(ad, Q) {
   const im = JSON.stringify(Q); let B = BOYA.get(im); if (!B) BOYA.set(im, B = {}); if (!B[ad]) { const R = { doku: [], isik: [] }; for (const a of ad.split('+')) { L[a].updateMatrixWorld(true); L[a].traverse((m) => { if (m.isMesh) R[m.material === MAT.isik ? 'isik' : 'doku'].push(m); }); }
-    B[ad] = Object.entries(R).filter(([, A]) => A.length).map(([k, A]) => { let n = 0, t = 0; for (const m of A) { n += m.geometry.attributes.position.count; t += m.geometry.index.count; } const P = new Float32Array(n * 3), N = new Float32Array(n * 3), U = new Float32Array(n * 2), K = new Float32Array(n * 3), I = new Uint32Array(t), v = new THREE.Vector3(), nm = new THREE.Matrix3(), c = new THREE.Color(); let o = 0, j = 0;
+    B[ad] = Object.entries(R).filter(([, A]) => A.length).map(([k, A]) => { let n = 0, t = 0; for (const m of A) { n += m.geometry.attributes.position.count; t += m.geometry.drawRange.count === Infinity ? m.geometry.index.count : m.geometry.drawRange.count; } const P = new Float32Array(n * 3), N = new Float32Array(n * 3), U = new Float32Array(n * 2), K = new Float32Array(n * 3), I = new Uint32Array(t), v = new THREE.Vector3(), nm = new THREE.Matrix3(), c = new THREE.Color(); let o = 0, j = 0;
       for (const m of A) { const g = m.geometry, a = g.attributes, e = m.userData.pal; nm.getNormalMatrix(m.matrixWorld); const kr = e === 'k'; if (kr) [Q.a, Q.c, Q.k].forEach((h, i) => _r[i].set(h ?? 0xffffff).multiplyScalar(1.12)); if (e && !kr) { c.set([].concat(Q[e.toLowerCase()] ?? 0xffffff)[0]).multiplyScalar(KAT[e][0]); c.setRGB(Math.sqrt(c.r), Math.sqrt(c.g), Math.sqrt(c.b), THREE.LinearSRGBColorSpace); } else c.setRGB(1, 1, 1, THREE.LinearSRGBColorSpace);
         for (let i = 0; i < a.position.count; i++) { v.fromBufferAttribute(a.position, i).applyMatrix4(m.matrixWorld).toArray(P, (o + i) * 3); v.fromBufferAttribute(a.normal, i).applyMatrix3(nm).normalize().toArray(N, (o + i) * 3); U[(o + i) * 2] = a.uv.getX(i); U[(o + i) * 2 + 1] = a.uv.getY(i); if (kr) { const x = a.color.getX(i) ** 2, y = a.color.getY(i) ** 2, z = a.color.getZ(i) ** 2, [A, C, D] = _r; K[(o + i) * 3] = Math.sqrt(x * A.r + y * C.r + z * D.r); K[(o + i) * 3 + 1] = Math.sqrt(x * A.g + y * C.g + z * D.g); K[(o + i) * 3 + 2] = Math.sqrt(x * A.b + y * C.b + z * D.b); continue; } K[(o + i) * 3] = a.color.getX(i) * c.r; K[(o + i) * 3 + 1] = a.color.getY(i) * c.g; K[(o + i) * 3 + 2] = a.color.getZ(i) * c.b; }
-        for (let i = 0; i < g.index.count; i++) I[j++] = g.index.getX(i) + o; o += a.position.count; }
+        for (let i = 0, z = g.userData.gol?.[0] ?? g.index.count; i < z; i++) I[j++] = g.index.getX(i) + o; o += a.position.count; }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setAttribute('color', new THREE.BufferAttribute(K, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere(); g.userData.ortak = true; return [g, k === 'isik' ? MAT.isik : MAT.kumas]; }); }
-  const G = new THREE.Group(); for (const [g, m] of B[ad]) { const q = new THREE.Mesh(g, m); q.castShadow = q.receiveShadow = true; G.add(q); } return G;
+  const G = new THREE.Group(); for (const [g, m] of B[ad]) { const q = new THREE.Mesh(g, m); golBag(q); q.castShadow = q.receiveShadow = true; G.add(q); } return G;
 }
-const DUZ = {}, kop = (ad, u) => (ad === 'bos' ? new THREE.Group() : ad.includes('+') || L[ad].userData.pal || u?.b3c ? boyali(ad, u?.b3c || DUZ) : L[ad].clone());
+const DUZ = {}, kop = (ad, u) => (ad === 'bos' ? new THREE.Group() : ad.includes('+') || L[ad].userData.pal || u?.b3c ? boyali(ad, u?.b3c || DUZ) : klon(L[ad])), klon = (o) => { const c = o.clone(); c.traverse((m) => { if (m.isMesh) golBag(m); }); return c; };
 // vurulunca beyaz parlayan düşman: eski malzemenin parlaması Blender malzemesinin kopyasına aktarılır
 const PAR = new WeakMap(); function parla(q, kod) { if (q.material === MAT.isik) return; let c = PAR.get(kod); if (!c) { PAR.set(kod, c = q.material.clone()); c.emissiveIntensity = 0; } q.material = c; q.onBeforeRender = () => { c.emissive.copy(kod.emissive); c.emissiveIntensity = kod.emissiveIntensity; }; }
 // kendi Blender karşılığı olan alt parçalar (rütbe süsü gibi) ayrıca giydirilir
@@ -45,13 +54,13 @@ const dogaAd = (tur, x, z) => (tur === 'agac' ? 'agac' + AGAC[sec(x, z, 8)] : tu
 // aynı modelden çok sayıda: H = 'ad|bölge' -> [{ x, z, s, a }]
 function topluca(H) {
   const M = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), g = new THREE.Group();
-  for (const [k, A] of H) for (const { g: gm, mat } of geoL(k.split('|')[0])) { const im = new THREE.InstancedMesh(gm, mat, A.length); im.castShadow = im.receiveShadow = true; A.forEach((c, i) => { q.setFromAxisAngle(Y, c.a); M.compose(new THREE.Vector3(c.x, 0, c.z), q, new THREE.Vector3(c.s, c.s, c.s)); if (c.yok) M.makeScale(0, 0, 0); im.setMatrixAt(i, M); c.im = im; c.i = i; }); im.computeBoundingSphere(); g.add(im); }
+  for (const [k, A] of H) for (const { g: gm, mat } of geoL(k.split('|')[0])) { const im = new THREE.InstancedMesh(gm, mat, A.length); golBag(im); im.castShadow = im.receiveShadow = true; A.forEach((c, i) => { q.setFromAxisAngle(Y, c.a); M.compose(new THREE.Vector3(c.x, 0, c.z), q, new THREE.Vector3(c.s, c.s, c.s)); if (c.yok) M.makeScale(0, 0, 0); im.setMatrixAt(i, M); c.im = im; c.i = i; }); im.computeBoundingSphere(); g.add(im); }
   return g;
 }
 const obek = (H, ad, c, d = 24) => { const k = `${ad}|${Math.floor(c.x / d)},${Math.floor(c.z / d)}`; (H.get(k) || H.set(k, []).get(k)).push(c); };
 function doga(W, v) {
   if (W._b3 === v || !tamam) return; W._b3 = v;
-  for (const m of [...(W.trees || []), ...(W.rocks || [])]) { const u = m.userData, t = u.tur; if (!t) continue; if (v) { u.esk ??= [m.geometry, m.material]; m.geometry = geo(dogaAd(t, m.position.x, m.position.z)); m.material = MAT.kumas; } else if (u.esk) [m.geometry, m.material] = u.esk; }
+  for (const m of [...(W.trees || []), ...(W.rocks || [])]) { const u = m.userData, t = u.tur; if (!t) continue; if (v) { u.esk ??= [m.geometry, m.material]; m.geometry = geo(dogaAd(t, m.position.x, m.position.z)); golBag(m); m.material = MAT.kumas; } else if (u.esk) [m.geometry, m.material] = u.esk; }
   // çalılar ve kenar ormanları: 24 birimlik bölgeler hâlinde, aynı modelden tek seferde çizilir
   if (v && !W._b3g) { const H = new Map(); for (const c of W._calP || []) { c.a = c.x * 7; c.s = .95 + sec(c.z, c.x, 5) * .08; obek(H, dogaAd('cali', c.x, c.z), c); } for (const c of W._orman || []) obek(H, dogaAd(c.tur, c.x, c.z), c); W.scene.add(W._b3g = topluca(H)); }
   if (v && !W._b3kr && W.kristaller && L.kristal0) { const H = new Map(); for (const k of W.kristaller) { const x = k.position.x, z = k.position.z; obek(H, 'kristal' + sec(x, z, 3), { x, z, s: .85 + sec(z, x, 5) * .1, a: x * 5 }); } W.scene.add(W._b3kr = topluca(H)); }
@@ -67,7 +76,7 @@ export const Blender3 = {
     if (C.b3 && C.b3v !== v) { C.b3v = v; C.b3.visible = v; for (const m of C.eski) m.visible = !v; }
   },
   b3Degirmen(r, v) { const u = r.mesh.userData; if (u.kanat) u.kanat.visible = !!u.y3; if (!u.y3) { this._b3k = null; return; } if (!u.kanat && L.kanat) { const k = u.kanat = new THREE.Group(); k.position.set(0, 3.35, 1.12); k.rotation.x = -.06; const d = new THREE.Group(); d.add(L.kanat.clone()); k.add(d); r.mesh.add(k); u.don = d; } this._b3k = u.don; },
-  b3Ekin(C, v) { const u = C.userData; if (!!u.y3 === v || !geoL(u.kind).length) return; u.y3 = v; const im = u.im; if (v) { u.esk ??= [im.geometry, im.material]; im.geometry = geo(u.kind); im.material = MAT.kumas; im.receiveShadow = true; } else [im.geometry, im.material] = u.esk; for (const o of C.children) if (o !== im) o.visible = !v; },
+  b3Ekin(C, v) { const u = C.userData; if (!!u.y3 === v || !geoL(u.kind).length) return; u.y3 = v; const im = u.im; if (v) { u.esk ??= [im.geometry, im.material]; im.geometry = geo(u.kind); golBag(im); im.material = MAT.kumas; im.receiveShadow = true; } else [im.geometry, im.material] = u.esk; for (const o of C.children) if (o !== im) o.visible = !v; },
   b3Tick(dt) {
     if (this._b3k) this._b3k.rotation.z -= dt * .55; // yel değirmeninin kanatları döner
     if ((this._b3t = (this._b3t ?? 1.5) - dt) > 0) return; this._b3t = 1; const v = !this.hafif, W = this.world; if (v && hata < 3) yukle(); if (!v && !ist) return;
