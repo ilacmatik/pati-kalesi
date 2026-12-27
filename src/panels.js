@@ -48,7 +48,9 @@ const BINA_KISI = { akademi: 'hoca', revir: 'doktor', surlar: 'tasci', banka: 'b
 const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', demir: 'madenci', kmaden: 'madenci', tugla: 'madenci', cam: 'madenci', kuyumcu: 'madenci', cini: 'madenci', tarla: 'ciftci', bag: 'ciftci', cay: 'ciftci', meyve: 'ciftci', degirmen: 'ciftci', kumes: 'ciftci', arici: 'ciftci', balikci: 'balikci', ahir: 'sutcu', suthane: 'sutcu', kule: 'yumakci' };
 // kahramanın kısa adı: kendi kısa adı varsa o, yoksa son sözcük
 const kisaAd = (ad) => Object.values(HEROES).find((h) => h.ad === ad)?.kisa || ad.split(' ').pop();
-export const YENILIK = { id: 'v158', ad: 'v177', list: [
+export const YENILIK = { id: 'v158', ad: 'v178', list: [
+  ['🎨', 'Bütün krallık baştan çizildi', 'Mahalleler, binalar, deniz, göl, ağaçlar, kale ve surlar yeni görünümüne kavuştu. İlk açılışta yeni modeller iner, birkaç saniye sürebilir.', 'yer:tamharita'],
+  ['🐱', 'Karakterler de yenilendi', 'İşçiler, askerler, nöbetçiler, esnaf, çiftlik hayvanları ve bütün düşmanlar artık yeni hâlleriyle dolaşıyor.', 'yer:tamharita'],
   ['👑', 'Kral Tekir yenilendi', 'Yeni kral köyde dolaşıyor. Eskisini istersen Ayarlar’dan geri seçebilirsin.', 'yer:ayarlar'],
   ['🚂', 'Trene istediğini yükle', 'Vagonlar artık boş geliyor. Ürünü ve miktarını sen seçiyorsun, parası hemen geliyor.', 'yer:gar'],
   ['🗺', 'Harita yarı yarıya büyüdü', 'Her mahallenin ortasında kendine özgü bir ana bina ve kendi adı var. Tam haritayı Menü, Krallık sayfasından açabilirsin. Binaların yeni yerlerine kendiliğinden taşındı, hiçbir şey kaybolmadı.', 'yer:tamharita'],

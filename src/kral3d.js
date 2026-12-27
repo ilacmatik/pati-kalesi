@@ -1,5 +1,6 @@
 // v177: Blender'da yapılan 3B Kral Tekir (img/3d/kral.glb). Eski gövde kumanda ve yedek olarak kalır: model inmezse ya da Ayarlar'da "Eski" seçilirse o görünür.
 import * as THREE from 'three';
+import { isaret } from './blender3d.js?v=177';
 const ADRES = 'img/3d/kral.glb?k=2', ETEK = .785; let soz = null, donanim = null; const DOKU = new Map();
 export const kralYeniMi = () => { try { return localStorage.getItem('pk_kral') !== 'eski'; } catch { return true; } };
 const yukle = () => soz ??= import('../lib/gltf.min.js').then(async (L) => (donanim = { g: await new L.GLTFLoader().loadAsync(ADRES), kopya: L.iskeletKopya })).catch((e) => { soz = null; throw e; });
@@ -22,7 +23,7 @@ export function kralGiydir(k, K0, { sapka, hafif } = {}) {
     if (k.y3no !== no) return false; const m = kopya(g.scene), S = k.root.scale, kask = !!sapka || (K0 && K0.sapka !== 'tac'), kabuk = new THREE.Sphere(new THREE.Vector3(0, .8, 0), 1.5); let ana = null;
     m.traverse((o) => { if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = true; o.boundingSphere = kabuk; const t = o.material; if (t.map) { ana ??= t.map; t.map.anisotropy = 4; o.material = t.clone(); o.material.map = doku(ana, K0); } if (t.name === 'tac') o.visible = !kask; });
     m.scale.set(1.08, 1.08 * S.x / S.y, 1.08); m.updateMatrixWorld(true);
-    if (sapka) { const bas = m.getObjectByName('bas'), u = new THREE.Group(), h = new THREE.Mesh(sapka.geometry, sapka.material); h.castShadow = true; u.add(h); const [dy, o] = { hasir: [.30, .80], korsan: [.27, .80], sarik: [.16, .90], kask: [.05, .97] }[K0?.sapka] || [.015, 1]; u.position.y = dy; u.scale.setScalar(o); m.add(u); m.updateMatrixWorld(true); bas.attach(u); }
+    if (sapka) { const bas = m.getObjectByName('bas'), u = new THREE.Group(), h = new THREE.Mesh(sapka.geometry, sapka.material); h.castShadow = true; isaret(h, 'sp_' + K0?.sapka); u.add(h); const [dy, o] = { hasir: [.30, .80], korsan: [.27, .80], sarik: [.16, .90], kask: [.05, .97] }[K0?.sapka] || [.015, 1]; u.position.y = dy; u.scale.setScalar(o); m.add(u); m.updateMatrixWorld(true); bas.attach(u); }
     const mx = new THREE.AnimationMixer(m), A = {}; for (const c of g.animations) { const a = mx.clipAction(c); a.play(); a.setEffectiveWeight(c.name === 'dur' ? 1 : 0); if (c.name === 'vur') a.timeScale = 0; A[c.name] = a; }
     k.root.add(m); eskiGorun(k, false); k.y3 = { m, mx, A, w: { dur: 1, yuru: 0, vur: 0, sevin: 0, bayil: 0 } }; return true;
   }).catch((e) => { window.pkHata?.(e, 'kral3d'); return false; });
