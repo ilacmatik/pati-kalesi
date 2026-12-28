@@ -93,7 +93,7 @@ def th(x,z): r=math.hypot(x/5.6,z/4.5); r2=math.hypot((x-1.6)/2.9,(z-1.0)/2.5); 
 for i in range(n+1):
     for j in range(m): a=i/n*2*pi; r=(1-j/(m-1))*(1+.035*math.sin(a*5+f[2])+.03*math.sin(a*9+f[3])); x,z=math.cos(a)*r*5.6,math.sin(a)*r*4.5; y=th(x,z)-.04; V.append((x,y,z)); t=min(1,y/2.2); C.append(hx(0x5a9a34)*(1-t)+hx(0xb4e060)*t); U.append((abs((x*.33)%2-1),abs((z*.33)%2-1)))
 F=[t for i in range(n) for j in range(m-1) for a in[i*m+j] for t in((a,a+1,a+m+1),(a,a+m+1,a+m))]
-def tr(c,nn): t=min(1,c[1]/2.4); k=.5+.5*math.sin(c[0]*1.1+f[0])*math.sin(c[2]*1.3+f[1]); return (hx(0x5f9c34)*(1-t)+hx(0xa4d654)*t)*(.88+.22*k),'yosun' if False else 'duz'
+def tr(c,nn): t=min(1,c[1]/2.4); k=.5+.5*math.sin(c[0]*1.1+f[0])*math.sin(c[2]*1.3+f[1]); return (hx(0x84ac52)*(1-t)+hx(0xaccb74)*t)*(.88+.22*k),'yosun' if False else 'duz'
 yuzey3(g,V,F,tr,'duz',3.,q,.0)
 for i in range(90): a=q.random()*6.3; r=math.sqrt(q.random())*.95; x,z=math.cos(a)*r*5.4,math.sin(a)*r*4.3; y=th(x,z)-.03; ot(g,x,z,5,.34,[hx(0x8fd43e),hx(0xa6e24a),hx(0x6fbe34)][i%3],q,y); i%3==0 and cicek(g,x+.15,z,y,.26,[BEYAZ,SARI,hx(0xff8fb8),hx(0xb58cff)][i//3%4])
 for x,z,r in((-4.6,1.6,.5),(-3.9,2.5,.36),(4.7,-1.2,.55),(3.6,3.0,.45),(-2.6,-2.9,.42),(4.3,1.9,.3)): kaya(g,(x,th(x,z)+.08,z),r,(1.2,.8,1),hx(0xe4dccd),.9,10,6,q)

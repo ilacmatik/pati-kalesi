@@ -54,8 +54,8 @@ export function cimMat(map, renk, ic) {
   const m = new THREE.MeshStandardMaterial({ map, color: renk, roughness: .95 }); m.customProgramCacheKey = () => 'cim' + !!ic;
   m.onBeforeCompile = (sh) => { dunya(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `
  vec2 yp=vDP.xz; float ln=dot(texture2D(map,vMapUv*.8).rgb,vec3(.3,.6,.1)), a=n3(vec3(yp*.10,1.)), b=n3(vec3(yp*.55+a*2.,4.)), ot=n3(vec3(yp.x*7.+yp.y*2.,yp.y*3.2,2.));
- vec3 koyu=vec3(${ic ? '.050,.190,.022' : '.052,.165,.020'}), orta=vec3(${ic ? '.125,.330,.040' : '.130,.300,.036'}), acik=vec3(${ic ? '.260,.470,.062' : '.285,.440,.058'});
- float k=a*.62+b*.38; vec3 y=mix(koyu,orta,smoothstep(.18,.5,k)); y=mix(y,acik,smoothstep(.5,.82,k)); y*=(.70+.42*ot)*(.62+2.6*ln);
+ vec3 koyu=vec3(${ic ? '.235,.455,.085' : '.235,.435,.085'}), orta=vec3(${ic ? '.335,.575,.115' : '.335,.550,.115'}), acik=vec3(${ic ? '.470,.690,.170' : '.475,.665,.170'});
+ float k=a*.62+b*.38; vec3 y=mix(koyu,orta,smoothstep(.18,.5,k)); y=mix(y,acik,smoothstep(.5,.82,k)); y*=(.86+.20*ot)*(.84+1.0*ln);
  vec2 hc=floor(yp*2.4), hf=fract(yp*2.4)-.5; float hr=h31(vec3(hc,3.)); if(hr<.16*smoothstep(.56,.74,b)){ vec2 o=hf-(vec2(h31(vec3(hc,5.)),h31(vec3(hc,7.)))-.5)*.6; float q=length(o), an=atan(o.y,o.x); float yap=1.-smoothstep(.11,.14,q+.025*cos(an*5.)); y=mix(y,hr<.05?vec3(.95,.62,.10):vec3(.92,.90,.84),yap); y=mix(y,vec3(.95,.55,.05),1.-smoothstep(.035,.05,q)); }
  diffuseColor.rgb*=y;`); };
   return m;
@@ -65,7 +65,7 @@ export function yolMat(o) {
   const m = new THREE.MeshLambertMaterial(o);
   m.onBeforeCompile = (sh) => { dunya(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <alphamap_fragment>', `
  vec2 yp=vDP.xz; float ya=texture2D(alphaMap,vAlphaMapUv).g, g1=n3(vec3(yp*2.6,1.)), g2=n3(vec3(yp*9.,2.)); ya=smoothstep(.30,.56,ya+(g1-.5)*.46+(g2-.5)*.16);
- vec3 tr=mix(vec3(.50,.285,.135),vec3(.72,.47,.255),g1*.6+g2*.4); tr*=.86+.28*n3(vec3(yp*.7,5.));
+ vec3 tr=mix(vec3(.50,.285,.135),vec3(.72,.47,.255),g1*.6+g2*.4); tr*=1.06+.22*n3(vec3(yp*.7,5.));
  vec2 tc=floor(yp*2.1), tf=fract(yp*2.1); float en=9.; vec3 tid=vec3(0.); for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){ vec2 c=vec2(float(i),float(j)); vec3 kk=vec3(tc+c,1.); float h=h31(kk), h2=h31(kk+3.); vec2 q=c+.5+(vec2(h,h2)-.5)*.62-tf; float an=atan(q.y,q.x); float d=length(q*vec2(1.,1.25))-(h2>.42?.20+.20*h:-1.)-.03*sin(an*3.+h*20.); if(d<en){en=d;tid=vec3(h,h2,0.);} }
  float ts=1.-smoothstep(-.05,.02,en); vec3 tas=mix(vec3(.50,.44,.36),vec3(.74,.69,.60),tid.x)*(.80+.34*g2); tas*=.78+.34*smoothstep(0.,-.14,en); tr*=1.-.38*(1.-smoothstep(.0,.13,en))*(1.-ts); float ic=smoothstep(.55,.95,ya); tr=mix(tr,tas,ts*ic);
  diffuseColor=vec4(tr*diffuse,ya*opacity);`); };
@@ -110,7 +110,7 @@ export function cimTutam(uygun, n = ORTA ? 5000 : 9000) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nr, 3)); g.setAttribute('uc', new THREE.Float32BufferAttribute(k, 1));
   const m = new THREE.MeshStandardMaterial({ roughness: .9, side: THREE.DoubleSide }); m.onBeforeCompile = (sh) => { sh.uniforms.rz = suZaman; sh.vertexShader = 'uniform float rz; attribute float uc; varying float vU;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vU=uc; transformed.xz+=uc*.05*sin(rz*1.7+instanceMatrix[3].x*.6+instanceMatrix[3].z*.4+vec2(0.,1.3));'); sh.fragmentShader = 'varying float vU;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb*=.4+1.15*vU;').replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);'); };
   const im = new THREE.InstancedMesh(g, m, n), M = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), c = new THREE.Color(), yk = new THREE.Vector3(0, 1, 0); let i = 0, d = 0, sd = 5; const R = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
-  while (i < n && d++ < n * 8) { const x = -44 + R() * 88, z = -44 + R() * 97; if (!uygun(x, z)) continue; const kum = 1 + (R() < .5 ? 0 : 4); for (let j = 0; j < kum && i < n; j++) { q.setFromAxisAngle(yk, R() * 6.28); s.setScalar(.9 + R() * .9); M.compose(new THREE.Vector3(x + (R() - .5) * .7, 0, z + (R() - .5) * .7), q, s); im.setMatrixAt(i, M); im.setColorAt(i++, c.setHSL(.25 + R() * .06, .55,   .22 + R() * .13)); } }
+  while (i < n && d++ < n * 8) { const x = -44 + R() * 88, z = -44 + R() * 97; if (!uygun(x, z)) continue; const kum = 1 + (R() < .5 ? 0 : 4); for (let j = 0; j < kum && i < n; j++) { q.setFromAxisAngle(yk, R() * 6.28); s.setScalar(.9 + R() * .9); M.compose(new THREE.Vector3(x + (R() - .5) * .7, 0, z + (R() - .5) * .7), q, s); im.setMatrixAt(i, M); im.setColorAt(i++, c.setHSL(.23 + R() * .06, .46, .34 + R() * .14)); } }
   const H = new Map(), kok = new THREE.Group(), p = im.instanceMatrix.array; for (let a = 0; a < i; a++) { const an = Math.floor(p[a * 16 + 12] / 22) + ',' + Math.floor(p[a * 16 + 14] / 22); if (!H.has(an)) H.set(an, []); H.get(an).push(a); }
   for (const L of H.values()) { const t = new THREE.InstancedMesh(g, m, L.length); L.forEach((a, b) => { im.getMatrixAt(a, M); t.setMatrixAt(b, M); im.getColorAt(a, c); t.setColorAt(b, c); }); t.computeBoundingSphere(); t.receiveShadow = true; kok.add(t); }
   im.dispose(); return kok;

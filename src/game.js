@@ -72,7 +72,7 @@ export class Game {
     const Q = localStorage.getItem('pk_kalite') || 'orta'; this.kalite = Q;
     const az = Q === 'dusuk' || Q === 'endusuk'; this.hafif = az; this.fpsCap = Q === 'endusuk' ? 30 : Q === 'dusuk' ? 40 : 0;
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: (!hiDpr || ORTA) && !az, powerPreference: az ? 'low-power' : 'high-performance' });
-    this.pr = Math.min(devicePixelRatio, Q === 'endusuk' ? .7 : Q === 'dusuk' ? 1 : Q === 'yuksek' ? 2 : ORTA ? 1.35 : hiDpr ? 1.5 : 1.75); r.setPixelRatio(this.pr); this._ft = []; this.shadowEvery = Q === 'yuksek' ? 2 : ORTA ? 4 : 3; this._sf = 0;
+    this.pr = Math.min(devicePixelRatio, Q === 'endusuk' ? .7 : Q === 'dusuk' ? 1 : Q === 'yuksek' ? 2 : ORTA ? 1.5 : hiDpr ? 1.5 : 1.75); r.setPixelRatio(this.pr); this._ft = []; this.shadowEvery = Q === 'yuksek' ? 2 : ORTA ? 4 : 3; this._sf = 0;
     r.shadowMap.enabled = !az; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true;
     r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = ORTA ? .86 : PARLAK ? .74 : 1.05;
     const s = this.scene = new THREE.Scene();
@@ -82,7 +82,7 @@ export class Game {
     s.add(new THREE.HemisphereLight(0xfff0d6, 0x5f8a48, 1.55));
     if (PARLAK) { if (!ORTA) s.environment = ortam(r); s.environmentIntensity = .42; s.children[0].color.set(0xbfd8ff); s.children[0].groundColor.set(0x7d9a4a); s.children[0].intensity = ORTA ? 1.15 : .5; if (!ORTA) { this.son = new SonIslem(r); r.shadowMap.type = THREE.PCFSoftShadowMap; } }
     const sun = this.sun = new THREE.DirectionalLight(PARLAK ? 0xffdca8 : 0xffd9a0, PARLAK ? 3.5 : 2.75);
-    sun.castShadow = true; const ms = Q === 'yuksek' ? 2048 : PARLAK && !ORTA ? 1536 : 1024; sun.shadow.mapSize.set(ms, ms);
+    sun.castShadow = true; sun.shadow.intensity = .74; const ms = Q === 'yuksek' ? 2048 : PARLAK && !ORTA ? 1536 : 1024; sun.shadow.mapSize.set(ms, ms);
     Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 75 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02;
     s.add(sun, sun.target);
 
@@ -188,13 +188,17 @@ export class Game {
     if (this.paused || raw > .5 || this.kalite === 'yuksek' || this.fpsCap) return;
     const f = this._ft; f.push(raw); if (f.length < 90) return;
     const avg = f.reduce((a, b) => a + b, 0) / f.length; f.length = 0;
-    const sinir = ORTA ? .021 : .026; this._yavas = avg > sinir ? (this._yavas || 0) + 1 : 0;
+    const sinir = .026; this._yavas = avg > sinir ? (this._yavas || 0) + 1 : 0;
     if (this.time < 10) return; // açılıştaki takılma sayılmaz
     if (this.son?.seviye && avg > .026) { if (this._yavas >= 2) { this._yavas = 0; this.son.dusur(); } return; } // önce temas gölgesi, sonra parlama kapanır
-    if (avg > sinir && this.pr > 1) {
-      this.pr = Math.max(1, this.pr - .2); this.renderer.setPixelRatio(this.pr); this.resize();
+    if (avg <= sinir) { this._prD = null; return; }
+    if (this.shadowEvery < 6) { this.shadowEvery += 2; return; } // önce gölgeler seyrekleşir, görüntü net kalır
+    const oran = (p) => { this.pr = p; this.renderer.setPixelRatio(p); this.resize(); };
+    if (this._prD) { const d = this._prD; this._prD = null; if (avg > d.avg * .93) { this._prSon = 1; oran(d.pr); return; } } // küçültmek hızlandırmadıysa boşuna bulanık durmasın
+    if (!this._prSon && this.pr > 1.15) {
+      this._prD = { pr: this.pr, avg }; oran(Math.max(1.15, this.pr - .2));
       if (this.pr <= 1.25 && this.sun.shadow.mapSize.x > 1024) { this.sun.shadow.mapSize.set(1024, 1024); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
-    } else if (avg > .026 && this.shadowEvery < 4) this.shadowEvery++; // hâlâ zorlanıyorsa gölgeler daha seyrek güncellenir
+    }
   }
   start() { this.paused = false; this.last = performance.now(); this.renderer.setAnimationLoop((t) => this.frame(t)); }
   renderOnce() { this.updateCamera(0); this.renderer.shadowMap.needsUpdate = true; this.goster(); }
