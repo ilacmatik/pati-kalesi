@@ -55,6 +55,9 @@ export const KOSTUM = [
   { id: 'sampiyon', ad: 'Sezon Şampiyonu', cape: 0x6a2a9a, sapka: 'tac', sart: (e) => !!e.w.ozelKostum?.sampiyon, yazi: 'Sezon kartının 30. basamağı' },
   { id: 'sultan', ad: 'Sultan', cape: 0x7a2a8a, sapka: 'sarik', sart: (e) => e.unvanNo() >= 15, yazi: 'Sultan unvanı' },
   { id: 'yilbasi', ad: 'Yılbaşı Kralı', cape: 0x9a1a2c, sapka: 'tac', ozel: 1, sart: (e) => !!e.w.ozelKostum?.yilbasi, yazi: 'Yeni yıl paketinden çıkar' },
+  { id: 'ejder', ad: 'Ejder Kral', cape: 0x1f6a3c, sapka: 'tac', ozel: 1, sart: (e) => e.kostumYol('ejder'), yazi: 'Efsane Yolu, 325. seviye' },
+  { id: 'yildiz', ad: 'Yıldız Kral', cape: 0x24307e, sapka: 'tac', ozel: 1, sart: (e) => e.kostumYol('yildiz'), yazi: 'Efsane Yolu, 525. seviye' },
+  { id: 'anka', ad: 'Anka Kral', cape: 0xe0481a, sapka: 'tac', ozel: 1, sart: (e) => e.kostumYol('anka'), yazi: 'Efsane Yolu, 775. seviye' },
 ];
 // tüccar gemisi teklifleri: her gelişte 4 tanesi
 const TG = [
@@ -97,8 +100,8 @@ export const Yenilik = {
   },
   // üretim bonusu: unvan (%1 her biri) ve usta bina (%20)
   ustaMi(b) { return (b.ust || 0) >= USTA_SN; },
-  uretimCarpan(b) { return (1 + .01 * this.unvanNo() + (this.hazineBonus?.() || 0) + (this.susBonus?.('uretim') || 0)) * (b && this.ustaMi(b) ? 1.2 : 1) * (1 + (b ? this.yolE(b.t, 'hiz') : 0)); },
-  orduCarpan() { return (1 + .01 * this.unvanNo() + (this.hazineBonus?.() || 0) + (this.susBonus?.('ordu') || 0)) * (this.mevsim().id === 'kis' && (this.res.pekmez || 0) >= 1 ? 1.05 : 1) * (this.w.sofraUntil > Date.now() ? 1 : 1); },
+  uretimCarpan(b) { return (1 + .01 * this.unvanNo() + this.eyBonus() + (this.hazineBonus?.() || 0) + (this.susBonus?.('uretim') || 0)) * (b && this.ustaMi(b) ? 1.2 : 1) * (1 + (b ? this.yolE(b.t, 'hiz') : 0)); },
+  orduCarpan() { return (1 + .01 * this.unvanNo() + this.eyBonus() + (this.hazineBonus?.() || 0) + (this.susBonus?.('ordu') || 0)) * (this.mevsim().id === 'kis' && (this.res.pekmez || 0) >= 1 ? 1.05 : 1) * (this.w.sofraUntil > Date.now() ? 1 : 1); },
   ustaIlerle(b, dt) { if (b.w > 0 && !this.ustaMi(b)) { b.ust = (b.ust || 0) + dt * Math.min(3, b.w); if (this.ustaMi(b)) this.emit('usta', { b }); } },
   kaliteSans(b, k) { return .07 + (k ? this.uuSeviye(k) * .02 : 0) + (this.ustaMi(b) ? .05 : 0) + ((this.moral?.mut ?? 50) >= 70 ? .03 : 0); },
   // ---------- Kral Sofrası ikramı ----------

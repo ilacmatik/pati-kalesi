@@ -1,4 +1,5 @@
 // Online: aile sıralaması ve günlük hediyeler (Firebase varsa)
+import { seriSonra, canavarCan, canavarImg, zayifVar, ZAYIF_KAT, ESIK, esikAcik, seriKat } from './canavar.js?v=179';
 import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox, cloudInboxSil, cloudBoss, cloudBossHit, cloudPazar, cloudPazarYaz } from './cloud.js?v=179';
 import { B, UNITS, HEROES, RES, ITEMS } from './data.js?v=179';
 import { pazarKontrol } from './aileCarsi.js?v=179';
@@ -21,7 +22,7 @@ export function profileOf(game, user) {
     ordu: tumOrdu(e), bp: Object.fromEntries(Object.keys(UNITS).map((k) => [k, Math.round(e.unitPower(k, 'fare') * 10) / 10])),
     takim: e.team.sav.map((id) => ({ id, lv: e.heroLv(id), st: e.star(id) })), vali: e.team.vali ? { id: e.team.vali, lv: e.heroLv(e.team.vali) } : null,
     binalar: Object.entries(w.bld.reduce((o, b) => { if (b.lv >= 1) { const x = (o[b.t] ??= [0, 0]); x[0] = Math.max(x[0], b.lv); x[1]++; } return o; }, {})).map(([t, [lv, n]]) => `${t}:${lv}:${n}`), // Firestore iç içe dizi kabul etmez
-    duel: duelHafta(w).pts, duelW: duelHafta(w).week, unvan: e.unvan().ad, rozet: e.rozetler(), sus: Object.values(w.sus || {}), hikaye: (w.hikaye?.yildiz || []).reduce((a, b) => a + b, 0), hikayeB: (w.hikaye?.yildiz || []).length, kostum: w.kostum || 'klasik', oyun: e.oyunOzet(), cihazTur: /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Bilgisayar',
+    duel: duelHafta(w).pts, duelW: duelHafta(w).week, unvan: e.unvan().ad, arma: e.eyArma(), rozet: e.rozetler(), sus: Object.values(w.sus || {}), hikaye: (w.hikaye?.yildiz || []).reduce((a, b) => a + b, 0), hikayeB: (w.hikaye?.yildiz || []).length, kostum: w.kostum || 'klasik', oyun: e.oyunOzet(), cihazTur: /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Bilgisayar',
     insa: w.bld.filter((b) => b.until && b.until > Date.now()).sort((a, b) => b.until - a.until).slice(0, 2).map((b) => ({ ad: B[b.t].ad, lv: b.lv + 1, until: b.until })) };
 }
 async function pushProfile() { if (!onlineOn()) return; await cloudProfile(SAVE.user.uid, profileOf(G, SAVE.user)); }
@@ -114,25 +115,31 @@ export async function sendHelp(uid) {
 // ---------------- Aile canavarı: haftalık ortak düşman ----------------
 export const weekNo = (t = Date.now()) => Math.floor((t + 3 * 3600e3 - 4 * 86400e3) / (7 * 86400e3)); // pazartesi başlar
 export const BOSS_CD = 4 * 3600e3; // her oyuncu 4 saatte bir vurur
-export function bossMax() { return 60000; }
+export async function bossMax() { const r = await cloudBoard(); return canavarCan(r.error ? [] : r.list.map((p) => (p.uid === r.me ? { ...p, guc: G.eco.towerMyPower(true), kale: G.eco.w.castle, at: Date.now() } : p))); }
 export function bossHitPower() { const e = G.eco; return Math.round((e.towerMyPower(true) * 3 + 500 * e.w.castle) * (1 + e.hero('pirlanta') + e.heroFor('topcu') * .5) * (.9 + Math.random() * .2)); }
 export async function loadBoss() { return cloudBoss(); }
 export async function hitBoss() {
   const w = G.eco.w, now = Date.now(), wk = weekNo(now);
   if (w.aileVur && now - w.aileVur < BOSS_CD) return { ok: false, why: 'Ordun dinleniyor' };
   if (!G.eco.armyCount(G.eco.army)) return { ok: false, why: 'Orduda asker yok: önce kışlada eğit' };
-  const dmg = bossHitPower(), ok = await cloudBossHit(wk, bossMax(wk), dmg, SAVE.user.name);
+  const zayif = zayifVar(G.eco.army, now), dmg = Math.round(bossHitPower() * (zayif ? ZAYIF_KAT : 1)), ok = await cloudBossHit(wk, await bossMax(), dmg, SAVE.user.name);
   if (!ok) return { ok: false, why: 'Vurulamadı, internet bağlantını kontrol et' };
   w.aileVur = now; w.aileWeek = wk; G.eco.gainXp(20); G.eco.evPts?.('av', 40); G.ui.save?.();
-  return { ok: true, dmg };
+  return { ok: true, dmg, zayif };
 }
 // canavar ölünce: katkısı olan herkes bir kez ödül alır (katkıya göre)
-export function bossReward(share) { const c = Math.max(1, G.eco.w.castle); return { konserve: Math.round(1500 * c * (.5 + share)), parca: 6 + Math.round(share * 20), anahtar: 2, h60: 1 }; }
+export function bossReward(share, seri = 0) { const c = Math.max(1, G.eco.w.castle), k = seriKat(seri); return { konserve: Math.round(1500 * c * (.5 + share) * k), parca: Math.round((6 + share * 20) * k), anahtar: 2, h60: 1 }; }
+// canı dörtte bir azaldıkça açılan sandıklar: bu hafta vuran herkes her birini bir kez alır
+export function esikHazir(boss, me) { const w = G.eco.w; if (!boss?.hits?.[me]) return 0; return Math.max(0, esikAcik(boss) - (w.aileEsik?.wk === boss.week ? w.aileEsik.n : 0)); }
+export function esikAl(boss, me) {
+  const n = esikHazir(boss, me); if (!n) return { ok: false, why: 'Hazır sandık yok' }; const w = G.eco.w, c = Math.max(1, w.castle), b0 = w.aileEsik?.wk === boss.week ? w.aileEsik.n : 0, T = {};
+  for (let i = b0; i < b0 + n; i++) for (const [k, v] of Object.entries(ESIK[i][1](c))) T[k] = (T[k] || 0) + v; w.aileEsik = { wk: boss.week, n: b0 + n }; G.eco.give(T); G.ui.save?.(); return { ok: true, n, r: T };
+}
 export function claimBoss(boss, me) {
   const w = G.eco.w, wk = boss.week; if (w.aileOdul === wk) return { ok: false, why: 'Bu haftanın ödülünü aldın' };
   const my = boss.hits?.[me] || 0, tot = Object.values(boss.hits || {}).reduce((a, b) => a + b, 0) || 1;
   if (!my) return { ok: false, why: 'Bu canavara hiç vurmadın' };
-  const r = bossReward(my / tot); G.eco.give(r); w.aileOdul = wk; G.ui.save?.(); return { ok: true, r };
+  const r = bossReward(my / tot, boss.seri); G.eco.give(r); w.aileOdul = wk; G.ui.save?.(); return { ok: true, r };
 }
 
 // biten etkinliğin aile sıralaması ödülü (ilk 3)
@@ -165,12 +172,12 @@ async function aileKontrol() {
   const [b, r] = await Promise.all([cloudBoss(), cloudBoard()]); if (b.error || r.error) return;
   const w = G.eco.w, now = Date.now(), wk = weekNo(now), boss = b.boss?.week === wk ? b.boss : null;
   const hazir = !w.aileVur || now - w.aileVur >= BOSS_CD, canli = !boss || boss.hp > 0, odul = boss && boss.hp <= 0 && boss.hits?.[b.me] && w.aileOdul !== wk;
-  const yardim = r.list.some((p) => p.uid !== r.me && (p.insa || []).some((x) => x.until > now) && helpsLeft(p.uid) > 0);
-  G._aileDikkat = (canli && hazir && G.eco.armyCount(G.eco.army) > 0) || odul || yardim || G._hdN > 0 || G._apzYeni > 0;
+  const esik = esikHazir(boss, b.me) > 0, yardim = r.list.some((p) => p.uid !== r.me && (p.insa || []).some((x) => x.until > now) && helpsLeft(p.uid) > 0);
+  G._aileDikkat = (canli && hazir && G.eco.armyCount(G.eco.army) > 0) || odul || esik || yardim || G._hdN > 0 || G._apzYeni > 0;
   // yeni saldıranlar
   const eski = G._aileHits || (G._aileHits = { ...(boss?.hits || {}) }), yeni = Object.keys(boss?.hits || {}).filter((u) => u !== b.me && (boss.hits[u] || 0) > (eski[u] || 0));
-  if (G._aileIlk && yeni.length) G.ui.toast(`${boss.names?.[yeni[0]] || 'Ailen'} aile canavarına saldırdı! ⚔`, odul ? 'Canavar yenildi, ödülünü al!' : 'Sen de saldır, birlikte yenelim', 'img/z-aile-canavar.jpg', () => G.ui.panel('aile'));
-  else if (!G._aileIlk && odul) G.ui.toast('Aile canavarı yenildi! 🎉', 'Ödülünü almak için dokun', 'img/z-aile-canavar.jpg', () => G.ui.panel('aile'));
+  if (G._aileIlk && yeni.length) G.ui.toast(`${boss.names?.[yeni[0]] || 'Ailen'} aile canavarına saldırdı! ⚔`, odul ? 'Canavar yenildi, ödülünü al!' : 'Sen de saldır, birlikte yenelim', canavarImg(wk), () => G.ui.panel('aile'));
+  else if (!G._aileIlk && odul) G.ui.toast('Aile canavarı yenildi! 🎉', 'Ödülünü almak için dokun', canavarImg(wk), () => G.ui.panel('aile'));
   G._aileIlk = true; G._aileHits = { ...(boss?.hits || {}) };
 }
 
@@ -214,15 +221,15 @@ export async function duello(p) {
 }
 
 // ---------------- İttifak savaşı: hafta sonu ailece ortak düşman ordusu (aile/ittifak) ----------------
-export const ITT_CD = 2 * 3600e3;
+export const ITT_CD = 2 * 3600e3, ittifakCan = (c) => Math.max(250000, Math.round(c * .8)); // iki gün, 2 saatte bir vuruş
 export function ittifakAktif(t = Date.now()) { const g = new Date(t + 3 * 3600e3).getUTCDay(); return g === 6 || g === 0; }
-export async function loadIttifak() { return cloudBoss('ittifak'); }
+export async function loadIttifak() { const [r, can] = await Promise.all([cloudBoss('ittifak'), bossMax()]); return r.error ? r : { ...r, can: Math.round(ittifakCan(can) * seriKat(seriSonra(r.boss))) }; }
 export async function hitIttifak() {
   const w = G.eco.w, now = Date.now(), wk = weekNo(now);
   if (!ittifakAktif(now)) return { ok: false, why: 'İttifak savaşı hafta sonu açılır' };
   if (w.ittVur && now - w.ittVur < ITT_CD) return { ok: false, why: 'Ordun dinleniyor' };
   if (!G.eco.armyCount(G.eco.army)) return { ok: false, why: 'Orduda asker yok' };
-  const dmg = Math.round(bossHitPower() * 1.2), ok = await cloudBossHit(wk, 250000, dmg, SAVE.user.name, 'ittifak');
+  const dmg = Math.round(bossHitPower() * 1.2), ok = await cloudBossHit(wk, ittifakCan(await bossMax()), dmg, SAVE.user.name, 'ittifak');
   if (!ok) return { ok: false, why: 'Vurulamadı, bağlantını kontrol et' };
   w.ittVur = now; G.eco.gainXp(25); G.eco.gunlukYaz?.('⚔', `İttifak savaşında düşmana ${dmg.toLocaleString('tr-TR')} hasar verdin`); G.ui.save?.();
   return { ok: true, dmg };

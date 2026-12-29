@@ -1,5 +1,6 @@
 // Bulut kayıt (Firebase Authentication + Firestore).
 // firebase-config.js boşsa hiçbir şey yüklenmez; oyun telefondaki kayıtla çalışır.
+import { seriSonra, seriKat } from './canavar.js?v=179';
 import { FIREBASE } from './firebase-config.js?v=179';
 
 const VER = '11.0.2', BASE = `https://www.gstatic.com/firebasejs/${VER}/`;
@@ -118,7 +119,7 @@ export async function cloudBossHit(week, max, dmg, name, id = 'canavar') {
     await c.fs.runTransaction(c.db, async (tx) => {
       const d = await tx.get(ref), b = d.exists() ? d.data() : null;
       // yeni hafta: geçen hafta yenildiyse canavar %30 güçlenir
-      if (!b || b.week !== week) { const kills = (b?.kills || 0) + (b && b.hp <= 0 ? 1 : 0), mx = Math.round(max * Math.pow(1.3, kills)); tx.set(ref, { week, kills, max: mx, hp: Math.max(0, mx - dmg), hits: { [me.uid]: dmg }, names: { [me.uid]: name } }); }
+      if (!b || b.week !== week) { const kills = (b?.kills || 0) + (b && b.hp <= 0 ? 1 : 0), seri = seriSonra(b), mx = Math.round(max * seriKat(seri)); tx.set(ref, { week, kills, seri, max: mx, hp: Math.max(0, mx - dmg), hits: { [me.uid]: dmg }, names: { [me.uid]: name } }); }
       else tx.update(ref, { hp: Math.max(0, (b.hp || 0) - dmg), [`hits.${me.uid}`]: (b.hits?.[me.uid] || 0) + dmg, [`names.${me.uid}`]: name });
     });
     return true;

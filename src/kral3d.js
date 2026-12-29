@@ -22,6 +22,25 @@ function yilbasiSus(m) {
   for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; koy(top, kurk, [Math.sin(a) * YK.r, YK.y - Math.cos(a) * .035, Math.cos(a) * YK.r * .92 + YK.z], [i, i * 2, 0], [1.05, .85, 1.05], 'gogus'); }
   for (const s of [-1, 1]) { for (const d of [-1, 1]) koy(yp, yap, [s * YK.tx + d * .055, YK.ty + Math.abs(d) * .02, YK.tz], [0, 0, d * -.5], [1, .5, .3], 'bas'); for (const [x, y] of [[-.022, 0], [.022, 0], [0, .035]]) koy(tn, kir, [s * YK.tx + x, YK.ty + y, YK.tz + .03], 0, 0, 'bas'); }
 }
+// Efsane kostümleri: tacın üstüne boynuz, hilal ya da alev; Ejder'e sırtta kanat, omuzlara zırh
+const EFS_SUS = { ejder: 1, yildiz: 1, anka: 1 };
+function efsaneSus(m, id) {
+  const M = (c, e = 0, r = .5) => new THREE.MeshStandardMaterial({ color: c, roughness: r, side: THREE.DoubleSide, emissive: e, emissiveIntensity: .55 }), koy = (g, mt, p, r, ana, s) => { const o = new THREE.Mesh(g, mt); o.position.set(...p); if (r) o.rotation.set(...r); if (s) o.scale.set(...s); o.castShadow = true; m.add(o); m.updateMatrixWorld(true); m.getObjectByName(ana).attach(o); };
+  const koni = (r, h, n = 7) => new THREE.ConeGeometry(r, h, n).translate(0, h / 2, 0), omuz = (c, e) => { const mt = M(c, e, .4), al = M(0xf0b83a, 0, .35); for (const s of [-1, 1]) { koy(new THREE.SphereGeometry(.125, 10, 6, 0, 6.283, 0, 1.75), mt, [s * .245, .66, .02], [0, 0, -s * .55], 'gogus', [1, .8, 1.1]); koy(new THREE.TorusGeometry(.115, .016, 5, 14), al, [s * .27, .655, .02], [1.57, s * .55, 0], 'gogus', [1.05, 1.1, 1]); } };
+  if (id === 'ejder') {
+    const by = M(0x8a5a34), kn = M(0x3f7a3c), zr = M(0xb98a5a); omuz(0x2c7a48, 0);
+    for (const s of [-1, 1]) { koy(koni(.042, .17), by, [s * .13, 1.44, .02], [0, 0, -s * .75], 'bas'); koy(koni(.03, .17), by, [s * .235, 1.545, .02], [0, 0, s * .15], 'bas'); 
+      const g = new THREE.BufferGeometry(), P = [[0, 0, 0], [.34, .38, -.10], [.70, .22, -.20], [.55, .06, -.17], [.44, -.10, -.14], [.30, -.04, -.10], [.16, -.18, -.06]].map(([x, y, z]) => [x * s, y, z]); g.setAttribute('position', new THREE.Float32BufferAttribute(P.flat(), 3)); g.setIndex([0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5, 0, 5, 6]); g.computeVertexNormals(); koy(g, zr, [s * .12, .74, -.27], 0, 'gogus');
+      for (const [x, y, z] of [P[1], P[2], P[4]]) { const d = Math.hypot(x, y, z), o = new THREE.CylinderGeometry(.012, .024, d, 5).translate(0, d / 2, 0), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(x / d, y / d, z / d)), r = new THREE.Euler().setFromQuaternion(q); koy(o, kn, [s * .12, .74, -.265], [r.x, r.y, r.z], 'gogus'); } }
+  } else if (id === 'yildiz') {
+    const al = M(0xffd24a, 0x6a4a00, .3), gm = M(0xe8eefc, 0x5a6a9a, .4); koy(new THREE.TorusGeometry(.115, .026, 7, 18, 4.3), al, [0, 1.60, .03], [0, 0, .95], 'bas', [1, 1, .8]);
+    const yl = new THREE.OctahedronGeometry(.036); [[0, .60, -.345], [-.12, .47, -.375], [.12, .46, -.375], [0, .33, -.41], [-.17, .29, -.40], [.17, .28, -.40]].forEach((p, i) => koy(yl, gm, p, [0, 0, i], i < 3 ? 'pel1' : 'pel2', [1, 1, .5])); koy(yl, al, [0, .70, .285], 0, 'gogus', [1.3, 1.3, .8]);
+  } else {
+    const K = [M(0xe8301a, 0x7a1400), M(0xff8a1e, 0x8a3a00), M(0xffd84a, 0x9a6a00)]; omuz(0xe8401c, 0x501000);
+    [[0, .30, 0, 0], [-.07, .24, .22, 1], [.07, .24, -.22, 1], [-.13, .18, .45, 0], [.13, .18, -.45, 0], [0, .18, 0, 2]].forEach(([x, h, z, c], i) => koy(koni(.055, h, 6), K[c], [x, 1.43, i === 5 ? .10 : .02], [i === 5 ? .1 : -.1, 0, z], 'bas', [1, 1, .6]));
+    for (let i = -2; i <= 2; i++) koy(koni(.062, .40, 5), K[Math.abs(i) % 3], [i * .10, .32 - Math.abs(i) * .02, -.36], [3.3, 0, i * .22], 'pel2', [1, 1, .3]);
+  }
+}
 const YK = { r: .27, y: .74, z: .0, tx: .115, ty: 1.42, tz: .17 };
 const eskiGorun = (k, v) => { k.body.visible = v; k.legs.forEach((l) => { l.visible = v; }); };
 // k: buildKing iskeleti; K0: kostüm; sapka: kostümün şapka parçası (eski gövdeye göre yerleştirilmiş)
@@ -32,7 +51,7 @@ export function kralGiydir(k, K0, { sapka, hafif } = {}) {
     m.traverse((o) => { if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = true; o.boundingSphere = kabuk; const t = o.material; if (t.map) { ana ??= t.map; t.map.anisotropy = 4; o.material = t.clone(); o.material.map = doku(ana, K0); } if (t.name === 'tac') o.visible = !kask; });
     m.scale.set(1.08, 1.08 * S.x / S.y, 1.08); m.updateMatrixWorld(true);
     if (sapka) { const bas = m.getObjectByName('bas'), u = new THREE.Group(), h = new THREE.Mesh(sapka.geometry, sapka.material); h.castShadow = true; isaret(h, 'sp_' + K0?.sapka); u.add(h); const [dy, o] = { hasir: [.30, .80], korsan: [.27, .80], sarik: [.16, .90], kask: [.05, .97] }[K0?.sapka] || [.015, 1]; u.position.y = dy; u.scale.setScalar(o); m.add(u); m.updateMatrixWorld(true); bas.attach(u); }
-    if (K0?.id === 'yilbasi') yilbasiSus(m);
+    if (K0?.id === 'yilbasi') yilbasiSus(m); else if (EFS_SUS[K0?.id]) efsaneSus(m, K0.id);
     const mx = new THREE.AnimationMixer(m), A = {}; for (const c of g.animations) { const a = mx.clipAction(c); a.play(); a.setEffectiveWeight(c.name === 'dur' ? 1 : 0); if (c.name === 'vur') a.timeScale = 0; A[c.name] = a; }
     k.root.add(m); eskiGorun(k, false); k.y3 = { m, mx, A, w: { dur: 1, yuru: 0, vur: 0, sevin: 0, bayil: 0 } }; return true;
   }).catch((e) => { window.pkHata?.(e, 'kral3d'); return false; });

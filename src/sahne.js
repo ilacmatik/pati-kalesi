@@ -122,8 +122,8 @@ export const Sahne = {
       }
       Y.position.set(c.x, 0, c.z); a.needsUpdate = true;
     }
-    this.havaCip(now, mev, hava, yil); this.updateYil(dt);
-    this._ortT -= dt; if (this._ortT <= 0) { this._ortT = 2; this.susKur(); this.festivalKur(e.festival(now)); this.yilKur(now); this.kostumUygula(); this.binaAcikla(); }
+    this.havaCip(now, mev, hava, yil); this.updateYil(dt); this.updateDost(dt);
+    this._ortT -= dt; if (this._ortT <= 0) { this._ortT = 2; this.susKur(); this.festivalKur(e.festival(now)); this.yilKur(now); this.dostKur(); this.kostumUygula(); this.binaAcikla(); }
     this.updateTgemi(now); this.updateHazine(dt); this.updateYavru(dt); if (!this.hafif) this.updateCanli(dt);
   },
   havaCip(now, mev, hava, yil) {

@@ -6,6 +6,7 @@ import { yerXZ, bosYerler, tasiKontrol, yerDuzelt, haritaGoc } from './yerlesim.
 import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=179';
 import { Extras } from './extras.js?v=179';
 import { YilEko } from './yilEko.js?v=179';
+import { EfsaneYoluEko } from './efsaneYolu.js?v=179';
 import { Yenilik } from './yenilik.js?v=179';
 import { Ekonomi2 } from './ekonomi2.js?v=179';
 import { Carsi, katOfRes } from './carsi.js?v=179';
@@ -991,3 +992,4 @@ Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Kalf
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(AkvEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Gar));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(YilEko));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(EfsaneYoluEko));
