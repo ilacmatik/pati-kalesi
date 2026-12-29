@@ -594,7 +594,7 @@ b.iyi { color: #1f7a2a; }
 .gelis-liste img { object-fit: contain; border-radius: 50%; background: rgba(255,255,255,.15); }
 .gelis-liste i { font-style: normal; color: #ffe066; font-weight: 900; }
 .gelis-liste i::after { content: '×'; margin: 0 2px 0 1px; }
-.nufus { pointer-events: auto; cursor: pointer; }
+.nufus, #kasa-say { pointer-events: auto; cursor: pointer; }
 .depo-grid .cost small { opacity: .6; font-size: 11px; margin-left: 1px; }
 
 /* v52 */
@@ -2517,3 +2517,6 @@ s-m[k="tren"] { background-image: url(../img/sim/tren.webp); }
 .gr-mal { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; margin: 2px 0 10px; } .gr-mal button { display: flex; flex-direction: column; align-items: center; min-height: 66px; padding: 6px 2px 5px; border: 0; border-radius: 13px; font-family: inherit; color: #3a2208; background: #fffaf0; box-shadow: inset 0 0 0 2px #ecd9b4; } .gr-mal img { width: 36px; height: 36px; object-fit: contain; } .gr-mal b { margin-top: 2px; font-size: 13px; font-variant-numeric: tabular-nums; } .gr-mal .secili { background: #e3f4d2; box-shadow: inset 0 0 0 3px #3f9a2e; }
 .gr-mik { position: sticky; bottom: 0; z-index: 2; padding: 11px 12px 12px; border-radius: 17px; background: #fffaf0; box-shadow: 0 0 0 2px #e0b25c, 0 -5px 14px rgba(80, 40, 6, .2); } .gr-mb { display: flex; align-items: center; gap: 10px; } .gr-mb > img { flex: none; width: 46px; height: 46px; object-fit: contain; } .gr-mb > div { flex: 1; min-width: 0; } .gr-mb b { display: block; font-size: 17px; line-height: 1.15; } .gr-mb small { display: block; font-size: 13px; line-height: 1.25; color: #6a4a22; } .gr-mb strong { flex: none; font-size: 25px; color: #23701a; font-variant-numeric: tabular-nums; } .gr-mik .kay { width: 100%; margin: 12px 0 9px; }
 .gr-hiz { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; } .gr-hiz button { min-height: 42px; border: 0; border-radius: 12px; font-family: inherit; font-size: 15px; font-weight: 800; color: #5a3a14; background: #f3e4c3; } .gr-dug { display: grid; grid-template-columns: 92px 1fr; gap: 8px; margin-top: 9px; } .gr-dug .btn { width: 100%; min-height: 48px; margin: 0; padding: 0 8px; justify-content: center; }
+
+/* v180: konserve kasası dolunca */
+#hud #kasa-say.full b { color: #ffb3a3 !important; } #hud #kasa-say.full::after { content: "dolu"; margin-left: 4px; font-size: 11px; font-weight: 800; color: #ffb3a3; }

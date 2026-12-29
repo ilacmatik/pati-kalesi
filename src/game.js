@@ -970,6 +970,7 @@ export class Game {
     const ks = kisa(Math.floor(e?.res.kilcik || 0)); if (c.textContent !== ks) c.textContent = ks; yaz($('kilcik-max'), this.stack.length ? ` +${this.stack.length}/${this.carry}` : ` 0/${this.carry}`);
     c.parentElement.classList.toggle('full', this.stack.length >= this.carry);
     if (!e) return;
+    k.parentElement.classList.toggle('full', this.konserve >= e.konserveCap() * .999); // kasa dolu
     for (const r of ['demir', 'kristal']) { const on = (e.res[r] || 0) > 0; $('c-' + r).classList.toggle('hidden', !on); if (on) { const t = kisa(Math.floor(e.res[r])); if ($('r-' + r).textContent !== t) $('r-' + r).textContent = t; } }
     for (const r of ['odun', 'tas']) { const el = $('r-' + r), v = Math.floor(e.res[r]), t = kisa(v); if (el.textContent !== t) el.textContent = t; el.parentElement.classList.toggle('full', v >= e.capOf(r)); }
     yaz($('lvl'), e.w.lvl); $('xp-bar').style.width = Math.min(100, e.w.xp / (50 + e.w.lvl * 40) * 100) + '%';
