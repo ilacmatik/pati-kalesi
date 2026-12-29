@@ -1,7 +1,7 @@
 // v169: Kraliyet Ocağı sayfası: Erit, Güçler, Sur. Hepsi tek ekrana sığar.
-import { vidAcik, vidYol } from './vidKart.js?v=181';
-import { RES } from './data.js?v=181';
-import { OCAK_GUC, OCAK_KALE, ERIT } from './ocak.js?v=181';
+import { vidAcik, vidYol } from './vidKart.js?v=182';
+import { RES } from './data.js?v=182';
+import { OCAK_GUC, OCAK_KALE, ERIT } from './ocak.js?v=182';
 const say = (n) => Math.floor(n).toLocaleString('tr-TR'), kisa = (v) => v >= 1e6 ? (v / 1e6).toFixed(1).replace('.0', '').replace('.', ',') + 'M' : v >= 1e4 ? Math.round(v / 1000) + 'B' : say(v);
 export const OcakSayfa = {
   // malzeme başına bir satır: elindeki, bu eritmenin bedeli ve vereceği altın

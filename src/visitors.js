@@ -2,10 +2,10 @@
 // Gelir Uzmanı kedi vergi toplar (ödeyince 10 dk üretim +%10),
 // polis kediler işçiler hiç dinlenmeden çalışınca uyarı cezası keser.
 import * as THREE from 'three';
-import { isaret } from './blender3d.js?v=181';
-import { PATIKA } from './yerlesim.js?v=181';
-import { buildCat, P, S, C, B, K, T, merge, vcMat, mesh } from './models.js?v=181';
-import { RES } from './data.js?v=181';
+import { isaret } from './blender3d.js?v=182';
+import { PATIKA } from './yerlesim.js?v=182';
+import { buildCat, P, S, C, B, K, T, merge, vcMat, mesh } from './models.js?v=182';
+import { RES } from './data.js?v=182';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
