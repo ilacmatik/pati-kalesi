@@ -54,6 +54,7 @@ export const KOSTUM = [
   { id: 'altin', ad: 'Altın Kral', cape: 0xe0a820, sapka: 'tac', sart: (e) => e.w.castle >= 10, yazi: 'Saray çağı (kale 10)' },
   { id: 'sampiyon', ad: 'Sezon Şampiyonu', cape: 0x6a2a9a, sapka: 'tac', sart: (e) => !!e.w.ozelKostum?.sampiyon, yazi: 'Sezon kartının 30. basamağı' },
   { id: 'sultan', ad: 'Sultan', cape: 0x7a2a8a, sapka: 'sarik', sart: (e) => e.unvanNo() >= 15, yazi: 'Sultan unvanı' },
+  { id: 'yilbasi', ad: 'Yılbaşı Kralı', cape: 0x9a1a2c, sapka: 'tac', ozel: 1, sart: (e) => !!e.w.ozelKostum?.yilbasi, yazi: 'Yeni yıl paketinden çıkar' },
 ];
 // tüccar gemisi teklifleri: her gelişte 4 tanesi
 const TG = [

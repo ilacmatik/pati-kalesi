@@ -1,6 +1,6 @@
 // Pati Kalesi — krallık ekonomisi (saf mantık, 3D'den bağımsız).
 // Tüm zamanlar mutlak (ms). Oyun kapalıyken geçen süre de işlenir (en çok 8 saat).
-import { MKT, TRADE, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, STAR_PER, TIERS, MAX_LV } from './data.js?v=179';
+import { MKT, TRADE, YALNIZ_SAT, RES, GOODS, B, SLOTS, RAID, xpNeed, towerCost, QUESTS, REGIONS, DAILY, WEEKLY, UNITS, RESEARCH, CAMPS, HEROES, TRAPS, SPEEDUP, CARAVAN, KING_GEAR, HERO_GEAR, GEAR_PER, STAR_PER, TIERS, MAX_LV } from './data.js?v=179';
 import { KaleHasarEko } from './kaleHasar.js?v=179';
 import { yerXZ, bosYerler, tasiKontrol, yerDuzelt, haritaGoc } from './yerlesim.js?v=179';
 import { LV, CRAFT_K, castleName, castleStep, maxKule } from './levels.js?v=179';
@@ -411,7 +411,7 @@ export class Economy {
   }
   trade(k, buy, now) {
     if (!this.done('pazar').length) return { ok: false, why: 'Önce Pazar kur' };
-    if (!TRADE.includes(k)) return { ok: false, why: 'Satılmaz' };
+    if (!TRADE.includes(k)) return { ok: false, why: 'Satılmaz' }; if (buy && YALNIZ_SAT.includes(k)) return { ok: false, why: `${RES[k].ad} pazarda alınmaz` };
     const p = this.mkt(k, now), n = MKT.lot;
     if (buy) {
       if (this.res.konserve < p.buy) return { ok: false, why: 'Konserve yetmiyor', cost: true };
@@ -439,6 +439,7 @@ export class Economy {
   // alınabilecek / satılabilecek en çok adet. v152: tek geçiş (eskiden her adet için baştan toplanıyordu, büyük depoda ekranı kilitliyordu)
   tradeMax(k, buy, now, sinir = Infinity) {
     if (!buy) return Math.floor((this.res[k] || 0) / MKT.lot) * MKT.lot;
+    if (YALNIZ_SAT.includes(k)) return 0;
     const lots = Math.floor(Math.min(sinir, Math.max(0, this.capOf(k) - (this.res[k] || 0))) / MKT.lot), f = this.partiFiyat(k, true, now);
     let n = 0, para = this.res.konserve; while (n < lots && (para -= f()) >= 0) n++;
     return n * MKT.lot;

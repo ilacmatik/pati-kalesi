@@ -4,10 +4,11 @@ import { yanKay } from './dizi.js?v=179';
 import { P, merge, mesh } from './models.js?v=179';
 import { isaret } from './blender3d.js?v=179';
 import { zemin, yerXZ } from './yerlesim.js?v=179';
-import { yilbasi } from './yilEko.js?v=179';
+import { yilbasi, yilSira } from './yilEko.js?v=179';
 import { sim } from './simge.js?v=179';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const YIL_KUTU = ['corap', 'cikolata', 'kardan', 'yesil', 'can', 'kurabiye', 'eldiven', 'kure', 'kizak', 'top'], GUN_AD = ['29 Ara', '30 Ara', '31 Ara', '1 Oca', '2 Oca', '3 Oca', '4 Oca', '5 Oca', '6 Oca', '7 Oca'];
 // ilk uygun boşluk: oyuncu oraya bina koyduysa sıradaki
 const YER = [[5.6, 11.6], [9, 11.5], [12.4, 12], [3, 12.5], [-9, 19], [-7, 16], [22, 11]];
 const uygun = (w, [x, z]) => !zemin({ ...w, castle: Math.max(4, w.castle || 1) }, 'kervansaray', x, z, false) && (w.bld || []).every((b) => { const [a, c] = yerXZ(w, b.t, b.slot); return Math.hypot(a - x, c - z) > 4; });
@@ -28,14 +29,17 @@ export const YilSahne = {
   },
   yilPaketAc() { // yeni yılın ilk girişinde kendiliğinden bir kez; savaşta ya da pencere açıkken bekler
     if (this.eco?.yilHediye() !== 'paket') return; if (this.paused || this.raid?.state === 'raid' || document.querySelector('#modal:not(.hidden),#panel:not(.hidden)')) { this._yilAc = setTimeout(() => this.yilPaketAc(), 4000); return; }
-    this.yilDokun();
+    this._yil && this.focus(...this._yil.yer); const y = yilbasi(); this.ui.modal({ title: `🎉 Hoş geldin ${y}!`, img: 'img/sahne-yilbasi.jpg', text: 'Yeni yılın krallığına sağlık, neşe ve bol balık getirsin! Ağacın altında sana büyük bir yeni yıl paketi var.', btn: '🎁 Paketi aç', btn2: 'Sonra', onBtn: () => this.yilAlGoster() });
   },
-  yilDokun() {
-    const A = this._yil, e = this.eco; if (!A) return false; this.sfx.unlock?.(); const h = e.yilHediye(), y = yilbasi();
-    if (!h) { this.havaiFisek(3); this.ui.toast('🎄 Mutlu yıllar!', 'Bugünkü hediyeni aldın, yarın ağacın altında yenisi olacak', 'img/i-hediye.png'); return true; }
-    const al = () => { const r = e.yilAl(); if (!r.ok) return; this.sfx.play('win'); this.havaiFisek(r.h === 'paket' ? 9 : 4); this.ui.banner(r.h === 'paket' ? `🎉 Mutlu yıllar ${r.y}!` : '🎁 Hediyen açıldı!', this.ui.panels?.odulYazi?.(r.got) || Object.entries(r.got).map(([k, v]) => `${v.toLocaleString('tr-TR')} ${{ konserve: 'konserve', kristal: 'kristal', anahtar: 'anahtar', parca: 'kahraman parçası' }[k]}`).join(', ')); this.ui.save?.(); this.hud?.(true); };
-    if (h === 'gun') { al(); return true; }
-    this.focus(...A.yer); this.ui.modal({ title: `🎉 Hoş geldin ${y}!`, img: 'img/sahne-krallik.jpg', text: 'Yeni yılın krallığına sağlık, neşe ve bol balık getirsin! Ağacın altında sana büyük bir yeni yıl paketi var.', btn: '🎁 Paketi aç', onBtn: al }); return true;
+  yilDokun() { // ağaca ya da baloncuğa dokununca hediye takvimi açılır
+    if (!this._yil) return false; this.sfx.unlock?.(); if (!this.eco.yilHediye()) this.havaiFisek(3); this.focus(...this._yil.yer); this.panels?.open('yilbasi'); return true;
+  },
+  yilAlGoster(i) {
+    const e = this.eco, r = e.yilAl(Date.now(), i); if (!r.ok) { this.ui.toast('🎄 Mutlu yıllar!', r.why, 'img/y/yb-cam.webp'); return r; }
+    const AD = { konserve: 'konserve', kristal: 'kristal', anahtar: 'anahtar', parca: 'kahraman parçası' }, yazi = Object.entries(r.got).filter(([, v]) => v).map(([k, v]) => `${v.toLocaleString('tr-TR')} ${AD[k] || k}`).join(', ');
+    this.sfx.play('win'); this.havaiFisek(r.h === 'paket' ? 9 : 4); this.ui.save?.(); this.hud?.(true);
+    if (r.h === 'paket') { this.panels?.close(); this.ui.modal({ title: '👑 Yılbaşı Kralı', img: 'img/ks-yilbasi.jpg', text: `Mutlu yıllar! Kırmızı kürklü kostüm artık senin. Paketten ayrıca ${yazi} çıktı.`, btn: 'Hemen giy', btn2: 'Sonra', onBtn: () => { if (e.kostumSec('yilbasi').ok) { this.kostumUygula(); this.sfx.play('pop'); this.ui.save?.(); } } }); }
+    else this.ui.toast('🎁 Hediyen açıldı!', yazi, `img/y/yb-${YIL_KUTU[r.i]}.webp`); return r;
   },
   yilIc(p) { const A = this._yil; return !!A && Math.hypot(p.x - A.yer[0], p.z - A.yer[1]) < 2.3; },
   havaiFisek(n) { const F = (this._hf ??= { L: [], bek: 0, t: 0 }); F.bek = Math.min(12, F.bek + n); },
@@ -49,5 +53,15 @@ export const YilSahne = {
     if (!A) return; const on = this.raid?.state !== 'raid' && !!this.eco.yilHediye(); if (!on) { if (A.el) A.el.style.display = 'none'; return; }
     if (!A.el) { const el = A.el = document.createElement('div'); el.className = 'bb hazir'; el.innerHTML = sim('<b>🎁 Hediyen var</b>'); el.onpointerdown = (ev) => { ev.stopPropagation(); this.yilDokun(); }; this.layer.appendChild(el); }
     const p = this.project(V(A.yer[0], 5.6, A.yer[1])), g = p.vis && p.x > -40 && p.x < this.W + 40 && p.y > -40 && p.y < this.H + 40; A.el.style.display = g ? '' : 'none'; if (g) A.el.style.transform = `translate3d(${p.x + yanKay(p.x, p.y, A.el._en ||= A.el.offsetWidth, this.W)}px,${p.y}px,0)`;
+  },
+};
+// hediye takvimi sayfası (panels.js açar)
+export const YilSayfa = {
+  vYilbasi() {
+    const e = this.eco, now = Date.now(), y = yilbasi(now); if (!y) return ['🎄 Yılbaşı', '<div class="bos">Yılbaşı kutlaması 29 Aralık ile 7 Ocak arasında olur. Seneye görüşürüz!</div>'];
+    const Y = e.w.yil?.y === y ? e.w.yil : {}, D = Y.d || [], b = yilSira(now), h = e.yilHediye(now), gun = e.yilKutu(now) < 0;
+    const paket = Y.p ? '<div class="yb-paket alindi"><img src="img/y/yb-kirmizi.webp" alt=""><div><b>Yeni yıl paketi</b><small>Paketini aldın. Mutlu yıllar!</small></div></div>'
+      : `<div class="yb-paket"><img src="img/ks-yilbasi.jpg" class="kr" alt=""><div><b>Yeni yıl paketi</b><small>Yılbaşı Kralı kostümü, bol konserve, 50 kristal, 3 anahtar, 6 kahraman parçası</small></div>${h === 'paket' ? '<button class="btn" data-act="yil-al">Aç</button>' : '<em>1 Ocak’ta</em>'}</div>`;
+    return ['🎄 Yılbaşı', `<img class="yb-sahne" src="img/sahne-yilbasi.jpg" alt="Karlı kale meydanında yılbaşı kutlaması">${paket}<div class="yb-takvim">${YIL_KUTU.map((k, i) => { const al = D.includes(i), bu = i <= b && !al && h !== 'paket'; return `<${bu ? `button data-act="yil-al" data-arg="${i}"` : 'div'} class="yb-kutu ${al ? 'alindi' : bu ? 'bugun' : ''}"><img src="img/y/yb-${k}.webp" alt=""><b>${GUN_AD[i]}</b><small>${al ? '✓ Alındı' : bu ? 'Aç' : i <= b ? 'Hazır' : ''}</small></${bu ? 'button' : 'div'}>`; }).join('')}</div><p class="desc">${gun ? 'Açılan bütün kutuları aldın, yarın yenisi gelir.' : 'Her gün bir kutu açılır. Kaçırdığın kutu 7 Ocak’a kadar seni bekler.'}</p>`];
   },
 };

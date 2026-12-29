@@ -64,7 +64,7 @@ export const Binalar2 = {
   dikMaliyet(i) { const c = Math.max(1, this.w.castle); return { konserve: 1500 * c * (1 + i * .3), [c >= B.kmaden.castle ? 'kristal' : 'celik']: 5 + i * 2, kalas: 10 + i * 5 }; },
   kostumDik(id) {
     if (!lvx(this, 'terzi')) return { ok: false, why: 'Önce Terzi kur' };
-    const i = KOSTUM.findIndex((k) => k.id === id), K = KOSTUM[i]; if (!K || K.sart(this)) return { ok: false };
+    const i = KOSTUM.findIndex((k) => k.id === id), K = KOSTUM[i]; if (!K || K.ozel || K.sart(this)) return { ok: false };
     const c = this.dikMaliyet(i); if (!this.canAfford(c)) return { ok: false, why: 'Kaynak yetmiyor' };
     this.pay(c, 'Terzi'); (this.w.dikildi ??= {})[id] = 1; return { ok: true, K };
   },

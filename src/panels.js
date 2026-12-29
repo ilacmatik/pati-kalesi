@@ -13,6 +13,8 @@ import { DevirSayfa } from './devirSayfa.js?v=179';
 import { akvaryumAc } from './akvaryumSahne.js?v=179';
 import { AKV_KALE } from './akvaryum.js?v=179';
 import { KalfaSayfa } from './kalfa.js?v=179';
+import { YilSayfa } from './yilbasi.js?v=179';
+import { yilbasi } from './yilEko.js?v=179';
 import { OcakSayfa } from './ocakSayfa.js?v=179';
 import { EserSayfa } from './eserSayfa.js?v=179';
 import { haritaAc } from './mahalle.js?v=179';
@@ -33,7 +35,7 @@ import { DALLAR, ON_LV, UZ_LV } from './arastirma.js?v=179';
 import { uretenBina } from './denge.js?v=179';
 import { MUSTERI, KAT, katOfRes, CARSI_MAX, carsiAcik } from './carsi.js?v=179';
 import { KONULAR, panelKonu } from './kilavuz.js?v=179';
-import { KEEP, FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=179';
+import { YALNIZ_SAT, KEEP, FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=179';
 import { Save } from './save.js?v=179';
 import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=179';
 import { fmtTime } from './economy.js?v=179';
@@ -49,7 +51,10 @@ const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', dem
 // kahramanın kısa adı: kendi kısa adı varsa o, yoksa son sözcük
 const kisaAd = (ad) => Object.values(HEROES).find((h) => h.ad === ad)?.kisa || ad.split(' ').pop();
 export const YENILIK = { id: 'v158', ad: 'v179', list: [
-  ['🎁', 'Yılbaşı geldi!', 'Köye kar yağdı, güney kapısının önüne süslü çam kuruldu. 7 Ocak’a kadar her gün ağaca dokun, hediyeni al. Yeni yılda büyük bir paket var!', 'yer:tamharita'],
+  ['🎁', 'Yılbaşı geldi!', 'Köye kar yağdı, güney kapısının önüne süslü çam kuruldu. 7 Ocak’a kadar her gün ağaca dokun, hediyeni al. Yeni yıl paketinden Yılbaşı Kralı kostümü çıkıyor!', 'yer:yilbasi'],
+  ['🔥', 'Ocakta tek tek erit', 'Odun, taş, demir ve konserve artık ayrı ayrı kraliyet altınına dönüyor. Hangisi çoksa onu erit.', 'yer:ocak'],
+  ['👨‍🍳', 'Kalfa tutmak kolaylaştı', 'Her kalfa 5 kraliyet altını. Yeni kalfa tutunca fiyat artmıyor.', 'yer:kalfa'],
+  ['💎', 'Kristal satılıyor', 'Fazla kristalini Pazar’daki takasta, Yapı bölümünden satabilirsin.', 'yer:pazar'],
   ['🌿', 'Köy daha aydınlık', 'Çimen açıldı, gölgeler yumuşadı. Binalar ve kediler artık daha kolay seçiliyor.', 'yer:tamharita'],
   ['🎨', 'Bütün krallık baştan çizildi', 'Mahalleler, binalar, deniz, göl, ağaçlar, kale ve surlar yeni görünümüne kavuştu. İlk açılışta yeni modeller iner, birkaç saniye sürebilir.', 'yer:tamharita'],
   ['🐱', 'Karakterler de yenilendi', 'İşçiler, askerler, nöbetçiler, esnaf, çiftlik hayvanları ve bütün düşmanlar artık yeni hâlleriyle dolaşıyor.', 'yer:tamharita'],
@@ -220,6 +225,7 @@ export class Panels {
     else if (c.kind === 'ustalik') [title, html] = this.vUstalik();
     else if (c.kind === 'oyunlar') [title, html] = this.vOyunlar();
     else if (c.kind === 'nisan') [title, html] = ['🎖 Kraliyet Nişanları', this.nisanKart() + (this.eco.lvOf('kuyumcu') ? '' : `<div class="sec"><small>Nişan yapmak için Kuyumcu binası gerekir. Kuyumcu 15. kalede açılır, mücevheri de orada işlenir.</small></div>`)];
+    else if (c.kind === 'yilbasi') [title, html] = this.vYilbasi();
     else if (c.kind === 'kalfa') [title, html] = this.vKalfa();
     else if (c.kind === 'akvaryum') [title, html] = this.vAkvaryum();
     else if (c.kind === 'gar') [title, html] = this.vGar();
@@ -542,9 +548,9 @@ export class Panels {
       else if (C?.wait) h += `<div class="sec"><small>📜 Yeni toptancı ${fmtTime((C.wait - now) / 1000)} sonra gelir.</small></div>`;
       const alt = this.pzAlt || 'takas';
       h += `<div class="pz-alt"><button class="${alt === 'takas' ? 'secili' : ''}" data-act="pz-alt" data-arg="takas">⚖️ Takas</button><button class="${alt === 'araba' ? 'secili' : ''}" data-act="pz-alt" data-arg="araba">🐴 At arabası${b.cart ? ' · yolda' : ''}</button></div>`;
-      const tkKatOf = (k) => ['odun', 'tas', 'demir'].includes(k) ? 'yapi' : katOfRes(k);
+      const tkKatOf = (k) => ['odun', 'tas', 'demir', 'kristal'].includes(k) ? 'yapi' : katOfRes(k);
       const TK = { firsat: { ad: 'Fırsat', ikon: '🔥' }, yapi: { ad: 'Yapı', ikon: '🪵' }, ...KAT };
-      const tumu = TRADE.filter((k) => !GOODS.includes(k) || e.goodsKnown().includes(k)), MK = {}; for (const k of tumu) MK[k] = e.mkt(k, now); // fiyat bir kez hesaplanır
+      const tumu = TRADE.filter((k) => k === 'kristal' ? (e.res.kristal || 0) >= 1 || e.w.castle >= 10 : !GOODS.includes(k) || e.goodsKnown().includes(k)), MK = {}; for (const k of tumu) MK[k] = e.mkt(k, now); // fiyat bir kez hesaplanır
       const firsat = (k) => { const p = MK[k]; return p.fx > 1 || p.gf >= 1.12 || p.gf <= .88; };
       const KS = {}; for (const k of tumu) KS[k] = k === 'firsat' ? 0 : tkKatOf(k);
       const say = (c) => tumu.filter((k) => c === 'firsat' ? firsat(k) : KS[k] === c).length;
@@ -565,7 +571,7 @@ export class Panels {
           const qs = e.quote(k, false, ns, now), qb = e.quote(k, true, nb, now);
           return `<div class="tk" data-tk="${k}"><img src="${RES[k].img}" data-act="kaynak" data-arg="${k}" role="button" class="git-ik"><span data-act="kaynak" data-arg="${k}" role="button"><b>${RES[k].ad} ›</b> ${Math.floor(e.res[k])}${ok2}<small>${RES[k].use}</small></span>
           <button class="btn kucuk2 ikincil tk-b" data-act="sat" data-arg="${k}:${qs.n}" ${ok && qs.n ? '' : 'disabled'}>Sat ${qs.n || ''}<small>+${qs.total || p.sell}</small></button>
-          <button class="btn kucuk2 tk-b" data-act="al" data-arg="${k}:${qb.n}" ${ok && qb.n ? '' : 'disabled'}>Al ${qb.n || ''}<small>−${qb.total || p.buy}</small></button></div>`; }).join('')}</div>
+          ${YALNIZ_SAT.includes(k) ? '' : `<button class="btn kucuk2 tk-b" data-act="al" data-arg="${k}:${qb.n}" ${ok && qb.n ? '' : 'disabled'}>Al ${qb.n || ''}<small>−${qb.total || p.buy}</small></button>`}</div>`; }).join('')}</div>
         <small class="cu-not">10'ar adetlik partilerle işlem yapılır.</small></div>`;
       const cap = e.arabaKap(b.lv), sel = this.cartSel, L = e.cartLoadOf(sel), used = Object.values(L?.load || {}).reduce((x, y) => x + y, 0);
       const yG = GOODS.filter((k) => e.goodsKnown().includes(k)), yKat = Object.keys(KAT).filter((c) => yG.some((k) => katOfRes(k) === c));
@@ -612,7 +618,7 @@ export class Panels {
         ${K.ok ? `<small class="bekl">✅ Ağırladın. Yeni konuk ${fmtTime(K.kalan)} sonra gelir.</small>` : `<div class="kn-tk"><div><small>İstediği</small><div class="costs">${this.cost(K.ver)}</div></div><span>→</span><div><small>Bırakacağı</small><div class="costs">${this.odul(K.al)}${K.asker ? `<span class="cost bonus"><img src="${UNITS.kilicli.img}">${K.asker} asker</span>` : ''}</div></div></div><button class="btn buyuk" data-act="konuk" ${ok ? '' : 'disabled'}>${ok ? 'Ağırla' : 'Depoda eksik'}</button><small>${fmtTime(K.kalan)} sonra yola çıkar.</small>`}</div>
         <div class="sec"><b>🏙 Kervan seferi</b><small>${e.w.kervan ? `Kervan yolda: ${fmtTime((e.w.kervan.until - now) / 1000)}` : 'Fazla malını uzak şehirlerde pahalıya sat.'}</small><button class="btn kucuk2 ikincil" data-act="ac" data-arg="kervan">Kervanı aç ›</button></div>`; }
     if (b.t === 'terzi' && b.lv > 0) {
-      const u = e.uniforma(now), kil = KOSTUM.map((K, i) => [K, i]).filter(([K]) => !K.sart(e) && K.id !== 'sampiyon'), c0 = Math.max(1, e.w.castle);
+      const u = e.uniforma(now), kil = KOSTUM.map((K, i) => [K, i]).filter(([K]) => !K.sart(e) && K.id !== 'sampiyon' && !K.ozel), c0 = Math.max(1, e.w.castle);
       h += `<div class="sec is-kart ${u ? '' : 'hazir'}"><b>🧵 Üniforma dik</b><small>Seçtiğin üniformayı bütün kediler ${fmtTime(e.uniformaSure())} giyer. Aynı anda tek üniforma olur.</small>
         ${Object.entries(UNIFORMA).map(([id, U]) => `<div class="sus-k ${u?.id === id ? 'giyili' : ''}">${this.kostumIkon({ ...U, sapka: { asker: 'kask', isci: 'hasir', esnaf: 'sarik' }[id] })}<div><b>${U.ad}</b><small>${U.yazi}</small>${u?.id === id ? `<small class="iyi">Giyili · ${fmtTime((u.until - now) / 1000)}</small>` : `<div class="costs">${this.cost(U.cost(c0))}</div>`}</div>${u?.id === id ? '✅' : `<button class="btn kucuk2" data-act="uniforma" data-arg="${id}" ${!u && e.canAfford(U.cost(c0)) ? '' : 'disabled'}>Dik</button>`}</div>`).join('')}</div>
         <div class="sec"><b>👑 Kral kostümü</b><small>Kilitli kostümü şartını beklemeden diktir, sonra kral dolabından giy.</small></div>${kil.length ? kil.map(([K, i]) => { const c = e.dikMaliyet(i); return `<div class="sus-k">${this.kostumIkon(K)}<div><b>${K.ad}</b><small>Şartı: ${K.yazi}</small><div class="costs">${this.cost(c)}</div></div><button class="btn kucuk2" data-act="dik" data-arg="${K.id}" ${e.canAfford(c) ? '' : 'disabled'}>Dik</button></div>`; }).join('') : '<div class="sec"><small>Bütün kostümler açık! 🎉</small></div>'}`;
@@ -1204,6 +1210,7 @@ export class Panels {
       ['basarim', 'img/i-basarim.png', 'Başarımlar', e.basarimHazir() ? `${e.basarimHazir()} rozet hazır!` : 'Rozet topla', e.basarimHazir() > 0, e.basarimHazir()],
       ['harita', 'img/sim/harita.webp', 'Hazine haritası', e.harita.x != null ? '❌ X\'e git, kaz!' : `${e.harita.n}/4 parça`, e.harita.x != null],
       ['kostum', 'img/i-kostum.png', 'Kral dolabı', `${e.kostum().ad} · ${e.unvan().ad}`, false],
+      ...(yilbasi(now) ? [['yilbasi', 'img/y/yb-cam.webp', 'Yılbaşı', e.yilHediye(now) ? 'Hediyen var!' : 'Yarın yeni hediye', !!e.yilHediye(now)]] : []),
       ...(e.festival(now) ? [['festival', 'img/i-festival.png', 'Festival', e.festivalHazir(now) ? 'Sandık hazır!' : 'Pazar %20 kârlı', e.festivalHazir(now)]] : []),
       ...(e.tuccarGemi(now) ? [['tgemi', 'img/i-gemi-tuccar.png', 'Tüccar gemisi', `Limanda · ${fmtTime((e.tuccarGemi(now).until - now) / 1000)}`, true]] : []),
       ['akvaryum', 'img/akv/japon.webp', 'Akvaryum', e.w.castle < AKV_KALE ? `${AKV_KALE}. kalede açılır` : !e.akv ? 'Balık besle, inci topla' : e.akvIs() || `${e.akv.b.length} balık, ${e.akv.inci} inci`, !!e.akvIs(), undefined, e.w.castle < AKV_KALE],
@@ -1620,6 +1627,7 @@ export class Panels {
     else if (a === 'bas-al') { const r = e.basarimAl(arg); if (r.ok) { this.sfx.play('win'); g.ui.toast(`🏅 ${BAS_KADEME[r.i][0]} rozet!`, Object.entries(r.got).filter(([, v]) => v).map(([k, v]) => `+${v} ${k.startsWith('p:') ? 'parça' : (ITEMS[k] || RES[k])?.ad?.toLowerCase() || k}`).join(', '), 'img/i-basarim.png'); } }
     else if (a === 'hazine-git') { const H = e.harita; this.close(); g.focus?.(H.x, H.z); g.ui.toast('❌ Hazine burada', 'Kralı X\'in üstüne götür, kendisi kazar', 'img/i-harita.png'); return; }
     else if (a === 'kostum') { const r = e.kostumSec(arg); if (r.ok) { g.kostumUygula(); this.sfx.play('pop'); } else g.ui.toast(r.why); }
+    else if (a === 'yil-al') g.yilAlGoster(arg === undefined || arg === '' || arg === null ? undefined : +arg);
     else if (a === 'fest-al') { const r = e.festivalAl(now); if (r.ok) { this.sfx.play('win'); g.ui.toast('🎪 Festival sandığı!', Object.entries(r.got).filter(([, v]) => v).map(([k, v]) => `+${v} ${k.startsWith('p:') ? 'parça' : (ITEMS[k] || RES[k])?.ad?.toLowerCase() || k}`).join(', '), 'img/i-festival.png'); } }
     else if (a === 'sofra') { const r = e.sofraIkram(now); if (r.ok) { this.sfx.play('win'); g.ui.toast('🍽 Kral Sofrası ikram edildi!', 'Kahramanlar 1 saat %20 güçlü', 'img/r-sofra.png'); } else g.ui.toast(r.why); }
     else if (a === 'yavru-ad') { const nm = prompt('Yavrunun adı ne olsun?', e.w.yavru?.[+arg]?.ad || ''); if (nm) e.yavruAdla(+arg, nm); }
@@ -1708,5 +1716,6 @@ Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(EserS
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(GarSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(OcakSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(KalfaSayfa));
+Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(YilSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(DevirSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(CARSI_PANEL));

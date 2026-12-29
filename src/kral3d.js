@@ -15,6 +15,14 @@ function doku(ana, K0) {
   }
   x.putImageData(I, 0, 0); const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = ana.wrapS; t.wrapT = ana.wrapT; t.anisotropy = 4; DOKU.set(ad, t); return t;
 }
+// Yılbaşı Kralı: boynunda beyaz kürk yaka, tacında çoban püskülü
+function yilbasiSus(m) {
+  const kurk = new THREE.MeshStandardMaterial({ color: 0xf7f2ea, roughness: 1 }), yap = new THREE.MeshStandardMaterial({ color: 0x2f7a3a, roughness: .6 }), kir = new THREE.MeshStandardMaterial({ color: 0xd8242c, roughness: .35 }), koy = (g, mt, p, r, s, ana) => { const o = new THREE.Mesh(g, mt); o.position.set(...p); if (r) o.rotation.set(...r); if (s) o.scale.set(...s); o.castShadow = true; m.add(o); m.updateMatrixWorld(true); m.getObjectByName(ana).attach(o); };
+  const top = new THREE.SphereGeometry(.092, 8, 6), yp = new THREE.SphereGeometry(.07, 7, 5), tn = new THREE.SphereGeometry(.028, 7, 5);
+  for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; koy(top, kurk, [Math.sin(a) * YK.r, YK.y - Math.cos(a) * .035, Math.cos(a) * YK.r * .92 + YK.z], [i, i * 2, 0], [1.05, .85, 1.05], 'gogus'); }
+  for (const s of [-1, 1]) { for (const d of [-1, 1]) koy(yp, yap, [s * YK.tx + d * .055, YK.ty + Math.abs(d) * .02, YK.tz], [0, 0, d * -.5], [1, .5, .3], 'bas'); for (const [x, y] of [[-.022, 0], [.022, 0], [0, .035]]) koy(tn, kir, [s * YK.tx + x, YK.ty + y, YK.tz + .03], 0, 0, 'bas'); }
+}
+const YK = { r: .27, y: .74, z: .0, tx: .115, ty: 1.42, tz: .17 };
 const eskiGorun = (k, v) => { k.body.visible = v; k.legs.forEach((l) => { l.visible = v; }); };
 // k: buildKing iskeleti; K0: kostüm; sapka: kostümün şapka parçası (eski gövdeye göre yerleştirilmiş)
 export function kralGiydir(k, K0, { sapka, hafif } = {}) {
@@ -24,6 +32,7 @@ export function kralGiydir(k, K0, { sapka, hafif } = {}) {
     m.traverse((o) => { if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = true; o.boundingSphere = kabuk; const t = o.material; if (t.map) { ana ??= t.map; t.map.anisotropy = 4; o.material = t.clone(); o.material.map = doku(ana, K0); } if (t.name === 'tac') o.visible = !kask; });
     m.scale.set(1.08, 1.08 * S.x / S.y, 1.08); m.updateMatrixWorld(true);
     if (sapka) { const bas = m.getObjectByName('bas'), u = new THREE.Group(), h = new THREE.Mesh(sapka.geometry, sapka.material); h.castShadow = true; isaret(h, 'sp_' + K0?.sapka); u.add(h); const [dy, o] = { hasir: [.30, .80], korsan: [.27, .80], sarik: [.16, .90], kask: [.05, .97] }[K0?.sapka] || [.015, 1]; u.position.y = dy; u.scale.setScalar(o); m.add(u); m.updateMatrixWorld(true); bas.attach(u); }
+    if (K0?.id === 'yilbasi') yilbasiSus(m);
     const mx = new THREE.AnimationMixer(m), A = {}; for (const c of g.animations) { const a = mx.clipAction(c); a.play(); a.setEffectiveWeight(c.name === 'dur' ? 1 : 0); if (c.name === 'vur') a.timeScale = 0; A[c.name] = a; }
     k.root.add(m); eskiGorun(k, false); k.y3 = { m, mx, A, w: { dur: 1, yuru: 0, vur: 0, sevin: 0, bayil: 0 } }; return true;
   }).catch((e) => { window.pkHata?.(e, 'kral3d'); return false; });

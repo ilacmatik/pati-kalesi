@@ -14,7 +14,7 @@ export const KalfaEko = {
   kalfaOf(id) { return this.w.kalfa?.[id] || null; },
   kalfaBos() { return Math.max(0, this.kalfaSay() - Object.keys(this.w.kalfa || {}).length); },
   kalfaSinir(c = this.w.castle) { return c < KALFA_KALE ? 0 : 1 + Math.floor(c / 4); }, // 8. kalede 3, 20. kalede 6
-  kalfaBedel() { const n = this.kalfaSay(); return { konserve: yuv(this.kaleBedel().konserve * 1.5 * Math.pow(1.7, n)), altin: 10 + 6 * n }; },
+  kalfaBedel() { return { konserve: yuv(this.kaleBedel().konserve * 1.5), altin: 5 }; }, // v180: her kalfa aynı bedel; eskiden katlanıyor, ikinci kalfadan sonra kasaya sığmıyordu
   kalfaTut() {
     if (this.w.castle < KALFA_KALE) return { ok: false, why: `${KALFA_KALE}. kalede gelir` }; if (this.kalfaSay() >= this.kalfaSinir()) return { ok: false, why: 'Kaleyi büyütünce yeni kalfa gelir' };
     const c = this.kalfaBedel(); if (this.res.konserve < c.konserve) return { ok: false, why: 'Konserve yetmiyor' }; if (this.ocak.al < c.altin) return { ok: false, why: `${c.altin} kraliyet altını gerekli, Kraliyet Ocağı'nda erit` };

@@ -1,9 +1,11 @@
 // v169: ekonomi dengesi. Kraliyet Ocağı (ham maddeyi kraliyet altınına çevirir), kraliyet güçleri, sur kademeleri,
 // kaleyle birlikte sertleşen düşman ve ihmal edilen kaleden artan hırsızlık. Economy'ye karışır.
 import { castleStep } from './levels.js?v=179';
-import { UNITS, MAX_CASTLE } from './data.js?v=179';
+import { UNITS, MAX_CASTLE, RES } from './data.js?v=179';
 export const OCAK_KALE = 8;
 const gunu = (now) => Math.floor((now + 3 * 3600e3) / 864e5), yuv = (n) => { const b = 10 ** Math.max(1, Math.floor(Math.log10(Math.max(10, n))) - 1); return Math.ceil(n / b) * b; };
+// eritilen malzeme: [kale bedelinin hangi kalemine bakılır, oranı]
+export const ERIT = { odun: ['odun', .1], tas: ['tas', .1], demir: ['odun', .05], konserve: ['konserve', .2] };
 export const OCAK_GUC = {
   pence: { ad: 'Keskin pençe', img: 'pence', son: 30, yazi: (l) => `Asker hasarı +%${l * 2}` },
   kurk: { ad: 'Kalın kürk', img: 'kurk', son: 30, yazi: (l) => `Asker canı +%${l * 2}` },
@@ -25,13 +27,13 @@ export const OcakEko = {
   varTop(k) { return Math.floor((this.res[k] || 0) + (this.w.emanet?.[k] || 0)); },
   yeterTop(c) { return Object.entries(c).every(([k, v]) => this.varTop(k) >= v); },
   odeTop(c, neden) { for (const [k, v] of Object.entries(c)) { const d = Math.min(v, this.res[k] || 0); this.res[k] = (this.res[k] || 0) - d; if (v > d && this.w.emanet) { this.w.emanet[k] -= v - d; if (!(this.w.emanet[k] > 0)) delete this.w.emanet[k]; } this.yaz(k, v, neden); } this.emanetTick(); },
-  // ---- eritme: her gün ucuz başlar, her eritmede %40 pahalanır ----
-  ocakSay(now = Date.now()) { return this.ocak.g === gunu(now) ? this.ocak.n : 0; },
-  ocakBedel(now = Date.now()) { const K = this.kaleBedel(), m = Math.pow(1.4, this.ocakSay(now)); return { odun: yuv(K.odun * .12 * m), tas: yuv(K.tas * .12 * m), demir: yuv(K.odun * .06 * m), konserve: yuv(K.konserve * .1 * m) }; },
-  ocakVerim(now = Date.now()) { return Math.min(6, 1 + Math.floor(this.ocakSay(now) / 3)); },
-  ocakErit(now = Date.now()) {
-    if (!this.ocakAcik()) return { ok: false, why: `${OCAK_KALE}. kalede açılır` }; const c = this.ocakBedel(now), n = this.ocakVerim(now), O = this.ocak; if (!this.yeterTop(c)) return { ok: false, why: 'Kaynak yetmiyor' };
-    this.odeTop(c, 'Kraliyet Ocağı'); O.n = this.ocakSay(now) + 1; O.g = gunu(now); O.al += n; this.gainXp(10); return { ok: true, n };
+  // ---- eritme (v180): her malzeme tek başına erir. Her birinin günlük sayacı ayrıdır: ucuz başlar, her eritmede %30 pahalanır ----
+  ocakSay(k, now = Date.now()) { const O = this.ocak; return O.g === gunu(now) ? O.s?.[k] || 0 : 0; },
+  ocakBedel(k, now = Date.now()) { const E = ERIT[k]; return E ? yuv(this.kaleBedel()[E[0]] * E[1] * Math.pow(1.3, this.ocakSay(k, now))) : Infinity; },
+  ocakVerim(k, now = Date.now()) { return Math.min(6, 1 + Math.floor(this.ocakSay(k, now) / 3)); },
+  ocakErit(k, now = Date.now()) {
+    if (!ERIT[k]) return { ok: false }; if (!this.ocakAcik()) return { ok: false, why: `${OCAK_KALE}. kalede açılır` }; const c = { [k]: this.ocakBedel(k, now) }, n = this.ocakVerim(k, now), O = this.ocak; if (!this.yeterTop(c)) return { ok: false, why: `${RES[k].ad} yetmiyor` };
+    this.odeTop(c, 'Kraliyet Ocağı'); if (O.g !== gunu(now) || !O.s) O.s = {}; O.g = gunu(now); O.s[k] = (O.s[k] || 0) + 1; O.al += n; this.gainXp(5); return { ok: true, n };
   },
   // ---- güçler ----
   gucBedel(id) { return 4 + 2 * this.ocakLv(id); },

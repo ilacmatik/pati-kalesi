@@ -45,7 +45,7 @@ export const RES = {
 };
 export const GOODS = ['havuc', 'marul', 'balik', 'sut', 'peynir', 'yogurt', 'kek', 'borek', 'et', 'bugday', 'misir', 'cilek', 'ekmek', 'pasta', 'bal', 'uzum', 'pekmez', 'lokum', 'sofra', 'un', 'yumurta', 'cay', 'elma', 'recel', 'simit', 'balikekmek', 'firinbalik', 'kalas', 'tugla', 'celik', 'cam', 'mucevher', 'cini'];
 // Pazar takası: AoE gibi; aldıkça fiyat artar, sattıkça düşer, zamanla normale döner
-export const TRADE = ['odun', 'tas', 'demir', ...GOODS];
+export const TRADE = ['odun', 'tas', 'demir', 'kristal', ...GOODS], YALNIZ_SAT = ['kristal']; // v180: kristal pazarda satılır ama alınmaz, madeni gerekli kalsın
 export const MKT = { lot: 10, buyMul: 1.6, step: .04, min: .4, max: 3, back: .97 };
 // Depo seviyesine göre her kaynaktan sığan adet (konserve sınırsız)
 export const STORE_CAP = [0, 80, 200, 400, 800, 1400];
