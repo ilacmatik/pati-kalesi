@@ -24,7 +24,7 @@ const rast = (s) => () => ((s = (s * 48271) % 2147483647) / 2147483647);
 export class AdaOyun extends Sahne3 {
   constructor(g, P, bitti) {
     const s = new Date().getHours(), gece = s >= 20 || s < 6; super(g, { arka: gece ? 0x1c2c5c : 0xa4dcf8, sis0: 34, sis1: 78, gok: gece ? 0xb8c4f4 : 0xdcecff, yer: gece ? 0x5a6a6a : 0x98a878, gokG: gece ? .88 : 1.15, gunes: gece ? 0xc8d4ff : 0xfff0d4, gunesG: gece ? .48 : 1, gunesY: [-9, 17, 10], golge: 14, sinif: 'a3', fov: 38 });
-    this.adaMi = true; this.kar0 = KAR.value; KAR.value = 0; suKarart.value = gece ? .55 : 1; this.gece = gece; this.P = P; this.eco = g.eco; this.bittiCb = bitti; this.C = []; this.bn = {}; this.dost = []; this.bl = []; this.kbk = []; document.body.classList.add('ada-acik'); this.karart(true, null, 0); this.kur();
+    this.adaMi = true; this.kar0 = KAR.value; KAR.value = 0; suKarart.value = gece ? .55 : 1; this.gece = gece; this.P = P; this.eco = g.eco; this.bittiCb = bitti; this.C = []; this.bn = {}; this.dost = []; this.bl = []; this.kbk = []; document.body.classList.add('ada-acik'); this.karart(true, null, 0); this.bekle('Adaya gidiliyor…', () => this.son()); this.kur();
   }
   async kur() {
     try {
@@ -77,7 +77,7 @@ export class AdaOyun extends Sahne3 {
   }
   ust() { const e = this.eco, d = this.dq, K = e.adaKabukGun(), hz = e.adaHazir(), od = this.D && e.adaYarisHazir(this.D, this.me), h = `<b>Aile Adası</b><small>${e.ada.kum ? `<u>${e.ada.kum} katkın var</u>` : 'Katkın yok'} · Kabuk ${K.L.length}/5</small>`; if (h !== this._u) d.ad.innerHTML = this._u = h; const s = [hz || '', od ? 1 : '']; d.d.forEach((b, i) => { b.lastChild.textContent = s[i]; }); }
   panel(t) { this.J.x = this.J.y = 0; this.P.adTab = t; this.P.open('ada', 'duz'); }
-  son() { this.karart(true, () => { this.kapat(); this.g.ui.save?.(); this.g.hud?.(true); this.bittiCb?.(); }, 260); }
+  son() { if (this.kapanis) return; this.kapanis = 1; this.karart(true, () => { this.kapat(); this.g.ui.save?.(); this.g.hud?.(true); this.bittiCb?.(); }, 260); }
   async yukle() { try { const r = await adaEsitle(this.eco); if (this.bitti) return; this.P._ad = r; if (r.D) { this.D = r.D; this.me = r.me; } } catch { /* çevrimdışı: ada son bilinen hâliyle gezilir */ } this.balonlar(); }
   basla() { // kayıkla geliş
     this.karart(false); this.gel = 0; const k = this.k; k.pos.set(8.2, .32, 33); this.yukle(); this.aile(); this.kamKoy(V(6.6, 1.2, 25), 13, V(0, .62, 1)); this.g.sfx.play('su'); if (!this.eco.w.ada?.gor) { (this.eco.ada).gor = 1; this.bek(() => this.mesaj('Parmağını sürükle, adayı gez', 'iyi', 4200), 2300); }
@@ -138,7 +138,7 @@ export class AdaOyun extends Sahne3 {
     this.kamKoy(V(k.pos.x * (ark ? .82 : .96), k.pos.y + 1.25, k.pos.z - (ark ? 1.5 : .8)), 13.4 + this.ar * 4, V(0, .60 + this.ar * 1.25, 1), dt * .7, 6.2); if (this.kp) { const q = V(p0.x, p0.y + .85, p0.z).project(this.cam), c = this.g.renderer.getDrawingBufferSize(this._bs ??= new THREE.Vector2()), u = V(p0.x, p0.y + .85, p0.z + .7).project(this.cam); this.kp.value.set((q.x + 1) / 2 * c.x, (q.y + 1) / 2 * c.y, c.y * 1.55 / (2 * Math.tan(this.cam.fov * Math.PI / 360) * this._ku), (u.z + 1) / 2); }
   }
   yaz(x) {
-    if (this.gel != null) return; const p = this.k.pos, yz = (q, y, s, b, alt, rk = '#fff') => { const [a, c, on] = this.ekran(q, y); if (!on || a < -40 || a > this.W + 40 || c < 60 || c > this.H - 40) return; this._dolu = true; x.textAlign = 'center'; x.font = `800 ${b}px system-ui`; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = 'rgba(30,20,50,.8)'; x.strokeText(s, a, c); x.fillStyle = rk; x.fillText(s, a, c); if (alt) { x.font = `700 ${b - 3}px system-ui`; x.strokeText(alt, a, c + b); x.fillStyle = '#ffe9a0'; x.fillText(alt, a, c + b); } };
+    if (!this.k || !this.dq || this.gel != null) return; const p = this.k.pos, yz = (q, y, s, b, alt, rk = '#fff') => { const [a, c, on] = this.ekran(q, y); if (!on || a < -40 || a > this.W + 40 || c < 60 || c > this.H - 40) return; this._dolu = true; x.textAlign = 'center'; x.font = `800 ${b}px system-ui`; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = 'rgba(30,20,50,.8)'; x.strokeText(s, a, c); x.fillStyle = rk; x.fillText(s, a, c); if (alt) { x.font = `700 ${b - 3}px system-ui`; x.strokeText(alt, a, c + b); x.fillStyle = '#ffe9a0'; x.fillText(alt, a, c + b); } };
     for (const d of this.dost) if (H(d.pos.x - p.x, d.pos.z - p.z) < 13) yz(d.pos, 2.15, d.ad, 16); for (const b of this.bl) if (b.G && H(b.x - p.x, b.z - p.z) < 12) yz(b.G.position, -1.2, `${b.i + 1}. ${b.ad}`, 15, `${b.p} puan`, b.i ? '#fff' : '#ffe27a');
   }
   birak() { document.body.classList.remove('ada-acik'); if (this.P.cur?.kind === 'ada') this.P.close(); this.im?.forEach((i) => i.dispose()); this.dm?.forEach((m) => m.dispose()); if (this.kar0 != null) KAR.value = this.kar0; this.cam3?.dispose(); this._ig?.dispose(); this._im?.dispose(); this.bl.forEach((b) => b.mt?.forEach((m) => m.dispose())); this.cim?.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); }

@@ -19,6 +19,7 @@ export class Sahne3 {
     this.onceki = g.alan; g.alan = this; document.body.classList.add('alan-acik'); g.renderer.shadowMap.needsUpdate = true;
   }
   get W() { return this.g.W || innerWidth; } get H() { return this.g.H || innerHeight; }
+  bekle(y, cik) { this.perde.innerHTML = '<div class="s3-bekle"><b></b><button class="btn ikincil">Vazgeç</button></div>'; this.perde.querySelector('b').textContent = y; const b = this.perde.querySelector('button'); b.style.visibility = 'hidden'; this.bek(() => { b.style.visibility = ''; }, 6000); b.onclick = cik; } // iniş uzarsa çıkılabilsin
   bek(f, ms) { const o = { f, k: ms / 1000 }; this.z.push(o); return o; } // sahne saatiyle çalışan bekleme: sahne kapanınca hepsi düşer
   // kralın kendisi: üstündeki kostümle
   kral(kostum, s = 1.3) {
@@ -31,7 +32,7 @@ export class Sahne3 {
   async model(dosya, ad, p, r = 0, s = 1) { const m = await ekModel(dosya, ad); if (!m || this.bitti) return null; const q = new THREE.Group(); q.add(m); if (p) q.position.set(...p); q.rotation.y = r; q.scale.setScalar(s); m.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); this.sc.add(q); this.g.renderer.shadowMap.needsUpdate = true; return q; }
   isik(c, g, r, x, y, z) { const l = new THREE.PointLight(c, g, r, 1.7); l.position.set(x, y, z); this.sc.add(l); return l; }
   mesaj(y, c = '', ms = 1500) { this.ui.querySelector('.s3-mesaj')?.remove(); const e = document.createElement('div'); e.className = 's3-mesaj ' + c; e.textContent = y; this.ui.appendChild(e); this.bek(() => e.remove(), ms); }
-  karart(v, f, ms = 320) { this.perde.style.transitionDuration = ms + 'ms'; this.perde.classList.toggle('acik', v); if (f) this.bek(f, ms + 40); }
+  karart(v, f, ms = 320) { if (!v) this.perde.innerHTML = ''; this.perde.style.transitionDuration = ms + 'ms'; this.perde.classList.toggle('acik', v); if (f) this.bek(f, ms + 40); }
   // parmakla yürüme: ekranın sol yarısında nereye basılırsa çubuk orada belirir
   cubukKur(alan) {
     const J = this.J = { x: 0, y: 0, on: false, id: null }, e = document.createElement('div'); e.className = 's3-cubuk'; e.innerHTML = '<i></i>'; this.ui.appendChild(e); const top = e.firstChild, R = 52;
