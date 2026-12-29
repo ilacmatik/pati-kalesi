@@ -1,7 +1,7 @@
 // v147: Sefer savaş alanı: ordu kampa varınca gönderilen takım ile düşman karşı karşıya gelir, birkaç saniye kendiliğinden savaşır.
 // Sonuç resolveMarch'ta bellidir (rapor); burası onu kendi askerlerinin modelleriyle canlandırır. Köyün sahnesinden ayrıdır, çizici ortaktır.
 import * as THREE from 'three';
-import { isaret } from './blender3d.js?v=181';
+import { isaret, ekModel } from './blender3d.js?v=181';
 import { PARLAK, ORTA, suZaman } from './grafik.js?v=181';
 import * as M from './models.js?v=181';
 import { Particles } from './fx.js?v=181';
@@ -28,6 +28,10 @@ function domuzYap() {
   const legs = [1, -1].map((q) => { const g = new THREE.Group(); g.position.set(0, .34, 0); g.add(isaret(M.mesh(M.merge([P(C(.1, .08, .36, 7), K1, [.24, -.16, .3 * q]), P(C(.1, .08, .36, 7), K1, [-.24, -.16, -.32 * q])]), mat), 'domuz_bacak' + (q > 0 ? 1 : 0))); root.add(g); return g; });
   const armR = new THREE.Group(); body.add(armR); return { root, body, legs, armR, armL: new THREE.Group(), mat };
 }
+// Blender'daki eklemli dev: gövde, baş, dört uzuv (ön/kol, arka/bacak), kuyruk. [parça, x, y, z, ayna]
+const DEV3 = {
+  sican: { s: 1.12, b: [0, 1.9, .75], o: [.55, 1.02, .75], a: [.85, .70, -.45], k: [0, .85, -1.5] }, domuz: { s: 1.14, b: [0, 1.55, 1.25], o: [.55, 1.27, .65], a: [.52, 1.27, -1.05], k: [0, 1.7, -1.75] }, ayi: { s: .96, b: [0, 3.05, .12], o: [1.05, 2.7, 0], a: [.55, .95, 0] },
+};
 export const dusmanYap = (k) => { const E = ENEMY[k]; return k === 'domuz' ? domuzYap() : E.siege ? M.buildSiege(k) : E.model ? M.buildDog(k) : E.fly ? M.buildCrow(k) : E.dig ? M.buildMole() : E.dog ? M.buildDog(k) : M.buildMouse(k); };
 
 // rapordan iki tarafın dizilişi. Düşman sayısı güçlerin oranından gelir (yaklaşık)
@@ -47,28 +51,46 @@ export class SavasAlani {
     const g = this.g, sc = this.sc = new THREE.Scene(), kopek = this.rep.id === 'kopek' || this.rep.id === 'kurt', tur = this.rep.tur || 'sefer', kule = tur === 'kule'; sc.background = new THREE.Color(kule ? 0x1c1830 : kopek ? 0x8fb48a : 0xa9cf8a); sc.fog = new THREE.Fog(sc.background, 60, 120);
     sc.add(new THREE.HemisphereLight(PARLAK ? 0xbfd8ff : 0xfff0d6, 0x7d9a4a, ORTA ? 1.15 : PARLAK ? .55 : 1.5)); if (PARLAK) { sc.environment = g.scene.environment; sc.environmentIntensity = .42; }
     const sun = new THREE.DirectionalLight(0xffdca8, PARLAK ? 3.4 : 2.6); sun.position.set(-15, 22, 8); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 60 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02; sc.add(sun); this.sun = sun;
-    if (kule) this.arena(); else {
+    const av = tur === 'av'; if (av) this.inYeri(); if (kule) this.arena(); else {
     const zemin = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), g.world.ground.material); zemin.rotation.x = -Math.PI / 2; zemin.receiveShadow = true; sc.add(zemin);
-    sc.add(ribbon([[-2, 26], [.8, 15], [-.6, 6], [.5, -2], [-.4, -10], [1.5, -20], [-1, -30]], 9.5, g.world.pathMat, .014).mesh);
+    if (!av) sc.add(ribbon([[-2, 26], [.8, 15], [-.6, 6], [.5, -2], [-.4, -10], [1.5, -20], [-1, -30]], 9.5, g.world.pathMat, .014).mesh);
     // çevre: ağaç, çalı, kaya; ortadaki alan boş kalır
     const kon = (geo, x, z, s) => { const m = isaret(M.mesh(geo, g.mat.vc), geo === ca ? 'cali1' : geo === ka ? 'kaya1' : geo === ag[0] ? 'agac0' : 'agac2'); m.position.set(x, 0, z); m.scale.setScalar(s); m.rotation.y = rnd(0, 6); m.receiveShadow = true; sc.add(m); };
     const ag = [M.treeGeo(1), M.treeGeo(2)], ca = M.bushGeo(3), ka = M.rockGeo(4);
+    if (av) for (let i = 0; i < 16; i++) { const a = 1.2 + i * .37, r = rnd(15, 21), x = Math.sin(a + .7) * r, z = Math.cos(a + .7) * r; if (x + z < 16) kon(ag[i & 1], x, z, rnd(1.4, 2)); } else
     for (const [x, z] of [[-8, -12], [-9.5, -4], [-10, 5], [-8.5, 13], [8.5, -13], [10, -5], [10.5, 4], [9, 12], [-13, -9], [13, 9], [-6.8, -17.5], [7, 17.5]]) kon(ag[(x + z) & 1], x + rnd(-.6, .6), z + rnd(-.6, .6), rnd(1.2, 1.7));
-    for (let i = 0; i < 9; i++) { const s = i % 2 ? 1 : -1; kon(i % 3 ? ca : ka, s * rnd(6, 8.4), rnd(-13, 13), rnd(.8, 1.4)); }
-    if (tur === 'sefer') this.kamp(kopek); else for (let i = 0; i < 9; i++) kon(i % 3 ? ag[i & 1] : ka, -8 + i * 2.1 + rnd(-.5, .5), rnd(-19, -13), rnd(1.2, 1.9));
+    if (!av) for (let i = 0; i < 9; i++) { const s = i % 2 ? 1 : -1; kon(i % 3 ? ca : ka, s * rnd(6, 8.4), rnd(-13, 13), rnd(.8, 1.4)); }
+    if (tur === 'sefer') this.kamp(kopek); else if (!av) for (let i = 0; i < 9; i++) kon(i % 3 ? ag[i & 1] : ka, -8 + i * 2.1 + rnd(-.5, .5), rnd(-19, -13), rnd(1.2, 1.9));
     }
     this.toz = new Particles(sc, 420, false); this.kiv = new Particles(sc, 260, true);
     // birlikler: yakın dövüşçüler önde, menzilliler arkada
     const D = this.D = dizilis(this.rep); this.B = [];
     this.taraf(D.biz, 1); this.taraf(D.dus, -1);
     const T = g.eco.team.sav.slice(0, 3); T.forEach((id, i) => this.kahraman(id, (i - (T.length - 1) / 2) * 3.4));
-    if (D.dev) { const q = DEV[D.dev]; this.dev = this.dovuscu(q.k, -1, V(0, 0, -5), null, 'boss', q); } else if (D.boss) this.dovuscu(D.boss, -1, V(0, 0, -2.6), null, 'boss');
+    if (D.dev) { const q = DEV[D.dev]; this.dev = this.dovuscu(q.k, -1, V(0, 0, -5), null, 'boss', q); this.devGiy(this.dev, D.dev); } else if (D.boss) this.dovuscu(D.boss, -1, V(0, 0, -2.6), null, 'boss');
     // ölüm sırası: kaybeden taraf tükenir (son kalanlar kaçar), kazanan kendi kaybı kadar eksilir
     const w = this.rep.win; for (const t of [1, -1]) { const L = this.F.filter((f) => f.t === t && !f.onder).sort(() => Math.random() - .5), kaybeden = (t === 1) !== w, n = kaybeden ? L.length : Math.min(L.length - 1, Math.round(L.length * D.kayip));
       L.slice(0, n).forEach((f, i) => { const k = (i + 1) / Math.max(1, n); f.son = T0 + .9 + (SON - T0 - 1.1) * k * rnd(.93, 1); if (kaybeden && (k > .8 || this.rep.olmez)) f.kac = true; }); this.F.filter((f) => f.t === t && f.onder && kaybeden).forEach((f, i) => { f.son = SON - .1 - i * .35; f.kac = f.onder !== 'boss'; }); }
     // av: yaralanan canavar ölmez, kaçar; askerler yalnız kendi kaybı kadar eksilir
     if (this.dev) { this.dev.son = SON - .1; this.dev.kac = !this.rep.win; if (!this.rep.win) { const L = this.F.filter((f) => f.t === 1 && !f.onder), n = Math.min(L.length - 1, Math.round(L.length * D.kayip)); this.F.forEach((f) => { if (f !== this.dev) { f.son = Infinity; f.kac = false; } }); L.slice(0, n).forEach((f, i) => { f.son = T0 + 1.4 + (SON - T0 - 1.8) * (i + 1) / n; }); } }
     this.cam = new THREE.PerspectiveCamera(32, 1, .1, 200); g.renderer.shadowMap.needsUpdate = true;
+  }
+  // canavar avı: Blender'da yapılan in önü ve canavara özel eşyalar
+  inYeri() { const id = this.rep.id, M4 = [[-6.8, -4.4], [-4.4, -7.6]]; for (const ad of ['av_alan', 'av_e_' + id]) ekModel('av', ad).then((m) => { if (m && !this.bittiMi) { m.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); this.sc.add(m); } }).catch(() => {}); if (!ORTA || M4) this.mesale = M4.map(([x, z]) => { const l = new THREE.PointLight(0xff9a40, 34, 11, 1.8); l.position.set(x, 2.6, z); this.sc.add(l); return l; }); }
+  async devGiy(f, id) {
+    const T = DEV3[id]; if (!T) return; try {
+      const al = (p) => ekModel('av', `av_${id}_${p}`), [g, b, o1, o2, a1, a2, k] = await Promise.all([al('g'), al('b'), al('o'), al('o'), al('a'), al('a'), T.k ? al('k') : null]); if (this.bittiMi || !g || !b) return; const R = new THREE.Group(), GV = new THREE.Group(), koy = (m, p, x = 1) => { if (!m) return null; const q = new THREE.Group(); q.position.set(p[0] * x, p[1], p[2]); if (x < 0) q.scale.x = -1; q.add(m); return q; };
+      GV.add(g); const d = { R, GV, b: koy(b, T.b), o: [koy(o1, T.o), koy(o2, T.o, -1)], a: [koy(a1, T.a), koy(a2, T.a, -1)], k: koy(k, T.k || [0, 0, 0]), id }; GV.add(d.b, ...d.o); if (d.k) GV.add(d.k); if (id === 'ayi') R.add(...d.a); else GV.add(...d.a); R.add(GV); R.scale.setScalar(T.s / f.s0); R.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+      f.root.children.forEach((c) => { if (c !== f.shadow) c.visible = false; }); f.root.add(R); f.dv = d; this.g.renderer.shadowMap.needsUpdate = true;
+    } catch (e) { window.pkHata?.(e, 'canavar'); }
+  }
+  // devin hareketleri: yürüyüş, soluk, kükreme, canavara özel vuruş
+  devCanlan(f, dt, sp, t) {
+    const d = f.dv, S = Math.sin; f.walk += dt * sp; const w = f.walk * 2.1, a = Math.min(1, sp / 2), DU = .52; f.vur = Math.max(0, f.vur - dt); const p = f.vur > 0 ? 1 - f.vur / DU : 0, ger = p > 0 ? S(Math.min(1, p / .35) * Math.PI / 2) * (p < .35 ? 1 : Math.max(0, 1 - (p - .35) / .12)) : 0, in_ = p > .35 ? S(Math.min(1, (p - .35) / .65) * Math.PI) : 0, kuk = t < T0 ? S(kis((t - .25) / 1.05, 0, 1) * Math.PI) : f.zipla ? .5 + .5 * S(t * 5) : 0, sol = S(t * 2.2) * .02, ayi = d.id === 'ayi';
+    if (f.zipla && ayi) { /* zafer kükremesi */ } d.GV.position.y = Math.abs(S(w)) * .10 * a + sol * .6 - in_ * (ayi ? .18 : .08); d.GV.position.z = in_ * (d.id === 'domuz' ? .9 : .45) - ger * .35; d.GV.rotation.x = (ayi ? .10 : 0) * a - ger * .22 + in_ * (ayi ? .42 : .16) - kuk * (ayi ? .16 : .12); d.GV.rotation.z = S(w) * .05 * a + (f.sars > 0 ? S(t * 60) * .03 : 0); d.GV.scale.set(1 - sol, 1 + sol, 1 - sol);
+    d.b.rotation.x = -kuk * .42 + S(t * 1.7) * .04 + (d.id === 'domuz' ? ger * .55 - in_ * .75 : -ger * .3 + in_ * .35); d.b.rotation.y = S(t * .9) * .12 * (1 - a); d.b.rotation.z = kuk * S(t * 24) * .05; if (d.k) { d.k.rotation.y = S(t * 2.4) * .28; d.k.rotation.x = S(t * 1.3) * .08; }
+    d.o.forEach((q, i) => { const s = i ? -1 : 1; if (ayi) { q.rotation.x = -S(w) * s * .55 * a - kuk * 1.5 - ger * 2.7 - in_ * .8 + (f.zipla ? -2.2 : 0); q.rotation.z = s * (.10 + kuk * .75 + ger * .25 + S(t * 2.2) * .03); } else { q.rotation.x = S(w + (i ? Math.PI : 0)) * .62 * a - ger * (d.id === 'sican' ? 1.1 : .3) + in_ * .2 - kuk * .25; } }); d.a.forEach((q, i) => { q.rotation.x = -S(w + (i ? Math.PI : 0)) * (ayi ? .5 : .6) * a + (ayi ? 0 : kuk * .08); });
+    f.sars = Math.max(0, f.sars - dt);
   }
   kamp(kopek) {
     const p = [], c = kopek ? 0x8a4a2a : 0x7a6a9a, d = kopek ? 0x5e3018 : 0x55486e;
@@ -106,19 +128,19 @@ export class SavasAlani {
       <div class="sa-et-kat"></div><div class="sa-mesaj"></div><div class="sa-kah">${T.map((id) => `<div data-h="${id}"><img src="${HEROES[id].img}" alt="${HEROES[id].ad}"><i></i></div>`).join('')}</div><button class="sa-gec">Geç ›</button>`);
     document.body.appendChild(el); el.querySelector('.sa-gec').onclick = () => this.kapat();
     const kat = el.querySelector('.sa-et-kat'); for (const b of this.B) { const e = b.el = document.createElement('div'); e.className = 'sa-et ' + (b.t === 1 ? 'biz' : 'dus'); e.innerHTML = `<img src="${(b.t === 1 ? UNITS : ENEMY)[b.k].img}" alt=""><b>${b.n}</b>`; kat.appendChild(e); }
-    this.ms = el.querySelector('.sa-mesaj'); this.can = [...el.querySelectorAll('.sa-t u')]; this.dusB = el.querySelector('.sa-t.dus b'); this.H = T; this.hs = 0; this.mesaj('Karşı karşıya!');
+    this.ms = el.querySelector('.sa-mesaj'); this.can = [...el.querySelectorAll('.sa-t u')]; this.dusB = el.querySelector('.sa-t.dus b'); this.H = T; this.hs = 0; this.mesaj(this.dev ? `${ad}!` : 'Karşı karşıya!');
   }
   mesaj(y, c = '') { this.ms.textContent = y; this.ms.className = 'sa-mesaj ' + c; void this.ms.offsetWidth; this.ms.classList.add('gel'); }
   canli(t) { return this.F.filter((f) => f.t === t && !f.oldu && !f.kaciyor); }
   frame(dt) {
-    const g = this.g, t0 = this.t, t = this.t += dt; if (t0 < T0 && t >= T0) { this.mesaj('Hücum!'); g.sfx.play('wave'); }
+    const g = this.g, t0 = this.t, t = this.t += dt; if (this.dev && t0 < .45 && t >= .45) { g.sfx.play('kukre'); this.sars = .5; this.toz.emit(V(0, .3, -4), { count: 22, color: 0xe0cfa8, speed: 5, life: .7, size: .8, gravity: 0, grow: 1.4 }); } if (this.mesale) { this.mesale.forEach((l, i) => { l.intensity = 30 + Math.sin(t * 11 + i * 2) * 6; }); if (Math.random() < dt * 14) { const l = this.mesale[Math.random() < .5 ? 0 : 1].position; this.kiv.emit(V(l.x + rnd(-.1, .1), 2.2, l.z), { count: 1, color: 0xffa040, speed: .4, up: 1.4, life: .5, size: .3, gravity: -1 }); } } if (t0 < T0 && t >= T0) { this.mesaj('Hücum!'); g.sfx.play('wave'); }
     if (t0 < SON && t >= SON) { this.mesaj(this.rep.win ? 'Zafer!' : this.dev ? 'Canavar kaçtı!' : 'Geri çekiliyoruz', this.rep.win ? 'iyi' : 'kotu'); g.sfx.play(this.rep.win ? 'win' : 'lose'); }
     if (t >= BITIS) return this.kapat();
     // kahraman yetenekleri sırayla
     if (this.hs < this.H.length && t > T0 + 1.2 + this.hs * 1.1 && t < SON - .5) this.yetenek(this.H[this.hs++]);
     const biz = this.canli(1), dus = this.canli(-1), dovus = t >= T0 && t < SON;
     for (const f of this.F) {
-      if (f.oldu) { if (f.oldu < 9) { f.oldu += dt; const k = kis(1 - (f.oldu - 1) / .28, 0, 1); f.root.scale.setScalar(f.s0 * Math.max(.001, k)); f.root.rotation.z = (1 - k) * 1.2; if (k <= 0) { f.root.visible = false; f.oldu = 9; } } continue; }
+      if (f.oldu) { if (f.oldu < 9) { f.oldu += dt; const k = kis(1 - (f.oldu - 1) / .28, 0, 1); f.root.scale.setScalar(f.s0 * Math.max(.001, k)); if (f.dv) { const q = Math.min(1, (f.oldu - 1) / .55), e = q * q; f.root.scale.setScalar(f.s0); f.root.rotation.z = e * 1.5; f.root.position.y = e * .75; if (q >= 1 && !f.dustu) { f.dustu = 1; this.sars = .5; g.sfx.play('crit'); this.toz.emit(V(f.pos.x - 1.6, .3, f.pos.z), { count: 40, color: 0xe0cfa8, speed: 6, life: .9, size: 1, gravity: 0, grow: 1.6 }); } continue; } f.root.rotation.z = (1 - k) * 1.2; if (k <= 0) { f.root.visible = false; f.oldu = 9; } } continue; }
       if (t >= f.son && !f.kaciyor) { if (f.kac) f.kaciyor = true; else { f.oldu = 1; if (f.shadow) f.shadow.visible = false; this.toz.emit(V(f.pos.x, .6, f.pos.z), { count: 9, color: 0xf2ead8, speed: 2.4, life: .5, size: .5, gravity: -1, grow: 1 }); if (Math.random() < .35) g.sfx.play('hit', .1); continue; } }
       let vx = 0, vz = 0, sp = 0; const L = f.t === 1 ? dus : biz;
       if (f.kaciyor) { vz = f.t * 6; vx = f.pos.x * .3; }
@@ -134,9 +156,10 @@ export class SavasAlani {
     for (let i = this.ok.length - 1; i >= 0; i--) { const o = this.ok[i]; o.t += dt / o.d; const k = Math.min(1, o.t); o.m.position.lerpVectors(o.a, o.b, k); o.m.position.y += Math.sin(k * Math.PI) * o.h; if (o.dik) o.m.lookAt(o.b.x, o.m.position.y - (k - .5) * o.h, o.b.z); if (k >= 1) { this.kiv.emit(o.b, { count: o.dik ? 3 : 12, color: 0xffd27a, speed: 4, life: .28, size: .22 }); this.sc.remove(o.m); this.ok.splice(i, 1); } }
     for (const f of this.F) if (f.hal) f.hal.scale.setScalar(1 + Math.sin(t * 5) * .05);
     this.toz.update(dt); this.kiv.update(dt); this.kamera(dt, t); this.etiket(biz, dus);
-    const r = g.renderer; r.shadowMap.needsUpdate = (this._n = (this._n || 0) + 1) % 2 === 0; suZaman.value = performance.now() / 1000; if (g.son) g.son.ciz(this.sc, this.cam); else r.render(this.sc, this.cam);
+    const r = g.renderer; r.shadowMap.needsUpdate = (this._n = (this._n || 0) + 1) % 2 === 1; suZaman.value = performance.now() / 1000; if (g.son) g.son.ciz(this.sc, this.cam); else r.render(this.sc, this.cam);
   }
   canlandir(f, dt, sp, t) {
+    if (f.dv) return this.devCanlan(f, dt, sp, t);
     f.walk += dt * sp; const w = f.walk * 3.4, a = Math.min(1, sp / 2); f.legs[0].rotation.x = Math.sin(w) * .85 * a; f.legs[1].rotation.x = -Math.sin(w) * .85 * a;
     f.vur = Math.max(0, f.vur - dt); const v = f.vur > 0 ? Math.sin((1 - f.vur / .28) * Math.PI) : 0, z = f.zipla ? Math.abs(Math.sin(t * 7 + f.walk)) : 0;
     if (f.yuk) { f.pos.y = f.yuk * (f.kaciyor ? 1.6 : 1) - v * .5 + Math.sin(t * 4 + f.walk) * .12; if (f.wings) { const q = Math.sin(t * 16 + f.ev.x * 3) * .7; [f.wings].flat().forEach((k, i) => { if (k?.rotation) k.rotation.z = (i ? -1 : 1) * q; }); } }
@@ -150,7 +173,7 @@ export class SavasAlani {
       const top = f.k === 'topcu' || f.k === 'sapanci', a = V(f.pos.x, 1, f.pos.z), b = V(m.pos.x, .7, m.pos.z), geo = top ? this.g.geo.yarn : M.ortak('alan-ok', () => M.merge([P(C(.022, .022, .6, 4), 0x8a5a35, [0, 0, 0], [Math.PI / 2, 0, 0]), P(K(.05, .14, 4), 0xdfe4ea, [0, 0, .33], [Math.PI / 2, 0, 0])]));
       const o = top ? M.yumakB(new THREE.Mesh(geo, this.g.mat.vc), .15) : isaret(new THREE.Mesh(geo, this.g.mat.vc), 'ok'); if (f.k === 'topcu') o.scale.setScalar(2); this.sc.add(o); this.ok.push({ m: o, a, b, t: 0, d: top ? .6 : .32, h: top ? 2.2 : .9, dik: !top }); if (Math.random() < .3) this.g.sfx.play('swing', .12); m.sars = Math.max(m.sars, 0);
     } else if (f.dev) { // canavarın darbesi yakındakileri savurur
-      this.sars = .28; this.g.sfx.play('crit', .1); this.toz.emit(V(m.pos.x, .2, m.pos.z), { count: 16, color: 0xe0cfa8, speed: 5, life: .55, size: .7, gravity: 0, grow: 1.2 });
+      if (f.dv) f.vur = .52; this.sars = .28; this.g.sfx.play('crit', .1); this.toz.emit(V(m.pos.x, .2, m.pos.z), { count: 16, color: 0xe0cfa8, speed: 5, life: .55, size: .7, gravity: 0, grow: 1.2 });
       for (const q of this.canli(1)) { const x = q.pos.x - f.pos.x, z = q.pos.z - f.pos.z, u = Math.hypot(x, z); if (u < f.r + 1.9) { q.sars = .14; q.pos.x += x / (u || 1) * .75; q.pos.z += z / (u || 1) * .75; } }
     } else { if (!m.dev) m.sars = .14; else if (!(m.parT > this.t)) { m.sars = .1; m.parT = this.t + .45; } this.kiv.emit(V((f.pos.x + m.pos.x) / 2, .8, (f.pos.z + m.pos.z) / 2), { count: f.onder ? 7 : 3, color: 0xffe9a8, speed: 4, life: .2, size: .16 }); if (Math.random() < .22) this.g.sfx.play('hit', .12); }
   }
@@ -163,7 +186,7 @@ export class SavasAlani {
   kamera(dt, t) {
     const W = this.g.W || innerWidth, H = this.g.H || innerHeight, a = W / H; if (this.cam.aspect !== a) { this.cam.aspect = a; this.cam.updateProjectionMatrix(); }
     const yak = Math.min(1, Math.max(0, (t - T0) / 1.4)), gen = 16 - yak * 3.8, uz = Math.max(gen / (.573 * a), (a > 1 ? 12 : 16) / .573); this._u = this._u ? THREE.MathUtils.damp(this._u, uz, 4, dt) : uz * 1.12;
-    this.sars = Math.max(0, this.sars - dt); const s = localStorage.getItem('pk_sars') === '0' ? 0 : this.sars * .5, h = V(0, .5, 0); this.cam.position.set(1, 1.28, 1).normalize().multiplyScalar(this._u).add(h).add(V(rnd(-s, s), rnd(-s, s), 0)); this.cam.lookAt(h); this.cam.updateMatrixWorld();
+    this.sars = Math.max(0, this.sars - dt); const s = localStorage.getItem('pk_sars') === '0' ? 0 : this.sars * .5, h = V(0, .5, 0); if (this.dev) { const q = kis(1 - (t - T0 + .55) / .7, 0, 1), e = q * q * (3 - 2 * q); h.set(0, .5 + 1.5 * e, -4.4 * e); this._u2 = this._u * (1 - .46 * e); } else this._u2 = this._u; this.cam.position.set(1, 1.28, 1).normalize().multiplyScalar(this._u2).add(h).add(V(rnd(-s, s), rnd(-s, s), 0)); this.cam.lookAt(h); this.cam.updateMatrixWorld();
   }
   etiket(biz, dus) {
     const W = this.g.W || innerWidth, H = this.g.H || innerHeight; const o = (t, L) => { const F = this.F.filter((f) => f.t === t); return kis(F.reduce((a, f) => a + (L.includes(f) ? (f.onder ? 4 : 1) : 0), 0) / F.reduce((a, f) => a + (f.onder ? 4 : 1), 0), 0, 1); };

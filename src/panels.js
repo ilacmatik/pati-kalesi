@@ -65,15 +65,19 @@ const BINA_KISI = { akademi: 'hoca', revir: 'doktor', surlar: 'tasci', banka: 'b
 const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', demir: 'madenci', kmaden: 'madenci', tugla: 'madenci', cam: 'madenci', kuyumcu: 'madenci', cini: 'madenci', tarla: 'ciftci', bag: 'ciftci', cay: 'ciftci', meyve: 'ciftci', degirmen: 'ciftci', kumes: 'ciftci', arici: 'ciftci', balikci: 'balikci', ahir: 'sutcu', suthane: 'sutcu', kule: 'yumakci' };
 // kahramanın kısa adı: kendi kısa adı varsa o, yoksa son sözcük
 const kisaAd = (ad) => Object.values(HEROES).find((h) => h.ad === ad)?.kisa || ad.split(' ').pop();
-export const YENILIK = { id: 'v181', ad: 'v181', list: [
-  ['<img src="img/i-hizlan.png" alt="">', 'Hızlandırma bollaştı', 'Zindan, ada görevleri, tombala, kart serileri ve her 5 seviye artık hızlandırma veriyor. “Hemen bitir” düğmesi gereken kartları kendisi kullanır.', 'yer:canta'],
+export const YENILIK = { id: 'v182', ad: 'v182', list: [
+  ['<img src="img/y/yavru-1.webp" alt="">', 'Minik yavru canlandı', 'Kendi yuvası ve bahçesi var. Biberonla besle, kabını doldur, köpürt, top at, uyut.', 'yer:minik'],
+  ['<img src="img/y/is-ada.webp" alt="">', 'Aile Adası’na yelken aç', 'Kayığa bin, adada yürü. Binaları ailece büyütün, denizkabuklarını topla, birbirinize el sallayın.', 'yer:ada'],
+  ['<img src="img/y/gu-alev.webp" alt="">', 'Kayıp Zindan’da sen savaşıyorsun', 'Kralı kendin yürüt, vur, taklayla kaç, özel gücünü kullan. On oda, iki reis.', 'yer:kayipzindan'],
+  ['<img src="img/mn/gunluk.webp" alt="">', 'Tombala masası kuruldu', 'Torbayı salla, çıkan sayıyı kartında kendin yakala. Yakaladıkça ödül kazan.', 'yer:tombala'],
+  ['<img src="img/v-ayi.jpg" alt="">', 'Canavar avı büyüdü', 'Üç dev canavar yepyeni, inlerinin önünde bekliyor. Ödülleri de arttı.', 'yer:av'],
+  ['<img src="img/i-hizlan.png" alt="">', 'Ödüller bollaştı', 'Efsane Yolu, akvaryum incileri, zindan ve ada artık çok daha fazla hızlandırma ve parça veriyor. Efsane Yolu’nda aradaki fark sana verildi.', 'yer:efsaneyolu'],
+  ['<img src="img/i-ordu.png" alt="">', 'Fidye düğmesi düzeldi', 'Zindan binasından tutsakların fidyesini yine alabilirsin.', ''],
+  ['<img src="img/i-hizlan.png" alt="">', '“Hemen bitir” düğmesi', 'Gereken hızlandırma kartlarını kendisi seçip kullanır.', 'yer:canta'],
   ['<img src="img/m3/kuyumcu.webp" alt="">', 'Büyük binalar ucuzladı', 'Kristal Madeni, Cam Ocağı, Kuyumcu ve Çini Atölyesi’nin yüksek seviyeleri çok daha ucuz.', 'yer:insa'],
   ['<img src="img/y/al-album.webp" alt="">', 'Kart Albümü', 'Her 6 saatte bedava paket aç, 84 kartı topla. Fazla kartını ailene gönder, eksiğini onlardan iste.', 'yer:album'],
-  ['<img src="img/y/gu-alev.webp" alt="">', 'Kayıp Zindan', 'On oda, her odada yeni bir güç seç. Sondaki reisi yenersen kart paketi ve büyük ödül senin.', 'yer:kayipzindan'],
-  ['<img src="img/y/is-ada.webp" alt="">', 'Aile Adası', 'Günde üç görev yap, ailece adayı büyütün. Balon yarışında en yükseğe kim çıkacak?', 'yer:ada'],
   ['<img src="img/y/mu-maske.webp" alt="">', 'Kazı ve müze', 'Toprağı kaz, eski eserleri bul, müzende sergile. Ziyaretçiler konserve bıraksın.', 'yer:kazi'],
-  ['<img src="img/y/yavru-1.webp" alt="">', 'Minik yavru', 'Kapına bir sepet bırakıldı! Ona ad ver, besle, oyna, büyüt.', 'yer:minik'],
-  ['<img src="img/y/is-kursu.webp" alt="">', 'Her hafta yeni eğlence', 'Aile tombalası, kostüm podyumu ve her hafta değişen bir kural seni bekliyor.', 'yer:tombala'],
+  ['<img src="img/y/is-kursu.webp" alt="">', 'Her hafta yeni eğlence', 'Kostüm podyumu ve her hafta değişen bir kural seni bekliyor.', 'yer:podyum'],
   ['🎁', 'Yılbaşı geldi!', 'Güney kapısındaki çam ağacına 7 Ocak’a kadar her gün dokun, hediyeni al. 1 Ocak’ta büyük paket var!', 'yer:yilbasi'],
   ['👑', 'Efsane Yolu', '250. seviyeden sonra her 25 seviyede arma, kostüm ya da yanında gezen bir dost kazan. Geçtiğin seviyelerin ödülleri hazır!', 'yer:efsaneyolu'],
   ['👹', 'Yeni aile canavarları', 'Her hafta başka bir canavar geliyor. Hep birlikte vurun, canı azaldıkça sandıklar açılsın.', 'yer:aile'],

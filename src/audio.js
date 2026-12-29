@@ -49,6 +49,7 @@ export class Sfx {
       case 'miyav': { const k = .9 + Math.random() * .25; this.tone(620 * k, .16, 'triangle', .16, 980 * k); this.tone(980 * k, .26, 'triangle', .14, 560 * k, .15); break; }
       case 'mir': for (let i = 0; i < 5; i++) this.tone(58 + Math.random() * 8, .09, 'sawtooth', .05, 46, i * .11); break;
       case 'em': this.tone(330, .07, 'sine', .1, 210); this.noise(.05, .08, 900, 400, 1); break;
+      case 'kukre': this.tone(130, .8, 'sawtooth', .22, 52); this.tone(88, .95, 'square', .12, 40, .05); this.noise(.8, .22, 500, 160, .7); break;
       case 'su': this.noise(.35, .16, 1400, 500, .8); break;
       case 'moo': this.tone(180, .5, 'sawtooth', .05, 140); this.tone(150, .45, 'triangle', .1, 120, .05); break;
       case 'duduk': for (const [f, d, u] of [[466, 0, .34], [466, .46, .95]]) { this.tone(f, u, 'triangle', .16, null, d); this.tone(f * 1.26, u, 'triangle', .12, null, d); this.tone(f * 1.5, u, 'sine', .1, null, d); this.noise(u, .07, 1800, 1200, 1, 'bandpass', d); } break; // tren düdüğü

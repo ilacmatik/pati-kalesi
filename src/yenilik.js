@@ -115,6 +115,7 @@ export const Yenilik = {
   tuccarGemi(now = Date.now()) {
     if (!this.done('liman').length) return null;
     const G = (this.w.tgemi ??= { next: now + 15 * 60e3 });
+    if (G.until && !(G.offers && G.bought)) { G.until = 0; G.next = now; } // yarım kalmış kayıt: gemi yeniden gelir
     if (G.until && now > G.until) { G.until = 0; G.next = now + (6 + tohum(now / 1e5) * 5) * 3600e3; }
     if (!G.until && now >= G.next) {
       G.until = now + 3 * 3600e3; G.bought = []; const r = Math.floor(now / 1000), havuz = TG.map((t, i) => i).sort((a, b) => tohum(r + a) - tohum(r + b));

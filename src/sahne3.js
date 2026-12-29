@@ -51,7 +51,7 @@ export class Sahne3 {
   frame(d0) {
     if (this.bitti) return; this.agir = Math.max(0, this.agir - d0); const dt = this.agir > 0 ? d0 * (this.agirK ?? .08) : d0; this.t += dt; for (let i = this.z.length - 1; i >= 0; i--) if ((this.z[i].k -= d0) <= 0) { const f = this.z.splice(i, 1)[0].f; f(); if (this.bitti) return; }
     this.sars = Math.max(0, this.sars - d0 * 1.6); this.tik(dt, d0); if (this.bitti) return; this.toz.update(dt); this.kiv.update(dt);
-    const g = this.g, r = g.renderer; if (g.son?.sahte) return; r.shadowMap.needsUpdate = (this._n = (this._n || 0) + 1) % 2 === 0; suZaman.value = performance.now() / 1000; if (g.son) g.son.ciz(this.sc, this.cam); else r.render(this.sc, this.cam); this.yaziCiz(d0);
+    const g = this.g, r = g.renderer; if (g.son?.sahte) return; r.shadowMap.needsUpdate = (this._n = (this._n || 0) + 1) % 2 === 1; suZaman.value = performance.now() / 1000; if (g.son) g.son.ciz(this.sc, this.cam); else r.render(this.sc, this.cam); this.yaziCiz(d0);
   }
   yaziCiz(dt) { const o = Math.min(2, devicePixelRatio || 1), w = Math.round(this.W * o), h = Math.round(this.H * o), c = this.cv, x = this.cx; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } if (this._dolu) { x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h); this._dolu = false; } x.setTransform(o, 0, 0, o, 0, 0); this.yaz(x, dt); }
   kapat() {

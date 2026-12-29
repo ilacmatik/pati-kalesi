@@ -25,7 +25,7 @@ export const HaftalikSayfa = {
   // ---------- podyum
   podYukle(zorla) { if (this._pdB || (this._pd && !zorla)) return; this._pdB = 1; podyumOku().then((r) => { this._pdB = 0; this._pd = r; if (this.cur?.kind === 'podyum') this.render(); }, () => { this._pdB = 0; this._pd = { error: 'Bağlantı yok' }; }); },
   vPodyum() {
-    const e = this.eco, X = this._pd, T = tema(), wk = hafta(); this.podYukle(); const P = X?.D?.wk === wk ? X.D : { wk, g: {}, oy: {} }, ben = P.g[X?.me], hz = X?.D && e.podHazir(X.D, X.me), F = X?.D ? (this._pdF ??= gecer(ben || { k: e.w.kostum, c: 1, d: e.w.eyol?.dost, s: '' })) : null;
+    const e = this.eco, X = this._pd, T = tema(), wk = hafta(); this.podYukle(); const P = X?.D?.wk === wk ? X.D : { wk, g: {}, oy: {} }, ben = P.g[X?.me], hz = X?.D && e.podHazir(X.D, X.me), F = X && !X.error ? (this._pdF ??= gecer(ben || { k: e.w.kostum, c: 1, d: e.w.eyol?.dost, s: '' })) : null;
     let h = `<div class="pd-sahne"><img src="img/sahne-podyum.jpg" alt=""><div><small>Haftanın teması</small><b>${T.ad}</b></div></div>`;
     if (X?.error) return ['Kostüm Podyumu', h + `<div class="sec"><small>${esc(X.error === 'izin' ? 'Podyum açılamadı' : X.error)}. Biraz sonra tekrar dene.</small></div>`]; if (!X) return ['Kostüm Podyumu', h + '<div class="sec"><small>Podyum hazırlanıyor…</small></div>'];
     if (hz) h += `<div class="ad-kum"><img src="img/y/is-kursu.webp" alt=""><div><b>Geçen hafta ${hz.sira}. oldun!</b><small>Ödülün hazır</small></div><button class="btn" data-act="pd-odul">Al</button></div>`;
