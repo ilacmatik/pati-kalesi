@@ -1,4 +1,5 @@
 // v181: Minik yavru sayfası
+import { MinikOyun } from './minikOyun.js?v=181';
 import { BAKIM, MN_AD, MN_BUYU, MN_EVRE, MN_KALE, MN_ENCOK } from './minik.js?v=181';
 const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
 export const MinikSayfa = {
@@ -11,6 +12,11 @@ export const MinikSayfa = {
       ${buyu ? `<button class="btn buyuk" data-act="mn-buyut">${esc(M.ad)} artık büyüdü!</button>` : ''}
       <div class="mn-bak">${Object.entries(BAKIM).map(([k, B]) => { const d = Math.round(e.mnDolu(k, now)); return `<button class="${d < 45 ? 'ister' : d >= 80 ? 'dolu' : ''}" data-act="mn-bak" data-arg="${k}"><img src="img/y/ye-${B[1][ev]}.webp" alt=""><b>${B[0]}</b><span class="pbar"><i style="width:${d}%"></i></span></button>`; }).join('')}</div>
       <small class="kr-not">${hv ? 'Dört ihtiyacı da iyi, sana bir hediye getirdi!' : M.g != null && !hv && bk.length === 0 ? 'Keyfi yerinde. Her gün bir hediye getirir.' : 'Dört ihtiyacı da yarının üstündeyken günde bir hediye getirir.'}${n ? ` Büyüttüğün ${n} yavru üretimi %${Math.min(MN_ENCOK, n)} artırıyor.` : ' Büyüyen her yavru üretimi kalıcı %1 artırır.'}</small>`];
+  },
+  // 3D bahçe; açılamazsa düz sayfa ('duz') devreye girer
+  mnAc() {
+    const c = this.cur && this.cur.kind !== 'minik' ? { ...this.cur } : null, g = this.g; (this.eco.w.mnGor ??= {}).minik = 1; this.close(); const duz = () => { g.alan?.kapat?.(); this.open('minik', 'duz'); };
+    try { new MinikOyun(g, (hata) => (hata ? this.open('minik', 'duz') : c && this.open(c.kind, c.arg))); } catch (e) { window.pkHata?.(e, 'minik'); duz(); }
   },
   mkEylem(a, arg) {
     const e = this.eco, g = this.g;

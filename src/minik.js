@@ -15,6 +15,8 @@ export const MinikEko = {
     if (!BAKIM[k] || !this.mnAcik()) return { ok: false, why: `${MN_KALE}. kalede açılır` }; const M = this.minik; if (!M.ad) return { ok: false, why: 'Önce yavruna ad ver' }; const d = this.mnDolu(k, now); if (d >= 80) return { ok: false, why: { ac: 'Karnı tok', temiz: 'Pırıl pırıl zaten', oyun: 'Biraz dinlensin', uyku: 'Uykusunu almış' }[k] };
     const ev = this.mnEvre(); M.i[k] = [now, 100]; M.n++; const x = Math.round(4 + (100 - d) * .1); M.s += x; this.gainXp(4); return { ok: true, x, evre: this.mnEvre() > ev ? this.mnEvre() : 0, esya: BAKIM[k][1][ev] };
   },
+  // başını okşamak: günde on kez küçük sevgi
+  mnOksa(now = Date.now()) { const M = this.minik; if (!M.ad) return 0; if (M.ok?.gun !== gun(now)) M.ok = { gun: gun(now), n: 0 }; if (M.ok.n >= 10) return 0; M.ok.n++; M.s += 1; return 1; },
   // dört ihtiyacı da iyiyken günde bir hediye getirir
   mnHediyeVar(now = Date.now()) { return !!this.w.minik?.ad && this.w.minik.g !== gun(now) && Object.keys(BAKIM).every((k) => this.mnDolu(k, now) >= 50); },
   mnHediye(now = Date.now()) { if (!this.mnHediyeVar(now)) return { ok: false, why: 'Dört ihtiyacı da iyi olunca hediye getirir' }; const c = Math.max(1, this.w.castle), e = this.mnEvre(); this.minik.g = gun(now); const R = { konserve: 250 * c * (e + 1), ...(e >= 2 ? { h60: e - 1 } : { h5: 3 + 2 * e }), ...(e >= 1 ? { parca: 1 + e } : {}), ...(e >= 3 ? { anahtar: 1 } : {}) }; const kart = e >= 2 ? 1 : 0; if (kart) this.kartVer?.(1); return { ok: true, R, kart, got: this.give(R) }; },
