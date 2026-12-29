@@ -1,13 +1,13 @@
-import { sim } from './simge.js?v=180';
-import { BOY } from './yerlesim.js?v=180';
+import { sim } from './simge.js?v=181';
+import { BOY } from './yerlesim.js?v=181';
 // Pati Kalesi — devriye kedileri (görsel), esir patronun zindana götürülmesi ve zindan nöbetçileri.
 // Game sınıfına karıştırılır. Ekonomiye etkisi yok; amaç haritada hareket.
 import * as THREE from 'three';
-import { isaret } from './blender3d.js?v=180';
-import { merge, P, S, C, mesh, vcMat } from './models.js?v=180';
-import { buildSoldier } from './army.js?v=180';
-import { ENEMY, SLOTS } from './data.js?v=180';
-import * as M from './models.js?v=180';
+import { isaret } from './blender3d.js?v=181';
+import { merge, P, S, C, mesh, vcMat } from './models.js?v=181';
+import { buildSoldier } from './army.js?v=181';
+import { ENEMY, SLOTS } from './data.js?v=181';
+import * as M from './models.js?v=181';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);

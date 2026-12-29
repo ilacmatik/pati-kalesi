@@ -1,6 +1,6 @@
 // v181: Haftanın kuralı, aile tombalası ve kostüm podyumu. Sayfa haftalikSayfa.js'te.
 // Kayıt: w.tomb = { wk, t: [15 sayı], ac: açtığı gün sayısı, jk: [jokerle işaretlenen], od: [ödülü alınan] }, w.pod = { wk, od: ödülü alınan hafta }
-import { hafta } from './aileHedef.js?v=180';
+import { hafta } from './aileHedef.js?v=181';
 export const KURAL = {
   bereket: ['Bereket Haftası', 'Bütün üretim %15 hızlı', 'img/bol-hasat.jpg'], savasci: ['Savaşçı Haftası', 'Bütün askerler %12 güçlü', 'img/savas-carpisma.jpg'], insaat: ['Usta Haftası', 'İnşaatlar %15 kısa sürer', 'img/ev-insaat.jpg'],
   koleksiyon: ['Koleksiyon Haftası', 'Her paketten bir fazla kart çıkar', 'img/kr-eski-4.jpg'], pazar: ['Pazar Haftası', 'Sattığın her ürün %15 pahalı', 'img/sahne-siparis.jpg'], macera: ['Macera Haftası', 'Zindanda 1 hak fazla, kürek iki kat hızlı gelir', 'img/bg-zindan.jpg'], bilge: ['Bilgelik Haftası', 'Tecrübe puanı %30 fazla', 'img/kr-efsane-3.jpg'],

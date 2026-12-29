@@ -1,6 +1,6 @@
 // v177: Blender'da yapılan 3B Kral Tekir (img/3d/kral.glb). Eski gövde kumanda ve yedek olarak kalır: model inmezse ya da Ayarlar'da "Eski" seçilirse o görünür.
 import * as THREE from 'three';
-import { isaret } from './blender3d.js?v=180';
+import { isaret } from './blender3d.js?v=181';
 const ADRES = 'img/3d/kral.glb?k=2', ETEK = .785; let soz = null, donanim = null; const DOKU = new Map();
 export const kralYeniMi = () => { try { return localStorage.getItem('pk_kral') !== 'eski'; } catch { return true; } };
 const yukle = () => soz ??= import('../lib/gltf.min.js').then(async (L) => (donanim = { g: await new L.GLTFLoader().loadAsync(ADRES), kopya: L.iskeletKopya })).catch((e) => { soz = null; throw e; });

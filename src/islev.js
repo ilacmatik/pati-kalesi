@@ -1,6 +1,6 @@
 // Pati Kalesi — v143 binaların gerçek işi (Economy'ye karışır): Terzi üniforması, Vergi Dairesi tahsilatı,
 // Kervansaray misafirleri, Postane kutusu, bina tavsiyeleri, etkinlik ipuçları ve günlük görev bonusu.
-import { B, RES, RESEARCH } from './data.js?v=180';
+import { B, RES, RESEARCH } from './data.js?v=181';
 
 const SAAT = 3600e3;
 export const UNIFORMA = {

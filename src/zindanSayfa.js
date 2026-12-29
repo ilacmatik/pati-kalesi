@@ -1,6 +1,6 @@
 // v181: Zindan sayfası ve tam ekran macera: güç seçimi, savaş oynatma, kamp ateşi, sonuç
-import { GUC, ZIN_KALE, ZIN_ODA, zinCan, zinDusman, zinKamp, zinReis, zinOdaOdul } from './zindan.js?v=180';
-import { vidAcik, vidYol } from './vidKart.js?v=180';
+import { GUC, ZIN_KALE, ZIN_ODA, zinCan, zinDusman, zinKamp, zinReis, zinOdaOdul } from './zindan.js?v=181';
+import { vidAcik, vidYol } from './vidKart.js?v=181';
 export const ZindanSayfa = {
   vZindan() {
     const e = this.eco; if (!e.zinAcik()) return ['Zindan', `<div class="sec">Zindan ${ZIN_KALE}. kalede açılır.</div>`]; const Z = e.zin, h = e.zinHak(), r = Z.r, D = zinDusman(Z.sv, ZIN_ODA), T = e.zinTemel();

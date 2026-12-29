@@ -1,6 +1,6 @@
 // v181: Kazı alanı ve müze sayfası
-import { MUZE, KZ_KALE, KZ_EN, KZ_BOY, KZ_DK, ESER_ESIK } from './kazi.js?v=180';
-import { fmtTime } from './economy.js?v=180';
+import { MUZE, KZ_KALE, KZ_EN, KZ_BOY, KZ_DK, ESER_ESIK } from './kazi.js?v=181';
+import { fmtTime } from './economy.js?v=181';
 const say = (n) => Math.floor(n).toLocaleString('tr-TR'), im = (k) => `img/y/mu-${k}.webp`;
 export const KaziSayfa = {
   vKazi() {

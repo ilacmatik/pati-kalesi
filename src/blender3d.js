@@ -1,8 +1,8 @@
 // v178: Blender'da yapılan binalar, gemiler, ağaçlar ve kıyı süsleri (img/3d/*.glb, hepsi tek dokuyu kullanır: img/3d/atlas.webp).
 // Kodla yapılan modeller yerinde durur; Blender modeli inince üstüne giydirilir. İnmezse ya da hafif ayarda eski görünüm kalır.
 import * as THREE from 'three';
-import { KAR } from './grafik.js?v=180';
-import { yilbasi } from './yilEko.js?v=180';
+import { KAR } from './grafik.js?v=181';
+import { yilbasi } from './yilEko.js?v=181';
 const S = '?k=1', YK = { petek: 2 }, DOSYA = ['doga', 'liman', 'balikci', 'basak', 'tomruk', 'petek', 'cevher', 'ocak', 'kervan', 'pence', 'kale', 'meydan', 'kedi', 'dusman', 'cesit'], L = {}, MAT = {}; let ist = null, hata = 0, tamam = false, acik = true;
 const CANLI = new Set(['kedi', 'dusman', 'cesit', 'yilbasi', 'dost']);
 function malzeme() {

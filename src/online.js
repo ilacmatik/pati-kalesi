@@ -1,11 +1,11 @@
 // Online: aile sıralaması ve günlük hediyeler (Firebase varsa)
-import { seriSonra, canavarCan, canavarImg, zayifVar, ZAYIF_KAT, ESIK, esikAcik, seriKat } from './canavar.js?v=180';
-import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox, cloudInboxSil, cloudBoss, cloudBossHit, cloudPazar, cloudPazarYaz } from './cloud.js?v=180';
-import { B, UNITS, HEROES, RES, ITEMS } from './data.js?v=180';
-import { pazarKontrol } from './aileCarsi.js?v=180';
-import { hedefYaz } from './aileHedef.js?v=180';
-import { yoneticiKim } from './sohbet.js?v=180';
-import { castleName } from './levels.js?v=180';
+import { seriSonra, canavarCan, canavarImg, zayifVar, ZAYIF_KAT, ESIK, esikAcik, seriKat } from './canavar.js?v=181';
+import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox, cloudInboxSil, cloudBoss, cloudBossHit, cloudPazar, cloudPazarYaz } from './cloud.js?v=181';
+import { B, UNITS, HEROES, RES, ITEMS } from './data.js?v=181';
+import { pazarKontrol } from './aileCarsi.js?v=181';
+import { hedefYaz } from './aileHedef.js?v=181';
+import { yoneticiKim } from './sohbet.js?v=181';
+import { castleName } from './levels.js?v=181';
 
 let G = null, SAVE = null, timer = null;
 const dayNo = (t) => Math.floor((t + 3 * 3600e3) / 86400e3); // Türkiye günü
