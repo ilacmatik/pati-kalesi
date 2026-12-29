@@ -10,7 +10,7 @@ const DURUS = { dur: { y: .365, r: 0, b: [0, 0, 0], o: 0, a: 0, k: 0, i: 0 }, ot
 export class MinikOyun extends Sahne3 {
   constructor(g, bitti) {
     const s = new Date().getHours(), gece = s >= 21 || s < 6; super(g, { arka: gece ? 0x1c2650 : 0xa8dcf6, sis0: 16, sis1: 34, gok: gece ? 0xc4ccf4 : 0xd8ecff, yer: gece ? 0x6a7a6a : 0x9ab86a, gokG: gece ? 1.3 : 1.2, gunes: gece ? 0xe0e0ff : 0xfff0d0, gunesG: gece ? .75 : 1, gunesY: [-6, 13, 9], golge: 7, sinif: 'mn3', fov: 34 });
-    this.gece = gece; this.karanlik = 0; this.eco = g.eco; this.bittiCb = bitti; this.is = null; this.kpk = []; this.karart(true, null, 0); this.bekle('Yuvaya gidiliyor…', () => this.son()); this.isikY = this.isik(0xffc070, gece ? 26 : 7, 9, 0, 2, -2.6); this.gg0 = this.gok.intensity; this.gn0 = this.gunes.intensity; this.kur();
+    this.yanBolum = true; this.gece = gece; this.karanlik = 0; this.eco = g.eco; this.bittiCb = bitti; this.is = null; this.kpk = []; this.karart(true, null, 0); this.bekle('Yuvaya gidiliyor…', () => this.son()); this.isikY = this.isik(0xffc070, gece ? 26 : 7, 9, 0, 2, -2.6); this.gg0 = this.gok.intensity; this.gn0 = this.gunes.intensity; this.kur();
   }
   get M() { return this.eco.minik; }
   async kur() {

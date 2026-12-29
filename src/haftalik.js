@@ -40,6 +40,8 @@ export const HaftalikEko = {
   tombIsaret(n) { return this.tomb.jk.includes(n) || this.tombCekilen().has(n); },
   tombJoker(now = Date.now()) { return Math.min(TOMB_JOKER, Math.floor((this.tombGun(now) + 1) / 2)) - this.tomb.jk.length; },
   tombJokerKoy(n, now) { if (!this.tomb.t.includes(n) || !n || this.tombIsaret(n)) return { ok: false, why: 'Bu sayı zaten kapalı' }; if (this.tombJoker(now) < 1) return { ok: false, why: 'Jokerin yok. İki günde bir yeni joker gelir' }; this.tomb.jk.push(n); return { ok: true }; },
+  // çekilirken karttaki sayıyı kendisi yakalayana küçük ödül: sayı başına bir kez
+  tombYakala(n) { const T = this.tomb; T.yk ??= []; if (!n || !T.t.includes(n) || T.yk.includes(n) || !this.tombCekilen().has(n)) return null; T.yk.push(n); const R = { konserve: 60 * Math.max(1, this.w.castle), ...(T.yk.length % 5 === 0 ? { h5: 3 } : {}) }; this.give(R); return R; },
   tombSatir() { const T = this.tomb; return [0, 1, 2].filter((s) => T.t.slice(s * 9, s * 9 + 9).every((n) => !n || this.tombIsaret(n))).length; },
   tombHazir() { return this.tombAcik() ? Math.max(0, this.tombSatir() - this.tomb.od.length) : 0; },
   tombAl() { const T = this.tomb, i = T.od.length; if (this.tombSatir() <= i) return { ok: false, why: 'Önce bir satırı kapat' }; T.od.push(i); const R = tombOdul(i, Math.max(1, this.w.castle)); this.give(R); if (i === 2) this.kartVer?.(3); return { ok: true, i, R }; },

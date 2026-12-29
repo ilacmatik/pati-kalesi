@@ -1,5 +1,6 @@
 // v181: Tombala, kostüm podyumu ve haftanın kuralı sayfaları
 import { kuralOf, TOMB_AD, tombOdul, tema, PROP, podSira } from './haftalik.js?v=181';
+import { TombalaOyun } from './tombalaOyun.js?v=181';
 import { podyumOku, podyumYaz } from './aileOyun.js?v=181';
 import { KOSTUM } from './yenilik.js?v=181';
 import { DOST } from './efsaneYolu.js?v=181';
@@ -8,7 +9,11 @@ const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;'),
 export const podFoto = (f0, o = '') => { const f = gecer(f0); return `<div class="pd-foto ${o}"><span style="background-image:url(img/ks-${f.k}.jpg)"></span><img src="img/y/cer-${f.c}.webp" alt="">${f.d ? `<img class="pd-d" src="img/y/dost-${f.d}.webp" alt="">` : ''}${f.s ? `<img class="pd-s" src="img/y/${f.s}.webp" alt="">` : ''}</div>`; };
 export const HaftalikSayfa = {
   kuralKart() { const e = this.eco; if ((e.w.castle || 1) < 4) return ''; const K = kuralOf(); return `<div class="hk-kural" style="background-image:url(${K.img})"><div><small>Haftanın kuralı</small><b>${K.ad}</b><span>${K.yazi}</span></div></div>`; },
-  // ---------- tombala
+  // ---------- tombala: 3D masa; açılamazsa düz sayfa ('duz')
+  tbAc() {
+    const c = this.cur && this.cur.kind !== 'tombala' ? { ...this.cur } : null, g = this.g; (this.eco.w.mnGor ??= {}).tombala = 1; this.close(); this._tbSon = null;
+    try { new TombalaOyun(g, (hata) => (hata ? this.open('tombala', 'duz') : c && this.open(c.kind, c.arg))); } catch (e) { window.pkHata?.(e, 'tombala'); g.alan?.kapat?.(); this.open('tombala', 'duz'); }
+  },
   vTombala() {
     const e = this.eco; if (!e.tombAcik()) return ['Aile Tombalası', '<div class="sec">Tombala 5. kalede açılır.</div>']; const T = e.tomb, bek = e.tombBekler(), jk = e.tombJoker(), sat = e.tombSatir(), hz = e.tombHazir(), son = this._tbSon || [];
     return ['Aile Tombalası', `<div class="tb-sahne"><img src="img/sahne-tombala.jpg" alt="">${son.length ? `<div class="tb-top">${son.map((n, i) => `<i class="${T.t.includes(n) ? 'tut' : ''}" style="animation-delay:${i * .16}s">${n}</i>`).join('')}</div>` : ''}</div>

@@ -24,7 +24,7 @@ const rast = (s) => () => ((s = (s * 48271) % 2147483647) / 2147483647);
 export class AdaOyun extends Sahne3 {
   constructor(g, P, bitti) {
     const s = new Date().getHours(), gece = s >= 20 || s < 6; super(g, { arka: gece ? 0x1c2c5c : 0xa4dcf8, sis0: 34, sis1: 78, gok: gece ? 0xb8c4f4 : 0xdcecff, yer: gece ? 0x5a6a6a : 0x98a878, gokG: gece ? .88 : 1.15, gunes: gece ? 0xc8d4ff : 0xfff0d4, gunesG: gece ? .48 : 1, gunesY: [-9, 17, 10], golge: 14, sinif: 'a3', fov: 38 });
-    this.adaMi = true; this.kar0 = KAR.value; KAR.value = 0; suKarart.value = gece ? .55 : 1; this.gece = gece; this.P = P; this.eco = g.eco; this.bittiCb = bitti; this.C = []; this.bn = {}; this.dost = []; this.bl = []; this.kbk = []; document.body.classList.add('ada-acik'); this.karart(true, null, 0); this.bekle('Adaya gidiliyor…', () => this.son()); this.kur();
+    this.yanBolum = true; this.kar0 = KAR.value; KAR.value = 0; suKarart.value = gece ? .55 : 1; this.gece = gece; this.P = P; this.eco = g.eco; this.bittiCb = bitti; this.C = []; this.bn = {}; this.dost = []; this.bl = []; this.kbk = []; document.body.classList.add('ada-acik'); this.karart(true, null, 0); this.bekle('Adaya gidiliyor…', () => this.son()); this.kur();
   }
   async kur() {
     try {
