@@ -15,7 +15,7 @@ export const ADA_GOREV = {
 const KILIT = { zindan: 10, kazi: 12, kart: 5, minik: 4 }, gun = (t) => Math.floor((t + 3 * 3600e3) / 864e5);
 export const derbi = (now = Date.now()) => { const g = new Date(now + 3 * 3600e3).getUTCDay(); return g === 0 || g === 6; }; // hafta sonu katkı iki kat
 export const adaSv = (p) => { let s = 0; while (s < ADA_ESIK.length && (p || 0) >= ADA_ESIK[s]) s++; return s; };
-export const yarisOdul = (sira, c) => ({ konserve: Math.round(3000 * c * [1.6, 1.3, 1.1, .8][Math.min(3, sira - 1)]), anahtar: [4, 3, 2, 1][Math.min(3, sira - 1)], parca: [15, 10, 8, 5][Math.min(3, sira - 1)] });
+export const yarisOdul = (sira, c) => ({ konserve: Math.round(3000 * c * [1.6, 1.3, 1.1, .8][Math.min(3, sira - 1)]), anahtar: [4, 3, 2, 1][Math.min(3, sira - 1)], h60: [5, 4, 3, 2][Math.min(3, sira - 1)], parca: [15, 10, 8, 5][Math.min(3, sira - 1)] });
 export const yarisSira = (Y) => Object.entries(Y?.p || {}).map(([uid, x]) => ({ uid, ...x })).filter((x) => x.p > 0).sort((a, b) => b.p - a.p);
 export const AdaEko = {
   get ada() { const A = (this.w.ada ??= {}); A.g ??= []; A.kum ??= 0; A.k ??= {}; A.b ??= 1; const wk = hafta(); if (A.y?.wk !== wk) A.y = { wk, p: 0 }; return A; },
@@ -29,7 +29,7 @@ export const AdaEko = {
   },
   adaIler(q) { return Math.max(0, Math.min(q.n, Math.floor(ADA_GOREV[q.id][2](this) - q.b))); },
   adaHazir(now) { return this.adaAcik() ? this.adaGun(now).filter((q) => !q.al && this.adaIler(q) >= q.n).length : 0; },
-  adaGorevAl(i, now = Date.now()) { const q = this.adaGun(now)[i]; if (!q || q.al || this.adaIler(q) < q.n) return { ok: false, why: 'Görev henüz bitmedi' }; q.al = 1; const n = 10 * (derbi(now) ? 2 : 1), A = this.ada; A.kum += n; A.y.p += n; const got = this.give({ konserve: 200 * Math.max(1, this.w.castle) }); this.gainXp(15); return { ok: true, n, got, hepsi: A.g.every((x) => x.al) }; },
+  adaGorevAl(i, now = Date.now()) { const q = this.adaGun(now)[i]; if (!q || q.al || this.adaIler(q) < q.n) return { ok: false, why: 'Görev henüz bitmedi' }; q.al = 1; const n = 10 * (derbi(now) ? 2 : 1), A = this.ada; A.kum += n; A.y.p += n; const hepsi = A.g.every((x) => x.al), got = this.give({ konserve: 200 * Math.max(1, this.w.castle), ...(hepsi ? { h60: derbi(now) ? 2 : 1 } : { h5: 2 }) }); this.gainXp(this.xpPay(.02, 15)); return { ok: true, n, got, hepsi }; },
   adaOku(D) { if (!D?.k) return; const A = this.ada; for (const k in ADA_BINA) A.k[k] = Math.max(+A.k[k] || 0, +D.k[k] || 0); },
   // geçen haftanın yarış ödülü: bir kez
   adaYarisHazir(D, me) { const G = D?.y && D.y.wk < hafta() ? D.y : D?.g, i = yarisSira(G).findIndex((x) => x.uid === me); return i >= 0 && G.wk < hafta() && G.wk >= hafta() - 2 && (this.w.ada?.od || 0) < G.wk ? { sira: i + 1, wk: G.wk } : null; },

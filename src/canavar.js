@@ -15,5 +15,5 @@ export function canavarCan(liste, now = Date.now()) { let t = 0; for (const p of
 export const seriSonra = (b) => (!b ? 0 : b.hp <= 0 ? Math.min(SERI_SON, (b.seri || 0) + 1) : Math.max(0, (b.seri || 0) - 1));
 export const seriKat = (s) => 1 + .1 * (s || 0);
 // canı azaldıkça açılan üç sandık: vuran herkes alır
-export const ESIK = [[.75, (c) => ({ konserve: 400 * c, parca: 3 })], [.5, (c) => ({ konserve: 600 * c, anahtar: 1 })], [.25, (c) => ({ kristal: 15, parca: 5 })]];
+export const ESIK = [[.75, (c) => ({ konserve: 400 * c, h60: 1, parca: 3 })], [.5, (c) => ({ konserve: 600 * c, h60: 1, anahtar: 1 })], [.25, (c) => ({ kristal: 15, h60: 1, parca: 5 })]];
 export const esikAcik = (b) => (!b ? 0 : ESIK.filter(([k]) => b.hp <= b.max * k).length);

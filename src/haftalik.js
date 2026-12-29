@@ -18,7 +18,7 @@ export function tombKart(rnd = Math.random) {
     if (ok) return K; }
 }
 export const TOMB_AD = ['Birinci çinko', 'İkinci çinko', 'Tombala'];
-export const tombOdul = (i, c) => [{ konserve: 800 * c, h5: 3 }, { konserve: 1600 * c, parca: 6, anahtar: 1 }, { konserve: 4000 * c, parca: 12, anahtar: 3, kristal: 30 }][i];
+export const tombOdul = (i, c) => [{ konserve: 800 * c, h60: 1 }, { konserve: 1600 * c, h60: 2, parca: 6, anahtar: 1 }, { konserve: 4000 * c, h60: 5, parca: 12, anahtar: 3 }][i];
 // ---------- podyum: haftanın temasına uyan fotoğraf, aile yıldız verir (aile/podyum: { wk, g: { uid: foto }, oy: { uid: { hedef: 1-5 } }, once })
 export const TEMA = [['Kış Masalı', ['kis', 'yilbasi', 'yildiz'], ['yb-fener', 'yb-eldiven', 'yb-kure']], ['Denizler Hâkimi', ['korsan', 'sampiyon'], ['is-dumen', 'mu-pusula', 'is-inci']], ['Saray Balosu', ['altin', 'sultan', 'klasik'], ['mu-kadeh', 'gu-tuy', 'mu-yuzuk']], ['Bahar Bahçesi', ['bahce', 'kizil'], ['gu-sans', 'ye-tuy', 'is-nal']], ['Cesur Yürek', ['sovalye', 'ejder', 'sampiyon'], ['gu-kalkan', 'gu-alev', 'is-davul']], ['Efsaneler Gecesi', ['ejder', 'anka', 'yildiz', 'altin'], ['gu-kure', 'gu-yumurta', 'is-kristal']]];
 export const tema = (wk = hafta()) => { const [ad, k, s] = TEMA[((wk - 3) % TEMA.length + TEMA.length) % TEMA.length]; return { ad, k, s }; };
@@ -44,5 +44,5 @@ export const HaftalikEko = {
   tombHazir() { return this.tombAcik() ? Math.max(0, this.tombSatir() - this.tomb.od.length) : 0; },
   tombAl() { const T = this.tomb, i = T.od.length; if (this.tombSatir() <= i) return { ok: false, why: 'Önce bir satırı kapat' }; T.od.push(i); const R = tombOdul(i, Math.max(1, this.w.castle)); this.give(R); if (i === 2) this.kartVer?.(3); return { ok: true, i, R }; },
   podHazir(D, me) { const P = D?.wk < hafta() ? D : D?.once; if (!P || P.wk >= hafta() || P.wk < hafta() - 2 || (this.w.pod?.od || 0) >= P.wk) return null; const i = podSira(P).findIndex((x) => x.uid === me); return i < 0 ? null : { sira: i + 1, wk: P.wk }; },
-  podAl(D, me) { const h = this.podHazir(D, me); if (!h) return { ok: false, why: 'Bekleyen ödül yok' }; (this.w.pod ??= {}).od = h.wk; const c = Math.max(1, this.w.castle), k = [3, 2, 1.5, 1][Math.min(3, h.sira - 1)]; const R = { konserve: Math.round(1500 * c * k), parca: Math.round(5 * k), anahtar: Math.ceil(k) }; this.give(R); this.kartVer?.(h.sira === 1 ? 2 : 1); return { ok: true, sira: h.sira, R }; },
+  podAl(D, me) { const h = this.podHazir(D, me); if (!h) return { ok: false, why: 'Bekleyen ödül yok' }; (this.w.pod ??= {}).od = h.wk; const c = Math.max(1, this.w.castle), k = [3, 2, 1.5, 1][Math.min(3, h.sira - 1)]; const R = { konserve: Math.round(1500 * c * k), parca: Math.round(5 * k), h60: Math.ceil(k), anahtar: Math.ceil(k) }; this.give(R); this.kartVer?.(h.sira === 1 ? 2 : 1); return { ok: true, sira: h.sira, R }; },
 };

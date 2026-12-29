@@ -2592,3 +2592,4 @@ s-m[k="tren"] { background-image: url(../img/sim/tren.webp); }
 .kr-seriler button { display: grid; grid-template-columns: 62px 1fr; column-gap: 8px; text-align: left; align-items: center; padding: 7px 8px; } .kr-yel { grid-row: 1 / span 3; margin: 0; } .kr-seriler b { line-height: 1.15; } .kr-seriler .pbar { height: 8px; margin: 3px 0 0; } .kr-yel img { width: 34px; height: 48px; margin: 0 -9px; } .kr-izgara { max-width: 330px; margin: 0 auto; }
 .kr-izgara { max-width: 296px; }
 span.pbar { display: block; } .mn-bak .pbar { height: 9px; margin: 3px 2px 0; } .mz-raf b { min-height: 0; } .mz-raf img { width: 54px; height: 54px; }
+.hiz-dz { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; } .hiz-dz .btn { justify-content: center; margin: 0; white-space: nowrap; } .hiz-dz [data-act=hiz-bitir], .hiz-dz .btn:only-child { grid-column: 1 / -1; } .is-satir .hiz-dz { flex: 0 0 62%; }

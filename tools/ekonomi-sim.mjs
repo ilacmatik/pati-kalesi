@@ -1,4 +1,5 @@
 // Pati Kalesi ekonomi simülasyonu: makul oynayan bir oyuncu kaleyi ne zaman büyütür?
+globalThis.localStorage ??= { getItem: () => null, setItem() {} };
 const R = process.argv[2] || '/home/claude/pati-kalesi/src';
 const { Economy, newWorld } = await import(R + '/economy.js');
 const { B, REGIONS, RAID } = await import(R + '/data.js');

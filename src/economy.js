@@ -72,6 +72,10 @@ export const KILCIK = { iskele: 1 / 40, yemek: .25, kahraman: (l) => 1.1 * Math.
 export const CITY_HEROES = ['pamuk', 'golge', 'tekboynuz'];
 // v143: işlenmiş ürünlerin rafı küçüldü (eldeki fazla mal silinmez, sadece yenisi girmez)
 export const CAPM = { cam: .1, mucevher: .03, cini: .03, bal: .5, uzum: .6, pekmez: .1, lokum: .08, sofra: .04, odun: 1.5, tas: 1.5, demir: .6, havuc: 1, marul: 1, balik: 1, sut: .8, peynir: .3, yogurt: .3, kek: .12, borek: .1, kristal: .3, et: .5, bugday: 1, misir: .8, cilek: .6, ekmek: .2, pasta: .08, yildiz: .2, kilcik: 1, un: .3, yumurta: .6, cay: .5, elma: .6, recel: .1, simit: .1, balikekmek: .1, firinbalik: .12, kalas: .5, tugla: .5, celik: .25 };
+// v182: 10. kaleden sonra küçük ödüller üretimin gerisinde kalmasın
+export const odulKat = (c) => (c <= 10 ? 1 : 1 + (c - 10) * .2);
+export const seviyeEk = (l) => (l % 10 === 0 ? { h60: 1, anahtar: 1 } : l % 5 === 0 ? { h60: 1 } : {});
+
 export class Economy {
   constructor(world, now = Date.now()) {
     this.w = world || newWorld(now);
@@ -184,14 +188,14 @@ export class Economy {
   dailyTasks(now) {
     const D = this.ensureDaily(now), c = this.w.castle;
     // v143: ödül görevin zorluğuna göre: konserve + her görevin kendi eşyası
-    const odul = (d) => ({ konserve: Math.round((90 + 70 * c) * (d.zor || 1)), ...(d.ek ? d.ek(c) : { odun: 40 + c * 40 }) });
+    const odul = (d) => ({ konserve: Math.round((90 + 70 * c) * (d.zor || 1) * odulKat(c)), ...(d.ek ? d.ek(c) : { odun: 40 + c * 40 }) });
     return D.list.map((q, i) => { const d = DAILY.find((x) => x.id === q.id), got = Math.max(0, d.stat(this.w) - q.base); return { i, t: d.t(q.need), need: q.need, got: Math.min(got, q.need), done: got >= q.need, claimed: q.claimed, reward: odul(d), git: d.git }; });
   }
   claimDaily(i, now) {
     const t = this.dailyTasks(now)[i]; if (!t || !t.done || t.claimed) return null;
     this.w.daily.list[i].claimed = true;
-    this.give(t.reward); this.gainXp(25);
-    t.hepsi = this.w.daily.list.length >= 5 && this.w.daily.list.every((q) => q.claimed) ? this.give({ anahtar: 1, parca: 3, h60: 1 }) : null; if (t.hepsi) t.damga = this.damgaVur(now); // beşi de bitince günün büyük ödülü
+    this.give(t.reward); this.gainXp(this.xpPay(.01, 25));
+    t.hepsi = this.w.daily.list.length >= 5 && this.w.daily.list.every((q) => q.claimed) ? this.give({ anahtar: 1, parca: 3, h60: this.w.castle >= 16 ? 2 : 1 }) : null; if (t.hepsi) t.damga = this.damgaVur(now); // beşi de bitince günün büyük ödülü
     this.w.weekly.pts = Math.min(WEEKLY.need, this.w.weekly.pts + WEEKLY.perTask);
     return t;
   }
@@ -515,9 +519,9 @@ export class Economy {
     this.sezonPuan?.(n * 400 / xpNeed(this.w.lvl)); this.w.xp += n;
     while (this.w.xp >= xpNeed(this.w.lvl)) {
       this.w.xp -= xpNeed(this.w.lvl); this.w.lvl++;
-      const bonus = 10 + this.w.lvl * 2;
-      this.res.konserve += bonus; this.add('odun', 5 + this.w.lvl * 2, true);
-      this.emit('level', { lvl: this.w.lvl, bonus });
+      const c = Math.max(1, this.w.castle), bonus = 10 + this.w.lvl * 2 + Math.round(20 * c * odulKat(c)), ek = seviyeEk(this.w.lvl); // v182: seviye ödülü kaleyle büyür, her 5 seviyede hızlandırma
+      this.res.konserve += bonus; this.add('odun', 5 + this.w.lvl * 2, true); for (const [k, v] of Object.entries(ek)) this.addItem(k, v);
+      this.emit('level', { lvl: this.w.lvl, bonus, ek });
     }
   }
 
@@ -623,10 +627,10 @@ export class Economy {
   // ---------- Akademi araştırmaları ----------
   techLv(id) { return (this.w.tech || {})[id] || 0; }
   researchCost(id) {
-    const l = this.techLv(id), r = (v) => Math.round(v / 5) * 5 || 5;
-    const c = { konserve: r(100 * Math.pow(1.35, l)), odun: r(60 * Math.pow(1.3, l)), tas: r(40 * Math.pow(1.3, l)) };
+    const l = this.techLv(id), r = (v) => Math.round(v / 5) * 5 || 5, y = l <= 24 ? l : 24 + (l - 24) * .6; // v182: 24. seviyeden sonra bedel üretimle birlikte büyür
+    const c = { konserve: r(100 * Math.pow(1.35, y)), odun: r(60 * Math.pow(1.3, y)), tas: r(40 * Math.pow(1.3, y)) };
     if (l >= 1) { const i0 = Object.keys(RESEARCH).indexOf(id), [k, n] = this.malzeme(['peynir', 'yogurt', 'cay', 'ekmek', 'un', 'simit'], l - 1 + i0, 72 * this.buyume(l - 1, 1.3, 1.16)); c[k] = n; }
-    if (l >= 3) c.demir = r(10 * Math.pow(1.3, l - 3));
+    if (l >= 3) c.demir = r(10 * Math.pow(1.3, y - 3));
     return { cost: c, time: Math.min(24 * 3600, Math.round(60 * Math.pow(1.35, l) * (id === 'kral' ? 1.2 : 1) * (1 - Math.min(.5, this.hero('pamuk') * 1.3)))) };
   }
   canResearch(id) {
@@ -850,6 +854,13 @@ export class Economy {
   // ---------- Hızlandırma kartları ----------
   item(k) { return (this.w.items || {})[k] || 0; }
   addItem(k, n) { (this.w.items ??= {})[k] = this.item(k) + n; }
+  // v182: işi bitirmeye yetecek en az kart: önce 1 saatlikler, kalanı 5 dakikalıklar
+  hizKalan(what, id, now) { if (what === 'research') return Math.max(0, (this.w.research?.until || 0) - now); const b = this.byId(+id); return Math.max(0, (what === 'train' ? Math.max(0, ...(b?.tq || []).map((q) => q.until)) : b?.until || 0) - now); }
+  hizPlan(what, id, now) {
+    const ms = this.hizKalan(what, id, now); if (ms <= 0) return null; let a = Math.min(this.item('h60'), Math.floor(ms / 36e5)), kal = ms - a * 36e5, c = Math.ceil(kal / 3e5); if ((c > this.item('h5') || c > 6) && a < this.item('h60')) { a++; c = 0; } return c > this.item('h5') ? null : { h60: a, h5: c };
+  }
+  hizBitir(what, id, now) { const P = this.hizPlan(what, id, now); if (!P) return { ok: false, why: 'Kartların yetmiyor' }; for (const k of ['h60', 'h5']) for (let i = 0; i < P[k]; i++) this.speedUp(k, what, id, now); return { ok: true, P }; }
+  xpPay(oran, enAz) { return Math.max(enAz, Math.round(xpNeed(this.w.lvl || 1) * oran)); } // tecrübe ödülü seviyeyle büyür
   // what: 'bld' (inşaat/yükseltme), 'research', 'train'
   speedUp(k, what, id, now) {
     if (this.item(k) < 1) return { ok: false, why: 'Kart yok' };

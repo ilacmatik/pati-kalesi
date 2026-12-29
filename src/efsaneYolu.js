@@ -8,9 +8,9 @@ export const EY_KOSTUM = { ejder: 'Ejder Kral', yildiz: 'Yıldız Kral', anka: '
 export const eyLv = (i) => EY.ilk + i * EY.ara;
 // basamak i ne verir: arma, dost, kostüm ya da hazine; yanında her zaman malzeme
 export function eyOdul(i, c = 1) {
-  const mal = { konserve: 2000 * c, anahtar: 2, parca: 8 };
+  const mal = { konserve: 2000 * c, anahtar: 2, parca: 8, h60: 2 };
   if (i % 2 === 0) return { arma: i / 2 + 1, mal, altin: 5 }; if (DOST_YER[i]) return { dost: DOST_YER[i], mal, altin: 5 }; if (KOS_YER[i]) return { kostum: KOS_YER[i], mal, altin: 5 };
-  return { hazine: 1, mal: { konserve: 5000 * c, anahtar: 5, parca: 20, kristal: 40 }, altin: 15 };
+  return { hazine: 1, mal: { konserve: 5000 * c, anahtar: 5, parca: 20, kristal: 40, h60: 6 }, altin: 15 };
 }
 export const EfsaneYoluEko = {
   get eyol() { const E = (this.w.eyol ??= { al: [], dost: '' }); E.al ??= []; return E; },

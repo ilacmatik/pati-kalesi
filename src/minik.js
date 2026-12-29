@@ -17,8 +17,8 @@ export const MinikEko = {
   },
   // dört ihtiyacı da iyiyken günde bir hediye getirir
   mnHediyeVar(now = Date.now()) { return !!this.w.minik?.ad && this.w.minik.g !== gun(now) && Object.keys(BAKIM).every((k) => this.mnDolu(k, now) >= 50); },
-  mnHediye(now = Date.now()) { if (!this.mnHediyeVar(now)) return { ok: false, why: 'Dört ihtiyacı da iyi olunca hediye getirir' }; const c = Math.max(1, this.w.castle), e = this.mnEvre(); this.minik.g = gun(now); const R = { konserve: 250 * c * (e + 1), h5: 1 + e, ...(e >= 1 ? { parca: 1 + e } : {}), ...(e >= 3 ? { anahtar: 1 } : {}) }; const kart = e >= 2 ? 1 : 0; if (kart) this.kartVer?.(1); return { ok: true, R, kart, got: this.give(R) }; },
+  mnHediye(now = Date.now()) { if (!this.mnHediyeVar(now)) return { ok: false, why: 'Dört ihtiyacı da iyi olunca hediye getirir' }; const c = Math.max(1, this.w.castle), e = this.mnEvre(); this.minik.g = gun(now); const R = { konserve: 250 * c * (e + 1), ...(e >= 2 ? { h60: e - 1 } : { h5: 3 + 2 * e }), ...(e >= 1 ? { parca: 1 + e } : {}), ...(e >= 3 ? { anahtar: 1 } : {}) }; const kart = e >= 2 ? 1 : 0; if (kart) this.kartVer?.(1); return { ok: true, R, kart, got: this.give(R) }; },
   mnBuyur() { return (this.w.minik?.s || 0) >= MN_BUYU; },
-  mnBuyut(now = Date.now()) { if (!this.mnBuyur()) return { ok: false, why: 'Biraz daha büyümesi gerek' }; const M = this.minik, ad = M.ad, c = Math.max(1, this.w.castle); M.b.push({ ad, at: now }); const R = { konserve: 4000 * c, anahtar: 3, parca: 15, kristal: 30 }; this.give(R); this.kartVer?.(2); M.ad = ''; M.s = 0; M.i = {}; return { ok: true, ad, R, n: M.b.length }; },
+  mnBuyut(now = Date.now()) { if (!this.mnBuyur()) return { ok: false, why: 'Biraz daha büyümesi gerek' }; const M = this.minik, ad = M.ad, c = Math.max(1, this.w.castle); M.b.push({ ad, at: now }); const R = { konserve: 4000 * c, anahtar: 3, h60: 4, parca: 15, kristal: 30 }; this.give(R); this.kartVer?.(2); M.ad = ''; M.s = 0; M.i = {}; return { ok: true, ad, R, n: M.b.length }; },
   mnBonus() { return .01 * Math.min(MN_ENCOK, this.w.minik?.b?.length || 0); }, // büyüyen her yavru üretim +%1, en çok %10
 };

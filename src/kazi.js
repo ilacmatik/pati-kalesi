@@ -24,8 +24,8 @@ export const KaziEko = {
     K.k--; K.n++; const ac = [], o = { ok: true, ac, para: 0, bomba: [], eser: [] }, c = Math.max(1, this.w.castle), kuyruk = [[i, 1]];
     while (kuyruk.length) { const [j, g] = kuyruk.shift(); if (!s.c[j]) continue; s.c[j] = Math.max(0, s.c[j] - g); if (s.c[j]) { o.catla = j; continue; } ac.push(j); if (s.p.includes(j)) o.para += 60 * c; if (s.b.includes(j)) { o.bomba.push(j); const x = j % KZ_EN, y = Math.floor(j / KZ_EN); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) if (x + a >= 0 && x + a < KZ_EN && y + b >= 0 && y + b < KZ_BOY) kuyruk.push([(y + b) * KZ_EN + x + a, 2]); } }
     if (o.para) this.give({ konserve: o.para });
-    for (const q of s.e) if (!q.al && eserHucre(q).every((j) => !s.c[j])) { q.al = 1; const once = this.eserSv(q.id); K.m[q.id] = (K.m[q.id] || 0) + 1; o.eser.push({ id: q.id, yeni: K.m[q.id] === 1, sv: this.eserSv(q.id), atladi: this.eserSv(q.id) > once }); this.gainXp(15 * MUZE[q.id][1]); K.zt ??= now; }
-    if (s.e.every((q) => q.al)) { K.al++; const R = { konserve: 400 * c, parca: 2, ...(K.al % 3 === 0 ? { anahtar: 1 } : {}) }; this.give(R); o.bitti = R; if (K.al % 2 === 0) { this.kartVer?.(1); o.kart = 1; } K.s = kaziAlani(rnd); } return o;
+    for (const q of s.e) if (!q.al && eserHucre(q).every((j) => !s.c[j])) { q.al = 1; const once = this.eserSv(q.id); K.m[q.id] = (K.m[q.id] || 0) + 1; o.eser.push({ id: q.id, yeni: K.m[q.id] === 1, sv: this.eserSv(q.id), atladi: this.eserSv(q.id) > once }); this.gainXp(this.xpPay(.005 * MUZE[q.id][1], 15 * MUZE[q.id][1])); K.zt ??= now; }
+    if (s.e.every((q) => q.al)) { K.al++; const R = { konserve: 400 * c, parca: 2, ...(K.al % 3 === 0 ? { anahtar: 1 } : {}), ...(K.al % 2 ? { h5: 3 } : { h60: 1 }) }; this.give(R); o.bitti = R; if (K.al % 2 === 0) { this.kartVer?.(1); o.kart = 1; } K.s = kaziAlani(rnd); } return o;
   },
   eserSv(id) { const n = this.w.kazi?.m?.[id] || 0; let s = 0; while (s < ESER_ESIK.length && n >= ESER_ESIK[s]) s++; return s; },
   muzeSay() { return Object.keys(MUZE).filter((k) => this.eserSv(k)).length; },

@@ -17,7 +17,7 @@ export const KART = Object.fromEntries(SERI.flatMap((s) => s.L.map((k) => [k.id,
 export const KART_N = Object.keys(KART).length, NADIR = ['', 'Sıradan', 'Nadir', 'Destan', 'Efsane'], KART_KALE = 5, PAKET_SAAT = 6, PAKET_BIRIK = 3, GONDER_GUN = 5;
 export const YILDIZ = [0, 1, 3, 9, 25], YILDIZ_AL = [0, 15, 40, 120, 320]; const SANS = [0, .6, .28, .1, .02];
 const gun = (t) => Math.floor((t + 3 * 3600e3) / 864e5), H = PAKET_SAAT * 3600e3;
-export const seriOdul = (i, c) => ({ konserve: 2500 * c * (1 + .2 * i), anahtar: 2 + Math.floor(i / 3), parca: 8 + 2 * i, ...(i >= 3 ? { kristal: 10 + 5 * i } : {}) });
+export const seriOdul = (i, c) => ({ konserve: 2500 * c * (1 + .2 * i), anahtar: 2 + Math.floor(i / 3), h60: 2 + Math.floor(i / 2), parca: 8 + 2 * i, ...(i >= 3 ? { kristal: 10 + 5 * i } : {}) });
 export const KartEko = {
   get kart() { const K = (this.w.kart ??= {}); K.v ??= {}; K.al ??= []; K.is ??= []; K.pk ??= 2; K.yz ??= 0; K.ac ??= 0; return K; },
   kartAcik() { return (this.w.castle || 1) >= KART_KALE; },

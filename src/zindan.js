@@ -31,7 +31,7 @@ export function zinSavas(r, D, rnd = Math.random) {
   }
   return { O, sure: t, kazandi: dus <= 0 && ben > 0, can: Math.max(0, Math.round(ben)) };
 }
-export const zinOdaOdul = (sv, oda, c, mik = 0) => { const k = (1 + .12 * (sv - 1)) * (1 + .4 * mik); return { konserve: Math.round(120 * c * (1 + .15 * oda) * k / 10) * 10, ...(oda === 5 ? { anahtar: 1, kristal: Math.round(8 * k) } : oda === ZIN_ODA ? { anahtar: 2, parca: Math.round(6 + Math.min(14, sv)), kristal: Math.round(15 * k), kart: 1 } : oda % 3 === 0 ? { parca: 2 } : {}) }; };
+export const zinOdaOdul = (sv, oda, c, mik = 0) => { const k = (1 + .12 * (sv - 1)) * (1 + .4 * mik); return { konserve: Math.round(120 * c * (1 + .15 * oda) * k / 10) * 10, ...(oda === 5 ? { anahtar: 1, h60: 1, kristal: Math.round(8 * k) } : oda === ZIN_ODA ? { anahtar: 2, h60: c >= 20 ? 3 : 2, parca: Math.round(6 + Math.min(14, sv)), kristal: Math.round(15 * k), kart: 1 } : oda % 3 === 0 ? { parca: 2 } : {}) }; };
 const gun = (t) => Math.floor((t + 3 * 3600e3) / 864e5);
 export const ZindanEko = {
   get zin() { const Z = (this.w.zin ??= {}); Z.sv ??= 1; Z.rk ??= 0; Z.oda ??= 0; Z.n ??= 0; return Z; },
@@ -52,7 +52,7 @@ export const ZindanEko = {
     const Z = this.zin, r = Z.r; if (!r || r.s) return null; const D = zinDusman(Z.sv, r.oda, r.to), sv = Z.sv, oda = r.oda, S = zinSavas(r, D, rnd), can0 = r.can; r.can = S.can;
     if (!S.kazandi) { Z.r = null; return { ...S, D, oda, sv, can0, tc: zinCan(r), bitti: 1, od: r.od }; }
     const R = zinOdaOdul(sv, oda, Math.max(1, this.w.castle), say(r, 'miknatis')), kart = R.kart || 0; delete R.kart; const got = this.give(R); if (kart) { this.kartVer?.(kart); got.kart = kart; } for (const [k, v] of Object.entries({ ...R, ...(kart ? { kart } : {}) })) r.od[k] = (r.od[k] || 0) + v;
-    Z.oda++; Z.rk = Math.max(Z.rk, (sv - 1) * ZIN_ODA + oda); this.gainXp(8 + oda * 2);
+    Z.oda++; Z.rk = Math.max(Z.rk, (sv - 1) * ZIN_ODA + oda); this.gainXp(this.xpPay(zinReis(oda) ? .03 : .01, 8 + oda * 2));
     if (oda >= ZIN_ODA) { Z.r = null; Z.sv++; return { ...S, D, oda, sv, can0, tc: zinCan(r), bitti: 1, zafer: 1, od: r.od, R }; }
     r.can = Math.min(zinCan(r), r.can + Math.round(zinCan(r) * .12)); r.oda++; r.s = this.zinUc(rnd); return { ...S, D, oda, sv, can0, tc: zinCan(r), od: r.od, R };
   },

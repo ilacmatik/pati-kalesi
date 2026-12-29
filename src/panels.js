@@ -66,6 +66,8 @@ const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', dem
 // kahramanın kısa adı: kendi kısa adı varsa o, yoksa son sözcük
 const kisaAd = (ad) => Object.values(HEROES).find((h) => h.ad === ad)?.kisa || ad.split(' ').pop();
 export const YENILIK = { id: 'v181', ad: 'v181', list: [
+  ['<img src="img/i-hizlan.png" alt="">', 'Hızlandırma bollaştı', 'Zindan, ada görevleri, tombala, kart serileri ve her 5 seviye artık hızlandırma veriyor. “Hemen bitir” düğmesi gereken kartları kendisi kullanır.', 'yer:canta'],
+  ['<img src="img/m3/kuyumcu.webp" alt="">', 'Büyük binalar ucuzladı', 'Kristal Madeni, Cam Ocağı, Kuyumcu ve Çini Atölyesi’nin yüksek seviyeleri çok daha ucuz.', 'yer:insa'],
   ['<img src="img/y/al-album.webp" alt="">', 'Kart Albümü', 'Her 6 saatte bedava paket aç, 84 kartı topla. Fazla kartını ailene gönder, eksiğini onlardan iste.', 'yer:album'],
   ['<img src="img/y/gu-alev.webp" alt="">', 'Zindan', 'On oda, her odada yeni bir güç seç. Sondaki reisi yenersen kart paketi ve büyük ödül senin.', 'yer:zindan'],
   ['<img src="img/y/is-ada.webp" alt="">', 'Aile Adası', 'Günde üç görev yap, ailece adayı büyütün. Balon yarışında en yükseğe kim çıkacak?', 'yer:ada'],
@@ -994,8 +996,8 @@ export class Panels {
   // ---------------- hızlandırma düğmeleri
   hizlan(what, id) {
     const e = this.eco, has = Object.keys(SPEEDUP).filter((k) => e.item(k) > 0);
-    if (!has.length) return '';
-    return `<div class="row">${has.map((k) => `<button class="btn kucuk2 ikincil" data-act="hizlan" data-arg="${k}:${what}:${id}"><img src="img/i-hizlan.png">−${SPEEDUP[k].ad} (${e.item(k)})</button>`).join('')}</div>`;
+    if (!has.length) return ''; const P = e.hizPlan(what, id, Date.now()), yz = P && [P.h60 && `${P.h60} saat`, P.h5 && `${P.h5} × 5 dk`].filter(Boolean).join(' + ');
+    return `<div class="hiz-dz">${P ? `<button class="btn kucuk2" data-act="hiz-bitir" data-arg="${what}:${id}">Hemen bitir (${yz})</button>` : ''}${has.map((k) => `<button class="btn kucuk2 ikincil" data-act="hizlan" data-arg="${k}:${what}:${id}"><img src="img/i-hizlan.png">−${SPEEDUP[k].ad} (${e.item(k)})</button>`).join('')}</div>`;
   }
   // ---------------- kahramanlar
   vSalon() {
@@ -1713,6 +1715,7 @@ export class Panels {
     else if (a === 'dal') this.dal = arg;
     else if (a === 'uzman') { const [d, u] = arg.split(':'), sec = () => { const r = e.uzmanSec(d, u); if (r.ok) { this.sfx.play('levelup'); g.ui.toast('⭐ Uzmanlık seçildi', DALLAR[d].uz[u].yazi, 'img/m3/akademi.webp'); } else if (r.why) g.ui.toast(r.why); g.hud(true); g.ui.save?.(); this.render?.(); }; if (e.uzmanUcret(d) && e.w.uzman[d] !== u) { g.ui.modal({ title: 'Uzmanlığı değiştir?', img: 'img/m3/akademi.webp', text: `${DALLAR[d].uz[u].ad}: ${DALLAR[d].uz[u].yazi}. Ücreti ${e.uzmanUcret(d)} konserve.`, btn: 'Değiştir', btn2: 'Vazgeç', onBtn: sec }); return; } sec(); }
     else if (a === 'arastir') { const r = e.research(arg, now); if (r.ok) this.sfx.play('build'); }
+    else if (a === 'hiz-bitir') { const [what, id] = arg.split(':'), r = e.hizBitir(what, id, now); if (r.ok) { this.sfx.play('levelup'); e.tick(now); g.syncKingdom(); g.ui.save?.(); } else g.ui.toast(r.why); }
     else if (a === 'hizlan') { const [k, what, id] = arg.split(':'); const r = e.speedUp(k, what, id, now); if (r.ok) { this.sfx.play('levelup'); e.tick(now); g.syncKingdom(); } }
     else if (a === 'kahraman') { const r = e.upHero(arg); if (r.ok) { this.sfx.play('levelup'); g.ui.toast(HEROES[arg].ad, `Seviye ${r.lv}!`, HEROES[arg].img, true); } }
     else if (a === 'karakter') { if (arg === '@sandik') { (this._ic ??= {}).kahraman = 'sandik'; arg = ''; } if (arg && this.cur?.kind === 'karakter' && !this.cur.arg) (this.stack ??= []).push({ kind: 'karakter', arg: '' }); this.cur = { kind: 'karakter', arg }; this.body.scrollTop = 0; }

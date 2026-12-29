@@ -31,7 +31,8 @@ export const LV = {
   info(t, n) {
     const a = B[t].lv;
     if (n <= a.length) { const L = a[n - 1]; return { cost: L.cost, time: L.time, castle: Math.max(L.castle || 1, n > 3 ? n - 2 : 1) }; }
-    const base = a[a.length - 1], k0 = n - a.length, k = (yumusa(n) - a.length) * (t === 'gozlem' ? .3 : 1), cost = {}; // gözlemevi zaten pahalı başlar
+    const base = a[a.length - 1], k0 = n - a.length, gec = t !== 'gozlem' && (B[t].castle || 1) >= 10, // v182: geç açılan bina açıldığı kaleden itibaren pahalanır (eskiden 1. kaleden sayıyordu: 20. seviye Çini 237 milyondu)
+      k = gec ? Math.max(.15 * (yumusa(n) - a.length), yumusa(n) - yumusa(B[t].castle)) : (yumusa(n) - a.length) * (t === 'gozlem' ? .3 : 1), cost = {}; // gözlemevi zaten pahalı başlar
     for (const [r, v] of Object.entries(base.cost)) cost[r] = r5(v * Math.pow(r === 'konserve' ? 1.4 : 1.36, k));
     if (n >= 5 && !cost.demir && t !== 'demir') cost.demir = r5(8 * Math.pow(1.3, yumusa(n) - 5));
     if (n >= 6) cost.kilcik = r5(3 * Math.pow(n - 5, 1.3)); // kılçık savaştan, iskeleden ve balıklı yemekten gelir

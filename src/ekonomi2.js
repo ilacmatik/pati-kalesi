@@ -24,14 +24,14 @@ const deger = (k) => RES[k]?.fiyat || RES[k]?.deger || 1;
 
 export const Ekonomi2 = {
   // ---------- konserve kasası ----------
-  // kasa: önündeki en pahalı yükseltmenin 2 katı (biriktirmek hep mümkün), banka her seviyede +%10
+  // kasa: önündeki en pahalı yükseltmenin 3 katı (biriktirmek hep mümkün), banka her seviyede +%10
   // v153: eskiden binanın olabileceği en yüksek seviyeye bakıyordu (25. kalede 405 milyar), kasa hiç dolmuyordu. Artık gerçekten sıradaki seviyeye bakar
   konserveCap() {
     const c = this.w.castle || 1, an = `${c}:${this.w.bld.reduce((s, b) => s + b.lv, 0)}:${this.w.bld.length}`;
     if (this._capC !== an) {
       let mx = castleStep(Math.min(MAX_CASTLE, c + 1))?.cost?.konserve || 0;
       for (const t of Object.keys(B)) { if (!B[t].lv || (B[t].castle || 1) > c) continue; const lv = Math.max(0, ...this.done(t).map((b) => b.lv)); mx = Math.max(mx, LV.info(t, Math.min(LV.max(t), c + 2, lv + 1)).cost.konserve || 0); }
-      this._capC = an; this._capT = Math.max(20000, mx * 2);
+      this._capC = an; this._capT = Math.max(20000, mx * 3);
     }
     return Math.round(this._capT * (1 + .1 * this.lvOf('banka')));
   },

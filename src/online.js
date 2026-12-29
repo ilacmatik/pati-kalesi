@@ -129,7 +129,7 @@ export async function hitBoss() {
   return { ok: true, dmg, zayif };
 }
 // canavar ölünce: katkısı olan herkes bir kez ödül alır (katkıya göre)
-export function bossReward(share, seri = 0) { const c = Math.max(1, G.eco.w.castle), k = seriKat(seri); return { konserve: Math.round(1500 * c * (.5 + share) * k), parca: Math.round((6 + share * 20) * k), anahtar: 2, h60: 1 }; }
+export function bossReward(share, seri = 0) { const c = Math.max(1, G.eco.w.castle), k = seriKat(seri); return { konserve: Math.round(1500 * c * (.5 + share) * k), parca: Math.round((6 + share * 20) * k), anahtar: 2, h60: 3 }; }
 // canı dörtte bir azaldıkça açılan sandıklar: bu hafta vuran herkes her birini bir kez alır
 export function esikHazir(boss, me) { const w = G.eco.w; if (!boss?.hits?.[me]) return 0; return Math.max(0, esikAcik(boss) - (w.aileEsik?.wk === boss.week ? w.aileEsik.n : 0)); }
 export function esikAl(boss, me) {

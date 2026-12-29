@@ -470,7 +470,7 @@ export const RAID = {
   wolfBoss: (n, castle) => n % 25 === 24 && castle >= 5,
   // o saldırının büyük patronu (yoksa null)
   patron: (n, c) => RAID.dragonBoss(n, c) ? 'ejder' : c >= 36 && n % 40 === 19 ? 'firtina' : c >= 30 && n % 25 === 12 ? 'mamut' : RAID.wolfBoss(n, c) ? 'kurtkral' : RAID.kingBoss(n, c) ? 'kralbuldok' : null,
-  reward: (n, castle = 1) => Math.round((10 + 12 * castle) * (1 + Math.min(n, 30) * .03)),
+  reward: (n, castle = 1) => Math.round((10 + 12 * castle) * (1 + Math.min(n, 30) * .03) * (castle <= 10 ? 1 : 1 + (castle - 10) * .2)),
   steal: 6,                                    // kapı kırılınca her farenin depodan çaldığı adet
   // çeteler: kale büyüdükçe beklenmedik gruplar; zorluk arttıkça kalabalıklaşır
   gangs: {
