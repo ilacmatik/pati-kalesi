@@ -14,6 +14,7 @@ import { akvaryumAc } from './akvaryumSahne.js?v=179';
 import { AKV_KALE } from './akvaryum.js?v=179';
 import { KalfaSayfa } from './kalfa.js?v=179';
 import { canavarOf, canavarImg, canavarCan, zayifOf, zayifAd, zayifVar, seriSonra, seriKat, ESIK, esikAcik } from './canavar.js?v=179';
+import { vidAcik, vidYol, vidHazirla } from './vidKart.js?v=179';
 import { EfsaneSayfa } from './efsaneSayfa.js?v=179';
 import { ARMA_AD } from './efsaneYolu.js?v=179';
 import { YilSayfa } from './yilbasi.js?v=179';
@@ -1333,7 +1334,7 @@ export class Panels {
   vAile() {
     if (!onlineOn()) return ['Aile ittifakı', '<div class="sec"><small>Aile ittifakı için internete bağlı bir hesapla (☁️) giriş yapmalısın.</small></div>'];
     const A = this._aile;
-    if (!A || A.loading) { if (!A) { this._aile = { loading: true }; Promise.all([loadBoard(), loadBoss(), hedefEsitle(true)]).then(([board, boss]) => { this._aile = { board, boss }; if (this._cvB) { this._cvH = { d: this._cvB, t: Date.now() }; this._cvB = 0; } if (this.cur?.kind === 'aile') this.render(); }); } return ['Aile ittifakı', '<div class="sec"><small>Aile toplanıyor…</small></div>']; }
+    if (!A || A.loading) { if (!A) { this._aile = { loading: true }; vidHazirla(['cv-' + canavarOf(weekNo()).id]); Promise.all([loadBoard(), loadBoss(), hedefEsitle(true)]).then(([board, boss]) => { this._aile = { board, boss }; if (this._cvB) { this._cvH = { d: this._cvB, t: Date.now() }; this._cvB = 0; } if (this.cur?.kind === 'aile') this.render(); }); } return ['Aile ittifakı', '<div class="sec"><small>Aile toplanıyor…</small></div>']; }
     const err = A.board.error || A.boss.error;
     if (err) return ['Aile ittifakı', `<div class="sec"><b>Açılamadı</b><small>${err === 'izin' ? 'Firebase kurallarına "aile" kuralı eklenmeli. Oyunu kuran kişi yeni kuralları yapıştırmalı.' : err}</small><button class="btn" data-act="aile-yenile">Tekrar dene</button></div>`];
     const e = this.eco, now = Date.now(), wk = weekNo(now), b = A.boss.boss?.week === wk ? A.boss.boss : null, me = A.boss.me;
@@ -1354,10 +1355,15 @@ export class Panels {
     return ['Aile ittifakı', h];
   }
   async aileVur() {
-    const g = this.g, r = await hitBoss();
+    const g = this.g; if (this._cvMes) return; this._cvMes = true; let r; try { r = await hitBoss(); if (r.ok) await this.cvOynat(); } finally { this._cvMes = false; } // iki kez dokununca iki kez vurmasın
     if (!r.ok) return g.ui.toast(r.why);
     this.sfx.play('win'); g.shake = .5; g.ui.toast(`Canavara ${r.dmg.toLocaleString('tr-TR')} hasar! ⚔`, r.zayif ? 'Zayıf yerinden vurdun, 1,5 kat!' : 'Ailen de vurursa bu hafta yenilir', canavarImg(weekNo())); this._cvB = r.dmg;
     this._aile = null; if (this.cur?.kind === 'aile') this.render();
+  }
+  // vuruş sahnesi: canavar kartının içinde 3 sn oynar, dokununca geçilir; bitince hasar sayısı görünür
+  cvOynat() {
+    const k = this.body.querySelector('.cv-kart'), ad = 'cv-' + canavarOf(weekNo()).id; if (!k || this.cur?.kind !== 'aile' || !vidAcik()) return Promise.resolve();
+    return new Promise((bit) => { const d = document.createElement('div'); d.className = 'cv-vid'; d.style.backgroundImage = `url(vid/${ad}.jpg)`; d.innerHTML = '<video muted playsinline></video>'; const v = d.firstChild; let t = 0, son = false; const kapat = () => { if (son) return; son = true; clearTimeout(t); v.pause(); v.removeAttribute('src'); d.remove(); bit(); }; v.muted = true; v.src = vidYol(ad); v.onended = v.onerror = d.onclick = kapat; t = setTimeout(kapat, 4200); k.appendChild(d); v.play().catch(kapat); });
   }
   async yardimEt(uid) {
     const g = this.g, r = await sendHelp(uid);

@@ -29,7 +29,7 @@ export const YilSahne = {
   },
   yilPaketAc() { // yeni yılın ilk girişinde kendiliğinden bir kez; savaşta ya da pencere açıkken bekler
     if (this.eco?.yilHediye() !== 'paket') return; if (this.paused || this.raid?.state === 'raid' || document.querySelector('#modal:not(.hidden),#panel:not(.hidden)')) { this._yilAc = setTimeout(() => this.yilPaketAc(), 4000); return; }
-    this._yil && this.focus(...this._yil.yer); const y = yilbasi(); this.ui.modal({ title: `🎉 Hoş geldin ${y}!`, img: 'img/sahne-yilbasi.jpg', text: 'Yeni yılın krallığına sağlık, neşe ve bol balık getirsin! Ağacın altında sana büyük bir yeni yıl paketi var.', btn: '🎁 Paketi aç', btn2: 'Sonra', onBtn: () => this.yilAlGoster() });
+    this._yil && this.focus(...this._yil.yer); const y = yilbasi(); this.ui.modal({ title: `🎉 Hoş geldin ${y}!`, vid: 'yilbasi', text: 'Yeni yılın krallığına sağlık, neşe ve bol balık getirsin! Ağacın altında sana büyük bir yeni yıl paketi var.', btn: '🎁 Paketi aç', btn2: 'Sonra', onBtn: () => this.yilAlGoster() });
   },
   yilDokun() { // ağaca ya da baloncuğa dokununca hediye takvimi açılır
     if (!this._yil) return false; this.sfx.unlock?.(); if (!this.eco.yilHediye()) this.havaiFisek(3); this.focus(...this._yil.yer); this.panels?.open('yilbasi'); return true;
