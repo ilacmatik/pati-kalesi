@@ -100,8 +100,8 @@ export const Yenilik = {
   },
   // üretim bonusu: unvan (%1 her biri) ve usta bina (%20)
   ustaMi(b) { return (b.ust || 0) >= USTA_SN; },
-  uretimCarpan(b) { return (1 + .01 * this.unvanNo() + this.eyBonus() + (this.hazineBonus?.() || 0) + (this.susBonus?.('uretim') || 0)) * (b && this.ustaMi(b) ? 1.2 : 1) * (1 + (b ? this.yolE(b.t, 'hiz') : 0)); },
-  orduCarpan() { return (1 + .01 * this.unvanNo() + this.eyBonus() + (this.hazineBonus?.() || 0) + (this.susBonus?.('ordu') || 0)) * (this.mevsim().id === 'kis' && (this.res.pekmez || 0) >= 1 ? 1.05 : 1) * (this.w.sofraUntil > Date.now() ? 1 : 1); },
+  uretimCarpan(b) { return (1 + .01 * this.unvanNo() + this.eyBonus() + this.kartBonus() + this.mnBonus() + this.adaB('agac') + (this.hazineBonus?.() || 0) + (this.susBonus?.('uretim') || 0)) * (this.kuralMi('bereket') ? 1.15 : 1) * (b && this.ustaMi(b) ? 1.2 : 1) * (1 + (b ? this.yolE(b.t, 'hiz') : 0)); },
+  orduCarpan() { return (1 + .01 * this.unvanNo() + this.eyBonus() + this.adaB('saray') + (this.hazineBonus?.() || 0) + (this.susBonus?.('ordu') || 0)) * (this.kuralMi('savasci') ? 1.12 : 1) * (this.mevsim().id === 'kis' && (this.res.pekmez || 0) >= 1 ? 1.05 : 1) * (this.w.sofraUntil > Date.now() ? 1 : 1); },
   ustaIlerle(b, dt) { if (b.w > 0 && !this.ustaMi(b)) { b.ust = (b.ust || 0) + dt * Math.min(3, b.w); if (this.ustaMi(b)) this.emit('usta', { b }); } },
   kaliteSans(b, k) { return .07 + (k ? this.uuSeviye(k) * .02 : 0) + (this.ustaMi(b) ? .05 : 0) + ((this.moral?.mut ?? 50) >= 70 ? .03 : 0); },
   // ---------- Kral Sofrası ikramı ----------
@@ -173,7 +173,7 @@ export const Yenilik = {
   kostumSec(id) { const K = KOSTUM.find((k) => k.id === id); if (!K) return { ok: false }; if (!K.sart(this)) return { ok: false, why: `Kilitli: ${K.yazi}` }; this.w.kostum = id; return { ok: true, K }; },
   // her tikte: unvan, yavru, tüccar gemisi, kış işareti
   yenilikTick(now) {
-    this.unvanKontrol(); this.yavruTick(now); this.tuccarGemi(now);
+    this.unvanKontrol(); this.yavruTick(now); this.tuccarGemi(now); this.adaGun(now);
     if (this.mevsim(now).id === 'kis') this.w.kisGordu = true;
   },
 };

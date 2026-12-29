@@ -20,7 +20,7 @@ const URETEN = {}; for (const t in B) { const d = B[t], L = d.craft ? Object.key
 export const YolEko = {
   yolSec(t, n) { return this.w.yol?.[t]?.[n]; }, // 0, 1 ya da undefined
   yolE(t, k) { const Y = this.w.yol?.[t]; if (!Y) return 0; const S = YOL[yolSinif(t)]; if (!S) return 0; let v = 0; for (let n = 0; n < 3; n++) if (Y[n] === 0 || Y[n] === 1) v += S[n][Y[n]][3][k] || 0; return v; },
-  yolSat(k) { let v = 0; if (this.w.yol) for (const t of URETEN[k] || []) v = Math.max(v, this.yolE(t, 'sat')); return 1 + v; },
+  yolSat(k) { let v = 0; if (this.w.yol) for (const t of URETEN[k] || []) v = Math.max(v, this.yolE(t, 'sat')); return (1 + v + (this.adaB?.('meydan') || 0)) * (this.kuralMi?.('pazar') ? 1.15 : 1); },
   yolBekleyen() { const o = []; for (const t in B) { if (!yolSinif(t)) continue; const l = this.lvOf(t); for (let n = 0; n < 3; n++) if (l >= YOL_LV[n] && this.yolSec(t, n) == null) o.push([t, n]); } return o; },
   yolBedel(t, n) { return this.yolSec(t, n) == null ? 0 : BEDEL[n]; },
   yolYap(t, n, s) {

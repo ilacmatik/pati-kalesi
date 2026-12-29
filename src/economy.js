@@ -32,6 +32,12 @@ import { EkipEko } from './ekip.js?v=180';
 import { KesifEko } from './kesif.js?v=180';
 import { YolEko } from './yol.js?v=180';
 import { FetihEko } from './fetih.js?v=180';
+import { KartEko } from './kart.js?v=180';
+import { ZindanEko } from './zindan.js?v=180';
+import { KaziEko } from './kazi.js?v=180';
+import { MinikEko } from './minik.js?v=180';
+import { AdaEko } from './ada.js?v=180';
+import { HaftalikEko } from './haftalik.js?v=180';
 import { HedefEko } from './aileHedef.js?v=180';
 
 const STAR_NEED_1 = 10;
@@ -505,6 +511,7 @@ export class Economy {
 
   // ---------- XP ----------
   gainXp(n) {
+    if (this.kuralMi('bilge')) n = Math.round(n * 1.3);
     this.sezonPuan?.(n * 400 / xpNeed(this.w.lvl)); this.w.xp += n;
     while (this.w.xp >= xpNeed(this.w.lvl)) {
       this.w.xp -= xpNeed(this.w.lvl); this.w.lvl++;
@@ -993,3 +1000,9 @@ Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(AkvE
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Gar));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(YilEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(EfsaneYoluEko));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(KartEko));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(ZindanEko));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(KaziEko));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(MinikEko));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(AdaEko));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(HaftalikEko));

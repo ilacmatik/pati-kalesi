@@ -7,16 +7,16 @@ import { fmtTime } from './economy.js?v=180';
 const say = (n) => Math.floor(n).toLocaleString('tr-TR'), kisa = (v) => v >= 1e6 ? (v / 1e6).toFixed(1).replace('.0', '') + 'M' : v >= 1e4 ? Math.round(v / 1000) + 'B' : say(v);
 // sekme: [ad, simge, öne çıkan kartlar [iş, resim, açıklama], karolar]
 const SEKME = {
-  bugun: ['Bugün', 'gunluk', [['gunluk', 'img/z-ozan-sahne.jpg', 'Beş görevi bitir, büyük ödülü al'], ['siparis', 'img/sahne-siparis.jpg', 'Müşterilere ürün teslim et']], ['giris', 'cark', 'etkinlik', 'sezon', 'festival', 'tgemi', 'tuccar']],
+  bugun: ['Bugün', 'gunluk', [['gunluk', 'img/z-ozan-sahne.jpg', 'Beş görevi bitir, büyük ödülü al'], ['siparis', 'img/sahne-siparis.jpg', 'Müşterilere ürün teslim et']], ['giris', 'cark', 'tombala', 'etkinlik', 'sezon', 'festival', 'tgemi', 'tuccar']],
   savas: ['Savaş', 'ordu', [['fetih', 'img/av-harita.jpg', 'Bölge al, sana ürün göndersin'], ['sefer', 'img/savas-carpisma.jpg', 'Birlik kur, kamplara saldır'], ['kule', 'img/sahne-kule.jpg', 'Kat kat yüksel, her gün 5 hak']], ['karakter:', 'av:', 'plan', 'terhis']],
   krallik: ['Krallık', 'kale', [['tamharita', 'img/tam-harita.webp', 'Bütün mahalleleri yukarıdan gör'], ['eser', 'img/sahne-eserler.jpg', 'Yedek depon ve içindeki beş eser'], ['krallik', 'img/diyar-kar.jpg', 'Kar, Çöl ya da Ada diyarında yeniden başla'], ['koy', 'img/z-posta-sahne.jpg', 'İşçiler, üretim ve moral burada']], ['ocak', 'proje', 'yollar', 'nisan', 'hazine', 'canta', 'hamal', 'kalfa', 'gar', 'kervan', 'ustalik', 'ziyafet', 'sus', 'kostum', 'efsaneyolu']],
-  eglence: ['Eğlence', 'hikaye', [['akvaryum', 'img/akv/kapak.webp', 'Balıklarını besle, inci biriktir'], ['oyunlar', 'img/mo/kapak-yumak.webp', 'Balık tut, yumak patlat, aşçı ol'], ['hikaye', '', 'Kralın kayıp yumağını bul']], ['harita', 'basarim', 'kgunluk']],
-  aile: ['Aile', 'siralama', [['aile', 'img/sahne-krallik.jpg', 'Haftanın hedefi, yardım ve aile canavarı'], ['sohbet', 'img/z-ozan-sahne.jpg', 'Ailene yaz, çıkartma ve hediye gönder'], ['apazar', 'img/sahne-siparis.jpg', 'Ailenle sat, takas et, eksiğini iste']], ['siralama:genel', 'siralama:kale', 'siralama:ordu', 'siralama:kahraman', 'siralama:duello']],
+  eglence: ['Eğlence', 'hikaye', [['album', 'img/kr-efsane-4.jpg', 'Paket aç, 84 kartı topla, ailenle takas et'], ['zindan', 'img/bg-zindan.jpg', 'Güç seç, on odayı geç, reisi yen']], ['minik', 'kazi', 'akvaryum', 'oyunlar', 'hikaye', 'harita', 'basarim', 'kgunluk']],
+  aile: ['Aile', 'siralama', [['aile', 'img/sahne-krallik.jpg', 'Haftanın hedefi, yardım ve aile canavarı'], ['ada', 'img/sahne-ada.jpg', 'Ailece ada kurun, balonla yarışın'], ['sohbet', 'img/z-ozan-sahne.jpg', 'Ailene yaz, çıkartma ve hediye gönder'], ['apazar', 'img/sahne-siparis.jpg', 'Ailenle sat, takas et, eksiğini iste']], ['podyum', 'siralama:genel', 'siralama:kale', 'siralama:ordu', 'siralama:kahraman', 'siralama:duello']],
 };
 const IKON = { gunluk: 'gunluk', sefer: 'ordu', 'karakter:': 'kahraman', plan: 'savunma', 'av:': 'av', terhis: 'terhis', koy: 'isci', ustalik: 'ustalik', sus: 'sus', kostum: 'dolap', hikaye: 'hikaye', kgunluk: 'defter', kilavuz: 'kilavuz', yenilik: 'yenilik', ayarlar: 'ayarlar', 'siralama:genel': 'siralama', 'siralama:kale': 'kale', 'siralama:ordu': 'ordu', 'siralama:kahraman': 'kahraman', 'siralama:duello': 'duello' };
 
 // son eklenenler: açılana kadar menüde "Yeni" yazar
-export const YENI_MENU = ['tamharita', 'gar', 'akvaryum', 'kalfa', 'ocak', 'fetih', 'yollar', 'eser', 'krallik', 'nisan', 'apazar', 'sohbet'];
+export const YENI_MENU = ['album', 'zindan', 'kazi', 'minik', 'ada', 'tombala', 'podyum'];
 
 export const MenuSayfa = {
   vMenu() {
@@ -25,6 +25,7 @@ export const MenuSayfa = {
     if (!SEKME[this.menuTab]) this.menuTab = 'bugun'; const [, , ONE, L] = SEKME[this.menuTab], icinde = (k) => [...SEKME[k][2].map((x) => x[0]), ...SEKME[k][3]];
     let h = bek.length ? `<div class="mn-bek"><b>🔔 Seni bekleyenler</b><div>${bek.map((t) => `<button data-act="ac-menu" data-arg="${t[0]}"><span><img src="${img(t)}" alt="">${dot(t)}</span><small>${t[2].replace(/^Hikâye: /, '')}</small></button>`).join('')}</div></div>` : '';
     h += `<div class="sekme alt-sekme mn-sek">${Object.entries(SEKME).map(([k, [ad, ik]]) => { const n = bek.filter((t) => icinde(k).includes(t[0])).length; return `<button class="${this.menuTab === k ? 'secili' : ''}" data-act="menu-tab" data-arg="${k}"><img src="img/mn/${ik}.webp" alt="">${ad}${n ? `<i class="nokta">${n}</i>` : icinde(k).some(yeniMi) ? '<i class="nokta yeni"></i>' : ''}</button>`; }).join('')}</div>`;
+    if (this.menuTab === 'bugun') h += this.kuralKart();
     h += ONE.filter(([k]) => M[k]).map(([k, r, yazi]) => { const t = M[k], res = r || `img/hk/${Math.min(HIKAYE.length, e.hikaye.yildiz.length + 1)}.webp`;
       return `<button class="mn-one ${t[6] ? 'kilitli' : ''}" data-act="ac-menu" data-arg="${k}"><img src="${res}" alt=""><span><b>${t[2]}</b><small>${yazi}</small><em>${t[3]}</em></span>${dot(t)}</button>`; }).join('');
     h += `<div class="menu-grid mn-grid">${L.map((k) => M[k]).filter(Boolean).map((t) => t[0] === 'karakter:' ? `<button class="menu-tile mn-kh ${t[4] ? 'dikkat' : ''}" data-act="ac-menu" data-arg="karakter:"><span>${[tk.vali, ...tk.sav].filter(Boolean).slice(0, 4).map((id) => `<img src="${HEROES[id].img}" alt="">`).join('') || `<img src="${img(t)}" alt="">`}</span>${dot(t)}<b>Kahramanlar ve takım</b><small>${tk.sav.length < 3 ? 'Takımda boş yer var' : t[3]}</small></button>`

@@ -48,7 +48,7 @@ export const Extras = {
     if (!this.canDeliver(i)) return { ok: false, why: 'Ürün eksik' };
     const o = this.w.orders[i];
     for (const [k, n] of Object.entries(o.items)) { this.res[k] -= n; this.yaz(k, n, 'Sipariş'); }
-    this.res.konserve += o.r.konserve; this.gainXp(o.xp);
+    this.res.konserve += o.r.konserve; { const ek = Math.round(o.r.konserve * this.adaB('sera')); if (ek) this.give({ konserve: ek }); } this.gainXp(o.xp);
     const got = o.bonus ? this.give(o.bonus) : null;
     this.w.stats.orders = (this.w.stats.orders || 0) + 1; this.hedefSay('siparis', 1); this.evPts('toplama', 25);
     this.w.orders[i] = { wait: now + ri(...ORDERS.refill) * 1000 };
@@ -134,7 +134,7 @@ export const Extras = {
     const c = this.canPrestige(); if (!c.ok) return c;
     const old = this.w, gain = this.prestigeGain(), P = this.prestige;
     P.pts += gain; P.total += gain; P.n++; const hat = old.castle >= HATIRA_KALE && !P.hatira?.[this.diyar] ? this.diyar : null; if (hat) (P.hatira ??= {})[hat] = 1;
-    const keep = ['prestige', 'heroes', 'shards', 'stars', 'efs', 'eser', 'nisan', 'gear', 'items', 'tower', 'login', 'wheel', 'gacha', 'event', 'rank', 'name', 'uid', 'stats', 'hunt', 'ocak', 'kalfaN', 'akv', 'ozelKostum', 'kostum', 'kutuAlinan'];
+    const keep = ['prestige', 'heroes', 'shards', 'stars', 'efs', 'eser', 'nisan', 'gear', 'items', 'tower', 'login', 'wheel', 'gacha', 'event', 'rank', 'name', 'uid', 'stats', 'hunt', 'ocak', 'kalfaN', 'akv', 'ozelKostum', 'kostum', 'kutuAlinan', 'eyol', 'yil', 'kart', 'zin', 'kazi', 'minik', 'ada', 'tomb', 'pod', 'bilgi', 'yenilikGor', 'mnGor'];
     const w = fresh(now); for (const k of keep) if (old[k] !== undefined) w[k] = old[k];
     const m = this.perkLvOf(P, 'miras'); w.res.konserve += 800 * m; w.res.odun += 200 * m; w.res.tas += 150 * m;
     w.reign = (old.reign || 1) + 1;

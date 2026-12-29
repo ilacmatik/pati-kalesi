@@ -75,7 +75,7 @@ export const EserEko = {
     para = Math.round(para); if (para) { this.res.konserve += para; const A = (this.w.ambarSat ??= { g: 0, n: 0 }), g = gunu(now); if (A.g !== g) { A.g = g; A.n = 0; } A.n += para; }
   },
   // Saat Kulesi: inşaat süresi (sn)
-  saatDus(sn) { return Math.max(0, sn * (1 - .01 * (this.ocakLv?.('usta') || 0)) * (this.gunMu?.('insaat') ? .85 : 1) - this.eserLv('saat') * 180); },
+  saatDus(sn) { return Math.max(0, sn * (1 - .01 * (this.ocakLv?.('usta') || 0)) * (1 - (this.adaB?.('fener') || 0)) * (this.gunMu?.('insaat') ? .85 : 1) * (this.kuralMi?.('insaat') ? .85 : 1) - this.eserLv('saat') * 180); },
   // Büyük Fener: günlük erteleme hakkı
   ertelemeHak(now = Date.now()) { const l = this.eserLv('fener'), D = this.w.fenerEr; return !l ? 0 : (l >= 5 ? 2 : 1) - (D?.g === gunu(now) ? D.n : 0); },
   saldiriErtele(now = Date.now()) { if (this.ertelemeHak(now) < 1) return { ok: false, why: 'Bugünkü erteleme hakkın bitti' }; const g = gunu(now), D = this.w.fenerEr; this.w.fenerEr = { g, n: (D?.g === g ? D.n : 0) + 1 }; const dk = 10 + 2 * this.eserLv('fener'); this.w.raid.next = Math.max(this.w.raid.next, now) + dk * 60e3; return { ok: true, dk }; },

@@ -46,6 +46,10 @@ export const KONULAR = [
     ozet('Sağ sütunda bir simge parlıyorsa orada alınacak bir şey var. Menü tuşundaki kırmızı sayı bekleyen ödülleri gösterir.')],
   ['aile', '👨‍👩‍👧', 'Aile', () => ozet('<b>Aile sıralaması</b>: krallıkların puanı. İsme dokun, krallığını <b>ziyaret</b> et. Her gün herkese 1 <b>hediye</b> gönderebilirsin; inşaatlara <b>yardım</b> edebilirsin.') +
     ozet('<b>Dostluk düellosu</b>: günde 3 kez, kimse asker kaybetmez. <b>Aile canavarı</b>: haftalık ortak düşman, 4 saatte bir vur. <b>İttifak savaşı</b>: hafta sonu ailece Kurt Ordusu\'na saldırın. <b>Aile pazarı</b>: birbirinize ürün satın.') + git('yer:aile', 'Aileye git ›')],
+  ['eglence', '🎉', 'Eğlence ve koleksiyon', () => ozet('<b>Kart albümü</b>: 6 saatte bir bedava paket gelir, 3 paket birikir. Seri tamamlayınca büyük ödül ve kalıcı %1 üretim. Fazla kartını ailene gönder ya da yıldıza çevir, yıldızla eksik kart al.') +
+    ozet('<b>Zindan</b>: günde 2 hak. Her odadan sonra üç güçten birini seç, 5. ve 10. odada reis var. Yarıda çıkarsan kaldığın yerden sürer. <b>Kazı</b>: 15 dakikada bir kazma gelir. Aynı eserden çok bulunca yıldızı artar, müze daha çok kazandırır.') +
+    ozet('<b>Minik yavru</b>: günde birkaç kez besle, yıka, oyna, uyut. Dört ihtiyacı da iyiyken hediye getirir, bir haftada büyür. <b>Aile Adası</b>: günlük üç görev katkı verir, hafta sonu iki kat. Binaların gücü bütün aileye işler.') +
+    ozet('<b>Tombala</b>: her gün 12 sayı çekilir, iki günde bir joker gelir. <b>Podyum</b>: temaya uygun fotoğraf hazırla, ailene yıldız ver. <b>Haftanın kuralı</b>: her pazartesi değişir, Menü’nün Bugün sayfasında yazar.')],
   ['diger', '✨', 'Diğer sistemler', () => ozet('<b>Hamal Kedi</b>: sen yokken dolan binaları boşaltır (6 saat). <b>Yavru kediler</b>: kedi evlerinde doğar, büyüyünce işçi ya da asker olur. <b>Devriye kedileri</b> çevrede gezer. <b>Mevsim ve hava</b>: sol üstteki çip, her birinin küçük etkisi var. <b>Kral dolabı</b>: kostümler.') +
     ozet('<b>Sonsuz Kule</b>: kat kat düşman, en yüksek katın sıralamada sayılır. <b>Canavar avı ve seferler</b>: ordunu kamplara gönder, ganimet getir.')],
 ];
@@ -53,7 +57,7 @@ export const KONULAR = [
 // açık paneldeki "?" düğmesi hangi konuyu açsın
 export function panelKonu(kind, b) {
   if (kind === 'bina' && b) { const t = b.t; if (['kisla', 'okcu', 'topcu', 'revir', 'kule', 'salon', 'zindan'].includes(t)) return 'ordu'; if (t === 'depo' || t === 'banka') return 'depo'; if (t === 'pazar' || t === 'liman') return 'pazar'; if (['firin', 'suthane', 'tarla', 'ahir', 'kasap', 'arici', 'bag'].includes(t)) return 'uretim'; return 'bina'; }
-  return { karakter: 'kahraman', insa: 'bina', kale: 'kale', depo: 'depo', canta: 'kaynak', sefer: 'ordu', aile: 'aile', siralama: 'aile', duello: 'aile', ziyaret: 'aile', ittifak: 'aile', apazar: 'aile', plan: 'savas', hazine: 'depo', butce: 'pazar', kervan: 'pazar', ustalik: 'uretim', kostum: 'kale', gunluk: 'gunluk', cark: 'gunluk', etkinlik: 'gunluk', basarim: 'gunluk', koy: 'diger', hamal: 'diger' }[kind] || 'baslangic';
+  return { karakter: 'kahraman', insa: 'bina', kale: 'kale', depo: 'depo', canta: 'kaynak', sefer: 'ordu', aile: 'aile', siralama: 'aile', duello: 'aile', ziyaret: 'aile', ittifak: 'aile', apazar: 'aile', plan: 'savas', hazine: 'depo', butce: 'pazar', kervan: 'pazar', ustalik: 'uretim', kostum: 'kale', gunluk: 'gunluk', cark: 'gunluk', etkinlik: 'gunluk', basarim: 'gunluk', koy: 'diger', hamal: 'diger', album: 'eglence', zindan: 'eglence', kazi: 'eglence', minik: 'eglence', tombala: 'eglence', podyum: 'eglence', ada: 'eglence' }[kind] || 'baslangic';
 }
 export const ilkAd = (k) => (ITEMS[k] || RES[k])?.ad || k;
 export const ilkImg = (k) => (ITEMS[k] || RES[k])?.img || 'img/i-gunluk.png';

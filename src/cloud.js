@@ -72,6 +72,7 @@ export async function cloudHesapSil(uid, name, pass) {
   siliniyor = true; const { doc, deleteDoc, getDocs, collection } = c.fs;
   try {
     for (const b of ['pazar', 'carsi']) await cloudPazarYaz((L) => { for (const k of Object.keys(L)) if (L[k]?.uid === uid) delete L[k]; }, b);
+    for (const b of ['ada', 'podyum']) await cloudPazarYaz((D) => { for (const x of [D, D.once, D.kat, D.y?.p, D.g?.p, D.g, D.oy, D.once?.g, D.once?.oy]) if (x) delete x[uid]; for (const o of [...Object.values(D.oy || {}), ...Object.values(D.once?.oy || {})]) delete o[uid]; }, b);
     try { for (const d of (await getDocs(collection(c.db, 'hediye', uid, 'kutu'))).docs) await deleteDoc(d.ref); } catch (e) { console.warn('Hediye kutusu silinemedi', e); }
     await deleteDoc(doc(c.db, 'profil', uid)); await deleteDoc(doc(c.db, 'oyuncular', uid)); await c.au.deleteUser(me); return { ok: true };
   } catch (e) { console.warn('Hesap silinemedi', e); return { error: 'Silme yarım kaldı. İnternetini kontrol edip tekrar dene' }; } finally { siliniyor = false; }

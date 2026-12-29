@@ -22,7 +22,7 @@ export function profileOf(game, user) {
     ordu: tumOrdu(e), bp: Object.fromEntries(Object.keys(UNITS).map((k) => [k, Math.round(e.unitPower(k, 'fare') * 10) / 10])),
     takim: e.team.sav.map((id) => ({ id, lv: e.heroLv(id), st: e.star(id) })), vali: e.team.vali ? { id: e.team.vali, lv: e.heroLv(e.team.vali) } : null,
     binalar: Object.entries(w.bld.reduce((o, b) => { if (b.lv >= 1) { const x = (o[b.t] ??= [0, 0]); x[0] = Math.max(x[0], b.lv); x[1]++; } return o; }, {})).map(([t, [lv, n]]) => `${t}:${lv}:${n}`), // Firestore iç içe dizi kabul etmez
-    duel: duelHafta(w).pts, duelW: duelHafta(w).week, unvan: e.unvan().ad, arma: e.eyArma(), rozet: e.rozetler(), sus: Object.values(w.sus || {}), hikaye: (w.hikaye?.yildiz || []).reduce((a, b) => a + b, 0), hikayeB: (w.hikaye?.yildiz || []).length, kostum: w.kostum || 'klasik', oyun: e.oyunOzet(), cihazTur: /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Bilgisayar',
+    duel: duelHafta(w).pts, duelW: duelHafta(w).week, unvan: e.unvan().ad, arma: e.eyArma(), kart: e.kartAcik() ? { is: e.kart.is.slice(0, 3), n: e.kartSay() } : null, rozet: e.rozetler(), sus: Object.values(w.sus || {}), hikaye: (w.hikaye?.yildiz || []).reduce((a, b) => a + b, 0), hikayeB: (w.hikaye?.yildiz || []).length, kostum: w.kostum || 'klasik', oyun: e.oyunOzet(), cihazTur: /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Bilgisayar',
     insa: w.bld.filter((b) => b.until && b.until > Date.now()).sort((a, b) => b.until - a.until).slice(0, 2).map((b) => ({ ad: B[b.t].ad, lv: b.lv + 1, until: b.until })) };
 }
 async function pushProfile() { if (!onlineOn()) return; await cloudProfile(SAVE.user.uid, profileOf(G, SAVE.user)); }
@@ -50,6 +50,7 @@ export async function kutuIsle(gelen) {
       else { e.give({ konserve: 50 * Math.max(1, e.w.castle) }); G.ui.toast(`${g.ad || 'Bir kedi'} yardım gönderdi! 🤝`, 'İnşaatın yoktu, konserve oldu', 'img/i-yardim.png'); }
       continue;
     }
+    if (g.kart) { const r = G.eco.kartGeldi(g.kart); if (r) G.ui.toast(`${g.ad || 'Bir kedi'} sana kart gönderdi!`, `${r.k.ad}${r.yeni ? ', albümüne eklendi' : ''}`, r.k.img, () => G.ui.panel('album')); continue; }
     const got = G.eco.give(g.hediye || {});
     const txt = Object.entries(got).filter(([, v]) => v).map(([k, v]) => `${v} ${k === 'konserve' ? 'konserve' : k === 'anahtar' ? 'anahtar' : k.startsWith('p:') ? 'parça' : k === 'h5' ? '5 dk hızlandırma' : k}`).join(', ');
     G.ui.toast(`${g.ad || 'Bir kedi'} hediye gönderdi! 🎁`, txt, 'img/i-hediye.png');

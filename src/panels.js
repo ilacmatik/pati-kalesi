@@ -16,6 +16,17 @@ import { KalfaSayfa } from './kalfa.js?v=180';
 import { canavarOf, canavarImg, canavarCan, zayifOf, zayifAd, zayifVar, seriSonra, seriKat, ESIK, esikAcik } from './canavar.js?v=180';
 import { vidAcik, vidYol, vidHazirla } from './vidKart.js?v=180';
 import { EfsaneSayfa } from './efsaneSayfa.js?v=180';
+import { KartSayfa } from './kartSayfa.js?v=180';
+import { ZindanSayfa } from './zindanSayfa.js?v=180';
+import { KaziSayfa } from './kaziSayfa.js?v=180';
+import { MinikSayfa } from './minikSayfa.js?v=180';
+import { AdaSayfa } from './adaSayfa.js?v=180';
+import { HaftalikSayfa } from './haftalikSayfa.js?v=180';
+import { KART_N, KART_KALE } from './kart.js?v=180';
+import { ZIN_KALE } from './zindan.js?v=180';
+import { KZ_KALE } from './kazi.js?v=180';
+import { MN_KALE } from './minik.js?v=180';
+import { ADA_KALE } from './ada.js?v=180';
 import { ARMA_AD } from './efsaneYolu.js?v=180';
 import { YilSayfa } from './yilbasi.js?v=180';
 import { yilbasi } from './yilEko.js?v=180';
@@ -54,7 +65,13 @@ const BINA_KISI = { akademi: 'hoca', revir: 'doktor', surlar: 'tasci', banka: 'b
 const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', demir: 'madenci', kmaden: 'madenci', tugla: 'madenci', cam: 'madenci', kuyumcu: 'madenci', cini: 'madenci', tarla: 'ciftci', bag: 'ciftci', cay: 'ciftci', meyve: 'ciftci', degirmen: 'ciftci', kumes: 'ciftci', arici: 'ciftci', balikci: 'balikci', ahir: 'sutcu', suthane: 'sutcu', kule: 'yumakci' };
 // kahramanın kısa adı: kendi kısa adı varsa o, yoksa son sözcük
 const kisaAd = (ad) => Object.values(HEROES).find((h) => h.ad === ad)?.kisa || ad.split(' ').pop();
-export const YENILIK = { id: 'v180', ad: 'v180', list: [
+export const YENILIK = { id: 'v181', ad: 'v181', list: [
+  ['<img src="img/y/al-album.webp" alt="">', 'Kart Albümü', 'Her 6 saatte bedava paket aç, 84 kartı topla. Fazla kartını ailene gönder, eksiğini onlardan iste.', 'yer:album'],
+  ['<img src="img/y/gu-alev.webp" alt="">', 'Zindan', 'On oda, her odada yeni bir güç seç. Sondaki reisi yenersen kart paketi ve büyük ödül senin.', 'yer:zindan'],
+  ['<img src="img/y/is-ada.webp" alt="">', 'Aile Adası', 'Günde üç görev yap, ailece adayı büyütün. Balon yarışında en yükseğe kim çıkacak?', 'yer:ada'],
+  ['<img src="img/y/mu-maske.webp" alt="">', 'Kazı ve müze', 'Toprağı kaz, eski eserleri bul, müzende sergile. Ziyaretçiler konserve bıraksın.', 'yer:kazi'],
+  ['<img src="img/y/yavru-1.webp" alt="">', 'Minik yavru', 'Kapına bir sepet bırakıldı! Ona ad ver, besle, oyna, büyüt.', 'yer:minik'],
+  ['<img src="img/y/is-kursu.webp" alt="">', 'Her hafta yeni eğlence', 'Aile tombalası, kostüm podyumu ve her hafta değişen bir kural seni bekliyor.', 'yer:tombala'],
   ['🎁', 'Yılbaşı geldi!', 'Güney kapısındaki çam ağacına 7 Ocak’a kadar her gün dokun, hediyeni al. 1 Ocak’ta büyük paket var!', 'yer:yilbasi'],
   ['👑', 'Efsane Yolu', '250. seviyeden sonra her 25 seviyede arma, kostüm ya da yanında gezen bir dost kazan. Geçtiğin seviyelerin ödülleri hazır!', 'yer:efsaneyolu'],
   ['👹', 'Yeni aile canavarları', 'Her hafta başka bir canavar geliyor. Hep birlikte vurun, canı azaldıkça sandıklar açılsın.', 'yer:aile'],
@@ -170,7 +187,7 @@ export class Panels {
     setInterval(() => { if (this.cur && !this._typing && !this.el.classList.contains('hidden')) this.render(); }, 500);
   }
   get eco() { return this.g.eco; }
-  open(kind, arg, back) { if (kind === 'gar') this.grS = null; if (kind === 'tamharita') { (this.eco.w.mnGor ??= {}).tamharita = 1; this.close(); return haritaAc(this.g); } if (kind === 'akvaryum' && this.eco.akv) { (this.eco.w.mnGor ??= {}).akvaryum = 1; this.close(); return akvaryumAc(this.g && { game: this.g, sfx: this.sfx, ui: this.g.ui }); } if (YENI_MENU.includes(kind) && !this.eco.w.mnGor?.[kind]) (this.eco.w.mnGor ??= {})[kind] = 1; if (kind === 'sohbet') return sohbetAc(arg); if (kind === 'apazar') { this._apz = null; this.pz = null; } this.tkSira = null; this._esArg = null; if (kind === 'aile') this._aile = null; if (kind === 'siralama' && arg) this.siraTab = arg; if (kind === 'duello') this._duelSonuc = null; if (!back) { if (this.cur && this.cur.kind !== kind) (this.stack ??= []).push(this.cur); else if (!this.cur) this.stack = []; } if (kind === 'siralama' && !back) this._board = null; if (kind === 'insa') { this.insaTab = arg === 'yuksel' ? 'yuksel' : 'yeni'; this.insaKat = arg && arg !== 'yuksel' ? katOf(arg) || null : null; } this.cur = { kind, arg }; document.body.classList.add('panel-acik'); this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.body.scrollTop = 0; this.render(); this.sfx.play('pop');
+  open(kind, arg, back) { if (kind === 'gar') this.grS = null; if (kind === 'tamharita') { (this.eco.w.mnGor ??= {}).tamharita = 1; this.close(); return haritaAc(this.g); } if (kind === 'akvaryum' && this.eco.akv) { (this.eco.w.mnGor ??= {}).akvaryum = 1; this.close(); return akvaryumAc(this.g && { game: this.g, sfx: this.sfx, ui: this.g.ui }); } if (YENI_MENU.includes(kind) && !this.eco.w.mnGor?.[kind]) (this.eco.w.mnGor ??= {})[kind] = 1; if (kind === 'sohbet') return sohbetAc(arg); if (kind === 'apazar') { this._apz = null; this.pz = null; } this.tkSira = null; this._esArg = null; if (kind === 'aile') this._aile = null; if (kind === 'album') { this.krSeri = null; this._krA = null; } if (kind === 'ada') this._ad = null; if (kind === 'podyum') { this._pd = null; this._pdF = null; this.pdDuz = 0; } if (kind === 'siralama' && arg) this.siraTab = arg; if (kind === 'duello') this._duelSonuc = null; if (!back) { if (this.cur && this.cur.kind !== kind) (this.stack ??= []).push(this.cur); else if (!this.cur) this.stack = []; } if (kind === 'siralama' && !back) this._board = null; if (kind === 'insa') { this.insaTab = arg === 'yuksel' ? 'yuksel' : 'yeni'; this.insaKat = arg && arg !== 'yuksel' ? katOf(arg) || null : null; } this.cur = { kind, arg }; document.body.classList.add('panel-acik'); this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.body.scrollTop = 0; this.render(); this.sfx.play('pop');
     if (kind === 'insa' && arg) setTimeout(() => document.getElementById('ins-' + arg)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 280); }
   back() { const p = this.stack?.pop(); if (p) this.open(p.kind, p.arg, true); else this.close(); }
   vAkvaryum() {
@@ -232,6 +249,13 @@ export class Panels {
     else if (c.kind === 'oyunlar') [title, html] = this.vOyunlar();
     else if (c.kind === 'nisan') [title, html] = ['🎖 Kraliyet Nişanları', this.nisanKart() + (this.eco.lvOf('kuyumcu') ? '' : `<div class="sec"><small>Nişan yapmak için Kuyumcu binası gerekir. Kuyumcu 15. kalede açılır, mücevheri de orada işlenir.</small></div>`)];
     else if (c.kind === 'efsaneyolu') { [title, html] = this.vEfsaneYolu(); setTimeout(() => this.eyKay(), 0); }
+    else if (c.kind === 'album') [title, html] = this.vAlbum();
+    else if (c.kind === 'zindan') [title, html] = this.vZindan();
+    else if (c.kind === 'kazi') [title, html] = this.vKazi();
+    else if (c.kind === 'minik') [title, html] = this.vMinik();
+    else if (c.kind === 'ada') [title, html] = this.vAda();
+    else if (c.kind === 'tombala') [title, html] = this.vTombala();
+    else if (c.kind === 'podyum') [title, html] = this.vPodyum();
     else if (c.kind === 'yilbasi') [title, html] = this.vYilbasi();
     else if (c.kind === 'kalfa') [title, html] = this.vKalfa();
     else if (c.kind === 'akvaryum') [title, html] = this.vAkvaryum();
@@ -1223,6 +1247,13 @@ export class Panels {
       ...(e.festival(now) ? [['festival', 'img/i-festival.png', 'Festival', e.festivalHazir(now) ? 'Sandık hazır!' : 'Pazar %20 kârlı', e.festivalHazir(now)]] : []),
       ...(e.tuccarGemi(now) ? [['tgemi', 'img/i-gemi-tuccar.png', 'Tüccar gemisi', `Limanda · ${fmtTime((e.tuccarGemi(now).until - now) / 1000)}`, true]] : []),
       ['akvaryum', 'img/akv/japon.webp', 'Akvaryum', e.w.castle < AKV_KALE ? `${AKV_KALE}. kalede açılır` : !e.akv ? 'Balık besle, inci topla' : e.akvIs() || `${e.akv.b.length} balık, ${e.akv.inci} inci`, !!e.akvIs(), undefined, e.w.castle < AKV_KALE],
+      ['album', 'img/y/al-album.webp', 'Kart albümü', !e.kartAcik() ? `${KART_KALE}. kalede açılır` : e.kartHazir() ? 'Seri ödülü hazır!' : e.kartPaketSay(now) ? `${e.kartPaketSay(now)} paket açılmayı bekliyor` : `${e.kartSay()}/${KART_N} kart`, e.kartAcik() && (e.kartHazir() > 0 || e.kartPaketSay(now) > 0), e.kartAcik() ? e.kartPaketSay(now) || '' : '', !e.kartAcik()],
+      ['zindan', 'img/y/gu-alev.webp', 'Zindan', !e.zinAcik() ? `${ZIN_KALE}. kalede açılır` : e.zin.r ? `${e.zin.r.oda}. odada seni bekliyor` : e.zinHak(now) > 0 ? `${e.zin.sv}. zindan, ${e.zinHak(now)} hak` : 'Yarın yeni hak', false, undefined, !e.zinAcik()],
+      ['kazi', 'img/y/mu-maske.webp', 'Kazı ve müze', !e.kaziAcik() ? `${KZ_KALE}. kalede açılır` : `${e.kaziKurek(now)} kazma, ${e.muzeSay()} eser`, false, undefined, !e.kaziAcik()],
+      ['minik', `img/y/yavru-${e.mnEvre() + 1}.webp`, e.w.minik?.ad ? e.w.minik.ad.replace(/[<&]/g, '') : 'Minik yavru', !e.mnAcik() ? `${MN_KALE}. kalede gelir` : !e.w.minik?.ad ? 'Kapıda bir sepet var!' : e.mnHediyeVar(now) ? 'Sana hediye getirdi!' : e.mnBekleyen(now).length ? 'Seni bekliyor' : 'Keyfi yerinde', e.mnAcik() && (!e.w.minik?.ad || e.mnHediyeVar(now) || e.mnBekleyen(now).length > 1), undefined, !e.mnAcik()],
+      ['ada', 'img/y/is-ada.webp', 'Aile Adası', !e.adaAcik() ? `${ADA_KALE}. kalede açılır` : e.adaHazir(now) ? `${e.adaHazir(now)} görev bitti!` : `${e.adaGun(now).filter((q) => q.al).length}/3 görev`, e.adaHazir(now) > 0, e.adaHazir(now) || '', !e.adaAcik()],
+      ['tombala', 'img/mn/gunluk.webp', 'Aile tombalası', !e.tombAcik() ? '5. kalede açılır' : e.tombHazir() ? 'Ödülün hazır!' : e.tombBekler(now) ? 'Yeni sayılar var' : `${e.tombSatir()}/3 satır`, e.tombAcik() && (e.tombHazir() > 0 || e.tombBekler(now) > 0), undefined, !e.tombAcik()],
+      ['podyum', 'img/y/is-kursu.webp', 'Kostüm podyumu', 'Süslen, yıldız topla', false],
       ['tamharita', 'img/tam-harita.webp', 'Krallığın haritası', 'Bütün mahalleler', false, undefined],
       ['gar', 'img/gar-tren.webp', 'Tren Garı', e.w.castle < GAR_KALE ? `${GAR_KALE}. kalede açılır` : !e.garLv() ? 'Kurulmayı bekliyor' : e.garBalon() || `Sıradaki tren ${new Date(e.trenSonra()).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}`, !!e.garBalon?.(), undefined],
       ['kalfa', 'img/kalfa.webp', 'Kalfa Kedi', e.w.castle < 8 ? '8. kalede gelir' : e.kalfaSay() ? `${e.kalfaSay()}/${e.kalfaSinir()} kalfa${e.kalfaBos() ? `, ${e.kalfaBos()} boşta` : ''}` : 'Ürünü kendisi yapar', false, undefined, e.w.castle < 8],
@@ -1642,6 +1673,12 @@ export class Panels {
     else if (a === 'hazine-git') { const H = e.harita; this.close(); g.focus?.(H.x, H.z); g.ui.toast('❌ Hazine burada', 'Kralı X\'in üstüne götür, kendisi kazar', 'img/i-harita.png'); return; }
     else if (a === 'kostum') { const r = e.kostumSec(arg); if (r.ok) { g.kostumUygula(); this.sfx.play('pop'); } else g.ui.toast(r.why); }
     else if (a.startsWith('ey-')) this.eyEylem(a, arg);
+    else if (a.startsWith('kr-')) { if (a === 'kr-ac') return this.krEylem(a, arg); this.krEylem(a, arg); }
+    else if (a === 'zn-gir') return this.znEylem(a);
+    else if (a.startsWith('kz-')) this.kzEylem(a, arg);
+    else if (a.startsWith('mn-')) this.mkEylem(a, arg);
+    else if (a.startsWith('ad-')) this.adEylem(a, arg);
+    else if (a.startsWith('tb-') || a.startsWith('pd-')) this.hfEylem(a, arg);
     else if (a === 'yil-al') g.yilAlGoster(arg === undefined || arg === '' || arg === null ? undefined : +arg);
     else if (a === 'fest-al') { const r = e.festivalAl(now); if (r.ok) { this.sfx.play('win'); g.ui.toast('🎪 Festival sandığı!', Object.entries(r.got).filter(([, v]) => v).map(([k, v]) => `+${v} ${k.startsWith('p:') ? 'parça' : (ITEMS[k] || RES[k])?.ad?.toLowerCase() || k}`).join(', '), 'img/i-festival.png'); } }
     else if (a === 'sofra') { const r = e.sofraIkram(now); if (r.ok) { this.sfx.play('win'); g.ui.toast('🍽 Kral Sofrası ikram edildi!', 'Kahramanlar 1 saat %20 güçlü', 'img/r-sofra.png'); } else g.ui.toast(r.why); }
@@ -1734,5 +1771,11 @@ Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(OcakS
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(KalfaSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(YilSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(EfsaneSayfa));
+Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(KartSayfa));
+Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(ZindanSayfa));
+Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(KaziSayfa));
+Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(MinikSayfa));
+Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(AdaSayfa));
+Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(HaftalikSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(DevirSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(CARSI_PANEL));

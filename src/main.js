@@ -3,6 +3,9 @@ import { hesapSilAc } from './hesapSil.js?v=180';
 import { sim, simYaz, simSabit } from './simge.js?v=180';
 simSabit(document.body);
 import { SEF } from './sef.js?v=180';
+import { kuralOf } from './haftalik.js?v=180';
+import { hafta } from './aileHedef.js?v=180';
+import { adaEsitle } from './aileOyun.js?v=180';
 import { vidKart, vidKapat, vidHazirla, vidAcik, vidYol, vidResim } from './vidKart.js?v=180';
 import { gelisKart } from './uyari.js?v=180';
 import { HEROES } from './data.js?v=180';
@@ -220,10 +223,19 @@ async function play2(kontrolEdildi) {
   else if (u && !u.tutorFull && !u.tutorSoruldu && (game.eco.w.lvl || 1) < 12) { Save.update((x) => { x.tutorSoruldu = true; }); setTimeout(() => ui.modal({ title: '🎓 Eğitim', img: 'img/portre-mutlu.jpg', text: 'Krallığı adım adım öğreten eğitimi başlatayım mı? Bildiğin adımları kendiliğinden atlar. İstediğin an "Geç" ile çıkabilir, Menü › Eğitim\'den devam edebilirsin.', btn: 'Başlat', btn2: 'Şimdi değil', onBtn: () => startTutor(u.name, true) }), 3000); }
   else if (away) showAway(away);
   else loginPopup();
-  setTimeout(() => vidHazirla(['fareler', 'dusman', 'ucan', 'kaptan', 'kopekler', 'zafer', 'kapi', 'vergi', 'polis']), 12000); setTimeout(bilgiGoster, 9000); setTimeout(oyunEviTanit, 1500); setTimeout(akvTanit, 12000); setTimeout(hamalTanit, 4000); setTimeout(yenilikGoster, 2500); if (!yeniOyuncu) setTimeout(haritaTanit, 900); setTimeout(projeTanit, 6000);
+  setTimeout(() => vidHazirla(['fareler', 'dusman', 'ucan', 'kaptan', 'kopekler', 'zafer', 'kapi', 'vergi', 'polis']), 12000); setTimeout(bilgiGoster, 9000); setTimeout(oyunEviTanit, 1500); setTimeout(akvTanit, 12000); setTimeout(hamalTanit, 4000); setTimeout(yenilikGoster, 2500); setTimeout(haftaHaber, 26000); setTimeout(adaTazele, 15000); if (!yeniOyuncu) setTimeout(haritaTanit, 900); setTimeout(projeTanit, 6000);
 }
 // v146: Oyun Evi kurulana kadar her girişte bir kez arsasına götürüp kurdurur
 // v173: akvaryum açılınca bir kez tanıtılır
+// v181: haftanın kuralı haftada bir haber verilir; ada bilgisi arada tazelenir (binaların gücü bütün aileye işlesin)
+function haftaHaber() {
+  const e = game.eco; if (!e || e.w.castle < 4) return; const wk = hafta(); if (e.w.kuralGor === wk) return; if (tutor || game.raid?.state === 'raid' || document.body.classList.contains('panel-acik')) { setTimeout(haftaHaber, 20000); return; }
+  e.w.kuralGor = wk; const K = kuralOf(); ui.toast(`Haftanın kuralı: ${K.ad}`, K.yazi, K.img, () => { panels.menuTab = 'bugun'; panels.open('menu'); });
+}
+let adaZ = 0; async function adaTazele() {
+  const e = game?.eco; if (!e || game.paused || !e.adaAcik() || document.hidden) return; const r = await adaEsitle(e).catch(() => null); if (r?.D && !adaZ && e.adaYarisHazir(r.D, r.me)) { adaZ = 1; ui.toast('Balon yarışı bitti!', 'Ödülün Aile Adası’nda seni bekliyor', 'img/y/is-kursu.webp', () => { panels.adTab = 'yaris'; panels.open('ada'); }); }
+}
+setInterval(adaTazele, 600000);
 function akvTanit(n = 0) {
   const e = game.eco; if (!e || e.akv || e.w.akvT) return;
   if (e.w.castle < AKV_KALE || tutor || game.raid?.state === 'raid' || !$('modal').classList.contains('hidden') || document.body.classList.contains('panel-acik') || document.querySelector('.akv, .mo') || !otoIzin()) { if (n < 400) setTimeout(() => akvTanit(n + 1), 30000); return; }
