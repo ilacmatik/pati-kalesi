@@ -661,6 +661,7 @@ export const Kingdom = {
     for (const [id, R] of Object.entries(REGIONS)) if (!this.eco.regionOpen(id) && ((p.x > R.box[0] && p.x < R.box[2] && p.z > R.box[1] && p.z < R.box[3]) || Math.hypot(p.x - R.sign[0], p.z - R.sign[1]) < 1.5)) return this.ui.panel?.('bolge', id);
     if (Math.hypot(p.x - OYUN_YERI[0], p.z - OYUN_YERI[1]) < 2.1) return this.oyunEviDokun();
     if (this._ae?.hal && Math.hypot(p.x - this._ae.x, p.z - this._ae.z) < 2.1) return this.akvEvDokun();
+    if (!best && this.yilIc(p)) return this.yilDokun();
     if (!best && this.garIc(p)) return this.garDokun();
     if (!best) best = this.limanIc(p);
     if (this.eserDokun(p)) return;

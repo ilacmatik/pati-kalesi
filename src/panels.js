@@ -49,6 +49,7 @@ const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', dem
 // kahramanın kısa adı: kendi kısa adı varsa o, yoksa son sözcük
 const kisaAd = (ad) => Object.values(HEROES).find((h) => h.ad === ad)?.kisa || ad.split(' ').pop();
 export const YENILIK = { id: 'v158', ad: 'v179', list: [
+  ['🎁', 'Yılbaşı geldi!', 'Köye kar yağdı, güney kapısının önüne süslü çam kuruldu. 7 Ocak’a kadar her gün ağaca dokun, hediyeni al. Yeni yılda büyük bir paket var!', 'yer:tamharita'],
   ['🌿', 'Köy daha aydınlık', 'Çimen açıldı, gölgeler yumuşadı. Binalar ve kediler artık daha kolay seçiliyor.', 'yer:tamharita'],
   ['🎨', 'Bütün krallık baştan çizildi', 'Mahalleler, binalar, deniz, göl, ağaçlar, kale ve surlar yeni görünümüne kavuştu. İlk açılışta yeni modeller iner, birkaç saniye sürebilir.', 'yer:tamharita'],
   ['🐱', 'Karakterler de yenilendi', 'İşçiler, askerler, nöbetçiler, esnaf, çiftlik hayvanları ve bütün düşmanlar artık yeni hâlleriyle dolaşıyor.', 'yer:tamharita'],

@@ -9,6 +9,8 @@ import * as M from './models.js?v=179';
 import { merge, P, S, C, B as BX, K, mesh, vcMat, buildCat } from './models.js?v=179';
 import { SLOTS, RES } from './data.js?v=179';
 import { MEVSIM, HAVA } from './yenilik.js?v=179';
+import { KAR, PARLAK } from './grafik.js?v=179';
+import { yilbasi } from './yilEko.js?v=179';
 import { SUS_YER, susYer } from './sezon.js?v=179';
 
 // süs modelleri (birleştirilmiş tek mesh)
@@ -91,7 +93,7 @@ export const Sahne = {
   // ---------- her kare ----------
   updateSahne(dt) {
     const e = this.eco; if (!e || !dt) return;
-    const now = Date.now(), mev = e.mevsim(now).id, hava = e.hava(now);
+    const now = Date.now(), yil = !!yilbasi(now), mev = e.mevsim(now).id, hava = e.hava(now);
     this._dh = e.dusmanHiz(now) * .9 * (this.turNe()?.hiz || 1); // v93: düşmanlar biraz yavaş
     // gece baskını ışığı
     const gece = this.raid?.gece && this.raid.state === 'raid' ? 1 : 0;
@@ -104,12 +106,12 @@ export const Sahne = {
     this.scene.fog.color.copy(I.fog).lerp(new THREE.Color(0x1a2440), gk * .85).lerp(new THREE.Color(0xd8dde2), sis * (sisli ? .85 : .3) * (1 - gk));
     const z = this.zoom || 1; this.scene.fog.near = 50 * z * (sisli ? .5 : sis ? .75 : 1); this.scene.fog.far = 105 * z * (sisli ? .62 : sis ? .85 : 1); // yakınlaştırmaya göre
     // zemin örtüsü: kışın kar lekeleri, yağmurda ıslak koyuluk
-    const karOp = mev === 'kis' ? (hava === 'kar' ? .5 : .34) + (e.diyar === 'kar' ? .3 : 0) : 0, isOp = mev !== 'kis' && (hava === 'yagmur' || hava === 'firtina') ? .13 : 0;
+    const karOp = yil ? (e.diyar === 'kar' ? .8 : .62) : mev === 'kis' ? (hava === 'kar' ? .5 : .34) + (e.diyar === 'kar' ? .3 : 0) : 0, isOp = !yil && mev !== 'kis' && (hava === 'yagmur' || hava === 'firtina') ? .13 : 0;
     const om = this.ortu.material, im = this.islak.material, k = Math.min(1, dt * .5);
-    om.opacity += (karOp - om.opacity) * k; im.opacity += (isOp - im.opacity) * k;
+    KAR.value += ((yil ? 1 : mev === 'kis' ? (hava === 'kar' ? .85 : .6) : 0) - KAR.value) * k; om.opacity += ((PARLAK ? 0 : karOp) - om.opacity) * k; im.opacity += (isOp - im.opacity) * k;
     this.ortu.visible = om.opacity > .01; this.islak.visible = im.opacity > .01;
     // yağış parçacıkları: kar, yağmur, sonbaharda yaprak
-    const tur = hava === 'kar' ? 'kar' : hava === 'yagmur' || hava === 'firtina' ? 'yagmur' : mev === 'sonbahar' ? 'yaprak' : null;
+    const tur = yil || hava === 'kar' ? 'kar' : hava === 'yagmur' || hava === 'firtina' ? 'yagmur' : mev === 'sonbahar' ? 'yaprak' : null;
     const Y = this.yagis; Y.visible = !!tur && !this.hafif;
     if (tur && !this.hafif) {
       if (Y._tur !== tur) { Y._tur = tur; Y.material.color.set(tur === 'kar' ? 0xffffff : tur === 'yagmur' ? 0x9ec4e6 : 0xe0802a); Y.material.size = tur === 'kar' ? .18 : tur === 'yagmur' ? .13 : .22; Y.material.opacity = tur === 'yaprak' ? .9 : .75; }
@@ -120,13 +122,13 @@ export const Sahne = {
       }
       Y.position.set(c.x, 0, c.z); a.needsUpdate = true;
     }
-    this.havaCip(now, mev, hava);
-    this._ortT -= dt; if (this._ortT <= 0) { this._ortT = 2; this.susKur(); this.festivalKur(e.festival(now)); this.kostumUygula(); this.binaAcikla(); }
+    this.havaCip(now, mev, hava, yil); this.updateYil(dt);
+    this._ortT -= dt; if (this._ortT <= 0) { this._ortT = 2; this.susKur(); this.festivalKur(e.festival(now)); this.yilKur(now); this.kostumUygula(); this.binaAcikla(); }
     this.updateTgemi(now); this.updateHazine(dt); this.updateYavru(dt); if (!this.hafif) this.updateCanli(dt);
   },
-  havaCip(now, mev, hava) {
-    const el = $('hava'); if (!el) return; const M0 = MEVSIM.find((m) => m.id === mev), H = HAVA[hava], txt = `${M0.ikon} ${H.ikon}`;
-    if (el._y !== txt) { simYaz(el, txt); el.onclick = () => this.ui.toast(`${M0.ad} · ${H.ad}`, `${M0.etki} ${hava !== 'acik' ? H.etki : ''}`, 'img/i-gunluk.png'); }
+  havaCip(now, mev, hava, yil) {
+    const el = $('hava'); if (!el) return; const M0 = MEVSIM.find((m) => m.id === mev), H = HAVA[hava], txt = `${M0.ikon} ${yil ? HAVA.kar.ikon : H.ikon}`;
+    if (el._y !== txt) { simYaz(el, txt); el.onclick = () => this.ui.toast(yil ? `${M0.ad} · Yılbaşı karı` : `${M0.ad} · ${H.ad}`, `${M0.etki} ${hava !== 'acik' ? H.etki : ''}`, 'img/i-gunluk.png'); }
   },
 
   // ---------- festival bayrakları (ayın ilk 3 günü) ----------

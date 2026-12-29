@@ -50,25 +50,27 @@ export function parlakMat(o = {}) {
   return m;
 }
 // ---------- zemin: tekrar eden doku kırılır, açık-koyu çayır lekeleri, papatya öbekleri ----------
+// kışın ve yılbaşında karın kalınlığı (0-1): çim, yol, çatı ve ağaç aynı değeri okur, sahne.js yavaşça değiştirir
+export const KAR = { value: 0 };
 export function cimMat(map, renk, ic) {
   const m = new THREE.MeshStandardMaterial({ map, color: renk, roughness: .95 }); m.customProgramCacheKey = () => 'cim' + !!ic;
-  m.onBeforeCompile = (sh) => { dunya(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `
+  m.onBeforeCompile = (sh) => { dunya(sh); sh.uniforms.kar = KAR; sh.fragmentShader = 'uniform float kar;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
  vec2 yp=vDP.xz; float ln=dot(texture2D(map,vMapUv*.8).rgb,vec3(.3,.6,.1)), a=n3(vec3(yp*.10,1.)), b=n3(vec3(yp*.55+a*2.,4.)), ot=n3(vec3(yp.x*7.+yp.y*2.,yp.y*3.2,2.));
  vec3 koyu=vec3(${ic ? '.235,.455,.085' : '.235,.435,.085'}), orta=vec3(${ic ? '.335,.575,.115' : '.335,.550,.115'}), acik=vec3(${ic ? '.470,.690,.170' : '.475,.665,.170'});
  float k=a*.62+b*.38; vec3 y=mix(koyu,orta,smoothstep(.18,.5,k)); y=mix(y,acik,smoothstep(.5,.82,k)); y*=(.86+.20*ot)*(.84+1.0*ln);
  vec2 hc=floor(yp*2.4), hf=fract(yp*2.4)-.5; float hr=h31(vec3(hc,3.)); if(hr<.16*smoothstep(.56,.74,b)){ vec2 o=hf-(vec2(h31(vec3(hc,5.)),h31(vec3(hc,7.)))-.5)*.6; float q=length(o), an=atan(o.y,o.x); float yap=1.-smoothstep(.11,.14,q+.025*cos(an*5.)); y=mix(y,hr<.05?vec3(.95,.62,.10):vec3(.92,.90,.84),yap); y=mix(y,vec3(.95,.55,.05),1.-smoothstep(.035,.05,q)); }
- diffuseColor.rgb*=y;`); };
+ float km=kar*smoothstep(.10,.34,k+.16*(ot-.5)); diffuseColor.rgb=mix(diffuseColor.rgb*y,vec3(.87,.91,.97)*(.88+.10*ot+.12*b),km*.95);`); };
   return m;
 }
 // ---------- toprak yol: kenarı çime karışır, içinde gömülü yassı taşlar ----------
 export function yolMat(o) {
   const m = new THREE.MeshLambertMaterial(o);
-  m.onBeforeCompile = (sh) => { dunya(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <alphamap_fragment>', `
+  m.onBeforeCompile = (sh) => { dunya(sh); sh.uniforms.kar = KAR; sh.fragmentShader = 'uniform float kar;\n' + sh.fragmentShader.replace('#include <alphamap_fragment>', `
  vec2 yp=vDP.xz; float ya=texture2D(alphaMap,vAlphaMapUv).g, g1=n3(vec3(yp*2.6,1.)), g2=n3(vec3(yp*9.,2.)); ya=smoothstep(.30,.56,ya+(g1-.5)*.46+(g2-.5)*.16);
  vec3 tr=mix(vec3(.50,.285,.135),vec3(.72,.47,.255),g1*.6+g2*.4); tr*=1.06+.22*n3(vec3(yp*.7,5.));
  vec2 tc=floor(yp*2.1), tf=fract(yp*2.1); float en=9.; vec3 tid=vec3(0.); for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){ vec2 c=vec2(float(i),float(j)); vec3 kk=vec3(tc+c,1.); float h=h31(kk), h2=h31(kk+3.); vec2 q=c+.5+(vec2(h,h2)-.5)*.62-tf; float an=atan(q.y,q.x); float d=length(q*vec2(1.,1.25))-(h2>.42?.20+.20*h:-1.)-.03*sin(an*3.+h*20.); if(d<en){en=d;tid=vec3(h,h2,0.);} }
  float ts=1.-smoothstep(-.05,.02,en); vec3 tas=mix(vec3(.50,.44,.36),vec3(.74,.69,.60),tid.x)*(.80+.34*g2); tas*=.78+.34*smoothstep(0.,-.14,en); tr*=1.-.38*(1.-smoothstep(.0,.13,en))*(1.-ts); float ic=smoothstep(.55,.95,ya); tr=mix(tr,tas,ts*ic);
- diffuseColor=vec4(tr*diffuse,ya*opacity);`); };
+ tr=mix(tr,vec3(.87,.91,.97),kar*(.22+.68*smoothstep(.50,.66,g1*.7+g2*.3))*(1.-.45*ts)); diffuseColor=vec4(tr*diffuse,ya*opacity);`); };
   return m;
 }
 // ---------- kıyı: suya uzaklık (+ su, - kara). K: { deniz, ada:[[x,z,r]] } ya da { c:[x,z], r:[rx,rz] } ----------
