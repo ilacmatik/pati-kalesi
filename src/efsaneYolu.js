@@ -21,7 +21,7 @@ export const EfsaneYoluEko = {
   eyHazir() { let n = 0; for (let i = 0; i < this.eyUlas(); i++) if (!this.eyAlindi(i)) n++; return n; },
   eyAl(i) {
     if (!(Number.isInteger(i) && i >= 0 && i < this.eyUlas())) return { ok: false, why: 'Bu basamağa henüz gelmedin' }; if (this.eyAlindi(i)) return { ok: false, why: 'Bu ödülü aldın' };
-    this.eyFark(); const O = eyOdul(i, Math.max(1, this.w.castle)); this.eyol.al.push(i); const got = this.give(O.mal); this.ocak.al += O.altin; if (O.dost && !this.eyol.dost) this.eyol.dost = O.dost; return { ok: true, O, got };
+    void this.eyol; this.eyFark(); const O = eyOdul(i, Math.max(1, this.w.castle)); this.eyol.al.push(i); const got = this.give(O.mal); this.ocak.al += O.altin; if (O.dost && !this.eyol.dost) this.eyol.dost = O.dost; return { ok: true, O, got };
   },
   eyFark() { // bir kez: eski ödüllerin farkı
     const E = this.w.eyol; if (!E?.al?.length || E.v === 2) { if (E && !E.al?.length) E.v = 2; return null; } E.v = 2; const c = Math.max(1, this.w.castle), T = {}; for (const i of E.al) { const y = eyOdul(i, c), o = eskiOdul(i, c), a = { ...y.mal, altin: y.altin }; for (const k in a) T[k] = (T[k] || 0) + Math.max(0, a[k] - (o[k] || 0)); } this.give(T); return T;
