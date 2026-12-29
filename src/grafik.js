@@ -77,7 +77,7 @@ const kiyiGL = (K) => `float kiyi(vec2 p){ ${K.deniz ? `float d=p.y-(60.6+sin(p.
 export function kumMat(K, en = 1.6) {
   const m = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, depthWrite: false, side: THREE.DoubleSide }); m.customProgramCacheKey = () => 'kum' + JSON.stringify(K) + en;
   m.onBeforeCompile = (sh) => { dunya(sh); sh.fragmentShader = sh.fragmentShader.replace('void main() {', kiyiGL(K) + '\nvoid main() {').replace('#include <map_fragment>', `
- vec2 yp=vDP.xz; float kd=kiyi(yp), g1=n3(vec3(yp*1.1,1.)), g2=n3(vec3(yp*8.,2.)); float iz=sin((yp.y+yp.x*.25)*7.+g1*7.)*.5+.5;
+ vec2 yp=vDP.xz; float uz=smoothstep(.10,.03,length(fwidth(yp))); float kd=kiyi(yp), g1=n3(vec3(yp*1.1,1.)), g2=mix(.5,n3(vec3(yp*8.,2.)),uz); float iz=sin((yp.y+yp.x*.25)*7.+g1*7.)*.5+.5;
  vec3 km=mix(vec3(.70,.50,.255),vec3(.90,.72,.43),g1*.55+iz*.18+g2*.27); km=mix(km,vec3(.42,.285,.14),(1.-smoothstep(.15,.75,-kd+(g1-.5)*.5))*.85);
  vec2 hc=floor(yp*2.2); float hr=h31(vec3(hc,9.)); if(hr<.075&&kd<-.4){ vec2 o=fract(yp*2.2)-.5-(vec2(h31(vec3(hc,5.)),h31(vec3(hc,7.)))-.5)*.5; float q=length(o*vec2(1.,1.35)); km=mix(km*(1.-.35*(1.-smoothstep(.10,.2,q))),hr<.03?vec3(.95,.72,.62):hr<.055?vec3(.90,.87,.80):vec3(.50,.45,.40),1.-smoothstep(.08,.11,q)); }
  diffuseColor.rgb=km; diffuseColor.a=smoothstep(.12,-.12,-kd-${en.toFixed(2)}+(g1-.5)*1.1+(g2-.5)*.3);`); };
@@ -91,12 +91,12 @@ export function suMat(K) {
     fragmentShader: `uniform float t,kr; uniform vec3 gun; varying vec3 w; ${GURULTU}
  ${kiyiGL(K)}
  float yk(vec2 p){ float g=n3(vec3(p*.55+vec2(t*.10,t*.07),t*.12)); return g*.55+n3(vec3(p*2.1-vec2(t*.22,-t*.16),t*.3+7.))*.33+(sin(p.x*1.3+p.y*2.1+g*5.+t*1.1)*.5+.5)*.12; }
- void main(){ vec2 p=w.xz; float e=.07,h=yk(p); vec3 n=normalize(vec3((h-yk(p+vec2(e,0)))/e*.55,1.,(h-yk(p+vec2(0,e)))/e*.55)); vec3 v=normalize(cameraPosition-w);
+ void main(){ vec2 p=w.xz; float uz=smoothstep(.14,.05,length(fwidth(p))), e=.07,h=yk(p); vec3 n=normalize(vec3((h-yk(p+vec2(e,0)))/e*.55,1.,(h-yk(p+vec2(0,e)))/e*.55)); vec3 v=normalize(cameraPosition-w);
  float g=n3(vec3(p*.9,t*.1)), g3=n3(vec3(p*4.2+n.xz*2.,t*.45)), d=kiyi(p)+(g-.5)*.55, s=d+.20*sin(t*.85+g*3.); if(s<0.) discard;
  vec3 r=mix(vec3(.20,.66,.56),vec3(.022,.32,.44),smoothstep(.1,${K.deniz ? '4.5' : '2.8'},d)); r=mix(r,${K.deniz ? 'vec3(.006,.105,.30),smoothstep(2.5,15.,d)' : 'vec3(.012,.19,.34),smoothstep(2.2,6.5,d)'}); r*=.74+.56*h;
  float ks=1.-abs(g3*2.-1.); r+=vec3(.24,.40,.34)*pow(ks,7.)*(1.-smoothstep(.3,5.,d))*.55;
  r=mix(r,vec3(.50,.80,.90),smoothstep(.70,.74,h+(g3-.5)*.16)*.26);
- float f=pow(1.-max(dot(n,v),0.),3.); r=mix(r,vec3(.50,.76,.95),.06+.55*f); vec3 hv=normalize(v+gun); r+=vec3(1.6,1.4,1.05)*pow(max(dot(n,hv),0.),300.)*1.3;
+ float f=pow(1.-max(dot(n,v),0.),3.); r=mix(r,vec3(.50,.76,.95),.06+.55*f); vec3 hv=normalize(v+gun); r+=vec3(1.6,1.4,1.05)*pow(max(dot(n,hv),0.),300.)*1.3*(.35+.65*uz);
  float ln=fract(d*.42+t*.13+g*.55), dl=smoothstep(.78,.95,ln)*(1.-smoothstep(.95,1.,ln))*(1.-smoothstep(1.,${K.deniz ? '4.8' : '2.4'},d))*smoothstep(.25,.62,g3+.12);
  float kp=1.-smoothstep(.10,.34,s+(g3-.5)*.40); r=mix(r,vec3(.93,.98,1.),clamp(kp*.92+dl*.75,0.,1.));
  float al=mix(.52,1.,smoothstep(0.,1.9,d)); al=max(al,kp)*smoothstep(0.,.06,s); gl_FragColor=vec4(r*kr,al);
