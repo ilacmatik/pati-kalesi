@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { KAR } from './grafik.js?v=181';
 import { yilbasi } from './yilEko.js?v=181';
 const S = '?k=1', YK = { petek: 2 }, DOSYA = ['doga', 'liman', 'balikci', 'basak', 'tomruk', 'petek', 'cevher', 'ocak', 'kervan', 'pence', 'kale', 'meydan', 'kedi', 'dusman', 'cesit'], L = {}, MAT = {}; let ist = null, hata = 0, tamam = false, acik = true;
-const CANLI = new Set(['kedi', 'dusman', 'cesit', 'yilbasi', 'dost']);
+const CANLI = new Set(['kedi', 'dusman', 'cesit', 'yilbasi', 'dost', 'zindan', 'minik', 'tombala', 'av']);
 function malzeme() {
   const t = new THREE.TextureLoader().load('img/3d/atlas.webp' + S); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   for (const ad of ['doku', 'isik', 'kumas', 'canli']) { const m = MAT[ad] = new THREE.MeshStandardMaterial({ map: t, vertexColors: true, roughness: .8, metalness: 0, side: ad === 'kumas' || ad === 'canli' ? THREE.DoubleSide : THREE.FrontSide }); if (ad === 'isik') { m.emissive.set(0xffffff); m.emissiveMap = t; m.emissiveIntensity = .5; }
@@ -23,10 +23,11 @@ const golOn = (r, o, c, sc, g) => { const u = g.userData.gol; if (u) g.setDrawRa
 const golBag = (m, olc) => { golgeEk(m.geometry, olc); m.onBeforeShadow = golOn; m.onAfterShadow = golSon; };
 // dosyalar sırayla iner; oyun açılırken yükü bölünür
 let okuyan = null; const oku = async (d) => { const g = await okuyan.loadAsync(`img/3d/${d}.glb?k=${YK[d] || 1}`); for (const o of [...g.scene.children]) { o.traverse((m) => { if (m.isMesh) { const n = m.material.name; if (n[0] === 'p' && n[1] === '_') o.userData.pal = m.userData.pal = n[2]; m.material = CANLI.has(d) && n !== 'isik' ? MAT.canli : MAT[n] || MAT.doku; m.castShadow = m.receiveShadow = true; m.geometry.userData.ortak = true; golBag(m, o.scale.x); } }); L[o.name] = o; } };
-const yukle = () => ist ??= import('../lib/gltf.min.js').then(async (G) => { if (!MAT.doku) malzeme(); okuyan = new G.GLTFLoader(); for (const d of [...DOSYA, ...(yilbasi() ? ['yilbasi'] : [])]) await oku(d); tamam = true; })
+let ilk = null; const basla = () => ilk ??= import('../lib/gltf.min.js').then((G) => { if (!MAT.doku) malzeme(); okuyan = new G.GLTFLoader(); }).catch((e) => { ilk = null; throw e; });
+const yukle = () => ist ??= basla().then(async () => { for (const d of [...DOSYA, ...(yilbasi() ? ['yilbasi'] : [])]) await oku(d); tamam = true; })
   .catch((e) => { ist = null; if (++hata === 1) window.pkHata?.(e, 'blender3d'); });
 // yalnız gereken oyuncuda inen ek dosya: ana modeller bittikten sonra iner, içinden istenen modelin kopyası döner
-const EK = {}; export const ekModel = async (dosya, ad) => { await yukle(); if (!tamam) return null; await (EK[dosya] ??= oku(dosya).catch((e) => { delete EK[dosya]; throw e; })); return L[ad] ? klon(L[ad]) : null; };
+const EK = {}; export const ekModel = async (dosya, ad) => { await basla(); await (EK[dosya] ??= oku(dosya).catch((e) => { delete EK[dosya]; throw e; })); return L[ad] ? klon(L[ad]) : null; };
 // çağa göre renk değiştiren parçalar (sur, kapı, kale, bayrak): duvar, çatı ve kuşak renkleri paletten; hepsi tek geometride birleşir
 const BOYA = new Map(), KAT = { w: [1.02, 0], W: [2.7, 0], t: [1.1], r: [1.55], f: [1.15], d: [1.15], b: [1.1], e: [1], v: [1.25], x: [1.25] };
 // hayvan ve kedi kürkü: köşe rengi üç kürk renginin (kürk a, karın c, çizgi k) ağırlığını taşır

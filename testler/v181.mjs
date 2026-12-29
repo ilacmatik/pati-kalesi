@@ -2,7 +2,7 @@
 import { readFileSync, existsSync, readdirSync } from 'fs';
 import { Economy, newWorld } from '../src/economy.js';
 import { SERI, KART, KART_N, YILDIZ_AL } from '../src/kart.js';
-import { GUC, zinSavas, zinDusman, ZIN_ODA, zinKamp } from '../src/zindan.js';
+import { GUC, zinDalga, ZIN_ODA, zinReis } from '../src/zindan.js';
 import { MUZE, kaziAlani, eserHucre, KZ_EN, KZ_BOY } from '../src/kazi.js';
 import { BAKIM, MN_BUYU } from '../src/minik.js';
 import { ADA_GOREV, ADA_BINA, adaYaz, yarisSira, derbi, adaSv, ADA_ESIK } from '../src/ada.js';
@@ -21,8 +21,8 @@ for (const k of Object.values(KART)) var1(k.img); ok(KART_N === 84 && SERI.lengt
 { const e = yeni(); e.kart.v = { 'koy.tarla': 3, 'efs.6': 2 }; ok(e.kartFazlaYildiz() === 2 + 25, 'yıldız'); ok(e.kartGonderildi('koy.tarla') === 2 && e.kartVar('koy.tarla') === 2 && e.kartGonderHak() === 4, 'gönder'); ok(e.kartIste('kah.cark').ok && e.kartIste('kah.cark').sil && !e.kartIste('koy.tarla').ok, 'iste'); e.kartIste('kah.cark'); ok(e.kartGeldi('kah.cark').yeni && !e.kart.is.length && !e.kartGeldi('yok'), 'gelen kart'); }
 // ---- zindan
 for (const g in GUC) var1(`img/y/gu-${g}.webp`);
-{ let kz = [], r = uret(99); for (const sv of [1, 3, 6, 10]) { let w = 0; for (let i = 0; i < 300; i++) { const e = yeni(); e.w.stars = { a: 5, b: 5, c: 3 }; e.zin.sv = sv; ok(e.zinGir(t0, r).ok, 'giriş'); let S; for (let k = 0; k < 40 && e.zin.r; k++) { const R = e.zin.r; if (R.s) { if (zinKamp(R.oda) && R.can < 60) e.zinDinlen(); else e.zinSec(Math.floor(r() * 3)); } else S = e.zinVur(r); } if (S.zafer) w++; } kz.push(Math.round(w / 3)); } D.not += `, zindan %${kz.join('/')}`; ok(kz[0] >= 55 && kz[3] < kz[0] && kz[3] >= 5, 'zindan zorluğu ' + kz); }
-{ const e = yeni(); ok(e.zinHak(t0) >= 2, 'hak'); e.zinGir(t0); e.zinSec(0); ok(!e.zinSec(0).ok && e.zinVur() && e.zinGir(t0).ok, 'sıra'); e.zin.r = null; e.zinGir(t0); e.zin.r = null; e.zinGir(t0); e.zin.r = null; ok(!e.zinGir(t0).ok && e.zinGir(t0 + G).ok, 'günlük hak'); ok(!yeni(5).zinGir().ok, 'kale'); ok(new Economy(JSON.parse(JSON.stringify(e.w))).zin.r.oda === 1, 'kayıttan sürer'); }
+{ let top = 0; for (const sv of [1, 2, 7, 25]) for (let o = 1; o <= ZIN_ODA; o++) for (let t = 0; t < 12; t++) { const D0 = zinDalga(sv, o, t), F = D0.flat(); ok(D0.length >= 1 && F.length <= 18 && F.every((q) => q.can > 0 && q.vur > 0 && Number.isFinite(q.can)) && !!F[0].reis === zinReis(o), `dalga ${sv}/${o}`); ok(JSON.stringify(D0) === JSON.stringify(zinDalga(sv, o, t)), 'aynı oda aynı kurulur'); top++; } ok(zinDalga(8, 3, 1)[0][0].can > zinDalga(3, 3, 1)[0][0].can, 'seviye güçlenir'); }
+{ const e = yeni(); ok(e.zinHak(t0) >= 2, 'hak'); e.zinGir(t0); ok(!e.zinOdaBitir(50), 'önce güç seçilir'); e.zinSec(0); ok(!e.zinSec(0).ok && e.zinOdaBitir(60).oda === 1 && !e.zinOdaBitir(60) && e.zinGir(t0).devam && e.zin.r.oda === 2 && e.zin.r.can > 60, 'sıra'); let n = 0, S; while (e.zin.r && n++ < 40) { e.zinSec(1); S = e.zinOdaBitir(1e9); } ok(S.zafer && e.zin.sv === 2 && S.od.h60 >= 3 && S.od.kart === 1 && !e.zin.r, 'zafer'); e.zinGir(t0); ok(e.zinOldu().oda === 1 && !e.zin.r && !e.zinOldu(), 'yenilgi'); e.zinGir(t0); e.zin.r = null; ok(!e.zinGir(t0).ok && e.zinGir(t0 + G).ok, 'günlük hak'); ok(!yeni(5).zinGir().ok, 'kale'); ok(new Economy(JSON.parse(JSON.stringify(e.w))).zin.r.oda === 1, 'kayıttan sürer'); }
 // ---- kazı
 for (const m in MUZE) var1(`img/y/mu-${m}.webp`);
 { const r = uret(3); for (let i = 0; i < 300; i++) { const s = kaziAlani(r), H = s.e.flatMap(eserHucre); ok(s.e.length === 3 && new Set(H).size === H.length && H.every((x) => x >= 0 && x < KZ_EN * KZ_BOY) && !s.b.some((x) => H.includes(x)) && s.c.length === 42, 'alan'); }

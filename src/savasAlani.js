@@ -28,7 +28,7 @@ function domuzYap() {
   const legs = [1, -1].map((q) => { const g = new THREE.Group(); g.position.set(0, .34, 0); g.add(isaret(M.mesh(M.merge([P(C(.1, .08, .36, 7), K1, [.24, -.16, .3 * q]), P(C(.1, .08, .36, 7), K1, [-.24, -.16, -.32 * q])]), mat), 'domuz_bacak' + (q > 0 ? 1 : 0))); root.add(g); return g; });
   const armR = new THREE.Group(); body.add(armR); return { root, body, legs, armR, armL: new THREE.Group(), mat };
 }
-const dusmanYap = (k) => { const E = ENEMY[k]; return k === 'domuz' ? domuzYap() : E.siege ? M.buildSiege(k) : E.model ? M.buildDog(k) : E.fly ? M.buildCrow(k) : E.dig ? M.buildMole() : E.dog ? M.buildDog(k) : M.buildMouse(k); };
+export const dusmanYap = (k) => { const E = ENEMY[k]; return k === 'domuz' ? domuzYap() : E.siege ? M.buildSiege(k) : E.model ? M.buildDog(k) : E.fly ? M.buildCrow(k) : E.dig ? M.buildMole() : E.dog ? M.buildDog(k) : M.buildMouse(k); };
 
 // rapordan iki tarafın dizilişi. Düşman sayısı güçlerin oranından gelir (yaklaşık)
 const pay = (L, t) => { const say0 = L.map((q) => Math.max(1, Math.round(q.n / t * Math.min(EN_COK, t)))); return L.map((q, i) => ({ ...q, f: Math.min(q.n, say0[i]) })); };
