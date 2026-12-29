@@ -30,6 +30,11 @@ export const AdaEko = {
   adaIler(q) { return Math.max(0, Math.min(q.n, Math.floor(ADA_GOREV[q.id][2](this) - q.b))); },
   adaHazir(now) { return this.adaAcik() ? this.adaGun(now).filter((q) => !q.al && this.adaIler(q) >= q.n).length : 0; },
   adaGorevAl(i, now = Date.now()) { const q = this.adaGun(now)[i]; if (!q || q.al || this.adaIler(q) < q.n) return { ok: false, why: 'Görev henüz bitmedi' }; q.al = 1; const n = 10 * (derbi(now) ? 2 : 1), A = this.ada; A.kum += n; A.y.p += n; const hepsi = A.g.every((x) => x.al), got = this.give({ konserve: 200 * Math.max(1, this.w.castle), ...(hepsi ? { h60: derbi(now) ? 2 : 1 } : { h5: 2 }) }); this.gainXp(this.xpPay(.02, 15)); return { ok: true, n, got, hepsi }; },
+  // adada her gün beş denizkabuğu: hepsi bulununca anahtar ve kart paketi
+  adaKabukGun(now = Date.now()) { const A = this.ada, g = gun(now); if (A.kb?.gun !== g && !(A.kb?.gun > g && A.kb.gun - g < 3)) A.kb = { gun: g, L: [], s: [] }; return A.kb; },
+  adaKabuk(i, now = Date.now()) { const K = this.adaKabukGun(now); if (!(i >= 0 && i < 5) || K.L.includes(i)) return { ok: false }; K.L.push(i); const hepsi = K.L.length === 5, R = { konserve: 60 * Math.max(1, this.w.castle), h5: 1, ...(hepsi ? { anahtar: 1, h60: 1 } : {}) }; this.give(R); if (hepsi) this.kartVer?.(1); return { ok: true, n: K.L.length, hepsi, R }; },
+  // adada gezen aile üyesine el sallamak: kişi başı günde bir küçük hediye
+  adaSelam(uid, now = Date.now()) { const K = this.adaKabukGun(now); if (!uid || K.s.includes(uid) || K.s.length >= 12) return null; K.s.push(uid); const R = { konserve: 80 * Math.max(1, this.w.castle), h5: 1 }; this.give(R); return R; },
   adaOku(D) { if (!D?.k) return; const A = this.ada; for (const k in ADA_BINA) A.k[k] = Math.max(+A.k[k] || 0, +D.k[k] || 0); },
   // geçen haftanın yarış ödülü: bir kez
   adaYarisHazir(D, me) { const G = D?.y && D.y.wk < hafta() ? D.y : D?.g, i = yarisSira(G).findIndex((x) => x.uid === me); return i >= 0 && G.wk < hafta() && G.wk >= hafta() - 2 && (this.w.ada?.od || 0) < G.wk ? { sira: i + 1, wk: G.wk } : null; },

@@ -1,0 +1,146 @@
+// v182: Aile Adası'nın kendisi: yürünen 3D ada. Binalar ailenin katkısıyla kat kat büyür, aile üyelerinin kralları adada gezer, balon yarışı gökyüzünde görünür, sahilde denizkabuğu toplanır.
+import * as THREE from 'three';
+import { Sahne3, V, rnd, kis, sec, TAU, aciFark } from './sahne3.js?v=181';
+import { ekModel } from './blender3d.js?v=181';
+import { PARLAK, ORTA, suMat, cimTutam, KAR, suKarart } from './grafik.js?v=181';
+import { ADA_BINA, ADA_ESIK, adaSv, yarisSira } from './ada.js?v=181';
+import { adaEsitle } from './aileOyun.js?v=181';
+import { loadBoard } from './online.js?v=181';
+const sm = (a, b, x) => { const t = kis((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, H = Math.hypot;
+// ada zemininin yüksekliği: assets/blender/ada.py'deki H ile birebir aynı
+export const kiyiR = (x, z) => { const t = Math.atan2(z, x); return 21 + 1.6 * Math.sin(2 * t + .6) + Math.sin(3 * t + 1.9) + .6 * Math.sin(5 * t); };
+export const adaY = (x, z) => { const r = H(x, z), d = kiyiR(x, z) - r; return -1.6 + 1.9 * sm(-3.5, 1.2, d) + .75 * sm(1.2, 4.5, d) + (3 * (1 - sm(5, 9.6, H(x + 7.5, z + 11))) + 1.5 * (1 - sm(3.2, 6.2, H(x - 14.5, z + 8.5)))) * sm(.3, 3, d) * sm(6, 9, r); };
+const KIYI = 'float kiyi(vec2 p){ float t=atan(p.y,p.x); return length(p)-(21.+1.6*sin(2.*t+.6)+sin(3.*t+1.9)+.6*sin(5.*t)); }';
+const YER = { agac: [-13.2, 1.2, 0, 3.1], saray: [-7.5, -11, 0, 5.2], meydan: [0, 0, 0, 5.8], fener: [14.5, -8.6, 0, 2.9], sera: [12.8, 4.4, -.35, 3.9], tersane: [-8.6, 12.6, .12, 4.4] }; // x, z, dönüş, yaklaşma yarıçapı
+const CARP = { agac: [[0, 0, 1.75]], saray: [[0, 0, 4.4]], fener: [[0, 0, 2.05]], sera: [[0, 0, 3.0]], tersane: [[-2.4, 0, 1.5], [0, 0, 1.5], [2.4, 0, 1.5], [-1.4, 2.6, 1.1]] };
+const YOL = [[[-2.4, -4.9], [-5, -5.6], [-7.2, -5.6], [-7.5, -7.2]], [[5, -2.4], [9, -4.2], [12.4, -5.4], [14, -6.6]], [[-5.5, .4], [-8, 1], [-10.4, 2.2]], [[5.5, .9], [8, 2.2], [10.2, 3.8]], [[-3.1, 4.7], [-5.2, 7.4], [-6.6, 9.6]], [[2.1, 5.2], [4.6, 9.5], [6, 14.5], [6, 18]]];
+const DOK = 6, BLN = [[8.6, 10.2], [11.1, 9.6], [9.9, 12.6], [12.7, 11.6], [13.9, 9.2]], BRNK = [0xff5a5a, 0x4a90f0, 0xffb52e, 0x5cc85a, 0xb06af0, 0xff7ac0], PANO = [.4, 7.4];
+const GEZI = [[0, 2.6], [-3.6, 3.2], [3.4, 2.2], [-7.4, .9], [-9.6, 3.6], [-6.4, 8.4], [-3, 9.8], [4.6, 9.5], [6, 14.2], [8, 2.2], [9.4, -4.4], [11.8, -5.6], [-5, -5.4], [2.2, -2.2], [-2.4, 13.6], [2.6, 12.6], [7.2, 6.4]];
+const yolUz = (x, z) => { let m = 99; for (const P of YOL) for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i], u = kis(((x - a) * (c - a) + (z - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2), 0, 1); m = Math.min(m, H(x - a - u * (c - a), z - b - u * (d - b))); } return m; };
+const dokta = (x, z) => (z > 17.2 && z < 27.7 && Math.abs(x - DOK) < .82) || (z > 26 && z < 27.7 && Math.abs(x - DOK) < 1.55);
+export const yuru = (x, z) => dokta(x, z) || kiyiR(x, z) - H(x, z) > .55;
+const yerY = (x, z) => { const y = adaY(x, z), r = H(x, z); let o = r < 5.6 ? 1.14 : y + .04; if (Math.abs(x - DOK) < 1.8 && z > 16.4) o = Math.max(o, y + (.84 - y) * sm(16.6, 17.6, z) * (dokta(x, z) || z < 17.6 ? 1 : 0)); return o; };
+const rast = (s) => () => ((s = (s * 48271) % 2147483647) / 2147483647);
+export class AdaOyun extends Sahne3 {
+  constructor(g, P, bitti) {
+    const s = new Date().getHours(), gece = s >= 20 || s < 6; super(g, { arka: gece ? 0x1c2c5c : 0xa4dcf8, sis0: 34, sis1: 78, gok: gece ? 0xb8c4f4 : 0xdcecff, yer: gece ? 0x5a6a6a : 0x98a878, gokG: gece ? .88 : 1.15, gunes: gece ? 0xc8d4ff : 0xfff0d4, gunesG: gece ? .48 : 1, gunesY: [-9, 17, 10], golge: 14, sinif: 'a3', fov: 38 });
+    this.adaMi = true; this.kar0 = KAR.value; KAR.value = 0; suKarart.value = gece ? .55 : 1; this.gece = gece; this.P = P; this.eco = g.eco; this.bittiCb = bitti; this.C = []; this.bn = {}; this.dost = []; this.bl = []; this.kbk = []; document.body.classList.add('ada-acik'); this.karart(true, null, 0); this.kur();
+  }
+  async kur() {
+    try {
+      const m = async (ad, p, r, s) => this.model('ada', ad, p, r, s); await Promise.all([m('ad_zemin'), m('ad_yol'), m('ad_meydan0'), m('ad_dok', [DOK, 0, 17.6])]); if (this.bitti) return;
+      const k = this.k = this.kral(this.eco.kostum().id, 1.02); k.v = 0; k.pos.set(8.2, .3, 33); k.yaw = Math.PI; this.kayik = await m('ad_kayik', [8.2, 0, 33], Math.PI, 1.05); await m('ad_kayik', [3.6, 0, 21.8], .5, .95); this.deniz();
+      for (const id in ADA_BINA) await this.bina(id); const dg = await m('ad_degirmen', [3.4, adaY(3.4, -13.2), -13.2], .1, 1.05); this.C.push([3.4, -13.2, 1.9]); this.kanat = await m('ad_kanat', [3.4 + .18, adaY(3.4, -13.2) + 3.95, -11.4], .1, 1.05); await m('ad_pano', [PANO[0], adaY(...PANO), PANO[1]], .08, 1); this.C.push([PANO[0], PANO[1], .7]);
+      for (const [x, z, r] of [[-1.6, 17.2, .4], [12.4, 15, -.6], [-17.2, 7.8, 1]]) { await m('ad_semsiye', [x, adaY(x, z), z], r, 1); this.C.push([x, z, .5]); } if (this.bitti) return; await this.bitki(); if (this.bitti) return; this.marti(); this.kabuklar(); if (gun0(this)) this.isiklar(); void dg; this.arayuz(); this.basla();
+    } catch (e) { window.pkHata?.(e, 'ada'); if (!this.bitti) { this.kapat(); this.bittiCb?.(true); } }
+  }
+  deniz() {
+    const G = new THREE.PlaneGeometry(190, 190).rotateX(-Math.PI / 2), m = PARLAK ? suMat({ deniz: 1, gl: KIYI }) : new THREE.MeshLambertMaterial({ color: this.gece ? 0x2a5a90 : 0x46b8dc, transparent: true, opacity: .86 }), d = new THREE.Mesh(G, m); d.userData.at = 1; d.position.y = 0; d.renderOrder = 2; this.sc.add(d); this.su = d;
+    if (PARLAK) this.cim = cimTutam((x, z) => { const q = kiyiR(x, z) - H(x, z); return q > 3.7 && H(x, z) > 6.2 && yolUz(x, z) > .95 && !Object.entries(CARP).some(([k, L]) => L.some(([a, b, r]) => H(x - YER[k][0] - a, z - YER[k][1] - b) < r * .96)); }, ORTA ? 2400 : 4200, (x, z) => adaY(x, z) - .02, [-19, 38, -20, 38]); if (this.cim) { this.cim.traverse((o) => { if (o.isMesh) { o.receiveShadow = true; o.material.userData.at = 1; } }); this.sc.add(this.cim); }
+  }
+  // kralın önüne düşen ağaç o noktada aralanır: kral hep görünür
+  delik(m0) {
+    const K = this.kp ??= { value: new THREE.Vector4(0, 0, 1, 0) }, h = this.dm ??= new Map(); if (h.has(m0)) return h.get(m0); const m = m0.clone(), es = m.onBeforeCompile, ak = m0.customProgramCacheKey(); m.customProgramCacheKey = () => ak + 'dl';
+    m.onBeforeCompile = (sh) => { es(sh); sh.uniforms.dlk = K; sh.fragmentShader = 'uniform vec4 dlk;\n' + sh.fragmentShader.replace('void main() {', 'void main() { if(gl_FragCoord.z<dlk.w){ float ku=length((gl_FragCoord.xy-dlk.xy)/dlk.z*vec2(1.,.78)); if(ku<.8||(ku<1.&&mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<.5)) discard; }'); }; h.set(m0, m); return m;
+  }
+  // aynı bitkiden çok sayıda: tek çizimle
+  async cokla(dosya, ad, L, delik) {
+    const m = await ekModel(dosya, ad); if (!m || this.bitti || !L.length) return; const K = new THREE.Group(); K.add(m); K.updateMatrixWorld(true); const M = new THREE.Matrix4(), q = new THREE.Quaternion(), y = V(0, 1, 0);
+    m.traverse((o) => { if (!o.isMesh) return; const I = new THREE.InstancedMesh(o.geometry, delik ? this.delik(o.material) : o.material, L.length); L.forEach(([x, z, s, r, dy = 0], i) => I.setMatrixAt(i, M.compose(V(x, adaY(x, z) + dy, z), q.setFromAxisAngle(y, r), V(s, s, s)).multiply(o.matrixWorld))); I.onBeforeShadow = o.onBeforeShadow; I.onAfterShadow = o.onAfterShadow; I.castShadow = I.receiveShadow = true; I.computeBoundingSphere(); this.sc.add(I); (this.im ??= []).push(I); });
+  }
+  async bitki() {
+    const R = rast(4711), bos = (x, z, r, y = 1.4) => H(x, z) > 7 + r && yolUz(x, z) > y && !Object.values(YER).some(([a, b, , w]) => H(x - a, z - b) < w + r + .5) && !BLN.some(([a, b]) => H(x - a, z - b) < 1.7 + r) && H(x - 3.4, z + 13.2) > 2.6 + r && H(x - PANO[0], z - PANO[1]) > 1.8 + r, B = [];
+    const bul = (n, d0, d1, r, y, ar) => { const L = []; for (let i = 0; i < n * 60 && L.length < n; i++) { const a = R() * TAU, k = 4 + R() * 18, x = Math.cos(a) * k, z = Math.sin(a) * k, d = kiyiR(x, z) - k; if (d < d0 || d > d1 || !bos(x, z, r, y) || B.some(([a2, b2, r2]) => H(x - a2, z - b2) < ar + r2)) continue; L.push([x, z, .85 + R() * .35, R() * TAU]); B.push([x, z, ar]); } return L; };
+    const ag = bul(ORTA ? 20 : 26, 3.9, 30, .4, 1.7, 1.25), pl = bul(11, 1.7, 3.1, .3, 2, 1.3), cl = bul(20, 3.8, 30, 0, 1.2, .6), ky = bul(12, .9, 3.4, 0, 1.6, .7), ck = bul(ORTA ? 34 : 50, 3.9, 30, -.6, 1.05, .35);
+    for (let i = 0; i < 4; i++) await this.cokla('doga', 'agac' + i, ag.filter((_, j) => j % 4 === i), 1); for (let i = 0; i < 3; i++) { await this.cokla('doga', 'cali' + i, cl.filter((_, j) => j % 3 === i)); await this.cokla('doga', 'kaya' + i, ky.filter((_, j) => j % 3 === i)); } await this.cokla('ada', 'ad_palmiye', pl, 1); await this.cokla('ada', 'ad_cicek', ck); await this.cokla('doga', 'bank', [[-6.6, 2.6, 1, 2.6], [7, -1.4, 1, -1], [3.2, 7.4, 1, 3.4]]);
+    ag.forEach(([x, z]) => this.C.push([x, z, .42])); pl.forEach(([x, z]) => this.C.push([x, z, .38])); ky.forEach(([x, z]) => this.C.push([x, z, .55]));
+  }
+  async bina(id, yeni) {
+    const [x, z, r] = YER[id], lv = this.eco.adaLv(id), y = id === 'meydan' ? 0 : adaY(x, z), G = new THREE.Group(), al = async (ad, p = [0, 0, 0]) => { const m = await ekModel('ada', ad); if (!m) return null; const q = new THREE.Group(); q.position.set(...p); q.add(m); G.add(q); return q; }; G.position.set(x, y, z); G.rotation.y = r;
+    if (!lv) { const q = await al('ad_iskele', id === 'meydan' ? [0, 1.08, -3.3] : [0, 0, 0]); q?.scale.setScalar({ agac: 1, saray: 1.5, meydan: .62, fener: .85, sera: 1.15, tersane: 1.2 }[id]); }
+    else if (id === 'fener') { await al('ad_fener0'); for (let i = 1; i <= lv; i++) await al('ad_fener' + i); const t = .5 + 1.25 * lv, s = (1.28 - .082 * (t - .5)) / .87, q = await al('ad_fenert', [0, t, 0]); q?.scale.setScalar(s); if (lv >= 5) await al('ad_fenerk', [0, t, 0]); }
+    else { for (let i = 1; i <= lv; i++) await al(`ad_${id}${i}`); if (id === 'sera') { const c = await al('ad_seracam'); c?.traverse((o) => { if (o.isMesh) { o.material = this.cam3 ??= new THREE.MeshStandardMaterial({ color: 0xc8f0f4, transparent: true, opacity: .26, roughness: .08, metalness: .1, side: THREE.DoubleSide, depthWrite: false }); o.castShadow = false; o.renderOrder = 3; } }); } }
+    if (this.bitti) return; const E = this.bn[id]; if (E) this.sc.remove(E.G); this.sc.add(G); this.bn[id] = { G, lv, t: yeni ? 0 : 9 }; this.g.renderer.shadowMap.needsUpdate = true; this.C = this.C.filter((c) => c[3] !== id); const c = Math.cos(r), s = Math.sin(r);
+    for (const [a, b, w] of id === 'meydan' ? [...(lv ? [[-1, -4, 1.2], [1, -4, 1.2]] : [[0, -3.3, 1.5]]), ...(lv >= 2 ? [[3.75, 3.05, .8], [-4.25, 2.35, .8]] : []), ...(lv >= 3 ? [[-3.95, -2.6, .8], [4.75, -.75, .8]] : []), ...(lv >= 5 ? [[0, 0, 1.4]] : [])] : lv ? CARP[id] : [[0, 0, id === 'saray' ? 3.4 : 2.4]]) this.C.push([x + a * c + b * s, z - a * s + b * c, w, id]);
+    if (yeni) { const h = V(x, y + 2.5, z); for (let i = 0; i < 4; i++) this.bek(() => this.kiv.emit(h.clone().add(V(rnd(-2, 2), rnd(0, 2), rnd(-1, 2))), { count: 34, color: sec([0xffd34a, 0xff6a8a, 0x7fe0ff, 0xa8f07a]), speed: 5, up: 2, life: 1.1, size: .3, gravity: 3 }), i * 220); this.toz.emit(V(x, y + .3, z + 2), { count: 24, color: 0xf2e4c4, speed: 3, life: .8, size: .8, grow: 1.5, gravity: -.3 }); }
+  }
+  isiklar() { this.isik(0xffc880, 34, 13, 0, 4.4, -1); this.isik(0xffc070, 22, 9, -7.5, adaY(-7.5, -7) + 2.6, -6.2); this.fi = this.isik(0xffd890, 40, 16, 14.5, 8, -8.6); }
+  marti() { const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute([0, .02, .16, 0, 0, -.12, .34, .07, .06, 0, 0, -.12, .34, .06, -.08, .34, .07, .06, .34, .07, .06, .34, .06, -.08, .74, 0, -.14, 0, .02, .30, 0, -.03, .1, .05, 0, 0, 0, 0, -.12, .05, 0, -.30, 0, 0, -.32], 3)); const M = new THREE.MeshBasicMaterial({ color: this.gece ? 0x9aa8d0 : 0xffffff, side: THREE.DoubleSide }); this.mr = [0, 1, 2, 3].map((i) => { const b = new THREE.Group(), k = [1, -1].map((s) => { const w = new THREE.Mesh(G, M); w.userData.at = 1; w.scale.x = s; b.add(w); return w; }); this.sc.add(b); return { b, k, f: i * 1.7, r: 19 + i * 2.5, h: 3.4 + i * .7 }; }); }
+  kabuklar() {
+    const K = this.eco.adaKabukGun(), R = rast(K.gun * 37 + 11); const L = []; for (let t = 0; L.length < 5 && t < 400; t++) { const a = (L.length + .15 + R() * .7) / 5 * TAU, r = kiyiR(Math.cos(a), Math.sin(a)) - 1.1 - R() * 1.3, x = Math.cos(a) * r, z = Math.sin(a) * r; if ((Math.abs(x - DOK) < 2 && z > 12) || this.C.some(([p, q, w]) => H(x - p, z - q) < w + .7)) continue; L.push([x, z]); }
+    L.forEach(async ([x, z], i) => { if (K.L.includes(i)) return; const q = await this.model('ada', 'ad_kabuk', [x, adaY(x, z) + .05, z], R() * TAU, 1.5); if (q) this.kbk.push({ q, i, x, z }); });
+  }
+  // ==================== ekran
+  arayuz() {
+    this.ui.innerHTML = '<div class="mn3-alan"></div><div class="a3-ust"><button class="z3-cik" aria-label="Köye dön">✕</button><div class="a3-ad"></div><button class="a3-dg" data-p="gorev"><img src="img/y/is-pano.webp" alt=""><b>Görevler</b><i></i></button><button class="a3-dg" data-p="yaris"><img src="img/y/balon-1.webp" alt=""><b>Yarış</b><i></i></button></div><div class="a3-kart hidden"></div>';
+    const q = (s) => this.ui.querySelector(s); this.dq = { ad: q('.a3-ad'), kart: q('.a3-kart'), d: [...this.ui.querySelectorAll('.a3-dg')] }; q('.z3-cik').onclick = () => this.son(); this.dq.d.forEach((b) => { b.onclick = () => this.panel(b.dataset.p); }); this.cubukKur(q('.mn3-alan')); this.ust();
+  }
+  ust() { const e = this.eco, d = this.dq, K = e.adaKabukGun(), hz = e.adaHazir(), od = this.D && e.adaYarisHazir(this.D, this.me), h = `<b>Aile Adası</b><small>${e.ada.kum ? `<u>${e.ada.kum} katkın var</u>` : 'Katkın yok'} · Kabuk ${K.L.length}/5</small>`; if (h !== this._u) d.ad.innerHTML = this._u = h; const s = [hz || '', od ? 1 : '']; d.d.forEach((b, i) => { b.lastChild.textContent = s[i]; }); }
+  panel(t) { this.J.x = this.J.y = 0; this.P.adTab = t; this.P.open('ada', 'duz'); }
+  son() { this.karart(true, () => { this.kapat(); this.g.ui.save?.(); this.g.hud?.(true); this.bittiCb?.(); }, 260); }
+  async yukle() { try { const r = await adaEsitle(this.eco); if (this.bitti) return; this.P._ad = r; if (r.D) { this.D = r.D; this.me = r.me; } } catch { /* çevrimdışı: ada son bilinen hâliyle gezilir */ } this.balonlar(); }
+  basla() { // kayıkla geliş
+    this.karart(false); this.gel = 0; const k = this.k; k.pos.set(8.2, .32, 33); this.yukle(); this.aile(); this.kamKoy(V(6.6, 1.2, 25), 13, V(0, .62, 1)); this.g.sfx.play('su'); if (!this.eco.w.ada?.gor) { (this.eco.ada).gor = 1; this.bek(() => this.mesaj('Parmağını sürükle, adayı gez', 'iyi', 4200), 2300); }
+  }
+  async aile() {
+    let r = null; try { r = await loadBoard(); } catch { /* yok */ } if (!r?.list || this.bitti) return; const n = this.g.kalite === 'endusuk' ? 2 : ORTA ? 4 : 6, L = r.list.filter((p) => p.uid !== r.me && p.ad).sort((a, b) => (b.t?.seconds || b.t || b.lvl || 0) - (a.t?.seconds || a.t || a.lvl || 0)).slice(0, n);
+    L.forEach((p, i) => this.bek(() => { const k = this.kral(p.kostum, .98), [x, z] = GEZI[(i * 5 + 3) % GEZI.length]; k.pos.set(x, yerY(x, z), z); Object.assign(k, { ad: String(p.ad).slice(0, 14), uid: p.uid, kos: p.kostum, v: 0, bk: rnd(.5, 3), el: 0 }); this.dost.push(k); }, 500 + i * 260));
+  }
+  async balonlar() {
+    const wk = this.eco.ada.y.wk, L = yarisSira(this.D?.y?.wk === wk ? this.D.y : null).slice(0, 5); if (!L.length) return; const mx = Math.max(60, ...L.map((x) => x.p));
+    for (let i = 0; i < L.length; i++) {
+      const o = L[i], v = this.bl[i] ??= {}; v.h = 3.3 + o.p / mx * 3.4; v.ad = String(o.ad || '').slice(0, 12); v.p = o.p; v.i = i; const rk = BRNK[(Math.max(1, Math.min(6, +o.b || 1)) - 1)]; if (v.G) { v.mt?.forEach((m) => m.color.set(rk)); continue; }
+      const G = v.G = new THREE.Group(), [a, b] = await Promise.all([ekModel('ada', 'ad_balon'), ekModel('ada', 'ad_balon2')]); if (this.bitti || !a) return; v.mt = []; a.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.set(rk); v.mt.push(m.material); } }); const [x, z] = BLN[i]; v.x = x; v.z = z; G.add(a, b); G.position.set(x, adaY(x, z) + 1.5, z); G.scale.setScalar(.66); this.sc.add(G); this.C.push([x, z, .5]);
+      v.ip = new THREE.Mesh(this._ig ??= new THREE.CylinderGeometry(.018, .018, 1, 5), this._im ??= new THREE.MeshLambertMaterial({ color: 0xd8b880 })); this.sc.add(v.ip);
+    }
+  }
+  // ==================== yakındaki şey
+  yakin() {
+    const p = this.k.pos; let b = null, m = 1.9; for (const k of this.dost) { const d = H(k.pos.x - p.x, k.pos.z - p.z); if (d < m) { m = d; b = { t: 'dost', k, id: 'd' + k.uid }; } } if (b) return b; if (H(p.x - PANO[0], p.z - PANO[1]) < 2) return { t: 'pano', id: 'pano' };
+    if (this.bl.length && BLN.some(([x, z]) => H(x - p.x, z - p.z) < 1.9)) return { t: 'balon', id: 'balon' }; if (dokta(p.x, p.z) && p.z > 24.6) return { t: 'don', id: 'don' }; for (const id in YER) { const [x, z, , r] = YER[id], d = H(p.x - x, p.z - z); if (d < (id === 'meydan' ? 5.2 : r + 1.7)) return { t: 'bina', id }; } return null;
+  }
+  kart(Y) {
+    const d = this.dq.kart, e = this.eco; if (!Y || this.P.cur) { d.classList.add('hidden'); this._k = ''; return; } let h = '';
+    if (Y.t === 'bina') { const B = ADA_BINA[Y.id], p = +e.ada.k[Y.id] || 0, sv = adaSv(p), hd = ADA_ESIK[sv], bs = sv ? ADA_ESIK[sv - 1] : 0, et = (n) => (Y.id === 'tersane' ? `+${2 * n} kazma yeri` : `+%${B[2] * n}`), ver = e.ada.kum && hd; h = `<img src="img/y/ad-${Y.id}.webp" alt=""><div><b>${B[0]}</b><small>${sv ? `${sv}. seviye, ${B[1].toLowerCase()} ${et(sv)}` : 'Yapımı sürüyor'}</small><span class="pbar"><i style="width:${hd ? (p - bs) / (hd - bs) * 100 : 100}%"></i></span><small>${hd ? `${p} / ${hd} katkı` : 'Tamamlandı!'}</small></div>${hd ? `<button class="btn" data-k="${ver ? 'ver' : 'gorev'}">${ver ? 'Katkı ver' : 'Katkı kazan'}</button>` : ''}`; }
+    else if (Y.t === 'dost') { const s = e.adaKabukGun().s.includes(Y.k.uid); h = `<img src="img/ks-${Y.k.kos || 'klasik'}.jpg" alt="" class="yuv"><div><b></b><small>${s ? 'Bugün selamlaştınız' : 'Selam ver, küçük bir hediye al'}</small></div><button class="btn" data-k="el">El salla</button>`; }
+    else if (Y.t === 'pano') { const n = e.adaHazir(); h = `<img src="img/y/is-pano.webp" alt=""><div><b>Görev panosu</b><small>${n ? `${n} görev bitti, katkını al!` : 'Günün üç görevi burada'}</small></div><button class="btn" data-k="gorev">Bak</button>`; } else if (Y.t === 'balon') h = '<img src="img/y/balon-2.webp" alt=""><div><b>Balon yarışı</b><small>Görev bitirdikçe balonun yükselir</small></div><button class="btn" data-k="yaris">Sıralama</button>'; else h = '<img src="img/y/is-pati.webp" alt=""><div><b>İskele</b><small>Kayığın seni bekliyor</small></div><button class="btn" data-k="don">Köye dön</button>';
+    h += `<!--${Y.id}-->`; d.classList.remove('hidden'); if (h === this._k) return; this._k = h; d.innerHTML = h; if (Y.t === 'dost') { d.querySelector('b').textContent = Y.k.ad; d.querySelector('img').onerror = (v) => { v.target.src = 'img/ks-klasik.jpg'; }; } d.querySelector('.btn')?.addEventListener('click', (v) => this.yap(v.currentTarget.dataset.k, Y));
+  }
+  async yap(a, Y) {
+    const e = this.eco, g = this.g; if (a === 'don') return this.son(); if (a === 'gorev' || a === 'yaris') return this.panel(a);
+    if (a === 'el') { const k = Y.k, R = e.adaSelam(k.uid); k.el = 1.6; k.bk = 2.4; k.hd = null; this.k.el = 1.3; const dx = k.pos.x - this.k.pos.x, dz = k.pos.z - this.k.pos.z; this.k.yaw = Math.atan2(dx, dz); k.yaw = Math.atan2(-dx, -dz); g.sfx.play('happy'); this.kiv.emit(V(k.pos.x, k.pos.y + 1.9, k.pos.z), { count: 14, color: 0xff7aa8, speed: 1.8, up: 1.6, life: 1, size: .26, gravity: -.6 }); if (R) { this.odul(R); g.ui.save?.(); } else this.mesaj('Merhaba!', 'iyi', 1000); this._k = ''; return; }
+    if (a === 'ver') { if (this._v) return; this._v = 1; const b = this.dq.kart.querySelector('.btn'); if (b) b.disabled = true; let r; try { r = await adaEsitle(e, Y.id); } catch { r = { error: 'Bağlantı yok, biraz sonra tekrar dene' }; } this._v = 0; this._k = ''; if (this.bitti) return; if (r.error) { this.mesaj(r.error === 'izin' ? 'Aile bilgisi açılamadı' : r.error, '', 2200); return; } this.D = r.D; this.P._ad = r; g.ui.save?.(); this.ust(); const [x, z] = YER[Y.id]; g.sfx.play('win'); for (let i = 0; i < 10; i++) this.ucan(i, x, z); this.mesaj(`${r.n} katkı verdin!`, 'iyi', 1500); }
+  }
+  ucan(i, x, z) { const p = this.k.pos; (this.uc ??= []).push({ t: -i * .07, a: V(p.x, p.y + 1.2, p.z), b: V(x + rnd(-1, 1), adaY(x, z) + rnd(1.4, 3), z + 1.5) }); }
+  odul(R, kart) { const e = document.createElement('div'); e.className = 'z3-odul'; e.innerHTML = this.g.panels.odulKare({ ...R, ...(kart ? { kart } : {}) }); this.ui.appendChild(e); this.bek(() => e.remove(), 2300); }
+  // ==================== her kare
+  engel(p, r = .42) { for (const [x, z, w] of this.C) { const dx = p.x - x, dz = p.z - z, d = H(dx, dz), m = w + r; if (d < m && d > .001) { p.x = x + dx / d * m; p.z = z + dz / d * m; } } }
+  adim(k, dx, dz) { const x = k.pos.x, z = k.pos.z; k.pos.x += dx; k.pos.z += dz; this.engel(k.pos); if (!yuru(k.pos.x, k.pos.z)) { const a = k.pos.x, b = k.pos.z; if (yuru(a, z)) k.pos.z = z; else if (yuru(x, b)) k.pos.x = x; else k.pos.set(x, k.pos.y, z); } }
+  tik(dt) {
+    const k = this.k; if (!k || !this.dq) return; const t = this.t, p0 = k.pos;
+    if (this.gel != null) { this.gel += dt / 2.1; const p = Math.min(1, this.gel), s = p * p * (3 - 2 * p), z = 33 - 7.6 * s; this.kayik.position.set(8.2, Math.sin(t * 2) * .05, z); this.kayik.rotation.set(Math.sin(t * 1.7) * .02, Math.PI, Math.sin(t * 1.3) * .04); if (this.gel < 1) k.pos.set(8.2, .34 + Math.sin(t * 2) * .05, z + .3); else { const q = Math.min(1, (this.gel - 1) / .28); k.pos.set(8.2 - 1.9 * q, .34 + .5 * q + Math.sin(q * Math.PI) * .9, z + .3 - .1 * q); k.yaw = -Math.PI / 2 + -.4; if (q >= 1) { this.gel = null; k.pos.y = .84; this.toz.emit(V(k.pos.x, .9, k.pos.z), { count: 6, color: 0xe8d8b0, speed: 1.6, life: .4, size: .4 }); } } }
+    else {
+      const J = this.J, m = this.P.cur ? 0 : Math.min(1, H(J.x, J.y)); k.v += ((m > .08 ? 5.4 * m : 0) - k.v) * Math.min(1, dt * 11); if (m > .08) k.yaw += aciFark(Math.atan2(J.x, J.y), k.yaw) * Math.min(1, dt * 12); if (k.v > .05) { this.adim(k, Math.sin(k.yaw) * k.v * dt, Math.cos(k.yaw) * k.v * dt); if ((k.iz = (k.iz || 0) - dt * k.v) < 0) { k.iz = 1.5; this.g.sfx.play('step'); this.toz.emit(V(k.pos.x, k.pos.y + .08, k.pos.z), { count: 2, color: 0xf0e2bc, speed: .7, life: .4, size: .35, grow: 1, gravity: -.2 }); } } const y = yerY(k.pos.x, k.pos.z); k.pos.y += (y - k.pos.y) * Math.min(1, dt * 14);
+    }
+    k.el = Math.max(0, (k.el || 0) - dt); this.kralTik(k, dt, k.v, k.el > 0 ? (k.el % .45) * .6 : -1);
+    for (const d of this.dost) { // aile üyeleri: gezer, durur, birbirine bakar
+      d.el = Math.max(0, d.el - dt); let hz = 0; if (d.hd) { const dx = d.hd[0] - d.pos.x, dz = d.hd[1] - d.pos.z, u = H(dx, dz); if (u < .5 || (d.sk -= dt) < 0) { d.hd = null; d.bk = rnd(2, 7); } else { hz = 1.9; d.yaw += aciFark(Math.atan2(dx, dz), d.yaw) * Math.min(1, dt * 5); this.adim(d, dx / u * hz * dt, dz / u * hz * dt); } } else if ((d.bk -= dt) < 0) { d.hd = sec(GEZI).map((v) => v + rnd(-.8, .8)); d.sk = 14; } else if (H(k.pos.x - d.pos.x, k.pos.z - d.pos.z) < 3) d.yaw += aciFark(Math.atan2(k.pos.x - d.pos.x, k.pos.z - d.pos.z), d.yaw) * Math.min(1, dt * 4);
+      d.v += (hz - d.v) * Math.min(1, dt * 8); d.pos.y += (yerY(d.pos.x, d.pos.z) - d.pos.y) * Math.min(1, dt * 12); this.kralTik(d, dt, d.v, d.el > 0 ? (d.el % .45) * .6 : -1);
+    }
+    for (let i = this.kbk.length - 1; i >= 0; i--) { const s = this.kbk[i]; s.q.rotation.y += dt * .8; s.q.position.y = adaY(s.x, s.z) + .12 + Math.sin(t * 2.4 + i) * .06; if (Math.random() < dt * 1.4) this.kiv.emit(V(s.x, s.q.position.y + .2, s.z), { count: 1, color: 0xfff0b0, speed: .6, up: 1.2, life: .8, size: .2, gravity: -.2 }); if (H(s.x - k.pos.x, s.z - k.pos.z) < .95) { this.kbk.splice(i, 1); this.sc.remove(s.q); const r = this.eco.adaKabuk(s.i); if (r.ok) { this.g.sfx.play(r.hepsi ? 'win' : 'coin'); this.kiv.emit(V(s.x, .9, s.z), { count: 20, color: 0xffc0d0, speed: 3, up: 1.5, life: .7, size: .24, gravity: 3 }); this.odul(r.R, r.hepsi && this.eco.kartVer ? 1 : 0); this.mesaj(r.hepsi ? 'Bütün kabukları buldun!' : `Denizkabuğu ${r.n}/5`, 'iyi', 1500); this.g.ui.save?.(); this.ust(); } } }
+    for (const id in this.bn) { const B = this.bn[id]; if (B.t < 1) { B.t += dt / .6; const p = Math.min(1, B.t); B.G.scale.set(1 + Math.sin(p * Math.PI * 2) * .05 * (1 - p), p < 1 ? 1 + Math.sin(p * Math.PI * 3) * .10 * (1 - p) : 1, 1 + Math.sin(p * Math.PI * 2) * .05 * (1 - p)); } }
+    if (this.kanat) this.kanat.children[0].rotation.z = -t * .8; for (const m of this.mr || []) { const a = t * .22 + m.f; m.b.position.set(Math.cos(a) * m.r, m.h + Math.sin(t * .7 + m.f) * .5, Math.sin(a) * m.r); m.b.rotation.y = -a + Math.PI; const f = Math.sin(t * 5 + m.f * 3) * .45 * (Math.sin(t * .6 + m.f) > -.3 ? 1 : .15); m.k[0].rotation.z = f; m.k[1].rotation.z = -f; }
+    for (const b of this.bl) if (b.G) { const y0 = adaY(b.x, b.z), y = y0 + b.h + Math.sin(t * .8 + b.i * 1.4) * .12; b.G.position.y += (y - b.G.position.y) * Math.min(1, dt * .9); b.G.position.x = b.x + Math.sin(t * .5 + b.i) * .16; b.G.rotation.y = t * .12 + b.i; const uz = b.G.position.y - .87 - y0; if (b.ip) { b.ip.position.set((b.x + b.G.position.x) / 2, y0 + uz / 2, b.z); b.ip.scale.y = uz; b.ip.rotation.z = -(b.G.position.x - b.x) / uz; } }
+    if (this.uc) for (let i = this.uc.length - 1; i >= 0; i--) { const u = this.uc[i]; u.t += dt / .7; if (u.t < 0) continue; const p = Math.min(1, u.t), q = u.a.clone().lerp(u.b, p); q.y += Math.sin(p * Math.PI) * 2; this.kiv.emit(q, { count: 2, color: 0xffd860, speed: .4, life: .4, size: .34, gravity: 0 }); if (p >= 1) { this.uc.splice(i, 1); this.toz.emit(q, { count: 3, color: 0xfff2c0, speed: 1.4, life: .4, size: .4 }); } }
+    if (this.gece && Math.random() < dt * 5) { const a = rnd(0, TAU), r = rnd(3, 9), x = k.pos.x + Math.cos(a) * r, z = k.pos.z + Math.sin(a) * r; if (yuru(x, z)) this.kiv.emit(V(x, adaY(x, z) + rnd(.4, 1.6), z), { count: 1, color: 0xe8ff8a, speed: .3, life: 2.4, size: .14, gravity: 0 }); }
+    if ((this._s = (this._s || 0) - dt) <= 0) { this._s = .25; const Y = this.gel == null ? this.yakin() : null; this.Y = Y; this.kart(Y); this.ust(); for (const id in this.bn) if (this.bn[id].lv !== this.eco.adaLv(id) && !this.bn[id].is) { const B = this.bn[id], lv = this.eco.adaLv(id); B.is = 1; this.bina(id, 1).then(() => { this.g.sfx.play('levelup'); if (lv > B.lv) { this.mesaj(`${ADA_BINA[id][0]} ${lv}. seviye!`, 'yt', 2600); this.sarsil(.3); } }); } const d = this.P._ad?.D; if (d && d !== this.D) { this.D = d; this.me = this.P._ad.me; this.balonlar(); } }
+    this.gunes.position.set(k.pos.x - 9, 17, k.pos.z + 10); this.gunes.target.position.set(k.pos.x, 0, k.pos.z - 2); let ar = 0; for (const [id, w, u] of [['saray', 4.6, 9], ['agac', 4, 8], ['fener', 1.9, 7], ['sera', 3.2, 4.5]]) { const [x, z] = YER[id], dz = z - k.pos.z; if (Math.abs(k.pos.x - x) < w && dz > -.5 && dz < u) ar = 1; } this.ar = (this.ar || 0) + (ar - (this.ar || 0)) * Math.min(1, dt * 2.5); const ark = this.gel != null;
+    this.kamKoy(V(k.pos.x * (ark ? .82 : .96), k.pos.y + 1.25, k.pos.z - (ark ? 1.5 : .8)), 13.4 + this.ar * 4, V(0, .60 + this.ar * 1.25, 1), dt * .7, 6.2); if (this.kp) { const q = V(p0.x, p0.y + .85, p0.z).project(this.cam), c = this.g.renderer.getDrawingBufferSize(this._bs ??= new THREE.Vector2()), u = V(p0.x, p0.y + .85, p0.z + .7).project(this.cam); this.kp.value.set((q.x + 1) / 2 * c.x, (q.y + 1) / 2 * c.y, c.y * 1.55 / (2 * Math.tan(this.cam.fov * Math.PI / 360) * this._ku), (u.z + 1) / 2); }
+  }
+  yaz(x) {
+    if (this.gel != null) return; const p = this.k.pos, yz = (q, y, s, b, alt, rk = '#fff') => { const [a, c, on] = this.ekran(q, y); if (!on || a < -40 || a > this.W + 40 || c < 60 || c > this.H - 40) return; this._dolu = true; x.textAlign = 'center'; x.font = `800 ${b}px system-ui`; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = 'rgba(30,20,50,.8)'; x.strokeText(s, a, c); x.fillStyle = rk; x.fillText(s, a, c); if (alt) { x.font = `700 ${b - 3}px system-ui`; x.strokeText(alt, a, c + b); x.fillStyle = '#ffe9a0'; x.fillText(alt, a, c + b); } };
+    for (const d of this.dost) if (H(d.pos.x - p.x, d.pos.z - p.z) < 13) yz(d.pos, 2.15, d.ad, 16); for (const b of this.bl) if (b.G && H(b.x - p.x, b.z - p.z) < 12) yz(b.G.position, -1.2, `${b.i + 1}. ${b.ad}`, 15, `${b.p} puan`, b.i ? '#fff' : '#ffe27a');
+  }
+  birak() { document.body.classList.remove('ada-acik'); if (this.P.cur?.kind === 'ada') this.P.close(); this.im?.forEach((i) => i.dispose()); this.dm?.forEach((m) => m.dispose()); if (this.kar0 != null) KAR.value = this.kar0; this.cam3?.dispose(); this._ig?.dispose(); this._im?.dispose(); this.bl.forEach((b) => b.mt?.forEach((m) => m.dispose())); this.cim?.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); }
+}
+const gun0 = (z) => z.gece && z.g.kalite !== 'endusuk';

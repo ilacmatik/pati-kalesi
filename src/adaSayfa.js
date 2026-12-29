@@ -1,5 +1,6 @@
 // v181: Aile Adası sayfası: ada, günlük görevler, balon yarışı
 import { ADA_BINA, ADA_GOREV, ADA_ESIK, ADA_KALE, adaSv, derbi, yarisSira, yarisOdul } from './ada.js?v=181';
+import { AdaOyun } from './adaOyun.js?v=181';
 import { adaEsitle } from './aileOyun.js?v=181';
 const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;'), say = (n) => Math.floor(n).toLocaleString('tr-TR');
 export const AdaSayfa = {
@@ -23,6 +24,11 @@ export const AdaSayfa = {
         <div class="ad-balon"><b>Balonun</b>${[1, 2, 3, 4, 5, 6].map((n) => `<button class="${A.b === n ? 'secili' : ''}" data-act="ad-balon" data-arg="${n}" aria-label="${n}. balon"><img src="img/y/balon-${n}.webp" alt=""></button>`).join('')}</div><small class="kr-not">Görev bitirdikçe yükselirsin. Yarış pazar gecesi biter, herkese sırasına göre ödül var.</small>`;
     }
     return ['Aile Adası', h];
+  },
+  // adanın kendisi (3D); açılamazsa düz sayfa ('duz') devreye girer
+  adAc() {
+    const c = this.cur && this.cur.kind !== 'ada' ? { ...this.cur } : null, g = this.g; (this.eco.w.mnGor ??= {}).ada = 1; this.close(); this._ad = null;
+    try { new AdaOyun(g, this, (hata) => (hata ? this.open('ada', 'duz') : c && this.open(c.kind, c.arg))); } catch (e) { window.pkHata?.(e, 'ada'); g.alan?.kapat?.(); this.open('ada', 'duz'); }
   },
   adEylem(a, arg) {
     const e = this.eco, g = this.g;

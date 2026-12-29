@@ -233,7 +233,7 @@ function haftaHaber() {
   e.w.kuralGor = wk; const K = kuralOf(); ui.toast(`Haftanın kuralı: ${K.ad}`, K.yazi, K.img, () => { panels.menuTab = 'bugun'; panels.open('menu'); });
 }
 let adaZ = 0; async function adaTazele() {
-  const e = game?.eco; if (!e || game.paused || !e.adaAcik() || document.hidden) return; const r = await adaEsitle(e).catch(() => null); if (r?.D && !adaZ && e.adaYarisHazir(r.D, r.me)) { adaZ = 1; ui.toast('Balon yarışı bitti!', 'Ödülün Aile Adası’nda seni bekliyor', 'img/y/is-kursu.webp', () => { panels.adTab = 'yaris'; panels.open('ada'); }); }
+  const e = game?.eco; if (!e || game.paused || !e.adaAcik() || document.hidden) return; const r = await adaEsitle(e).catch(() => null); if (r?.D && !adaZ && e.adaYarisHazir(r.D, r.me)) { adaZ = 1; ui.toast('Balon yarışı bitti!', 'Ödülün Aile Adası’nda seni bekliyor', 'img/y/is-kursu.webp', () => { panels.adTab = 'yaris'; panels.open('ada', 'duz'); }); }
 }
 setInterval(adaTazele, 600000);
 // v182: Efsane Yolu ödülleri büyüdü; eskiden alana aradaki fark bir kez verilir

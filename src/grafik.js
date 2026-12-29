@@ -74,7 +74,7 @@ export function yolMat(o) {
   return m;
 }
 // ---------- kıyı: suya uzaklık (+ su, - kara). K: { deniz, ada:[[x,z,r]] } ya da { c:[x,z], r:[rx,rz] } ----------
-const kiyiGL = (K) => `float kiyi(vec2 p){ ${K.deniz ? `float d=p.y-(60.6+sin(p.x*.23)*.7+sin(p.x*.07+1.)*1.1); ${(K.ada || []).map(([x, z, r]) => `d=min(d,length(p-vec2(${x.toFixed(2)},${z.toFixed(2)}))-${r.toFixed(2)});`).join(' ')} return d;` : `vec2 q=(p-vec2(${K.c.map((v) => v.toFixed(2))}))/vec2(${K.r.map((v) => v.toFixed(2))}); float f=max(length(q),.001); return (.96-f)*f/length(q/vec2(${K.r.map((v) => v.toFixed(2))}));`} }`;
+const kiyiGL = (K) => K.gl ?? `float kiyi(vec2 p){ ${K.deniz ? `float d=p.y-(60.6+sin(p.x*.23)*.7+sin(p.x*.07+1.)*1.1); ${(K.ada || []).map(([x, z, r]) => `d=min(d,length(p-vec2(${x.toFixed(2)},${z.toFixed(2)}))-${r.toFixed(2)});`).join(' ')} return d;` : `vec2 q=(p-vec2(${K.c.map((v) => v.toFixed(2))}))/vec2(${K.r.map((v) => v.toFixed(2))}); float f=max(length(q),.001); return (.96-f)*f/length(q/vec2(${K.r.map((v) => v.toFixed(2))}));`} }`;
 // kum: ıslak kenar, rüzgâr izi, deniz kabukları; çime dağılarak karışır (en: kumsalın eni)
 export function kumMat(K, en = 1.6) {
   const m = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, depthWrite: false, side: THREE.DoubleSide }); m.customProgramCacheKey = () => 'kum' + JSON.stringify(K) + en;
@@ -107,12 +107,12 @@ export function suMat(K) {
 }` });
 }
 // ---------- çim tutamları: rüzgârda sallanır, 22 birimlik parçalar hâlinde; ekranda görünmeyen parça çizilmez ----------
-export function cimTutam(uygun, n = ORTA ? 5000 : 9000) {
+export function cimTutam(uygun, n = ORTA ? 5000 : 9000, yuk = null, [ax, aw, az, ah] = [-44, 88, -44, 97]) { // yuk: zeminin yüksekliği (aile adası)
   const v = [], nr = [], k = []; for (let i = 0; i < 5; i++) { const a = i * 1.26, r = .05 + (i % 2) * .05, h = .2 + (i % 3) * .06, x = Math.cos(a) * r, z = Math.sin(a) * r, g = .032, dx = Math.cos(a + 1.57) * g, dz = Math.sin(a + 1.57) * g; v.push(x - dx, 0, z - dz, x + dx, 0, z + dz, x * 2.1, h, z * 2.1); for (let j = 0; j < 3; j++) nr.push(x, 1, z); k.push(0, 0, 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nr, 3)); g.setAttribute('uc', new THREE.Float32BufferAttribute(k, 1));
   const m = new THREE.MeshStandardMaterial({ roughness: .9, side: THREE.DoubleSide }); m.onBeforeCompile = (sh) => { sh.uniforms.rz = suZaman; sh.vertexShader = 'uniform float rz; attribute float uc; varying float vU;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vU=uc; transformed.xz+=uc*.05*sin(rz*1.7+instanceMatrix[3].x*.6+instanceMatrix[3].z*.4+vec2(0.,1.3));'); sh.fragmentShader = 'varying float vU;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb*=.4+1.15*vU;').replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);'); };
   const im = new THREE.InstancedMesh(g, m, n), M = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), c = new THREE.Color(), yk = new THREE.Vector3(0, 1, 0); let i = 0, d = 0, sd = 5; const R = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
-  while (i < n && d++ < n * 8) { const x = -44 + R() * 88, z = -44 + R() * 97; if (!uygun(x, z)) continue; const kum = 1 + (R() < .5 ? 0 : 4); for (let j = 0; j < kum && i < n; j++) { q.setFromAxisAngle(yk, R() * 6.28); s.setScalar(.9 + R() * .9); M.compose(new THREE.Vector3(x + (R() - .5) * .7, 0, z + (R() - .5) * .7), q, s); im.setMatrixAt(i, M); im.setColorAt(i++, c.setHSL(.23 + R() * .06, .46, .34 + R() * .14)); } }
+  while (i < n && d++ < n * 8) { const x = ax + R() * aw, z = az + R() * ah; if (!uygun(x, z)) continue; const kum = 1 + (R() < .5 ? 0 : 4); for (let j = 0; j < kum && i < n; j++) { q.setFromAxisAngle(yk, R() * 6.28); s.setScalar(.9 + R() * .9); const cx = x + (R() - .5) * .7, cz = z + (R() - .5) * .7; M.compose(new THREE.Vector3(cx, yuk ? yuk(cx, cz) : 0, cz), q, s); im.setMatrixAt(i, M); im.setColorAt(i++, c.setHSL(.23 + R() * .06, .46, .34 + R() * .14)); } }
   const H = new Map(), kok = new THREE.Group(), p = im.instanceMatrix.array; for (let a = 0; a < i; a++) { const an = Math.floor(p[a * 16 + 12] / 22) + ',' + Math.floor(p[a * 16 + 14] / 22); if (!H.has(an)) H.set(an, []); H.get(an).push(a); }
   for (const L of H.values()) { const t = new THREE.InstancedMesh(g, m, L.length); L.forEach((a, b) => { im.getMatrixAt(a, M); t.setMatrixAt(b, M); im.getColorAt(a, c); t.setColorAt(b, c); }); t.computeBoundingSphere(); t.receiveShadow = true; kok.add(t); }
   im.dispose(); return kok;

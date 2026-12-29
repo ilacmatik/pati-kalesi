@@ -27,7 +27,7 @@ let ilk = null; const basla = () => ilk ??= import('../lib/gltf.min.js').then((G
 const yukle = () => ist ??= basla().then(async () => { for (const d of [...DOSYA, ...(yilbasi() ? ['yilbasi'] : [])]) await oku(d); tamam = true; })
   .catch((e) => { ist = null; if (++hata === 1) window.pkHata?.(e, 'blender3d'); });
 // yalnız gereken oyuncuda inen ek dosya: ana modeller bittikten sonra iner, içinden istenen modelin kopyası döner
-const EK = {}; export const ekModel = async (dosya, ad) => { await basla(); await (EK[dosya] ??= oku(dosya).catch((e) => { delete EK[dosya]; throw e; })); return L[ad] ? klon(L[ad]) : null; };
+const EK = {}; export const ekModel = async (dosya, ad) => { await basla(); if (!L[ad]) await (EK[dosya] ??= oku(dosya).catch((e) => { delete EK[dosya]; throw e; })); return L[ad] ? klon(L[ad]) : null; };
 // çağa göre renk değiştiren parçalar (sur, kapı, kale, bayrak): duvar, çatı ve kuşak renkleri paletten; hepsi tek geometride birleşir
 const BOYA = new Map(), KAT = { w: [1.02, 0], W: [2.7, 0], t: [1.1], r: [1.55], f: [1.15], d: [1.15], b: [1.1], e: [1], v: [1.25], x: [1.25] };
 // hayvan ve kedi kürkü: köşe rengi üç kürk renginin (kürk a, karın c, çizgi k) ağırlığını taşır
