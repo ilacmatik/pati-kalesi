@@ -1,7 +1,7 @@
 // v164: hesabı kalıcı silme penceresi (ana ekran ve Ayarlar açar). Şifre sorulur: hem onay, hem Firebase'in istediği taze giriş.
-import { Save } from './save.js?v=179';
-import { castleName } from './levels.js?v=179';
-import { sim } from './simge.js?v=179';
+import { Save } from './save.js?v=180';
+import { castleName } from './levels.js?v=180';
+import { sim } from './simge.js?v=180';
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
 export function hesapSilAc({ onAc, onKapat, onBitti }) {
   const u = Save.user; if (!u || document.querySelector('.hsl')) return; const w = u.world, d = document.createElement('div'); d.className = 'hsl'; onAc?.();
