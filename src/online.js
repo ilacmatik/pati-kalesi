@@ -115,14 +115,14 @@ export async function sendHelp(uid) {
 // ---------------- Aile canavarı: haftalık ortak düşman ----------------
 export const weekNo = (t = Date.now()) => Math.floor((t + 3 * 3600e3 - 4 * 86400e3) / (7 * 86400e3)); // pazartesi başlar
 export const BOSS_CD = 4 * 3600e3; // her oyuncu 4 saatte bir vurur
-export async function bossMax() { const r = await cloudBoard(); return canavarCan(r.error ? [] : r.list.map((p) => (p.uid === r.me ? { ...p, guc: G.eco.towerMyPower(true), kale: G.eco.w.castle, at: Date.now() } : p))); }
+export async function bossMax() { const r = await cloudBoard(); if (r.error || !r.list?.length) return 0; return canavarCan(r.list.map((p) => (p.uid === r.me ? { ...p, guc: G.eco.towerMyPower(true), kale: G.eco.w.castle, at: Date.now() } : p))); }
 export function bossHitPower() { const e = G.eco; return Math.round((e.towerMyPower(true) * 3 + 500 * e.w.castle) * (1 + e.hero('pirlanta') + e.heroFor('topcu') * .5) * (.9 + Math.random() * .2)); }
 export async function loadBoss() { return cloudBoss(); }
 export async function hitBoss() {
   const w = G.eco.w, now = Date.now(), wk = weekNo(now);
   if (w.aileVur && now - w.aileVur < BOSS_CD) return { ok: false, why: 'Ordun dinleniyor' };
   if (!G.eco.armyCount(G.eco.army)) return { ok: false, why: 'Orduda asker yok: önce kışlada eğit' };
-  const zayif = zayifVar(G.eco.army, now), dmg = Math.round(bossHitPower() * (zayif ? ZAYIF_KAT : 1)), ok = await cloudBossHit(wk, await bossMax(), dmg, SAVE.user.name);
+  const zayif = zayifVar(G.eco.army, now), dmg = Math.round(bossHitPower() * (zayif ? ZAYIF_KAT : 1)), max = await bossMax(), ok = max > 0 && await cloudBossHit(wk, max, dmg, SAVE.user.name); // liste gelmediyse vurma: canavar 60.000 canla doğup tek vuruşta ölüyordu
   if (!ok) return { ok: false, why: 'Vurulamadı, internet bağlantını kontrol et' };
   w.aileVur = now; w.aileWeek = wk; G.eco.gainXp(20); G.eco.evPts?.('av', 40); G.ui.save?.();
   return { ok: true, dmg, zayif };
@@ -223,13 +223,13 @@ export async function duello(p) {
 // ---------------- İttifak savaşı: hafta sonu ailece ortak düşman ordusu (aile/ittifak) ----------------
 export const ITT_CD = 2 * 3600e3, ittifakCan = (c) => Math.max(250000, Math.round(c * .8)); // iki gün, 2 saatte bir vuruş
 export function ittifakAktif(t = Date.now()) { const g = new Date(t + 3 * 3600e3).getUTCDay(); return g === 6 || g === 0; }
-export async function loadIttifak() { const [r, can] = await Promise.all([cloudBoss('ittifak'), bossMax()]); return r.error ? r : { ...r, can: Math.round(ittifakCan(can) * seriKat(seriSonra(r.boss))) }; }
+export async function loadIttifak() { const [r, can] = await Promise.all([cloudBoss('ittifak'), bossMax()]); return r.error ? r : !can ? { error: 'Aile listesi yüklenemedi, biraz sonra tekrar dene' } : { ...r, can: Math.round(ittifakCan(can) * seriKat(seriSonra(r.boss))) }; }
 export async function hitIttifak() {
   const w = G.eco.w, now = Date.now(), wk = weekNo(now);
   if (!ittifakAktif(now)) return { ok: false, why: 'İttifak savaşı hafta sonu açılır' };
   if (w.ittVur && now - w.ittVur < ITT_CD) return { ok: false, why: 'Ordun dinleniyor' };
   if (!G.eco.armyCount(G.eco.army)) return { ok: false, why: 'Orduda asker yok' };
-  const dmg = Math.round(bossHitPower() * 1.2), ok = await cloudBossHit(wk, ittifakCan(await bossMax()), dmg, SAVE.user.name, 'ittifak');
+  const dmg = Math.round(bossHitPower() * 1.2), max = await bossMax(), ok = max > 0 && await cloudBossHit(wk, ittifakCan(max), dmg, SAVE.user.name, 'ittifak');
   if (!ok) return { ok: false, why: 'Vurulamadı, bağlantını kontrol et' };
   w.ittVur = now; G.eco.gainXp(25); G.eco.gunlukYaz?.('⚔', `İttifak savaşında düşmana ${dmg.toLocaleString('tr-TR')} hasar verdin`); G.ui.save?.();
   return { ok: true, dmg };
