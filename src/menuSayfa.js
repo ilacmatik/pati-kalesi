@@ -10,13 +10,13 @@ const SEKME = {
   bugun: ['Bugün', 'gunluk', [['gunluk', 'img/z-ozan-sahne.jpg', 'Beş görevi bitir, büyük ödülü al'], ['siparis', 'img/sahne-siparis.jpg', 'Müşterilere ürün teslim et']], ['giris', 'cark', 'tombala', 'etkinlik', 'sezon', 'festival', 'tgemi', 'tuccar']],
   savas: ['Savaş', 'ordu', [['fetih', 'img/av-harita.jpg', 'Bölge al, sana ürün göndersin'], ['sefer', 'img/savas-carpisma.jpg', 'Birlik kur, kamplara saldır'], ['kule', 'img/sahne-kule.jpg', 'Kat kat yüksel, her gün 5 hak']], ['karakter:', 'av:', 'plan', 'terhis']],
   krallik: ['Krallık', 'kale', [['tamharita', 'img/tam-harita.webp', 'Bütün mahalleleri yukarıdan gör'], ['eser', 'img/sahne-eserler.jpg', 'Yedek depon ve içindeki beş eser'], ['krallik', 'img/diyar-kar.jpg', 'Kar, Çöl ya da Ada diyarında yeniden başla'], ['koy', 'img/z-posta-sahne.jpg', 'İşçiler, üretim ve moral burada']], ['ocak', 'proje', 'yollar', 'nisan', 'hazine', 'canta', 'hamal', 'kalfa', 'gar', 'kervan', 'ustalik', 'ziyafet', 'sus', 'kostum', 'efsaneyolu']],
-  eglence: ['Eğlence', 'hikaye', [['album', 'img/kr-efsane-4.jpg', 'Paket aç, 84 kartı topla, ailenle takas et'], ['zindan', 'img/bg-zindan.jpg', 'Güç seç, on odayı geç, reisi yen']], ['minik', 'kazi', 'akvaryum', 'oyunlar', 'hikaye', 'harita', 'basarim', 'kgunluk']],
+  eglence: ['Eğlence', 'hikaye', [['album', 'img/kr-efsane-4.jpg', 'Paket aç, 84 kartı topla, ailenle takas et'], ['kayipzindan', 'img/bg-zindan.jpg', 'Güç seç, on odayı geç, reisi yen']], ['minik', 'kazi', 'akvaryum', 'oyunlar', 'hikaye', 'harita', 'basarim', 'kgunluk']],
   aile: ['Aile', 'siralama', [['aile', 'img/sahne-krallik.jpg', 'Haftanın hedefi, yardım ve aile canavarı'], ['ada', 'img/sahne-ada.jpg', 'Ailece ada kurun, balonla yarışın'], ['sohbet', 'img/z-ozan-sahne.jpg', 'Ailene yaz, çıkartma ve hediye gönder'], ['apazar', 'img/sahne-siparis.jpg', 'Ailenle sat, takas et, eksiğini iste']], ['podyum', 'siralama:genel', 'siralama:kale', 'siralama:ordu', 'siralama:kahraman', 'siralama:duello']],
 };
 const IKON = { gunluk: 'gunluk', sefer: 'ordu', 'karakter:': 'kahraman', plan: 'savunma', 'av:': 'av', terhis: 'terhis', koy: 'isci', ustalik: 'ustalik', sus: 'sus', kostum: 'dolap', hikaye: 'hikaye', kgunluk: 'defter', kilavuz: 'kilavuz', yenilik: 'yenilik', ayarlar: 'ayarlar', 'siralama:genel': 'siralama', 'siralama:kale': 'kale', 'siralama:ordu': 'ordu', 'siralama:kahraman': 'kahraman', 'siralama:duello': 'duello' };
 
 // son eklenenler: açılana kadar menüde "Yeni" yazar
-export const YENI_MENU = ['album', 'zindan', 'kazi', 'minik', 'ada', 'tombala', 'podyum'];
+export const YENI_MENU = ['album', 'kayipzindan', 'kazi', 'minik', 'ada', 'tombala', 'podyum'];
 
 export const MenuSayfa = {
   vMenu() {

@@ -2593,3 +2593,4 @@ s-m[k="tren"] { background-image: url(../img/sim/tren.webp); }
 .kr-izgara { max-width: 296px; }
 span.pbar { display: block; } .mn-bak .pbar { height: 9px; margin: 3px 2px 0; } .mz-raf b { min-height: 0; } .mz-raf img { width: 54px; height: 54px; }
 .hiz-dz { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; } .hiz-dz .btn { justify-content: center; margin: 0; white-space: nowrap; } .hiz-dz [data-act=hiz-bitir], .hiz-dz .btn:only-child { grid-column: 1 / -1; } .is-satir .hiz-dz { flex: 0 0 62%; }
+.ey-ek { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 6px; margin: 3px 0; font-weight: 800; font-size: 13px; } .ey-ek img { width: 19px; height: 19px; object-fit: contain; vertical-align: -5px; margin-right: 2px; }

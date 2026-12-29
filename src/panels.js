@@ -69,7 +69,7 @@ export const YENILIK = { id: 'v181', ad: 'v181', list: [
   ['<img src="img/i-hizlan.png" alt="">', 'Hızlandırma bollaştı', 'Zindan, ada görevleri, tombala, kart serileri ve her 5 seviye artık hızlandırma veriyor. “Hemen bitir” düğmesi gereken kartları kendisi kullanır.', 'yer:canta'],
   ['<img src="img/m3/kuyumcu.webp" alt="">', 'Büyük binalar ucuzladı', 'Kristal Madeni, Cam Ocağı, Kuyumcu ve Çini Atölyesi’nin yüksek seviyeleri çok daha ucuz.', 'yer:insa'],
   ['<img src="img/y/al-album.webp" alt="">', 'Kart Albümü', 'Her 6 saatte bedava paket aç, 84 kartı topla. Fazla kartını ailene gönder, eksiğini onlardan iste.', 'yer:album'],
-  ['<img src="img/y/gu-alev.webp" alt="">', 'Zindan', 'On oda, her odada yeni bir güç seç. Sondaki reisi yenersen kart paketi ve büyük ödül senin.', 'yer:zindan'],
+  ['<img src="img/y/gu-alev.webp" alt="">', 'Kayıp Zindan', 'On oda, her odada yeni bir güç seç. Sondaki reisi yenersen kart paketi ve büyük ödül senin.', 'yer:kayipzindan'],
   ['<img src="img/y/is-ada.webp" alt="">', 'Aile Adası', 'Günde üç görev yap, ailece adayı büyütün. Balon yarışında en yükseğe kim çıkacak?', 'yer:ada'],
   ['<img src="img/y/mu-maske.webp" alt="">', 'Kazı ve müze', 'Toprağı kaz, eski eserleri bul, müzende sergile. Ziyaretçiler konserve bıraksın.', 'yer:kazi'],
   ['<img src="img/y/yavru-1.webp" alt="">', 'Minik yavru', 'Kapına bir sepet bırakıldı! Ona ad ver, besle, oyna, büyüt.', 'yer:minik'],
@@ -252,7 +252,7 @@ export class Panels {
     else if (c.kind === 'nisan') [title, html] = ['🎖 Kraliyet Nişanları', this.nisanKart() + (this.eco.lvOf('kuyumcu') ? '' : `<div class="sec"><small>Nişan yapmak için Kuyumcu binası gerekir. Kuyumcu 15. kalede açılır, mücevheri de orada işlenir.</small></div>`)];
     else if (c.kind === 'efsaneyolu') { [title, html] = this.vEfsaneYolu(); setTimeout(() => this.eyKay(), 0); }
     else if (c.kind === 'album') [title, html] = this.vAlbum();
-    else if (c.kind === 'zindan') [title, html] = this.vZindan();
+    else if (c.kind === 'kayipzindan') [title, html] = this.vKayipZindan();
     else if (c.kind === 'kazi') [title, html] = this.vKazi();
     else if (c.kind === 'minik') [title, html] = this.vMinik();
     else if (c.kind === 'ada') [title, html] = this.vAda();
@@ -1250,7 +1250,7 @@ export class Panels {
       ...(e.tuccarGemi(now) ? [['tgemi', 'img/i-gemi-tuccar.png', 'Tüccar gemisi', `Limanda · ${fmtTime((e.tuccarGemi(now).until - now) / 1000)}`, true]] : []),
       ['akvaryum', 'img/akv/japon.webp', 'Akvaryum', e.w.castle < AKV_KALE ? `${AKV_KALE}. kalede açılır` : !e.akv ? 'Balık besle, inci topla' : e.akvIs() || `${e.akv.b.length} balık, ${e.akv.inci} inci`, !!e.akvIs(), undefined, e.w.castle < AKV_KALE],
       ['album', 'img/y/al-album.webp', 'Kart albümü', !e.kartAcik() ? `${KART_KALE}. kalede açılır` : e.kartHazir() ? 'Seri ödülü hazır!' : e.kartPaketSay(now) ? `${e.kartPaketSay(now)} paket açılmayı bekliyor` : `${e.kartSay()}/${KART_N} kart`, e.kartAcik() && (e.kartHazir() > 0 || e.kartPaketSay(now) > 0), e.kartAcik() ? e.kartPaketSay(now) || '' : '', !e.kartAcik()],
-      ['zindan', 'img/y/gu-alev.webp', 'Zindan', !e.zinAcik() ? `${ZIN_KALE}. kalede açılır` : e.zin.r ? `${e.zin.r.oda}. odada seni bekliyor` : e.zinHak(now) > 0 ? `${e.zin.sv}. zindan, ${e.zinHak(now)} hak` : 'Yarın yeni hak', false, undefined, !e.zinAcik()],
+      ['kayipzindan', 'img/y/gu-alev.webp', 'Kayıp Zindan', !e.zinAcik() ? `${ZIN_KALE}. kalede açılır` : e.zin.r ? `${e.zin.r.oda}. odada seni bekliyor` : e.zinHak(now) > 0 ? `${e.zin.sv}. zindan, ${e.zinHak(now)} hak` : 'Yarın yeni hak', false, undefined, !e.zinAcik()],
       ['kazi', 'img/y/mu-maske.webp', 'Kazı ve müze', !e.kaziAcik() ? `${KZ_KALE}. kalede açılır` : `${e.kaziKurek(now)} kazma, ${e.muzeSay()} eser`, false, undefined, !e.kaziAcik()],
       ['minik', `img/y/yavru-${e.mnEvre() + 1}.webp`, e.w.minik?.ad ? e.w.minik.ad.replace(/[<&]/g, '') : 'Minik yavru', !e.mnAcik() ? `${MN_KALE}. kalede gelir` : !e.w.minik?.ad ? 'Kapıda bir sepet var!' : e.mnHediyeVar(now) ? 'Sana hediye getirdi!' : e.mnBekleyen(now).length ? 'Seni bekliyor' : 'Keyfi yerinde', e.mnAcik() && (!e.w.minik?.ad || e.mnHediyeVar(now) || e.mnBekleyen(now).length > 1), undefined, !e.mnAcik()],
       ['ada', 'img/y/is-ada.webp', 'Aile Adası', !e.adaAcik() ? `${ADA_KALE}. kalede açılır` : e.adaHazir(now) ? `${e.adaHazir(now)} görev bitti!` : `${e.adaGun(now).filter((q) => q.al).length}/3 görev`, e.adaHazir(now) > 0, e.adaHazir(now) || '', !e.adaAcik()],

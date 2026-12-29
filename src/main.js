@@ -223,7 +223,7 @@ async function play2(kontrolEdildi) {
   else if (u && !u.tutorFull && !u.tutorSoruldu && (game.eco.w.lvl || 1) < 12) { Save.update((x) => { x.tutorSoruldu = true; }); setTimeout(() => ui.modal({ title: '🎓 Eğitim', img: 'img/portre-mutlu.jpg', text: 'Krallığı adım adım öğreten eğitimi başlatayım mı? Bildiğin adımları kendiliğinden atlar. İstediğin an "Geç" ile çıkabilir, Menü › Eğitim\'den devam edebilirsin.', btn: 'Başlat', btn2: 'Şimdi değil', onBtn: () => startTutor(u.name, true) }), 3000); }
   else if (away) showAway(away);
   else loginPopup();
-  setTimeout(() => vidHazirla(['fareler', 'dusman', 'ucan', 'kaptan', 'kopekler', 'zafer', 'kapi', 'vergi', 'polis']), 12000); setTimeout(bilgiGoster, 9000); setTimeout(oyunEviTanit, 1500); setTimeout(akvTanit, 12000); setTimeout(hamalTanit, 4000); setTimeout(yenilikGoster, 2500); setTimeout(haftaHaber, 26000); setTimeout(adaTazele, 15000); if (!yeniOyuncu) setTimeout(haritaTanit, 900); setTimeout(projeTanit, 6000);
+  setTimeout(() => vidHazirla(['fareler', 'dusman', 'ucan', 'kaptan', 'kopekler', 'zafer', 'kapi', 'vergi', 'polis']), 12000); setTimeout(bilgiGoster, 9000); setTimeout(oyunEviTanit, 1500); setTimeout(akvTanit, 12000); setTimeout(hamalTanit, 4000); setTimeout(yenilikGoster, 2500); setTimeout(haftaHaber, 26000); setTimeout(adaTazele, 15000); setTimeout(eyFarkVer, 7000); if (!yeniOyuncu) setTimeout(haritaTanit, 900); setTimeout(projeTanit, 6000);
 }
 // v146: Oyun Evi kurulana kadar her girişte bir kez arsasına götürüp kurdurur
 // v173: akvaryum açılınca bir kez tanıtılır
@@ -236,6 +236,11 @@ let adaZ = 0; async function adaTazele() {
   const e = game?.eco; if (!e || game.paused || !e.adaAcik() || document.hidden) return; const r = await adaEsitle(e).catch(() => null); if (r?.D && !adaZ && e.adaYarisHazir(r.D, r.me)) { adaZ = 1; ui.toast('Balon yarışı bitti!', 'Ödülün Aile Adası’nda seni bekliyor', 'img/y/is-kursu.webp', () => { panels.adTab = 'yaris'; panels.open('ada'); }); }
 }
 setInterval(adaTazele, 600000);
+// v182: Efsane Yolu ödülleri büyüdü; eskiden alana aradaki fark bir kez verilir
+function eyFarkVer(n = 0) {
+  const e = game.eco; if (!e?.w.eyol?.al?.length || e.w.eyol.v === 2) return; if (tutor || game.alan || game.mini || game.raid?.state === 'raid' || !$('modal').classList.contains('hidden') || document.body.classList.contains('panel-acik')) { if (n < 200) setTimeout(() => eyFarkVer(n + 1), 3000); return; }
+  const T = e.eyFark(); if (!T) return; saveWorld(); ui.modal({ title: '👑 Efsane Yolu ödülleri büyüdü!', html: `<p>Daha önce aldığın ${e.w.eyol.al.length} ödülün farkını da gönderdik:</p><div class="ok-satir">${panels.odulKare(T)}</div>`, btn: 'Teşekkürler!' });
+}
 function akvTanit(n = 0) {
   const e = game.eco; if (!e || e.akv || e.w.akvT) return;
   if (e.w.castle < AKV_KALE || tutor || game.raid?.state === 'raid' || !$('modal').classList.contains('hidden') || document.body.classList.contains('panel-acik') || document.querySelector('.akv, .mo') || !otoIzin()) { if (n < 400) setTimeout(() => akvTanit(n + 1), 30000); return; }

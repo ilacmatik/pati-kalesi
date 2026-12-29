@@ -734,6 +734,7 @@ export const ITEMS = {
   h5: { ad: '5 dk hızlandırma', img: 'img/i-hizlan.png' },
   h60: { ad: '1 saat hızlandırma', img: 'img/i-hizlan.png' },
   parca: { ad: 'Kahraman parçası', img: 'img/i-parca.png' },
+  altin: { ad: 'Kraliyet altını', img: 'img/ocak/altin.webp' }, kart: { ad: 'Kart paketi', img: 'img/y/al-paket.webp' }, // çantada durmaz: give() ocağa ve albüme koyar
 };
 // ---------------- Kahraman Sandığı ----------------
 export const GACHA = {

@@ -37,8 +37,8 @@ export const TANK_HEDEF = [null, ['4 balığın olsun', 4, (A) => A.b.length], [
 const turSay = (A) => new Set(Object.keys(A.alb).map((k) => k.split(':')[0])).size;
 const tankYer = (l) => 8 + 4 * l, kirAz = (l) => (l - 1) * 11;
 export const AKV_ODUL = {
-  h5: { ad: '3 tane 5 dk hızlandırma', r: { h5: 3 }, inci: 4, gun: 2 }, h60: { ad: '1 saat hızlandırma', r: { h60: 1 }, inci: 8, gun: 2 }, parca: { ad: '5 kahraman parçası', r: { parca: 5 }, inci: 10, gun: 2 },
-  anahtar: { ad: 'Altın Anahtar', r: { anahtar: 1 }, inci: 12, gun: 1 }, altin: { ad: '4 kraliyet altını', altin: 4, inci: 15, gun: 1, kale: 8 }, kristal: { ad: '10 kristal', r: { kristal: 10 }, inci: 9, gun: 1, kale: 10 },
+  h5: { ad: '6 tane 5 dk hızlandırma', r: { h5: 6 }, inci: 4, gun: 3 }, h60: { ad: '2 saat hızlandırma', r: { h60: 2 }, inci: 8, gun: 3 }, parca: { ad: '12 kahraman parçası', r: { parca: 12 }, inci: 10, gun: 3 },
+  anahtar: { ad: '2 Altın Anahtar', r: { anahtar: 2 }, inci: 12, gun: 2 }, altin: { ad: '10 kraliyet altını', altin: 10, inci: 15, gun: 2, kale: 8 }, kristal: { ad: '30 kristal', r: { kristal: 30 }, inci: 9, gun: 2, kale: 10 }, kart: { ad: 'Kart paketi', r: { kart: 1 }, inci: 10, gun: 2 },
 };
 export const YEM_BEDEL = { bugday: 6, balik: 3 }, YEM_AL = 12, ILAC_BEDEL = { bal: 4, cay: 4 }, CIFT_YEM = 3, TOK_SAAT = 18, HASTA_SAAT = 48;
 

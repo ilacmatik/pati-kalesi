@@ -215,6 +215,7 @@ export const Extras = {
     for (const [k, v] of Object.entries(r)) {
       this.ilk?.(k);
       if (k === 'parca') { const ids = this.kahHavuz(); for (let i = 0; i < v; i++) { const id = ids[ri(0, ids.length - 1)]; this.addShard(id, 1); got['p:' + id] = (got['p:' + id] || 0) + 1; } continue; }
+      if (k === 'altin') { this.ocak.al += v; got.altin = v; continue; } if (k === 'kart') { this.kartVer(v); got.kart = v; continue; }
       if (ITEMS[k]) { this.addItem(k, v); got[k] = v; continue; }
       got[k] = this.add(k, v, true);
     }
@@ -304,9 +305,9 @@ export const Extras = {
       for (const [k, n] of Object.entries(M.units)) { const l = Math.round(n * frac); M.units[k] = n - l; hurt[k] = 0; lost[k] = 0; for (let i = 0; i < l; i++) { this.army[k]++; if (this.hurtUnit(k) === 'yarali') hurt[k]++; else lost[k]++; } }
       const g = 1 + this.hero('golge'), sc = Math.pow(1.35, S.lv - 1);
       const rew = { konserve: Math.round(dealt / 6 * g), demir: Math.round(dealt / 120 * g) };
-      if (Math.random() < Math.min(.8, dealt / max)) rew.anahtar = 1;
+      if (Math.random() < Math.min(.8, dealt / max)) rew.anahtar = 1; rew.h5 = 2; rew.parca = 1 + Math.floor(Math.random() * 3); if (this.w.castle >= 10 && Math.random() < .35) rew.kristal = 6 + S.lv;
       let kill = false;
-      if (S.hp <= 0) { kill = true; rew.anahtar = (rew.anahtar || 0) + 2; rew.parca = 5 + S.lv; rew.konserve += Math.round(800 * sc * g); rew.h60 = 1; S.lv++; S.hp = this.huntMax(M.id, S.lv); }
+      if (S.hp <= 0) { kill = true; rew.anahtar = (rew.anahtar || 0) + 3; rew.parca = 10 + 2 * S.lv; rew.konserve += Math.round(800 * sc * g) + 400 * this.w.castle; rew.h60 = Math.min(8, 3 + Math.floor(S.lv / 3)); if (this.ocakAcik()) rew.altin = Math.min(20, 5 + S.lv); if (this.kartAcik()) rew.kart = 1; if (this.w.castle >= 10) rew.kristal = 15 + 3 * S.lv; delete rew.h5; S.lv++; S.hp = this.huntMax(M.id, S.lv); }
       const got = this.give(rew);
       this.evPts('av', Math.round(dealt / 50));
       M.rep = { id: M.id, dealt, kill, got, hurt, lost, lv: kill ? S.lv - 1 : S.lv, hp0, hp1, max, guc, back: { ...M.units }, yeni: 1 }; this.w.avRep = M.rep;

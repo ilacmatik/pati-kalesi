@@ -2,9 +2,9 @@
 import { GUC, ZIN_KALE, ZIN_ODA, zinCan, zinDusman, zinKamp, zinReis, zinOdaOdul } from './zindan.js?v=181';
 import { vidAcik, vidYol } from './vidKart.js?v=181';
 export const ZindanSayfa = {
-  vZindan() {
-    const e = this.eco; if (!e.zinAcik()) return ['Zindan', `<div class="sec">Zindan ${ZIN_KALE}. kalede açılır.</div>`]; const Z = e.zin, h = e.zinHak(), r = Z.r, D = zinDusman(Z.sv, ZIN_ODA), T = e.zinTemel();
-    return ['Zindan', `<div class="zn-kapak"><div><small>Zindan seviyesi</small><b>${Z.sv}</b></div><div><small>Geçtiğin oda</small><b>${Z.oda}</b></div><div><small>Bugünkü hak</small><b>${Math.max(0, h)}</b></div></div>
+  vKayipZindan() {
+    const e = this.eco; if (!e.zinAcik()) return ['Kayıp Zindan', `<div class="sec">Kayıp Zindan ${ZIN_KALE}. kalede açılır.</div>`]; const Z = e.zin, h = e.zinHak(), r = Z.r, D = zinDusman(Z.sv, ZIN_ODA), T = e.zinTemel();
+    return ['Kayıp Zindan', `<div class="zn-kapak"><div><small>Zindan seviyesi</small><b>${Z.sv}</b></div><div><small>Geçtiğin oda</small><b>${Z.oda}</b></div><div><small>Bugünkü hak</small><b>${Math.max(0, h)}</b></div></div>
       <div class="zn-reis"><img src="img/d-${D.id}.jpg" alt=""><div><b>Son odada: ${D.ad}</b><small>On odayı geç, reisi yen, ${Z.sv + 1}. zindan açılsın.</small></div></div>
       <button class="btn buyuk" data-act="zn-gir" ${r || h > 0 ? '' : 'disabled'}>${r ? `Devam et: ${r.oda}. oda` : h > 0 ? 'Zindana gir' : 'Yarın yeni hakkın gelir'}</button>
       <div class="sec zn-odul"><b>Yolun sonundaki ödül</b><div class="ok-satir">${this.odulKare(Object.fromEntries(Object.entries(zinOdaOdul(Z.sv, ZIN_ODA, Math.max(1, e.w.castle))).filter(([k]) => k !== 'kart')))}<span class="ok-kare mor"><img src="img/y/al-paket.webp" alt="kart paketi"><i>1</i></span></div></div>
@@ -13,7 +13,7 @@ export const ZindanSayfa = {
   znEylem(a) { if (a !== 'zn-gir') return; const r = this.eco.zinGir(); if (!r.ok) return this.g.ui.toast(r.why); this.g.ui.save?.(); this.zindanEkran(!r.devam); },
   zindanEkran(yeni) {
     const e = this.eco, g = this.g, sfx = this.sfx, ov = document.createElement('div'); ov.className = 'zn'; document.body.appendChild(ov); g.paused = true; g.mini = true; let zam = [], kapali = false;
-    const bek = (f, ms) => zam.push(setTimeout(f, ms)), temiz = () => { zam.forEach(clearTimeout); zam = []; }, cik = () => { kapali = true; temiz(); ov.remove(); g.paused = false; g.mini = false; g.last = performance.now(); g.hud?.(true); g.ui.save?.(); if (this.cur?.kind === 'zindan') this.render(); };
+    const bek = (f, ms) => zam.push(setTimeout(f, ms)), temiz = () => { zam.forEach(clearTimeout); zam = []; }, cik = () => { kapali = true; temiz(); ov.remove(); g.paused = false; g.mini = false; g.last = performance.now(); g.hud?.(true); g.ui.save?.(); if (this.cur?.kind === 'kayipzindan') this.render(); };
     const kral = `img/ks-${e.kostum().id}.jpg`, oda = (n) => `<div class="zn-ust"><button data-z="cik" aria-label="Çık, sonra devam et">✕</button><div class="zn-yol">${Array.from({ length: ZIN_ODA }, (_, i) => `<i class="${i + 1 < n ? 'gecti' : i + 1 === n ? 'simdi' : ''} ${zinReis(i + 1) ? 'reis' : ''}"></i>`).join('')}</div><b>${n}. oda</b></div>`;
     const guclar = (G) => { const s = {}; for (const x of G) s[x] = (s[x] || 0) + 1; return `<div class="zn-gucler">${Object.entries(s).map(([k, n]) => `<span><img src="img/y/gu-${k}.webp" alt="${GUC[k].ad}">${n > 1 ? `<i>${n}</i>` : ''}</span>`).join('')}</div>`; };
     const canB = (c, tc, k) => `<div class="zn-can ${k}"><i style="width:${Math.max(0, c / tc * 100)}%"></i><b>${Math.max(0, c)}</b></div>`, bagla = () => { const b = ov.querySelector('[data-z=cik]'); if (b) b.onclick = cik; };
