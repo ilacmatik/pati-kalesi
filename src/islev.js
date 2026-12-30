@@ -73,7 +73,7 @@ export const Islev = {
   // ---------- etkinlik ipucu: açık etkinlikte bu bina işe yarıyor mu? ----------
   etkinlikIpucu(b) {
     const E = this.event, d = B[b.t]; if (!E) return null;
-    const uyar = { toplama: () => !!(d.prod || d.farm || d.craft), istila: () => ['kule', 'kisla', 'okcu', 'topcu', 'surlar', 'gozcu', 'kusatma'].includes(b.t), av: () => ['salon', 'kisla', 'okcu', 'topcu', 'talimhane'].includes(b.t), insaat: () => b.lv < this.maxLv(b.t) }[E.id]?.();
+    const uyar = { toplama: () => !!(d.prod || d.farm || d.craft), istila: () => ['kule', 'kisla', 'okcu', 'topcu', 'surlar', 'gozcu', 'karakol', 'kusatma'].includes(b.t), av: () => ['salon', 'kisla', 'okcu', 'topcu', 'talimhane'].includes(b.t), insaat: () => b.lv < this.maxLv(b.t) }[E.id]?.();
     return uyar ? { ad: E.ad, img: E.img, yazi: { toplama: 'Buradan topladığın her 10 ürün 1 puan', istila: 'Bu bina saldırıda daha çok düşman yenmeni sağlar: düşman 4, patron 60 puan', av: 'Güçlü ordu canavara daha çok vurur: her 50 hasar 1 puan', insaat: `Bu binayı yükseltince ${25 * (b.lv + 1)} puan` }[E.id] } : null;
   },
 };

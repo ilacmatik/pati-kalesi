@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { KAR } from './grafik.js?v=185';
 import { yilbasi } from './yilEko.js?v=185';
-const S = '?k=1', YK = { petek: 2 }, DOSYA = ['doga', 'liman', 'balikci', 'basak', 'tomruk', 'petek', 'cevher', 'ocak', 'kervan', 'pence', 'kale', 'meydan', 'kedi', 'dusman', 'cesit'], L = {}, MAT = {}; let ist = null, hata = 0, tamam = false, acik = true;
+const S = '?k=1', YK = { petek: 2 }, DOSYA = ['doga', 'liman', 'balikci', 'basak', 'tomruk', 'petek', 'cevher', 'ocak', 'kervan', 'pence', 'kale', 'meydan', 'karakol', 'kedi', 'dusman', 'cesit'], L = {}, MAT = {}; let ist = null, hata = 0, tamam = false, acik = true;
 const CANLI = new Set(['kedi', 'dusman', 'cesit', 'yilbasi', 'dost', 'zindan', 'minik', 'tombala', 'av', 'akv', 'kilic']);
 function malzeme() {
   const t = new THREE.TextureLoader().load('img/3d/atlas.webp' + S); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
@@ -78,7 +78,7 @@ function doga(W, v) {
   if (W._b3g) W._b3g.visible = v; for (const m of W._calM || []) m.visible = !v; for (const m of W._ormanM || []) m.visible = !v;
 }
 const AYNI = 'arici meyve cay bag tasocagi demir kmaden anit demirci tugla cam kuyumcu cini akademi kervansaray postane banka vergid hamam terzi iksir salon kisla okcu revir topcu surlar talimhane kusatma zindan gozcu yardimci'.split(' ');
-const BINA = { ...Object.fromEntries(AYNI.map((a) => [a, a])), balikci: 'kulube', gozlem: 'gozlem', liman: 'rihtim', degirmen: 'degirmen', ahir: 'ahir', kumes: 'kumes', oduncu: 'oduncu', kereste: 'kereste', pazar: (b) => (b.lv < 8 ? 'pazar1' : 'pazar2'), suthane: 'suthane', firin: 'firin', kasap: 'kasap', kedievi: (b) => 'kedievi' + (b.lv < 4 ? 0 : b.lv < 8 ? 1 : b.lv < 15 ? 2 : b.lv < 28 ? 3 : 4), depo: (b, c) => (c < 4 ? 'depo' : b.lv < 8 ? 'depob0' : 'depob1'), tarla: (b) => 'tarla' + Math.max(1, Math.min(b.lv, 3)) }; // oyundaki bina -> Blender modeli
+const BINA = { ...Object.fromEntries(AYNI.map((a) => [a, a])), balikci: 'kulube', gozlem: 'gozlem', liman: 'rihtim', degirmen: 'degirmen', ahir: 'ahir', karakol: (b) => (b.lv < 10 ? 'karakol' : 'karakol2'), kumes: 'kumes', oduncu: 'oduncu', kereste: 'kereste', pazar: (b) => (b.lv < 8 ? 'pazar1' : 'pazar2'), suthane: 'suthane', firin: 'firin', kasap: 'kasap', kedievi: (b) => 'kedievi' + (b.lv < 4 ? 0 : b.lv < 8 ? 1 : b.lv < 15 ? 2 : b.lv < 28 ? 3 : 4), depo: (b, c) => (c < 4 ? 'depo' : b.lv < 8 ? 'depob0' : 'depob1'), tarla: (b) => 'tarla' + Math.max(1, Math.min(b.lv, 3)) }; // oyundaki bina -> Blender modeli
 export const Blender3 = {
   // yol kenarındaki bank, fener, fıçı, çömlek ve çalılar (cevre.js her yeniden kurduğunda listesini verir)
   b3Cevre(v) {

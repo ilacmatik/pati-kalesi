@@ -17,6 +17,7 @@ import { AkvEko } from './akvaryum.js?v=185';
 import { KilicEko, KILIC_PAY } from './kilic.js?v=185';
 import { Gar } from './gar.js?v=185';
 import { KalfaEko } from './kalfa.js?v=185';
+import { KarakolEko } from './karakol.js?v=185';
 import { OcakEko, kampKat } from './ocak.js?v=185';
 import { GucEco, calinacak, degerli } from './savasGucu.js?v=185';
 import { Birlik } from './birlik.js?v=185';
@@ -47,7 +48,7 @@ const KAH_MALZ = { karabas: ['peynir', 'et', 'ekmek', 'demir'], tarcin: ['balik'
 const ESYA_MALZ = { kilic: ['demir', 'kalas', 'celik'], pelerin: ['odun', 'yumurta', 'sut'], tac: ['bal', 'demir', 'yogurt', 'peynir'], muhur: ['tas', 'bal', 'tugla'], silah: ['demir', 'odun', 'celik'], zirh: ['tas', 'demir', 'tugla'], kask: ['demir', 'tas', 'kalas'], tilsim: ['bal', 'yogurt', 'cay', 'peynir'] };
 const OFFLINE_MAX = 8 * 3600e3;
 export const PROJE_INDIRIM = .9; // toplu yükseltme %10 ucuz
-const SAVAS_B = ['kisla', 'okcu', 'topcu', 'revir', 'talimhane', 'kusatma', 'gozcu', 'surlar', 'kule', 'zindan', 'salon'];
+const SAVAS_B = ['kisla', 'okcu', 'topcu', 'revir', 'talimhane', 'kusatma', 'gozcu', 'karakol', 'surlar', 'kule', 'zindan', 'salon'];
 export const PROJELER = {
   ev: { ad: 'Kedi Evleri', ikon: '🏠', img: 'img/m3/kedievi.webp', t: (t) => t === 'kedievi', acik: 'Bütün kedi evleri birlikte bir seviye atlar: daha çok işçi.' },
   uretim: { ad: 'Üretim Yerleri', ikon: '🌾', img: 'img/m3/firin.webp', t: (t) => !!(B[t].prod || B[t].craft || B[t].farm) && t !== 'kedievi', acik: 'Tarla, oduncu, ocak, fırın, süthane, değirmen… hepsi birlikte yükselir.' },
@@ -306,8 +307,8 @@ export class Economy {
   finish(b, now) {
     b.lv = b.to; b.until = 0; delete b.bitti;
     // v129: yeni kurulan bina geride kalmasın: aynı gruptaki binaların orta seviyesinden başlar (kale izin verdiği kadar)
-    if (b.to === 1 && !b.proje) { const g = projeGrubu(b.t), L = this.w.bld.filter((x) => x !== b && x.lv >= 1 && !x.until && projeGrubu(x.t) === g).map((x) => x.lv).sort((p, q) => p - q);
-      if (L.length >= 2) { let hedef = Math.min(this.maxLv(b.t), L[Math.floor((L.length - 1) / 2)]); while (hedef > 1 && (LV.info(b.t, hedef).castle || 1) > this.w.castle) hedef--; if (hedef > 1) { b.lv = hedef; this.emit('yakala', { b, lv: hedef }); } } }
+    if (b.to === 1 && !b.proje) { const g = projeGrubu(b.t), L = this.w.bld.filter((x) => x !== b && x.lv >= 1 && (x.t !== 'kule' || b.t === 'kule') && projeGrubu(x.t) === g).map((x) => x.lv).sort((p, q) => p - q);
+      if (L.length >= 2 || (b.t === 'karakol' && L.length)) { let hedef = Math.min(this.maxLv(b.t), L[Math.floor((L.length - 1) / 2)]); while (hedef > 1 && (LV.info(b.t, hedef).castle || 1) > this.w.castle) hedef--; if (hedef > 1) { b.lv = hedef; this.emit('yakala', { b, lv: hedef }); } } }
     this.yeniBinaBitti?.(b); this.evPts('insaat', 25 * b.lv); this.w.stats.builds = (this.w.stats.builds || 0) + 1;
     this.gainXp(10 + b.lv * 8);
     if (B[b.t].worker && this.free > 0 && (b.w || 0) < this.slotsOf(b)) b.w = (b.w || 0) + 1;
@@ -1007,6 +1008,7 @@ Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Feti
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(HedefEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(KaleHasarEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(OcakEko));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(KarakolEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(KalfaEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(AkvEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(KilicEko));

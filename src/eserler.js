@@ -78,7 +78,7 @@ export const EserEko = {
   saatDus(sn) { return Math.max(0, sn * (1 - .01 * (this.ocakLv?.('usta') || 0)) * (1 - (this.adaB?.('fener') || 0)) * (this.gunMu?.('insaat') ? .85 : 1) * (this.kuralMi?.('insaat') ? .85 : 1) - this.eserLv('saat') * 180); },
   // Büyük Fener: günlük erteleme hakkı
   ertelemeHak(now = Date.now()) { const l = this.eserLv('fener'), D = this.w.fenerEr; return !l ? 0 : (l >= 5 ? 2 : 1) - (D?.g === gunu(now) ? D.n : 0); },
-  saldiriErtele(now = Date.now()) { if (this.ertelemeHak(now) < 1) return { ok: false, why: 'Bugünkü erteleme hakkın bitti' }; const g = gunu(now), D = this.w.fenerEr; this.w.fenerEr = { g, n: (D?.g === g ? D.n : 0) + 1 }; const dk = 10 + 2 * this.eserLv('fener'); this.w.raid.next = Math.max(this.w.raid.next, now) + dk * 60e3; return { ok: true, dk }; },
+  saldiriErtele(now = Date.now()) { if (this.ertelemeHak(now) < 1) return { ok: false, why: 'Bugünkü erteleme hakkın bitti' }; const g = gunu(now), D = this.w.fenerEr; this.w.fenerEr = { g, n: (D?.g === g ? D.n : 0) + 1 }; const dk = 10 + 2 * this.eserLv('fener'); this.w.raid.next = Math.max(this.w.raid.next, now) + dk * 60e3; if (this.w.karakol?.don != null) this.w.karakol.don += dk * 60e3; return { ok: true, dk }; },
   // Kraliyet Tiyatrosu
   gosteri(now = Date.now()) { const G = this.w.gosteri; return this.eserLv('tiyatro') && G?.g === gunu(now) ? G.id : null; },
   gosteriSec(id, now = Date.now()) { if (!this.eserLv('tiyatro') || !GOSTERI[id]) return { ok: false }; if (this.gosteri(now)) return { ok: false, why: 'Bugünün gösterisi seçildi' }; this.w.gosteri = { g: gunu(now), id }; return { ok: true }; },

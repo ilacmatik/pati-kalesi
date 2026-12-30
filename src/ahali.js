@@ -59,7 +59,7 @@ const hayvanGeo = (t) => geo('h:' + t, () => {
 const HIZ = { tavuk: .55, tavsan: .9, koyun: .3, keci: .4, kuzu: .5 };
 
 // bina türü → yanındaki kişiler
-const KADRO = { kisla: ['kilicli', 'kilicli'], okcu: ['okcu', 'okcu'], topcu: ['topcu', 'topcu'], talimhane: ['kilicli', 'okcu'], kusatma: ['kazmaci', 'kazmaci'], salon: ['mizrakli', 'mizrakli'], surlar: ['usta'], revir: ['doktor'], akademi: ['hoca'], banka: ['banker'], hamam: ['hamamci'], kervansaray: ['kervanci'], terzi: ['terzi'], postane: ['postaci'], vergid: ['vergici'], iksir: ['iksirci'], gozcu: ['gozcu'] };
+const KADRO = { kisla: ['kilicli', 'kilicli'], okcu: ['okcu', 'okcu'], topcu: ['topcu', 'topcu'], talimhane: ['kilicli', 'okcu'], karakol: ['mizrakli', 'kilicli'], kusatma: ['kazmaci', 'kazmaci'], salon: ['mizrakli', 'mizrakli'], surlar: ['usta'], revir: ['doktor'], akademi: ['hoca'], banka: ['banker'], hamam: ['hamamci'], kervansaray: ['kervanci'], terzi: ['terzi'], postane: ['postaci'], vergid: ['vergici'], iksir: ['iksirci'], gozcu: ['gozcu'] };
 
 export const kisiModel = (t) => isaret(new THREE.Mesh(kisiGeo(t), MAT), 'k_' + t);
 export const Ahali = {

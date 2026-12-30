@@ -301,6 +301,11 @@ export const B = {
     desc: 'Gözcüler düşmanı uzaktan görür. Saldırı uyarısında kaç düşman geldiğini söyler; savunma planı doğruysa her seviye +%2 güç daha verir.',
     lv: [{ cost: { konserve: 1200, odun: 600, tas: 400 }, time: 600 }, { cost: { konserve: 2040, odun: 1020, tas: 680 }, time: 1200 }, { cost: { konserve: 3360, odun: 1680, tas: 1120, demir: 30 }, time: 2400 }],
   },
+  karakol: {
+    ad: 'İleri Karakol', img: 'img/m3/karakol.webp', castle: 4, yeni: true,
+    desc: 'Erzak bağışla, ileri birlik hazırla. Birlik düşmanı yolda oyalar ve saldırıyı erteler. Her 3 seviye ertelemeyi 1 dakika uzatır (20 dakikadan 40 dakikaya).',
+    lv: [{ cost: { konserve: 900, odun: 500, tas: 250 }, time: 420 }, { cost: { konserve: 1530, odun: 850, tas: 425 }, time: 900 }, { cost: { konserve: 2520, odun: 1400, tas: 700, demir: 30 }, time: 1800 }],
+  },
   kusatma: {
     ad: 'Kuşatma Atölyesi', img: 'img/m3/kusatma.webp', castle: 6, yeni: true,
     desc: 'Kulelere ağır yumak yapar: kuleler koçbaşı ve mancınığa da vurabilir. Her seviye kule hasarını %2 artırır.',
@@ -377,7 +382,7 @@ export const SLOTS = {
   // v90 yeni binalar
   kereste: [[-33, 25.6, 3, 'orman']], demirci: [[36.6, 25.4, 4]], tugla: [[27.4, 16, 5]], cam: [[32, 12.6, 11]], kuyumcu: [[38, 14.8, 15]], cini: [[40.2, 20.6, 28]],
   degirmen: [[-11.75, 35.4, 4]], kumes: [[-21.6, 27.4, 3]], cay: [[27.6, 34.2, 5]], meyve: [[18.4, 34.2, 6]],
-  surlar: [[-20.6, -23.2, 3]], talimhane: [[-26.4, -25.6, 4]], gozcu: [[-6.5, -21.5, 5]], kusatma: [[-32.4, -20.8, 6]],
+  surlar: [[-20.6, -23.2, 3]], talimhane: [[-26.4, -25.6, 4]], gozcu: [[-6.5, -21.5, 5]], kusatma: [[-32.4, -20.8, 6]], karakol: [[-10.5, -31.5, 4]],
   vergid: [[14, -21.6, 3]], hamam: [[14.6, -36.2, 4]], kervansaray: [[14.3, -28.4, 5]], terzi: [[20.8, -33.8, 6]], postane: [[22.8, -28.4, 2]],
 };
 // kale içi merkezdeki ana yapı (dokununca Kale paneli)
@@ -504,7 +509,7 @@ export const WHAT = {
   liman: 'Adalara gemi seferi.',
   kereste: 'Odundan kalas biçer.', demirci: 'Demirden çelik döver.', tugla: 'Taş ve odundan tuğla pişirir.', cam: 'Taş ve kristalden cam üfler.', kuyumcu: 'Mücevher işler, nişan takar.', cini: 'Çini boyar: en pahalı mal.', degirmen: 'Buğdayı una çevirir.',
   kumes: 'Yumurta verir.', cay: 'Çay yetiştirir.', meyve: 'Elma yetiştirir.', surlar: 'Kapı canını artırır.', talimhane: 'Asker eğitimini hızlandırır.',
-  gozcu: 'Düşmanı önceden haber verir.', kusatma: 'Kuleler kuşatma silahlarına vurur.', vergid: 'Satış gelirini artırır.', hamam: 'Moral ve iyileşme verir.',
+  gozcu: 'Düşmanı önceden haber verir.', kusatma: 'Kuleler kuşatma silahlarına vurur.', karakol: 'Bağışla birlik gönderir, saldırıyı erteler.', vergid: 'Satış gelirini artırır.', hamam: 'Moral ve iyileşme verir.',
   kervansaray: 'Kervan kazancını artırır.', terzi: 'Kral kostümü diker.', postane: 'Her gün hediyeli mektup getirir.',
   oduncu: 'Odun üretir. Her şeyin temeli.',
   demir: 'Dağdan demir çıkarır.',

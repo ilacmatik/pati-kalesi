@@ -21,6 +21,7 @@ import { AkvEv } from './akvEv.js?v=185';
 import { Army } from './army.js?v=185';
 import { Visitors } from './visitors.js?v=185';
 import { Patrol } from './patrol.js?v=185';
+import { KarakolOyun } from './karakolSahne.js?v=185';
 import { Kafile } from './kafile.js?v=185';
 import { Sahne } from './sahne.js?v=185';
 import { Avm } from './avm.js?v=185';
@@ -239,7 +240,7 @@ export class Game {
     this.updateDrops(g); this.updateStack(dt); this.updateFliers(g); this.updateDebris(g);
     this.updateTezgah(g); this.updateKittens(g); this.updateGates(g); this.updateRaids(g); this.updateKingdom(g); this.updateGrowers(dt);
     this.world.update(g, (p) => this.dust(p, 6, .5)); this.world.gemi(this.eco?.w.ship, Date.now());
-    this.updateInsaat?.(g); this.updateGather(g); this.updateSoldiers(g); this.updateTraps(g); this.updateVisitors(g); this.updatePatrol(g); this.updateKafile(g); this.updateSahne(g); this.savas2Tick(g); this.kmtTick(g); this.zekaTick(g);
+    this.updateInsaat?.(g); this.updateGather(g); this.updateSoldiers(g); this.updateTraps(g); this.updateVisitors(g); this.updatePatrol(g); this.karakolTick?.(g); this.updateKafile(g); this.updateSahne(g); this.savas2Tick(g); this.kmtTick(g); this.zekaTick(g);
     this.parts.update(dt); this.sparks.update(dt); this.slashes.update(dt); this.rings.update(dt); this.floaters.update(dt);
     this.updateGuide(dt); this.updateAlerts(dt); this.updateOverlays();
   }
@@ -1009,7 +1010,7 @@ export class Game {
     if (R.state === 'raid') { const left = this.toSpawn.length + this.mice.length; txt = this.breach ? `⚠ Kapı kırık! ${left}` : `Saldırı ${R.n + 1} · 🐭${left}`; bar = 1 - left / Math.max(1, R.total); }
     else { const s = Math.max(0, (e.w.raid.next - Date.now()) / 1000); txt = s <= RAID.warn ? `⚠ Fareler geliyor ${Math.ceil(s)}` : `Saldırıya ${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`; bar = 1 - s / (RAID.interval[Math.min(e.w.castle, 4)] || 200); }
     if (txt !== this._wt) { $('dalga-txt').textContent = txt; this._wt = txt; $('dalga').classList.toggle('tehlike', R.state === 'raid' || txt[0] === '⚠'); }
-    $('dalga-bar').style.width = clamp(bar, 0, 1) * 100 + '%';
+    $('dalga-bar').style.width = clamp(bar, 0, 1) * 100 + '%'; this.karakolHud?.();
     if ((this._hudT = (this._hudT || 0) + 1) % 15 === 0) this.hud();
   }
   dust(p, count = 10, size = .5, color = 0xe8dcc6) {
@@ -1019,4 +1020,4 @@ export class Game {
 
 function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 
-Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, Kafile, Sahne, Savas2, Kral, Tasi, KaleInsaat, KaleYangin, Cevre, YolAg, GarSahne, MahalleOyun, Liman, Blender3, Mera, Meydan, Ahali, BalonAnlat, YetGor, Efekt, Komutan, Zeka, GucOyun, OyunEvi, AkvEv, EserCiz, TurOyun, YilSahne, DostSahne);
+Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, KarakolOyun, Kafile, Sahne, Savas2, Kral, Tasi, KaleInsaat, KaleYangin, Cevre, YolAg, GarSahne, MahalleOyun, Liman, Blender3, Mera, Meydan, Ahali, BalonAnlat, YetGor, Efekt, Komutan, Zeka, GucOyun, OyunEvi, AkvEv, EserCiz, TurOyun, YilSahne, DostSahne);
