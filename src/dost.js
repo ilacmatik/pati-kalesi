@@ -1,7 +1,7 @@
 // v181: kralın yanında gezen efsane dost. Model (img/3d/dost.glb) yalnız dostu olan oyuncuda iner; inene kadar ve hafif ayarda resmi görünür.
 import * as THREE from 'three';
-import { ekModel } from './blender3d.js?v=185';
-import { DOST } from './efsaneYolu.js?v=185';
+import { ekModel } from './blender3d.js?v=186';
+import { DOST } from './efsaneYolu.js?v=186';
 const TX = new Map(), doku = (id) => { if (!TX.has(id)) { const t = new THREE.TextureLoader().load(`img/y/dost-${id}.webp`); t.colorSpace = THREE.SRGBColorSpace; TX.set(id, t); } return TX.get(id); };
 export const DostSahne = {
   dostKur() {

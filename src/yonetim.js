@@ -1,8 +1,8 @@
 // v163: Yönetim Merkezi (Panels'e karışır). Yetki telefondaki işaretten değil, sunucudan doğrulanır: üye listesine yalnız yönetici yazabilir.
-import { cloudYonetici } from './cloud.js?v=185';
-import { loadBoard, yonetimGonder, kimim } from './online.js?v=185';
-import { sohbetAc } from './sohbet.js?v=185';
-import { RES, ITEMS, HEROES } from './data.js?v=185';
+import { cloudYonetici } from './cloud.js?v=186';
+import { loadBoard, yonetimGonder, kimim } from './online.js?v=186';
+import { sohbetAc } from './sohbet.js?v=186';
+import { RES, ITEMS, HEROES } from './data.js?v=186';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const dk = (m) => (m >= 60 ? `${Math.floor(m / 60)} sa${m % 60 ? ` ${m % 60} dk` : ''}` : `${m || 0} dk`);
