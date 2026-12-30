@@ -60,5 +60,5 @@ export function kralGiydir(k, K0, { sapka, hafif } = {}) {
 export function kral3dTick(k, dt, { hiz = 0, atk = -1, bayil = false } = {}) {
   const y = k.y3; if (!y || !dt) return; const { A, w } = y; if (k.sevin > 0) k.sevin -= dt; const v = atk >= 0, h = { bayil: bayil ? 1 : 0 }, s = k.sevin > 0 && hiz < .1 && !v; h.vur = !bayil && v ? 1 : 0; h.sevin = !bayil && s ? 1 : 0; h.yuru = bayil || v || s ? 0 : Math.min(1, hiz * 2.2); h.dur = Math.max(0, 1 - h.bayil - h.vur - h.sevin - h.yuru);
   for (const a in w) { w[a] += (h[a] - w[a]) * Math.min(1, dt * (a === 'vur' && h.vur ? 45 : 11)); A[a]?.setEffectiveWeight(w[a] < .004 ? 0 : w[a]); }
-  if (A.yuru) A.yuru.timeScale = .5 + hiz * 1.05; if (v && A.vur) { const T = A.vur.getClip().duration; A.vur.time = T * (atk < .07 ? .16 + atk / .07 * .18 : atk < .17 ? .34 + (atk - .07) / .1 * .22 : .56 + Math.min(1, (atk - .17) / .11) * .3); } y.mx.update(dt);
+  if (A.yuru) A.yuru.timeScale = .5 + hiz * .9; if (v && A.vur) { const T = A.vur.getClip().duration; A.vur.time = T * (atk < .07 ? .16 + atk / .07 * .18 : atk < .17 ? .34 + (atk - .07) / .1 * .22 : .56 + Math.min(1, (atk - .17) / .11) * .3); } y.mx.update(dt);
 }

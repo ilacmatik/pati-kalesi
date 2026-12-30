@@ -1425,7 +1425,7 @@ export class Panels {
     const DEG = { genel: [(p) => p.puan, 'puan', 'Hükümdarlık, kale, seviye, kule ve ordu gücünün toplamı'],
       kale: [(p) => (p.kale || 1) * 1000 + (p.lvl || 1), 'kale', 'Önce kale çağı, eşitse krallık seviyesi'],
       ordu: [(p) => Math.max(p.guc || 0, p.gucR || 0), 'güç', 'Ordunun ulaştığı en yüksek güç'],
-      kahraman: [(p) => Math.round(kahG(p)), 'güç', 'Seviye, yıldız ve ekipman çarpımı. Kahramanlar sayfasındaki toplamla aynı.'],
+      kahraman: [(p) => Math.round(kahG(p)), 'güç', 'Seviye, yıldız ve ekipman çarpımı. Kahramanlar sayfasındaki toplamla aynı'],
       duello: [(p) => p.dp, 'düello', 'Kazanan 10, kaybeden 3 puan alır. Günde 3 düello, pazartesi sıfırlanır'] };
     B.list.forEach((p) => { p.puan = puan(p); p.dp = p.duelW === wk ? p.duel || 0 : 0; });
     const [deg, birim, acik] = DEG[tab], L = [...B.list].sort((a, b) => deg(b) - deg(a) || b.puan - a.puan);

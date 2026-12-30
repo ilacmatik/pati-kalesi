@@ -15,7 +15,7 @@ export class Sahne3 {
     this.gok = new THREE.HemisphereLight(o.gok ?? 0xbfd0ff, o.yer ?? 0x6a5a4a, (ORTA ? 1.15 : PARLAK ? .7 : 1.5) * (o.gokG ?? 1)); sc.add(this.gok); if (PARLAK) { sc.environment = g.scene.environment; sc.environmentIntensity = o.ortam ?? .42; }
     const s = this.gunes = new THREE.DirectionalLight(o.gunes ?? 0xffe0b8, (PARLAK ? 3.2 : 2.5) * (o.gunesG ?? 1)), b = o.golge ?? 13; s.position.set(...(o.gunesY ?? [-9, 20, 9])); s.castShadow = true; s.shadow.mapSize.set(1024, 1024); Object.assign(s.shadow.camera, { left: -b, right: b, top: b, bottom: -b, near: 1, far: 70 }); s.shadow.bias = -.0006; s.shadow.normalBias = .025; sc.add(s, s.target);
     this.cam = new THREE.PerspectiveCamera(o.fov ?? 36, 1, .1, 220); this.toz = new Particles(sc, 420, false); this.kiv = new Particles(sc, 420, true);
-    const el = this.el = document.createElement('div'); el.className = 's3 ' + (o.sinif || ''); el.innerHTML = '<canvas class="s3-yazi"></canvas><div class="s3-ui"></div><div class="s3-perde"></div>'; document.body.appendChild(el); this.ui = el.querySelector('.s3-ui'); this.perde = el.querySelector('.s3-perde'); this.cv = el.firstChild; this.cx = this.cv.getContext('2d');
+    const el = this.el = document.createElement('div'); el.className = 'sahne3 ' + (o.sinif || ''); el.innerHTML = '<canvas class="s3-yazi"></canvas><div class="s3-ui"></div><div class="s3-perde"></div>'; document.body.appendChild(el); this.ui = el.querySelector('.s3-ui'); this.perde = el.querySelector('.s3-perde'); this.cv = el.firstChild; this.cx = this.cv.getContext('2d');
     this.onceki = g.alan; g.alan = this; document.body.classList.add('alan-acik'); g.renderer.shadowMap.needsUpdate = true;
   }
   get W() { return this.g.W || innerWidth; } get H() { return this.g.H || innerHeight; }
@@ -27,7 +27,7 @@ export class Sahne3 {
     k.root.scale.setScalar(s); this.sc.add(k.root); k.pos = k.root.position; k.yaw = 0; k.s0 = s; kralGiydir(k, K0, { sapka: sp, hafif: this.g.kalite === 'endusuk' }); return k;
   }
   kralTik(k, dt, hiz, atk = -1, bayil = false) {
-    k.root.rotation.y = k.yaw; if (k.y3) return kral3dTick(k, dt, { hiz, atk, bayil }); k.walk = (k.walk || 0) + dt * hiz; const w = k.walk * 3.2, a = Math.min(1, hiz / 2); k.legs[0].rotation.x = Math.sin(w) * .8 * a; k.legs[1].rotation.x = -Math.sin(w) * .8 * a; k.arms[0].rotation.x = atk >= 0 ? -2.2 * Math.sin(Math.min(1, atk / .28) * Math.PI) : -.3; k.body.position.y = Math.abs(Math.sin(w)) * .06 * a; if (bayil) k.body.rotation.x = -1.4;
+    k.root.rotation.y = k.yaw; if (k.y3) return kral3dTick(k, dt, { hiz: Math.min(1.1, hiz / 5.4), atk, bayil }); // hız köydeki gibi 0-1 arası verilir, yoksa ayaklar titrer k.walk = (k.walk || 0) + dt * hiz; const w = k.walk * 3.2, a = Math.min(1, hiz / 2); k.legs[0].rotation.x = Math.sin(w) * .8 * a; k.legs[1].rotation.x = -Math.sin(w) * .8 * a; k.arms[0].rotation.x = atk >= 0 ? -2.2 * Math.sin(Math.min(1, atk / .28) * Math.PI) : -.3; k.body.position.y = Math.abs(Math.sin(w)) * .06 * a; if (bayil) k.body.rotation.x = -1.4;
   }
   async model(dosya, ad, p, r = 0, s = 1) { const m = await ekModel(dosya, ad); if (!m || this.bitti) return null; const q = new THREE.Group(); q.add(m); if (p) q.position.set(...p); q.rotation.y = r; q.scale.setScalar(s); m.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); this.sc.add(q); this.g.renderer.shadowMap.needsUpdate = true; return q; }
   isik(c, g, r, x, y, z) { const l = new THREE.PointLight(c, g, r, 1.7); l.position.set(x, y, z); this.sc.add(l); return l; }
@@ -36,9 +36,9 @@ export class Sahne3 {
   // parmakla yürüme: ekranın sol yarısında nereye basılırsa çubuk orada belirir
   cubukKur(alan) {
     const J = this.J = { x: 0, y: 0, on: false, id: null }, e = document.createElement('div'); e.className = 's3-cubuk'; e.innerHTML = '<i></i>'; this.ui.appendChild(e); const top = e.firstChild, R = 52;
-    alan.addEventListener('pointerdown', (ev) => { if (J.on) return; J.on = true; J.id = ev.pointerId; J.ox = ev.clientX; J.oy = ev.clientY; e.style.left = J.ox + 'px'; e.style.top = J.oy + 'px'; e.classList.add('on'); top.style.transform = ''; try { alan.setPointerCapture(ev.pointerId); } catch { /* yok */ } });
+    alan.addEventListener('pointerdown', (ev) => { if (J.on || J.kilit) return; J.on = true; J.id = ev.pointerId; J.ox = ev.clientX; J.oy = ev.clientY; e.style.left = J.ox + 'px'; e.style.top = J.oy + 'px'; e.classList.add('on'); top.style.transform = ''; try { alan.setPointerCapture(ev.pointerId); } catch { /* yok */ } });
     alan.addEventListener('pointermove', (ev) => { if (!J.on || ev.pointerId !== J.id) return; let x = ev.clientX - J.ox, y = ev.clientY - J.oy; const d = Math.hypot(x, y); if (d > R) { x *= R / d; y *= R / d; } top.style.transform = `translate(${x}px,${y}px)`; J.x = Math.abs(x) < 5 && Math.abs(y) < 5 ? 0 : x / R; J.y = Math.abs(x) < 5 && Math.abs(y) < 5 ? 0 : y / R; });
-    const b = (ev) => { if (ev.pointerId !== J.id) return; J.on = false; J.x = J.y = 0; e.classList.remove('on'); }; alan.addEventListener('pointerup', b); alan.addEventListener('pointercancel', b); return J;
+    J.birak = () => { J.on = false; J.id = null; J.x = J.y = 0; e.classList.remove('on'); }; const b = (ev) => { if (ev.pointerId === J.id) J.birak(); }; alan.addEventListener('pointerup', b); alan.addEventListener('pointercancel', b); return J;
   }
   ekran(p, y = 0) { const q = V(p.x, p.y + y, p.z).project(this.cam); return [(q.x + 1) / 2 * this.W, (1 - q.y) / 2 * this.H, q.z < 1]; }
   sarsil(v) { this.sars = Math.max(this.sars, v); }
