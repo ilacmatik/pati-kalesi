@@ -21,6 +21,7 @@ import { AkvEv } from './akvEv.js?v=186';
 import { Army } from './army.js?v=186';
 import { Visitors } from './visitors.js?v=186';
 import { Patrol } from './patrol.js?v=186';
+import { SavasHis } from './savasHis.js?v=186';
 import { KarakolOyun } from './karakolSahne.js?v=186';
 import { Kafile } from './kafile.js?v=186';
 import { Sahne } from './sahne.js?v=186';
@@ -235,9 +236,9 @@ export class Game {
   update(dt) {
     this.time += dt;
     let g = dt;
-    if (this.freeze > 0) { this.freeze -= dt; g = 0; }
+    if (this.freeze > 0) { this.freeze -= dt; g = 0; } else if (this._agir > 0) { this._agir -= dt; g *= .32; } // patron devrilirken kısa ağır çekim
     this.updateKing(g); this.updateMice(g); this.updateTowers(g); this.updateProjectiles(g);
-    this.updateDrops(g); this.updateStack(dt); this.updateFliers(g); this.updateDebris(g);
+    this.updateDrops(g); this.updateStack(dt); this.updateFliers(g); this.updateDebris(g); this.savasHisTick(g);
     this.updateTezgah(g); this.updateKittens(g); this.updateGates(g); this.updateRaids(g); this.updateKingdom(g); this.updateGrowers(dt);
     this.world.update(g, (p) => this.dust(p, 6, .5)); this.world.gemi(this.eco?.w.ship, Date.now());
     this.updateInsaat?.(g); this.updateGather(g); this.updateSoldiers(g); this.updateTraps(g); this.updateVisitors(g); this.updatePatrol(g); this.karakolTick?.(g); this.updateKafile(g); this.updateSahne(g); this.savas2Tick(g); this.kmtTick(g); this.zekaTick(g);
@@ -487,7 +488,7 @@ export class Game {
       const q = m.squash / .18, s0 = m.s0;
       m.root.scale.set(s0 * (1 + q * .25), s0 * (1 - q * .22), s0 * (1 + q * .25));
     }
-    for (let i = this.mice.length - 1; i >= 0; i--) if (this.mice[i].dead) { const m = this.mice[i]; this.scene.remove(m.root); m.sack?.geometry.dispose(); m.mat.dispose(); if (m.hpEl) m.hpEl.remove(); if (m.tagEl) m.tagEl.remove(); m.tavEl?.remove(); this.mice.splice(i, 1); }
+    for (let i = this.mice.length - 1; i >= 0; i--) if (this.mice[i].dead) { const m = this.mice[i]; if (!m.dusen) { this.scene.remove(m.root); m.sack?.geometry.dispose(); m.mat.dispose(); } if (m.hpEl) m.hpEl.remove(); if (m.tagEl) m.tagEl.remove(); m.tavEl?.remove(); this.mice.splice(i, 1); }
   }
 
   thiefMove(m, dt) {
@@ -550,29 +551,29 @@ export class Game {
     const dx = m.pos.x - from.x, dz = m.pos.z - from.z, d = Math.hypot(dx, dz) || 1;
     const kb = (crit ? 6.5 : 4.6) * kbScale * m.st.kb * (m.koru ? 0 : m.boss ? .12 : 1); m.vel.x += dx / d * kb; m.vel.z += dz / d * kb;
     const hp = V(m.pos.x - dx / d * .2, .65 * m.s0, m.pos.z - dz / d * .2);
-    if (benim || this.time - (this._kvT || 0) > (iri ? .16 : .07)) { this._kvT = this.time; this.sparks.emit(hp, { count: benim ? (crit ? 14 : 8) : 3, color: crit ? 0xffe27a : iri ? 0xffc46a : 0xffffff, speed: crit ? 7 : 5, life: .25, size: .16, gravity: 3, drag: 5, up: .3, dir: { x: dx / d * 1.2, z: dz / d * 1.2, y: 0 } }); }
+    if (benim || this.time - (this._kvT || 0) > (iri ? .16 : .07)) { this._kvT = this.time; this.sparks.emit(hp, { count: benim ? (crit ? 14 : 8) : 3, color: crit ? 0xffe27a : iri ? 0xffc46a : 0xffffff, speed: crit ? 7 : 5, life: .25, size: .16, gravity: 3, drag: 5, up: .3, dir: { x: dx / d * 1.2, z: dz / d * 1.2, y: 0 } }); this.vurusYildiz(V(hp.x, m.pos.y + .6 * m.s0, hp.z), crit ? .8 : benim ? .62 : .42); }
     m.hpT = this.time; if (benim) this.floaters.hasar(dmg, V(m.pos.x, 1.15 * Math.max(1, m.s0 * .9), m.pos.z), crit, this.time);
     if (m.hp <= 0) { this.killMouse(m, from); return true; }
     return false;
   }
 
   killMouse(m, from) {
-    m.dead = true; this.kills++; if (this.raid) this.raid.killed++; this.fxOlum?.(m);
+    m.dead = true; this.kills++; if (this.raid) this.raid.killed++;
     if (this.eco) { this.eco.w.stats.kills++; this.eco.gainXp(m.boss ? 25 : 1); this.eco.evPts('istila', m.boss ? 60 : 4); }
     if (m.loot) { const got = this.eco.add(m.loot.k, m.loot.n); const Bl = this.raid?.bil; if (Bl) Bl.kurtarilan[m.loot.k] = (Bl.kurtarilan[m.loot.k] || 0) + got; this.floaters.spawn(`+${got} geri alındı!`, V(m.pos.x, 1.6, m.pos.z), 'gain', { life: 1.4 }); m.loot = null; this.hud(); }
-    const p = V(m.pos.x, .4, m.pos.z), big = m.boss ? 2 : (m.s0 > 1.1 ? 1.4 : 1);
-    this.dust(p, 14 * big, .55 * big, 0xd9d4cc);
+    const p = V(m.pos.x, .4, m.pos.z), big = m.boss ? 2 : (m.s0 > 1.1 ? 1.4 : 1), esir = m.boss && this.eco?.capture(m.kind), dus = !esir && this.dusenYap(m, from); if (m.boss) this._agir = .7; if (dus) this.vurusYildiz(V(m.pos.x, .7 * m.s0, m.pos.z), .8 * Math.min(1.6, m.s0)); else this.fxOlum?.(m);
+    this.dust(p, (dus ? 5 : 14) * big, .55 * big, 0xd9d4cc);
     this.sparks.emit(V(p.x, .7, p.z), { count: 12 * big, color: 0xffd84a, speed: 6, life: .4, size: .2, gravity: 4, up: .8 });
-    this.rings.spawn(p, 0xffffff, 1.4 * big, .3);
+    if (!dus) this.rings.spawn(p, 0xffffff, 1.4 * big, .3);
     this.sfx.play(m.st.dog ? 'bark' : 'squeak'); this.sfx.play('pop');
-    const h = new THREE.Mesh(M.helmetGeo(m.kind), this.mat.vc); h.castShadow = true; isaret(h, 'dk_' + m.kind);
+    if (dus) { /* miğferi başında savrulur */ } else { const h = new THREE.Mesh(M.helmetGeo(m.kind), this.mat.vc); h.castShadow = true; isaret(h, 'dk_' + m.kind);
     h.position.set(m.pos.x, .85 * m.s0, m.pos.z); h.scale.setScalar(m.s0); this.scene.add(h);
     const dx = m.pos.x - from.x, dz = m.pos.z - from.z, d = Math.hypot(dx, dz) || 1;
-    this.debris.push({ m: h, v: V(dx / d * 3 + rnd(-1, 1), rnd(5, 7), dz / d * 3 + rnd(-1, 1)), spin: V(rnd(-12, 12), rnd(-6, 6), rnd(-12, 12)), t: 0, life: 1.4 });
+    this.debris.push({ m: h, v: V(dx / d * 3 + rnd(-1, 1), rnd(5, 7), dz / d * 3 + rnd(-1, 1)), spin: V(rnd(-12, 12), rnd(-6, 6), rnd(-12, 12)), t: 0, life: 1.4 }); }
     for (let i = 0; i < m.st.drop; i++) this.spawnDrop(m.pos, m.inside);
     if (m.boss) {
       $('boss').classList.add('hidden'); this.bossM = null; this.emir = null; this.ui.komut?.(false); this.shake = .8; this.freeze = .15;
-      if (this.eco?.capture(m.kind)) { this.ui.toast('Patron yakalandı! 🔒', `${m.st.ad} zindana götürülüyor · fidye iste`, m.st.img, true); this.esirGotur(m.kind, m.pos); }
+      if (esir) { this.ui.toast('Patron yakalandı! 🔒', `${m.st.ad} zindana götürülüyor · fidye iste`, m.st.img, true); this.esirGotur(m.kind, m.pos); }
     }
   }
 
@@ -894,17 +895,12 @@ export class Game {
       // yerdeki ok
       let mesh = this.alertMeshes[side];
       if (!mesh) {
-        const sh = new THREE.Shape(); sh.moveTo(0, .9); sh.lineTo(.75, 0); sh.lineTo(.3, 0); sh.lineTo(.3, -.8); sh.lineTo(-.3, -.8); sh.lineTo(-.3, 0); sh.lineTo(-.75, 0); sh.closePath();
-        const geo = new THREE.ShapeGeometry(sh); geo.rotateX(-Math.PI / 2); geo.rotateY(Math.PI);
-        mesh = this.alertMeshes[side] = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xff2a1f, transparent: true, depthWrite: false }));
-        mesh.renderOrder = 6; this.scene.add(mesh);
+        mesh = this.alertMeshes[side] = this.yonOku(); this.scene.add(mesh);
       }
       mesh.visible = on;
       if (on) {
         const a = pts[Math.max(0, pts.length - 7)], b = pts[pts.length - 1], dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1;
-        const k = (this.time * .9) % 1;
-        mesh.position.set(a.x + dx / l * k * 2.2, .08, a.z + dz / l * k * 2.2); mesh.rotation.y = Math.atan2(dx, dz);
-        mesh.material.opacity = Math.sin(k * Math.PI) * .95; mesh.scale.setScalar(hitting ? 1.5 : 1.25);
+        mesh.position.set(a.x - dx / l * .6, .07, a.z - dz / l * .6); mesh.rotation.y = Math.atan2(dx, dz); mesh.material.uniforms.h.value = hitting ? 1 : 0;
       }
       // ekran kenarındaki ok
       let el = this.alertEls[side];
@@ -930,11 +926,12 @@ export class Game {
 
   // ======================================================== ekran üstü
   updateOverlays() {
+    this.resimSade();
     for (const m of this.mice) {
       // özel düşmanların başında küçük resmi: ne geldiği uzaktan anlaşılsın
       if (m.st.img && !['mizrakci', 'kilicli'].includes(m.kind) && !m.boss) {
         if (!m.tagEl) { m.tagEl = document.createElement('img'); m.tagEl.className = 'dtag'; m.tagEl.src = m.st.img; this.layer.appendChild(m.tagEl); }
-        const s = this.project(V(m.pos.x, m.pos.y + 1.55 * m.s0, m.pos.z)); m.tagEl.style.display = m.hidden || !s.vis ? 'none' : '';
+        const s = this.project(V(m.pos.x, m.pos.y + 1.55 * m.s0, m.pos.z)); m.tagEl.style.display = m.hidden || m.resimYok || !s.vis ? 'none' : '';
         m.tagEl.style.transform = `translate3d(${s.x}px,${s.y}px,0)`;
       }
       if (m.hpEl) m.hpEl.style.display = m.hp < m.maxHp && this.time - (m.hpT || 0) < 3 ? '' : 'none';
@@ -1020,4 +1017,4 @@ export class Game {
 
 function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 
-Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, KarakolOyun, Kafile, Sahne, Savas2, Kral, Tasi, KaleInsaat, KaleYangin, Cevre, YolAg, GarSahne, MahalleOyun, Liman, Blender3, Mera, Meydan, Ahali, BalonAnlat, YetGor, Efekt, Komutan, Zeka, GucOyun, OyunEvi, AkvEv, EserCiz, TurOyun, YilSahne, DostSahne);
+Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, KarakolOyun, SavasHis, Kafile, Sahne, Savas2, Kral, Tasi, KaleInsaat, KaleYangin, Cevre, YolAg, GarSahne, MahalleOyun, Liman, Blender3, Mera, Meydan, Ahali, BalonAnlat, YetGor, Efekt, Komutan, Zeka, GucOyun, OyunEvi, AkvEv, EserCiz, TurOyun, YilSahne, DostSahne);

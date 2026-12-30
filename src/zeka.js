@@ -84,7 +84,7 @@ export const Zeka = {
       if (m.agT > 0) { m.agT -= dt; if (m.agT <= 0 && m.ag) m.ag.visible = false; }
       if (!m.tavir || m.dead) continue;
       if (!m.tavEl) { m.tavEl = document.createElement('div'); m.tavEl.className = 'tavir'; m.tavEl.innerHTML = sim(TAVIR[m.tavir].ikon); this.layer.appendChild(m.tavEl); }
-      const s = this.project(V(m.pos.x, 1.75 * m.s0, m.pos.z)); m.tavEl.style.display = s.vis && !m.thief ? '' : 'none'; m.tavEl.style.transform = `translate3d(${s.x}px,${s.y}px,0)`;
+      const s = this.project(V(m.pos.x, 1.75 * m.s0, m.pos.z)); m.tavEl.style.display = s.vis && !m.thief && !m.resimYok ? '' : 'none'; m.tavEl.style.transform = `translate3d(${s.x}px,${s.y}px,0)`;
     }
   },
   // ---------- biten inşaatlar tek bildirimde ----------

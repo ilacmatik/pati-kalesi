@@ -1769,7 +1769,7 @@ body.avm-acik #hud.wos #hedef, body.avm-acik #hud.wos #btn-menu, body.avm-acik #
 
 /* v143: savaş ekranı. Joystick küçülür ve saydamlaşır, savaşla ilgisiz düğmeler çekilir */
 .savasta .joy { transform: scale(.84); transform-origin: left bottom; } .savasta .joy.idle { opacity: .34; }
-.savasta #btn-carsi, .savasta #btn-proje, .savasta #gorev, .savasta .hud-zoom { display: none !important; }
+.savasta #btn-carsi, .savasta #btn-proje, .savasta #btn-sohbet, .savasta #btn-akv, .savasta #gorev, .savasta .hud-zoom { display: none !important; }
 .kmt-kart { position: fixed; left: calc(env(safe-area-inset-left) + 8px); top: calc(env(safe-area-inset-top) + 152px); z-index: 34; display: flex; align-items: center; gap: 8px; width: 214px; padding: 6px; border-radius: 16px; background: linear-gradient(180deg, rgba(70,40,18,.95), rgba(40,22,10,.95)); border: 2px solid #f2c14e; color: #fff; pointer-events: auto; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
 .kmt-kart.hidden, .panel-acik .kmt-kart { display: none; } .kmt-kart > img { width: 46px; height: 46px; border-radius: 12px; object-fit: cover; border: 2px solid #4ad0ff; flex: none; } .kmt-kart > img.yok { filter: grayscale(1); }
 .kk-ic { flex: 1; min-width: 0; } .kk-ic b { display: block; font-size: 13px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .kk-ic small { font-size: 11.5px; color: #ffe9b8; line-height: 1.15; display: block; }
