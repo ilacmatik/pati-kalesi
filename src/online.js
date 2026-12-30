@@ -119,11 +119,11 @@ export const BOSS_CD = 4 * 3600e3; // her oyuncu 4 saatte bir vurur
 export async function bossMax() { const r = await cloudBoard(); if (r.error || !r.list?.length) return 0; return canavarCan(r.list.map((p) => (p.uid === r.me ? { ...p, guc: G.eco.towerMyPower(true), kale: G.eco.w.castle, at: Date.now() } : p))); }
 export function bossHitPower() { const e = G.eco; return Math.round((e.towerMyPower(true) * 3 + 500 * e.w.castle) * (1 + e.hero('pirlanta') + e.heroFor('topcu') * .5) * (.9 + Math.random() * .2)); }
 export async function loadBoss() { return cloudBoss(); }
-export async function hitBoss() {
+export async function hitBoss(kat = 1) { // kat: bizzat dövüşün getirdiği pay (1 ile 1,5 arası)
   const w = G.eco.w, now = Date.now(), wk = weekNo(now);
   if (w.aileVur && now - w.aileVur < BOSS_CD) return { ok: false, why: 'Ordun dinleniyor' };
   if (!G.eco.armyCount(G.eco.army)) return { ok: false, why: 'Orduda asker yok: önce kışlada eğit' };
-  const zayif = zayifVar(G.eco.army, now), dmg = Math.round(bossHitPower() * (zayif ? ZAYIF_KAT : 1)), max = await bossMax(), ok = max > 0 && await cloudBossHit(wk, max, dmg, SAVE.user.name); // liste gelmediyse vurma: canavar 60.000 canla doğup tek vuruşta ölüyordu
+  const zayif = zayifVar(G.eco.army, now), dmg = Math.round(bossHitPower() * (zayif ? ZAYIF_KAT : 1) * Math.max(1, Math.min(1.5, +kat || 1))), max = await bossMax(), ok = max > 0 && await cloudBossHit(wk, max, dmg, SAVE.user.name); // liste gelmediyse vurma: canavar 60.000 canla doğup tek vuruşta ölüyordu
   if (!ok) return { ok: false, why: 'Vurulamadı, internet bağlantını kontrol et' };
   w.aileVur = now; w.aileWeek = wk; G.eco.gainXp(20); G.eco.evPts?.('av', 40); G.ui.save?.();
   return { ok: true, dmg, zayif };

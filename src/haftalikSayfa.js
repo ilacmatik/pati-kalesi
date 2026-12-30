@@ -1,12 +1,13 @@
 // v181: Tombala, kostüm podyumu ve haftanın kuralı sayfaları
 import { kuralOf, TOMB_AD, tombOdul, tema, PROP, podSira } from './haftalik.js?v=183';
 import { TombalaOyun } from './tombalaOyun.js?v=183';
+import { PodyumOyun } from './podyumOyun.js?v=183';
 import { podyumOku, podyumYaz } from './aileOyun.js?v=183';
 import { KOSTUM } from './yenilik.js?v=183';
 import { DOST } from './efsaneYolu.js?v=183';
 import { hafta } from './aileHedef.js?v=183';
-const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;'), gecer = (f) => ({ k: KOSTUM.some((x) => x.id === f?.k) ? f.k : 'klasik', c: Math.max(1, Math.min(4, Math.floor(+f?.c) || 1)), d: DOST[f?.d] ? f.d : '', s: PROP.includes(f?.s) ? f.s : '' });
-export const podFoto = (f0, o = '') => { const f = gecer(f0); return `<div class="pd-foto ${o}"><span style="background-image:url(img/ks-${f.k}.jpg)"></span><img src="img/y/cer-${f.c}.webp" alt="">${f.d ? `<img class="pd-d" src="img/y/dost-${f.d}.webp" alt="">` : ''}${f.s ? `<img class="pd-s" src="img/y/${f.s}.webp" alt="">` : ''}</div>`; };
+const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;'); export const podGecer = (f) => ({ k: KOSTUM.some((x) => x.id === f?.k) ? f.k : 'klasik', c: Math.max(1, Math.min(4, Math.floor(+f?.c) || 1)), d: DOST[f?.d] ? f.d : '', s: PROP.includes(f?.s) ? f.s : '' });
+export const podFoto = (f0, o = '') => { const f = podGecer(f0); return `<div class="pd-foto ${o}"><span style="background-image:url(img/ks-${f.k}.jpg)"></span><img src="img/y/cer-${f.c}.webp" alt="">${f.d ? `<img class="pd-d" src="img/y/dost-${f.d}.webp" alt="">` : ''}${f.s ? `<img class="pd-s" src="img/y/${f.s}.webp" alt="">` : ''}</div>`; };
 export const HaftalikSayfa = {
   kuralKart() { const e = this.eco; if ((e.w.castle || 1) < 4) return ''; const K = kuralOf(); return `<div class="hk-kural" style="background-image:url(${K.img})"><div><small>Haftanın kuralı</small><b>${K.ad}</b><span>${K.yazi}</span></div></div>`; },
   // ---------- tombala: 3D masa; açılamazsa düz sayfa ('duz')
@@ -22,10 +23,14 @@ export const HaftalikSayfa = {
       <div class="tb-jok"><img src="img/y/gu-sans.webp" alt=""><small>${jk > 0 ? `<b>${jk} jokerin var.</b> Çıkmayan bir sayıya dokun, kapansın.` : 'İki günde bir joker gelir, çıkmayan bir sayıyı kapatır.'}</small></div>
       <div class="tb-odul">${TOMB_AD.map((a, i) => { const al = T.od.includes(i), h = !al && sat > i && T.od.length === i; return `<div class="${al ? 'al' : h ? 'hazir' : ''}"><b>${a}</b><small>${i + 1} satır</small><span class="ok-satir">${this.odulKare(tombOdul(i, Math.max(1, e.w.castle)))}</span>${al ? '<em>✓ Aldın</em>' : `<button class="btn kucuk2" data-act="tb-al" ${h && hz ? '' : 'disabled'}>Al</button>`}</div>`; }).join('')}</div>`];
   },
-  // ---------- podyum
+  // ---------- podyum: 3D sahne; açılamazsa düz sayfa ('duz')
+  pdAc() {
+    const c = this.cur && this.cur.kind !== 'podyum' ? { ...this.cur } : null, g = this.g; (this.eco.w.mnGor ??= {}).podyum = 1; this.close();
+    try { new PodyumOyun(g, (hata) => (hata ? this.open('podyum', 'duz') : c && this.open(c.kind, c.arg))); } catch (e) { window.pkHata?.(e, 'podyum'); g.alan?.kapat?.(); this.open('podyum', 'duz'); }
+  },
   podYukle(zorla) { if (this._pdB || (this._pd && !zorla)) return; this._pdB = 1; podyumOku().then((r) => { this._pdB = 0; this._pd = r; if (this.cur?.kind === 'podyum') this.render(); }, () => { this._pdB = 0; this._pd = { error: 'Bağlantı yok' }; }); },
   vPodyum() {
-    const e = this.eco, X = this._pd, T = tema(), wk = hafta(); this.podYukle(); const P = X?.D?.wk === wk ? X.D : { wk, g: {}, oy: {} }, ben = P.g[X?.me], hz = X?.D && e.podHazir(X.D, X.me), F = X && !X.error ? (this._pdF ??= gecer(ben || { k: e.w.kostum, c: 1, d: e.w.eyol?.dost, s: '' })) : null;
+    const e = this.eco, X = this._pd, T = tema(), wk = hafta(); this.podYukle(); const P = X?.D?.wk === wk ? X.D : { wk, g: {}, oy: {} }, ben = P.g[X?.me], hz = X?.D && e.podHazir(X.D, X.me), F = X && !X.error ? (this._pdF ??= podGecer(ben || { k: e.w.kostum, c: 1, d: e.w.eyol?.dost, s: '' })) : null;
     let h = `<div class="pd-sahne"><img src="img/sahne-podyum.jpg" alt=""><div><small>Haftanın teması</small><b>${T.ad}</b></div></div>`;
     if (X?.error) return ['Kostüm Podyumu', h + `<div class="sec"><small>${esc(X.error === 'izin' ? 'Podyum açılamadı' : X.error)}. Biraz sonra tekrar dene.</small></div>`]; if (!X) return ['Kostüm Podyumu', h + '<div class="sec"><small>Podyum hazırlanıyor…</small></div>'];
     if (hz) h += `<div class="ad-kum"><img src="img/y/is-kursu.webp" alt=""><div><b>Geçen hafta ${hz.sira}. oldun!</b><small>Ödülün hazır</small></div><button class="btn" data-act="pd-odul">Al</button></div>`;
