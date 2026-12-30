@@ -1,6 +1,7 @@
 // v173: akvaryumun tam ekran sahnesi. Zemin resim (varsa video), balıklar tek resimden dilim dilim bükülerek yüzer.
 import { sim } from './simge.js?v=183';
 import { RES, ITEMS } from './data.js?v=183';
+import { Akv3 } from './akvaryum3.js?v=183';
 import { vidAcik, vidYol } from './vidKart.js?v=183';
 import { BALIK_TUR, RENK, EKIPMAN, AKV_ODUL, YEM_BEDEL, YEM_AL, ILAC_BEDEL, BALIK_SV, USTA_SON, svSaat } from './akvaryum.js?v=183';
 
@@ -26,7 +27,8 @@ export function akvaryumAc({ game, sfx, ui }) {
   if (!hafif) { const v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.className = 'aq-zemin'; v.onplaying = () => v.classList.add('var'); v.onerror = () => v.remove(); v.src = vidYol('akvaryum'); q('.aq-zemin').after(v); v.play().catch(() => {}); }
   const mesaj = (s) => { const m = q('.aq-mesaj'); m.innerHTML = sim(s); m.classList.add('var'); clearTimeout(m._t); m._t = setTimeout(() => m.classList.remove('var'), 2600); };
   // ---- su alanı: üst çubuğun altından kuma kadar
-  const ust = () => 112, dip = () => H - 118, kum = () => Math.min(dip(), z.y + z.h * .86);
+  const ust = () => 112, dip = () => H - 118, kum = () => (U3 ? Math.min(dip(), H * .84) : Math.min(dip(), z.y + z.h * .86));
+  let U3 = null, uc3 = false; if (game.kalite !== 'endusuk' && game.renderer) { try { U3 = new Akv3(game, { kabarcik: (o) => { const p = U3.ekranda(o); kab.push({ x: p[0] + rnd(-8, 8), y: p[1], r: rnd(2, 5), v: rnd(50, 90), f: rnd(0, 6) }); } }); U3.kur(false).then(() => { if (kapali) return; uc3 = true; ov.classList.add('uc3'); q('video.aq-zemin')?.remove(); }).catch((h) => { window.pkHata?.(h, 'akvaryum3'); U3?.kapat(); U3 = null; }); } catch (h) { window.pkHata?.(h, 'akvaryum3'); U3?.kapat?.(); U3 = null; } }
   const F = new Map(), yem = [], kab = [], par = [], pis = [], inci = []; let parmak = null, girdap = 0, motorDon = 0;
   const yeniF = (f) => { const T0 = BALIK_TUR[f.t]; return { id: f.id, x: rnd(W * .2, W * .8), y: T0.dip ? kum() - rnd(4, 40) : rnd(ust() + 60, kum() - 60), vx: 0, vy: 0, yon: Math.random() < .5 ? -1 : 1, don: 0, faz: rnd(0, 6), hx: 0, hy: 0, ht: 0, z: rnd(.78, 1.08), don2: 0, agiz: 0 }; };
   const esle = () => { for (const f of e.akv.b) if (!F.has(f.id)) F.set(f.id, yeniF(f)); for (const id of [...F.keys()]) if (!e.akvBalik(id)) F.delete(id); };
@@ -38,11 +40,11 @@ export function akvaryumAc({ game, sfx, ui }) {
   // ---- davranış
   function yuz(f, P, dt) {
     const tur = BALIK_TUR[f.t], L = boy(f), sepette = e.akv.sepet === f.id, urk = e.akvUrken(f); let hiz = (tur.boy > .22 ? 24 : 32) * (f.h ? .35 : 1) * (urk ? 1.5 : 1) * (.6 + .4 * Math.min(1, f.tok / 50));
-    let hedefVar = null, A = null; P.agiz = Math.max(0, P.agiz - dt * 3);
+    let hedefVar = null, A = null; P.on3 = false; P.agiz = Math.max(0, P.agiz - dt * 3);
     if (sepette) { const S = sepetY(); if (P.ht <= 0) { P.hx = S.x + rnd(-18, 18); P.hy = S.y + rnd(-10, 14); P.ht = rnd(2, 4); } hiz = Math.hypot(P.x - S.x, P.y - S.y) > 34 ? 130 : 10; }
     else {
       if (!f.h && f.tok < 97) { let m = 1e9; for (const y of yem) { const d = Math.hypot(y.x - P.x, y.y - P.y); if (d < m && d < W * .9) { m = d; A = y; } } }
-      if (A) { P.hx = A.x - Math.sign(A.x - P.x || 1) * Math.min(L * .38, Math.abs(A.x - P.x)); P.hy = A.y; P.ht = .3; hiz = f.tok < 40 ? 150 : 105; hedefVar = 1; }
+      if (A) { P.hx = A.x - Math.sign(A.x - P.x || 1) * Math.min(L * .38, Math.abs(A.x - P.x)); P.hy = A.y; P.ht = .3; hiz = f.tok < 40 ? 150 : 105; hedefVar = 1; P.on3 = true; }
       else if (parmak && !arac && !f.h && !urk && !tur.dip) { const a = P.faz * 2; P.hx = parmak.x + Math.cos(a) * 58; P.hy = parmak.y + Math.sin(a) * 40; P.ht = .4; hiz = 70; }
       else if (P.ht <= 0) {
         if (f.h) { P.hx = kis(P.x + rnd(-60, 60), 40, W - 40); P.hy = kum() - 30; } else if (urk) { P.hx = Math.random() < .5 ? rnd(24, 60) : rnd(W - 60, W - 24); P.hy = rnd(H * .5, kum() - 30); } else if (tur.dip) { P.hx = rnd(40, W - 40); P.hy = kum() - (Math.random() < .15 ? rnd(80, 200) : rnd(2, 22)); }
@@ -59,10 +61,13 @@ export function akvaryumAc({ game, sfx, ui }) {
   }
   // resim sola bakar. Kuyruk ve yüzgeç hareketi Flow videosundan alınmış 24 karedir; hızlı yüzen balıkta kareler hızlanır
   function ciz(f, P) {
+    if (uc3) { const im = resim(f.t); if (im) isaret(f, P, boy(f) * P.z, boy(f) * P.z * im.naturalHeight / im.naturalWidth); return; }
     const ks = boyali('y-' + f.t, f.c), im = ks || boyali(f.t, f.c); if (!im) return; const iw = (im.naturalWidth || im.width) / (ks ? 6 : 1), ih = (im.naturalHeight || im.height) / (ks ? 4 : 1), L = boy(f) * P.z, h = L * ih / iw, s = P.don, k = Math.floor(P.kr || 0) % 24;
     x.save(); x.translate(P.x, P.y + Math.sin(P.faz * .35) * 2.5); x.rotate((P.eg || 0) * P.yon + (f.h ? .5 : 0)); x.scale(-(Math.abs(s) < .16 ? (s < 0 ? -.16 : .16) : s), 1); if (P.agiz) x.scale(1 + P.agiz * .05, 1 - P.agiz * .03); x.globalAlpha = f.h ? .85 : 1;
     if (ks) x.drawImage(im, k % 6 * iw, Math.floor(k / 6) * ih, iw, ih, -L / 2, -h / 2, L, h); else x.drawImage(im, -L / 2, -h / 2, L, h);
-    x.restore(); x.globalAlpha = 1;
+    x.restore(); x.globalAlpha = 1; isaret(f, P, L, h);
+  }
+  function isaret(f, P, L, h) {
     // küçük işaretler: aç, hasta, yavru bekliyor
     const im2 = f.h ? 'hasta' : f.g ? 'yavru' : f.tok < 25 ? 'ac' : ''; if (im2) { const by = P.y - h / 2 - 15 + Math.sin(T * 3) * 2, i = resim('i-' + im2); x.fillStyle = f.h ? '#d3402c' : f.g ? '#e0589a' : '#fff6df'; x.beginPath(); x.arc(P.x, by, 13, 0, PI2); x.fill(); x.lineWidth = 2; x.strokeStyle = '#fff'; x.stroke(); if (i) x.drawImage(i, P.x - 9, by - 9, 18, 18); }
     if (sec === f.id) { x.strokeStyle = 'rgba(255,240,160,.95)'; x.lineWidth = 2.5; x.setLineDash([7, 6]); x.lineDashOffset = -T * 16; x.beginPath(); x.ellipse(P.x, P.y, L * .62, Math.max(h * .62, 22), 0, 0, PI2); x.stroke(); x.setLineDash([]); }
@@ -93,6 +98,7 @@ export function akvaryumAc({ game, sfx, ui }) {
     for (let i = yem.length - 1; i >= 0; i--) { const y = yem[i]; y.t += dt; const Y = kum() + 8; if (y.y < Y) { y.v = Math.min(y.t < 1.2 ? 9 : 26, y.v + dt * 20); y.y += y.v * dt; y.x += Math.sin(T * 2 + y.f) * 9 * dt; } else if ((y.d = (y.d || 0) + dt) > 9) { yem.splice(i, 1); e.akvCurudu(); continue; } x.save(); x.translate(y.x, y.y); x.rotate(y.f + T); const pi = resim('p-' + y.c); if (pi) x.drawImage(pi, -6.5, -5, 13, 13 * pi.naturalHeight / pi.naturalWidth); x.restore(); }
     if (Math.random() < dt * 1.6) kab.push({ x: rnd(0, W), y: kum(), r: rnd(1, 3), v: rnd(24, 44), f: rnd(0, 6) });
     for (let i = kab.length - 1; i >= 0; i--) { const b = kab[i]; b.y -= b.v * dt; b.x += Math.sin(T * 3 + b.f) * 12 * dt + (b.vx || 0) * dt; if (b.vx) b.vx *= 1 - dt * 1.5; if (b.y < ust() - 60) { kab.splice(i, 1); continue; } if (Kb2) x.drawImage(Kb2, b.x - b.r * 1.3, b.y - b.r * 1.3, b.r * 2.6, b.r * 2.6); } if (kab.length > 130) kab.splice(0, 30);
+    if (uc3) { for (const P of L) { const f = e.akvBalik(P.id); if (f) U3.balik(f, P, boy(f) * P.z * 1.08, boyali, dt); } U3.ciz(dt, kum(), A.su / 100); }
     // bulanık su
     const su = A.su / 100; if (su > .05) { x.fillStyle = `rgba(92,112,44,${su * su * .1 + su * .3})`; x.fillRect(0, 0, W, H); }
     if (A.cam > 1) x.drawImage(cam, 0, 0, W, H);
@@ -132,7 +138,7 @@ export function akvaryumAc({ game, sfx, ui }) {
     const sv = e.akvSv(f), pu = e.akvSalPuan(f); el.innerHTML = `<img src="img/akv/${f.t}.webp" alt="" ${f.c ? `style="filter:${RENK[f.c].f}"` : ''}><div><b>${f.c ? RENK[f.c].ad + ' ' : ''}${t.ad}</b><small>${d}</small><small class="sv"><b>Sv ${sv}</b><u><i style="width:${sv >= BALIK_SV ? 100 : ((f.x || 0) - svSaat(sv)) / (svSaat(sv + 1) - svSaat(sv)) * 100}%"></i></u></small></div><span>${f.h ? btn('ilac', f.id, `İlaç ver (${A.ilac})`, A.ilac > 0) : f.g ? btn('vazgec', f.id, 'Vazgeç', true, 'gri') : btn('sal', f.id, _sat === 's' + f.id ? 'Emin misin?' : `Göle sal +${pu}`, pu > 0 && A.b.length > 2) + btn('sat', f.id, _sat === f.id ? `Sat +${say(e.akvSatFiyat(f))}?` : 'Sat', A.b.length > 1, 'gri')}</span><button data-k="kartk" aria-label="Kapat">✕</button>`; el.classList.add('var');
   }
   let _sat = 0; const kaydet = () => { gosterge(); if (sayfa) sayfaCiz(); if (sec) kartCiz(); ui.save?.(); }, sonuc = (r, m, s = 'collect') => { if (r.ok) { sfx.play(s); if (m) mesaj(m); } else { sfx.play('full'); if (r.why) mesaj(r.why); } kaydet(); return r.ok; };
-  const temizle = () => { kapali = true; cancelAnimationFrame(raf); removeEventListener('resize', olcu); removeEventListener('popstate', temizle); if (ov._ev?.length) e.events?.push?.(...ov._ev); ov.remove(); game.paused = false; game.mini = false; game.last = performance.now(); game.hud(true); ui.save?.(); };
+  const temizle = () => { kapali = true; cancelAnimationFrame(raf); removeEventListener('resize', olcu); removeEventListener('popstate', temizle); if (ov._ev?.length) e.events?.push?.(...ov._ev); U3?.kapat(); U3 = null; ov.remove(); game.paused = false; game.mini = false; game.last = performance.now(); game.hud(true); ui.save?.(); };
   ov.addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-k]'); if (!b || b.disabled) return; const k = b.dataset.k, v = b.dataset.v; if (k !== 'sat' && k !== 'sal') _sat = 0;
     if (k === 'cik') return temizle(); if (k === 'dersile') { sfx.play('pop'); return dersIle(); } if (k === 'dersgec') { ders = -1; e.akv.tanit = 1; ui.save?.(); return dersCiz(); } if (k === 'ogren') return ov._ders(); if (k === 'kapat') { sayfa = ''; sfx.play('pop'); return sayfaCiz(); } if (k === 'kartk') { sec = 0; return kartCiz(); }
