@@ -1,7 +1,8 @@
 // Pati Kalesi — Kingshot tarzı eklentiler (Economy'ye karışır):
 // günlük giriş takvimi, kahraman sandığı (parça/yıldız), asker rütbeleri, canavar avı, etkinlikler.
 import { DIYAR, HATIRA_KALE } from './diyar.js?v=183';
-import { LOGIN, ITEMS, GACHA, STAR_NEED, STAR_PER, RANKS, RANK_PER, HUNT, EVENTS, EVENT_DAYS, EVENT_TIERS, HEROES, UNITS, B, SPEEDUP, KING_GEAR, HERO_GEAR, CUSTOMERS, ORDERS, WHEEL, WHEEL_PAID, RES, TOWER, PRESTIGE, ENEMY, B as BLD, POTIONS, BANK, ISLANDS, FEASTS, CONTRACT, GOODS, HAMAL } from './data.js?v=183';
+import { LOGIN, ITEMS, GACHA, STAR_NEED, STAR_PER, RANKS, RANK_PER, HUNT, EVENTS, EVENT_DAYS, EVENT_TIERS, HEROES, UNITS, B, SPEEDUP, KING_GEAR, HERO_GEAR, CUSTOMERS, ORDERS, RES, TOWER, PRESTIGE, ENEMY, B as BLD, POTIONS, BANK, ISLANDS, FEASTS, CONTRACT, GOODS, HAMAL } from './data.js?v=183';
+import { CARK_GARANTI, CARK_HAK, carkFiyat, carkOdul } from './cark.js?v=183';
 
 const DAY = 86400e3;
 const dayNo = (now) => { const d = new Date(now); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / DAY); };
@@ -58,17 +59,18 @@ export const Extras = {
   // ---------- Şans çarkı ----------
   wheelState(now) { const W = (this.w.wheel ??= { day: -1, free: 0, paid: 0 }); if (W.day !== dayNo(now)) { W.day = dayNo(now); W.free = 0; W.paid = 0; } return W; },
   wheelFree(now) { return this.wheelState(now).free < 1; },
-  wheelCost(now) { const W = this.wheelState(now); if (W.free < 1) return null; if (W.paid >= WHEEL_PAID.max) return false; return WHEEL_PAID.cost(Math.max(1, this.w.castle), W.paid); },
+  wheelCost(now) { const W = this.wheelState(now); if (W.free < 1) return null; if (W.paid >= CARK_HAK) return false; return carkFiyat(Math.max(1, this.w.castle), W.paid); },
+  carkL() { return carkOdul(Math.max(1, this.w.castle), this.kartAcik(), this.ocakAcik()); },
+  carkKalan() { return Math.max(1, CARK_GARANTI - (this.w.wheel?.sy || 0)); }, // kaç çevirme sonra büyük ödül kesin
   spin(now) {
-    const W = this.wheelState(now), cost = this.wheelCost(now);
+    const W = this.wheelState(now), cost = this.wheelCost(now), L = this.carkL();
     if (cost === false) return { ok: false, why: 'Bugünkü çevirme hakkın bitti' };
     if (cost && !this.canAfford(cost)) return { ok: false, why: 'Konserve yetmiyor', cost: true };
-    if (cost) { this.pay(cost); W.paid++; } else W.free++;
-    let r = Math.random() * WHEEL.reduce((a, s) => a + s.w, 0), i = 0;
-    for (; i < WHEEL.length - 1; i++) { if (r < WHEEL[i].w) break; r -= WHEEL[i].w; }
-    const prize = {}; for (const [k, v] of Object.entries(WHEEL[i].r)) prize[k] = k === 'konserve' ? v * Math.max(1, this.w.castle) : v;
-    this.w.stats.spins = (this.w.stats.spins || 0) + 1;
-    return { ok: true, i, prize };
+    const kesin = this.carkKalan() <= 1; if (cost) { this.pay(cost); W.paid++; } else W.free++;
+    const P = L.map((s) => (kesin && !s.big ? 0 : s.w)); let r = Math.random() * P.reduce((a, v) => a + v, 0), i = 0;
+    while (i < P.length - 1 && (r -= P[i]) >= 0) i++; while (!P[i]) i--;
+    W.sy = L[i].big ? 0 : (W.sy || 0) + 1; this.w.stats.spins = (this.w.stats.spins || 0) + 1;
+    return { ok: true, i, big: !!L[i].big, ad: L[i].ad, prize: L[i].r };
   },
   // ---------- Sıradaki hedef: bir sonraki kaleye ilerleme (0..1) ----------
   nextGoal() {

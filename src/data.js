@@ -785,20 +785,6 @@ export const ORDERS = {
   trash: 120,                                    // siparişi silince bekleme (sn)
   bonus: .2,                                     // ek ödül şansı
 };
-// ---------------- Şans çarkı ----------------
-// r: ödül (konserve kale seviyesiyle çarpılır), w: ağırlık
-export const WHEEL = [
-  { r: { konserve: 120 }, w: 24, c: '#ffd35a' },
-  { r: { h5: 2 }, w: 14, c: '#8fd3ff' },
-  { r: { odun: 50, tas: 40 }, w: 16, c: '#b6e07a' },
-  { r: { parca: 3 }, w: 10, c: '#ffb3c7' },
-  { r: { demir: 25 }, w: 12, c: '#c9c9d6' },
-  { r: { anahtar: 1 }, w: 8, c: '#ffe08a' },
-  { r: { konserve: 800 }, w: 4, c: '#ff8a3d', big: true },
-  { r: { h60: 1 }, w: 3, c: '#a98bff', big: true },
-];
-export const WHEEL_PAID = { max: 3, cost: (castle, n) => ({ konserve: 150 * castle * (n + 1) }) };
-
 // ---------------- Sonsuz Kule ----------------
 // Her kat bir öncekinden güçlü; 10 katta bir boss. Günde birkaç deneme hakkı, kayıp yok.
 export const TOWER = {

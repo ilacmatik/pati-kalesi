@@ -54,7 +54,8 @@ import { DALLAR, ON_LV, UZ_LV } from './arastirma.js?v=183';
 import { uretenBina } from './denge.js?v=183';
 import { MUSTERI, KAT, katOfRes, CARSI_MAX, carsiAcik } from './carsi.js?v=183';
 import { KONULAR, panelKonu } from './kilavuz.js?v=183';
-import { YALNIZ_SAT, KEEP, FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, WHEEL, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=183';
+import { CARK_HAK, CARK_RENK } from './cark.js?v=183';
+import { YALNIZ_SAT, KEEP, FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=183';
 import { Save } from './save.js?v=183';
 import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=183';
 import { fmtTime } from './economy.js?v=183';
@@ -199,7 +200,7 @@ export class Panels {
     setInterval(() => { if (this.cur && !this._typing && !this.el.classList.contains('hidden')) this.render(); }, 500);
   }
   get eco() { return this.g.eco; }
-  open(kind, arg, back) { if (this.g?.alan?.yanBolum && (kind !== 'ada' || arg !== 'duz')) this.g.alan.kapat(); if (kind === 'ada' && arg !== 'duz' && this.eco.adaAcik()) return this.adAc(); if (kind === 'tombala' && arg !== 'duz' && this.eco.tombAcik()) return this.tbAc(); if (kind === 'podyum' && arg !== 'duz') return this.pdAc(); if (kind === 'kazi' && arg !== 'duz' && this.eco.kaziAcik()) return this.kzAc(); if (kind === 'minik' && arg !== 'duz' && this.eco.mnAcik()) return this.mnAc(); if (kind === 'gar') this.grS = null; if (kind === 'tamharita') { (this.eco.w.mnGor ??= {}).tamharita = 1; this.close(); return haritaAc(this.g); } if (kind === 'akvaryum' && this.eco.akv) { (this.eco.w.mnGor ??= {}).akvaryum = 1; this.close(); return akvaryumAc(this.g && { game: this.g, sfx: this.sfx, ui: this.g.ui }); } if (YENI_MENU.includes(kind) && !this.eco.w.mnGor?.[kind]) (this.eco.w.mnGor ??= {})[kind] = 1; if (kind === 'sohbet') return sohbetAc(arg); if (kind === 'apazar') { this._apz = null; this.pz = null; } this.tkSira = null; this._esArg = null; if (kind === 'aile') this._aile = null; if (kind === 'album') { this.krSeri = null; this._krA = null; } if (kind === 'ada') this._ad = null; if (kind === 'podyum') { this._pd = null; this._pdF = null; this.pdDuz = 0; } if (kind === 'siralama' && arg) this.siraTab = arg; if (kind === 'duello') this._duelSonuc = null; if (!back) { if (this.cur && this.cur.kind !== kind) (this.stack ??= []).push(this.cur); else if (!this.cur) this.stack = []; } if (kind === 'siralama' && !back) this._board = null; if (kind === 'insa') { this.insaTab = arg === 'yuksel' ? 'yuksel' : 'yeni'; this.insaKat = arg && arg !== 'yuksel' ? katOf(arg) || null : null; } this.cur = { kind, arg }; document.body.classList.add('panel-acik'); this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.body.scrollTop = 0; this.render(); this.sfx.play('pop');
+  open(kind, arg, back) { if (this.g?.alan?.yanBolum && (kind !== 'ada' || arg !== 'duz')) this.g.alan.kapat(); if (kind === 'ada' && arg !== 'duz' && this.eco.adaAcik()) return this.adAc(); if (kind === 'tombala' && arg !== 'duz' && this.eco.tombAcik()) return this.tbAc(); if (kind === 'podyum' && arg !== 'duz') return this.pdAc(); if (kind === 'cark' && arg !== 'duz') return this.ckAc(); if (kind === 'kazi' && arg !== 'duz' && this.eco.kaziAcik()) return this.kzAc(); if (kind === 'minik' && arg !== 'duz' && this.eco.mnAcik()) return this.mnAc(); if (kind === 'gar') this.grS = null; if (kind === 'tamharita') { (this.eco.w.mnGor ??= {}).tamharita = 1; this.close(); return haritaAc(this.g); } if (kind === 'akvaryum' && this.eco.akv) { (this.eco.w.mnGor ??= {}).akvaryum = 1; this.close(); return akvaryumAc(this.g && { game: this.g, sfx: this.sfx, ui: this.g.ui }); } if (YENI_MENU.includes(kind) && !this.eco.w.mnGor?.[kind]) (this.eco.w.mnGor ??= {})[kind] = 1; if (kind === 'sohbet') return sohbetAc(arg); if (kind === 'apazar') { this._apz = null; this.pz = null; } this.tkSira = null; this._esArg = null; if (kind === 'aile') this._aile = null; if (kind === 'album') { this.krSeri = null; this._krA = null; } if (kind === 'ada') this._ad = null; if (kind === 'podyum') { this._pd = null; this._pdF = null; this.pdDuz = 0; } if (kind === 'siralama' && arg) this.siraTab = arg; if (kind === 'duello') this._duelSonuc = null; if (!back) { if (this.cur && this.cur.kind !== kind) (this.stack ??= []).push(this.cur); else if (!this.cur) this.stack = []; } if (kind === 'siralama' && !back) this._board = null; if (kind === 'insa') { this.insaTab = arg === 'yuksel' ? 'yuksel' : 'yeni'; this.insaKat = arg && arg !== 'yuksel' ? katOf(arg) || null : null; } this.cur = { kind, arg }; document.body.classList.add('panel-acik'); this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.body.scrollTop = 0; this.render(); this.sfx.play('pop');
     if (kind === 'insa' && arg) setTimeout(() => document.getElementById('ins-' + arg)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 280); }
   back() { const p = this.stack?.pop(); if (p) this.open(p.kind, p.arg, true); else this.close(); }
   vAkvaryum() {
@@ -1229,7 +1230,7 @@ export class Panels {
       ['kilavuz', 'img/i-gunluk.png', 'Oyun kılavuzu', 'Ne neye yarar?', false],
       ['ayarlar', 'img/i-ayarlar.png', 'Ayarlar', `Grafik: ${({ endusuk: 'En düşük', dusuk: 'Düşük', orta: 'Orta', yuksek: 'Yüksek' })[g.kalite || 'orta']}`, false],
       ['siparis', 'img/i-siparis.png', 'Siparişler', e.ordersOpen() ? (e.deliverable() ? `${e.deliverable()} hazır` : 'Müşteriler bekliyor') : 'İki çeşit ürün üretince', A['btn-siparis'], e.deliverable(), !e.ordersOpen()],
-      ['cark', 'img/i-cark.png', 'Şans çarkı', e.wheelFree(now) ? 'Bedava hak hazır!' : 'Yarın yine bedava', A['btn-cark']],
+      ['cark', 'img/i-cark.png', 'Şans çarkı', e.wheelFree(now) ? 'Bedava hak hazır!' : e.wheelCost(now) === false ? 'Yarın yine bedava' : 'Bugün hakkın var', A['btn-cark']],
       ['gunluk', 'img/i-gunluk.png', 'Günlük görevler', A['btn-gunluk'] ? 'Ödül hazır' : 'Her gün yenilenir', A['btn-gunluk'], e.dailyClaimable(now)],
       ['etkinlik', 'img/i-etkinlik.png', 'Etkinlik', `${e.event.ad || 'Haftanın etkinliği'}`, A['btn-etkinlik']],
       ['av:', 'img/i-av.png', 'Canavar avı', 'Ordunla canavar avla', false],
@@ -1496,18 +1497,9 @@ export class Panels {
   }
   // ---------------- Şans çarkı
   vCark() {
-    const e = this.eco, now = Date.now(), free = e.wheelFree(now), cost = e.wheelCost(now), n = WHEEL.length, seg = 360 / n;
-    const grad = WHEEL.map((w, i) => `${w.c} ${i * seg}deg ${(i + 1) * seg}deg`).join(',');
-    const kis = (v) => v >= 1000 ? (v / 1000).toFixed(1).replace('.0', '').replace('.', ',') + 'B' : v;
-    const odulu = (r) => Object.entries(r).map(([k, v]) => [ITEMS[k] || RES[k], k === 'konserve' ? v * Math.max(1, e.w.castle) : v]);
-    const lbl = WHEEL.map((w, i) => { const L = odulu(w.r); return `<span class="dilim ${w.big ? 'buyuk' : ''}" style="transform:rotate(${i * seg + seg / 2}deg)"><span>${L.slice(0, 2).map(([I]) => `<img src="${I.img}" alt="${I.ad}" width="44" height="44">`).join('')}<b>${L.map(([, v]) => kis(v)).join('+')}</b></span></span>`; }).join('') + WHEEL.map((_, i) => `<i class="cizgi" style="transform:rotate(${i * seg}deg)"></i>`).join('') + WHEEL.map((_, i) => `<i class="civi" style="transform:rotate(${i * seg}deg)"></i>`).join('');
-    const liste = `<div class="cark-liste">${WHEEL.map((w) => `<span class="${w.big ? 'buyuk' : ''}" style="--c:${w.c}">${odulu(w.r).map(([I, v]) => `<img src="${I.img}" alt="">${kis(v)} ${I.ad.toLowerCase()}`).join(' + ')}</span>`).join('')}</div>`;
-    const btn = this._spin ? '<button class="btn buyuk" disabled>Dönüyor…</button>'
-      : free ? '<button class="btn buyuk" data-act="cevir">🎡 Bedava çevir!</button>'
-      : cost === false ? '<button class="btn buyuk" disabled>Yarın yine gel</button>'
-      : `<button class="btn buyuk" data-act="cevir" ${e.canAfford(cost) ? '' : 'disabled'}>Tekrar çevir · ${cost.konserve} konserve</button>`;
-    return ['Şans çarkı', `<p class="desc">Her gün 1 bedava çevirme! ${free ? 'Bedava hakkın hazır.' : cost === false ? 'Bugünkü hakların bitti.' : `Bugün ${3 - e.wheelState(now).paid} kez daha konserveyle çevirebilirsin.`}</p>
-      <div class="cark-kutu"><div class="cark-ok"><svg viewBox="0 0 40 48" aria-hidden="true"><path d="M20 46 4 14a16 13 0 1 1 32 0Z" fill="#e0301e" stroke="#fff" stroke-width="3"/><circle cx="20" cy="14" r="5" fill="#ffe9a3"/></svg></div><div class="cark" style="background:conic-gradient(${grad});transform:rotate(${this.wheelRot || 0}deg)">${lbl}<div class="cark-orta"><img src="img/pati.png" alt=""></div></div></div>${btn}${liste}`];
+    const e = this.eco, now = Date.now(), free = e.wheelFree(now), cost = e.wheelCost(now), k = e.carkKalan(); // 3D sahne açılamazsa düz sayfa
+    return ['Şans çarkı', `<p class="desc">${free ? 'Bedava hakkın hazır.' : cost === false ? 'Bugünkü hakların bitti, yarın yine gel.' : `Bugün ${CARK_HAK - e.wheelState(now).paid} kez daha çevirebilirsin.`} Büyük ödül en geç ${k} çevirme sonra kesin.</p><div class="ck-liste">${e.carkL().map((w, i) => `<div class="${w.big ? 'buyuk' : ''}" style="--c:${CARK_RENK[i]}"><b>${w.ad}</b><span class="ok-satir">${this.odulKare(w.r)}</span></div>`).join('')}</div>
+      <button class="btn buyuk" data-act="cevir" ${cost === false || (cost && !e.canAfford(cost)) ? 'disabled' : ''}>${free ? 'Bedava çevir' : cost === false ? 'Yarın yine gel' : `Çevir · ${cost.konserve} konserve`}</button>`];
   }
   vTuccar() {
     const e = this.eco, C = e.w.caravan, now = Date.now();
@@ -1535,17 +1527,7 @@ export class Panels {
     else if (a === 'mektup') { const r = e.deliverLetter(now); if (r.ok) { this.sfx.play('win'); g.ui.toast('Saray çok memnun!', `+${r.L.r.konserve} konserve, 2 anahtar, 4 parça, 1 sa hızlandırma`, 'img/z-posta.jpg'); g.hud(true); g.ui.save?.(); } else g.ui.toast(r.why); }
     else if (a === 'sip-sil') { e.trashOrder(+arg, now); this.sfx.play('drop'); }
     else if (a === 'cevir') {
-      if (this._spin) return; const r = e.spin(now); if (!r.ok) { g.ui.toast(r.why); return; }
-      const seg = 360 / WHEEL.length, cur = this.wheelRot || 0, target = 360 - (r.i * seg + seg / 2) + (Math.random() - .5) * seg * .6;
-      this.wheelRot = cur + (5 * 360) + (((target - cur) % 360) + 360) % 360; this._spin = true; this.sfx.play('wave');
-      const got = e.give(r.prize); g.hud(true); g.ui.save?.(); // ödül hemen kaydedilir, gösterimi dönüş bitince
-      setTimeout(() => {
-        this._spin = false; const W = WHEEL[r.i]; this.sfx.play(W.big ? 'win' : 'levelup');
-        for (const [k, v] of Object.entries(got)) if (RES[k] && v) g.flyIcons(k, g.king.pos.clone().setY(1.5), v);
-        const txt = Object.entries(got).filter(([, v]) => v).map(([k, v]) => k.startsWith('p:') ? `${v} ${HEROES[k.slice(2)].ad} parçası` : `${v} ${(ITEMS[k] || RES[k]).ad.toLowerCase()}`).join(', ');
-        g.ui.toast(W.big ? 'BÜYÜK ÖDÜL! 🎉' : 'Çarktan çıktı!', txt, (ITEMS[Object.keys(r.prize)[0]] || RES[Object.keys(r.prize)[0]]).img);
-        g.hud(true); g.ui.save?.(); this.render();
-      }, 4300);
+      const r = e.spin(now); if (!r.ok) { g.ui.toast(r.why); return; } const got = e.give(r.prize); this.sfx.play(r.big ? 'win' : 'levelup'); g.hud(true); g.ui.save?.(); g.ui.modal({ title: r.ad, html: `<div class="ok-satir ck-son">${this.odulKare(got)}</div>`, btn: 'Harika' });
     }
     else if (a === 'kule-sal') {
       if (this._kule?.anim) return; const r = e.towerFight(now); if (!r.ok) { g.ui.toast(r.why); return; }
