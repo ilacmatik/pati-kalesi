@@ -1,17 +1,17 @@
 // Pati Kalesi — görsel yenilikler (Game'e karışır): mevsim ve hava (kar, yağmur, yaprak, sis), gece baskını ışığı,
 // festival bayrakları, tüccar gemisi, hazine X'i ve kazı, yavru kediler, kale terasları, kral kostümü.
-import { kralGiydir, kilicTak } from './kral3d.js?v=184';
-import { isaret } from './blender3d.js?v=184';
-import { GEMI } from './liman.js?v=184';
-import { sim, simYaz } from './simge.js?v=184';
+import { kralGiydir, kilicTak } from './kral3d.js?v=185';
+import { isaret } from './blender3d.js?v=185';
+import { GEMI } from './liman.js?v=185';
+import { sim, simYaz } from './simge.js?v=185';
 import * as THREE from 'three';
-import * as M from './models.js?v=184';
-import { merge, P, S, C, B as BX, K, mesh, vcMat, buildCat } from './models.js?v=184';
-import { SLOTS, RES } from './data.js?v=184';
-import { MEVSIM, HAVA } from './yenilik.js?v=184';
-import { KAR, PARLAK } from './grafik.js?v=184';
-import { yilbasi } from './yilEko.js?v=184';
-import { SUS_YER, susYer } from './sezon.js?v=184';
+import * as M from './models.js?v=185';
+import { merge, P, S, C, B as BX, K, mesh, vcMat, buildCat } from './models.js?v=185';
+import { SLOTS, RES } from './data.js?v=185';
+import { MEVSIM, HAVA } from './yenilik.js?v=185';
+import { KAR, PARLAK } from './grafik.js?v=185';
+import { yilbasi } from './yilEko.js?v=185';
+import { SUS_YER, susYer } from './sezon.js?v=185';
 
 // süs modelleri (birleştirilmiş tek mesh)
 function susModel(t) {
