@@ -48,16 +48,19 @@ export class Sahne3 {
     if (!this._kh || !dt) { this._kh = h.clone(); this._ku = uz; } else { const k = 1 - Math.exp(-6 * dt); this._kh.lerp(h, k); this._ku += (uz - this._ku) * k; }
     const s = localStorage.getItem('pk_sars') === '0' ? 0 : this.sars * .55; this.cam.position.copy(yon).normalize().multiplyScalar(this._ku).add(this._kh); this.cam.position.x += rnd(-s, s); this.cam.position.y += rnd(-s, s); this.cam.lookAt(this._kh); this.cam.updateMatrixWorld();
   }
+  // yazılı sahnelerde keskin çizim: çözünürlük yalnız burada artar, telefon yetişemezse kademe kademe geri iner
+  netlik(p) { const g = this.g; if (g.kalite === 'endusuk') return; const h = Math.min(devicePixelRatio || 1, p); if (h > g.pr + .1) { this.netPr = h; this._nt = [0, 0]; g.renderer.setPixelRatio(h); } }
+  netBak(d) { const n = this._nt; if (this.t < 1.5) return; n[0] += d; if (++n[1] < 45) return; const o = n[0] / n[1]; n[0] = n[1] = 0; if (o > .025 && this.netPr > this.g.pr) { this.netPr = Math.max(this.g.pr, this.netPr - .35); this.g.renderer.setPixelRatio(this.netPr); } }
   tik() {} yaz() {}
   frame(d0) {
-    if (this.bitti) return; this.agir = Math.max(0, this.agir - d0); const dt = this.agir > 0 ? d0 * (this.agirK ?? .08) : d0; this.t += dt; for (let i = this.z.length - 1; i >= 0; i--) if ((this.z[i].k -= d0) <= 0) { const f = this.z.splice(i, 1)[0].f; f(); if (this.bitti) return; }
+    if (this.bitti) return; if (this.netPr) this.netBak(d0); this.agir = Math.max(0, this.agir - d0); const dt = this.agir > 0 ? d0 * (this.agirK ?? .08) : d0; this.t += dt; for (let i = this.z.length - 1; i >= 0; i--) if ((this.z[i].k -= d0) <= 0) { const f = this.z.splice(i, 1)[0].f; f(); if (this.bitti) return; }
     this.sars = Math.max(0, this.sars - d0 * 1.6); this.tik(dt, d0); if (this.bitti) return; this.toz.update(dt); this.kiv.update(dt);
     const g = this.g, r = g.renderer; if (g.son?.sahte) return; r.shadowMap.needsUpdate = (this._n = (this._n || 0) + 1) % 2 === 1; suZaman.value = performance.now() / 1000; if (g.son) g.son.ciz(this.sc, this.cam); else r.render(this.sc, this.cam); this.yaziCiz(d0);
   }
   yaziCiz(dt) { const o = Math.min(2, devicePixelRatio || 1), w = Math.round(this.W * o), h = Math.round(this.H * o), c = this.cv, x = this.cx; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } if (this._dolu) { x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h); this._dolu = false; } x.setTransform(o, 0, 0, o, 0, 0); this.yaz(x, dt); }
   kapat() {
     if (!this.bitti && !this.onceki) KAR.value = this.kar0;
-    if (this.bitti) return; this.bitti = true; const g = this.g; g.alan = null; document.body.classList.remove('alan-acik'); this.el.remove(); g.renderer.shadowMap.needsUpdate = true; g.last = performance.now(); this.birak?.();
+    if (this.bitti) return; this.bitti = true; const g = this.g; if (this.netPr) g.renderer.setPixelRatio(g.pr); g.alan = null; document.body.classList.remove('alan-acik'); this.el.remove(); g.renderer.shadowMap.needsUpdate = true; g.last = performance.now(); this.birak?.();
     this.sc.traverse((o) => { if (o.isPoints) { o.geometry.dispose(); o.material.dispose(); } if (o.isLight) o.shadow?.dispose?.(); if (o.userData?.at) { o.geometry?.dispose(); o.material?.dispose?.(); } });
   }
 }

@@ -217,7 +217,7 @@ export class Game {
     if (this.fpsCap && t - this.last < 1000 / this.fpsCap - 3) return; // düşük kalitede kare sınırı: pil ve ısınma
     if (t - this.last < 9.5) return; // 120 Hz ekranda da 60 kare: iki kat iş ısıtır, ısınan telefon yavaşlar
     const raw = (t - this.last) / 1000, dt = Math.min(.05, raw); this.last = t;
-    this.autoQuality(raw);
+    if (!this.alan?.netPr) this.autoQuality(raw);
     if (this.mini) return; // mini oyun açıkken arkadaki krallık çizilmez: telefon ısınmaz
     if (this.alan) { this.alan.frame(dt); return; } // sefer savaşı: köy bekler
     if (!this.paused) this.update(dt);

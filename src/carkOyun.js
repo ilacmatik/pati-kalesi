@@ -1,7 +1,6 @@
 // v184: Şans çarkı: akşam panayırı çadırında gerçek bir çark. Parmakla savur ya da düğmeye bas; pati dil çivilere vura vura yavaşlatır, sandık açılır.
 import * as THREE from 'three';
 import { Sahne3, V, rnd, kis, sec, TAU } from './sahne3.js?v=184';
-import { ORTA } from './grafik.js?v=184';
 import { ITEMS, RES } from './data.js?v=184';
 import { CARK_GARANTI, CARK_HAK, CARK_RENK } from './cark.js?v=184';
 const N = 8, DLM = TAU / N, R = 1.62, HY = 3.02, CZ = -.8, SURE = 6.2, AMP = 24;
@@ -11,18 +10,18 @@ const resim = (u) => new Promise((ok) => { const i = new Image(); i.onload = () 
 export class CarkOyun extends Sahne3 {
   constructor(g, bitti) {
     super(g, { arka: 0x1c0c1c, sis0: 26, sis1: 50, gok: 0xffe6d0, yer: 0x8a4a4a, gokG: .8, gunes: 0xfff0d8, gunesG: .8, gunesY: [-4, 11, 12], golge: 6, ortam: .32, sinif: 'ck3', fov: 34 });
-    this.yanBolum = true; this.eco = g.eco; this.bittiCb = bitti; this.rot = this.eco.w.stats?.spins ? rnd(0, TAU) : 0; this.dilA = 0; this.dilH = 0; this.kap = 0; this.yak = 0; this.karart(true, null, 0); this.bekle('Çark hazırlanıyor…', () => this.son()); this.kur();
+    this.yanBolum = true; this.eco = g.eco; this.bittiCb = bitti; this.rot = this.eco.w.stats?.spins ? rnd(0, TAU) : 0; this.dilA = 0; this.dilH = 0; this.kap = 0; this.yak = 0; this.netlik(2.5); this.karart(true, null, 0); this.bekle('Çark hazırlanıyor…', () => this.son()); this.kur();
   }
   async kur() {
     try {
       const m = (ad, p, r, s) => this.model('cark', ad, p, r, s); const yer = await m('ck_yer'); await m('ck_ayak', [0, 0, CZ]); this.cark = await m('ck_cark', [0, HY, CZ]); this.dil = await m('ck_dil', [0, HY + R + .42, CZ + .24], 0, 1.2); await m('ck_sandik', [1.22, 0, 1.0], -.4); this.kapak = await m('ck_kapak', [1.22 + Math.sin(.4) * .33, .47, 1.0 - Math.cos(.4) * .33], -.4); await m('ck_kutular', [1.9, 0, .1], -.5, .9); if (this.bitti) return; yer.traverse((o) => { if (o.isMesh) o.castShadow = false; });
-      const e = this.eco, L = this.L = e.carkL(), c = document.createElement('canvas'), B = c.width = c.height = ORTA ? 1024 : 1280, x = c.getContext('2d'), u = B / 2 / (R - .13), I = await Promise.all(L.map((o) => Promise.all((o.r.anahtar && o.r.h60 ? ['img/i-buyuk-sandik.png'] : Object.keys(o.r).map((k) => (ITEMS[k] || RES[k]).img)).map(resim)))); if (this.bitti) return; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; await document.fonts?.ready;
+      const e = this.eco, L = this.L = e.carkL(), c = document.createElement('canvas'), B = c.width = c.height = 2048, x = c.getContext('2d'), u = B / 2 / (R - .13), I = await Promise.all(L.map((o) => Promise.all((o.r.anahtar && o.r.h60 ? ['img/i-buyuk-sandik.png'] : Object.keys(o.r).map((k) => (ITEMS[k] || RES[k]).img)).map(resim)))); if (this.bitti) return; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; await document.fonts?.ready;
       L.forEach((o, i) => { // yazı dışta, resim ortada
-        x.save(); x.translate(B / 2, B / 2); x.rotate(i * DLM); const koy = (q, X, Y, b) => { if (!q) return; const k = b * u / Math.max(q.width, q.height); x.save(); x.shadowColor = 'rgba(40,10,20,.55)'; x.shadowBlur = .05 * u; x.shadowOffsetY = .02 * u; x.drawImage(q, X * u - q.width * k / 2, -Y * u - q.height * k / 2, q.width * k, q.height * k); x.restore(); }, q = I[i];
-        if (q.length > 1) { koy(q[0], -.17, .92, .42); koy(q[1], .17, .92, .42); } else koy(q[0], 0, .86, o.big ? .64 : .54);
-        const y = etiket(o); x.font = `900 ${(y.length > 8 ? .168 : .2) * u}px system-ui`; x.lineWidth = .06 * u; x.strokeStyle = 'rgba(50,16,28,.92)'; x.strokeText(y, 0, -1.25 * u); x.fillStyle = o.big ? '#ffe98a' : '#fff'; x.fillText(y, 0, -1.25 * u); x.restore();
+        x.save(); x.translate(B / 2, B / 2); x.rotate(i * DLM); const koy = (q, X, Y, b) => { if (!q) return; const k = b * u / Math.max(q.width, q.height); x.save(); x.imageSmoothingQuality = 'high'; x.drawImage(q, X * u - q.width * k / 2, -Y * u - q.height * k / 2, q.width * k, q.height * k); x.restore(); }, q = I[i];
+        if (q.length > 1) { koy(q[0], -.175, .90, .44); koy(q[1], .175, .90, .44); } else koy(q[0], 0, .86, o.big ? .68 : .6);
+        const y = etiket(o); x.font = `900 ${(y.length > 8 ? .19 : .228) * u}px system-ui`; x.lineWidth = .05 * u; x.strokeStyle = 'rgba(50,16,28,.92)'; x.strokeText(y, 0, -1.25 * u); x.fillStyle = o.big ? '#ffe98a' : '#fff'; x.fillText(y, 0, -1.25 * u); x.restore();
       });
-      const t = this.tx = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const d = new THREE.Mesh(new THREE.CircleGeometry(R - .13, 40), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); d.userData.at = 1; d.position.z = .082; this.cark.add(d);
+      const t = this.tx = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const d = new THREE.Mesh(new THREE.CircleGeometry(R - .13, 40), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, fog: false })); d.userData.at = 1; d.position.z = .082; this.cark.add(d);
       const A = this.amp = new THREE.InstancedMesh(new THREE.SphereGeometry(.05, 10, 8), new THREE.MeshBasicMaterial({ fog: false }), AMP), M4 = new THREE.Matrix4(); A.userData.at = 1; for (let i = 0; i < AMP; i++) { const a = i / AMP * TAU; A.setMatrixAt(i, M4.makeTranslation(Math.sin(a) * (R + .205), HY + Math.cos(a) * (R + .205), CZ - .02)); A.setColorAt(i, new THREE.Color(0xffd070)); } A.frustumCulled = false; this.sc.add(A);
       this.nokta = this.isik(0xffd8a0, 24, 9, 0, 4.4, 3.2); this.alt = this.isik(0xffa860, 7, 5, -2, 1.4, 1.2); this.k = this.kral(e.w.kostum, 1.22, e.kilicNo()); this.k.pos.set(-1.2, 0, 1.0); this.k.yaw = .3; this.dilA0 = Math.floor(this.rot / DLM - .5); this.arayuz(); this.karart(false); this.g.sfx.play('happy');
     } catch (e) { window.pkHata?.(e, 'cark'); if (!this.bitti) { this.kapat(); this.bittiCb?.(true); } }

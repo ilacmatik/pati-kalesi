@@ -73,7 +73,7 @@ const kisaAd = (ad) => Object.values(HEROES).find((h) => h.ad === ad)?.kisa || a
 export const YENILIK = { id: 'v184', ad: 'v184', list: [
   ['<img src="img/i-cark.png" alt="">', 'Şans çarkı yenilendi', 'Çarkı parmağınla savur. Ödüller artık hızlandırma, altın, anahtar ve kart; en geç 10 çevirmede büyük ödül kesin.', 'yer:cark'],
   ['<img src="img/y/kl-9.webp" alt="">', 'Kral Tekir’in kılıçları', 'Seviye atladıkça yeni kılıç açılır, 175. seviyeden sonra parlamaya başlar. Dolabından seçebilirsin.', 'yer:kostum'],
-  ['<img src="img/tam-harita.webp" alt="">', 'Birbirinizin köyünü gezin', 'Sıralamada birini ziyaret et, “Köyünü gez” düğmesine bas, köyünde yürü.', 'yer:siralama'],
+  ['<img src="img/tam-harita.webp" alt="">', 'Birbirinizin köyünü gezin', 'Sıralamada birini ziyaret et, “Köyü gez” düğmesine bas, köyünde yürü.', 'yer:siralama'],
   ['<img src="img/y/is-ada.webp" alt="">', 'Adada canlı buluşma', 'Aile Adası’nda aynı anda gezen birbirini görür. Günde 15 dakika birlikte dolaşın.', 'yer:ada'],
   ['<img src="img/y/cv-golem.webp" alt="">', 'Aile canavarıyla dövüş', 'Canavarın karşısına kendin çık, vur ve kaç. İyi dövüşürsen vuruşun büyür.', 'yer:aile'],
   ['<img src="img/y/is-kursu.webp" alt="">', 'Podyum, kazı ve akvaryum canlandı', 'Podyumda sahneye çık, toprağı kendin kaz, tuzlu su akvaryumunu süsle.', 'yer:podyum'],
@@ -1339,6 +1339,9 @@ export class Panels {
     const ordu = Object.entries(p.ordu || {}), bin = (p.binalar || []).map((x) => typeof x === 'string' ? x.split(':').map((v, i) => (i ? +v : v)) : x).filter(([t]) => B[t]).sort((a, c) => c[1] - a[1]);
     let h = `<div class="ziyaret-ust"><span class="sira-av buyuk">🏰</span><div><b>${p.ad}</b><small>${p.kaleAd || ''} · Krallık Sv ${p.lvl || 1}${p.hukum > 1 ? ` · 👑 ${p.hukum}. hükümdarlık` : ''}</small>
       ${p.unvan ? `<small class="zy-unvan">📜 ${p.unvan}</small>` : ''}<div class="zy-cip"><span>⚔ ${(p.guc || 0).toLocaleString('tr-TR')}</span><span>🗼 ${p.kule || 0}. kat</span><span>🏆 ${(p.altin || 0)} Altın Pati</span></div></div></div>`;
+    // yapılacaklar en üstte: aşağı kaydırmadan
+    const zd = (act, img, yazi, kap) => `<button data-act="${act}" data-arg="${uid}" ${kap ? 'disabled' : ''}><img src="${img}" alt=""><b>${yazi}</b></button>`, hg = giftSentToday(uid);
+    h += `<div class="zy-is">${p.koy?.b?.length ? zd('koy-gez', 'img/i-kale.png', 'Köyü gez') : ''}${p.akv?.b?.length ? zd('akv-gez', 'img/akv/japon.webp', 'Akvaryum') : ''}${zd('hediye', 'img/i-hediye.png', hg ? 'Gönderildi' : 'Hediye', hg)}${zd('duello-ac', 'img/mn/duello.webp', 'Düello')}</div>`;
     if (p.surum !== window.PK_SURUM) h += `<div class="sec uyari-surum">⚠ ${p.ad} oyunu <b>${p.surum || 'eski bir sürümle'}</b> açıyor. Ordusu ve binaları burada görünmüyorsa sayfayı yenilemesi (ya da oyunu kapatıp açması) yeterli.</div>`;
     if (p.sus?.length) h += `<div class="sec"><b>🌷 Kale süsleri</b><div class="zy-rozet">${p.sus.map((t) => SUS[t] ? `<span title="${SUS[t].ad}">${SUS[t].ikon}</span>` : '').join('')}</div></div>`;
     if (p.hikaye) h += `<div class="sec"><small>📖 Hikâye: ${p.hikayeB}/${HIKAYE.length} bölüm · ⭐ ${p.hikaye}</small></div>`;
@@ -1346,9 +1349,6 @@ export class Panels {
     h += `<div class="sec"><b>⚔ Kahraman takımı</b><div class="zy-takim">${(p.takim || []).map((x) => HEROES[x.id] ? `<div class="ek-k"><img src="${HEROES[x.id].img}" alt=""><i>Sv ${x.lv}</i></div>` : '').join('') || '<small>Takım yok</small>'}${p.vali && HEROES[p.vali.id] ? `<div class="ek-k vali"><img src="${HEROES[p.vali.id].img}" alt=""><i>🏛 ${p.vali.lv}</i></div>` : ''}</div></div>`;
     h += `<div class="sec"><b>🛡 Ordu</b><div class="costs">${ordu.map(([k, n]) => UNITS[k] ? `<span class="cost"><img src="${UNITS[k].img}" style="border-radius:50%">${n}</span>` : '').join('') || '<small>Ordu yok</small>'}</div></div>`;
     h += `<div class="sec"><b>🏘 Binalar (${bin.reduce((a, x) => a + x[2], 0)})</b><div class="zy-binalar">${bin.map(([t, lv, n]) => `<div><img src="${B[t].img}" alt=""><b>Sv ${lv}</b><small>${B[t].ad}${n > 1 ? ' ×' + n : ''}</small></div>`).join('')}</div></div>`;
-    if (p.koy?.b?.length) h += `<button class="btn buyuk" data-act="koy-gez" data-arg="${uid}"><img src="img/m3/kedievi.webp" alt="" style="width:32px;height:32px;object-fit:contain" onerror="this.remove()"> Köyünü gez</button>`;
-    if (p.akv?.b?.length) h += `<button class="btn buyuk" data-act="akv-gez" data-arg="${uid}"><img src="img/akv/japon.webp" alt="" style="width:34px;height:26px;object-fit:contain"> Akvaryumunu gez</button>`;
-    h += `<div class="row"><button class="btn kirmizi" data-act="duello-ac" data-arg="${uid}">⚔ Dostluk düellosu</button><button class="btn" data-act="hediye" data-arg="${uid}" ${giftSentToday(uid) ? 'disabled' : ''}>🎁 Hediye</button></div>`;
     return [`${p.ad} krallığı`, h];
   }
   // ---------------- Dostluk düellosu
