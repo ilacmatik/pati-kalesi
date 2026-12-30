@@ -15,9 +15,16 @@ export const BALIK_TUR = {
   beta: { ad: 'Beta', yer: 2, tank: 4, inci: 3, inciF: 25, boy: .2, ham: 18, buyu: 24, yavru: 2, huy: 'Tek beta ister, Lepistes’e saldırır' },
   diskus: { ad: 'Diskus', yer: 3, tank: 5, inci: 5, inciF: 60, boy: .24, ham: 24, buyu: 30, yavru: 2, kale: 11, nazli: 1, huy: 'Tertemiz ve ılık su ister' },
   arowana: { ad: 'Altın Arowana', yer: 5, tank: 7, inci: 10, inciF: 220, boy: .4, ham: 36, buyu: 48, yavru: 1, kale: 16, huy: 'Efsane. Küçük balıkları kovalar' },
+  // tuzlu su tankı (v184)
+  palyaco: { ad: 'Palyaço Balığı', tz: 1, yer: 1, inci: 1.5, inciF: 15, boy: .17, ham: 14, buyu: 18, yavru: 3, huy: 'Anemonu sever, kolay yavrular' },
+  cerrah: { ad: 'Mavi Cerrah', tz: 1, yer: 2, inci: 3, inciF: 32, boy: .21, ham: 20, buyu: 26, yavru: 2, huy: 'Durmadan gezer' },
+  kelebek: { ad: 'Kelebek Balığı', tz: 1, yer: 2, inci: 3.2, inciF: 38, boy: .2, ham: 20, buyu: 26, yavru: 2, nazli: 1, huy: 'Tertemiz ve ılık su ister' },
+  denizati: { ad: 'Denizatı', tz: 1, yer: 2, inci: 3.6, inciF: 50, boy: .125, ham: 22, buyu: 28, yavru: 2, kale: 11, agir: 1, huy: 'Ağır ağır süzülür' },
+  balon: { ad: 'Balon Balığı', tz: 1, yer: 3, inci: 5.2, inciF: 80, boy: .23, ham: 26, buyu: 34, yavru: 1, kale: 13, huy: 'Sevimli ama iştahlı' },
+  aslan: { ad: 'Aslan Balığı', tz: 1, yer: 4, inci: 8, inciF: 160, boy: .3, ham: 32, buyu: 42, yavru: 1, kale: 15, huy: 'Palyaço balığını kovalar' },
 };
 // kovalayan → ürken. Ürken balık saklanır, inci vermez
-const KOVALA = { melek: ['neon'], beta: ['lepistes', 'beta'], arowana: ['lepistes', 'neon', 'kilic'] };
+const KOVALA = { melek: ['neon'], beta: ['lepistes', 'beta'], arowana: ['lepistes', 'neon', 'kilic'], aslan: ['palyaco'] };
 export const anlasir = (a, b) => !(KOVALA[a]?.includes(b) || KOVALA[b]?.includes(a)) && !((a === 'diskus' && b === 'japon') || (a === 'japon' && b === 'diskus'));
 export const RENK = { altin: { ad: 'Altın', f: 'sepia(1) saturate(2.6) hue-rotate(-8deg) brightness(1.12)' }, gece: { ad: 'Gece', f: 'hue-rotate(200deg) saturate(1.5) brightness(.85)' }, gul: { ad: 'Gül', f: 'hue-rotate(310deg) saturate(1.7) brightness(1.08)' } };
 export const EKIPMAN = {
@@ -26,7 +33,16 @@ export const EKIPMAN = {
   sepet: { ad: 'Yavru sepeti', son: 5, yazi: (l) => `Nadir renk şansı %${8 + (l - 1) * 3}` },
   isitici: { ad: 'Isıtıcı', son: 5, yazi: (l) => l < 2 ? 'Suyu ılık tutar' : `Yavrular %${(l - 1) * 12} hızlı büyür` },
   isik: { ad: 'Işık', son: 5, yazi: (l) => l < 2 ? 'Akvaryumu aydınlatır' : `İnci +%${(l - 1) * 6}` },
+  yemlik: { ad: 'Otomatik yemlik', son: 3, yazi: (l) => l < 1 ? 'Sen yokken acıkanı besler' : `Günde ${l * 8} tutam verir` },
 };
+// süsler: bir kez alınır, istenince kaldırılıp yeniden konur; her biri inciyi yüzde 1 artırır
+export const SUSLER = {
+  mercan: { ad: 'Turuncu mercan', b: { inci: 8 } }, yelpaze: { ad: 'Yelpaze mercan', b: { inci: 8 } }, beyin: { ad: 'Beyin mercanı', b: { inci: 8 } }, sunger: { ad: 'Tüp sünger', b: { inci: 10 } }, amfora: { ad: 'Eski amfora', b: { inci: 12 } }, capa: { ad: 'Paslı çapa', b: { inci: 12 } },
+  dalgic: { ad: 'Dalgıç başlığı', b: { inci: 18 } }, sandik: { ad: 'Hazine sandığı', b: { inci: 25 } }, heykel: { ad: 'Kedi heykeli', b: { inci: 25 } }, sutun: { ad: 'Batık sütunlar', b: { inci: 30 } }, kemer: { ad: 'Kaya kemeri', b: { inci: 30 } }, gemi: { ad: 'Batık gemi', b: { inci: 60 } },
+};
+export const TUZ_BEDEL = { inci: 40, konserve: 60000, tas: 6000 }, TUZ_TANK = 4, TUZ_KALE = 9;
+// haftanın balığı: herkeste aynı tür, o hafta incisi yarım kat fazla
+const TATLI = Object.keys(BALIK_TUR).filter((t) => !BALIK_TUR[t].tz && !BALIK_TUR[t].kale); export const haftaBalik = (now = Date.now()) => TATLI[(Math.floor((now + 3 * SAAT - 4 * GUN) / (7 * GUN)) * 3 + 5) % TATLI.length];
 // ---- büyüme mantığı ----
 // balık seviyesi: mutlu geçen saat birikir (10, 30, 60 … 450 saat), her seviye inciyi %3 artırır
 export const BALIK_SV = 10, svSaat = (l) => 5 * l * (l - 1), svBul = (x) => { let l = 1; while (l < BALIK_SV && x >= svSaat(l + 1)) l++; return l; };
@@ -52,8 +68,9 @@ export const AkvEko = {
     for (const t of ['lepistes', 'lepistes', 'copcu']) this.akvKoy(t, now, 1).tok = 35; this.gainXp(30); return { ok: true };
   },
   akvKoy(t, now, buyuk, c) { const A = this.akv, f = { id: A.sn++, t, tok: 70, d: buyuk ? now - 30 * GUN : now }; if (c) f.c = c; A.b.push(f); const k = t + (c ? ':' + c : ''); const yeni = !A.alb[k]; A.alb[k] = (A.alb[k] || 0) + 1; if (yeni) A.inci += c ? 5 : 1; return f; },
-  akvYer() { return tankYer(this.akv.ek.tank); },
-  akvDolu() { return this.akv.b.reduce((a, f) => a + BALIK_TUR[f.t].yer, 0); },
+  akvYer(tz) { return tz ? (this.akv.tz ? 6 + 2 * this.akv.ek.tank : 0) : tankYer(this.akv.ek.tank); }, // tz: tuzlu su tankı
+  akvDolu(tz = 0) { return this.akv.b.reduce((a, f) => a + (!!BALIK_TUR[f.t].tz === !!tz ? BALIK_TUR[f.t].yer : 0), 0); },
+  akvBos(t) { const z = BALIK_TUR[t].tz; return this.akvYer(z) - this.akvDolu(z); },
   akvBalik(id) { return this.akv?.b.find((f) => f.id === id) || null; },
   yetiskin(f, now = this.akv.at) { return now - f.d >= BALIK_TUR[f.t].buyu * SAAT / (1 + .12 * (this.akv.ek.isitici - 1)); },
   akvSv(f) { return svBul(f.x || 0); },
@@ -67,28 +84,34 @@ export const AkvEko = {
     let m = .45 * Math.min(1, f.tok / 45) + .55 * Math.min(1, tem / (T.nazli ? .85 : .65)); if (f.tok <= 0) m *= .3; if (this.akvUrken(f)) m *= .3;
     if (T.nazli && (A.ek.isitici < 2 || A.b.some((o) => o.t === 'japon'))) m *= .6; return kis(m, 0, 1);
   },
-  akvGelir(f) { const A = this.akv, T = BALIK_TUR[f.t]; if (f.h || f.tok <= 0 || !this.yetiskin(f)) return 0; const suru = T.suru && A.b.filter((o) => o.t === f.t).length >= 4 ? 1.4 : 1; return T.inci * this.akvMutlu(f) * suru * (f.c ? 1.3 : 1) * (1 + .06 * (A.ek.isik - 1)) * (1 + .03 * (this.akvSv(f) - 1)) * (1 + .06 * this.akvUsta(f.t)); },
+  akvGelir(f) { const A = this.akv, T = BALIK_TUR[f.t]; if (f.h || f.tok <= 0 || !this.yetiskin(f)) return 0; const suru = T.suru && A.b.filter((o) => o.t === f.t).length >= 4 ? 1.4 : 1; return T.inci * this.akvMutlu(f) * suru * (f.c ? 1.3 : 1) * (1 + .06 * (A.ek.isik - 1)) * (1 + .03 * (this.akvSv(f) - 1)) * (1 + .06 * this.akvUsta(f.t)) * (1 + .01 * Object.keys(A.sus || {}).length) * (haftaBalik(A.at) === f.t ? 1.5 : 1); },
   akvGunluk() { return this.akv.b.reduce((a, f) => a + this.akvGelir(f), 0); },
-  akvTavan() { return Math.max(4, Math.ceil(this.akvYer() * 1.6)); }, // toplanmayan inci bir yerde durur
+  akvTavan() { return Math.max(4, Math.ceil((this.akvYer() + this.akvYer(1)) * 1.6)); }, // toplanmayan inci bir yerde durur
   akvTick(now = Date.now()) {
     const A = this.akv; if (!A) return; if (now - A.at > 21 * GUN) A.at = now - 21 * GUN; if (now < A.at) { A.at = now; return; }
     while (now - A.at >= 1000) { const dt = Math.min(ADIM, now - A.at), s = dt / SAAT; A.at += dt; this.akvAdim(s, A.at); }
   },
   akvAdim(s, t) {
-    const A = this.akv, dol = this.akvDolu() / 12, cop = Math.min(.4, A.b.filter((f) => f.t === 'copcu').length * .1), mot = Math.max(.35, 1 - kirAz(A.ek.motor) / 100) * (1 + .8 * A.tik / 100), yuk = .4 + .6 * Math.min(2.5, dol) / (1 + .22 * (A.ek.tank - 1));
+    const A = this.akv, dol = (this.akvDolu() + .6 * this.akvDolu(1)) / 12, cop = Math.min(.4, A.b.filter((f) => f.t === 'copcu').length * .1), mot = Math.max(.35, 1 - kirAz(A.ek.motor) / 100) * (1 + .8 * A.tik / 100), yuk = .4 + .6 * Math.min(2.5, dol) / (1 + .22 * (A.ek.tank - 1));
     A.cam = kis(A.cam + s * 100 / 80 * yuk); A.dip = kis(A.dip + s * 100 / 64 * yuk * (1 - cop) * (.6 + .4 * mot)); A.su = kis(A.su + s * 100 / 72 * yuk * mot); A.tik = kis(A.tik + s * 100 / 60);
-    A.bir = Math.min(this.akvTavan(), A.bir + this.akvGunluk() * s / 24); const pis = this.akvTemiz() < 12;
+    A.bir = Math.min(this.akvTavan(), A.bir + this.akvGunluk() * s / 24); const pis = this.akvTemiz() < 12; this.akvOtoYem(t);
     for (const f of [...A.b]) {
       f.tok = kis(f.tok - s * 100 / (TOK_SAAT * (f.t === 'japon' ? .8 : 1))); f.ac = f.tok <= 0 || pis ? (f.ac || 0) + s : 0; if (!f.ac) delete f.ac; else if (!f.h && f.ac >= HASTA_SAAT) { f.h = 1; delete f.g; this.emit?.('akv', { k: 'hasta', f }); }
       if (!f.h && this.yetiskin(f, t)) f.x = Math.min(450, +((f.x || 0) + s * this.akvMutlu(f)).toFixed(4)); // mutlu geçen zaman büyütür
       if (f.g && t >= f.g) this.akvDogur(f, t);
     }
   },
+  // otomatik yemlik: acıkanlara elle atılan yemin aynısını verir, günlük tutamı sınırlıdır
+  akvOtoYem(t) { const A = this.akv, l = A.ek.yemlik || 0; if (!l) return; const g = gunu(t); if (A.oy?.g !== g) A.oy = { g, n: 0 }; while (A.oy.n < l * 8 && A.yem >= 1) { const L = A.b.filter((f) => !f.h && f.tok < 35).sort((a, b) => a.tok - b.tok); if (!L.length) return; A.yem--; A.oy.n++; for (let i = 0; i < 5; i++) { const f = L[i % L.length]; f.tok = kis(f.tok + 22 / Math.sqrt(BALIK_TUR[f.t].yer)); if (this.akvTemiz() >= 12) delete f.ac; } } },
+  // ---- süsler ve tuzlu su tankı
+  akvSusAl(k) { const A = this.akv, S = SUSLER[k]; if (!S) return { ok: false }; A.sus ??= {}; if (k in A.sus) { A.sus[k] = A.sus[k] ? 0 : 1; return { ok: true, deg: 1, v: A.sus[k] }; } if (A.inci < S.b.inci) return { ok: false, why: 'İnci yetmiyor' }; A.inci -= S.b.inci; A.sus[k] = 1; this.gainXp(8); return { ok: true, v: 1 }; },
+  akvTuzKilit() { return this.akv.tz ? '' : this.w.castle < TUZ_KALE ? `${TUZ_KALE}. kalede` : this.akv.ek.tank < TUZ_TANK ? `Akvaryum Sv ${TUZ_TANK}` : ''; },
+  akvTuzAc(now = Date.now()) { const A = this.akv, k = this.akvTuzKilit(), { inci, ...c } = TUZ_BEDEL; if (A.tz) return { ok: false }; if (k) return { ok: false, why: k }; if (A.inci < inci) return { ok: false, why: 'İnci yetmiyor' }; if (!this.canAfford(c)) return { ok: false, why: 'Malzeme yetmiyor' }; this.pay(c, 'Tuzlu su tankı'); A.inci -= inci; A.tz = 1; for (let i = 0; i < 2; i++) this.akvKoy('palyaco', now, 1); this.gainXp(40); return { ok: true }; },
   // ---- yavru: çifti oyuncu seçer. Dönen: { ok, L: [[eksikse yazılacak, tamam mı, kalan süre]], a, b }
   akvCift(t, now = Date.now()) {
     const A = this.akv, T = BALIK_TUR[t], H = A.b.filter((f) => f.t === t && this.yetiskin(f, now) && !f.h), D = H.filter((f) => !(f.din > now)), M = D.filter((f) => this.akvMutlu(f) >= .7).sort((a, b) => (b.c ? 1 : 0) - (a.c ? 1 : 0) || (b.x || 0) - (a.x || 0));
     const bek = D.length < 2 && H.length >= 2 ? Math.min(...H.filter((f) => f.din > now).map((f) => f.din)) - now : 0;
-    const L = [['İki sağlıklı yetişkin gerek', H.length >= 2], ['Balıklar dinleniyor', D.length >= 2, bek], ['Balıklar yeterince mutlu değil', M.length >= 2], ['Yer yok, göle balık sal', this.akvYer() - this.akvDolu() >= T.yer], ['Sepet dolu', !A.sepet], [`${CIFT_YEM} tutam yem gerek`, A.yem >= CIFT_YEM]];
+    const L = [['İki sağlıklı yetişkin gerek', H.length >= 2], ['Balıklar dinleniyor', D.length >= 2, bek], ['Balıklar yeterince mutlu değil', M.length >= 2], ['Yer yok, göle balık sal', this.akvBos(t) >= T.yer], ['Sepet dolu', !A.sepet], [`${CIFT_YEM} tutam yem gerek`, A.yem >= CIFT_YEM]];
     return { ok: L.every((q) => q[1]), L, a: M[0], b: M[1] };
   },
   akvYavruSay(a, b) { const y = BALIK_TUR[a.t].yavru; return this.akvMutlu(a) >= .9 && this.akvMutlu(b) >= .9 ? y : Math.max(1, y - 1); },
@@ -99,7 +122,7 @@ export const AkvEko = {
     A.sepet = a.id; b.din = now + this.akvSure(t); return { ok: true, f: a };
   },
   akvDogur(f, t) {
-    const A = this.akv, T = BALIK_TUR[f.t], E = f.es || { n: 1, sv: 0, r: [0, 0] }, n = Math.max(0, Math.min(E.n, Math.floor((this.akvYer() - this.akvDolu()) / T.yer))), R = E.r.filter(Boolean); delete f.g; delete f.es; f.din = t + this.akvSure(f.t);
+    const A = this.akv, T = BALIK_TUR[f.t], E = f.es || { n: 1, sv: 0, r: [0, 0] }, n = Math.max(0, Math.min(E.n, Math.floor(this.akvBos(f.t) / T.yer))), R = E.r.filter(Boolean); delete f.g; delete f.es; f.din = t + this.akvSure(f.t);
     let nadir = 0; for (let i = 0; i < n; i++) { const c = R.length && Math.random() < (R.length > 1 ? .75 : .4) ? R[Math.floor(Math.random() * R.length)] : Math.random() < this.akvRenkSans(f.t) ? ['altin', 'gece', 'gul'][Math.floor(Math.random() * 3)] : undefined; if (c) nadir++; const y = this.akvKoy(f.t, t, 0, c); if (E.sv > 1) y.x = svSaat(E.sv); }
     if (A.sepet === f.id) A.sepet = 0; A.dog = (A.dog || 0) + n; this.emit?.('akv', { k: 'dogum', f, n, nadir }); return n;
   },
@@ -124,23 +147,23 @@ export const AkvEko = {
   akvIyi(id) { const A = this.akv, f = this.akvBalik(id); if (!f?.h) return { ok: false }; if (A.ilac < 1) return { ok: false, why: 'İlaç yok, Bakım sekmesinden yap' }; A.ilac--; delete f.h; delete f.ac; f.tok = Math.max(40, f.tok); return { ok: true }; },
   akvTopla() { const A = this.akv, n = Math.floor(A.bir); if (n < 1) return 0; A.bir -= n; A.inci += n; A.top = (A.top || 0) + n; return n; },
   // ---- dükkân ----
-  akvKilit(t) { const T = BALIK_TUR[t]; return T.kale > this.w.castle ? `${T.kale}. kalede` : (T.tank || 1) > this.akv.ek.tank ? `Akvaryum Sv ${T.tank}` : ''; },
+  akvKilit(t) { const T = BALIK_TUR[t]; return T.tz && !this.akv.tz ? 'Tuzlu su tankı' : T.kale > this.w.castle ? `${T.kale}. kalede` : (T.tank || 1) > this.akv.ek.tank ? `Akvaryum Sv ${T.tank}` : ''; },
   akvFiyat(t) { const T = BALIK_TUR[t]; return T.inciF ? { inci: T.inciF } : { konserve: Math.max(300, Math.ceil(this.kaleBedel().konserve * T.pay / 50) * 50) }; },
   akvUyari(t) { const L = new Set(); for (const f of this.akv.b) if (!anlasir(t, f.t)) L.add(BALIK_TUR[f.t].ad); return [...L]; },
   akvAl(t, now = Date.now()) {
-    const T = BALIK_TUR[t], A = this.akv; if (!T) return { ok: false }; const kl = this.akvKilit(t); if (kl) return { ok: false, why: kl }; if (this.akvYer() - this.akvDolu() < T.yer) return { ok: false, why: 'Akvaryumda yer yok' };
+    const T = BALIK_TUR[t], A = this.akv; if (!T) return { ok: false }; const kl = this.akvKilit(t); if (kl) return { ok: false, why: kl }; if (this.akvBos(t) < T.yer) return { ok: false, why: 'Akvaryumda yer yok' };
     const c = this.akvFiyat(t); if (c.inci ? A.inci < c.inci : !this.canAfford(c)) return { ok: false, why: c.inci ? 'İnci yetmiyor' : 'Konserve yetmiyor' }; if (c.inci) A.inci -= c.inci; else this.pay(c, 'Balık'); return { ok: true, f: this.akvKoy(t, now, 1) };
   },
   akvSatFiyat(f) { const T = BALIK_TUR[f.t]; return Math.ceil(this.kaleBedel().konserve * (T.pay || T.inci * .012) * .35 * (this.yetiskin(f) ? 1 : .4) * (f.c ? 3 : 1) / 10) * 10; },
   akvSat(id) { const A = this.akv, f = this.akvBalik(id); if (!f) return { ok: false }; if (A.b.length <= 1) return { ok: false, why: 'Son balık kalsın' }; const n = this.akvSatFiyat(f); A.b = A.b.filter((o) => o !== f); if (A.sepet === id) A.sepet = 0; this.add('konserve', n, true); return { ok: true, n }; },
   akvEkBedel(k) {
-    const l = this.akv.ek[k]; if (l >= EKIPMAN[k].son) return null; const y = (n) => Math.ceil(n / 5) * 5;
+    const l = this.akv.ek[k] || 0; if (l >= EKIPMAN[k].son) return null; const y = (n) => Math.ceil(n / 5) * 5;
     if (k === 'tank') return { konserve: y(3000 * 2.4 ** l), tas: y(700 * 1.8 ** l), ...(l < 4 ? { tugla: y(12 * 1.5 ** l) } : { cam: y(6 * 1.6 ** l) }) };
     return { konserve: y(1500 * 2.2 ** l), demir: y(60 * 1.9 ** l), ...(l < 3 ? { kalas: y(8 * 1.5 ** l) } : { celik: y(5 * 1.6 ** l) }) };
   },
   akvHedef() { const A = this.akv, H = TANK_HEDEF[A.ek.tank]; if (!H) return null; const v = Math.min(H[1], H[2](A)); return { ad: H[0], v, n: H[1], ok: v >= H[1] }; },
   akvEkKilit(k) { if (k !== 'tank') return ''; const H = this.akvHedef(); return H && !H.ok ? `${H.ad} (${H.v}/${H.n})` : this.akv.ek.tank >= 4 && this.w.castle < 11 ? 'Cam için 11. kale' : ''; },
-  akvEkYap(k) { const c = this.akvEkBedel(k), x = this.akvEkKilit(k); if (!c) return { ok: false, why: 'En yüksek seviye' }; if (x) return { ok: false, why: x }; if (!this.canAfford(c)) return { ok: false, why: 'Malzeme yetmiyor' }; this.pay(c, EKIPMAN[k].ad); this.akv.ek[k]++; this.gainXp(20); return { ok: true, lv: this.akv.ek[k] }; },
+  akvEkYap(k) { const c = this.akvEkBedel(k), x = this.akvEkKilit(k); if (!c) return { ok: false, why: 'En yüksek seviye' }; if (x) return { ok: false, why: x }; if (!this.canAfford(c)) return { ok: false, why: 'Malzeme yetmiyor' }; this.pay(c, EKIPMAN[k].ad); this.akv.ek[k] = (this.akv.ek[k] || 0) + 1; this.gainXp(20); return { ok: true, lv: this.akv.ek[k] }; },
   akvOdulKalan(k, now = Date.now()) { const G = this.akv.gun; return AKV_ODUL[k].gun - (G?.g === gunu(now) ? G[k] || 0 : 0); },
   akvOdulAl(k, now = Date.now()) {
     const O = AKV_ODUL[k], A = this.akv; if (!O) return { ok: false }; if (O.kale > this.w.castle) return { ok: false, why: `${O.kale}. kalede açılır` }; if (this.akvOdulKalan(k, now) < 1) return { ok: false, why: 'Bugünkü hakkın bitti' }; if (A.inci < O.inci) return { ok: false, why: 'İnci yetmiyor' };
