@@ -3,14 +3,18 @@
 import * as THREE from 'three';
 import { KAR } from './grafik.js?v=186';
 import { yilbasi } from './yilEko.js?v=186';
+const KABART = 1; // kabartmanın gücü
 const S = '?k=1', YK = { petek: 2 }, DOSYA = ['doga', 'liman', 'balikci', 'basak', 'tomruk', 'petek', 'cevher', 'ocak', 'kervan', 'pence', 'kale', 'meydan', 'karakol', 'kedi', 'dusman', 'cesit'], L = {}, MAT = {}; let ist = null, hata = 0, tamam = false, acik = true;
 const CANLI = new Set(['kedi', 'dusman', 'cesit', 'yilbasi', 'dost', 'zindan', 'minik', 'tombala', 'av', 'akv', 'kilic']);
-function malzeme() {
+// v187: kabartma dokusu: taş derzi, kiremit, tuğla ve ahşap ışığı gerçek girinti gibi yakalar (inmezse düz görünüm kalır)
+function malzeme(kb) {
+  if (kb) { kb.flipY = false; kb.anisotropy = 2; }
   const t = new THREE.TextureLoader().load('img/3d/atlas.webp' + S); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   for (const ad of ['doku', 'isik', 'kumas', 'canli']) { const m = MAT[ad] = new THREE.MeshStandardMaterial({ map: t, vertexColors: true, roughness: .8, metalness: 0, side: ad === 'kumas' || ad === 'canli' ? THREE.DoubleSide : THREE.FrontSide }); if (ad === 'isik') { m.emissive.set(0xffffff); m.emissiveMap = t; m.emissiveIntensity = .5; }
+    if (kb && ad === 'doku') { m.normalMap = kb; m.normalScale.set(KABART, KABART); }
     m.clone = function () { const c = THREE.MeshStandardMaterial.prototype.clone.call(this); c.onBeforeCompile = this.onBeforeCompile; c.clone = this.clone; return c; };
     const kr = ad === 'doku' || ad === 'kumas'; m.customProgramCacheKey = () => 'b3' + kr; // kar binaların ve ağaçların üstüne yağar, kedilerle düşmanlara yağmaz
-    m.onBeforeCompile = (sh) => { if (kr) { sh.uniforms.kar = KAR; sh.fragmentShader = 'uniform float kar;\n' + sh.fragmentShader.replace('#include <lights_physical_fragment>', 'if(kar>.01){ vec3 kp=cameraPosition-vViewPosition*mat3(viewMatrix); float ky=inverseTransformDirection(normal,viewMatrix).y; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.88,.92,.98),kar*max(.80*smoothstep(.42,.60,ky)*smoothstep(.34,.60,sin(kp.x*1.9+sin(kp.z*2.3)*1.3)*sin(kp.z*1.7+sin(kp.x*1.3+kp.y*2.)*1.4)),.34*smoothstep(.80,.95,ky))); }\n#include <lights_physical_fragment>'); } sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb*=vColor*vColor*1.14;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifdef USE_EMISSIVEMAP\n totalEmissiveRadiance*=vColor*vColor;\n#endif').replace('#include <opaque_fragment>', 'float kn=pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.); outgoingLight+=kn*(.35+.65*saturate(normal.y))*vec3(1.,.9,.72)*(.05+.20*diffuseColor.rgb);\n#include <opaque_fragment>'); }; }
+    m.onBeforeCompile = (sh) => { if (kr) { sh.uniforms.kar = KAR; sh.fragmentShader = 'uniform float kar;\n' + sh.fragmentShader.replace('#include <lights_physical_fragment>', 'if(kar>.01){ vec3 kp=cameraPosition-vViewPosition*mat3(viewMatrix); float ky=inverseTransformDirection(nonPerturbedNormal,viewMatrix).y; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.88,.92,.98),kar*max(.80*smoothstep(.42,.60,ky)*smoothstep(.34,.60,sin(kp.x*1.9+sin(kp.z*2.3)*1.3)*sin(kp.z*1.7+sin(kp.x*1.3+kp.y*2.)*1.4)),.34*smoothstep(.80,.95,ky))); }\n#include <lights_physical_fragment>'); } sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb*=vColor*vColor*1.14;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifdef USE_EMISSIVEMAP\n totalEmissiveRadiance*=vColor*vColor;\n#endif').replace('#include <opaque_fragment>', 'float kn=pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.); outgoingLight+=kn*(.35+.65*saturate(normal.y))*vec3(1.,.9,.72)*(.05+.20*diffuseColor.rgb);\n#include <opaque_fragment>'); }; }
 }
 // gölge için sade üçgen listesi: köşeler küçük küplere toplanır, aynı geometrinin dizinine eklenir; gölge çizilirken yalnız o bölüm kullanılır
 function golgeEk(g, olc = 1) {
@@ -23,7 +27,7 @@ const golOn = (r, o, c, sc, g) => { const u = g.userData.gol; if (u) g.setDrawRa
 const golBag = (m, olc) => { golgeEk(m.geometry, olc); m.onBeforeShadow = golOn; m.onAfterShadow = golSon; };
 // dosyalar sırayla iner; oyun açılırken yükü bölünür
 let okuyan = null; const oku = async (d) => { const g = await okuyan.loadAsync(`img/3d/${d}.glb?k=${YK[d] || 1}`); for (const o of [...g.scene.children]) { o.traverse((m) => { if (m.isMesh) { const n = m.material.name; if (n[0] === 'p' && n[1] === '_') o.userData.pal = m.userData.pal = n[2]; m.material = CANLI.has(d) && n !== 'isik' ? MAT.canli : MAT[n] || MAT.doku; m.castShadow = m.receiveShadow = true; m.geometry.userData.ortak = true; golBag(m, o.scale.x); } }); L[o.name] = o; } };
-let ilk = null; const basla = () => ilk ??= import('../lib/gltf.min.js').then((G) => { if (!MAT.doku) malzeme(); okuyan = new G.GLTFLoader(); }).catch((e) => { ilk = null; throw e; });
+let ilk = null; const basla = () => ilk ??= import('../lib/gltf.min.js').then(async (G) => { if (!MAT.doku) { const kb = await new THREE.TextureLoader().loadAsync('img/3d/kabartma.webp' + S).catch(() => null); if (!MAT.doku) malzeme(kb); } okuyan = new G.GLTFLoader(); }).catch((e) => { ilk = null; throw e; });
 const yukle = () => ist ??= basla().then(async () => { for (const d of [...DOSYA, ...(yilbasi() ? ['yilbasi'] : [])]) await oku(d); tamam = true; })
   .catch((e) => { ist = null; if (++hata === 1) window.pkHata?.(e, 'blender3d'); });
 // yalnız gereken oyuncuda inen ek dosya: ana modeller bittikten sonra iner, içinden istenen modelin kopyası döner
