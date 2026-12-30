@@ -12,6 +12,7 @@ import { GUNLER, DAMGA, KISA_GUN } from './haftaGun.js?v=183';
 import { DevirSayfa } from './devirSayfa.js?v=183';
 import { akvaryumAc } from './akvaryumSahne.js?v=183';
 import { KILIC } from './kilic.js?v=183';
+import { KoyGezi } from './koyGezi.js?v=183';
 import { akvGez } from './akvGez.js?v=183';
 import { AKV_KALE } from './akvaryum.js?v=183';
 import { KalfaSayfa } from './kalfa.js?v=183';
@@ -1338,6 +1339,7 @@ export class Panels {
     h += `<div class="sec"><b>⚔ Kahraman takımı</b><div class="zy-takim">${(p.takim || []).map((x) => HEROES[x.id] ? `<div class="ek-k"><img src="${HEROES[x.id].img}" alt=""><i>Sv ${x.lv}</i></div>` : '').join('') || '<small>Takım yok</small>'}${p.vali && HEROES[p.vali.id] ? `<div class="ek-k vali"><img src="${HEROES[p.vali.id].img}" alt=""><i>🏛 ${p.vali.lv}</i></div>` : ''}</div></div>`;
     h += `<div class="sec"><b>🛡 Ordu</b><div class="costs">${ordu.map(([k, n]) => UNITS[k] ? `<span class="cost"><img src="${UNITS[k].img}" style="border-radius:50%">${n}</span>` : '').join('') || '<small>Ordu yok</small>'}</div></div>`;
     h += `<div class="sec"><b>🏘 Binalar (${bin.reduce((a, x) => a + x[2], 0)})</b><div class="zy-binalar">${bin.map(([t, lv, n]) => `<div><img src="${B[t].img}" alt=""><b>Sv ${lv}</b><small>${B[t].ad}${n > 1 ? ' ×' + n : ''}</small></div>`).join('')}</div></div>`;
+    if (p.koy?.b?.length) h += `<button class="btn buyuk" data-act="koy-gez" data-arg="${uid}"><img src="img/m3/kedievi.webp" alt="" style="width:32px;height:32px;object-fit:contain" onerror="this.remove()"> Köyünü gez</button>`;
     if (p.akv?.b?.length) h += `<button class="btn buyuk" data-act="akv-gez" data-arg="${uid}"><img src="img/akv/japon.webp" alt="" style="width:34px;height:26px;object-fit:contain"> Akvaryumunu gez</button>`;
     h += `<div class="row"><button class="btn kirmizi" data-act="duello-ac" data-arg="${uid}">⚔ Dostluk düellosu</button><button class="btn" data-act="hediye" data-arg="${uid}" ${giftSentToday(uid) ? 'disabled' : ''}>🎁 Hediye</button></div>`;
     return [`${p.ad} krallığı`, h];
@@ -1563,6 +1565,7 @@ export class Panels {
     else if (a === 'sira-yenile') { this._board = null; }
     else if (a === 'sira-tab') { this.siraTab = arg; }
     else if (a === 'ziyaret') { this.open('ziyaret', arg); return; }
+    else if (a === 'koy-gez') { const p = this._board?.list?.find((x) => x.uid === arg); if (!p?.koy) return; const B0 = this._board; this.close(); try { new KoyGezi(g, p, () => { this._board = B0; this.open('ziyaret', arg); }); } catch (x) { window.pkHata?.(x, 'koyGezi'); g.alan?.kapat?.(); } return; }
     else if (a === 'akv-gez') { const p = this._board?.list?.find((x) => x.uid === arg); if (!p?.akv) return; const B0 = this._board; this.close(); akvGez(g, p, () => { this._board = B0; this.open('ziyaret', arg); }); return; }
     else if (a === 'duello-ac') { this.open('duello', arg); return; }
     else if (a === 'geri-sira') { const i = (this.stack || []).findIndex((x) => x.kind === 'siralama'); if (i >= 0) this.stack.length = i; this._board = null; this.open('siralama', 'duello', true); return; }

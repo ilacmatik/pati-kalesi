@@ -90,7 +90,7 @@ export const Blender3 = {
   b3Tick(dt) {
     if (this._b3k) this._b3k.rotation.z -= dt * .55; // yel değirmeninin kanatları döner
     if ((this._b3t = (this._b3t ?? 1.5) - dt) > 0) return; this._b3t = 1; const v = !this.hafif, W = this.world; if (v && hata < 3) yukle(); if (!v && !ist) return;
-    doga(W, v); giydir3(W.golSus, 'golsus', v); giydir3(W.adaM, 'adalar', v); if (L.sahil) { if (!W._sahil) W.scene.add(W._sahil = L.sahil); W._sahil.visible = v; }
+    doga(W, v); giydir3(W.golSus, 'golsus', v); giydir3(W.adaM, 'adalar', v); if (L.sahil) { if (!W._sahil) W.scene.add(W._sahil = klon(L.sahil)); W._sahil.visible = v; }
     if (tamam && this._b3v !== v) { this._b3v = acik = v; tara(W.scene, v); }
     for (const r of this.bm.values()) { const a = BINA[r.t]; if (!r.mesh || !a) continue; giydir3(r.mesh, typeof a === 'string' ? a : a(r, this.eco.w.castle), v); if (r.t === 'degirmen') this.b3Degirmen(r, v); if (r.t === 'tarla' && r.crop) this.b3Ekin(r.crop, v); }
     if (this._mr?.[1]) { giydir3(this._mr[1], 'mera', v); if (L.mera) this._mr[0].visible = !v; }

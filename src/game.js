@@ -309,7 +309,7 @@ export class Game {
       K.sword.rotation.x = damp(K.sword.rotation.x, -1.7, 12, dt);
       K.body.rotation.y = damp(K.body.rotation.y, 0, 12, dt);
     }
-    if (K.klNo > 4 && dt && Math.random() < dt * (K.atk >= 0 ? 45 : 3)) { const p = kilicUcu(K, this._kv ??= V(), .15 + Math.random() * .6); if (p) this.sparks.emit(p, { count: 1, color: KILIC[K.klNo][2], speed: .3, up: .3, life: .55, size: .16, gravity: -.2 }); }
+    if (K.klNo > 4 && dt && Math.random() < dt * (K.atk >= 0 ? 45 : 3)) { const p = kilicUcu(K, this._kv ??= V(), .2 + Math.random() * .8); if (p) this.sparks.emit(p, { count: 1, color: KILIC[K.klNo][2], speed: .3, up: .3, life: .55, size: .11, gravity: -.2 }); }
     kral3dTick(K, dt, { hiz: K.speed / KING_SPEED, atk: K.atk, bayil: K.down > 0 });
   }
 

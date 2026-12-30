@@ -1,5 +1,6 @@
 // v177: Blender'da yapılan 3B Kral Tekir (img/3d/kral.glb). Eski gövde kumanda ve yedek olarak kalır: model inmezse ya da Ayarlar'da "Eski" seçilirse o görünür.
 import * as THREE from 'three';
+import { KILIC } from './kilic.js?v=183';
 import { isaret, ekModel } from './blender3d.js?v=183';
 const ADRES = 'img/3d/kral.glb?k=3', ETEK = .785; let soz = null, donanim = null; const DOKU = new Map();
 export const kralYeniMi = () => { try { return localStorage.getItem('pk_kral') !== 'eski'; } catch { return true; } };
@@ -46,12 +47,25 @@ const eskiGorun = (k, v) => { k.body.visible = v; k.legs.forEach((l) => { l.visi
 // k: buildKing iskeleti; K0: kostüm; sapka: kostümün şapka parçası (eski gövdeye göre yerleştirilmiş)
 // kılıç: elin kemiğine takılır. Yeri modelin duruş anındaki ölçüsünden gelir (kral3d/parca.py: el ve SR)
 const KL_EL = new THREE.Vector3(-.467, .38, .12), KL_Y = new THREE.Vector3(-.16, .93, .36).normalize(), KL_X = new THREE.Vector3().crossVectors(KL_Y, new THREE.Vector3(0, 0, 1)).normalize(), KL_M = new THREE.Matrix4().makeBasis(KL_X, KL_Y, new THREE.Vector3().crossVectors(KL_X, KL_Y)).setPosition(KL_EL);
+// boy: ucu tutma yerinden en çok bu kadar uzakta (tahta kılıç .515). Güç arttıkça çok az uzar, kedinin yanında zarif kalır
+const KL_UC = [.515, .555, .61, .645, .675, .70, .735, .755, .795, .835, .875, .955], kilicOlc = (no) => (.345 + no * .006) / KL_UC[no];
+// 175. seviyeden sonra kılıç parlar: ağzı saran ışık kabuğu, üstünde yukarı akan parıltı ve çevresinde yumuşak hale. Basamak arttıkça güçlenir
+const KL_KAY = .235, PARLA = 5, zam = { value: 0 }, HARE = [new THREE.PlaneGeometry(1, 1), new THREE.PlaneGeometry(1, 1).rotateY(Math.PI / 2)]; HARE.forEach((g) => { g.userData.ortak = true; });
+const PM = new Map(); function parlaMat(no) {
+  if (PM.has(no)) return PM.get(no); const c = new THREE.Color(KILIC[no][2]), g = .55 + (no - PARLA) * .11, u = () => ({ t: zam, c: { value: c }, g: { value: g }, s: { value: .01 } }), or = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
+  const L = { kabuk: new THREE.ShaderMaterial({ ...or, uniforms: u(), vertexShader: 'uniform float s; uniform mat4 l; varying float y; varying vec3 n,e; void main(){ vec4 w=modelViewMatrix*vec4(position+normal*s,1.); y=(l*vec4(position,1.)).y; n=normalize(normalMatrix*normal); e=normalize(-w.xyz); gl_Position=projectionMatrix*w; }', fragmentShader: 'uniform float t,g; uniform vec3 c; varying float y; varying vec3 n,e; void main(){ float f=pow(1.-abs(dot(n,e)),1.6), b=pow(.5+.5*sin(y*7.-t*4.2),10.), p=.75+.25*sin(t*2.6); gl_FragColor=vec4((c*(f*1.1+.16)*p+mix(c,vec3(1.),.35)*b*.95)*g*smoothstep(.07,.14,y),1.); }' }),
+    hare: new THREE.ShaderMaterial({ ...or, side: THREE.DoubleSide, uniforms: u(), vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform float t,g; uniform vec3 c; varying vec2 v; void main(){ float x=abs(v.x-.5)*2., k=1.-x; k=k*k*k; float u=smoothstep(0.,.18,v.y)*smoothstep(1.,.72,v.y), d=.72+.28*sin(v.y*13.-t*6.+sin(v.x*9.+t*3.)*1.2); gl_FragColor=vec4(c*k*u*d*g*2.1*(.85+.15*sin(t*2.6)),1.); }' }) }; PM.set(no, L); return L;
+}
+function parlat(m, no) {
+  const P = parlaMat(no); m.updateMatrixWorld(true); const L = []; m.traverse((o) => { if (o.isMesh) L.push(o); }); for (const [i, o] of L.entries()) { let mt = P['k' + i]; if (!mt) { mt = P['k' + i] = P.kabuk.clone(); mt.uniforms.t = zam; mt.uniforms.s.value = .016 / Math.max(1e-6, o.getWorldScale(new THREE.Vector3()).x); mt.uniforms.l = { value: m.matrixWorld.clone().invert().multiply(o.matrixWorld) }; } const k = new THREE.Mesh(o.geometry, mt); k.position.copy(o.position); k.quaternion.copy(o.quaternion); k.scale.copy(o.scale); k.renderOrder = 5; k.castShadow = false; o.parent.add(k); }
+  const b = KL_UC[no]; for (const g of HARE) { const h = new THREE.Mesh(g, P.hare); h.scale.set(.46, b * .98, .46); h.position.y = b * .60; h.renderOrder = 6; h.castShadow = false; m.add(h); }
+}
 export function kilicTak(k, no = 0) {
   k.klNo = no; const y = k.y3; if (!y) return; if (y.kl) { y.kl.removeFromParent(); y.kl = null; } const goster = (v) => y.m.traverse((o) => { if (o.isMesh && o.material.name === 'kilic') o.visible = v; }); goster(true); if (!no) return;
-  ekModel('kilic', 'kl_' + no).then((m) => { if (!m || k.y3 !== y || k.klNo !== no || y.kl) return; let sk = null; y.m.traverse((o) => { if (o.isSkinnedMesh) sk ??= o; }); const i = sk.skeleton.bones.findIndex((b) => b.name === 'elD'); if (i < 0) return; const G = y.kl = new THREE.Group(); G.add(m); m.scale.setScalar(1.12); sk.skeleton.boneInverses[i].clone().multiply(sk.bindMatrix).multiply(KL_M).decompose(G.position, G.quaternion, G.scale); m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; } }); sk.skeleton.bones[i].add(G); goster(false); }, () => { /* tahta kılıç kalır */ });
+  ekModel('kilic', 'kl_' + no).then((m) => { if (!m || k.y3 !== y || k.klNo !== no || y.kl) return; let sk = null; y.m.traverse((o) => { if (o.isSkinnedMesh) sk ??= o; }); const i = sk.skeleton.bones.findIndex((b) => b.name === 'elD'); if (i < 0) return; const G = y.kl = new THREE.Group(); G.add(m); if (no >= PARLA) parlat(m, no); m.scale.setScalar(kilicOlc(no)); m.position.y = KL_KAY + (11 - no) * .004; /* pati kabzayı ortasından kavrar, siperlik elin üstünde kalır */ k.klUc = KL_UC[no] * kilicOlc(no); sk.skeleton.boneInverses[i].clone().multiply(sk.bindMatrix).multiply(KL_M).decompose(G.position, G.quaternion, G.scale); m.traverse((o) => { if (o.isMesh) { o.castShadow = !o.material.isShaderMaterial; o.receiveShadow = false; } }); sk.skeleton.bones[i].add(G); goster(false); }, () => { /* tahta kılıç kalır */ });
 }
 // kılıcın ucu dünyada nerede (ışıltı için)
-export function kilicUcu(k, v, u = .6) { const g = k.y3?.kl; return g ? g.localToWorld(v.set(0, u, 0)) : null; }
+export function kilicUcu(k, v, u = .6) { const g = k.y3?.kl; return g ? g.localToWorld(v.set((Math.random() - .5) * .08, u * (k.klUc || .5), (Math.random() - .5) * .08)) : null; } // u: 0 kabza, 1 uç
 export function kralGiydir(k, K0, { sapka, hafif, kilic = 0 } = {}) {
   const no = k.y3no = (k.y3no || 0) + 1; if (k.y3) { k.y3.m.parent?.remove(k.y3.m); k.y3.mx.stopAllAction(); k.y3 = null; } eskiGorun(k, true); if (hafif || !kralYeniMi()) return Promise.resolve(false);
   return yukle().then(({ g, kopya }) => {
@@ -66,7 +80,7 @@ export function kralGiydir(k, K0, { sapka, hafif, kilic = 0 } = {}) {
 }
 // her kare: hız, vuruş ve bayılmaya göre hareketler yumuşakça karışır
 export function kral3dTick(k, dt, { hiz = 0, atk = -1, bayil = false } = {}) {
-  const y = k.y3; if (!y || !dt) return; const { A, w } = y; if (k.sevin > 0) k.sevin -= dt; const v = atk >= 0, h = { bayil: bayil ? 1 : 0 }, s = k.sevin > 0 && hiz < .1 && !v; h.vur = !bayil && v ? 1 : 0; h.sevin = !bayil && s ? 1 : 0; h.yuru = bayil || v || s ? 0 : Math.min(1, hiz * 2.2); h.dur = Math.max(0, 1 - h.bayil - h.vur - h.sevin - h.yuru);
+  zam.value = performance.now() / 1000; const y = k.y3; if (!y || !dt) return; const { A, w } = y; if (k.sevin > 0) k.sevin -= dt; const v = atk >= 0, h = { bayil: bayil ? 1 : 0 }, s = k.sevin > 0 && hiz < .1 && !v; h.vur = !bayil && v ? 1 : 0; h.sevin = !bayil && s ? 1 : 0; h.yuru = bayil || v || s ? 0 : Math.min(1, hiz * 2.2); h.dur = Math.max(0, 1 - h.bayil - h.vur - h.sevin - h.yuru);
   for (const a in w) { w[a] += (h[a] - w[a]) * Math.min(1, dt * (a === 'vur' && h.vur ? 45 : 11)); A[a]?.setEffectiveWeight(w[a] < .004 ? 0 : w[a]); }
   if (A.yuru) A.yuru.timeScale = .5 + hiz * .9; if (v && A.vur) { const T = A.vur.getClip().duration; A.vur.time = T * (atk < .07 ? .16 + atk / .07 * .18 : atk < .17 ? .34 + (atk - .07) / .1 * .22 : .56 + Math.min(1, (atk - .17) / .11) * .3); } y.mx.update(dt);
 }
