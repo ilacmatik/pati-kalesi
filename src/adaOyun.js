@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Sahne3, V, rnd, kis, sec, TAU, aciFark } from './sahne3.js?v=183';
 import { ekModel } from './blender3d.js?v=183';
-import { PARLAK, ORTA, suMat, cimTutam, KAR, suKarart } from './grafik.js?v=183';
+import { PARLAK, ORTA, suMat, cimTutam, suKarart } from './grafik.js?v=183';
 import { ADA_BINA, ADA_ESIK, adaSv, yarisSira } from './ada.js?v=183';
 import { adaEsitle } from './aileOyun.js?v=183';
 import { loadBoard } from './online.js?v=183';
@@ -24,7 +24,7 @@ const rast = (s) => () => ((s = (s * 48271) % 2147483647) / 2147483647);
 export class AdaOyun extends Sahne3 {
   constructor(g, P, bitti) {
     const s = new Date().getHours(), gece = s >= 20 || s < 6; super(g, { arka: gece ? 0x1c2c5c : 0xa4dcf8, sis0: 34, sis1: 78, gok: gece ? 0xb8c4f4 : 0xdcecff, yer: gece ? 0x5a6a6a : 0x98a878, gokG: gece ? .88 : 1.15, gunes: gece ? 0xc8d4ff : 0xfff0d4, gunesG: gece ? .48 : 1, gunesY: [-9, 17, 10], golge: 14, sinif: 'a3', fov: 38 });
-    this.yanBolum = true; this.cam.far = 420; this.cam.near = .5; this.cam.updateProjectionMatrix(); this.kar0 = KAR.value; KAR.value = 0; suKarart.value = gece ? .55 : 1; this.gece = gece; this.P = P; this.eco = g.eco; this.bittiCb = bitti; this.C = []; this.bn = {}; this.dost = []; this.bl = []; this.kbk = []; document.body.classList.add('ada-acik'); this.karart(true, null, 0); this.bekle('Adaya gidiliyor…', () => this.son()); this.kur();
+    this.yanBolum = true; this.cam.far = 420; this.cam.near = .5; this.cam.updateProjectionMatrix(); suKarart.value = gece ? .55 : 1; this.gece = gece; this.P = P; this.eco = g.eco; this.bittiCb = bitti; this.C = []; this.bn = {}; this.dost = []; this.bl = []; this.kbk = []; document.body.classList.add('ada-acik'); this.karart(true, null, 0); this.bekle('Adaya gidiliyor…', () => this.son()); this.kur();
   }
   async kur() {
     try {
@@ -151,6 +151,6 @@ export class AdaOyun extends Sahne3 {
     if (!this.k || !this.dq || this.gel != null) return; const p = this.k.pos, yz = (q, y, s, b, alt, rk = '#fff') => { const [a, c, on] = this.ekran(q, y); if (!on || a < -40 || a > this.W + 40 || c < 60 || c > this.H - 40) return; this._dolu = true; x.textAlign = 'center'; x.font = `800 ${b}px system-ui`; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = 'rgba(30,20,50,.8)'; x.strokeText(s, a, c); x.fillStyle = rk; x.fillText(s, a, c); if (alt) { x.font = `700 ${b - 3}px system-ui`; x.strokeText(alt, a, c + b); x.fillStyle = '#ffe9a0'; x.fillText(alt, a, c + b); } };
     if (this.z0 > .5) { for (const id in YER) { const [bx, bz] = YER[id], lv = this.eco.adaLv(id); yz(V(bx, adaY(bx, bz), bz), id === 'saray' ? 10 : id === 'meydan' ? 5 : 8.5, ADA_BINA[id][0], 14, lv ? `${lv}. seviye` : 'Yapımda'); } const [a, c] = this.ekran(p, 2.2); this._dolu = true; const zp = Math.abs(Math.sin(this.t * 3)) * 6; x.fillStyle = '#ffd34a'; x.strokeStyle = '#6a3a0a'; x.lineWidth = 2; x.beginPath(); x.moveTo(a - 9, c - 16 - zp); x.lineTo(a + 9, c - 16 - zp); x.lineTo(a, c - 2 - zp); x.closePath(); x.fill(); x.stroke(); x.textAlign = 'center'; x.font = '800 14px system-ui'; x.lineWidth = 4; x.strokeStyle = 'rgba(30,20,50,.8)'; x.strokeText('Sen', a, c - 21 - zp); x.fillStyle = '#fff'; x.fillText('Sen', a, c - 21 - zp); return; } for (const d of this.dost) if (H(d.pos.x - p.x, d.pos.z - p.z) < 13) yz(d.pos, 2.15, d.ad, 16); for (const b of this.bl) if (b.G && H(b.x - p.x, b.z - p.z) < 12) yz(b.G.position, -1.2, `${b.i + 1}. ${b.ad}`, 15, `${b.p} puan`, b.i ? '#fff' : '#ffe27a');
   }
-  birak() { document.body.classList.remove('ada-acik'); if (this.P.cur?.kind === 'ada') this.P.close(); this.im?.forEach((i) => i.dispose()); this.dm?.forEach((m) => m.dispose()); if (this.kar0 != null) KAR.value = this.kar0; this.cam3?.dispose(); this._ig?.dispose(); this._im?.dispose(); this.bl.forEach((b) => b.mt?.forEach((m) => m.dispose())); this.cim?.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); }
+  birak() { document.body.classList.remove('ada-acik'); if (this.P.cur?.kind === 'ada') this.P.close(); this.im?.forEach((i) => i.dispose()); this.dm?.forEach((m) => m.dispose()); this.cam3?.dispose(); this._ig?.dispose(); this._im?.dispose(); this.bl.forEach((b) => b.mt?.forEach((m) => m.dispose())); this.cim?.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); }
 }
 const gun0 = (z) => z.gece && z.g.kalite !== 'endusuk';

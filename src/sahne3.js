@@ -1,7 +1,7 @@
 // v182: oyun içi 3D bölümlerin ortak motoru (zindan, ada, yavru yuvası, tombala). Köyün çizicisini kullanır; açıkken köy bekler.
 import * as THREE from 'three';
 import * as M from './models.js?v=183';
-import { PARLAK, ORTA, suZaman } from './grafik.js?v=183';
+import { PARLAK, ORTA, suZaman, KAR } from './grafik.js?v=183';
 import { Particles } from './fx.js?v=183';
 import { ekModel } from './blender3d.js?v=183';
 import { kralGiydir, kral3dTick } from './kral3d.js?v=183';
@@ -16,7 +16,7 @@ export class Sahne3 {
     const s = this.gunes = new THREE.DirectionalLight(o.gunes ?? 0xffe0b8, (PARLAK ? 3.2 : 2.5) * (o.gunesG ?? 1)), b = o.golge ?? 13; s.position.set(...(o.gunesY ?? [-9, 20, 9])); s.castShadow = true; s.shadow.mapSize.set(1024, 1024); Object.assign(s.shadow.camera, { left: -b, right: b, top: b, bottom: -b, near: 1, far: 70 }); s.shadow.bias = -.0006; s.shadow.normalBias = .025; sc.add(s, s.target);
     this.cam = new THREE.PerspectiveCamera(o.fov ?? 36, 1, .1, 220); this.toz = new Particles(sc, 420, false); this.kiv = new Particles(sc, 420, true);
     const el = this.el = document.createElement('div'); el.className = 'sahne3 ' + (o.sinif || ''); el.innerHTML = '<canvas class="s3-yazi"></canvas><div class="s3-ui"></div><div class="s3-perde"></div>'; document.body.appendChild(el); this.ui = el.querySelector('.s3-ui'); this.perde = el.querySelector('.s3-perde'); this.cv = el.firstChild; this.cx = this.cv.getContext('2d');
-    this.onceki = g.alan; g.alan = this; document.body.classList.add('alan-acik'); g.renderer.shadowMap.needsUpdate = true;
+    this.onceki = g.alan; this.kar0 = KAR.value; KAR.value = 0; g.alan = this; // köyün karı buraya yağmaz document.body.classList.add('alan-acik'); g.renderer.shadowMap.needsUpdate = true;
   }
   get W() { return this.g.W || innerWidth; } get H() { return this.g.H || innerHeight; }
   bekle(y, cik) { this.perde.innerHTML = '<div class="s3-bekle"><b></b><button class="btn ikincil">Vazgeç</button></div>'; this.perde.querySelector('b').textContent = y; const b = this.perde.querySelector('button'); b.style.visibility = 'hidden'; this.bek(() => { b.style.visibility = ''; }, 6000); b.onclick = cik; } // iniş uzarsa çıkılabilsin
@@ -55,6 +55,7 @@ export class Sahne3 {
   }
   yaziCiz(dt) { const o = Math.min(2, devicePixelRatio || 1), w = Math.round(this.W * o), h = Math.round(this.H * o), c = this.cv, x = this.cx; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } if (this._dolu) { x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h); this._dolu = false; } x.setTransform(o, 0, 0, o, 0, 0); this.yaz(x, dt); }
   kapat() {
+    if (!this.bitti && !this.onceki) KAR.value = this.kar0;
     if (this.bitti) return; this.bitti = true; const g = this.g; g.alan = null; document.body.classList.remove('alan-acik'); this.el.remove(); g.renderer.shadowMap.needsUpdate = true; g.last = performance.now(); this.birak?.();
     this.sc.traverse((o) => { if (o.isPoints) { o.geometry.dispose(); o.material.dispose(); } if (o.isLight) o.shadow?.dispose?.(); if (o.userData?.at) { o.geometry?.dispose(); o.material?.dispose?.(); } });
   }

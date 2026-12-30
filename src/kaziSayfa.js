@@ -1,5 +1,6 @@
 // v181: Kazı alanı ve müze sayfası
 import { MUZE, KZ_KALE, KZ_EN, KZ_BOY, KZ_DK, ESER_ESIK } from './kazi.js?v=183';
+import { KaziOyun, MuzeOyun } from './kaziOyun.js?v=183';
 import { fmtTime } from './economy.js?v=183';
 const say = (n) => Math.floor(n).toLocaleString('tr-TR'), im = (k) => `img/y/mu-${k}.webp`;
 export const KaziSayfa = {
@@ -13,6 +14,11 @@ export const KaziSayfa = {
     return ['Kazı ve Müze', s + `<div class="kz-ust"><span class="kz-k"><img src="img/sim/kazma.webp" alt="kürek"><b>${kr}</b><small>/ ${mx}</small></span><div class="kz-ara">${S.e.map((q) => `<span class="${q.al ? 'al' : ''}"><img src="${im(q.id)}" alt="${q.al || e.eserSv(q.id) ? MUZE[q.id][0] : 'Gizli eser'}"></span>`).join('')}</div><small>${kr >= mx ? 'Kazmaların dolu' : `Yeni kazma ${fmtTime((dk - (now - K.t)) / 1000)}`}</small></div>
       <div class="kz-alan" style="--en:${KZ_EN};--boy:${KZ_BOY}">${eser}${S.c.map((c, i) => `<button class="${c ? 'k' + c : 'ac'} ${!c && S.p.includes(i) ? 'para' : ''}" data-act="kz-kaz" data-arg="${i}" ${c ? '' : 'tabindex="-1"'} aria-label="${c ? 'Toprak' : 'Açık'}"></button>`).join('')}</div><small class="kr-not">${ac ? 'Üç eseri bütünüyle ortaya çıkar, yeni alan açılsın. Taşlı toprak iki vuruş ister.' : 'Toprağa dokun ve kaz. Altında üç eser gizli!'}</small>`];
   },
+  // 3D kazı alanı ya da müze; açılamazsa düz sayfa ('duz')
+  kzAc() {
+    const c = this.cur && this.cur.kind !== 'kazi' ? { ...this.cur } : null, g = this.g, mz = this.kzTab === 'muze'; this.kzTab = 'kazi'; (this.eco.w.mnGor ??= {}).kazi = 1; this.close();
+    try { new (mz ? MuzeOyun : KaziOyun)(g, (hata) => (hata ? this.open('kazi', 'duz') : c && this.open(c.kind, c.arg))); } catch (e) { window.pkHata?.(e, 'kazi'); g.alan?.kapat?.(); this.open('kazi', 'duz'); }
+  },
   kzEylem(a, arg) {
     const e = this.eco, g = this.g; if (a === 'kz-tab') { this.kzTab = arg; this.body.scrollTop = 0; return; }
     if (a === 'kz-para') { const r = e.muzeAl(); if (!r.ok) return g.ui.toast(r.why); this.sfx.play('coin'); g.ui.toast(`+${say(r.n)} konserve`, 'Müze ziyaretçilerinden', 'img/konserve.png'); g.hud?.(true); g.ui.save?.(); return; }
@@ -20,7 +26,7 @@ export const KaziSayfa = {
     this.sfx.play(r.bomba.length ? 'crit' : r.ac.length ? 'drop' : 'hit'); if (b) { const p = document.createElement('i'); p.className = 'kz-toz'; const t = b.getBoundingClientRect(), o = b.parentNode.getBoundingClientRect(); p.style.left = t.left - o.left + t.width / 2 + 'px'; p.style.top = t.top - o.top + t.height / 2 + 'px'; if (r.bomba.length) p.classList.add('patla'); setTimeout(() => { this.body.querySelector('.kz-alan')?.appendChild(p); setTimeout(() => p.remove(), 600); }, 0); }
     if (r.para) g.ui.toast(`+${say(r.para)} konserve`, 'Topraktan para kesesi çıktı', 'img/konserve.png');
     for (const x of r.eser) { this.sfx.play('win'); g.ui.toast(x.yeni ? `Yeni eser: ${MUZE[x.id][0]}` : MUZE[x.id][0], x.atladi && !x.yeni ? `${x.sv}. yıldızını aldı!` : 'Müzene kondu', im(x.id)); }
-    if (r.bitti) { this.sfx.play('levelup'); const L = s0.e.map((q) => `<span><img src="${im(q.id)}" alt=""><small>${MUZE[q.id][0]}</small></span>`).join(''); g.ui.modal({ title: 'Kazı alanı tamam!', html: `<div class="kz-son">${L}</div><p>${this.odulYazi(r.bitti)}${r.kart ? ' ve bir kart paketi' : ''} kazandın. Yeni alan hazır.</p>`, btn: 'Kazmaya devam', btn2: 'Müzeye bak', onBtn2: () => { this.kzTab = 'muze'; this.open('kazi'); } }); }
+    if (r.bitti) { this.sfx.play('levelup'); const L = s0.e.map((q) => `<span><img src="${im(q.id)}" alt=""><small>${MUZE[q.id][0]}</small></span>`).join(''); g.ui.modal({ title: 'Kazı alanı tamam!', html: `<div class="kz-son">${L}</div><p>${this.odulYazi(r.bitti)}${r.kart ? ' ve bir kart paketi' : ''} kazandın. Yeni alan hazır.</p>`, btn: 'Kazmaya devam', btn2: 'Müzeye bak', onBtn2: () => { this.kzTab = 'muze'; this.open('kazi', 'duz'); } }); }
     g.hud?.(true); g.ui.save?.();
   },
 };
