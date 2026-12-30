@@ -74,7 +74,7 @@ export async function cloudHesapSil(uid, name, pass) {
     for (const b of ['pazar', 'carsi']) await cloudPazarYaz((L) => { for (const k of Object.keys(L)) if (L[k]?.uid === uid) delete L[k]; }, b);
     for (const b of ['ada', 'podyum']) await cloudPazarYaz((D) => { for (const x of [D, D.once, D.kat, D.y?.p, D.g?.p, D.g, D.oy, D.once?.g, D.once?.oy]) if (x) delete x[uid]; for (const o of [...Object.values(D.oy || {}), ...Object.values(D.once?.oy || {})]) delete o[uid]; }, b);
     try { for (const d of (await getDocs(collection(c.db, 'hediye', uid, 'kutu'))).docs) await deleteDoc(d.ref); } catch (e) { console.warn('Hediye kutusu silinemedi', e); }
-    await deleteDoc(doc(c.db, 'profil', uid)); await deleteDoc(doc(c.db, 'oyuncular', uid)); await c.au.deleteUser(me); return { ok: true };
+    await deleteDoc(doc(c.db, 'aile', 'canli-' + uid)).catch(() => {}); await deleteDoc(doc(c.db, 'profil', uid)); await deleteDoc(doc(c.db, 'oyuncular', uid)); await c.au.deleteUser(me); return { ok: true };
   } catch (e) { console.warn('Hesap silinemedi', e); return { error: 'Silme yarım kaldı. İnternetini kontrol edip tekrar dene' }; } finally { siliniyor = false; }
 }
 export async function cloudLogout() { const c = await cloud(); if (c) await c.au.signOut(c.auth).catch(() => {}); }
@@ -169,6 +169,13 @@ export function cloudSohbetDinle(oda, n, geldi, hata) {
     birak = c.fs.onSnapshot(q, { includeMetadataChanges: true }, (s) => geldi(s.docs.map((d) => { const v = d.data({ serverTimestamps: 'estimate' }); return { ...v, id: d.id, at: v.at?.toMillis?.() || Date.now(), gidiyor: d.metadata.hasPendingWrites }; }).reverse(), s.metadata.fromCache), (e) => { if (!bitti) hata(izinMi(e)); });
   });
   return () => { bitti = true; birak?.(); };
+}
+// v184: adada canlı buluşma: aile/canli-<uid> belgeleri (mevcut 'aile' kuralıyla çalışır). Yalnız son on dakikada yazılanlar dinlenir
+export async function cloudCanli(geldi, hata) {
+  const c = await cloud(), me = c?.auth.currentUser; if (!me) return null; const F = c.fs, ref = F.doc(c.db, 'aile', 'canli-' + me.uid); let bitti = false, is = Promise.resolve();
+  const birak = F.onSnapshot(F.query(F.collection(c.db, 'aile'), F.where('canli', '>', Date.now() - 6e5)), (s) => { if (!bitti) geldi(s.docs.map((d) => d.data()), s.docChanges().filter((q) => !q.doc.metadata.hasPendingWrites).length); }, (e) => { console.warn('Canlı ada', e?.code); if (!bitti) hata?.(izinMi(e)); });
+  const sil = () => { is = is.then(() => F.deleteDoc(ref)).catch(() => {}); return is; };
+  return { uid: me.uid, yaz: (o) => { if (!bitti && !siliniyor) is = is.then(() => F.setDoc(ref, { ...o, uid: me.uid, canli: Date.now() })).catch((e) => console.warn('Canlı yazılamadı', e?.code)); }, ayril: sil, kapat: () => { if (bitti) return; bitti = true; birak(); sil(); } };
 }
 export async function cloudSohbetYaz(oda, v) {
   const c = await cloud(); const me = c?.auth.currentUser; if (!me) return { ok: false, why: 'Çevrimdışı' };
