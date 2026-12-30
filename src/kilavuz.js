@@ -1,5 +1,5 @@
 // Pati Kalesi — oyun kılavuzu: konu konu "ne işe yarar", ilk kez kazanılan eşyaların açıklaması, panel → konu eşlemesi.
-import { RES, B, UNITS, ENEMY, ITEMS } from './data.js?v=183';
+import { RES, B, UNITS, ENEMY, ITEMS } from './data.js?v=184';
 
 // ilk kez kazanınca söylenen: [açıklama, gidilecek yer]
 export const ILK = {
@@ -42,7 +42,7 @@ export const KONULAR = [
     ozet('<b>Kervan</b>: malını uzak şehirlere götürüp pazarın 1,3–1,85 katına satar; yolda haydut riskine karşı muhafız ver. <b>Vergi</b>: yüksek vergi çok para ama düşük moral. <b>Aile pazarı</b>: ailene ürün sat.') + git('yer:kervan', 'Kervana git ›')],
   ['kale', '🏰', 'Kale, unvan ve ilerleme', () => ozet('<b>Kale</b> sayfasından kaleyi büyütürsün: yeni binalar, yeni bölgeler, daha geniş kale. Şartları: belli binaların seviyesi, kale 5\'ten sonra <b>bütün binaların belli bir seviyede</b> olması ve kaynak.') +
     ozet('Krallık seviyen arttıkça <b>unvan</b> alırsın (Çırak, Ağa, Paşa… Ebedi Hükümdar): her unvan +%1 üretim ve ordu gücü. Kalıcı güç için ayrıca <b>Kraliyet Hazinesi</b> var.') + git('yer:kostum', 'Unvanlara bak ›')],
-  ['gunluk', '🎁', 'Ödüller ve etkinlikler', () => ozet('<b>Günlük görevler</b>, <b>şans çarkı</b> (günde 1 bedava), <b>giriş takvimi</b>, haftalık <b>etkinlik</b>, <b>başarımlar</b> (rozet), <b>festival</b> (ayın 1-3\'ü), <b>tüccar gemisi</b> (limana gelir), <b>hazine haritası</b> (4 parça → X\'i kaz), <b>mini oyunlar</b>.') +
+  ['gunluk', '🎁', 'Ödüller ve etkinlikler', () => ozet('<b>Günlük görevler</b>, <b>şans çarkı</b> (günde 1 bedava, en geç 10 çevirmede büyük ödül), <b>giriş takvimi</b>, haftalık <b>etkinlik</b>, <b>başarımlar</b> (rozet), <b>festival</b> (ayın 1-3\'ü), <b>tüccar gemisi</b> (limana gelir), <b>hazine haritası</b> (4 parça → X\'i kaz), <b>mini oyunlar</b>.') +
     ozet('Sağ sütunda bir simge parlıyorsa orada alınacak bir şey var. Menü tuşundaki kırmızı sayı bekleyen ödülleri gösterir.')],
   ['aile', '👨‍👩‍👧', 'Aile', () => ozet('<b>Aile sıralaması</b>: krallıkların puanı. İsme dokun, krallığını <b>ziyaret</b> et. Her gün herkese 1 <b>hediye</b> gönderebilirsin; inşaatlara <b>yardım</b> edebilirsin.') +
     ozet('<b>Dostluk düellosu</b>: günde 3 kez, kimse asker kaybetmez. <b>Aile canavarı</b>: haftalık ortak düşman, 4 saatte bir vur. <b>İttifak savaşı</b>: hafta sonu ailece Kurt Ordusu\'na saldırın. <b>Aile pazarı</b>: birbirinize ürün satın.') + git('yer:aile', 'Aileye git ›')],

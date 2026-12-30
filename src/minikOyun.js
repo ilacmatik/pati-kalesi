@@ -1,8 +1,8 @@
 // v182: Minik yavrunun bahçesi: yavru kulaklı yuvasından çıkar, gezer, biberon emer, kabından yer, küvette köpürür, topun peşinden koşar, yuvasında uyur.
 import * as THREE from 'three';
-import { Sahne3, V, rnd, kis, sec, TAU, aciFark } from './sahne3.js?v=183';
-import { ekModel } from './blender3d.js?v=183';
-import { BAKIM, MN_AD, MN_EVRE, MN_BUYU } from './minik.js?v=183';
+import { Sahne3, V, rnd, kis, sec, TAU, aciFark } from './sahne3.js?v=184';
+import { ekModel } from './blender3d.js?v=184';
+import { BAKIM, MN_AD, MN_EVRE, MN_BUYU } from './minik.js?v=184';
 const BOY = [.78, .95, 1.12, 1.28], BASO = [1.16, 1.08, 1, .94], KURK = [0xffffff, 0xffc890, 0xb8b4bc, 0xe8b48a, 0xfff0f4, 0x9c8a80, 0xffdf9a]; // her yeni yavrunun kürkü farklı
 const YUVA = V(0, .42, -3.25), KAPI = V(0, 0, -1.55), KASE = V(-1.75, 0, .9), KUVET = V(1.85, 0, .55), ORTA = V(0, 0, 1.3);
 // duruşlar: y gövde yüksekliği, r gövde eğimi, b baş [x,y,z], o ön bacak, a arka bacak, k kuyruk, i içe kapanma

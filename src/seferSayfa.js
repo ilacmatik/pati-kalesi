@@ -1,8 +1,8 @@
 // v146: Ordu ve sefer sayfası: 1 hedef seç, 2 birliğini kur, 3 gönder
-import { CAMPS, UNITS, HEROES } from './data.js?v=183';
-import { castleName } from './levels.js?v=183';
-import { fmtTime } from './economy.js?v=183';
-import { SERI_N } from './birlik.js?v=183';
+import { CAMPS, UNITS, HEROES } from './data.js?v=184';
+import { castleName } from './levels.js?v=184';
+import { fmtTime } from './economy.js?v=184';
+import { SERI_N } from './birlik.js?v=184';
 
 const say = (n) => Math.round(n).toLocaleString('tr-TR');
 const sansYazi = (s) => s >= .95 ? ['iyi', 'Kesin zafer'] : s >= .6 ? ['iyi', `Kazanma şansı %${Math.round(s * 100)}`] : s > .05 ? ['orta', `Kazanma şansı %${Math.round(s * 100)}`] : ['kotu', 'Bu güçle kazanılmaz'];

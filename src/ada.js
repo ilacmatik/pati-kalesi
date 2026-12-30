@@ -1,7 +1,7 @@
 // v181: Aile Adası: günlük üç görev katkı puanı verir. Puan hem ortak adadaki binaları büyütür (gücü bütün aileye işler) hem de haftalık balon yarışında seni yükseltir. Sayfa adaSayfa.js'te.
 // Bulut belgesi aile/ada: { k: { bina: puan }, kat: { uid: { ad, n } }, y: { wk, p: { uid: { ad, p, b } } }, g: geçen haftanın y'si }
 // Kayıt: w.ada = { gun, g: [{ id, b: başlangıç, n: gereken, al }], kum: verilmemiş katkı, y: { wk, p }, b: balon, od: ödülü alınan hafta, k: binaların son bilinen puanı }
-import { hafta } from './aileHedef.js?v=183';
+import { hafta } from './aileHedef.js?v=184';
 export const ADA_KALE = 6, ADA_ESIK = [100, 300, 700, 1500, 3000];
 export const ADA_BINA = {
   agac: ['Bilge Ağaç', 'Üretim', 1, 38, 30], saray: ['Yaz Sarayı', 'Ordu gücü', 1, 50, 52], meydan: ['Panayır Meydanı', 'Satış geliri', 2, 27, 60], fener: ['Büyük Fener', 'İnşaat hızı', 1, 78, 26], sera: ['Cam Sera', 'Sipariş ödülü', 2, 72, 60], tersane: ['Eski Tersane', 'Kazı küreği', 2, 50, 80],
