@@ -3,7 +3,7 @@ import { yanKay } from './dizi.js?v=183';
 import * as THREE from 'three';
 import { ESER_YERI, ESER_BOY } from './data.js?v=183';
 import { ESER, ESER_MAX } from './eserler.js?v=183';
-import { isaret } from './blender3d.js?v=183';
+import { isaret, ekIsaret } from './blender3d.js?v=183';
 import { eserMesh, eserArsaMesh } from './eserMesh.js?v=183';
 import { groundPatch } from './buildings3d.js?v=183';
 import { sim } from './simge.js?v=183';
@@ -14,7 +14,7 @@ export const EserCiz = {
     const e = this.eco; if (!e) return; const id = 'ambar', [x, z] = ESER_YERI[id], lv = e.eserBina, an = e.eserVar() ? `${lv}` : '', once = this._es; if (once?.an === an || (!once && !an)) return;
     if (once) this.sil(once.g); if (!an) { this._es = null; return; }
     const g = new THREE.Group(), by = ESER_BOY[id] / 1.8, r = (this._es = { g, an, col: once?.col }); g.position.set(x, 0, z); this.scene.add(g);
-    g.add(groundPatch('anit', 1.7)); const m = lv ? eserMesh(id, lv) : eserArsaMesh(); if (lv >= 5) isaret(m, lv >= 7 ? 'ambar7' : 'ambar5'); g.add(m); if (lv) this.tabelaEkle(m, 'eser_' + id, ESER[id].ad);
+    g.add(groundPatch('anit', 1.7)); const m = lv ? eserMesh(id, lv) : eserArsaMesh(); if (lv >= 5) isaret(m, lv >= 7 ? 'ambar7' : 'ambar5'); else ekIsaret(m, 'insaat', 'ambar' + lv); g.add(m); if (lv) this.tabelaEkle(m, 'eser_' + id, ESER[id].ad);
     if (!r.col) { r.col = { x, z, r: 1.8 * by }; this.world.colliders.push(r.col); }
     g.scale.setScalar(by); if (once) { m.scale.set(1, .01, 1); this.grow(m, .05); this.dust(V(x, .3, z), 24, 1); this.rings.spawn(V(x, 0, z), 0xffe27a, 4, .8); }
   },

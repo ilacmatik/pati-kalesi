@@ -111,4 +111,56 @@ for i in range(16): a=i/16*2*pi+q.uniform(-.1,.1); kaya(g,(math.cos(a)*5.75,.02,
 for x,z,a in((.6,.3,.4),(1.15,.05,.9)): # ördekler
     with yerde(g,(x,.05,z),a): top(g,(0,.07,0),.15,'tuy',BEYAZ,10,7,s=(.85,.7,1.3)); top(g,(0,.25,.15),.085,'tuy',BEYAZ,9,6); g.silindir((0,.24,.22),(0,.23,.31),.035,.022,n=6,doku='duz',renk=TUR); g.silindir((0,.10,-.16),(0,.20,-.25),.06,.01,n=5,doku='tuy',renk=BEYAZ); [top(g,(s*.055,.28,.205),.014,renk=BEYAZ*.02,n=5,m=3) for s in(-1,1)]
 L.append(tek(g))
-cikis(L,'/home/claude/work/liman3d/petek')
+cikis(L,'/home/claude/work/liman3d/petek'); L=[]
+# ==== KRALİYET AMBARI: arsa ve inşaat aşamaları, GAR arsası (v184) ====
+def planS(g,x,z,a=0): # plan sehpası
+    with yerde(g,(x,0,z),a):
+        for s in(-1,1): g.silindir((s*.30,0,.10),(s*.12,1.05,-.05),.032,n=6,doku='kabuk')
+        g.silindir((0,0,-.42),(0,1.05,-.05),.032,n=6,doku='kabuk'); g.kutu((0,.80,.06),(.98,.70,.05),r=(-.28,0,0),doku='boyali',renk=hx(0x2f62b8),pah=.01); g.kutu((0,.45,.17),(1.02,.05,.12),doku='koyu',pah=.01)
+        with yerde(g,(0,.80,.092),0,1,-.28): [g.kutu(p+(0,),b+(.008,),doku='duz',renk=BEYAZ,pah=0) for p,b in(((0,-.17),(.56,.025)),((-.27,-.03),(.025,.28)),((.27,-.03),(.025,.28)),((0,-.02),(.025,.28)),((0,.27),(.05,.05)))]; [g.kutu((s*.15,.18,0),(.36,.025,.008),r=(0,0,-s*.5),doku='duz',renk=BEYAZ,pah=0) for s in(-1,1)]
+def merdivenT(g,p,a,h): 
+    with yerde(g,p,a,1,-.22): [g.silindir((s*.15,0,0),(s*.15,h,0),.028,n=5,doku='kabuk') for s in(-1,1)]; [g.silindir((-.16,y,0),(.16,y,0),.02,n=4,doku='halat') for y in np.arange(.2,h-.05,.24)]
+def tasY(g,x,z,a=0,n=6): 
+    with yerde(g,(x,0,z),a): [g.kutu(((i%3-1)*.33+(.08 if i>2 else 0),.11+(i//3)*.21,0),(.31,.20,.24),r=(0,(i%2)*.06,0),doku='tas',renk=hx(0xfff2dc),pah=.02) for i in range(n)]
+def kalasY(g,x,z,a=0): 
+    with yerde(g,(x,0,z),a): [g.kutu((0,.06+.09*(i//3),(i%3-1)*.17),(1.25,.08,.15),r=(0,(i%4-1.5)*.03,0),doku='tahta',pah=.01) for i in range(8)]
+def kumY(g,x,z): g.torna((x,0,z),[(.52,0),(.40,.13),(.22,.30),(.06,.42),(.001,.43)],14,doku='kum',keskin=False); g.silindir((x+.18,.18,z+.10),(x+.42,.92,z+.30),.022,n=5,doku='tahta'); g.kutu((x+.13,.12,z+.06),(.17,.20,.03),r=(.3,.7,0),doku='celik',pah=.01)
+def iskeleT(g,R0,h,kat): # yuvarlak ahşap iskele
+    N=10; P=[(math.sin(i*2*pi/N+.31)*R0,math.cos(i*2*pi/N+.31)*R0) for i in range(N)]; ac=lambda i:i==N-1
+    for i,(x,z) in enumerate(P): g.silindir((x,0,z),(x,h+.34,z),.042,n=6,doku='kabuk'); [g.halka((x,y,z),.05,.018,8,4,doku='halat') for y in kat]
+    for y in kat:
+        for i in range(N):
+            if ac(i) and y<1.3: continue
+            a,b=A(P[i][0],y,P[i][1]),A(P[(i+1)%N][0],y,P[(i+1)%N][1]); m=(a+b)/2; u=(b-a); an=math.atan2(-u[2],u[0]); g.kutu((m[0]*.955,y,m[2]*.955),(np.linalg.norm(u)*1.02,.05,.30),r=(0,an,0),doku='tahta',pah=.008); g.silindir(a+A(0,.30,0),b+A(0,.30,0),.022,n=5,doku='kabuk',kapak=False)
+    for i in(1,4,7): a,b=P[i],P[(i+1)%N]; g.silindir((a[0],.1,a[1]),(b[0],kat[0],b[1]),.022,n=5,doku='kabuk')
+g=Ag('ambar0'); g.torna((0,0,0),[(1.98,0),(1.92,.05),(1.2,.06),(.001,.06)],28,doku='toprak',ux=8); [g.kutu((math.sin(a)*1.66,.14,math.cos(a)*1.66),(.46,.20,.27),r=(0,a+.05*(i%3-1),0),doku='tas',renk=hx(0xfff2dc),pah=.03) for i,a in enumerate(np.arange(0,6.2,2*pi/14)) if i not in(0,5)]
+for i in range(8): a=i*pi/4+pi/8; x,z=math.sin(a)*1.32,math.cos(a)*1.32; g.silindir((x,0,z),(x,.42,z),.035,.03,n=6,doku='kabuk'); a2=(i+1)*pi/4+pi/8; g.ip((x,.36,z),(math.sin(a2)*1.32,.36,math.cos(a2)*1.32),.04,.010,5)
+planS(g,-.1,.45,.12); kumY(g,.72,-.55); tasY(g,-.75,-.55,.5); kalasY(g,.15,-1.0,-.1); fici(g,1.0,.55,.05,.75); g.torna((-.85,.05,.85),[(.13,0),(.17,.20),(.15,.20)],10,doku='metal'); L.append(g)
+for ev in(1,2,3,4):
+    g=Ag('ambar%d'%ev); h=[.42,.95,1.35,1.35][ev-1]; g.torna((0,0,0),[(1.98,0),(1.98,.10),(1.86,.17)],28,doku='tas',ux=10); g.torna((0,.17,0),[(1.86,0),(1.5,.01)],28,doku='parke',ux=10); g.torna((0,.17,0),[(1.58,0),(1.56,.15),(1.10,.16)],28,doku='tas',ux=8)
+    # yükselen duvar: dışı sıva, üst sırası dişli taş, içi boş
+    g.torna((0,.32,0),[(1.33,0),(1.28,h/2),(1.27,h),(1.02,h),(1.04,0),(.001,.01)],28,doku='siva',renk=hx(0xfff2dc),ux=6,keskin=False); g.torna((0,.32,0),[(1.36,0),(1.36,.30),(1.30,.34)],28,doku='tugla',renk=hx(0xffd8c0),ux=8)
+    if ev<3: [g.kutu((math.sin(a)*1.15,.32+h+.08,math.cos(a)*1.15),(.36,.18,.24),r=(0,a,0),doku='tugla',renk=hx(0xffd8c0),pah=.02) for i,a in enumerate(np.arange(0,6.2,2*pi/16)) if i%3 and i!=0]
+    for i in range(8): a=i/8*2*pi+pi/8; x,z=math.sin(a)*1.36,math.cos(a)*1.36; hh=h*[1,.95,1,1][ev-1]; g.torna((x,.33,z),[(.17,0),(.17,.07),(.115,.10),(.105,hh-.06)]+([(.16,hh-.05),(.17,hh+.02),(.001,hh+.02)] if ev>2 else [(.001,hh-.05)]),10,doku='siva',renk=BEYAZ)
+    if ev>=2: kemerK(g,(0,.33,1.30),.80,1.12 if ev>2 else .92,k=hx(0xc87a44),cer='tas',ck=BEYAZ); g.kutu((0,.25,1.70),(1.2,.10,.34),doku='tas',pah=.03)
+    if ev>=3: [pencere(g,(math.sin(a)*1.29,1.08,math.cos(a)*1.29),a,.30,.44) for a in(pi/4,-pi/4,3*pi/4,-3*pi/4)]; g.torna((0,.32+h,0),[(1.52,0),(1.58,.06),(1.56,.14),(1.30,.16)],28,doku='tahta',ux=8)
+    Y=.46+h; K=[(1.56,.02),(1.40,.36),(1.12,.68),(.76,.93),(.34,1.09)]
+    if ev==3: # çatı kirişleri açıkta
+        for i in range(12): a=i/12*2*pi; P=[A(math.sin(a)*r,Y+y,math.cos(a)*r) for r,y in K]; [g.silindir(u,v,.045,n=6,doku='kabuk',kapak=False) for u,v in zip(P[:-1],P[1:])]
+        [g.halka((0,Y+y,0),r,.035,26,5,doku='tahta') for r,y in K[1:]]; g.torna((0,Y+1.04,0),[(.38,0),(.38,.10),(.001,.10)],14,doku='tahta')
+    if ev==4: # çatının üçte ikisi kiremitli
+        g.torna((0,Y,0),[(1.62,-.02),(1.50,.10),(1.34,.38),(1.10,.66)],28,doku='kiremit',renk=KZ,ux=8,keskin=False)
+        for i in range(12): a=i/12*2*pi; P=[A(math.sin(a)*r,Y+y+.0,math.cos(a)*r) for r,y in K[2:]]; [g.silindir(u,v,.045,n=6,doku='kabuk',kapak=False) for u,v in zip(P[:-1],P[1:])]
+        [g.halka((0,Y+y,0),r,.035,26,5,doku='tahta') for r,y in K[3:]]; g.torna((0,Y+1.04,0),[(.38,0),(.38,.10),(.001,.10)],14,doku='tahta'); [g.kutu((.95+.05*(i%2),Y+.62+.05*i,.55),(.30,.045,.22),r=(.3,.6,-.55),doku='kiremit',renk=KZ,pah=.01) for i in range(3)]
+    iskeleT(g,1.86,[.62,1.15,1.75,2.15][ev-1],[[.55],[.62,1.15],[.80,1.62],[.80,1.62]][ev-1]); merdivenT(g,(-1.30,0,1.86),-.62,[1.0,1.6,2.1,2.1][ev-1])
+    tasY(g,-1.95,.35,1.3,5); kalasY(g,1.75,1.15,.95); fici(g,1.95,-.35,0,.7)
+    if ev<4: kumY(g,1.35,-1.62)
+    g.silindir((.0,0,-1.95),(0,h+1.75,-1.95),.06,n=8,doku='kabuk'); g.silindir((0,h+1.55,-2.25),(0,h+1.75,-.85),.045,n=7,doku='tahta'); g.silindir((0,h+.95,-1.95),(0,h+1.64,-1.35),.03,n=6,doku='tahta'); g.ip((0,h+1.74,-.9),(0,h+.95,-.9),0,.012,4); g.torna((0,h+.72,-.9),[(.13,0),(.16,.22),(.14,.22)],10,doku='tahta',ux=2); g.halka((0,h+1.72,-.9),.07,.022,10,4,rot_=(0,0,pi/2),doku='metal') # makaralı vinç
+    L.append(g)
+g=Ag('gar0'); [g.kutu(((i-1)*2.12,.03,(j-2)*2.36),(2.13,.07,2.37),doku='toprak',pah=.0,olcek=1.4) for i in range(3) for j in range(5)]
+P=[(-3.1,-5.8),(-1.05,-5.8),(1.05,-5.8),(3.1,-5.8),(3.1,-3.5),(3.1,-1.2),(3.1,1.2),(3.1,3.5),(3.1,5.8),(1.05,5.8),(-1.05,5.8),(-3.1,5.8),(-3.1,3.5),(-3.1,1.2),(-3.1,-1.2),(-3.1,-3.5)]
+for i,(x,z) in enumerate(P): g.silindir((x,0,z),(x,.62,z),.05,.045,n=6,doku='kabuk'); top(g,(x,.64,z),.065,'altin',n=7,m=5); b=P[(i+1)%len(P)]; i!=9 and g.ip((x,.52,z),(b[0],.52,b[1]),.09,.016,6)
+g.silindir((-.62,0,2.0),(-.62,1.35,2.0),.055,n=7,doku='kabuk'); g.silindir((.62,0,2.0),(.62,1.35,2.0),.055,n=7,doku='kabuk'); g.kutu((0,1.30,2.05),(1.85,.92,.09),doku='tahta',pah=.03); g.kutu((0,1.30,2.10),(1.68,.76,.03),doku='siva',renk=KRM,pah=.02); g.kutu((.05,1.24,2.13),(.86,.26,.04),doku='boyali',renk=KIR,pah=.03); g.kutu((-.33,1.40,2.13),(.28,.34,.04),doku='boyali',renk=MAV,pah=.02); g.kutu((.30,1.44,2.13),(.13,.20,.04),doku='boyali',renk=KIR,pah=.02); [g.torna((x,1.04,2.12),[(.10,0),(.10,.04),(.001,.05)],14,r=(pi/2,0,0),doku='metal') for x in(-.32,-.05,.24)]
+planS(g,-1.6,3.6,.3); tasY(g,1.6,3.9,-.3); tasY(g,1.7,-2.6,.5); kalasY(g,-1.5,-3.2,.2); kalasY(g,-1.3,-4.0,-.1); kumY(g,1.3,-.4); fici(g,-2.2,.9,.04,.95); [g.kutu((x,.10,-.9),(.12,.10,3.4),r=(0,.04*x,0),doku='celik',pah=.02) for x in(-.55,-.30,-.05)]; [g.kutu((-1.9,.10+.11*(i//3),1.9+(i%3)*.34),(1.5,.10,.24),doku='koyu',pah=.02) for i in range(5)]
+L.append(g)
+cikis(L,'/home/claude/work/liman3d/insaat')

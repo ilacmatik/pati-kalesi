@@ -3,7 +3,7 @@ import { yanKay } from './dizi.js?v=183';
 import * as THREE from 'three';
 import { GAR_YER, RAY, GAR_YOL, RES } from './data.js?v=183';
 import { merge, P, S, C, B, K, T, COL, vcMat, mesh, copeAt } from './models.js?v=183';
-import { isaret } from './blender3d.js?v=183';
+import { isaret, ekIsaret } from './blender3d.js?v=183';
 import { buildCart, groundPatch } from './buildings3d.js?v=183';
 import { GAR_KALE } from './gar.js?v=183';
 import { sikLa } from './yolag.js?v=183';
@@ -69,7 +69,7 @@ export const GarSahne = {
   garCiz() {
     const e = this.eco; if (!e) return; const lv = e.garLv(), hal = lv ? 'ev' + lv : e.garAcik() ? 'arsa' : ''; if (this._gr?.hal === hal) return; const once = this._gr; if (once?.g) { this.scene.remove(once.g); if (!lv) copeAt(once.g); }
     this._gr = { hal, ev: !!lv }; if (!hal) return; const g = (this._gr.g = new THREE.Group()), [x, z] = GAR_YER; g.position.set(x, 0, z); this.scene.add(g); this._cvK = null;
-    if (!lv) { const p = [P(b0(6.2, .04, 11.6), 0xcdb083, [0, .02, 0])]; for (let i = 0; i < 18; i++) { const t = i / 18 * 4, k = t | 0, f = t - k, q = k === 0 ? [-3.1 + f * 6.2, -5.8] : k === 1 ? [3.1, -5.8 + f * 11.6] : k === 2 ? [3.1 - f * 6.2, 5.8] : [-3.1, 5.8 - f * 11.6]; p.push(P(b0(.13, .5, .13), AH, [q[0], .25, q[1]]), P(S(.09, 6, 4), COL.gold, [q[0], .54, q[1]])); } p.push(P(b0(.14, 1.3, .14), 0x7a4e2a, [0, .65, 2]), P(b0(1.7, .8, .1), 0xfff3dc, [0, 1.3, 2.07]), P(b0(1.2, .3, .04), 0xc4322c, [0, 1.25, 2.14]), P(C(.09, .09, .05, 10), KOYU, [-.35, 1.06, 2.15], [PI / 2, 0, 0]), P(C(.09, .09, .05, 10), KOYU, [.35, 1.06, 2.15], [PI / 2, 0, 0]), P(b0(.16, .3, .04), 0xc4322c, [.4, 1.48, 2.14])); g.add(mesh(merge(p), vcMat())); return; }
+    if (!lv) { const p = [P(b0(6.2, .04, 11.6), 0xcdb083, [0, .02, 0])]; for (let i = 0; i < 18; i++) { const t = i / 18 * 4, k = t | 0, f = t - k, q = k === 0 ? [-3.1 + f * 6.2, -5.8] : k === 1 ? [3.1, -5.8 + f * 11.6] : k === 2 ? [3.1 - f * 6.2, 5.8] : [-3.1, 5.8 - f * 11.6]; p.push(P(b0(.13, .5, .13), AH, [q[0], .25, q[1]]), P(S(.09, 6, 4), COL.gold, [q[0], .54, q[1]])); } p.push(P(b0(.14, 1.3, .14), 0x7a4e2a, [0, .65, 2]), P(b0(1.7, .8, .1), 0xfff3dc, [0, 1.3, 2.07]), P(b0(1.2, .3, .04), 0xc4322c, [0, 1.25, 2.14]), P(C(.09, .09, .05, 10), KOYU, [-.35, 1.06, 2.15], [PI / 2, 0, 0]), P(C(.09, .09, .05, 10), KOYU, [.35, 1.06, 2.15], [PI / 2, 0, 0]), P(b0(.16, .3, .04), 0xc4322c, [.4, 1.48, 2.14])); g.add(ekIsaret(mesh(merge(p), vcMat()), 'insaat', 'gar0')); return; }
     if (!this._ray) { this._ray = rayMesh(); this.scene.add(this._ray); } const m = garMesh(); g.add(m); this.tabelaEkle(m, 'gar', 'Tren Garı'); m.children.at(-1).position.set(1.2, 5.2, 5.4); m.children.at(-1).scale.setScalar(1.55);
     if (!this._grCol) { this._grCol = 1; const c = this.world.colliders; for (const dz of [-4, -1.5, 1, 3.5]) c.push({ x, z: z + dz, r: 2.7 }); }
     if (once?.hal === 'arsa') { m.scale.set(1, .01, 1); this.grow(m, .05); this.dust(V(x, .3, z), 26, 1.2); this.rings.spawn(V(x, 0, z), 0xffe27a, 5, .7); this.sfx.play('build'); }

@@ -53,6 +53,8 @@ export function giydir3(m, ad, v) {
   u.y3g.visible = v; for (const o of u.y3a) o.layers.set(v ? 31 : 0);
 }
 // parça parça kurulan modeller (inek, at, araba, hayvanlar, rütbe süsleri): yapan kod parçayı adıyla işaretler; Blender modeli hazırsa hemen, değilse inince giydirilir
+// ek dosyadaki model inince giydirilen parça (inşaat aşamaları gibi az kişinin gördükleri)
+export const ekIsaret = (m, dosya, ad) => { ekModel(dosya, ad).then((o) => { if (o) isaret(m, ad); }, () => { /* eski görünüm kalır */ }); return m; };
 export function isaret(m, ad) { m.userData.b3 = ad; if (tamam && acik) giydir3(m, ad, true); return m; }
 function tara(s, v) { const Q = []; s.traverse((o) => { if (o.userData.b3) Q.push(o); }); for (const o of Q) giydir3(o, o.userData.b3, v); }
 // tek parça doğa modeli: ağaç, çalı, kaya (konumu çözülmüş geometri)
