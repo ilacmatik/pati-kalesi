@@ -31,7 +31,8 @@ import { Mera } from './mera.js?v=183';
 import { GarSahne } from './garSahne.js?v=183';
 import { Liman } from './liman.js?v=183';
 import { Blender3 } from './blender3d.js?v=183';
-import { kral3dTick } from './kral3d.js?v=183';
+import { kral3dTick, kilicUcu } from './kral3d.js?v=183';
+import { KILIC } from './kilic.js?v=183';
 import { MahalleOyun } from './mahalle.js?v=183';
 import { YolAg } from './yolag.js?v=183';
 import { Cevre } from './cevre.js?v=183';
@@ -282,7 +283,7 @@ export class Game {
       for (const m of this.mice) { if (!this.canHit(m, true, 'kral')) continue; const d = Math.hypot(m.pos.x - K.pos.x, m.pos.z - K.pos.z) - m.r; if (d < bd) { bd = d; best = m; } }
       if (best) {
         K.atk = 0; K.hitDone = false; K.swingYaw = Math.atan2(best.pos.x - K.pos.x, best.pos.z - K.pos.z); K.yaw = K.swingYaw;
-        this.slashes.spawn(V(K.pos.x, .6, K.pos.z), K.swingYaw); this.sfx.play('swing');
+        this.slashes.spawn(V(K.pos.x, .6, K.pos.z), K.swingYaw, KILIC[K.klNo || 0][2]); this.sfx.play('swing');
       }
     }
     if (K.atk >= 0) {
@@ -308,6 +309,7 @@ export class Game {
       K.sword.rotation.x = damp(K.sword.rotation.x, -1.7, 12, dt);
       K.body.rotation.y = damp(K.body.rotation.y, 0, 12, dt);
     }
+    if (K.klNo > 4 && dt && Math.random() < dt * (K.atk >= 0 ? 45 : 3)) { const p = kilicUcu(K, this._kv ??= V(), .15 + Math.random() * .6); if (p) this.sparks.emit(p, { count: 1, color: KILIC[K.klNo][2], speed: .3, up: .3, life: .55, size: .16, gravity: -.2 }); }
     kral3dTick(K, dt, { hiz: K.speed / KING_SPEED, atk: K.atk, bayil: K.down > 0 });
   }
 

@@ -23,7 +23,7 @@ export class ZindanOyun extends Sahne3 {
   constructor(g, bitti) {
     super(g, { arka: 0x0d0a18, sis0: 26, sis1: 46, gok: 0xc4cbff, yer: 0x5a4a5a, gokG: 1.75, gunes: 0xfff0dc, gunesG: 1.15, gunesY: [-7, 20, 8], golge: 12, sinif: 'zn3', fov: 34 });
     this.bittiCb = bitti; this.E = []; this.D = []; this.M = []; this.Y = []; this.S = []; this.C = []; this.hal = 'yukle'; this.kod = 0; this.kayMat = new THREE.MeshBasicMaterial({ color: 0xff3a2a, transparent: true, opacity: .3, depthWrite: false }); this.cizMat = new THREE.MeshBasicMaterial({ color: 0xff6a4a, transparent: true, opacity: .9, depthWrite: false }); this.altMat = new THREE.MeshStandardMaterial({ color: 0xffc83a, metalness: .3, roughness: .35, emissive: 0x7a4a00, emissiveIntensity: .5 });
-    const e = this.eco = g.eco, k = this.k = this.kral(e.kostum().id, 1.32); Object.assign(k, { at: 0, kn: 0, kT: 0, tk: 0, tkB: 0, dok: 0, enj: 0, oz: 0, vx: 0, vz: 0, r: .5 }); k.pos.set(0, 0, 5.5); k.yaw = Math.PI;
+    const e = this.eco = g.eco, k = this.k = this.kral(e.kostum().id, 1.32, e.kilicNo()); Object.assign(k, { at: 0, kn: 0, kT: 0, tk: 0, tkB: 0, dok: 0, enj: 0, oz: 0, vx: 0, vz: 0, r: .5 }); k.pos.set(0, 0, 5.5); k.yaw = Math.PI;
     this.isikler = [this.isik(0xffa050, 40, 17, -6, 3.2, -5), this.isik(0xffa050, 40, 17, 6, 3.2, -5), this.isik(0xffa050, 30, 15, 0, 4, 6)]; this.krIsik = this.isik(0xffe2b0, 9, 7, 0, 2.4, 5);
     this.arayuz(); this.karart(true, null, 0); this.odaKur(true);
   }

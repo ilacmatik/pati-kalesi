@@ -6,6 +6,7 @@ import { PARLAK, ORTA, suMat, cimTutam, suKarart } from './grafik.js?v=183';
 import { ADA_BINA, ADA_ESIK, adaSv, yarisSira } from './ada.js?v=183';
 import { adaEsitle } from './aileOyun.js?v=183';
 import { loadBoard } from './online.js?v=183';
+import { kilicOf } from './kilic.js?v=183';
 import { CanliAda, IFADE } from './canliAda.js?v=183';
 const sm = (a, b, x) => { const t = kis((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, H = Math.hypot;
 // ada zemininin yüksekliği: assets/blender/ada.py'deki H ile birebir aynı
@@ -30,7 +31,7 @@ export class AdaOyun extends Sahne3 {
   async kur() {
     try {
       const m = async (ad, p, r, s) => this.model('ada', ad, p, r, s); await Promise.all([m('ad_zemin'), m('ad_yol'), m('ad_meydan0'), m('ad_dok', [DOK, 0, 17.6])]); if (this.bitti) return;
-      const k = this.k = this.kral(this.eco.kostum().id, 1.02); k.v = 0; k.pos.set(8.2, .3, 33); k.yaw = Math.PI; this.kayik = await m('ad_kayik', [8.2, 0, 33], Math.PI, 1.05); await m('ad_kayik', [3.6, 0, 21.8], .5, .95); this.deniz();
+      const k = this.k = this.kral(this.eco.kostum().id, 1.02, this.eco.kilicNo()); k.v = 0; k.pos.set(8.2, .3, 33); k.yaw = Math.PI; this.kayik = await m('ad_kayik', [8.2, 0, 33], Math.PI, 1.05); await m('ad_kayik', [3.6, 0, 21.8], .5, .95); this.deniz();
       for (const id in ADA_BINA) await this.bina(id); const dg = await m('ad_degirmen', [3.4, adaY(3.4, -13.2), -13.2], .1, 1.05); this.C.push([3.4, -13.2, 1.9]); this.kanat = await m('ad_kanat', [3.4 + .18, adaY(3.4, -13.2) + 3.95, -11.4], .1, 1.05); await m('ad_pano', [PANO[0], adaY(...PANO), PANO[1]], .08, 1); this.C.push([PANO[0], PANO[1], .7]);
       for (const [x, z, r] of [[-1.6, 17.2, .4], [12.4, 15, -.6], [-17.2, 7.8, 1]]) { await m('ad_semsiye', [x, adaY(x, z), z], r, 1); this.C.push([x, z, .5]); } if (this.bitti) return; await this.bitki(); if (this.bitti) return; this.marti(); this.kabuklar(); if (gun0(this)) this.isiklar(); void dg; this.arayuz(); this.basla();
     } catch (e) { window.pkHata?.(e, 'ada'); if (!this.bitti) { this.kapat(); this.bittiCb?.(true); } }
@@ -92,12 +93,14 @@ export class AdaOyun extends Sahne3 {
   }
   async aile() {
     let r = null; try { r = await loadBoard(); } catch { /* yok */ } if (!r?.list || this.bitti) return; const n = this.g.kalite === 'endusuk' ? 2 : ORTA ? 4 : 6, L = r.list.filter((p) => p.uid !== r.me && p.ad).sort((a, b) => (b.t?.seconds || b.t || b.lvl || 0) - (a.t?.seconds || a.t || a.lvl || 0)).slice(0, n);
-    L.forEach((p, i) => this.bek(() => { if (this.dost.some((d) => d.uid === p.uid)) return; const k = this.kral(p.kostum, .98), [x, z] = GEZI[(i * 5 + 3) % GEZI.length]; k.pos.set(x, yerY(x, z), z); Object.assign(k, { ad: String(p.ad).slice(0, 14), uid: p.uid, kos: p.kostum, v: 0, bk: rnd(.5, 3), el: 0 }); this.dost.push(k); }, 500 + i * 260));
+    L.forEach((p, i) => this.bek(() => { if (this.dost.some((d) => d.uid === p.uid)) return; const k = this.kral(p.kostum, .98, p.kl ?? kilicOf(p.lvl)), [x, z] = GEZI[(i * 5 + 3) % GEZI.length]; k.pos.set(x, yerY(x, z), z); Object.assign(k, { ad: String(p.ad).slice(0, 14), uid: p.uid, kos: p.kostum, v: 0, bk: rnd(.5, 3), el: 0 }); this.dost.push(k); }, 500 + i * 260));
   }
   // ---- canlı buluşma: aynı anda adada olan aile üyeleri
-  canliGeldi(d) { let k = this.dost.find((o) => o.uid === d.uid); const y = !k; if (y || k.kos !== d.kos) { const o = this.kral(d.kos, .98); if (k) { o.pos.copy(k.pos); o.yaw = k.yaw; this.sc.remove(k.root); this.dost.splice(this.dost.indexOf(k), 1); } else o.pos.set(d.x, yerY(d.x, d.z), d.z); Object.assign(o, { uid: d.uid, kos: d.kos, v: 0, bk: 1, el: 0, yeni: y }); this.dost.push(k = o); } k.ad = d.ad; k.cn = 1; k.hd = null; this.g.sfx.play('happy'); this.mesaj(`${d.ad} adada!`, 'iyi', 2600); this.duman3(k.pos); this._k = ''; }
+  canliGeldi(d) { let k = this.dost.find((o) => o.uid === d.uid); const y = !k; if (y || k.kos !== d.kos) { const o = this.kral(d.kos, .98, d.kl); if (k) { o.pos.copy(k.pos); o.yaw = k.yaw; this.sc.remove(k.root); this.dost.splice(this.dost.indexOf(k), 1); } else o.pos.set(d.x, yerY(d.x, d.z), d.z); Object.assign(o, { uid: d.uid, kos: d.kos, v: 0, bk: 1, el: 0, yeni: y }); this.dost.push(k = o); } k.ad = d.ad; k.cn = 1; k.hd = null; this.g.sfx.play('happy'); this.mesaj(`${d.ad} adada!`, 'iyi', 2600); this.duman3(k.pos); this._k = ''; }
   canliGitti(u) { const k = this.dost.find((o) => o.uid === u); if (!k || !k.cn) return; k.cn = 0; k.bk = 1.5; k.em = null; this.duman3(k.pos); if (k.yeni) { this.sc.remove(k.root); this.dost.splice(this.dost.indexOf(k), 1); } this.mesaj(`${k.ad} adadan ayrıldı`, '', 1800); this._k = ''; }
   canliIfade(u, e) { const k = this.dost.find((o) => o.uid === u); if (k) this.ifadeKoy(k, e); }
+  canliAz() { this.mesaj('Birlikte son 1 dakikanız', '', 2400); }
+  canliBitti() { this.mesaj('Bugünkü 15 dakikanız doldu, yarın yine buluşun', '', 3800); }
   canliSayi(n) { this.dq?.em.classList.toggle('hidden', !n); }
   duman3(p) { this.kiv.emit(V(p.x, p.y + 1, p.z), { count: 18, color: 0xa8ffb0, speed: 2.4, up: 1.4, life: .8, size: .22, gravity: 1 }); }
   ifadeKoy(k, e) { const im = this.er ??= {}; if (!im[e]) { im[e] = new Image(); im[e].src = IFADE[e][0]; } k.em = { i: im[e], t: 2.8 }; if (e === 'el') k.el = 1.4; else k.sevin = 1.1; this.g.sfx.play('pop'); if (e === 'kalp') this.kiv.emit(V(k.pos.x, k.pos.y + 1.9, k.pos.z), { count: 12, color: 0xff7aa8, speed: 1.6, up: 1.6, life: 1, size: .24, gravity: -.6 }); }

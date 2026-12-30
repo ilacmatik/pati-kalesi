@@ -1,12 +1,13 @@
 // v181: Tombala, kostüm podyumu ve haftanın kuralı sayfaları
 import { kuralOf, TOMB_AD, tombOdul, tema, PROP, podSira } from './haftalik.js?v=183';
 import { TombalaOyun } from './tombalaOyun.js?v=183';
+import { kilicSinir } from './kilic.js?v=183';
 import { PodyumOyun } from './podyumOyun.js?v=183';
 import { podyumOku, podyumYaz } from './aileOyun.js?v=183';
 import { KOSTUM } from './yenilik.js?v=183';
 import { DOST } from './efsaneYolu.js?v=183';
 import { hafta } from './aileHedef.js?v=183';
-const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;'); export const podGecer = (f) => ({ k: KOSTUM.some((x) => x.id === f?.k) ? f.k : 'klasik', c: Math.max(1, Math.min(4, Math.floor(+f?.c) || 1)), d: DOST[f?.d] ? f.d : '', s: PROP.includes(f?.s) ? f.s : '' });
+const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;'); export const podGecer = (f) => ({ k: KOSTUM.some((x) => x.id === f?.k) ? f.k : 'klasik', c: Math.max(1, Math.min(4, Math.floor(+f?.c) || 1)), d: DOST[f?.d] ? f.d : '', s: PROP.includes(f?.s) ? f.s : '', kl: kilicSinir(f?.kl) });
 export const podFoto = (f0, o = '') => { const f = podGecer(f0); return `<div class="pd-foto ${o}"><span style="background-image:url(img/ks-${f.k}.jpg)"></span><img src="img/y/cer-${f.c}.webp" alt="">${f.d ? `<img class="pd-d" src="img/y/dost-${f.d}.webp" alt="">` : ''}${f.s ? `<img class="pd-s" src="img/y/${f.s}.webp" alt="">` : ''}</div>`; };
 export const HaftalikSayfa = {
   kuralKart() { const e = this.eco; if ((e.w.castle || 1) < 4) return ''; const K = kuralOf(); return `<div class="hk-kural" style="background-image:url(${K.img})"><div><small>Haftanın kuralı</small><b>${K.ad}</b><span>${K.yazi}</span></div></div>`; },
@@ -47,7 +48,7 @@ export const HaftalikSayfa = {
     else if (a === 'tb-al') { const r = e.tombAl(); if (!r.ok) return g.ui.toast(r.why); this.sfx.play(r.i === 2 ? 'levelup' : 'win'); if (r.i === 2) g.ui.modal({ title: 'TOMBALA!', img: 'img/sahne-tombala.jpg', text: `Bütün kartı kapattın! ${this.odulYazi(r.R)} ve 3 kart paketi senin.`, btn: 'Yaşasın!' }); else g.ui.toast(`${TOMB_AD[r.i]}!`, this.odulYazi(r.R), 'img/sahne-tombala.jpg'); g.hud?.(true); g.ui.save?.(); }
     else if (a === 'pd-tab') this.pdTab = arg; else if (a === 'pd-koy') { this._pdF[this.pdTab || 'k'] = this.pdTab === 'c' ? +arg : arg || ''; this.sfx.play('pop'); } else if (a === 'pd-duz') { this.pdDuz = 1; this._pdF = null; this.body.scrollTop = 0; }
     else if (a === 'pd-kat' || a === 'pd-oy') { if (this._pdM) return; this._pdM = 1; const kat = a === 'pd-kat', [u, n] = String(arg || '').split('|'), once = this._pd; if (!kat && once?.D?.oy) (once.D.oy[once.me] ??= {})[u] = +n;
-      podyumYaz(kat ? { foto: { ...this._pdF } } : { oy: [u, +n] }).then((r) => { this._pdM = 0; if (r.error) { this._pd = null; g.ui.toast(r.error); } else { this._pd = r; if (kat) { this.pdDuz = 0; this.sfx.play('win'); g.ui.toast('Podyumdasın!', 'Ailen artık sana yıldız verebilir', 'img/sahne-podyum.jpg'); } } if (this.cur?.kind === 'podyum') this.render(); }, () => { this._pdM = 0; }); if (kat) return; this.sfx.play('pop'); }
+      podyumYaz(kat ? { foto: { ...this._pdF, kl: this.eco.kilicNo() } } : { oy: [u, +n] }).then((r) => { this._pdM = 0; if (r.error) { this._pd = null; g.ui.toast(r.error); } else { this._pd = r; if (kat) { this.pdDuz = 0; this.sfx.play('win'); g.ui.toast('Podyumdasın!', 'Ailen artık sana yıldız verebilir', 'img/sahne-podyum.jpg'); } } if (this.cur?.kind === 'podyum') this.render(); }, () => { this._pdM = 0; }); if (kat) return; this.sfx.play('pop'); }
     else if (a === 'pd-odul') { const r = e.podAl(this._pd?.D, this._pd?.me); if (!r.ok) return g.ui.toast(r.why); this.sfx.play('win'); g.ui.toast(`Podyumda ${r.sira}. oldun!`, this.odulYazi(r.R) + ', kart paketi', 'img/y/is-kursu.webp'); g.hud?.(true); g.ui.save?.(); }
   },
 };

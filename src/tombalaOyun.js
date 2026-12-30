@@ -6,6 +6,7 @@ import { ORTA } from './grafik.js?v=183';
 import { TOMB_AD, tombOdul, tombSayi } from './haftalik.js?v=183';
 import { hafta } from './aileHedef.js?v=183';
 import { KOSTUM } from './yenilik.js?v=183';
+import { kilicOf } from './kilic.js?v=183';
 import { loadBoard } from './online.js?v=183';
 const SOZ = { 1: 'Tek başına', 2: 'Çift kuyruk', 7: 'Uğurlu yedi', 9: 'Dokuz canlı', 10: 'On numara', 11: 'İki sopa', 13: 'Uğursuz deme', 20: 'Yirmilik delikanlı', 22: 'İki ördek', 33: 'Doktor kedi', 40: 'Kırk yamalı', 44: 'Çift patili', 50: 'Yarı yol', 55: 'Tekir ikizler', 66: 'Altmış altı', 77: 'Kancalı bıyıklar', 88: 'Tombul teyzeler', 90: 'Büyükanne' };
 const TORBA = V(-.55, 1.035, -.15), TEPSI = V(.80, 1.04, .30), YR = [[0, -2.95], [-1.5, -2.6], [1.5, -2.6], [-2.55, -1.55], [2.55, -1.55]];
@@ -24,8 +25,8 @@ export class TombalaOyun extends Sahne3 {
   }
   tas(n) { const o = new THREE.Group(); o.add(this.tasM.clone()); const G = new THREE.CircleGeometry(.112, 22), u = G.attributes.uv, i = (n - 1) % 10, j = Math.floor((n - 1) / 10); for (let k = 0; k < u.count; k++) u.setXY(k, (i + u.getX(k)) / 10, 1 - (j + 1 - u.getY(k)) / 9); const d = new THREE.Mesh(G.rotateX(-Math.PI / 2), this.tm); d.userData.at = 1; d.position.y = .146; o.add(d); o.traverse((q) => { if (q.isMesh) q.castShadow = true; }); o.n = n; this.sc.add(o); return o; }
   async aile() {
-    let r = null; try { r = await loadBoard(); } catch { /* çevrimdışı */ } if (this.bitti) return; const n = this.g.kalite === 'endusuk' ? 2 : ORTA ? 4 : 5, wk = hafta(), L = (r?.list || []).filter((p) => p.uid !== r.me && p.ad).sort((a, b) => (b.lvl || 0) - (a.lvl || 0)).slice(0, n).map((p) => ({ kos: p.kostum, ad: String(p.ad).slice(0, 12), s: p.tmb?.w === wk ? p.tmb.s : null })); while (L.length < Math.min(n, 3)) L.push({ kos: KOSTUM[(L.length * 5 + 2) % KOSTUM.length].id, ad: '' }); // aile yoksa komşular oturur
-    L.forEach((p, i) => this.bek(() => { const k = this.kral(p.kos, 1.02), [x, z] = YR[i]; k.pos.set(x, .56, z); k.yaw = Math.atan2(-x, 1.2 - z); Object.assign(k, { ad: p.ad, st: p.s, bs: rnd(3, 9) }); this.ks.push(k); }, i * 220));
+    let r = null; try { r = await loadBoard(); } catch { /* çevrimdışı */ } if (this.bitti) return; const n = this.g.kalite === 'endusuk' ? 2 : ORTA ? 4 : 5, wk = hafta(), L = (r?.list || []).filter((p) => p.uid !== r.me && p.ad).sort((a, b) => (b.lvl || 0) - (a.lvl || 0)).slice(0, n).map((p) => ({ kos: p.kostum, kl: p.kl ?? kilicOf(p.lvl), ad: String(p.ad).slice(0, 12), s: p.tmb?.w === wk ? p.tmb.s : null })); while (L.length < Math.min(n, 3)) L.push({ kos: KOSTUM[(L.length * 5 + 2) % KOSTUM.length].id, ad: '' }); // aile yoksa komşular oturur
+    L.forEach((p, i) => this.bek(() => { const k = this.kral(p.kos, 1.02, p.kl), [x, z] = YR[i]; k.pos.set(x, .56, z); k.yaw = Math.atan2(-x, 1.2 - z); Object.assign(k, { ad: p.ad, st: p.s, bs: rnd(3, 9) }); this.ks.push(k); }, i * 220));
   }
   // ==================== ekran
   arayuz() {

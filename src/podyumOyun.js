@@ -31,14 +31,14 @@ export class PodyumOyun extends Sahne3 {
     const d = this.halka = new THREE.Mesh(new THREE.CircleGeometry(.95, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe6b0, transparent: true, opacity: .2, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); d.userData.at = 1; d.position.y = YK + .03; this.sc.add(d); this.nokta = this.isik(0xfff0d0, 34, 8, 0, 3.6, UC + 1.4); this.arkaI = this.isik(0xffc8e8, 9, 9, 0, 3.4, -2.2);
   }
   // ==================== kral, eşyası ve dostu
-  kralYap(f, x, z) { const k = this.kral(f.k, 1.18); k.pos.set(x, YK, z); k.yaw = 0; k.v = 0; k.f = { ...f }; k.x0 = x; this.esyaKoy(k); this.dostKoy(k); return k; }
+  kralYap(f, x, z) { const k = this.kral(f.k, 1.18, f.kl); k.pos.set(x, YK, z); k.yaw = 0; k.v = 0; k.f = { ...f }; k.x0 = x; this.esyaKoy(k); this.dostKoy(k); return k; }
   async esyaKoy(k) { if (k.es) { this.sc.remove(k.es); k.es = null; } const s = k.f.s; if (!s) return; const m = KAZIDAN[s] ? await ekModel('kazi', KAZIDAN[s]) : await ekModel('podyum', 'pr_' + s); if (!m || this.bitti || k.f.s !== s || k.gitti || k.es) return; const o = new THREE.Group(); o.add(m); if (KAZIDAN[s]) { m.scale.setScalar(.42); m.position.y = -.12; } o.scale.setScalar(PX[s] || 1); o.traverse((q) => { if (q.isMesh) q.castShadow = true; }); this.sc.add(o); k.es = o; }
   async dostKoy(k) { if (k.do) { this.sc.remove(k.do); k.do = null; } const d = k.f.d; if (!d || !DOST[d]) return; const m = await ekModel('dost', 'dost_' + d); if (!m || this.bitti || k.f.d !== d || k.gitti || k.do) return; const o = new THREE.Group(); m.scale.setScalar(.8); o.add(m); o.position.set(k.pos.x - .85, YK, k.pos.z - .3); o.traverse((q) => { if (q.isMesh) q.castShadow = true; }); this.sc.add(o); k.do = o; }
   kralSil(k) { k.gitti = 1; for (const o of [k.root, k.es, k.do]) if (o) this.sc.remove(o); k.y3?.mx.stopAllAction(); }
   duman(p) { this.toz.emit(V(p.x, p.y + .7, p.z), { count: 26, color: 0xf4e4ff, speed: 2.4, up: .8, life: .6, size: .7, gravity: 0, grow: 1.5 }); this.kiv.emit(V(p.x, p.y + 1, p.z), { count: 18, color: 0xffd34a, speed: 3, up: 1, life: .7, size: .16, gravity: 2 }); }
   // ==================== kulis: giyinme
   kulis() {
-    const e = this.eco, ben = this.P.g[this.X?.me]; this.tur = []; this.F = podGecer(ben || { k: e.w.kostum, c: 1, d: e.w.eyol?.dost, s: '' }); if (this.k) this.gonder(); this.mod = 'kulis'; this.perdeH = 1; this.don = 0; this.k = this.kralYap(this.F, 0, UC); this.duman(this.k.pos); this.S = null; this.ekran();
+    const e = this.eco, ben = this.P.g[this.X?.me]; this.tur = []; this.F = { ...podGecer(ben || { k: e.w.kostum, c: 1, d: e.w.eyol?.dost, s: '' }), kl: e.kilicNo() }; if (this.k) this.gonder(); this.mod = 'kulis'; this.perdeH = 1; this.don = 0; this.k = this.kralYap(this.F, 0, UC); this.duman(this.k.pos); this.S = null; this.ekran();
   }
   giy(v) {
     const F = this.F, s = this.sek; v = s === 'c' ? +v : v; if (F[s] === v) return; F[s] = v; this.g.sfx.play('pop'); const k = this.k; if (s === 'k') { const n = this.kralYap(F, 0, UC); n.yaw = k.yaw; n.sevin = 1; this.kralSil(k); this.k = n; this.duman(n.pos); this.don += TAU; } else { k.f = { ...F }; if (s === 's') { this.esyaKoy(k); k.sevin = .9; } if (s === 'd') this.dostKoy(k); } this.ekran();

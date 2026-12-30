@@ -1,6 +1,6 @@
 // Pati Kalesi — görsel yenilikler (Game'e karışır): mevsim ve hava (kar, yağmur, yaprak, sis), gece baskını ışığı,
 // festival bayrakları, tüccar gemisi, hazine X'i ve kazı, yavru kediler, kale terasları, kral kostümü.
-import { kralGiydir } from './kral3d.js?v=183';
+import { kralGiydir, kilicTak } from './kral3d.js?v=183';
 import { isaret } from './blender3d.js?v=183';
 import { GEMI } from './liman.js?v=183';
 import { sim, simYaz } from './simge.js?v=183';
@@ -81,12 +81,12 @@ export const Sahne = {
   },
   // ---------- kral kostümü ----------
   kostumUygula() {
-    const K0 = this.eco?.kostum?.(); const id = K0?.id || 'klasik'; if (this._kostum === id) return; this._kostum = id;
+    const K0 = this.eco?.kostum?.(); const id = K0?.id || 'klasik', kl = this.eco?.kilicNo?.() || 0; if (this._kostum === id) { if (this.king.klNo !== kl) kilicTak(this.king, kl); return; } this._kostum = id;
     const k = M.buildKing({ cape: K0?.cape, fur: K0?.fur, furD: K0?.furD, crown: !K0 || K0.sapka === 'tac' });
     const p = sapkaParca(K0?.sapka);
     let sapkaM = null; if (p.length) k.body.add(sapkaM = mesh(merge(p), k.mat));
     const old = this.king;
-    if (old) { if (old.y3) { old.root.remove(old.y3.m); old.y3 = null; } k.root.position.copy(old.root.position); k.root.rotation.y = old.root.rotation.y; k.root.scale.copy(old.root.scale); this.sil(old.root); this.scene.add(k.root); k.arms[0].rotation.order = 'YXZ'; Object.assign(old, k, { pos: k.root.position }); kralGiydir(old, K0, { sapka: sapkaM, hafif: this.kalite === 'endusuk' }); }
+    if (old) { if (old.y3) { old.root.remove(old.y3.m); old.y3 = null; } k.root.position.copy(old.root.position); k.root.rotation.y = old.root.rotation.y; k.root.scale.copy(old.root.scale); this.sil(old.root); this.scene.add(k.root); k.arms[0].rotation.order = 'YXZ'; Object.assign(old, k, { pos: k.root.position }); kralGiydir(old, K0, { sapka: sapkaM, hafif: this.kalite === 'endusuk', kilic: kl }); old.klNo = kl; }
   },
 
   // v153: diyarın toprağı ve göğü

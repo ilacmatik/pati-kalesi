@@ -168,7 +168,7 @@ export class Avm {
 
   kediler() {
     // kral + iki muhafız
-    this.kral = buildKing(); this.kral.root.scale.setScalar(1.25); this.sc.add(this.kral.root); kralGiydir(this.kral, this.g.eco?.kostum?.(), { hafif: this.g.kalite === 'endusuk' });
+    this.kral = buildKing(); this.kral.root.scale.setScalar(1.25); this.sc.add(this.kral.root); kralGiydir(this.kral, this.g.eco?.kostum?.(), { kilic: this.g.eco?.kilicNo?.() || 0, hafif: this.g.kalite === 'endusuk' });
     this.halka = this.add(new THREE.RingGeometry(.62, .8, 32), new THREE.MeshBasicMaterial({ color: 0xffd23c }), 0, .06, 0); this.halka.rotation.x = -Math.PI / 2; this.halka.castShadow = false;
     this.muh = [-1, 1].map((s) => { const m = buildSoldier('kalkanli'); m.root.scale.setScalar(1.1); this.sc.add(m.root); m.s = s; m.walk = m.walk || 0; return m; });
     // yavrular

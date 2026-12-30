@@ -11,6 +11,7 @@ import { NISAN, NISAN_MAX } from './nisan.js?v=183';
 import { GUNLER, DAMGA, KISA_GUN } from './haftaGun.js?v=183';
 import { DevirSayfa } from './devirSayfa.js?v=183';
 import { akvaryumAc } from './akvaryumSahne.js?v=183';
+import { KILIC } from './kilic.js?v=183';
 import { akvGez } from './akvGez.js?v=183';
 import { AKV_KALE } from './akvaryum.js?v=183';
 import { KalfaSayfa } from './kalfa.js?v=183';
@@ -440,10 +441,14 @@ export class Panels {
     const e = this.eco, U = e.unvan(), cur = e.kostum().id;
     let h = `<div class="unvan-kart"><img src="img/i-unvan.png" alt=""><div><small>Unvanın</small><b>${U.ad}</b><span>Üretim ve ordu +%${U.i}</span>${U.sonraki ? `<small>Sonraki: <b>${U.sonraki[1]}</b> · Krallık seviyesi ${U.sonraki[0]}</small>` : '<small>En yüce unvan!</small>'}</div></div>
       <details class="nasil"><summary>📜 Bütün unvanlar (${UNVAN.length})</summary><div class="unvan-liste">${UNVAN.map(([lv, ad], i) => `<span class="${i <= U.i ? 'var' : ''}">${ad}<small>Sv ${lv}</small></span>`).join('')}</div></details>
-      <div class="sec"><b>👑 Kral dolabı</b><small>Kostüm sadece görünüşü değiştirir. Kilitliler şartı sağlayınca açılır.</small></div><div class="kostum-izgara">`;
+      <div class="sekme alt-sekme"><button class="${this.dlTab !== 'kl' ? 'secili' : ''}" data-act="dl-tab" data-arg="ks">Kostümler</button><button class="${this.dlTab === 'kl' ? 'secili' : ''}" data-act="dl-tab" data-arg="kl">Kılıçlar</button></div>`; if (this.dlTab === 'kl') return ['Kral dolabı', h + this.kilicSayfa()]; h += `<div class="sec"><b>👑 Kral dolabı</b><small>Kostüm sadece görünüşü değiştirir. Kilitliler şartı sağlayınca açılır.</small></div><div class="kostum-izgara">`;
     for (const K of KOSTUM) { const ok = K.sart(e), renk = '#' + K.cape.toString(16).padStart(6, '0');
       h += `<button class="kostum ${cur === K.id ? 'secili' : ''} ${ok ? '' : 'kilitli'}" data-act="kostum" data-arg="${K.id}" ${ok ? '' : 'disabled'}><img class="ks-resim" src="img/ks-${K.id}.jpg" alt="" style="border-color:${renk}"><b>${K.ad}</b><small>${ok ? (cur === K.id ? '✓ Giyili' : 'Giy') : '🔒 ' + K.yazi}</small></button>`; }
     return ['Kral dolabı', h + '</div>'];
+  }
+  kilicSayfa() { // v184
+    const e = this.eco, en = e.kilicEn(), no = e.kilicNo(), s = KILIC[en + 1], lv = e.w.lvl || 1, o = KILIC[en][0];
+    return `<div class="kl-ust"><img src="img/y/kl-${no}.webp" alt=""><div><small>Kralın kılıcı</small><b>${KILIC[no][1]}</b><span>Kralın saldırısı +%${en * 3}</span>${s ? `<span class="pbar"><i style="width:${Math.min(100, (lv - o) / (s[0] - o) * 100)}%"></i></span><small>${s[1]}: krallık seviyesi ${s[0]}</small>` : '<small>Bütün kılıçlar senin!</small>'}</div></div><div class="kl-liste">${KILIC.map((k, i) => [k, i]).sort((a, b) => (a[1] > en) - (b[1] > en) || (a[1] > en ? a[1] - b[1] : b[1] - a[1])).map(([k, i]) => `<button class="${no === i ? 'secili' : ''} ${i > en ? 'kilitli' : ''}" data-act="kilic" data-arg="${i}" ${i > en ? 'disabled' : ''}><img src="img/y/kl-${i}.webp" alt=""><b>${k[1]}</b><small>${i > en ? `Seviye ${k[0]}` : no === i ? '✓ Takılı' : 'Tak'}</small></button>`).join('')}</div>`;
   }
   vFestival() {
     const e = this.eco, now = Date.now(), on = e.festival(now);
@@ -1687,6 +1692,8 @@ export class Panels {
     else if (a === 'tg-al') { const r = e.tgemiAl(+arg, now); if (r.ok) { this.sfx.play('win'); g.ui.toast('Satın alındı!', `${r.T.n > 1 ? r.T.n + ' ' : ''}${r.T.ad}`, r.T.img); } else g.ui.toast(r.why); }
     else if (a === 'bas-al') { const r = e.basarimAl(arg); if (r.ok) { this.sfx.play('win'); g.ui.toast(`🏅 ${BAS_KADEME[r.i][0]} rozet!`, Object.entries(r.got).filter(([, v]) => v).map(([k, v]) => `+${v} ${k.startsWith('p:') ? 'parça' : (ITEMS[k] || RES[k])?.ad?.toLowerCase() || k}`).join(', '), 'img/i-basarim.png'); } }
     else if (a === 'hazine-git') { const H = e.harita; this.close(); g.focus?.(H.x, H.z); g.ui.toast('❌ Hazine burada', 'Kralı X\'in üstüne götür, kendisi kazar', 'img/i-harita.png'); return; }
+    else if (a === 'dl-tab') { this.dlTab = arg; this.sfx.play('pop'); this.render(); }
+    else if (a === 'kilic') { const r = e.kilicSec(arg); if (r.ok) { g.kostumUygula(); this.sfx.play('win'); g.ui.save?.(); this.render(); } else if (r.why) g.ui.toast(r.why); }
     else if (a === 'kostum') { const r = e.kostumSec(arg); if (r.ok) { g.kostumUygula(); this.sfx.play('pop'); } else g.ui.toast(r.why); }
     else if (a.startsWith('ey-')) this.eyEylem(a, arg);
     else if (a.startsWith('kr-')) { if (a === 'kr-ac') return this.krEylem(a, arg); this.krEylem(a, arg); }

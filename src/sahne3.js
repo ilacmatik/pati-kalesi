@@ -4,9 +4,10 @@ import * as M from './models.js?v=183';
 import { PARLAK, ORTA, suZaman, KAR } from './grafik.js?v=183';
 import { Particles } from './fx.js?v=183';
 import { ekModel } from './blender3d.js?v=183';
-import { kralGiydir, kral3dTick } from './kral3d.js?v=183';
+import { kralGiydir, kral3dTick, kilicUcu } from './kral3d.js?v=183';
 import { sapkaParca } from './sahne.js?v=183';
 import { KOSTUM } from './yenilik.js?v=183';
+import { KILIC } from './kilic.js?v=183';
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a), kis = (v, a, b) => Math.max(a, Math.min(b, v)), sec = (L) => L[Math.floor(Math.random() * L.length)], TAU = Math.PI * 2;
 export const aciFark = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 export class Sahne3 {
@@ -22,12 +23,12 @@ export class Sahne3 {
   bekle(y, cik) { this.perde.innerHTML = '<div class="s3-bekle"><b></b><button class="btn ikincil">Vazgeç</button></div>'; this.perde.querySelector('b').textContent = y; const b = this.perde.querySelector('button'); b.style.visibility = 'hidden'; this.bek(() => { b.style.visibility = ''; }, 6000); b.onclick = cik; } // iniş uzarsa çıkılabilsin
   bek(f, ms) { const o = { f, k: ms / 1000 }; this.z.push(o); return o; } // sahne saatiyle çalışan bekleme: sahne kapanınca hepsi düşer
   // kralın kendisi: üstündeki kostümle
-  kral(kostum, s = 1.3) {
+  kral(kostum, s = 1.3, kilic = 0) {
     const K0 = KOSTUM.find((k) => k.id === kostum) || KOSTUM[0], k = M.buildKing({ cape: K0.cape, fur: K0.fur, furD: K0.furD, crown: K0.sapka === 'tac' }), p = sapkaParca(K0.sapka); let sp = null; if (p.length) k.body.add(sp = M.mesh(M.merge(p), k.mat));
-    k.root.scale.setScalar(s); this.sc.add(k.root); k.pos = k.root.position; k.yaw = 0; k.s0 = s; kralGiydir(k, K0, { sapka: sp, hafif: this.g.kalite === 'endusuk' }); return k;
+    k.root.scale.setScalar(s); this.sc.add(k.root); k.pos = k.root.position; k.yaw = 0; k.s0 = s; kralGiydir(k, K0, { sapka: sp, hafif: this.g.kalite === 'endusuk', kilic }); return k;
   }
   kralTik(k, dt, hiz, atk = -1, bayil = false) {
-    k.root.rotation.y = k.yaw; if (k.y3) return kral3dTick(k, dt, { hiz: Math.min(1.1, hiz / 5.4), atk, bayil }); /* hız köydeki gibi 0-1 arası verilir, yoksa ayaklar titrer */ k.walk = (k.walk || 0) + dt * hiz; const w = k.walk * 3.2, a = Math.min(1, hiz / 2); k.legs[0].rotation.x = Math.sin(w) * .8 * a; k.legs[1].rotation.x = -Math.sin(w) * .8 * a; k.arms[0].rotation.x = atk >= 0 ? -2.2 * Math.sin(Math.min(1, atk / .28) * Math.PI) : -.3; k.body.position.y = Math.abs(Math.sin(w)) * .06 * a; if (bayil) k.body.rotation.x = -1.4;
+    k.root.rotation.y = k.yaw; if (k.klNo > 4 && Math.random() < dt * (atk >= 0 ? 40 : 3)) { const p = kilicUcu(k, this._kv ??= V(), rnd(.15, .75)); if (p) this.kiv.emit(p, { count: 1, color: KILIC[k.klNo][2], speed: .25, up: .3, life: .55, size: .13 * (k.s0 || 1), gravity: -.2 }); } if (k.y3) return kral3dTick(k, dt, { hiz: Math.min(1.1, hiz / 5.4), atk, bayil }); /* hız köydeki gibi 0-1 arası verilir, yoksa ayaklar titrer */ k.walk = (k.walk || 0) + dt * hiz; const w = k.walk * 3.2, a = Math.min(1, hiz / 2); k.legs[0].rotation.x = Math.sin(w) * .8 * a; k.legs[1].rotation.x = -Math.sin(w) * .8 * a; k.arms[0].rotation.x = atk >= 0 ? -2.2 * Math.sin(Math.min(1, atk / .28) * Math.PI) : -.3; k.body.position.y = Math.abs(Math.sin(w)) * .06 * a; if (bayil) k.body.rotation.x = -1.4;
   }
   async model(dosya, ad, p, r = 0, s = 1) { const m = await ekModel(dosya, ad); if (!m || this.bitti) return null; const q = new THREE.Group(); q.add(m); if (p) q.position.set(...p); q.rotation.y = r; q.scale.setScalar(s); m.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); this.sc.add(q); this.g.renderer.shadowMap.needsUpdate = true; return q; }
   isik(c, g, r, x, y, z) { const l = new THREE.PointLight(c, g, r, 1.7); l.position.set(x, y, z); this.sc.add(l); return l; }

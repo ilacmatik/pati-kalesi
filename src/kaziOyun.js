@@ -20,7 +20,7 @@ export class KaziOyun extends Ortak {
   async kur() {
     try {
       await this.model('kazi', 'kz_alan'); if (this.bitti) return; this.M = {}; for (const a of ['kz_t0', 'kz_t1', 'kz_t2', 'kz_c0', 'kz_c1', 'kz_catlak', 'kz_p0', 'kz_p1', 'kz_p2', 'kz_kese', 'kz_bomba']) this.M[a] = await ekModel('kazi', a); if (this.bitti) return; this.kz = await this.model('kazi', 'kz_kazma', [3.75, .15, -3.9], 0, 1); if (this.bitti) return; this.kz.rotation.order = 'YXZ'; this.dinlen();
-      const k = this.k = this.kral(this.eco.kostum().id, .95); k.pos.set(-1.4, .12, -4.75); k.yaw = 0; await this.alanKur(); if (this.bitti) return; this.arayuz(); this.karart(false); this.g.sfx.play('happy'); if (!this.eco.kazi.gor) { this.eco.kazi.gor = 1; this.bek(() => this.mesaj('Toprağa dokun, kaz!', 'iyi', 2600), 500); }
+      const k = this.k = this.kral(this.eco.kostum().id, .95, this.eco.kilicNo()); k.pos.set(-1.4, .12, -4.75); k.yaw = 0; await this.alanKur(); if (this.bitti) return; this.arayuz(); this.karart(false); this.g.sfx.play('happy'); if (!this.eco.kazi.gor) { this.eco.kazi.gor = 1; this.bek(() => this.mesaj('Toprağa dokun, kaz!', 'iyi', 2600), 500); }
     } catch (e) { this.hata(e); }
   }
   dinlen() { this.kz.position.set(2.5, .15, -4.5); this.kz.rotation.set(.15, .5, -.35); this.vur = null; }
@@ -85,7 +85,7 @@ export class MuzeOyun extends Ortak {
       const e = this.eco, m = (a, p, r, s) => this.model('kazi', a, p, r, s); await m('mz_salon'); if (this.bitti) return;
       for (const q of KD) { const M = MUZE[q.k], sv = e.eserSv(q.k), y = q.x > 0 ? -.45 : .45; await m('mz_k' + M[1], [q.x, 0, q.z], y); const o = await m(sv ? 'es_' + q.k : 'mz_soru', [q.x, .9, q.z], y, sv ? (M[3] > 1 ? .66 : .82) : .8); if (this.bitti) return; for (let i = 0; i < sv; i++) { const a = (i - (sv - 1) / 2) * .19; await m('mz_yildiz', [q.x + Math.cos(y) * a + Math.sin(y) * .50, .50, q.z - Math.sin(y) * a + Math.cos(y) * .50], y, .85); } if (!sv) o.children[0].rotation.x = -.5; this.kd.push({ ...q, o, sv, y }); }
       await m('mz_bagis', [0, 0, -8.5]); await m('mz_banka', [0, 0, -3.9]); await m('mz_banka', [0, 0, 3.0]); for (const s of [-1, 1]) await m('mz_cita', [s * 1.3, 0, 6.9]); if (this.bitti) return;
-      const k = this.k = this.kral(e.kostum().id, 1); k.v = 0; k.pos.set(0, .03, 6.2); k.yaw = Math.PI; const n = Math.min(this.g.kalite === 'endusuk' ? 1 : ORTA ? 3 : 5, Math.ceil(e.muzeSay() / 3)); for (let i = 0; i < n; i++) { const z = this.kral(KOSTUM[(i * 7 + 3) % KOSTUM.length].id, .86), [a, b] = DUR[(i * 3 + 2) % DUR.length]; z.pos.set(a, .03, b); Object.assign(z, { v: 0, bk: rnd(.5, 4) }); this.zy.push(z); } if (!ORTA) this.isik(0xffdca0, 26, 11, 0, 4.4, -6); this.isik(0xffdca0, 30, 12, 0, 4.4, -.6); this.arayuz(); this.karart(false);
+      const k = this.k = this.kral(e.kostum().id, 1, e.kilicNo()); k.v = 0; k.pos.set(0, .03, 6.2); k.yaw = Math.PI; const n = Math.min(this.g.kalite === 'endusuk' ? 1 : ORTA ? 3 : 5, Math.ceil(e.muzeSay() / 3)); for (let i = 0; i < n; i++) { const z = this.kral(KOSTUM[(i * 7 + 3) % KOSTUM.length].id, .86), [a, b] = DUR[(i * 3 + 2) % DUR.length]; z.pos.set(a, .03, b); Object.assign(z, { v: 0, bk: rnd(.5, 4) }); this.zy.push(z); } if (!ORTA) this.isik(0xffdca0, 26, 11, 0, 4.4, -6); this.isik(0xffdca0, 30, 12, 0, 4.4, -.6); this.arayuz(); this.karart(false);
     } catch (e) { this.hata(e); }
   }
   arayuz() {

@@ -1,7 +1,7 @@
 // v177: Blender'da yapılan 3B Kral Tekir (img/3d/kral.glb). Eski gövde kumanda ve yedek olarak kalır: model inmezse ya da Ayarlar'da "Eski" seçilirse o görünür.
 import * as THREE from 'three';
-import { isaret } from './blender3d.js?v=183';
-const ADRES = 'img/3d/kral.glb?k=2', ETEK = .785; let soz = null, donanim = null; const DOKU = new Map();
+import { isaret, ekModel } from './blender3d.js?v=183';
+const ADRES = 'img/3d/kral.glb?k=3', ETEK = .785; let soz = null, donanim = null; const DOKU = new Map();
 export const kralYeniMi = () => { try { return localStorage.getItem('pk_kral') !== 'eski'; } catch { return true; } };
 const yukle = () => soz ??= import('../lib/gltf.min.js').then(async (L) => (donanim = { g: await new L.GLTFLoader().loadAsync(ADRES), kopya: L.iskeletKopya })).catch((e) => { soz = null; throw e; });
 // kostüm: pelerinin mavisi ve kürkün turuncusu resmin üstünde yeniden boyanır; altın işleme, göz ve burun aynı kalır
@@ -44,7 +44,15 @@ function efsaneSus(m, id) {
 const YK = { r: .27, y: .74, z: .0, tx: .115, ty: 1.42, tz: .17 };
 const eskiGorun = (k, v) => { k.body.visible = v; k.legs.forEach((l) => { l.visible = v; }); };
 // k: buildKing iskeleti; K0: kostüm; sapka: kostümün şapka parçası (eski gövdeye göre yerleştirilmiş)
-export function kralGiydir(k, K0, { sapka, hafif } = {}) {
+// kılıç: elin kemiğine takılır. Yeri modelin duruş anındaki ölçüsünden gelir (kral3d/parca.py: el ve SR)
+const KL_EL = new THREE.Vector3(-.467, .38, .12), KL_Y = new THREE.Vector3(-.16, .93, .36).normalize(), KL_X = new THREE.Vector3().crossVectors(KL_Y, new THREE.Vector3(0, 0, 1)).normalize(), KL_M = new THREE.Matrix4().makeBasis(KL_X, KL_Y, new THREE.Vector3().crossVectors(KL_X, KL_Y)).setPosition(KL_EL);
+export function kilicTak(k, no = 0) {
+  k.klNo = no; const y = k.y3; if (!y) return; if (y.kl) { y.kl.removeFromParent(); y.kl = null; } const goster = (v) => y.m.traverse((o) => { if (o.isMesh && o.material.name === 'kilic') o.visible = v; }); goster(true); if (!no) return;
+  ekModel('kilic', 'kl_' + no).then((m) => { if (!m || k.y3 !== y || k.klNo !== no || y.kl) return; let sk = null; y.m.traverse((o) => { if (o.isSkinnedMesh) sk ??= o; }); const i = sk.skeleton.bones.findIndex((b) => b.name === 'elD'); if (i < 0) return; const G = y.kl = new THREE.Group(); G.add(m); m.scale.setScalar(1.12); sk.skeleton.boneInverses[i].clone().multiply(sk.bindMatrix).multiply(KL_M).decompose(G.position, G.quaternion, G.scale); m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; } }); sk.skeleton.bones[i].add(G); goster(false); }, () => { /* tahta kılıç kalır */ });
+}
+// kılıcın ucu dünyada nerede (ışıltı için)
+export function kilicUcu(k, v, u = .6) { const g = k.y3?.kl; return g ? g.localToWorld(v.set(0, u, 0)) : null; }
+export function kralGiydir(k, K0, { sapka, hafif, kilic = 0 } = {}) {
   const no = k.y3no = (k.y3no || 0) + 1; if (k.y3) { k.y3.m.parent?.remove(k.y3.m); k.y3.mx.stopAllAction(); k.y3 = null; } eskiGorun(k, true); if (hafif || !kralYeniMi()) return Promise.resolve(false);
   return yukle().then(({ g, kopya }) => {
     if (k.y3no !== no) return false; const m = kopya(g.scene), S = k.root.scale, kask = !!sapka || (K0 && K0.sapka !== 'tac'), kabuk = new THREE.Sphere(new THREE.Vector3(0, .8, 0), 1.5); let ana = null;
@@ -53,7 +61,7 @@ export function kralGiydir(k, K0, { sapka, hafif } = {}) {
     if (sapka) { const bas = m.getObjectByName('bas'), u = new THREE.Group(), h = new THREE.Mesh(sapka.geometry, sapka.material); h.castShadow = true; isaret(h, 'sp_' + K0?.sapka); u.add(h); const [dy, o] = { hasir: [.30, .80], korsan: [.27, .80], sarik: [.16, .90], kask: [.05, .97] }[K0?.sapka] || [.015, 1]; u.position.y = dy; u.scale.setScalar(o); m.add(u); m.updateMatrixWorld(true); bas.attach(u); }
     if (K0?.id === 'yilbasi') yilbasiSus(m); else if (EFS_SUS[K0?.id]) efsaneSus(m, K0.id);
     const mx = new THREE.AnimationMixer(m), A = {}; for (const c of g.animations) { const a = mx.clipAction(c); a.play(); a.setEffectiveWeight(c.name === 'dur' ? 1 : 0); if (c.name === 'vur') a.timeScale = 0; A[c.name] = a; }
-    k.root.add(m); eskiGorun(k, false); k.y3 = { m, mx, A, w: { dur: 1, yuru: 0, vur: 0, sevin: 0, bayil: 0 } }; return true;
+    k.root.add(m); eskiGorun(k, false); k.y3 = { m, mx, A, w: { dur: 1, yuru: 0, vur: 0, sevin: 0, bayil: 0 } }; kilicTak(k, kilic); return true;
   }).catch((e) => { window.pkHata?.(e, 'kral3d'); return false; });
 }
 // her kare: hız, vuruş ve bayılmaya göre hareketler yumuşakça karışır

@@ -14,6 +14,7 @@ import { Sezon } from './sezon.js?v=183';
 import { Binalar2 } from './binalar2.js?v=183';
 import { SefEko } from './sef.js?v=183';
 import { AkvEko } from './akvaryum.js?v=183';
+import { KilicEko, KILIC_PAY } from './kilic.js?v=183';
 import { Gar } from './gar.js?v=183';
 import { KalfaEko } from './kalfa.js?v=183';
 import { OcakEko, kampKat } from './ocak.js?v=183';
@@ -818,7 +819,7 @@ export class Economy {
   gearLv(cid, slot) { return ((this.w.gear || {})[cid] || {})[slot] || 0; }
   gearSum(cid) { const g = (this.w.gear || {})[cid] || {}; return Object.values(g).reduce((a, b) => a + b, 0); }
   // kralın aksesuar etkisi: oran (ya da taç için adet)
-  kingGear(slot) { return this.gearLv('kral', slot) * KING_GEAR[slot].per; }
+  kingGear(slot) { return this.gearLv('kral', slot) * KING_GEAR[slot].per + (slot === 'kilic' ? this.kilicEn() * KILIC_PAY : 0); }
   gearCap(cid) { return cid === 'kral' ? Math.max(3, this.w.castle * 3) : this.heroLv(cid) * 2; }
   gearCost(cid, slot) {
     const n = this.gearLv(cid, slot), base = (cid === 'kral' ? KING_GEAR : HERO_GEAR)[slot].cost, g = this.buyume(n, 1.27, 1.13);
@@ -1008,6 +1009,7 @@ Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Kale
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(OcakEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(KalfaEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(AkvEko));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(KilicEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Gar));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(YilEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(EfsaneYoluEko));
