@@ -35,6 +35,8 @@ import { ARMA_AD } from './efsaneYolu.js?v=189';
 import { YilSayfa } from './yilbasi.js?v=189';
 import { yilbasi } from './yilEko.js?v=189';
 import { KarakolSayfa } from './karakolSahne.js?v=189';
+import { TuristSayfa } from './turistSahne.js?v=189';
+import { TR_KALE } from './turist.js?v=189';
 import { OcakSayfa } from './ocakSayfa.js?v=189';
 import { EserSayfa } from './eserSayfa.js?v=189';
 import { haritaAc } from './mahalle.js?v=189';
@@ -288,6 +290,7 @@ export class Panels {
     else if (c.kind === 'kalfa') [title, html] = this.vKalfa();
     else if (c.kind === 'akvaryum') [title, html] = this.vAkvaryum();
     else if (c.kind === 'gar') [title, html] = this.vGar();
+    else if (c.kind === 'turist') [title, html] = this.vTurist();
     else if (c.kind === 'ocak') [title, html] = this.vOcak();
     else if (c.kind === 'eser') [title, html] = this.vEser(c.arg);
     else if (c.kind === 'kgunluk') [title, html] = this.vKgunluk();
@@ -1287,6 +1290,7 @@ export class Panels {
       ['tombala', 'img/mn/gunluk.webp', 'Aile tombalası', !e.tombAcik() ? '5. kalede açılır' : e.tombHazir() ? 'Ödülün hazır!' : e.tombBekler(now) ? 'Yeni sayılar var' : `${e.tombSatir()}/3 satır`, e.tombAcik() && (e.tombHazir() > 0 || e.tombBekler(now) > 0), undefined, !e.tombAcik()],
       ['podyum', 'img/y/is-kursu.webp', 'Kostüm podyumu', 'Süslen, yıldız topla', false],
       ['tamharita', 'img/tam-harita.webp', 'Krallığın haritası', 'Bütün mahalleler', false, undefined],
+      ['turist', 'img/y/tr-gemi.webp', 'Turist gemisi', e.w.castle < TR_KALE ? `${TR_KALE}. kalede gelir` : !e.turistAcik() ? 'Önce Pazar kur' : e.trs?.bas ? 'Turistler çarşıda' : e.trs ? `${fmtTime(Math.max(0, (e.trs.next - now) / 1000))} sonra` : 'Yolda', false, undefined, e.w.castle < TR_KALE],
       ['gar', 'img/gar-tren.webp', 'Tren Garı', e.w.castle < GAR_KALE ? `${GAR_KALE}. kalede açılır` : !e.garLv() ? 'Kurulmayı bekliyor' : e.garBalon() || `Sıradaki tren ${new Date(e.trenSonra()).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}`, !!e.garBalon?.(), undefined],
       ['kalfa', 'img/kalfa.webp', 'Kalfa Kedi', e.w.castle < 8 ? '8. kalede gelir' : e.kalfaSay() ? `${e.kalfaSay()}/${e.kalfaSinir()} kalfa${e.kalfaBos() ? `, ${e.kalfaBos()} boşta` : ''}` : 'Ürünü kendisi yapar', false, undefined, e.w.castle < 8],
       ['hamal', 'img/i-hamal.png', 'Hamal Kedi', e.hamalAktif() ? `🎒 Çalışıyor · ${fmtTime((e.w.hamal.until - Date.now()) / 1000)}` : e.w.castle < HAMAL.castle ? `🔒 Kale ${HAMAL.castle}` : 'Sen yokken toplar', !e.hamalAktif() && e.hamalKosul().ok, 0, e.w.castle < HAMAL.castle],
@@ -1653,6 +1657,7 @@ export class Panels {
     else if (a === 'vergi') { e.w.vergi = arg; this.sfx.play('pop'); }
     else if (a === 'akv-kur') { const r = e.akvKur(now); if (r.ok) { this.sfx.play('build'); g.ui.save?.(); this.close(); g.akvEvCiz(); g.akvEvGit(); setTimeout(() => this.open('akvaryum'), 2200); return; } g.ui.toast(r.why || 'Kurulamadı'); }
     else if (['kalfa-tut', 'kalfa-ata', 'kalfa-al', 'kalfa-ekle', 'kalfa-adet', 'kalfa-sil', 'kalfa-tur', 'kalfa-ac', 'kalfa-bina'].includes(a)) { this.kalfaEylem(a, arg); if (a === 'kalfa-bina') return; }
+    else if (a === 'tr-raf' || a === 'tr-git') { this.turistEylem(a); if (!this.cur) return; }
     else if (a === 'gar-yap' || a.startsWith('vagon')) { this.garEylem(a, arg); if (a === 'gar-yap' && this.cur?.kind !== 'gar') return; }
     else if (a === 'ocak-ac') { this.ocakEylem(a, arg); return; }
     else if (['ocak-erit', 'ocak-guc', 'ocak-sur', 'ocak-silah'].includes(a)) this.ocakEylem(a, arg);
@@ -1795,6 +1800,7 @@ Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(EserS
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(GarSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(OcakSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(KarakolSayfa));
+Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(TuristSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(KalfaSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(YilSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(EfsaneSayfa));

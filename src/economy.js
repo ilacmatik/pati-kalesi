@@ -18,6 +18,7 @@ import { KilicEko, KILIC_PAY } from './kilic.js?v=189';
 import { Gar } from './gar.js?v=189';
 import { KalfaEko } from './kalfa.js?v=189';
 import { KarakolEko } from './karakol.js?v=189';
+import { TuristEko } from './turist.js?v=189';
 import { OcakEko, kampKat } from './ocak.js?v=189';
 import { GucEco, calinacak, degerli } from './savasGucu.js?v=189';
 import { Birlik } from './birlik.js?v=189';
@@ -1010,6 +1011,7 @@ Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Hede
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(KaleHasarEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(OcakEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(KarakolEko));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(TuristEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(KalfaEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(AkvEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(KilicEko));

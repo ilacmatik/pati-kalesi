@@ -5,7 +5,7 @@ import { KAR } from './grafik.js?v=189';
 import { yilbasi } from './yilEko.js?v=189';
 const KABART = 1; // kabartmanın gücü
 const S = '?k=1', YK = { petek: 2, kazi: 2 }, DOSYA = ['doga', 'liman', 'balikci', 'basak', 'tomruk', 'petek', 'cevher', 'ocak', 'kervan', 'pence', 'kale', 'meydan', 'karakol', 'kedi', 'dusman', 'cesit'], L = {}, MAT = {}; let ist = null, hata = 0, tamam = false, acik = true;
-const CANLI = new Set(['kedi', 'dusman', 'cesit', 'yilbasi', 'dost', 'zindan', 'minik', 'tombala', 'av', 'akv', 'kilic']);
+const CANLI = new Set(['kedi', 'dusman', 'cesit', 'yilbasi', 'dost', 'zindan', 'minik', 'tombala', 'av', 'akv', 'kilic', 'turist']);
 // v187: kabartma dokusu: taş derzi, kiremit, tuğla ve ahşap ışığı gerçek girinti gibi yakalar (inmezse düz görünüm kalır)
 function malzeme(kb) {
   if (kb) { kb.flipY = false; kb.anisotropy = 2; }

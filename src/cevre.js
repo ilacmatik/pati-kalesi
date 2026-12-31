@@ -45,7 +45,7 @@ function yolEsya(G, tur, x, z, a) {
 
 export const Cevre = {
   cevreTick() {
-    if (this.time < (this._cvT || 0) || this.raid?.state === 'raid' || this.placing) return; this._cvT = this.time + 1.5; const w = this.eco.w, k = `${this.yerImza()}|${w.bld.filter((b) => b.lv > 0).length}.${w.bld.length}|${w.castle}|${(w.regions || []).length}|${Object.values(w.eser || {}).filter((q) => q.lv).length}|${this.hafif}|${this._ae?.x ?? ''}|${this._gr?.ev ? 1 : 0}`; if (k === this._cvK) return; this._cvK = k; this.cevreKur();
+    if (this.time < (this._cvT || 0) || this.raid?.state === 'raid' || this.placing) return; this._cvT = this.time + 1.5; const w = this.eco.w, k = `${this.yerImza()}|${w.bld.filter((b) => b.lv > 0).length}.${w.bld.length}|${w.castle}|${(w.regions || []).length}|${Object.values(w.eser || {}).filter((q) => q.lv).length}|${this.hafif}|${this._ae?.x ?? ''}|${this._gr?.ev ? 1 : 0}|${this._trs?.g ? 1 : 0}`; if (k === this._cvK) return; this._cvK = k; this.cevreKur();
   },
   cevreSil() { for (const m of this._cv || []) { this.scene.remove(m); m.geometry?.dispose(); if (m.isGroup) for (const q of m.children) q.dispose(); } this._cv = null; this._cvK = null; },
   cevreKur() {
@@ -71,6 +71,7 @@ export const Cevre = {
     const lm = L.find((o) => o.t === 'liman'), isk = L.find((o) => o.t === 'iskele'), ak = this._ae?.x != null && AKV_YERLER.some((q) => q[0] === this._ae.x), AK = AKV_YERLER[0];
     if (lm) { const o = yk(-14.5, 43, 'liman', 'balikci', 'iskele'); if (o) ekle([lm.x, lm.z - .6], [-17.2, 55.6], [-18, 49], [o.x - .4, o.z]); }
     if (ak || isk) { const o = yk(...AK, 'liman', 'balikci', 'iskele'); if (o) ekle([...AK], [(AK[0] + o.x) / 2 + .8, (AK[1] + o.z) / 2 + .6], [o.x, o.z]); } if (isk) ekle([isk.x, isk.z + .4], [10.5, 59], [15.5, 55.4], [...AK]);
+    if (this._trs?.g) { const o = yk(...AK, 'liman', 'balikci', 'iskele'); if (!ak && !isk && o) ekle([...AK], [(AK[0] + o.x) / 2 + .8, (AK[1] + o.z) / 2 + .6], [o.x, o.z]); ekle([19.4, 60.4], [19.2, 57.6], [17.2, 54], [...AK]); } // turist iskelesi
     { const o = yk(-15, 43, 'liman', 'balikci', 'iskele'); if (lm) ekle([...OYUN_YERI], [-16, 51.6], [-17.9, 51.4]); else if (o) ekle([...OYUN_YERI], [-16.4, 49.6], [-16, 45.5], [o.x, o.z]); }
     const ah = L.filter((o) => o.t === 'ahir' && this.meraYakin(o)); this.meraKur(ah.length > 0); if (ah.length) { const o = ah.sort((a, b) => Math.hypot(a.x - MERA.kapi[0], a.z - MERA.kapi[1]) - Math.hypot(b.x - MERA.kapi[0], b.z - MERA.kapi[1]))[0]; ekle([MERA.kapi[0] - 1, MERA.kapi[1] + .5], [...MERA.kapi], [o.x, o.z]); }
     if (this._gr?.ev) { if (kv && Math.hypot(kv.x - GAR_YOL[0][0], kv.z - GAR_YOL[0][1]) < 1) Y.push({ P: GAR_YOL, en: 2.2 }); else { Y.push({ P: GAR_YOL.slice(2), en: 2.2 }); const o = yk(18, -30, 'liman', 'balikci', 'iskele'); if (o) ekle([o.x, o.z], [(o.x + GAR_YOL[2][0]) / 2 + .3, (o.z + GAR_YOL[2][1]) / 2 + .3], [...GAR_YOL[2]]); } }

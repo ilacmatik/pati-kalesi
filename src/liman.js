@@ -53,7 +53,7 @@ export const GEMI = {
 };
 // [tür, x, z, dönüş, kaçıncı seviyede]
 const BAGLI = [['kalyon', -4.35, 5.3, 0, 1], ['balikci', -1.35, 4.1, 0, 1], ['yuk', 4.4, 5.1, 0, 1], ['yelkenli', 1.35, 6.9, 0, 3], ['kirmizi', -4.4, 9.9, .25, 6]];
-const ACIK = [[-23.2, 65.6, 1.3, 0xb8323a, 0xf0a04a], [-4.2, 68.2, 1.6, 0x2f7fc4, 0xffffff], [18, 67.6, 2.2, 0x3a9a5a, 0x9a9aa2]];
+const ACIK = [[-23.2, 65.6, 1.3, 0xb8323a, 0xf0a04a], [-4.2, 68.2, 1.6, 0x2f7fc4, 0xffffff], [32, 69, 2.2, 0x3a9a5a, 0x9a9aa2]];
 const M = (p) => { const m = mesh(merge(p), vcMat()); m.castShadow = true; return m; };
 export const limanGemileri = (lv) => { const g = new THREE.Group(); for (const [t, x, z, r, s] of BAGLI) if (lv >= s) { const m = M(GEMI[t]()); m.position.set(x, 0, z); m.rotation.y = r; m.userData.ad = t; g.add(m); } return g; };
 export const Liman = {
