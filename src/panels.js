@@ -65,6 +65,7 @@ const $ = (id) => document.getElementById(id);
 // dar kartlar için tek satıra sığan süreler
 const kisaSure = (t) => { const d = Math.max(1, Math.ceil(t / 60)); return d >= 60 ? `${Math.floor(d / 60)} sa${d % 60 ? ` ${d % 60} dk` : ''}` : `${d} dk`; };
 const ekinSure = (t) => { t = Math.round(t); return t < 60 ? `${t} sn` : t % 60 ? `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} dk` : `${t / 60} dk`; };
+const SAHNELI = new Set(['esir', 'cark', 'podyum', 'ada', 'tombala', 'kazi', 'minik', 'akvaryum', 'tamharita', 'sohbet']); // sayfası değil kendi ekranı olanlar: open() ile açılır
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
 const BINA_KISI = { akademi: 'hoca', revir: 'doktor', surlar: 'tasci', banka: 'banker', iksir: 'iksirci' }; // v171: binanın görevlisi
@@ -1742,6 +1743,7 @@ export class Panels {
     else if (a === 'tuzak') { const r = e.upTrap(arg); if (r.ok) this.sfx.play('build'); }
     else if (a === 'esir') { const [i, how] = arg.split(':'); const r = e.prisoner(+i, how); if (r.ok) this.sfx.play(how === 'fidye' ? 'coin' : 'levelup'); }
     else if (a === 'kervan') { const r = e.caravanTrade(+arg); if (r.ok) this.sfx.play('coin'); }
+    else if (a === 'ac' && SAHNELI.has(arg)) return this.open(arg);
     else if (a === 'ac') { this.cur = { kind: arg, arg: '' }; this.body.scrollTop = 0; }
     else if (a === 'giris') { const r = e.claimLogin(now); if (r) { this.sfx.play('levelup'); g.ui.toast(`${r.i + 1}. gün ödülü!`, 'Takvime işlendi', r.i === 6 ? 'img/i-buyuk-sandik.png' : 'img/i-hediye.png', true); } }
     else if (a === 'sandik-ac') { const r = e.openGacha(now, arg === '1'); if (r.ok) { const H = HEROES[r.id]; this.sfx.play(r.rare ? 'levelup' : 'coin'); g.ui.modal({ title: r.tag, img: H.img, text: `${H.ad}: +${r.n} parça (şimdi ${e.shards(r.id)}${e.starNeed(r.id) ? ' / ' + e.starNeed(r.id) : ''}).`, btn: 'Harika!' }); } }
