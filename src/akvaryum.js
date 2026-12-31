@@ -40,6 +40,7 @@ export const SUSLER = {
   mercan: { ad: 'Turuncu mercan', b: { inci: 8 } }, yelpaze: { ad: 'Yelpaze mercan', b: { inci: 8 } }, beyin: { ad: 'Beyin mercanı', b: { inci: 8 } }, sunger: { ad: 'Tüp sünger', b: { inci: 10 } }, amfora: { ad: 'Eski amfora', b: { inci: 12 } }, capa: { ad: 'Paslı çapa', b: { inci: 12 } },
   dalgic: { ad: 'Dalgıç başlığı', b: { inci: 18 } }, sandik: { ad: 'Hazine sandığı', b: { inci: 25 } }, heykel: { ad: 'Kedi heykeli', b: { inci: 25 } }, sutun: { ad: 'Batık sütunlar', b: { inci: 30 } }, kemer: { ad: 'Kaya kemeri', b: { inci: 30 } }, gemi: { ad: 'Batık gemi', b: { inci: 60 } },
 };
+export const INCI_KAT = 1.35, BAKIM_INCI = 3, BAKIM_HEP = 6; // inci verimi ve günlük bakım ödülü
 export const TUZ_BEDEL = { inci: 40, konserve: 60000, tas: 6000 }, TUZ_TANK = 4, TUZ_KALE = 9;
 // haftanın balığı: herkeste aynı tür, o hafta incisi yarım kat fazla
 const TATLI = Object.keys(BALIK_TUR).filter((t) => !BALIK_TUR[t].tz && !BALIK_TUR[t].kale); export const haftaBalik = (now = Date.now()) => TATLI[(Math.floor((now + 3 * SAAT - 4 * GUN) / (7 * GUN)) * 3 + 5) % TATLI.length];
@@ -84,9 +85,9 @@ export const AkvEko = {
     let m = .45 * Math.min(1, f.tok / 45) + .55 * Math.min(1, tem / (T.nazli ? .85 : .65)); if (f.tok <= 0) m *= .3; if (this.akvUrken(f)) m *= .3;
     if (T.nazli && (A.ek.isitici < 2 || A.b.some((o) => o.t === 'japon'))) m *= .6; return kis(m, 0, 1);
   },
-  akvGelir(f) { const A = this.akv, T = BALIK_TUR[f.t]; if (f.h || f.tok <= 0 || !this.yetiskin(f)) return 0; const suru = T.suru && A.b.filter((o) => o.t === f.t).length >= 4 ? 1.4 : 1; return T.inci * this.akvMutlu(f) * suru * (f.c ? 1.3 : 1) * (1 + .06 * (A.ek.isik - 1)) * (1 + .03 * (this.akvSv(f) - 1)) * (1 + .06 * this.akvUsta(f.t)) * (1 + .01 * Object.keys(A.sus || {}).length) * (haftaBalik(A.at) === f.t ? 1.5 : 1); },
+  akvGelir(f) { const A = this.akv, T = BALIK_TUR[f.t]; if (f.h || f.tok <= 0 || !this.yetiskin(f)) return 0; const suru = T.suru && A.b.filter((o) => o.t === f.t).length >= 4 ? 1.4 : 1; return INCI_KAT * T.inci * this.akvMutlu(f) * suru * (f.c ? 1.3 : 1) * (1 + .06 * (A.ek.isik - 1)) * (1 + .03 * (this.akvSv(f) - 1)) * (1 + .06 * this.akvUsta(f.t)) * (1 + .01 * Object.keys(A.sus || {}).length) * (haftaBalik(A.at) === f.t ? 1.5 : 1); },
   akvGunluk() { return this.akv.b.reduce((a, f) => a + this.akvGelir(f), 0); },
-  akvTavan() { return Math.max(4, Math.ceil((this.akvYer() + this.akvYer(1)) * 1.6)); }, // toplanmayan inci bir yerde durur
+  akvTavan() { return Math.max(4, Math.ceil((this.akvYer() + this.akvYer(1)) * 2.6)); }, // toplanmayan inci bir yerde durur
   akvTick(now = Date.now()) {
     const A = this.akv; if (!A) return; if (now - A.at > 21 * GUN) A.at = now - 21 * GUN; if (now < A.at) { A.at = now; return; }
     while (now - A.at >= 1000) { const dt = Math.min(ADIM, now - A.at), s = dt / SAAT; A.at += dt; this.akvAdim(s, A.at); }
@@ -145,6 +146,12 @@ export const AkvEko = {
   akvMotorYika() { const A = this.akv; if (A.tik < 15) return { ok: false, why: 'Motor zaten temiz' }; A.tik = 0; this.gainXp(4); return { ok: true }; },
   akvIlacYap() { if (!this.canAfford(ILAC_BEDEL)) return { ok: false, why: 'Bal ya da çay yetmiyor' }; this.pay(ILAC_BEDEL, 'Balık ilacı'); this.akv.ilac++; return { ok: true }; },
   akvIyi(id) { const A = this.akv, f = this.akvBalik(id); if (!f?.h) return { ok: false }; if (A.ilac < 1) return { ok: false, why: 'İlaç yok, Bakım sekmesinden yap' }; A.ilac--; delete f.h; delete f.ac; f.tok = Math.max(40, f.tok); return { ok: true }; },
+  // günlük bakım ödülü: dört işin her biri günde bir kez 3 inci; dördü bitince 6 inci, üst üste her gün 1 fazlası (en çok +6)
+  akvBakim(now = this.akv.at) { const A = this.akv, g = gunu(now); let B = A.bk; if (!B || B.g !== g) B = A.bk = { g, y: {}, s: B && B.t && B.g === g - 1 ? B.s : 0 }; return B; },
+  akvBakimYap(k, now = this.akv.at) {
+    const A = this.akv, B = this.akvBakim(now); if (B.y[k]) return null; B.y[k] = 1; let n = BAKIM_INCI, hep = 0; const temiz = { yem: A.b.every((f) => f.tok >= 45), sunger: A.cam < 15, dip: A.dip < 15, su: A.su < 15 };
+    if (!B.t && Object.keys(temiz).every((q) => B.y[q] || temiz[q])) { B.t = 1; B.s = (B.s || 0) + 1; hep = BAKIM_HEP + Math.min(6, B.s - 1); n += hep; } A.inci += n; A.top = (A.top || 0) + n; return { n, hep, s: B.s };
+  },
   akvTopla() { const A = this.akv, n = Math.floor(A.bir); if (n < 1) return 0; A.bir -= n; A.inci += n; A.top = (A.top || 0) + n; return n; },
   // ---- dükkân ----
   akvKilit(t) { const T = BALIK_TUR[t]; return T.tz && !this.akv.tz ? 'Tuzlu su tankı' : T.kale > this.w.castle ? `${T.kale}. kalede` : (T.tank || 1) > this.akv.ek.tank ? `Akvaryum Sv ${T.tank}` : ''; },

@@ -908,6 +908,7 @@ export class Panels {
       <div class="sec ayar"><b>🎨 Grafik kalitesi</b><div class="sekme">${sec('kalite', 'endusuk', q === 'endusuk', 'En düşük')}${sec('kalite', 'dusuk', q === 'dusuk', 'Düşük')}${sec('kalite', 'orta', q === 'orta', 'Orta')}${sec('kalite', 'yuksek', q === 'yuksek', 'Yüksek')}</div><small>Kasıyorsa <b>Düşük</b> seç: gölgeler, arılar, balıklar, yağış ve devriyeler kapanır, uzak ağaçlar azalır. Hâlâ kasıyorsa <b>En düşük</b>: çözünürlük de düşer, saniyede 30 kare çizilir (pil dostu). Seçimin hatırlanır.</small></div>
       <div class="sec ayar"><b>👑 Kral Tekir</b><div class="sekme">${sec('kral3', 'yeni', localStorage.getItem('pk_kral') !== 'eski', 'Yeni')}${sec('kral3', 'eski', localStorage.getItem('pk_kral') === 'eski', 'Eski')}</div>${q === 'endusuk' ? '<small>Yeni kral en düşük grafikte görünmez.</small>' : ''}</div>
       <div class="sec ayar"><b>🔠 Yazı boyutu</b><div class="sekme">${sec('yazi', 'normal', localStorage.getItem('pk_yazi') !== 'buyuk', 'Normal')}${sec('yazi', 'buyuk', localStorage.getItem('pk_yazi') === 'buyuk', 'Büyük')}</div><small>Sayfalardaki yazılar büyür, okuması kolaylaşır.</small></div>
+      <div class="sec ayar"><b>💡 Bilgi kartları</b><div class="sekme">${sec('bilkart', 'ac', !this.eco?.w?.bil?.k, 'Açık')}${sec('bilkart', 'kapa', !!this.eco?.w?.bil?.k, 'Kapalı')}</div><small>Bunu biliyor muydun? Günde en çok 2 kart çıkar, her konu bir kez.</small></div>
       <div class="sec ayar"><b>⚔ Saldırı sıklığı</b><div class="sekme">${sec('sik', 'normal', localStorage.getItem('pk_sik') !== 'az', 'Normal')}${sec('sik', 'az', localStorage.getItem('pk_sik') === 'az', 'Az')}</div><small>Az: saldırılar daha seyrek gelir, rahat oynarsın (bir sonraki saldırıdan itibaren).</small></div>
       <div class="sec ayar"><b>📳 Ekran sarsıntısı</b><div class="sekme">${sec('sars', '1', sars, 'Açık')}${sec('sars', '0', !sars, 'Kapalı')}</div></div>
       <div class="sec ayar"><b>💾 Yedekler</b>${this.yedekHtml()}</div>
@@ -1637,6 +1638,7 @@ export class Panels {
     else if (a === 'hesap-cik') { g.ui.modal({ title: 'Çıkış yapılsın mı?', img: 'img/portre-mutlu.jpg', text: 'Krallığın kaydedilir. Sonra kullanıcı adın ve şifrenle yine girersin.', btn: 'Çıkış yap', btn2: 'Vazgeç', onBtn: () => g.ui.hesapCik() }); return; }
     else if (a === 'sars') { localStorage.setItem('pk_sars', arg); }
     else if (a === 'kral3') { localStorage.setItem('pk_kral', arg); this.g._kostum = null; this.g.kostumUygula(); }
+    else if (a === 'bilkart') { const B = (e.w.bil ??= { g: {}, d: 0, n: 0 }); B.k = arg === 'kapa' ? 1 : 0; g.ui.save?.(); }
     else if (a === 'yazi') { localStorage.setItem('pk_yazi', arg); document.body.classList.toggle('buyuk-yazi', arg === 'buyuk'); }
     else if (a === 'sik') { localStorage.setItem('pk_sik', arg); }
     else if (a === 'beceri') { const [t, x] = arg.split('|'); g.ui.toast(t, x); return; }

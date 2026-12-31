@@ -305,7 +305,7 @@ const acilis = { t: Date.now(), n: 0 };
 document.body.classList.toggle('buyuk-yazi', localStorage.getItem('pk_yazi') === 'buyuk');
 function otoIzin() { if (Date.now() - acilis.t > 60000) return true; if (acilis.n >= 2) return false; acilis.n++; return true; }
 function loginPopup() { if (game.eco?.loginReady(Date.now())) { if (!otoIzin()) { setTimeout(loginPopup, 30000); return; } setTimeout(() => panels.open('giris'), 600); } }
-window.__showAway = (a) => showAway(a); window.__bilgi = () => bilgiGoster();
+window.pkDers = () => !!tutor; window.__showAway = (a) => showAway(a); window.__bilgi = () => bilgiGoster();
 function showAway(a) {
   // v130: düz yazı yerine düzenli kart: süre, kazanılanlar ikonlu ızgarada, bekleyenler ve hamal ayrı satırlarda
   const kaz = Object.entries(a.gained).filter(([k, n]) => n > 0 && RES[k]).sort((x, y) => (y[0] === 'konserve') - (x[0] === 'konserve') || y[1] - x[1]);

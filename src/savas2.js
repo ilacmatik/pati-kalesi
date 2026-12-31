@@ -20,31 +20,9 @@ export const YETENEK = {
 };
 const rolYetenek = (id) => { const H = HEROES[id]; if (!H?.units) return 'sifa'; if (H.units.includes('topcu')) return 'bomba'; if (H.units.includes('okcu') || H.units.includes('avci')) return 'okyagmuru'; return 'kukreme'; };
 
-export const IPUCU = [
-  ['🍯', 'Arıcı bal yapar; bal ve sütten Süthane\'de Ballı Lokum çıkar, çok pahalı satılır.', 'bina:arici'],
-  ['🍽', 'Kral Sofrası ikram edince kahramanlar 1 saat %20 güçlenir. Kahramanlar sayfasında.', 'yer:karakter'],
-  ['⛵', 'Tüccar gemisi limana gelince sağda simgesi çıkar; nadir mallar satar.', ''],
-  ['🗺', '4 harita parçası topla: haritada kırmızı X çıkar, kral üstünde durup kazar.', 'yer:harita'],
-  ['🏅', 'Başarımlardan rozet ve ödül alabilirsin: Menü › Başarımlar.', 'yer:basarim'],
-  ['🎒', 'Hamal Kedi sen yokken dolan binaları boşaltır.', 'yer:hamal'],
-  ['⭐', 'Bir ürünü çok üretince ustalaşırsın: o ürün daha hızlı ve kaliteli çıkar.', 'yer:ustalik'],
-  ['🐫', 'Fazla ürünü kervanla şehirlere gönder; yanına asker verirsen haydutlar saldıramaz.', 'yer:kervan'],
-  ['💰', 'Kasaya sığmayan konserve Kraliyet Hazinesi\'ne akar ve kalıcı güç verir.', 'yer:hazine'],
-  ['⚖️', 'Vergiyi yükseltirsen satıştan çok kazanırsın ama kediler huysuzlanır.', 'yer:butce'],
-  ['🛡', 'Saldırı uyarısı gelince Savunma planı ile askerleri tek kapıya yığabilirsin: doğru kapıysa +%20 güç!', 'yer:plan'],
-  ['⚡', 'Saldırıda sağ alttaki kahraman yeteneklerine bas: donma, ok yağmuru, bomba, şifa.', ''],
-  ['🎣', 'Menü › Mini oyunlar: balık tut ya da yumak eşleştir, ödül kazan.', 'yer:oyunlar'],
-  ['📖', 'Kralın günlüğünde krallığında olan her önemli olay yazıyor.', 'yer:kgunluk'],
-  ['🐱', 'Kedi evlerinde yavrular doğar, 12 saatte işçi ya da asker olur.', 'yer:koy'],
-  ['🌙', 'Gece baskınları zor ama ödülü %50 fazla.', ''],
-  ['🏰', 'Kaleyi yükseltmek için bütün binaların belli bir seviyeye gelmesi gerekir.', 'yer:kale'],
-  ['🔒', 'Patronu yakalarsan zindana atılır; fidye isteyebilir ya da askere alabilirsin.', ''],
-  ['🎪', 'Her ayın ilk 3 günü festival: pazar kârlı, her gün bedava sandık.', ''],
-  ['📦', 'Depo kaleden geri kalırsa ürünler dolar, üretim durur. Depoyu yükselt!', 'bina:depo'],
-];
 
 export const Savas2 = {
-  initSavas2() { this._ipT = 240; this._ipI = Math.floor(Math.random() * IPUCU.length); this.yetCd = {}; this.planBonus = 1; },
+  initSavas2() { this.yetCd = {}; this.planBonus = 1; },
 
   // ---------- kahraman yetenekleri ----------
   yetenekler() {
@@ -76,13 +54,6 @@ export const Savas2 = {
     if (p === cok && per[p] >= top * .5) { const gb = this.eco.gozcuBonus?.() || 0; this.planBonus = 1.2 + gb; setTimeout(() => this.ui.toast('🛡 Doğru kapı!', `Askerler hazırlıklı: +%${Math.round((.2 + gb) * 100)} güç`, 'img/i-ordu.png'), 1500); }
     else setTimeout(() => this.ui.toast('⚠ Düşman başka kapıdan da geliyor!', 'Askerler koşacak; planı Ordu sayfasından değiştir', 'img/i-ordu.png'), 1500);
     return { [p]: 1 };
-  },
-  // ---------- ipuçları: ara sıra, sakin zamanda ----------
-  ipucuTick(dt) {
-    this._ipT -= dt; if (this._ipT > 0) return; this._ipT = 420 + Math.random() * 240;
-    if (this.raid?.state === 'raid' || this.raid?.warned || document.body.classList.contains('panel-acik') || !$('modal').classList.contains('hidden')) { this._ipT = 60; return; }
-    const [ikon, yazi, hedef] = IPUCU[this._ipI++ % IPUCU.length];
-    this.ui.toast(`${ikon} Bunu biliyor muydun?`, yazi, 'img/i-gunluk.png', hedef ? () => { const [t, a] = hedef.split(':'); if (t === 'bina') { const b = this.eco.done(a)[0]; b ? this.ui.panel?.('bina', b.id) : this.ui.panel?.('insa', a); } else this.ui.panel?.(a); } : undefined);
   },
   // ---------- kuşatma makinesi görünümü ----------
   kusatmaGiydir(m) {
