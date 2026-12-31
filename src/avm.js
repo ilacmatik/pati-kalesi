@@ -1,13 +1,13 @@
-import { kralGiydir, kral3dTick } from './kral3d.js?v=187';
-import { sim, simYaz } from './simge.js?v=187';
+import { kralGiydir, kral3dTick } from './kral3d.js?v=188';
+import { sim, simYaz } from './simge.js?v=188';
 // v138: Büyük Çarşı'nın içi — köyden ayrı, kralın muhafızlarıyla yürüyerek gezdiği kapalı çarşı.
 // Her üretim yeri bir dükkân; dükkânın önüne gelince kartı açılır, sayfalar çarşının içinde açılır.
 import * as THREE from 'three';
-import { PARLAK, ORTA, suMat, suZaman } from './grafik.js?v=187';
-import { buildingMesh } from './buildings3d.js?v=187';
-import { buildCat, buildKing, buildKitten } from './models.js?v=187';
-import { buildSoldier } from './army.js?v=187';
-import { B as BINA, RES } from './data.js?v=187';
+import { PARLAK, ORTA, suMat, suZaman } from './grafik.js?v=188';
+import { buildingMesh } from './buildings3d.js?v=188';
+import { buildCat, buildKing, buildKitten } from './models.js?v=188';
+import { buildSoldier } from './army.js?v=188';
+import { B as BINA, RES } from './data.js?v=188';
 
 const X = 20, Z = 14;
 // [tür, ad, renk, mallar] — kuzey, doğu, batı, güney sıraları
