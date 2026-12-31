@@ -1,8 +1,8 @@
 // v184: Aile Adası'nda canlı buluşma. Adada olan her oyuncunun küçük bir belgesi vardır: aile/canli-<uid>.
 // Ucuz çalışsın diye konum her karede gitmez: yön ve hız gönderilir, karşı taraf yürüyüşü kendisi sürdürür; yalnız yön değişince, durunca ya da tahmin şaşınca yazılır.
 // Adada tek başınaysan 45 saniyede bir "buradayım" yazısı dışında hiçbir şey gitmez. Günde on beş dakika birlikte gezilir (yalnız geçen süre sayılmaz). Sınır dolunca canlı buluşma o gün kapanır, oyunun kaydına pay kalır.
-import * as Bulut from './cloud.js?v=186';
-import { onlineOn, kimim } from './online.js?v=186';
+import * as Bulut from './cloud.js?v=187';
+import { onlineOn, kimim } from './online.js?v=187';
 export const SINIR = { yaz: 700, oku: 3500, sure: 900 }, KALP = 45, OLU = 100, IFADE = { el: ['img/y/is-pati.webp', 'El salla'], kalp: ['img/akv/i-kalp.webp', 'Kalp gönder'], mutlu: ['img/portre-mutlu.jpg', 'Gül'], saskin: ['img/portre-saskin.jpg', 'Şaşır'] };
 const H = Math.hypot, sayi = (v, a, b) => (Number.isFinite(+v) ? Math.max(a, Math.min(b, +v)) : 0), yuv = (v) => Math.round(v * 100) / 100, gun = () => Math.floor((Date.now() + 3 * 3600e3) / 864e5);
 export const sayac = { oku() { try { const s = JSON.parse(localStorage.getItem('pk_canli') || '{}'); return s.g === gun() ? { t: 0, ...s } : { g: gun(), y: 0, o: 0, t: 0 }; } catch { return { g: gun(), y: 0, o: 0, t: 0 }; } }, ekle(y, o, t = 0) { const s = this.oku(); s.y += y; s.o += o; s.t += t; try { localStorage.setItem('pk_canli', JSON.stringify(s)); } catch { /* yok */ } return s; }, dolu() { const s = this.oku(); return s.y >= SINIR.yaz || s.o >= SINIR.oku || s.t >= SINIR.sure; } };

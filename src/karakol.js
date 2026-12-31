@@ -1,5 +1,5 @@
 // v186: İleri Karakol: tek ürün bağışlanır, birlik hazırlanır; birlik gönderilince saldırı ertelenir. (çizim yok; testler/karakol.mjs dener)
-import { RAID, RES } from './data.js?v=186';
+import { RAID, RES } from './data.js?v=187';
 // ürün: [bedelin ölçüsü (sıradaki kalenin hangi kalemi), oranı]
 export const KR_URUN = { konserve: ['konserve', .02], odun: ['odun', .05], tas: ['tas', .05], demir: ['demir', .15], ekmek: ['odun', .02] };
 export const KR_STOK = 3, KR_GUN = 6, KR_DK = 20, KR_DKSON = 40;

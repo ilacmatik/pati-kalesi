@@ -1,7 +1,7 @@
 // Pati Kalesi — yeni sistemler (Economy'ye karışır): mevsim ve hava, tüccar gemisi, başarımlar,
 // hazine haritası, festival, yavru kediler, kral kostümleri, usta kediler, kalite, günlük fiyatlar, unvanlar.
-import { DIYAR } from './diyar.js?v=186';
-import { RES, ITEMS, UNITS } from './data.js?v=186';
+import { DIYAR } from './diyar.js?v=187';
+import { RES, ITEMS, UNITS } from './data.js?v=187';
 
 const GUN = 86400e3;
 export const gunNo = (now) => Math.floor((now + 3 * 3600e3) / GUN); // Türkiye günü

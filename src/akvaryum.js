@@ -1,7 +1,7 @@
 // v173: Akvaryum. Balık al, besle, camı ve suyu temiz tut, yavru büyüt. Tok ve mutlu balık inci biriktirir, inciyle değerli ödül alınır.
 // Bakımsız balık ölmez: acıkır, sonra hastalanır; hasta balık inci vermez, ilaçla iyileşir. Economy'ye karışır.
-import { AKV_YERLER } from './data.js?v=186';
-import { akvYeri } from './yerlesim.js?v=186';
+import { AKV_YERLER } from './data.js?v=187';
+import { akvYeri } from './yerlesim.js?v=187';
 export const AKV_KALE = 6;
 const SAAT = 3600e3, GUN = 864e5, ADIM = 20 * 60e3, kis = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v)), gunu = (now) => Math.floor((now + 3 * SAAT) / GUN);
 // yer: kapladığı yer · inci: mutluyken günde · pay: kale bedelinin oranı (konserve) ya da inciF · boy: çizimdeki uzunluk · ham/buyu: saat

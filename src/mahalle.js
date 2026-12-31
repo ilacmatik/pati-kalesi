@@ -1,11 +1,11 @@
 // v175: mahalleler (adları, binaları, tanıtım cümleleri) ve tam harita. Harita oyunun kendi sahnesinden tek kare çizilir: herkes kendi krallığını görür.
 import * as THREE from 'three';
-import { B, SLOTS, GAR_YER } from './data.js?v=186';
-import { GAR_KALE } from './gar.js?v=186';
-import { AKV_KALE } from './akvaryum.js?v=186';
-import { vidAcik, vidYol } from './vidKart.js?v=186';
-import { HARITA_TAM } from './haritaTam.js?v=186';
-import { sim } from './simge.js?v=186';
+import { B, SLOTS, GAR_YER } from './data.js?v=187';
+import { GAR_KALE } from './gar.js?v=187';
+import { AKV_KALE } from './akvaryum.js?v=187';
+import { vidAcik, vidYol } from './vidKart.js?v=187';
+import { HARITA_TAM } from './haritaTam.js?v=187';
+import { sim } from './simge.js?v=187';
 export const MAHALLE = [
   { id: 'saray', ad: 'Saray Mahallesi', k: 'Saray', r: '#c4322c', im: 'img/mn/kale.webp', yer: [1.8, -6.5], list: ['kale', 'depo'], t: 'Krallığın kalbi. Kalen, büyük depon ve askerlerin tören meydanı surların içinde güvende.' },
   { id: 'ev', ad: 'Yumak Mahallesi', k: 'Yumak', r: '#2f8f4e', list: ['kedievi', 'yardimci'], t: 'İşçi kedilerin evleri. Sabah kapıdan çıkıp işe giderler, evleri yükselttikçe işçin artar.' },
