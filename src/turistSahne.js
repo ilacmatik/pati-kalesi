@@ -1,10 +1,11 @@
 // v190: Turist gemisinin haritadaki hâli (iskele, gemi, yürüyen turistler) ve sayfası. Kurallar: turist.js
 import * as THREE from 'three';
 import { yanKay } from './dizi.js?v=189';
-import { RES } from './data.js?v=189';
+import { RES, ITEMS } from './data.js?v=189';
 import { ekModel } from './blender3d.js?v=189';
 import { fmtTime } from './economy.js?v=189';
 import { ORTA } from './grafik.js?v=189';
+import { vidAcik, vidYol, vidHazirla } from './vidKart.js?v=189';
 import { TR_GEL, TR_SON, TR_DONUS, TR_KALE } from './turist.js?v=189';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a), hy = Math.hypot, kis = (v, a, b) => Math.max(a, Math.min(b, v)), say = (n) => Math.floor(n).toLocaleString('tr-TR'), sure = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, GM = 'img/y/tr-gemi.webp';
 export const ISKELE = [19.4, 60.2]; const GX = 15.5, GZ = 71.2, KZ = 73.5, UST = .32;
@@ -27,7 +28,7 @@ export const TuristOyun = {
   },
   async turistKur(Q) {
     const g = new THREE.Group(), al = (a) => ekModel('turist', a), kap = (m) => { const o = new THREE.Group(); o.add(m); return o; }, is = kap(await al('turiskele')); is.position.set(ISKELE[0], 0, ISKELE[1]); Q.mer = kap(await al('gmerdiven')); Q.mer.position.set(18.38, 0, KZ); Q.mer.visible = false; Q.gemi = kap(await al('cruise')); Q.gemi.visible = false; Q.M = []; for (let i = 0; i < 5; i++) Q.M.push(await al('k_tr' + i)); Q.ps = await al('tr_poset');
-    g.add(is, Q.mer, Q.gemi); this.scene.add(g); Q.g = g; this.world.acikla?.(ISKELE[0], ISKELE[1] - .5, 1.6); this._cvK = null; // yolu iskeleye uzat
+    vidHazirla(['tr-gemi', 'tr-carsi']); g.add(is, Q.mer, Q.gemi); this.scene.add(g); Q.g = g; this.world.acikla?.(ISKELE[0], ISKELE[1] - .5, 1.6); this._cvK = null; // yolu iskeleye uzat
   },
   turistSil(Q) { for (const k of Q.K) this.scene.remove(k.m); Q.K = []; },
   // gemiden inenler; oyun ziyaretin ortasında açıldıysa doğrudan çarşıda belirirler
@@ -55,9 +56,10 @@ export const TuristOyun = {
     }
   },
   trsHaber(e) {
-    if (e.type === 'trsGeldi') { if (this.time > 3) this.ui.toast('Turist gemisi geliyor!', `${e.n} turist çarşında alışveriş yapacak`, GM, () => { this.turistGit(); this.ui.panel?.('turist'); }); }
+    if (e.type === 'trsGeldi') { // ilk gemide tanıtım penceresi, sonrakilerde küçük video kartı
+      const T = this.eco.trs; if (!T.tan) { T.tan = 1; this.ui.modal?.({ title: 'İlk turist gemisi geliyor!', vid: 'tr-gemi', text: `${e.n} turist iskeleden çarşına yürüyüp alışveriş yapacak. Aradıkları üç ürün raftaysa iki kat fiyata alırlar.`, btn: 'Aradıklarına bak', btn2: 'Gemiyi izle', onBtn: () => this.ui.panel?.('turist'), onBtn2: () => this.turistGit() }); } else if (this.time > 3) this.ui.vidKart?.('tr-gemi', 'Turist gemisi geliyor!', `${e.n} turist çarşında alışveriş yapacak`); }
     else if (e.type === 'trsAl') { const K = (this._trs?.K || []).filter((k) => k.hal === 'dukkan' && k.m.visible), k = K[Math.floor(Math.random() * K.length)], b = this.eco.done('pazar')[0]; if (k) { k.p.visible = true; if (!k.bek || k.bek < 1.2) k.bek = 1.2; } if (this.alan || !b) return; const p = k ? k.m.position.clone() : V(this.slotPos(b).x, 0, this.slotPos(b).z); p.y += 1.7; this.floaters.spawn(`+${say(e.para)}`, p, 'gain', { life: 1.4, rise: 44 }); if (this.nearCam(p, 16)) this.sfx.play('coin'); }
-    else { this.ui.toast(`Turistler ${say(e.p)} konserve bıraktı`, `${['', 'Az şey buldular', 'Memnun ayrıldılar', 'Çok memnun ayrıldılar'][e.y]}${e.G ? `, hediye bıraktılar` : ''}`, GM, () => this.ui.panel?.('turist')); this.eco.gunlukYaz?.('🚢', `${e.n} turist geldi, ${say(e.p)} konserve bıraktı`); this.sfx.play('win'); this.ui.save?.(); }
+    else { if (e.y > 1 && this.ui.modal) this.ui.modal({ title: e.y > 2 ? 'Turistler çok memnun!' : 'Turistler memnun ayrıldı', img: 'img/y/tr-mutlu.webp', html: `<div class="tr-oz"><b><img src="img/konserve.png" alt="">${say(e.p)}</b>${e.bah ? `<small>${say(e.bah)} bahşiş dahil</small>` : ''}<span>${Object.entries(e.G).map(([k, v]) => `<i><img src="${ITEMS[k].img}" alt="">${ITEMS[k].ad}${v > 1 ? ` ×${v}` : ''}</i>`).join('')}</span></div><p>${e.y > 2 ? 'Memnun turistler anlatır, sonraki gemiler daha kalabalık gelir.' : 'Aradıkları üç ürün de rafta olsaydı bahşiş bırakırlardı.'}</p>`, btn: 'Güzel!' }); else this.ui.toast(`Turistler ${say(e.p)} konserve bıraktı`, `${['', 'Az şey buldular', 'Memnun ayrıldılar', 'Çok memnun ayrıldılar'][e.y]}${e.G ? `, hediye bıraktılar` : ''}`, GM, () => this.ui.panel?.('turist')); this.eco.gunlukYaz?.('🚢', `${e.n} turist geldi, ${say(e.p)} konserve bıraktı`); this.sfx.play('win'); this.ui.save?.(); }
     this.hud?.(true);
   },
   turistGit() { this.setZoom?.(1.7); this.focus(17, 62); },
@@ -71,11 +73,14 @@ export const TuristOyun = {
 export const TuristSayfa = {
   vTurist() {
     const e = this.eco; if (!e.turistAcik()) return ['Turist gemisi', `<div class="tr-kapak"></div><div class="sec"><p class="desc">${e.w.castle < TR_KALE ? `Kalen ${TR_KALE}. seviyeye gelince gemi uğramaya başlar.` : 'Turistlerin gelmesi için önce Pazar kur.'}</p></div>`]; if (!e.trs) e.turistTick(); const T = e.trs, now = Date.now(), s = e.trSn(now), var_ = s >= 0, D = T.k.map((k) => [k, e.trDurum(k)]), eks = D.filter(([, d]) => d === 'depo').length, y = T.a ? e.trYildiz() : 0, yl = (n) => `<span class="tr-yl">${[1, 2, 3].map((i) => `<img class="${i <= n ? '' : 'bos'}" src="img/sim/yildiz.webp" alt="">`).join('')}</span>`;
-    return ['Turist gemisi', `<div class="tr-kapak"><div><b>${!var_ ? 'Gemi yolda' : s < TR_GEL ? 'Gemi yanaşıyor' : s > TR_SON - TR_DONUS ? 'Turistler gemiye dönüyor' : 'Turistler çarşıda'}</b><small>${!var_ ? `${fmtTime(Math.max(0, (T.next - now) / 1000))} sonra ${e.trKisi()} turistle gelecek` : `${T.n} turist, ${sure(Math.max(0, TR_SON - s))} sonra kalkıyor`}</small></div></div>
+    const cr = var_ && s >= TR_GEL; if (cr) requestAnimationFrame(() => this.turistVid());
+    return ['Turist gemisi', `<div class="tr-kapak ${cr ? 'carsi' : ''}"><div><b>${!var_ ? 'Gemi yolda' : s < TR_GEL ? 'Gemi yanaşıyor' : s > TR_SON - TR_DONUS ? 'Turistler gemiye dönüyor' : 'Turistler çarşıda'}</b><small>${!var_ ? `${fmtTime(Math.max(0, (T.next - now) / 1000))} sonra ${e.trKisi()} turistle gelecek` : `${T.n} turist, ${sure(Math.max(0, TR_SON - s))} sonra kalkıyor`}</small></div></div>
       ${var_ ? `<div class="sec tr-kaz"><div><small>Bu gemiden kazanç</small><b><img src="img/konserve.png" alt=""> ${say(T.p)}</b></div><div><small>Memnuniyet</small>${yl(y)}</div></div>` : ''}
       <div class="sec oc-kart"><b>${var_ ? 'Aradıkları ürünler' : 'Gelince arayacakları ürünler'}</b>${D.map(([k, d]) => `<div class="oc-er"><img src="${RES[k].img}" alt=""><div><b>${RES[k].ad}</b><small class="${d === 'yok' ? 'az' : ''}">${d === 'raf' ? 'Çarşı rafında hazır' : d === 'depo' ? `Depoda ${say(e.res[k])} var, rafa koy` : 'Elinde yok'}</small></div>${d === 'raf' ? '<img class="tr-ok" src="img/sim/tamam.webp" alt="Hazır">' : ''}</div>`).join('')}
       <button class="btn buyuk" data-act="tr-raf" ${eks ? '' : 'disabled'}>${eks ? 'Hepsini rafa koy' : D.every(([, d]) => d === 'raf') ? 'Raflar hazır' : 'Eksik ürünü önce üret'}</button><small>Aradıkları ürünü iki kat fiyata alırlar. Üç yıldızda %20 bahşiş, 1 saat hızlandırma ve anahtar bırakırlar.</small></div>
       <button class="btn ikincil buyuk" data-act="tr-git">${var_ ? 'Gemiyi göster' : 'İskeleyi göster'}</button>${T.son ? `<small class="tr-son">Önceki gemi: ${T.son.n} turist, ${say(T.son.p)} konserve, ${T.son.y} yıldız. Yıldız topladıkça gemi kalabalıklaşır (en çok 16).</small>` : ''}`];
   },
+  // çarşı videosu: sayfa yenilense de aynı video sürer
+  turistVid() { const k = this.body?.querySelector('.tr-kapak.carsi'); if (!k || !vidAcik()) return; let v = this._trV; if (!v) { v = this._trV = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.onplaying = () => v.classList.add('var'); v.src = vidYol('tr-carsi'); } if (v.parentNode !== k) k.prepend(v); v.play().catch(() => {}); },
   turistEylem(a) { const g = this.g; if (a === 'tr-git') { this.close(); g.turistGit(); return; } const n = this.eco.trRafla(); if (n) { this.sfx.play('collect'); g.ui.toast('Raflar hazır', `${n} ürün çarşıya kondu`, GM); g.ui.save?.(); g.hud(true); } },
 };
