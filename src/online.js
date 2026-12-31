@@ -1,12 +1,12 @@
 // Online: aile sıralaması ve günlük hediyeler (Firebase varsa)
-import { koyOzet } from './koyOzet.js?v=188';
-import { seriSonra, canavarCan, canavarImg, zayifVar, ZAYIF_KAT, ESIK, esikAcik, seriKat } from './canavar.js?v=188';
-import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox, cloudInboxSil, cloudBoss, cloudBossHit, cloudPazar, cloudPazarYaz } from './cloud.js?v=188';
-import { B, UNITS, HEROES, RES, ITEMS } from './data.js?v=188';
-import { pazarKontrol } from './aileCarsi.js?v=188';
-import { hedefYaz } from './aileHedef.js?v=188';
-import { yoneticiKim } from './sohbet.js?v=188';
-import { castleName } from './levels.js?v=188';
+import { koyOzet } from './koyOzet.js?v=189';
+import { seriSonra, canavarCan, canavarImg, zayifVar, ZAYIF_KAT, ESIK, esikAcik, seriKat } from './canavar.js?v=189';
+import { cloudEnabled, cloudProfile, cloudBoard, cloudGift, cloudInbox, cloudInboxSil, cloudBoss, cloudBossHit, cloudPazar, cloudPazarYaz } from './cloud.js?v=189';
+import { B, UNITS, HEROES, RES, ITEMS } from './data.js?v=189';
+import { pazarKontrol } from './aileCarsi.js?v=189';
+import { hedefYaz } from './aileHedef.js?v=189';
+import { yoneticiKim } from './sohbet.js?v=189';
+import { castleName } from './levels.js?v=189';
 
 let G = null, SAVE = null, timer = null;
 const dayNo = (t) => Math.floor((t + 3 * 3600e3) / 86400e3); // Türkiye günü

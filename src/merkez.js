@@ -1,5 +1,5 @@
 // v175: mahallelerin ortasındaki merkez binalar: çevresindekilerden uzun, büyük ve başka biçimde
-import { P, S, C, B, K, T, Cap, COL } from './models.js?v=188';
+import { P, S, C, B, K, T, Cap, COL } from './models.js?v=189';
 const PI = Math.PI, TAS = 0xcfc3a8, TAS2 = 0xb3a78d, AH = 0x9a6236, AH2 = 0x7a4e2a, CAM = 0xffe08a;
 const pencere = (p, x, y, z, w = .34, h = .46, a = 0) => p.push(P(B(w + .1, h + .1, .05), 0xf5efe2, [x, y, z], [0, a, 0]), P(B(w, h, .07), CAM, [x, y, z], [0, a, 0]));
 const kapi = (p, y, z, w = .7, h = 1.0) => p.push(P(B(w + .18, h + .1, .06), 0xf5efe2, [0, y + h / 2, z]), P(C((w + .18) / 2, (w + .18) / 2, .06, 16), 0xf5efe2, [0, y + h, z], [PI / 2, 0, 0]), P(B(w, h, .08), 0x6b4122, [0, y + h / 2, z + .01]), P(C(w / 2, w / 2, .08, 16), 0x6b4122, [0, y + h, z + .01], [PI / 2, 0, 0]), P(S(.05, 6, 4), COL.gold, [w * .28, y + h * .5, z + .07]));
