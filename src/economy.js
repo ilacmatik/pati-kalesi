@@ -19,6 +19,7 @@ import { Gar } from './gar.js?v=190';
 import { KalfaEko } from './kalfa.js?v=190';
 import { KarakolEko } from './karakol.js?v=190';
 import { TuristEko } from './turist.js?v=190';
+import { EksikEko } from './eksik.js?v=190';
 import { TatilEko } from './tatil.js?v=190';
 import { OcakEko, kampKat } from './ocak.js?v=190';
 import { GucEco, calinacak, degerli } from './savasGucu.js?v=190';
@@ -1014,6 +1015,7 @@ Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Ocak
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(KarakolEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(TuristEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(TatilEko));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(EksikEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(KalfaEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(AkvEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(KilicEko));

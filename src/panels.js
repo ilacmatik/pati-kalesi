@@ -36,6 +36,7 @@ import { YilSayfa } from './yilbasi.js?v=190';
 import { yilbasi } from './yilEko.js?v=190';
 import { KarakolSayfa } from './karakolSahne.js?v=190';
 import { TuristSayfa } from './turistSahne.js?v=190';
+import { EksikSayfa } from './eksik.js?v=190';
 import { TatilSayfa } from './tatilSahne.js?v=190';
 import { TR_KALE } from './turist.js?v=190';
 import { OcakSayfa } from './ocakSayfa.js?v=190';
@@ -233,7 +234,7 @@ export class Panels {
   cost(c, mult = 1) {
     // v127: istenen miktar depo sınırını aşıyorsa uyarır (yoksa oyuncu hiç ulaşamayacağı sayıyı bekler)
     const asan = Object.entries(c).filter(([k, v]) => k !== 'konserve' && RES[k] && Math.ceil(v * mult) > this.eco.capOf(k) && this.eco.elde(k) < Math.ceil(v * mult)).map(([k]) => `${this.eco.capOf(k).toLocaleString('tr-TR')} ${RES[k].ad.toLowerCase()}`);
-    return (Object.entries(c).map(([k, v]) => { const n = Math.ceil(v * mult), ok = this.eco.elde(k) >= n; return `<span class="cost ${ok ? '' : 'eksik'}" data-act="kaynak" data-arg="${k}" role="button"><img src="${RES[k].img}">${n}</span>`; }).join('') || '<span class="cost">Bedava</span>')
+    const ekA = this.ekArg(c, mult); return (Object.entries(c).map(([k, v]) => { const n = Math.ceil(v * mult), ok = this.eco.elde(k) >= n, al = !ok && ekA && k !== 'konserve'; return `<span class="cost ${ok ? '' : 'eksik'}" data-act="${al ? 'eksik' : 'kaynak'}" data-arg="${al ? ekA : k}" role="button"><img src="${RES[k].img}">${n}</span>`; }).join('') || '<span class="cost">Bedava</span>')
       + (asan.length ? `<small class="depo-uyari" data-act="ac" data-arg="depo" role="button">⚠ Depon en çok ${asan.join(', ')} alıyor; bu kadarını biriktirmek için önce Depoyu yükselt ›</small>` : '');
   }
   odulYazi(r) { return Object.entries(r || {}).filter(([, v]) => v).map(([k, v]) => k === 'anahtar' ? `${v} 🗝 anahtar (Karakterler'de sandık açar)` : k === 'parca' ? `${v} kahraman parçası` : `${v} ${/^\d/.test(ITEMS[k]?.ad || '') ? 'adet ' : ''}${(ITEMS[k] || RES[k])?.ad?.toLowerCase() || k}`).join(', '); }
@@ -315,7 +316,7 @@ export class Panels {
     else if (c.kind === 'aile') [title, html] = this.vAile();
     else if (c.kind === 'karakter') [title, html] = c.arg ? this.vKarakter(c.arg) : this.vKarakterler();
     else if (c.kind === 'bina') { const b = this.eco.byId(+c.arg); if (!b) return this.close(); [title, html] = this.vBina(b.id); }
-    simYaz($('sh-title'), title); html = sim(html); $('sh-back').classList.toggle('hidden', !this.stack?.length); $('sh-info').classList.toggle('hidden', c.kind === 'kilavuz');
+    simYaz($('sh-title'), title); html = this.ekDugme(sim(html)); $('sh-back').classList.toggle('hidden', !this.stack?.length); $('sh-info').classList.toggle('hidden', c.kind === 'kilavuz');
     if (html !== this._last) {
       // aynı paneldeyken sadece değişen yazı/özellikleri güncelle: görseller yeniden yüklenmez, ekran yanıp sönmez
       const same = this._key === c.kind + ':' + c.arg;
@@ -710,8 +711,8 @@ export class Panels {
       const S = e.w.ship;
       h += `<div class="sec"><b>⛵ Gemi seferleri</b>${S ? `<div class="row"><img class="ikon32" src="${ISLANDS[S.id].img}"><span>${ISLANDS[S.id].ad} yolunda: <b>${fmtTime((S.until - now) / 1000)}</b></span></div>` : '<small>Bir ada seç, gemiye erzak yükle (konserve, yoğurt…), gemi dönünce ganimet depoya gelir. Kırmızı olanlar eksik: dokun, nerede üretildiğini göster.</small>'}
         <div class="adalar">${Object.entries(ISLANDS).map(([id, I]) => `<div class="ada"><img src="${I.img}" alt=""><div><b>${I.ad}</b><small>${fmtTime(Math.round(I.time * Math.max(.5, 1 - .05 * (b.lv - 1))))} · ganimet: ${this.odul(I.rew(b.lv))}${Object.keys(I.rare).map((k) => `<span class="cost bonus"><img src="${(ITEMS[k] || RES[k]).img}">?</span>`).join('')}</small>
-          <div class="ada-erzak"><span>Gemiye yüklenecek:</span><div class="costs">${Object.entries(I.cost).map(([k, v]) => { const ok = (e.res[k] || 0) >= v; return `<span class="cost ${ok ? '' : 'eksik'}" ${ok ? '' : `data-act="kaynak-git" data-arg="${k}" role="button"`}><img src="${RES[k].img}">${ok ? v : `${Math.floor(e.res[k] || 0)}/${v}`}</span>`; }).join('')}</div></div>
-          ${(() => { const eks = Object.entries(I.cost).filter(([k, v]) => (e.res[k] || 0) < v); return S ? '<button class="btn kucuk2" disabled>⛵ Gemi denizde</button>' : eks.length ? `<button class="btn kucuk2 turuncu" data-act="kaynak-git" data-arg="${eks[0][0]}">${eks.map(([k, v]) => `${Math.ceil(v - (e.res[k] || 0))} ${RES[k].ad.toLowerCase()}`).join(', ')} eksik · üret ›</button>` : `<button class="btn kucuk2" data-act="gemi" data-arg="${id}">⛵ Yola çıkar</button>`; })()}</div></div>`).join('')}</div>
+          <div class="ada-erzak"><span>Gemiye yüklenecek:</span><div class="costs">${Object.entries(I.cost).map(([k, v]) => { const ok = (e.res[k] || 0) >= v; return `<span class="cost ${ok ? '' : 'eksik'}" ${ok ? '' : `data-act="${e.ekAlinir(k) ? 'eksik' : 'kaynak-git'}" data-arg="${e.ekAlinir(k) ? this.ekArg(I.cost) : k}" role="button"`}><img src="${RES[k].img}">${ok ? v : `${Math.floor(e.res[k] || 0)}/${v}`}</span>`; }).join('')}</div></div>
+          ${(() => { const eks = Object.entries(I.cost).filter(([k, v]) => (e.res[k] || 0) < v); return S ? '<button class="btn kucuk2" disabled>⛵ Gemi denizde</button>' : eks.length ? `<button class="btn kucuk2 turuncu" data-act="${this.ekArg(I.cost) ? 'eksik' : 'kaynak-git'}" data-arg="${this.ekArg(I.cost) || eks[0][0]}">${eks.map(([k, v]) => `${Math.ceil(v - (e.res[k] || 0))} ${RES[k].ad.toLowerCase()}`).join(', ')} eksik · tamamla ›</button>` : `<button class="btn kucuk2" data-act="gemi" data-arg="${id}">⛵ Yola çıkar</button>`; })()}</div></div>`).join('')}</div>
         <small>🌊 Adalar haritanın güneyindeki açık denizde. Gemi yola çıkınca limandan denize açıldığını görürsün.</small></div>`;
     }
     if (b.t === 'depo') {
@@ -1509,7 +1510,7 @@ export class Panels {
     if (!e.ordersOpen()) return ['Sipariş panosu', '<div class="sec"><small>Müşteriler, en az iki çeşit ürün üretince gelmeye başlar (ör. Oduncu ve Tarla).</small></div>'];
     const L = e.w.mektup && e.w.mektup.until > now ? e.w.mektup : null, lok = L && e.letterOk();
     let h = (L ? `<div class="mektup ${lok ? 'hazir' : ''}"><div class="sip-ust"><img class="musteri" src="img/z-posta.jpg" alt=""><b>📜 Kraliyet mektubu</b><span class="sure">${fmtTime((L.until - now) / 1000)}</span></div>
-      <div class="sip-mal">${Object.entries(L.items).map(([k, n]) => { const have = Math.floor(e.res[k] || 0); return `<span class="cost ${have >= n ? 'var' : 'eksik'}" ${have >= n ? '' : `data-act="kaynak-git" data-arg="${k}" role="button"`}><img src="${RES[k].img}">${Math.min(have, n)}/${n}</span>`; }).join('')}</div>
+      <div class="sip-mal">${Object.entries(L.items).map(([k, n]) => { const have = Math.floor(e.res[k] || 0); return `<span class="cost ${have >= n ? 'var' : 'eksik'}" ${have >= n ? '' : `data-act="${e.ekAlinir(k) ? 'eksik' : 'kaynak-git'}" data-arg="${e.ekAlinir(k) ? this.ekArg(L.items) : k}" role="button"`}><img src="${RES[k].img}">${Math.min(have, n)}/${n}</span>`; }).join('')}</div>
       <div class="sip-odul"><span class="cost"><img src="img/konserve.png">${L.r.konserve}</span>${this.odul(L.bonus).replace(/class="cost"/g, 'class="cost bonus"')}</div>
       <button class="btn ${lok ? '' : 'ikincil'}" data-act="mektup" ${lok ? '' : 'disabled'}>${lok ? 'Saraya gönder' : 'Ürün eksik'}</button></div>` : '') +
       `<img class="yakinda genis" src="img/sahne-siparis.jpg" alt=""><p class="desc">Kedi müşterilerin siparişlerini hazırla, konserve ve sürpriz ödüller kazan. Kale büyüdükçe pano genişler (${ORDERS.slots(e.w.castle)} yer).</p><div class="siparisler">`;
@@ -1517,7 +1518,7 @@ export class Panels {
       if (o.wait) { h += `<div class="sip bos"><span class="bekle">🐾</span><small>Yeni müşteri yolda</small><b>${fmtTime(Math.max(0, (o.wait - now) / 1000))}</b></div>`; return; }
       const C = CUSTOMERS.find((c) => c.id === o.c) || CUSTOMERS[0], ok = e.canDeliver(i);
       h += `<div class="sip ${ok ? 'hazir' : ''}"><div class="sip-ust"><img class="musteri" src="${C.img}" alt=""><b>${C.ad}</b><button class="sil" data-act="sip-sil" data-arg="${i}" aria-label="Siparişi sil">✕</button></div>
-        <div class="sip-mal">${Object.entries(o.items).map(([k, n]) => { const have = Math.floor(e.res[k] || 0); return `<span class="cost ${have >= n ? 'var' : 'eksik'}" ${have >= n ? '' : `data-act="kaynak-git" data-arg="${k}" role="button"`}><img src="${RES[k].img}">${Math.min(have, n)}/${n}</span>`; }).join('')}</div>
+        <div class="sip-mal">${Object.entries(o.items).map(([k, n]) => { const have = Math.floor(e.res[k] || 0); return `<span class="cost ${have >= n ? 'var' : 'eksik'}" ${have >= n ? '' : `data-act="${e.ekAlinir(k) ? 'eksik' : 'kaynak-git'}" data-arg="${e.ekAlinir(k) ? this.ekArg(o.items) : k}" role="button"`}><img src="${RES[k].img}">${Math.min(have, n)}/${n}</span>`; }).join('')}</div>
         <div class="sip-odul"><span class="cost"><img src="img/konserve.png">${o.r.konserve}</span><span class="cost xp">+${o.xp} XP</span>${o.bonus ? this.odul(o.bonus).replace(/class="cost"/g, 'class="cost bonus"') : ''}</div>
         <button class="btn kucuk2 ${ok ? '' : 'ikincil'}" data-act="sip-ver" data-arg="${i}" ${ok ? '' : 'disabled'}>${ok ? 'Teslim et' : 'Ürün eksik'}</button></div>`;
     });
@@ -1685,6 +1686,7 @@ export class Panels {
     else if (a === 'kale-onar') { const hz = arg === 'hiz', q = hz ? e.onarHizlandir(now) : e.onarBasla(now); if (!q.ok) { if (q.why) g.ui.toast(q.why); } else { this.sfx.play('build'); g.hud(true); g.ui.save?.(); if (!hz) { this.close(); g.focus(KEEP.x, KEEP.z + 1); g.ui.toast('🔨 Onarım başladı', `İşçi kediler tadilatta · ${fmtTime(q.sn)}`, 'img/i-insa.png'); return; } } }
     else if (a === 'bina-tasi') { this.close(); g.tasiBasla(+arg); return; }
     else if (a === 'bina-goster') { const b = e.byId(+arg); if (b) { this.close(); g.pointTo(b, false); } return; }
+    else if (a === 'eksik') return this.ekAc(arg);
     else if (a === 'kaynak') {
       const k = arg, R0 = RES[k]; if (!R0) return;
       const t = R0.from || Object.keys(B).find((x) => B[x].prod?.res === k || B[x].craft?.[k] || B[x].crops?.[k]), sahip = e.res[k] || 0;
@@ -1813,6 +1815,7 @@ Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(OcakS
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(KarakolSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(TuristSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(TatilSayfa));
+Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(EksikSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(KalfaSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(YilSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(EfsaneSayfa));
