@@ -1,0 +1,10 @@
+// v188: zindandaki esir: fidye ve askere alma, krallıkla büyüyen ödül, kayıt; ve sayfadaki kutuları gizleyen genel CSS kuralı olmasın
+globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
+import { readFileSync } from 'node:fs';
+const { Economy, newWorld } = await import('../src/economy.js'), { ITEMS, RES, UNITS } = await import('../src/data.js'); let kotu = 0, n = 0; const ok = (c, m) => { n++; if (!c) { kotu++; console.log('HATA', m); } };
+const kur = (c) => { const w = newWorld(Date.now()); w.castle = c; w.bld.push({ id: 900, t: 'zindan', slot: 0, lv: 3, until: 0, to: 3, w: 0, buf: 0 }); return new Economy(w); };
+for (const kind of ['kaptan', 'kralbuldok', 'kurtkral']) { let once = 0; for (const c of [3, 10, 20, 40]) { const e = kur(c), r = e.ransom(kind); ok(r.konserve > once && Object.entries(r).every(([k, v]) => (RES[k] || ITEMS[k]) && Number.isInteger(v) && v > 0), `fidye ${kind} ${c}`); once = r.konserve; ok(Object.entries(e.recruits(kind)).every(([k, v]) => UNITS[k] && v > 0), `asker ${kind}`);
+  ok(e.capture(kind) && e.w.prison.length === 1, 'yakala'); const k0 = e.res.konserve, h0 = e.item('h60'), x = e.prisoner(0, 'fidye'); ok(x.ok && e.res.konserve === k0 + r.konserve && e.item('h60') === h0 + r.h60 && !e.w.prison.length, `fidye alındı ${kind} ${c}`); ok(!e.prisoner(0, 'fidye').ok, 'iki kez alınmaz');
+  e.capture(kind); const u = e.recruits(kind), a0 = { ...e.army }; ok(e.prisoner(0, 'asker').ok && Object.entries(u).every(([k, v]) => e.army[k] === (a0[k] || 0) + v), `asker geldi ${kind} ${c}`); } }
+{ const css = readFileSync(new URL('../css/style.css', import.meta.url), 'utf8'), P = readFileSync(new URL('../src/panels.js', import.meta.url), 'utf8'), S = new Set([...P.matchAll(/class="sec ([a-z0-9-]+)[" ]/g)].map((m) => m[1])); for (const m of css.matchAll(/(?:^|[\n}])\s*\.([a-z0-9-]+)\s*\{\s*display:\s*none/g)) ok(!S.has(m[1]), `.${m[1]} kuralı sayfadaki kutuyu gizliyor`); }
+if (!kotu) console.log(`OK   Zindandaki esir (${n} denetim)`); else process.exitCode = 1;

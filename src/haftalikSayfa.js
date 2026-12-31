@@ -3,6 +3,7 @@ import { kuralOf, TOMB_AD, tombOdul, tema, PROP, podSira } from './haftalik.js?v
 import { TombalaOyun } from './tombalaOyun.js?v=187';
 import { kilicSinir } from './kilic.js?v=187';
 import { PodyumOyun } from './podyumOyun.js?v=187';
+import { EsirOyun } from './esirOyun.js?v=187';
 import { CarkOyun } from './carkOyun.js?v=187';
 import { podyumOku, podyumYaz } from './aileOyun.js?v=187';
 import { KOSTUM } from './yenilik.js?v=187';
@@ -24,6 +25,11 @@ export const HaftalikSayfa = {
       <div class="tb-kart">${T.t.map((n) => n ? `<button class="${T.jk.includes(n) ? 'jk' : e.tombIsaret(n) ? 'var' : ''}" data-act="tb-jok" data-arg="${n}" aria-label="${n}${e.tombIsaret(n) ? ', kapalı' : ''}">${n}</button>` : '<span></span>').join('')}</div>
       <div class="tb-jok"><img src="img/y/gu-sans.webp" alt=""><small>${jk > 0 ? `<b>${jk} jokerin var.</b> Çıkmayan bir sayıya dokun, kapansın.` : 'İki günde bir joker gelir, çıkmayan bir sayıyı kapatır.'}</small></div>
       <div class="tb-odul">${TOMB_AD.map((a, i) => { const al = T.od.includes(i), h = !al && sat > i && T.od.length === i; return `<div class="${al ? 'al' : h ? 'hazir' : ''}"><b>${a}</b><small>${i + 1} satır</small><span class="ok-satir">${this.odulKare(tombOdul(i, Math.max(1, e.w.castle)))}</span>${al ? '<em>✓ Aldın</em>' : `<button class="btn kucuk2" data-act="tb-al" ${h && hz ? '' : 'disabled'}>Al</button>`}</div>`; }).join('')}</div>`];
+  },
+  // ---------- zindanın içi: 3D; açılamazsa zindan binasının sayfasındaki liste
+  esAc() {
+    const c = this.cur ? { ...this.cur } : null, g = this.g, bina = () => { const b = this.eco.done('zindan')[0]; if (b) this.open('bina', b.id); }; this.close();
+    try { new EsirOyun(g, (hata) => (hata ? bina() : c && this.open(c.kind, c.arg))); } catch (e) { window.pkHata?.(e, 'esir'); g.alan?.kapat?.(); bina(); }
   },
   // ---------- şans çarkı: 3D panayır çadırı; açılamazsa düz sayfa ('duz')
   ckAc() {

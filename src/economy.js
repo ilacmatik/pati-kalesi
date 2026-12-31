@@ -913,16 +913,17 @@ export class Economy {
     const P = (this.w.prison ??= []); if (P.length >= this.prisonCap) return false;
     P.push({ kind }); this.w.stats.esir = (this.w.stats.esir || 0) + 1; this.emit('capture', { kind }); return true;
   }
+  // v188: fidye krallıkla büyür, yanında hızlandırma ve parça da verir
   ransom(kind) {
-    const c = this.w.castle;
-    return { kaptan: { konserve: 150 + 60 * c, demir: 10 + 3 * c }, kralbuldok: { konserve: 600 + 200 * c, demir: 40 + 8 * c, peynir: 20 }, kurtkral: { konserve: 1500 + 400 * c, demir: 120 + 15 * c, peynir: 60 } }[kind];
+    const c = this.w.castle, k = odulKat(c), kon = (a, b) => Math.round((a + b * c) * k * 2 / 10) * 10;
+    return { kaptan: { konserve: kon(150, 60), demir: 10 + 3 * c, h60: 1, parca: 4 }, kralbuldok: { konserve: kon(600, 200), demir: 40 + 8 * c, h60: 2, parca: 8 }, kurtkral: { konserve: kon(1500, 400), h60: 4, parca: 15, anahtar: 2 } }[kind];
   }
-  recruits(kind) { return { kaptan: { kilicli: 6 }, kralbuldok: { kalkanli: 12, kilicli: 6 }, kurtkral: { kalkanli: 25, topcu: 6 } }[kind]; }
+  recruits(kind) { const m = 1 + Math.floor(this.w.castle / 15), r = { kaptan: { kilicli: 6 }, kralbuldok: { kalkanli: 12, kilicli: 6 }, kurtkral: { kalkanli: 25, topcu: 6 } }[kind]; return Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v * m])); }
   prisoner(i, how) {
-    const P = this.w.prison || [], p = P[i]; if (!p) return { ok: false };
-    if (how === 'fidye') { for (const [k, v] of Object.entries(this.ransom(p.kind))) this.add(k, v, true); if (p.kind === 'kurtkral') this.addItem('h60', 1); }
-    else for (const [k, v] of Object.entries(this.recruits(p.kind))) this.army[k] += v;
-    P.splice(i, 1); this.gainXp(15); return { ok: true };
+    const P = this.w.prison || [], p = P[i]; if (!p) return { ok: false }; const fidye = how === 'fidye', al = fidye ? this.ransom(p.kind) : this.recruits(p.kind);
+    if (fidye) { const es = {}; for (const [k, v] of Object.entries(al)) if (RES[k]) this.add(k, v, true); else es[k] = v; this.give(es); }
+    else for (const [k, v] of Object.entries(al)) this.army[k] = (this.army[k] || 0) + v;
+    P.splice(i, 1); this.gainXp(15); return { ok: true, kind: p.kind, how, al };
   }
 
   // ---------- saldırılar ----------
