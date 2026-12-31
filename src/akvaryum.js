@@ -15,6 +15,10 @@ export const BALIK_TUR = {
   beta: { ad: 'Beta', yer: 2, tank: 4, inci: 3, inciF: 25, boy: .2, ham: 18, buyu: 24, yavru: 2, huy: 'Tek beta ister, Lepistes’e saldırır' },
   diskus: { ad: 'Diskus', yer: 3, tank: 5, inci: 5, inciF: 60, boy: .24, ham: 24, buyu: 30, yavru: 2, kale: 11, nazli: 1, huy: 'Tertemiz ve ılık su ister' },
   arowana: { ad: 'Altın Arowana', yer: 5, tank: 7, inci: 10, inciF: 220, boy: .4, ham: 36, buyu: 48, yavru: 1, kale: 16, huy: 'Efsane. Küçük balıkları kovalar' },
+  // v191: Flow çizimi canlılar. tek: hareket karesi yok, 3B gölgelendiricide yüzer · yuk: dipte gövdesi kuma gömülmesin
+  aksolotl: { ad: 'Aksolotl', tek: 1, yer: 3, tank: 4, inci: 5, inciF: 70, boy: .27, ham: 26, buyu: 34, yavru: 2, kale: 12, dip: 1, yuk: .1, agir: 1, huy: 'Hep gülümser, dipte ağır ağır gezer' },
+  kaplumbaga: { ad: 'Su Kaplumbağası', tek: 1, yer: 4, tank: 5, inci: 7.2, inciF: 130, boy: .27, ham: 32, buyu: 42, yavru: 1, kale: 13, nefes: 1, huy: 'Ara sıra yüzeye çıkıp nefes alır' },
+  vatoz: { ad: 'Benekli Vatoz', tek: 1, yer: 4, tank: 6, inci: 7.4, inciF: 150, boy: .36, ham: 32, buyu: 42, yavru: 1, kale: 14, dip: 1, yuk: .13, huy: 'Kumun üstünde süzülür, dibi temizler' },
   // tuzlu su tankı (v184)
   palyaco: { ad: 'Palyaço Balığı', tz: 1, yer: 1, inci: 1.5, inciF: 15, boy: .17, ham: 14, buyu: 18, yavru: 3, huy: 'Anemonu sever, kolay yavrular' },
   cerrah: { ad: 'Mavi Cerrah', tz: 1, yer: 2, inci: 3, inciF: 32, boy: .21, ham: 20, buyu: 26, yavru: 2, huy: 'Durmadan gezer' },
@@ -22,6 +26,9 @@ export const BALIK_TUR = {
   denizati: { ad: 'Denizatı', tz: 1, yer: 2, inci: 3.6, inciF: 50, boy: .125, ham: 22, buyu: 28, yavru: 2, kale: 11, agir: 1, huy: 'Ağır ağır süzülür' },
   balon: { ad: 'Balon Balığı', tz: 1, yer: 3, inci: 5.2, inciF: 80, boy: .23, ham: 26, buyu: 34, yavru: 1, kale: 13, huy: 'Sevimli ama iştahlı' },
   aslan: { ad: 'Aslan Balığı', tz: 1, yer: 4, inci: 8, inciF: 160, boy: .3, ham: 32, buyu: 42, yavru: 1, kale: 15, huy: 'Palyaço balığını kovalar' },
+  denizana: { ad: 'Denizanası', tz: 1, tek: 1, yer: 2, inci: 3.5, inciF: 48, boy: .15, ham: 22, buyu: 28, yavru: 2, kale: 10, agir: 1, nabiz: 1, huy: 'Açılıp kapanarak yükselir' },
+  ahtapot: { ad: 'Ahtapot', tz: 1, tek: 1, yer: 3, inci: 5.4, inciF: 90, boy: .31, ham: 28, buyu: 36, yavru: 1, kale: 12, huy: 'Meraklı, parmağını takip eder' },
+  manta: { ad: 'Manta', tz: 1, tek: 1, yer: 5, inci: 10, inciF: 230, boy: .43, ham: 38, buyu: 50, yavru: 1, kale: 16, huy: 'Efsane. Kanat çırparak süzülür' },
 };
 // kovalayan → ürken. Ürken balık saklanır, inci vermez
 const KOVALA = { melek: ['neon'], beta: ['lepistes', 'beta'], arowana: ['lepistes', 'neon', 'kilic'], aslan: ['palyaco'] };
@@ -93,7 +100,7 @@ export const AkvEko = {
     while (now - A.at >= 1000) { const dt = Math.min(ADIM, now - A.at), s = dt / SAAT; A.at += dt; this.akvAdim(s, A.at); }
   },
   akvAdim(s, t) {
-    const A = this.akv, dol = (this.akvDolu() + .6 * this.akvDolu(1)) / 12, cop = Math.min(.4, A.b.filter((f) => f.t === 'copcu').length * .1), mot = Math.max(.35, 1 - kirAz(A.ek.motor) / 100) * (1 + .8 * A.tik / 100), yuk = .4 + .6 * Math.min(2.5, dol) / (1 + .22 * (A.ek.tank - 1));
+    const A = this.akv, dol = (this.akvDolu() + .6 * this.akvDolu(1)) / 12, cop = Math.min(.4, A.b.reduce((a, f) => a + (f.t === 'copcu' ? .1 : f.t === 'vatoz' ? .2 : 0), 0)), mot = Math.max(.35, 1 - kirAz(A.ek.motor) / 100) * (1 + .8 * A.tik / 100), yuk = .4 + .6 * Math.min(2.5, dol) / (1 + .22 * (A.ek.tank - 1));
     A.cam = kis(A.cam + s * 100 / 80 * yuk); A.dip = kis(A.dip + s * 100 / 64 * yuk * (1 - cop) * (.6 + .4 * mot)); A.su = kis(A.su + s * 100 / 72 * yuk * mot); A.tik = kis(A.tik + s * 100 / 60);
     A.bir = Math.min(this.akvTavan(), A.bir + this.akvGunluk() * s / 24); const pis = this.akvTemiz() < 12; this.akvOtoYem(t);
     for (const f of [...A.b]) {
