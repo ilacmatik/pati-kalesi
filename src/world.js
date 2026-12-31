@@ -1,12 +1,12 @@
 // Dünya: zemin, fare yolları, seviyeyle büyüyen kale (3 kapı + kedi kapısı), bahçe süsleri
-import { LIMAN_ONU, GEMI } from './liman.js?v=189';
+import { LIMAN_ONU, GEMI } from './liman.js?v=190';
 import * as THREE from 'three';
-import { isaret } from './blender3d.js?v=189';
-import { PARLAK, cimMat, suMat, kumMat, yolMat, cimTutam } from './grafik.js?v=189';
-import { copeAt, merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo, yumakB } from './models.js?v=189';
+import { isaret } from './blender3d.js?v=190';
+import { PARLAK, cimMat, suMat, kumMat, yolMat, cimTutam } from './grafik.js?v=190';
+import { copeAt, merge, P, S, C, B, K, vcMat, treeGeo, bushGeo, rockGeo, yarnGeo, yumakB } from './models.js?v=190';
 const BX = B;
-import { DIS_YOL, DUSMAN_YOL, YAVRU_YOL, PATIKA, PAZAR_YOL, KALE_ALAN } from './yerlesim.js?v=189';
-import { MEYDAN, HARITA, SLOTS, REGIONS, OYUN_YERI, AKV_YERLER, ESER_YERI, GAR_YER, RAY, GAR_YOL } from './data.js?v=189';
+import { DIS_YOL, DUSMAN_YOL, YAVRU_YOL, PATIKA, PAZAR_YOL, KALE_ALAN } from './yerlesim.js?v=190';
+import { MEYDAN, HARITA, SLOTS, REGIONS, OYUN_YERI, AKV_YERLER, ESER_YERI, GAR_YER, RAY, GAR_YOL } from './data.js?v=190';
 
 // Kale seviyeleri: güney duvarı (tezgah tarafı) sabit, diğer kenarlar genişler
 export const LEVELS = [
@@ -252,7 +252,7 @@ export class World {
     const W = 300, N = 512, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), k = N / W, px = (v) => (v + W / 2) * k;
     x.fillStyle = 'rgba(232,240,228,.97)'; x.fillRect(0, 0, N, N);
     x.globalCompositeOperation = 'destination-out';
-    const ic = { x0: -HARITA.x - 1, x1: HARITA.x + 1, z0: HARITA.z0 - 15, z1: 95 }, adim = 16, gen = 11;
+    const ic = { x0: -HARITA.x - 1, x1: HARITA.x + 1, z0: HARITA.z0 - 15, z1: 120 }, adim = 16, gen = 11;
     for (let i = 0; i < adim; i++) { const d = gen * (1 - i / adim); x.fillStyle = `rgba(0,0,0,${1 / adim * 1.6})`; x.beginPath(); x.roundRect(px(ic.x0 + d), px(ic.z0 + d), (ic.x1 - ic.x0 - 2 * d) * k, (ic.z1 - ic.z0 - 2 * d) * k, 40 * k); x.fill(); }
     x.fillStyle = '#000'; x.beginPath(); x.roundRect(px(ic.x0 + gen), px(ic.z0 + gen), (ic.x1 - ic.x0 - 2 * gen) * k, (ic.z1 - ic.z0 - 2 * gen) * k, 30 * k); x.fill();
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
@@ -407,7 +407,7 @@ export class World {
     for (let i = 0; i < dp.count; i++) { const x = dp.getX(i), z = dp.getZ(i), d = Math.min(1, Math.max(0, (z - kiyi(x, 0)) / 14)); sc.copy(sA).lerp(sB, Math.pow(d, .7)); dc.push(sc.r * 1.15, sc.g * 1.12, sc.b); uv.push(x / 22, z / 11); }
     dg.setAttribute('color', new THREE.Float32BufferAttribute(dc, 3)); dg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     const dd = this.suResim('deniz.jpg', 1, 1, true); this.suDokuD = dd;
-    const denizM = new THREE.Mesh(dg, PARLAK ? suMat({ deniz: 1, ada: [[-28, 73, 4], [-2, 79, 4], [24, 85, 4.8], [8, 67.6, 2.9]] }) : new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, map: dd, side: THREE.DoubleSide }));
+    const denizM = new THREE.Mesh(dg, PARLAK ? suMat({ deniz: 1, ada: [[-28, 73, 4], [-2, 79, 4], [24, 85, 4.8], [8, 67.6, 2.9], [43, 77, 13.7]] }) : new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, map: dd, side: THREE.DoubleSide }));
     denizM.position.y = .035; denizM.renderOrder = -2; s.add(denizM); this.sea = denizM;
     // açığa doğru koyulaşan derinlik örtüsü
     if (!PARLAK) { const c = document.createElement('canvas'); c.width = 4; c.height = 256; const x = c.getContext('2d'), gr = x.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, 'rgba(10,40,90,0)'); gr.addColorStop(.25, 'rgba(10,40,90,.35)'); gr.addColorStop(1, 'rgba(8,30,70,.65)'); x.fillStyle = gr; x.fillRect(0, 0, 4, 256);

@@ -401,7 +401,7 @@ export const AKV_YERLER = [[16.3, 50], [22, 46], [-22, 48]]; // v173: Akvaryum; 
 // v174: beş eser tek binada (Kraliyet Ambarı). Eskiden doğudaki boşlukta ayrı arsalardı
 export const ESER_BOY = { ambar: 2.9 }; // yazılı olmayan 1.8
 export const ESER_YERI = { ambar: [11.2, 41.4] };
-export const HARITA = { x: 74, z0: -88, z1: 62 }; // v175: gezilebilen alanın sınırı (en ve boy 1,5 kat)
+export const HARITA = { x: 74, z0: -88, z1: 84 }; // v175: gezilebilen alanın sınırı (en ve boy 1,5 kat)
 // v175: çevresindekilere taş yolla bağlanan merkez binalar
 // v175: sur içindeki alanlar: [orta x, orta z, yarı en, yarı boy]
 export const MEYDAN = { bahce: [-7, -11.4, 6, 5.1], toren: [10.45, -11.4, 5.85, 5.1], cesme: [-2.5, -.5] };

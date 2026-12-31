@@ -1,7 +1,7 @@
 // v181: Kayıp Zindan'ın tanıtım sayfası; oyunun kendisi zindanOyun.js'te
-import { ZIN_KALE, ZIN_ODA, zinDusman, zinOdaOdul } from './zindan.js?v=189';
-import { ZindanOyun } from './zindanOyun.js?v=189';
-import { vidAcik, vidYol } from './vidKart.js?v=189';
+import { ZIN_KALE, ZIN_ODA, zinDusman, zinOdaOdul } from './zindan.js?v=190';
+import { ZindanOyun } from './zindanOyun.js?v=190';
+import { vidAcik, vidYol } from './vidKart.js?v=190';
 export const ZindanSayfa = {
   vKayipZindan() {
     const e = this.eco; if (!e.zinAcik()) return ['Kayıp Zindan', `<div class="sec">Kayıp Zindan ${ZIN_KALE}. kalede açılır.</div>`]; const Z = e.zin, h = e.zinHak(), r = Z.r, D = zinDusman(Z.sv, ZIN_ODA), T = e.zinTemel();

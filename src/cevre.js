@@ -1,10 +1,10 @@
 // v168: bina aralarına taş patika, çiçek ve yeşillik. Binaların o anki yerine göre çizilir, bina taşınınca yeniden kurulur.
 // Hepsi iki parça halinde birleşir (yol ve bitki), her karede iş yapmaz.
 import * as THREE from 'three';
-import { merge, P, B, C, mesh, vcMat } from './models.js?v=189';
-import { BOY, grup, yolUzak, PATIKA, PAZAR_YOL, YAVRU_YOL, DIS_YOL, KALE_ALAN, kimlik } from './yerlesim.js?v=189';
-import { pathPoints } from './world.js?v=189';
-import { GAR_YOL, GAR_YER, MERA, MERKEZ, SLOTS, KEEP_BUYUK, REGIONS, ESER_YERI, ESER_BOY, OYUN_YERI, AKV_YERLER } from './data.js?v=189';
+import { merge, P, B, C, mesh, vcMat } from './models.js?v=190';
+import { BOY, grup, yolUzak, PATIKA, PAZAR_YOL, YAVRU_YOL, DIS_YOL, KALE_ALAN, kimlik } from './yerlesim.js?v=190';
+import { pathPoints } from './world.js?v=190';
+import { GAR_YOL, GAR_YER, MERA, MERKEZ, SLOTS, KEEP_BUYUK, REGIONS, ESER_YERI, ESER_BOY, OYUN_YERI, AKV_YERLER } from './data.js?v=190';
 const MAT = vcMat(), CICEK = [0xffffff, 0xffd84a, 0xff7fae, 0xb58cff, 0xff6a5a, 0x7fc8ff];
 const S = (r, a = 6, b = 4) => new THREE.SphereGeometry(r, a, b), K = (r, h) => new THREE.ConeGeometry(r, h, 3, 1, true);
 const uz = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), parca = (x, z, a, b) => { const dx = b.x - a.x, dz = b.z - a.z, k = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - a.x - dx * k, z - a.z - dz * k); };
@@ -45,7 +45,7 @@ function yolEsya(G, tur, x, z, a) {
 
 export const Cevre = {
   cevreTick() {
-    if (this.time < (this._cvT || 0) || this.raid?.state === 'raid' || this.placing) return; this._cvT = this.time + 1.5; const w = this.eco.w, k = `${this.yerImza()}|${w.bld.filter((b) => b.lv > 0).length}.${w.bld.length}|${w.castle}|${(w.regions || []).length}|${Object.values(w.eser || {}).filter((q) => q.lv).length}|${this.hafif}|${this._ae?.x ?? ''}|${this._gr?.ev ? 1 : 0}|${this._trs?.g ? 1 : 0}`; if (k === this._cvK) return; this._cvK = k; this.cevreKur();
+    if (this.time < (this._cvT || 0) || this.raid?.state === 'raid' || this.placing) return; this._cvT = this.time + 1.5; const w = this.eco.w, k = `${this.yerImza()}|${w.bld.filter((b) => b.lv > 0).length}.${w.bld.length}|${w.castle}|${(w.regions || []).length}|${Object.values(w.eser || {}).filter((q) => q.lv).length}|${this.hafif}|${this._ae?.x ?? ''}|${this._gr?.ev ? 1 : 0}|${this._trs?.g ? 1 : 0}|${this._tt?.g ? 1 : 0}`; if (k === this._cvK) return; this._cvK = k; this.cevreKur();
   },
   cevreSil() { for (const m of this._cv || []) { this.scene.remove(m); m.geometry?.dispose(); if (m.isGroup) for (const q of m.children) q.dispose(); } this._cv = null; this._cvK = null; },
   cevreKur() {
@@ -72,6 +72,7 @@ export const Cevre = {
     if (lm) { const o = yk(-14.5, 43, 'liman', 'balikci', 'iskele'); if (o) ekle([lm.x, lm.z - .6], [-17.2, 55.6], [-18, 49], [o.x - .4, o.z]); }
     if (ak || isk) { const o = yk(...AK, 'liman', 'balikci', 'iskele'); if (o) ekle([...AK], [(AK[0] + o.x) / 2 + .8, (AK[1] + o.z) / 2 + .6], [o.x, o.z]); } if (isk) ekle([isk.x, isk.z + .4], [10.5, 59], [15.5, 55.4], [...AK]);
     if (this._trs?.g) { const o = yk(...AK, 'liman', 'balikci', 'iskele'); if (!ak && !isk && o) ekle([...AK], [(AK[0] + o.x) / 2 + .8, (AK[1] + o.z) / 2 + .6], [o.x, o.z]); ekle([19.4, 60.4], [19.2, 57.6], [17.2, 54], [...AK]); } // turist iskelesi
+    if (this._tt?.g) ekle([25.4, 59.8], [22.6, 58.7], [19.2, 57.6]); // tatil adası köprüsü
     { const o = yk(-15, 43, 'liman', 'balikci', 'iskele'); if (lm) ekle([...OYUN_YERI], [-16, 51.6], [-17.9, 51.4]); else if (o) ekle([...OYUN_YERI], [-16.4, 49.6], [-16, 45.5], [o.x, o.z]); }
     const ah = L.filter((o) => o.t === 'ahir' && this.meraYakin(o)); this.meraKur(ah.length > 0); if (ah.length) { const o = ah.sort((a, b) => Math.hypot(a.x - MERA.kapi[0], a.z - MERA.kapi[1]) - Math.hypot(b.x - MERA.kapi[0], b.z - MERA.kapi[1]))[0]; ekle([MERA.kapi[0] - 1, MERA.kapi[1] + .5], [...MERA.kapi], [o.x, o.z]); }
     if (this._gr?.ev) { if (kv && Math.hypot(kv.x - GAR_YOL[0][0], kv.z - GAR_YOL[0][1]) < 1) Y.push({ P: GAR_YOL, en: 2.2 }); else { Y.push({ P: GAR_YOL.slice(2), en: 2.2 }); const o = yk(18, -30, 'liman', 'balikci', 'iskele'); if (o) ekle([o.x, o.z], [(o.x + GAR_YOL[2][0]) / 2 + .3, (o.z + GAR_YOL[2][1]) / 2 + .3], [...GAR_YOL[2]]); } }

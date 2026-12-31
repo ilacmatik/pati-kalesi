@@ -1,14 +1,14 @@
 // v184: Kostüm podyumunun kendisi: tiyatro sahnesi, perde, ışıklar, seyirci kediler. Kuliste kralını giydirir, podyuma çıkarsın; aile kralları sırayla yürür, dönüp poz verir, sen yıldız verirsin.
 import * as THREE from 'three';
-import { Sahne3, V, rnd, kis, sec, TAU, aciFark } from './sahne3.js?v=189';
-import { ekModel } from './blender3d.js?v=189';
-import { ORTA } from './grafik.js?v=189';
-import { TEMA, tema, PROP, podSira } from './haftalik.js?v=189';
-import { podyumOku, podyumYaz } from './aileOyun.js?v=189';
-import { hafta } from './aileHedef.js?v=189';
-import { KOSTUM } from './yenilik.js?v=189';
-import { DOST } from './efsaneYolu.js?v=189';
-import { podFoto, podGecer } from './haftalikSayfa.js?v=189';
+import { Sahne3, V, rnd, kis, sec, TAU, aciFark } from './sahne3.js?v=190';
+import { ekModel } from './blender3d.js?v=190';
+import { ORTA } from './grafik.js?v=190';
+import { TEMA, tema, PROP, podSira } from './haftalik.js?v=190';
+import { podyumOku, podyumYaz } from './aileOyun.js?v=190';
+import { hafta } from './aileHedef.js?v=190';
+import { KOSTUM } from './yenilik.js?v=190';
+import { DOST } from './efsaneYolu.js?v=190';
+import { podFoto, podGecer } from './haftalikSayfa.js?v=190';
 const YK = .625, UC = 4.9, KAZIDAN = { 'mu-pusula': 'es_pusula', 'mu-kadeh': 'es_kadeh', 'mu-yuzuk': 'es_yuzuk' }, OTUR = [[-2.05, 3.2], [2.05, 3.0], [-2.05, 2.25], [2.05, 2.05], [-2.05, 1.3], [2.05, 1.1], [-2.95, 2.7], [2.95, 2.5], [-2.95, 1.6], [2.95, 1.5], [-2.05, .35], [2.05, .2]];
 const PX = { 'yb-eldiven': .9, 'is-davul': .8, 'is-dumen': .82, 'gu-kalkan': .8, 'gu-alev': .95 };
 export class PodyumOyun extends Sahne3 {

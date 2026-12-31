@@ -1,7 +1,7 @@
 // v161: kralı yürütme. Yürüme tuşu gizlidir; krala dokununca çıkar. Kral seçiliyken boş yere dokununca oraya yürür.
 // Harita kaydırılınca ya da bir süre kullanılmayınca tuş yine gizlenir: gezerken yanlışlıkla basılmaz.
 import * as THREE from 'three';
-import { HARITA } from './data.js?v=189';
+import { HARITA } from './data.js?v=190';
 const $ = (id) => document.getElementById(id), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), uz = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const BEKLE = 14;
 
@@ -25,7 +25,7 @@ export const Kral = {
   },
   kralAnlat() { const w = this.eco?.w; if (!w || w.kralIpucu) return; w.kralIpucu = 1; this.ui.toast('👑 Kralı yürütmek için', 'Önce krala dokun, sonra gideceği yere dokun', 'img/portre-mutlu.jpg', () => this.kralSecim(true)); this.ui.save?.(); },
   kralGit(p) {
-    const K = this.king; if (K.down > 0) return; const h = V(Math.max(-HARITA.x, Math.min(HARITA.x, p.x)), 0, Math.max(HARITA.z0, Math.min(HARITA.z1, p.z))); this._ksT = this.time;
+    const K = this.king; if (K.down > 0) return; const h = V(Math.max(-HARITA.x, Math.min(HARITA.x, p.x)), 0, Math.max(HARITA.z0, Math.min(59.5, p.z))); this._ksT = this.time;
     K.yol = this.yolBul(K.pos, h); K.yolT = 0; K.yolN = 0; K.yolP = K.pos.clone(); this.camFree = false; this.ui.movedOnce?.(); if (K.yol) { const s = K.yol[K.yol.length - 1]; h.set(s.x, 0, s.z); }
     this.rings.spawn(V(h.x, .06, h.z), 0xffd23c, 1.3, .5); this.sfx.play('pickup');
   },

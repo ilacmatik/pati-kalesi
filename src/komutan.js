@@ -1,10 +1,10 @@
 // Pati Kalesi — v143 savaş düzeni (Game'e karışır): komutan (kahraman) ve arkasındaki birlik, dokunarak hedef seçme,
 // kaçan hırsızı kovalama, düşmanların farklı yerlerden gelmesi, uçanların kale çevresinde tur atması.
-import { sim } from './simge.js?v=189';
+import { sim } from './simge.js?v=190';
 import * as THREE from 'three';
-import { isaret } from './blender3d.js?v=189';
-import * as M from './models.js?v=189';
-import { HEROES, UNITS, ENEMY } from './data.js?v=189';
+import { isaret } from './blender3d.js?v=190';
+import * as M from './models.js?v=190';
+import { HEROES, UNITS, ENEMY } from './data.js?v=190';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);

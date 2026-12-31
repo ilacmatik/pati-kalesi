@@ -1,29 +1,29 @@
 // Pati Kalesi — kalıcı krallık: binalar, işçiler, ara saldırılar, kamera kaydırma/zoom.
 // Game sınıfına karıştırılır (Object.assign(Game.prototype, Kingdom)).
-import { KILIC } from './kilic.js?v=189';
-import { BALIK_TUR } from './akvaryum.js?v=189';
-import { kalfaKilik } from './kalfa.js?v=189';
-import { solDizi, balonDizi } from './dizi.js?v=189';
-import { sim } from './simge.js?v=189';
+import { KILIC } from './kilic.js?v=190';
+import { BALIK_TUR } from './akvaryum.js?v=190';
+import { kalfaKilik } from './kalfa.js?v=190';
+import { solDizi, balonDizi } from './dizi.js?v=190';
+import { sim } from './simge.js?v=190';
 import * as THREE from 'three';
-import * as M from './models.js?v=189';
-import { TUR } from './saldiriTur.js?v=189';
-import { vidHazirla } from './vidKart.js?v=189';
-import { planVid, ucanIcerik, ucanSahne } from './uyari.js?v=189';
-import { ESER } from './eserler.js?v=189';
-import { yerXZ } from './yerlesim.js?v=189';
-import { HARITA, B, SLOTS, KEEP, OYUN_YERI, ESER_YERI, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=189';
-import { LV, castleName, castleImg, era } from './levels.js?v=189';
-import { ERAS } from './data.js?v=189';
-import { BOLGE } from './fetih.js?v=189';
-import { Economy, newWorld, fmtTime } from './economy.js?v=189';
-import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, depoKutu, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=189';
-import { meraIc } from './mera.js?v=189';
-import { isaret } from './blender3d.js?v=189';
-import { PAL, LEVELS, GATE_HALF } from './world.js?v=189';
-import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=189';
-import { SavasAlani } from './savasAlani.js?v=189';
-import { savasSahne } from './savasSahne.js?v=189';
+import * as M from './models.js?v=190';
+import { TUR } from './saldiriTur.js?v=190';
+import { vidHazirla } from './vidKart.js?v=190';
+import { planVid, ucanIcerik, ucanSahne } from './uyari.js?v=190';
+import { ESER } from './eserler.js?v=190';
+import { yerXZ } from './yerlesim.js?v=190';
+import { HARITA, B, SLOTS, KEEP, OYUN_YERI, ESER_YERI, keepAyarla, RES, RAID, ENEMY, REGIONS, UNITS, RESEARCH, CAMPS, HUNT, HEROES, ITEMS, GOODS, POTIONS, ISLANDS } from './data.js?v=190';
+import { LV, castleName, castleImg, era } from './levels.js?v=190';
+import { ERAS } from './data.js?v=190';
+import { BOLGE } from './fetih.js?v=190';
+import { Economy, newWorld, fmtTime } from './economy.js?v=190';
+import { buildingMesh, scaffold, keepMesh, cropField, cropAnim, buildWorker, buildCow, buildCart, BUILD_SIZE, depoKutu, groundPatch, SPRITES, spriteMesh } from './buildings3d.js?v=190';
+import { meraIc } from './mera.js?v=190';
+import { isaret } from './blender3d.js?v=190';
+import { PAL, LEVELS, GATE_HALF } from './world.js?v=190';
+import { ILK, ilkAd, ilkImg } from './kilavuz.js?v=190';
+import { SavasAlani } from './savasAlani.js?v=190';
+import { savasSahne } from './savasSahne.js?v=190';
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -411,7 +411,7 @@ export const Kingdom = {
     }
     // kale binası tepe bayrağı
     if (this.keep) this.keep.rotation.y = Math.PI / 4 + Math.sin(this.time * .6) * .01;
-    this.kaleInsaat(dt); this.akvEvTick(dt); this.kaleYanginTick(dt); this.cevreTick(); this.meydanTick(); this.yolcuTick(dt); this.garTickCiz(dt); this.turistCizTick(dt); this.mahalleTick(dt); this.limanTick(dt); this.b3Tick(dt); this.ahaliTick(dt);
+    this.kaleInsaat(dt); this.akvEvTick(dt); this.kaleYanginTick(dt); this.cevreTick(); this.meydanTick(); this.yolcuTick(dt); this.garTickCiz(dt); this.turistCizTick(dt); this.tatilTick(dt); this.mahalleTick(dt); this.limanTick(dt); this.b3Tick(dt); this.ahaliTick(dt);
     if ((eco.w.castleUp && !eco.w.castleUp.bitti || eco.w.kaleH?.on) && Math.random() < dt * 1.5) this.dust(V(KEEP.x + rnd(-1.5, 1.5), rnd(.3, 2.5), KEEP.z + rnd(-1.5, 1.5)), 2, .5);
     this.updateHelpers(dt);
     this.updateBadges(true);
@@ -566,7 +566,7 @@ export const Kingdom = {
   // hizli: içerik saniyede 5 kez yenilenir, aradaki karelerde baloncuklar yalnızca kamerayı izler
   updateBadges(hizli) {
     const eco = this.eco, now = Date.now();
-    this.regionBadges ??= {}; this.oyunEviBalon(); this.akvEvBalon(); this.garBalonCiz(); this.turistBalon(); this.eserBalon(); this.kaleBalon(); this.savasGirCiz(); this.kervanDugme();
+    this.regionBadges ??= {}; this.oyunEviBalon(); this.akvEvBalon(); this.garBalonCiz(); this.turistBalon(); this.tatilBalon(); this.eserBalon(); this.kaleBalon(); this.savasGirCiz(); this.kervanDugme();
     for (const [id, R] of Object.entries(REGIONS)) {
       let el = this.regionBadges[id];
       if (eco.regionOpen(id)) { if (el) { el.remove(); delete this.regionBadges[id]; } continue; }
@@ -665,6 +665,7 @@ export const Kingdom = {
     if (this._ae?.hal && Math.hypot(p.x - this._ae.x, p.z - this._ae.z) < 2.1) return this.akvEvDokun();
     if (!best && this.yilIc(p)) return this.yilDokun();
     if (!best && this.garIc(p)) return this.garDokun();
+    if (!best && this.tatilIc(p)) { this.sfx.unlock(); return this.ui.panel?.('tatil'); }
     if (!best && this.turistIc(p)) { this.sfx.unlock(); return this.ui.panel?.('turist'); }
     if (!best) best = this.limanIc(p);
     if (this.eserDokun(p)) return;
@@ -747,6 +748,8 @@ export const Kingdom = {
     const now = Date.now(), R = this.raid, w = this.eco.w;
     // oyun durdurulduysa (menü, arka plan) geri sayım da durur
     if (this.raidSeen && now - this.raidSeen > 1500) w.raid.next += now - this.raidSeen;
+    // turist barışı: gemi limandayken saldırı sayacı durur, gemi kalkınca kaldığı yerden sürer (en az 90 sn)
+    if (this.barisVar()) { if (this.raidSeen && now - this.raidSeen <= 1500) w.raid.next += now - this.raidSeen; this._baris = 1; } else if (this._baris) { this._baris = 0; if (R.state === 'calm' && !R.warned) w.raid.next = Math.max(w.raid.next, now + 90e3); }
     this.raidSeen = now;
     if (R.state === 'calm') {
       if (this.holdRaids && w.raid.next - now < (RAID.warn + 8) * 1000) w.raid.next = now + (RAID.warn + 8) * 1000;
@@ -1075,7 +1078,7 @@ export const Kingdom = {
     const k = this.king.pos;
     if (Math.hypot(this.input?.x || 0, this.input?.y || 0) > .1 || this.readKeysAny?.()) this.camFree = false;
     if (!this.camFree) {
-      const tx = clamp(k.x, -HARITA.x, HARITA.x), tz = clamp(k.z, HARITA.z0, HARITA.z1);
+      const tx = clamp(k.x, -HARITA.x, HARITA.x), tz = clamp(k.z, HARITA.z0, 62);
       if (dt === 0) this.camTarget.set(tx, 0, tz); else { this.camTarget.x = damp(this.camTarget.x, tx, 5, dt); this.camTarget.z = damp(this.camTarget.z, tz, 5, dt); }
     }
     this.shake = Math.max(0, this.shake - dt * 2.2);

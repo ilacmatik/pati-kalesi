@@ -1,22 +1,22 @@
 // v146: Menü beş sekme; ayrıca menüden açılan sezon, ustalık, kervan, savunma planı ve hikâye sayfaları
-import { HEROES, RES, GOODS, ITEMS, B } from './data.js?v=189';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul } from './sezon.js?v=189';
-import { KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=189';
-import { fmtTime } from './economy.js?v=189';
+import { HEROES, RES, GOODS, ITEMS, B } from './data.js?v=190';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul } from './sezon.js?v=190';
+import { KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=190';
+import { fmtTime } from './economy.js?v=190';
 
 const say = (n) => Math.floor(n).toLocaleString('tr-TR'), kisa = (v) => v >= 1e6 ? (v / 1e6).toFixed(1).replace('.0', '') + 'M' : v >= 1e4 ? Math.round(v / 1000) + 'B' : say(v);
 // sekme: [ad, simge, öne çıkan kartlar [iş, resim, açıklama], karolar]
 const SEKME = {
   bugun: ['Bugün', 'gunluk', [['gunluk', 'img/z-ozan-sahne.jpg', 'Beş görevi bitir, büyük ödülü al'], ['siparis', 'img/sahne-siparis.jpg', 'Müşterilere ürün teslim et']], ['giris', 'cark', 'tombala', 'etkinlik', 'sezon', 'festival', 'tgemi', 'tuccar']],
   savas: ['Savaş', 'ordu', [['fetih', 'img/av-harita.jpg', 'Bölge al, sana ürün göndersin'], ['sefer', 'img/savas-carpisma.jpg', 'Birlik kur, kamplara saldır'], ['kule', 'img/sahne-kule.jpg', 'Kat kat yüksel, her gün 5 hak']], ['karakter:', 'av:', 'plan', 'terhis']],
-  krallik: ['Krallık', 'kale', [['tamharita', 'img/tam-harita.webp', 'Bütün mahalleleri yukarıdan gör'], ['eser', 'img/sahne-eserler.jpg', 'Yedek depon ve içindeki beş eser'], ['krallik', 'img/diyar-kar.jpg', 'Kar, Çöl ya da Ada diyarında yeniden başla'], ['koy', 'img/z-posta-sahne.jpg', 'İşçiler, üretim ve moral burada']], ['ocak', 'proje', 'yollar', 'nisan', 'hazine', 'canta', 'hamal', 'kalfa', 'turist', 'gar', 'kervan', 'ustalik', 'ziyafet', 'sus', 'kostum', 'efsaneyolu']],
+  krallik: ['Krallık', 'kale', [['tamharita', 'img/tam-harita.webp', 'Bütün mahalleleri yukarıdan gör'], ['eser', 'img/sahne-eserler.jpg', 'Yedek depon ve içindeki beş eser'], ['krallik', 'img/diyar-kar.jpg', 'Kar, Çöl ya da Ada diyarında yeniden başla'], ['koy', 'img/z-posta-sahne.jpg', 'İşçiler, üretim ve moral burada']], ['ocak', 'proje', 'yollar', 'nisan', 'hazine', 'canta', 'hamal', 'kalfa', 'turist', 'tatil', 'gar', 'kervan', 'ustalik', 'ziyafet', 'sus', 'kostum', 'efsaneyolu']],
   eglence: ['Eğlence', 'hikaye', [['album', 'img/kr-efsane-4.jpg', 'Paket aç, 84 kartı topla, ailenle takas et'], ['kayipzindan', 'img/bg-zindan.jpg', 'Güç seç, on odayı geç, reisi yen']], ['minik', 'kazi', 'akvaryum', 'oyunlar', 'hikaye', 'harita', 'basarim', 'kgunluk']],
   aile: ['Aile', 'siralama', [['aile', 'img/sahne-krallik.jpg', 'Haftanın hedefi, yardım ve aile canavarı'], ['ada', 'img/sahne-ada.jpg', 'Ailece ada kurun, balonla yarışın'], ['sohbet', 'img/z-ozan-sahne.jpg', 'Ailene yaz, çıkartma ve hediye gönder'], ['apazar', 'img/sahne-siparis.jpg', 'Ailenle sat, takas et, eksiğini iste']], ['podyum', 'siralama:genel', 'siralama:kale', 'siralama:ordu', 'siralama:kahraman', 'siralama:duello']],
 };
 const IKON = { gunluk: 'gunluk', sefer: 'ordu', 'karakter:': 'kahraman', plan: 'savunma', 'av:': 'av', terhis: 'terhis', koy: 'isci', ustalik: 'ustalik', sus: 'sus', kostum: 'dolap', hikaye: 'hikaye', kgunluk: 'defter', kilavuz: 'kilavuz', yenilik: 'yenilik', ayarlar: 'ayarlar', 'siralama:genel': 'siralama', 'siralama:kale': 'kale', 'siralama:ordu': 'ordu', 'siralama:kahraman': 'kahraman', 'siralama:duello': 'duello' };
 
 // son eklenenler: açılana kadar menüde "Yeni" yazar
-export const YENI_MENU = ['album', 'kayipzindan', 'kazi', 'minik', 'ada', 'tombala', 'podyum', 'turist'];
+export const YENI_MENU = ['album', 'kayipzindan', 'kazi', 'minik', 'ada', 'tombala', 'podyum', 'turist', 'tatil'];
 
 export const MenuSayfa = {
   vMenu() {
