@@ -1,14 +1,14 @@
 // v181: Tombala, kostüm podyumu ve haftanın kuralı sayfaları
-import { kuralOf, TOMB_AD, tombOdul, tema, PROP, podSira } from './haftalik.js?v=190';
-import { TombalaOyun } from './tombalaOyun.js?v=190';
-import { kilicSinir } from './kilic.js?v=190';
-import { PodyumOyun } from './podyumOyun.js?v=190';
-import { EsirOyun } from './esirOyun.js?v=190';
-import { CarkOyun } from './carkOyun.js?v=190';
-import { podyumOku, podyumYaz } from './aileOyun.js?v=190';
-import { KOSTUM } from './yenilik.js?v=190';
-import { DOST } from './efsaneYolu.js?v=190';
-import { hafta } from './aileHedef.js?v=190';
+import { kuralOf, TOMB_AD, tombOdul, tema, PROP, podSira } from './haftalik.js?v=191';
+import { TombalaOyun } from './tombalaOyun.js?v=191';
+import { kilicSinir } from './kilic.js?v=191';
+import { PodyumOyun } from './podyumOyun.js?v=191';
+import { EsirOyun } from './esirOyun.js?v=191';
+import { CarkOyun } from './carkOyun.js?v=191';
+import { podyumOku, podyumYaz } from './aileOyun.js?v=191';
+import { KOSTUM } from './yenilik.js?v=191';
+import { DOST } from './efsaneYolu.js?v=191';
+import { hafta } from './aileHedef.js?v=191';
 const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;'); export const podGecer = (f) => ({ k: KOSTUM.some((x) => x.id === f?.k) ? f.k : 'klasik', c: Math.max(1, Math.min(4, Math.floor(+f?.c) || 1)), d: DOST[f?.d] ? f.d : '', s: PROP.includes(f?.s) ? f.s : '', kl: kilicSinir(f?.kl) });
 export const podFoto = (f0, o = '') => { const f = podGecer(f0); return `<div class="pd-foto ${o}"><span style="background-image:url(img/ks-${f.k}.jpg)"></span><img src="img/y/cer-${f.c}.webp" alt="">${f.d ? `<img class="pd-d" src="img/y/dost-${f.d}.webp" alt="">` : ''}${f.s ? `<img class="pd-s" src="img/y/${f.s}.webp" alt="">` : ''}</div>`; };
 export const HaftalikSayfa = {

@@ -1,8 +1,8 @@
 // v175: ahırların solundaki otlak: inekler ve koyunlar burada otlar, ara sıra yoldan ahıra girip çıkar
 import * as THREE from 'three';
-import { MERA, OYUN_YERI } from './data.js?v=190';
-import { merge, P, B, C, S, K, T, mesh, vcMat } from './models.js?v=190';
-import { BUILD_SIZE } from './buildings3d.js?v=190';
+import { MERA, OYUN_YERI } from './data.js?v=191';
+import { merge, P, B, C, S, K, T, mesh, vcMat } from './models.js?v=191';
+import { BUILD_SIZE } from './buildings3d.js?v=191';
 const rnd = (a, b) => a + Math.random() * (b - a), hy = Math.hypot, PI = Math.PI;
 export const meraIc = (k = .82) => { const a = rnd(0, 6.283), d = Math.sqrt(Math.random()) * k; return [MERA.x + Math.cos(a) * d * MERA.rx, MERA.z + Math.sin(a) * d * MERA.rz]; };
 export const Mera = {
