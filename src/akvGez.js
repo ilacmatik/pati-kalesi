@@ -1,7 +1,7 @@
 // v184: aileden birinin akvaryumunu gezmek. Yalnız bakılır: balıkları profildeki özetten kurulur, suya dokununca yanına gelirler.
-import { Akv3 } from './akvaryum3.js?v=192';
-import { boyali } from './akvaryumSahne.js?v=192';
-import { BALIK_TUR, RENK } from './akvaryum.js?v=192';
+import { Akv3 } from './akvaryum3.js?v=193';
+import { boyali } from './akvaryumSahne.js?v=193';
+import { BALIK_TUR, RENK } from './akvaryum.js?v=193';
 const rnd = (a, b) => a + Math.random() * (b - a), kis = (v, a, b) => Math.max(a, Math.min(b, v));
 export function akvGez(g, p, bitti) {
   if (document.querySelector('.akv')) return; const L = (p.akv?.b || []).map((q, i) => { const [t, c, b] = String(q).split(':'); return BALIK_TUR[t] ? { id: i + 1, t, c: RENK[c] ? c : '', b: kis((+b || 100) / 100, .3, 1.2), tok: 80 } : null; }).filter(Boolean), sus = Object.fromEntries((p.akv?.s || []).map((k) => [k, 1]));

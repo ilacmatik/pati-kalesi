@@ -1,9 +1,9 @@
 // v181: kart gönderme, Aile Adası ve podyumun buluta giden işleri (profil, hediye kutusu, aile/ada ve aile/podyum belgeleri)
-import { cloudPazar, cloudPazarYaz, cloudGift } from './cloud.js?v=192';
-import { onlineOn, kimim, loadBoard } from './online.js?v=192';
-import { adaYaz } from './ada.js?v=192';
-import { podYaz } from './haftalik.js?v=192';
-import { hafta } from './aileHedef.js?v=192';
+import { cloudPazar, cloudPazarYaz, cloudGift } from './cloud.js?v=193';
+import { onlineOn, kimim, loadBoard } from './online.js?v=193';
+import { adaYaz } from './ada.js?v=193';
+import { podYaz } from './haftalik.js?v=193';
+import { hafta } from './aileHedef.js?v=193';
 const YOK = 'Bağlantı yok, biraz sonra tekrar dene';
 export async function kartGonder(eco, uid, id) {
   if (!onlineOn()) return { ok: false, why: YOK }; if (eco.kartGonderHak() < 1) return { ok: false, why: 'Bugün 5 kart gönderdin, yarın yine gönderebilirsin' }; if (eco.kartVar(id) < 2) return { ok: false, why: 'Bu kartın fazlası yok' };

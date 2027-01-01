@@ -1,11 +1,11 @@
 // v180: yılbaşı: güney kapısının önünde süslü çam, köyde kar, her gün ağacın altında bir hediye, yeni yılda büyük paket.
 import * as THREE from 'three';
-import { yanKay } from './dizi.js?v=192';
-import { P, merge, mesh } from './models.js?v=192';
-import { isaret } from './blender3d.js?v=192';
-import { zemin, yerXZ } from './yerlesim.js?v=192';
-import { yilbasi, yilSira } from './yilEko.js?v=192';
-import { sim } from './simge.js?v=192';
+import { yanKay } from './dizi.js?v=193';
+import { P, merge, mesh } from './models.js?v=193';
+import { isaret } from './blender3d.js?v=193';
+import { zemin, yerXZ } from './yerlesim.js?v=193';
+import { yilbasi, yilSira } from './yilEko.js?v=193';
+import { sim } from './simge.js?v=193';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const YIL_KUTU = ['corap', 'cikolata', 'kardan', 'yesil', 'can', 'kurabiye', 'eldiven', 'kure', 'kizak', 'top'], GUN_AD = ['29 Ara', '30 Ara', '31 Ara', '1 Oca', '2 Oca', '3 Oca', '4 Oca', '5 Oca', '6 Oca', '7 Oca'];

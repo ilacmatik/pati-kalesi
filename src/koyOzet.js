@@ -1,7 +1,7 @@
 // v184: köyün profile yazılan kısa özeti ve özetten yeniden kurulan dünya (çizim yok; testler/koy.mjs dener)
-import { newWorld } from './economy.js?v=192';
-import { B, RES, SLOTS } from './data.js?v=192';
-import { DIYAR } from './diyar.js?v=192';
+import { newWorld } from './economy.js?v=193';
+import { B, RES, SLOTS } from './data.js?v=193';
+import { DIYAR } from './diyar.js?v=193';
 const sayi = (v, a, b, y = 0) => (Number.isFinite(+v) ? Math.max(a, Math.min(b, +v)) : y);
 // kendi köyümüzün özeti: "bina:yer:seviye:ekin". Yaklaşık 1 KB
 export function koyOzet(e) {
