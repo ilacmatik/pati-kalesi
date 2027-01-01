@@ -25,6 +25,9 @@ export function zinDalga(sv, oda, tohum = 0) {
   const L = Object.keys(TUR).filter((t) => TUR[t][2] <= oda), nd = oda < 2 ? 1 : oda < 8 ? 2 : 3, o = []; for (let d = 0; d < nd; d++) { const n = Math.min(6, 3 + Math.floor(oda * .35) + (d && r() < .5 ? 1 : 0)), W = []; for (let i = 0; i < n; i++) W.push(yap(L[Math.floor(Math.pow(r(), .75) * L.length)])); o.push(W); } return o;
 }
 export const zinOdaOdul = (sv, oda, c, mik = 0) => { const k = (1 + .12 * (sv - 1)) * (1 + .4 * mik); return { konserve: Math.round(120 * c * (1 + .15 * oda) * k / 10) * 10, ...(oda === 5 ? { anahtar: 1, h60: 1, kristal: Math.round(8 * k) } : oda === ZIN_ODA ? { anahtar: 2, h60: c >= 20 ? 3 : 2, parca: Math.round(6 + Math.min(14, sv)), kristal: Math.round(15 * k), kart: 1 } : oda % 3 === 0 ? { parca: 2 } : {}) }; };
+// v193: kralın bir saniyede verebileceği hasarın kat sayısı: seçilen güçler reisin canını da belirler
+export const zinGuc = (r) => (1 + .25 * say(r, 'yumruk')) * (1 + .15 * say(r, 'hancer')) * (1 + .18 * say(r, 'hiz')) * (1 + .1 * say(r, 'alev') + .1 * say(r, 'simsek') + .15 * say(r, 'yumurta') + .08 * say(r, 'boru') + .35 * say(r, 'zehir'));
+export const ZIN_Z = [.5, 1.5];
 const gun = (t) => Math.floor((t + 3 * 3600e3) / 864e5);
 export const ZindanEko = {
   get zin() { const Z = (this.w.zin ??= {}); Z.sv ??= 1; Z.rk ??= 0; Z.oda ??= 0; Z.n ??= 0; return Z; },
@@ -40,14 +43,23 @@ export const ZindanEko = {
   zinSec(i) { const r = this.zin.r; if (!r?.s) return { ok: false }; if (r.s[i] === undefined) return { ok: false }; const g = r.s[i]; r.g.push(g); if (g === 'can') r.can = zinCan(r); r.s = null; r.y = 0; return { ok: true, g }; },
   zinYenile(rnd) { const r = this.zin.r; if (!r?.s || r.y || !say(r, 'kure')) return false; r.y = 1; r.s = this.zinUc(rnd); return true; },
   zinDinlen() { const r = this.zin.r; if (!r?.s || !zinKamp(r.oda)) return false; r.can = Math.min(zinCan(r), r.can + Math.round(zinCan(r) * .5)); r.s = null; return true; },
+  // v193: odanın düşmanları oynayana göre ayarlanır. Oranlar kralın kendi canı ve vuruşundan çıkar; zor: yenildikçe yumuşar, rahat yendikçe sertleşir
+  get zinZor() { return kis(+this.zin.zor || 1, ZIN_Z[0], ZIN_Z[1]); },
+  zinKur(rr = this.zin.r) {
+    const sv = this.zin.sv, D = zinDalga(sv, rr.oda, rr.to), z = this.zinZor, art = 1 + Math.min(.12, .012 * (sv - 1)), es = .85 * art / (Math.pow(1.095, sv - 1) * (sv === 1 ? .82 : sv === 2 ? .9 : 1)), c = rr.tc, tc = zinCan(rr), son = rr.oda === ZIN_ODA;
+    for (const q of D.flat()) if (q.reis) { q.can = Math.round(3 * rr.vur * zinGuc(rr) * (son ? 32 : 20) * art * (.45 + .55 * z)); q.vur = Math.round(tc * (son ? .145 : .125) * art * z * 10) / 10; } else { q.can = Math.max(8, Math.round(q.can * es * rr.vur / 11 * (.5 + .5 * z))); q.vur = Math.round(Math.min(q.vur * es * c / 110 * z, tc * .15) * 10) / 10; }
+    return D;
+  },
+  // reis odasında bir kez: kral yere düşmez, canının yarısıyla kalkar
+  zinPes() { const r = this.zin.r; if (!r || r.pes || !zinReis(r.oda)) return 0; r.pes = 1; return Math.round(zinCan(r) * .5); },
   // oda temizlendi: ganimet kayda işlenir, sıradaki oda ve üç güç hazırlanır
   zinOdaBitir(can, rnd = Math.random) {
     const Z = this.zin, r = Z.r; if (!r || r.s) return null; const sv = Z.sv, oda = r.oda, tc = zinCan(r); r.can = kis(Math.round(can), 1, tc);
     const R = zinOdaOdul(sv, oda, Math.max(1, this.w.castle), say(r, 'miknatis')); this.give(R); for (const [k, v] of Object.entries(R)) r.od[k] = (r.od[k] || 0) + v;
     Z.oda++; Z.rk = Math.max(Z.rk, (sv - 1) * ZIN_ODA + oda); this.gainXp(this.xpPay(zinReis(oda) ? .03 : .01, 8 + oda * 2));
-    if (oda >= ZIN_ODA) { Z.r = null; Z.sv++; return { oda, sv, zafer: 1, od: r.od, R }; }
-    r.can = Math.min(tc, r.can + Math.round(tc * .12)); r.oda++; r.s = this.zinUc(rnd); return { oda, sv, od: r.od, R };
+    if (oda >= ZIN_ODA) { const o = can / tc; Z.zor = kis(this.zinZor * (r.pes ? .97 : o > .6 ? 1.12 : o > .3 ? 1.05 : 1), ...ZIN_Z); Z.r = null; Z.sv++; return { oda, sv, zafer: 1, od: r.od, R }; }
+    r.can = Math.min(tc, r.can + Math.round(tc * .12)); r.oda++; if (zinReis(r.oda)) { r.can = tc; r.pes = 0; } /* reis kapısında can dolar */ r.s = this.zinUc(rnd); return { oda, sv, od: r.od, R };
   },
-  zinOldu() { const Z = this.zin, r = Z.r; if (!r) return null; Z.r = null; return { oda: r.oda, sv: Z.sv, od: r.od }; },
+  zinOldu() { const Z = this.zin, r = Z.r; if (!r) return null; Z.r = null; if (r.oda > 1) Z.zor = kis(this.zinZor * .85, ...ZIN_Z); return { oda: r.oda, sv: Z.sv, od: r.od }; },
 };
 const kis = (v, a, b) => Math.max(a, Math.min(b, v));

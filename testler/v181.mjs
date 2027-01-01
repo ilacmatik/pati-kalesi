@@ -2,7 +2,7 @@
 import { readFileSync, existsSync, readdirSync } from 'fs';
 import { Economy, newWorld } from '../src/economy.js';
 import { SERI, KART, KART_N, YILDIZ_AL } from '../src/kart.js';
-import { GUC, zinDalga, ZIN_ODA, zinReis } from '../src/zindan.js';
+import { GUC, zinDalga, zinCan, ZIN_ODA, zinReis } from '../src/zindan.js';
 import { MUZE, kaziAlani, eserHucre, KZ_EN, KZ_BOY } from '../src/kazi.js';
 import { BAKIM, MN_BUYU } from '../src/minik.js';
 import { ADA_GOREV, ADA_BINA, adaYaz, yarisSira, derbi, adaSv, ADA_ESIK } from '../src/ada.js';
@@ -23,6 +23,12 @@ for (const k of Object.values(KART)) var1(k.img); ok(KART_N === 84 && SERI.lengt
 for (const g in GUC) var1(`img/y/gu-${g}.webp`);
 { let top = 0; for (const sv of [1, 2, 7, 25]) for (let o = 1; o <= ZIN_ODA; o++) for (let t = 0; t < 12; t++) { const D0 = zinDalga(sv, o, t), F = D0.flat(); ok(D0.length >= 1 && F.length <= 18 && F.every((q) => q.can > 0 && q.vur > 0 && Number.isFinite(q.can)) && !!F[0].reis === zinReis(o), `dalga ${sv}/${o}`); ok(JSON.stringify(D0) === JSON.stringify(zinDalga(sv, o, t)), 'aynı oda aynı kurulur'); top++; } ok(zinDalga(8, 3, 1)[0][0].can > zinDalga(3, 3, 1)[0][0].can, 'seviye güçlenir'); }
 { const e = yeni(); ok(e.zinHak(t0) >= 2, 'hak'); e.zinGir(t0); ok(!e.zinOdaBitir(50), 'önce güç seçilir'); e.zinSec(0); ok(!e.zinSec(0).ok && e.zinOdaBitir(60).oda === 1 && !e.zinOdaBitir(60) && e.zinGir(t0).devam && e.zin.r.oda === 2 && e.zin.r.can > 60, 'sıra'); let n = 0, S; while (e.zin.r && n++ < 40) { e.zinSec(1); S = e.zinOdaBitir(1e9); } ok(S.zafer && e.zin.sv === 2 && S.od.h60 >= 3 && S.od.kart === 1 && !e.zin.r, 'zafer'); e.zinGir(t0); ok(e.zinOldu().oda === 1 && !e.zin.r && !e.zinOldu(), 'yenilgi'); e.zinGir(t0); e.zin.r = null; ok(!e.zinGir(t0).ok && e.zinGir(t0 + G).ok, 'günlük hak'); ok(!yeni(5).zinGir().ok, 'kale'); ok(new Economy(JSON.parse(JSON.stringify(e.w))).zin.r.oda === 1, 'kayıttan sürer'); }
+{ // v193: zindan oynayana göre ayarlanır
+  const e = yeni(); e.zinGir(t0); const r = e.zin.r, oran = (sv, zor = 1, g = []) => { e.zin.sv = sv; e.zin.zor = zor; const T = e.zinTemel(); Object.assign(r, { tc: T.can, vur: T.vur, can: T.can, oda: 10, g }); const q = e.zinKur(r)[0][0]; return [q.vur / (T.can + 30 * g.filter((x) => x === 'can').length), q.can / T.vur]; };
+  for (const sv of [1, 5, 15, 40]) { const [v, c] = oran(sv); ok(v > .12 && v < .18 && c > 80 && c < 120, `reis kralın gücüne göre ${sv} ${v.toFixed(3)} ${c.toFixed(0)}`); } ok(oran(5, .5)[0] < oran(5)[0] * .6 && oran(5, 1.5)[1] > oran(5)[1], 'zorluk'); ok(oran(5, 1, ['yumruk', 'yumruk'])[1] > oran(5)[1] * 1.3, 'güçlenen krala dayanıklı reis');
+  for (const sv of [1, 8, 30]) for (let o = 1; o <= 9; o++) { oran(sv); r.oda = o; ok(e.zinKur(r).flat().every((q) => q.can > 0 && q.vur > 0 && q.vur <= r.tc * .2), `darbe sınırı ${sv}/${o}`); }
+  e.zin.zor = 1; r.oda = 10; r.pes = 0; ok(e.zinPes() > 0 && e.zinPes() === 0, 'bir kez kalkar'); r.oda = 9; r.pes = 0; ok(e.zinPes() === 0, 'yalnız reiste'); r.s = null; r.can = 20; e.zinOdaBitir(20); ok(r.oda === 10 && r.can === zinCan(r), 'reis kapısında can dolar'); e.zinOldu(); ok(e.zin.zor < .9, 'yenilince yumuşar'); e.zin.zor = .1; ok(e.zinZor === .5, 'alt sınır');
+}
 // ---- kazı
 for (const m in MUZE) var1(`img/y/mu-${m}.webp`);
 { const r = uret(3); for (let i = 0; i < 300; i++) { const s = kaziAlani(r), H = s.e.flatMap(eserHucre); ok(s.e.length === 3 && new Set(H).size === H.length && H.every((x) => x >= 0 && x < KZ_EN * KZ_BOY) && !s.b.some((x) => H.includes(x)) && s.c.length === 42, 'alan'); }
