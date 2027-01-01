@@ -3,7 +3,7 @@ import os,sys; import bpy,math,mathutils,numpy as np; from PIL import Image
 bpy.ops.wm.open_mainfile(filepath='/home/claude/work/liman3d/ejder.blend'); S=bpy.context.scene
 _k=open('/home/claude/work/liman3d/bak.py').read(); exec(_k[_k.index("im=bpy.data.images") if "im=bpy" in _k else 0:_k.index("G=[a.split('+')")].replace('sys.argv','[]'))
 def hx(h): c=np.array([(h>>16)&255,(h>>8)&255,h&255])/255; return np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4)
-PAL=dict(ates=(0xc8281c,0xffcf7a,0x5c0f18),buz=(0x3f8fdc,0xeaf7ff,0x1c3f86),simsek=(0x465486,0xffe27a,0x1b2144))[sys.argv[2]]; M=np.array([hx(v) for v in PAL])
+PAL=dict(ates=(0xd23a20,0xf6d592,0x7a1a14),buz=(0x8ccbea,0xf6f0e0,0x3d78b0),simsek=(0x7a48b4,0xd2b8e8,0x3a2264))[sys.argv[2]]; M=np.array([hx(v) for v in PAL])
 GIZ=os.environ.get('GIZ','ej_yumA,ej_yumB,ej_yumS,ej_kabuk').split(',')
 for o in S.objects:
     if o.type!='MESH': continue

@@ -5,6 +5,7 @@ import { ekModel } from './blender3d.js?v=194';
 import { ejderYap, yumurtaYap, EJ_RENK } from './ejder3d.js?v=194';
 import { EJDER, EJ_EVRE, EJ_SON, ejEvre, ejXp, ejPay } from './gucYolu.js?v=194';
 import { RES } from './data.js?v=194';
+import { vidAcik, vidYol, vidHazirla } from './vidKart.js?v=194';
 const yz = (n) => (Math.round(n * 1000) / 10).toString().replace('.', ','), sure = (s) => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, yay = (x) => 1 - Math.pow(1 - x, 3);
 const YUM = { ates: 'img/y/ej-yum-ates.webp', buz: 'img/y/ej-yum-buz.webp', simsek: 'img/y/ej-yum-simsek.webp' }, YUZ = { ates: 'img/y/ej-ates.webp', buz: 'img/y/ej-buz.webp', simsek: 'img/y/ej-simsek.webp' };
 const YN = { on: V(.52, .30, 1), yum: V(0, .42, 1) };
@@ -29,7 +30,7 @@ export class EjderOyun extends Sahne3 {
       const f = [r() * 9, r() * 9, r() * 9, r() * 9], Y = (X) => { const u = X / 768 * (1 + n * .35); return y - h * (.5 + .34 * Math.sin(u * 5.1 + f[0]) + .22 * Math.abs(Math.sin(u * 11 + f[1])) + .12 * Math.abs(Math.sin(u * 23 + f[2])) + .05 * Math.abs(Math.sin(u * 51 + f[3]))); }; x.fillStyle = k; x.beginPath(); x.moveTo(0, 1024); for (let X = 0; X <= 768; X += 3) x.lineTo(X, Y(X)); x.lineTo(768, 1024); x.fill();
       const sis = x.createLinearGradient(0, y - h * .5, 0, y + 110); sis.addColorStop(0, 'rgba(255,214,170,0)'); sis.addColorStop(1, `rgba(255,214,170,${.62 - n * .14})`); x.fillStyle = sis; x.fillRect(0, y - h * .5, 768, 1024); });
     const ayar = (t) => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.MirroredRepeatWrapping; t.repeat.x = 3; t.offset.x = -1; return t; }, t = ayar(new THREE.CanvasTexture(c)); /* yanlar aynalanır: yatay ekranda da gök biter görünmez */ const m = this.gokM = new THREE.Mesh(new THREE.PlaneGeometry(144, 64), new THREE.MeshBasicMaterial({ map: t, fog: false, toneMapped: false })); m.position.set(0, 4, -34); m.userData.at = 1; this.sc.add(m);
-    const im = new Image(); im.onload = () => { if (this.bitti) return; const u = ayar(new THREE.Texture(im)); u.needsUpdate = true; m.material.map.dispose(); m.material.map = u; }; im.onerror = () => { /* çizilen gök kalır */ }; if (GOK_VAR) im.src = 'img/y/ej-gok.jpg';
+    const im = new Image(); im.onload = () => { if (this.bitti) return; const u = ayar(new THREE.Texture(im)); u.needsUpdate = true; m.material.map.dispose(); m.material.map = u; m.scale.set(.66, .92, 1); m.position.y = -1; }; im.onerror = () => { /* çizilen gök kalır */ }; if (GOK_VAR) im.src = 'img/y/ej-gok.jpg';
   }
   // ==================== ekran
   arayuz() {
@@ -57,24 +58,29 @@ export class EjderOyun extends Sahne3 {
     const E = this.E; this.ejd?.sil(); this.ejd = null; if (this.yum) { this.sc.remove(this.yum); this.yum = null; } if (this.kabuk) { this.sc.remove(this.kabuk); this.kabuk = null; } const no = (this.sira = (this.sira || 0) + 1); this.bos = 0; this.don = 0; this.sah = null;
     const id = kim || (E.yum ? E.yum.t : E.s || 'ates'); if (E.yum?.t === id) this.mod = 'yum'; else if (E.d[id]) { this.mod = 'ej'; this.eco.ejSec(id); } else { this.mod = 'sec'; this.secim = id; }
     if (this.mod === 'ej') { const e = ejEvre(E.d[id].l), j = await ejderYap(id, e); if (this.bitti || no !== this.sira) return j.sil(); this.ejd = j; this.yerlestir(); this.sc.add(j.root); this.yuva.position.set(-1.9 - e * .25, .05, -1.9); this.yuva.scale.setScalar(.72); this.bakis = { t: 0, x: 0, y: 0 }; }
-    else { const y = await yumurtaYap(id); if (this.bitti || no !== this.sira) return; const q = this.yum = new THREE.Group(); y.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.material = o.material.clone(); o.material.emissive?.set(EJ_RENK[id][3]); o.material.emissiveIntensity = 0; this.yumM = o.material; } }); q.add(y); q.position.set(0, .16, 0); this.yuva.position.set(0, .05, 0); this.yuva.scale.setScalar(1); this.sc.add(q); this.parla.color.set(EJ_RENK[id][3]); }
+    else { const y = await yumurtaYap(id); if (this.bitti || no !== this.sira) return; const q = this.yum = new THREE.Group(); y.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.material = o.material.clone(); o.material.emissive?.set(id === 'simsek' ? 0xb060ff : EJ_RENK[id][3]); o.material.emissiveIntensity = 0; this.yumM = o.material; } }); q.add(y); q.position.set(0, .16, 0); this.yuva.position.set(0, .05, 0); this.yuva.scale.setScalar(1); this.sc.add(q); this.parla.color.set(EJ_RENK[id][3]); }
     this.g.renderer.shadowMap.needsUpdate = true; this.yenile();
   }
   yerlestir() { const j = this.ejd; j.root.position.set(0, .07, this.ejd.e >= 2 ? .1 : .25); j.root.rotation.y = -.42; }
   kam() { const h = this._kv ??= V(), y = this._ky ??= V(), d = this.don || 0; if (this.mod !== 'ej' || !this.ejd) { h.set(0, .95, 0); y.copy(YN.yum).applyAxisAngle(Y1, kis(d, -.9, .9)); this.gen = 3.1; return [h, 6.4, y]; } const b = this.ejd.boy, e = this.ejd.e, yk = this.ucT ? 1 : 0, nf = this.nf && this.nf.t < 2.4 ? 1 : 0; h.set(0, 1.18 * b + yk * 1.5 + .05, .2 * b); y.set(.10, .26, 1).applyAxisAngle(Y1, kis(d, -2.6, 2.6)); this.gen = yk ? 8.5 : (2.2 + 1.75 * b + e * .12) * (1 + nf * .55); if (nf) { h.y = 1.5 * b; y.set(.1, .20, 1); } return [h, yk ? 13 : (4.4 + 4.6 * b) * (1 + nf * .4), y]; }
   async kimSec(k) { if (this.mesgul || k === (this.mod === 'sec' ? this.secim : this.mod === 'yum' ? this.E.yum.t : this.E.s)) return; this.g.sfx.play('pop'); this.mesgul = 1; this.karart(true, async () => { await this.sahneKur(k); this.mesgul = 0; this.karart(false, null, 200); }, 200); }
   // ==================== yumurta
-  async yumurtaAl(k) { const r = this.eco.ejYumurta(k); if (!r.ok) return this.mesaj(r.why, 'kotu'); this.g.ui.save?.(); this.g.sfx.play('levelup'); this.kiv.emit(V(0, .8, 0), { count: 30, color: EJ_RENK[k][3], speed: 3, up: 1.4, life: .9, size: .16, gravity: 2 }); this.mod = 'yum'; this.zip = .5; this.yenile(); }
+  async yumurtaAl(k) { const r = this.eco.ejYumurta(k); if (!r.ok) return this.mesaj(r.why, 'kotu'); this.g.ui.save?.(); this.g.sfx.play('levelup'); this.kiv.emit(V(0, .8, 0), { count: 30, color: EJ_RENK[k][3], speed: 3, up: 1.4, life: .9, size: .16, gravity: 2 }); this.mod = 'yum'; this.zip = .5; this.yenile(); vidHazirla([`ej-dogum-${k}`]); }
   isit() { const ok = this.eco.ejIsit(); this.zip = .35; this.isi = 1; this.g.sfx.play(ok ? 'mir' : 'pop', .6); this.kalp(V(rnd(-.3, .3), 1.35, .2), ok ? '−30 sn' : ''); if (ok) { navigator.vibrate?.(12); this.yenile(); } }
   catlat() {
     if (this.mesgul) return; const r = this.eco.ejCikar(); if (!r.ok) return this.mesaj(r.why || 'Daha hazır değil', 'kotu'); this.mesgul = 1; this.sakla(1); this.g.ui.save?.(); const id = r.id, c = EJ_RENK[id][3], s = this.g.sfx; this.dq.alt.innerHTML = ''; this.dq.ad.innerHTML = ''; this.cat = .01; s.play('hit', .5); const yp = ejderYap(id, 0), kb = ekModel('ejder', 'ej_kabuk');
-    for (let i = 0; i < 5; i++) this.bek(() => { this.zip = .5; this.sarsil(.06 + i * .03); s.play('hit', .4 + i * .1); this.kiv.emit(V(rnd(-.3, .3), .7 + rnd(0, .4), .35), { count: 7 + i * 2, color: c, speed: 2.4, life: .5, size: .11, gravity: 3 }); navigator.vibrate?.(20 + i * 10); }, 420 * (i + 1));
-    this.bek(async () => {
+    const film = this.dogumFilmi(id); if (!film) for (let i = 0; i < 5; i++) this.bek(() => { this.zip = .5; this.sarsil(.06 + i * .03); s.play('hit', .4 + i * .1); this.kiv.emit(V(rnd(-.3, .3), .7 + rnd(0, .4), .35), { count: 7 + i * 2, color: c, speed: 2.4, life: .5, size: .11, gravity: 3 }); navigator.vibrate?.(20 + i * 10); }, 420 * (i + 1));
+    const cik = async () => {
       const j = await yp, k = await kb.catch(() => null); if (this.bitti) return j.sil(); const f = document.createElement('div'); f.className = 'ej3-flas'; this.ui.appendChild(f); this.bek(() => f.remove(), 900); s.play('levelup'); this.sarsil(.35); navigator.vibrate?.([40, 40, 120]); this.cat = 0; this.sc.remove(this.yum); this.yum = null;
       for (let i = 0; i < 3; i++) this.kiv.emit(V(0, .8, 0), { count: 46, color: i === 1 ? 0xfff2c0 : c, speed: 3.5 + i * 2, up: .9, upVar: 1.6, life: 1.1, size: .2, gravity: 3 }); this.toz.emit(V(0, .7, 0), { count: 26, color: EJ_RENK[id][0], speed: 4.5, up: 1, life: 1.1, size: .17, gravity: 9 });
       if (k) { const q = this.kabuk = new THREE.Group(); q.add(k); q.position.set(0, .16, 0); q.scale.setScalar(1.05); this.sc.add(q); } this.ejd = j; this.mod = 'ej'; this.bakis = { t: 0, x: 0, y: 0 }; j.root.position.set(0, .28, 0); j.root.rotation.y = -.2; j.root.scale.setScalar(.62); this.sc.add(j.root); j.h.sev = 1; this.dogum = 0; this.g.renderer.shadowMap.needsUpdate = true; this.mesaj('Hoş geldin, minik ejder!', 'iyi', 2600); this.bek(() => s.play('miyav'), 500);
       this.bek(() => { const z = { t: 0 }; this.hop = z; }, 2300); this.bek(() => { j.h.sev = 0; this.mesgul = 0; this.sakla(0); this.yuva.userData.git = 1; this.yenile(); }, 3300);
-    }, 2450);
+    }; if (film) film(cik); else this.bek(cik, 2450);
+  }
+  // kısa film: yumurta çatlar; dokununca geçilir, oynamazsa 3B gösteri kaldığı yerden sürer
+  dogumFilmi(id) {
+    if (!vidAcik()) return null; const e = document.createElement('button'), v = document.createElement('video'); e.className = 'ej3-film'; e.setAttribute('aria-label', 'Filmi geç'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = vidYol(`ej-dogum-${id}`); e.append(v, Object.assign(document.createElement('small'), { textContent: 'Geçmek için dokun' }));
+    return (son) => { let b = 0; const bit = () => { if (b++ || this.bitti) return; v.pause(); e.classList.add('git'); setTimeout(() => { v.removeAttribute('src'); e.remove(); }, 420); son(); }; e.onclick = bit; v.onended = bit; v.onerror = bit; v.onplaying = () => { e.classList.add('var'); this.g.sfx.play('wave', .5); this.bek(() => !b && this.g.sfx.play('hit'), 900); }; this.ui.appendChild(e); v.play().catch(bit); this.bek(bit, 5200); };
   }
   // ==================== ejder
   yedir(k) {
@@ -126,4 +132,4 @@ export class EjderOyun extends Sahne3 {
   }
   zzz(j) { j.B.bas.getWorldPosition(this.yk); const [x, y] = this.ekran(this.yk, .5 * j.boy), e = document.createElement('div'); e.className = 'ej3-uc zz'; e.innerHTML = '<b>z</b>'; e.style.left = `${x}px`; e.style.top = `${y}px`; this.ui.appendChild(e); this.bek(() => e.remove(), 1700); }
 }
-const Y1 = V(0, 1, 0), GOK_VAR = false, ORTALA = (x) => Math.floor(x) + (Math.random() < x % 1 ? 1 : 0);
+const Y1 = V(0, 1, 0), GOK_VAR = true, ORTALA = (x) => Math.floor(x) + (Math.random() < x % 1 ? 1 : 0);

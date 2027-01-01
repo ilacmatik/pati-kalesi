@@ -9,7 +9,7 @@ export const EJ_KALE = 12, EJ_SON = 50, EJ_KUL = 10 * 6e4, EJ_ISIT = 30e3;
 export const EJDER = {
   ates: { ad: 'Ateş Ejderi', renk: 0xd8321e, isik: 0xff7a1e, yem: ['et', 'kek', 'borek', 'ekmek', 'pasta'], ozel: 'Nefesi düşmanı yakar' },
   buz: { ad: 'Buz Ejderi', renk: 0x4aa8e0, isik: 0x9ae8ff, yem: ['balik', 'sut', 'yogurt', 'peynir', 'marul'], ozel: 'Nefesi düşmanı yavaşlatır', once: 'ates', lv: 20, kristal: 400 },
-  simsek: { ad: 'Şimşek Ejderi', renk: 0x465486, isik: 0xffe24a, yem: ['bal', 'uzum', 'pekmez', 'cilek', 'elma'], ozel: 'Nefesi düşmandan düşmana sıçrar', once: 'buz', lv: 20, kristal: 1200 },
+  simsek: { ad: 'Şimşek Ejderi', renk: 0x7a48b4, isik: 0xffe24a, yem: ['bal', 'uzum', 'pekmez', 'cilek', 'elma'], ozel: 'Nefesi düşmandan düşmana sıçrar', once: 'buz', lv: 20, kristal: 1200 },
 };
 const YENMEZ = new Set(['sofra', 'kalas', 'tugla', 'celik', 'cam', 'cini', 'mucevher', 'un', 'bugday', 'cay']);
 export const EJ_EVRE = [[1, 'Yavru'], [10, 'Genç'], [25, 'Yetişkin'], [40, 'Efsane']], ejEvre = (l) => EJ_EVRE.reduce((a, [s], i) => (l >= s ? i : a), 0), ejPay = (l) => (l ? .006 * l + [0, .04, .10, .20][ejEvre(l)] : 0), ejXp = (l) => 20 + 10 * l;

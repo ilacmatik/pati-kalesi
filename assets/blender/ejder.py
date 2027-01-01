@@ -3,7 +3,7 @@ from canli import *
 L=[]
 def yeni(ad): g=Ag(ad); L.append(g); return g
 ANA,KARN,KOYU=A(1,0,0),A(0,1,0),A(0,0,1)
-ALTN,ALTK=hx(0xf2b838),hx(0xa8640e); KEM=hx(0xf0dcae); KEMK=hx(0x8a5a34)
+ALTN,ALTK=hx(0xf2b838),hx(0xa8640e); KEM=hx(0xecd296); KEMK=hx(0x94662c)
 # ---------- gövde, boyun, kuyruk, bacaklar
 BOY=[(0,1.30,.62),(0,1.62,.98),(0,1.98,1.20),(0,2.34,1.30)]; KUY=[(0,1.10,-.55),(0,1.00,-1.05),(0,.90,-1.60),(0,.86,-2.15),(0,.92,-2.70),(0,1.08,-3.20)]; KR=[.40,.285,.20,.14,.085,.03]
 Q=[('e',(0,1.24,.42),(.47,.52,.56)),('e',(0,1.16,-.02),(.42,.44,.56)),('e',(0,1.12,-.42),(.43,.44,.46)),('e',(0,1.08,.56),(.34,.40,.42))]
@@ -44,8 +44,9 @@ for s in(-1,1): # pençeler
 # sırt dikenleri
 for i,(y,z,h_,w,e) in enumerate([(2.50,1.12,.17,.06,-.15),(2.26,.94,.21,.07,-.45),(1.98,.74,.24,.08,-.6),(1.80,.46,.27,.09,-.55),(1.69,.16,.27,.09,-.5),(1.58,-.14,.26,.09,-.5),(1.53,-.44,.25,.085,-.55),(1.38,-.76,.23,.08,-.6),(1.23,-1.10,.20,.07,-.55),(1.08,-1.44,.17,.06,-.5),(1.02,-1.80,.14,.05,-.45),(.99,-2.14,.12,.045,-.35)]):
     yont(g,[('k',(0,y-.07,z),(0,y+h_*.55,z-h_*.45),w,w*.55,.55),('k',(0,y+h_*.55,z-h_*.45),(0,y+h_,z-h_*1.05),w*.55,.006,.6)],lambda P,N,y=y,h_=h_:kar(KOYU,(sm(y+h_*.1,y+h_,P[:,1])*.75,KARN)),110,.03,.020,doku='duz')
-# kuyruk ucu: alev biçimli yelpaze
-for (dx,dy,dz,w) in((0,.52,-.42,.10),(.20,.34,-.40,.075),(-.20,.34,-.40,.075),(0,.10,-.62,.09)): yont(g,[('k',(0,1.06,-3.14),(dx*.6,1.06+dy*.55,-3.14+dz*.6),.055,w,.75),('k',(dx*.6,1.06+dy*.55,-3.14+dz*.6),(dx,1.06+dy,-3.14+dz),w,.008,.75)],lambda P,N:kar(ANA,(sm(-3.2,-3.6,P[:,2]),KARN)),170,.04,.022,doku='duz')
+# kuyruk ucu: gerçek alev; rengi türe göre oyunda
+g=yeni('ej_alev')
+for x,(h_,w,eg,z0) in enumerate(((.86,.17,0,0),(.60,.12,.16,-.02),(.60,.12,-.16,-.02),(.52,.11,.0,.16),(.44,.10,.0,-.22))): p=A(0,1.02,-3.10); yont(g,[('k',p,p+A(eg*.5,h_*.30,-.10+z0*.5),.075,w,.8),('k',p+A(eg*.5,h_*.30,-.10+z0*.5),p+A(eg*.9,h_*.66,-.24+z0),w,w*.50,.8),('k',p+A(eg*.9,h_*.66,-.24+z0),p+A(eg*.8,h_,-.20+z0*1.2),w*.50,.006,.8)],lambda P,N,h_=h_:kar(hx(0xffc040)*1.2,(sm(1.02+h_*.25,1.02+h_*.62,P[:,1]),hx(0xff8a1e)*1.15),(sm(1.02+h_*.62,1.02+h_,P[:,1])*.85,hx(0xe83a12))),230,.07,.024,doku='duz')
 # ---------- kanat: kol, parmaklar ve zar (açık duruş)
 SH,EL,WR=A(.30,1.52,.50),A(1.12,1.86,.28),A(1.98,2.02,.78); T1,T2,T3,T4,GB=A(3.62,1.96,.30),A(3.34,1.80,-.82),A(2.52,1.66,-1.48),A(1.36,1.52,-1.42),A(.30,1.30,-.62)
 g=yeni('ej_kanat'); ay=lambda v,s:A(v[0]*s,v[1],v[2])
@@ -81,12 +82,22 @@ for s in(-1,1): # burun delikleri, gözler, üst dişler
     g=B
     yont(KS,[('k',(s*.118,HY+.190,HZ+.285),(s*.290,HY+.205,HZ+.075),.030,.030),('k',(s*.290,HY+.205,HZ+.075),(s*.350,HY+.26,HZ-.06),.030,.006)],lambda P,N:kar(ANA,(.45+0*P[:,0],KOYU)),170,.03,.018,doku='duz') # kaş
     for z_,l in((.60,.070),(.50,.045),(.40,.045),(.30,.038)): Y.torna((s*(.118+.10*(.60-z_)),HY-.115,HZ+z_),[(.020,0),(.001,-l)],6,doku='duz',renk=KEM)
-    # yanak yüzgeci
-    for i,(dy,dz,l) in enumerate(((.05,-.34,.34),(-.06,-.32,.30),(-.16,-.24,.22))): yont(g,[('k',(s*.24,HY-.02+dy*.4,HZ-.06),(s*(.28+l*.55),HY+dy*1.5,HZ-.06+dz),.050,.006,.7)],lambda P,N:kar(ANA,(sm(.30,.50,np.abs(P[:,0])),KARN)),90,.02,.018,doku='duz')
+    # zarlı kulak: dört parmak, arası gerili zar
+    O=[A(s*.225,HY+.10,HZ-.10),A(s*.245,HY+.02,HZ-.08),A(s*.245,HY-.06,HZ-.06),A(s*.225,HY-.14,HZ-.04)]; U_=[A(s*.58,HY+.40,HZ-.44),A(s*.66,HY+.10,HZ-.42),A(s*.56,HY-.14,HZ-.34),A(s*.40,HY-.30,HZ-.20)]
+    for a,b in zip(O,U_): yont(g,[('k',a,a*.5+b*.5,.040,.026),('k',a*.5+b*.5,b,.026,.005)],lambda P,N:kar(ANA,(sm(.52,.66,np.abs(P[:,0]))*.6,KARN)),90,.02,.018,doku='duz')
+    for a,b,c_,d_ in zip(O[:-1],U_[:-1],O[1:],U_[1:]):
+        V=[];F=[];n=5;C=[]
+        for p_ in range(n+1):
+            for q_ in range(5): u,v=p_/n,q_/4; e0=b*(1-v)+d_*v; e0=(a*(1-v)+c_*v)*(.30*math.sin(v*pi))+e0*(1-.30*math.sin(v*pi)); V.append((a*(1-v)+c_*v)*(1-u)+e0*u); C.append(ANA*(.75-.45*u)+KARN*(.20+.55*u))
+        for p_ in range(n):
+            for q_ in range(4): k=p_*5+q_; F+=[(k,k+5,k+6),(k,k+6,k+1)]
+        V=np.array(V); nn=np.cross(V[6]-V[0],V[1]-V[5]); nn/=np.linalg.norm(nn); nn*=np.sign(nn[2]) or 1; F=F if np.cross(V[F[0][1]]-V[F[0][0]],V[F[0][2]]-V[F[0][0]])@nn>0 else [(x,z,y) for x,y,z in F]; o_=len(g.V); g.ek(V,[nn]*len(V),[(.5,.5)]*len(V),F,'duz',BEYAZ,2); g.C[o_]=np.array(C)
+    for a,b,w in(((s*.17,HY+.235,HZ+.19),(s*.20,HY+.335,HZ+.13),.034),((s*.235,HY+.225,HZ+.10),(s*.285,HY+.325,HZ+.02),.034),((s*.285,HY+.205,HZ+.01),(s*.350,HY+.285,HZ-.08),.030),((s*.20,HY-.17,HZ+.02),(s*.29,HY-.24,HZ-.07),.030)): yont(KS if b[1]>HY else g,[('k',a,b,w,.004)],KARN*.80+ANA*.10,60,.02,.016,doku='duz') # kaş ve yanak dikenleri
+yont(g,[('k',(0,HY+.03,HZ+.60),(0,HY+.155,HZ+.66),.046,.005)],KARN*.82+ANA*.08,90,.02,.016,doku='duz') # burun boynuzu
 # ---------- boynuzlar
 g=yeni('ej_boynuz')
 for s in(-1,1):
-    K=[A(s*.135,HY+.20,HZ-.12),A(s*.215,HY+.40,HZ-.36),A(s*.285,HY+.48,HZ-.66),A(s*.300,HY+.64,HZ-.94)]; R=[.078,.062,.043,.006]; yont(g,[('k',K[i],K[i+1],R[i],R[i+1]) for i in range(3)],lambda P,N:kar(KEMK,(sm(HZ-.15,HZ-.85,P[:,2]),KEM)),620,.03,.018,doku='duz')
+    K=[A(s*.135,HY+.18,HZ-.10),A(s*.235,HY+.37,HZ-.36),A(s*.330,HY+.56,HZ-.56),A(s*.350,HY+.90,HZ-.60)]; R=[.088,.072,.050,.006]; yont(g,[('k',K[i],K[i+1],R[i],R[i+1],{'k':.05}) for i in range(3)],lambda P,N:kar(KEMK,(sm(HZ-.15,HZ-.85,P[:,2]),KEM)),620,.03,.018,doku='duz')
     for t in np.linspace(.12,2.3,9): i=int(t); u=t-i; p=K[i]*(1-u)+K[i+1]*u; d=K[i+1]-K[i]; d/=np.linalg.norm(d); g.halka(p,(R[i]*(1-u)+R[i+1]*u)*.99,.010,10,3,rot_=(math.atan2(d[2],d[1]),0,-math.atan2(d[0],math.hypot(d[1],d[2]))),doku='duz',renk=KEMK*.9)
     K2=[A(s*.235,HY+.10,HZ-.18),A(s*.345,HY+.14,HZ-.36),A(s*.385,HY+.22,HZ-.52)]; yont(g,[('k',K2[0],K2[1],.046,.032),('k',K2[1],K2[2],.032,.005)],lambda P,N:kar(KEMK,(sm(HZ-.2,HZ-.5,P[:,2]),KEM)),150,.02,.018,doku='duz')
 # ---------- alt çene (çene kemiği): menteşe (0,2.36,1.50)
@@ -106,18 +117,35 @@ def boru(g,K,r,k,m=6): # kesintisiz yuvarlak kenar
     V=np.array(V); F=F if np.cross(V[F[0][1]]-V[F[0][0]],V[F[0][2]]-V[F[0][0]])@N[0]>0 else [(a,c_,b) for a,b,c_ in F]; g.ek(V,N,[(.5,.5)]*len(V),F,'duz',k)
 g=yeni('ej_zirh')
 def kabuk(g,fn,nu,nv,k,doku='duz'): g.yuzey(fn,nu,nv,doku,k,0)
-def gog(u,v,kal=.045): # gövdeye oturan, aşağı doğru V biçiminde daralan göğüs zırhı
-    a=(u-.5)*2; g_=1.22*(1-.50*v**1.4); al=a*g_; alt=.60-.26*abs(a)**1.5; y=1.50-v*alt-.05*abs(a); return tuple(isin((0,y,.40),(math.sin(al),.10-.25*v,math.cos(al)),kal,.2,.95))
-g.yuzey(lambda u,v:gog(1-u,v),18,8,'duz',ALTN*.93,0); K1=[gog(u,0) for u in np.linspace(0,1,19)]; K2=[gog(u,1) for u in np.linspace(0,1,19)]
-for K in(K1,K2): boru(g,K,.030,ALTN)
-for u in(0,1): boru(g,[gog(u,v) for v in np.linspace(0,1,9)],.030,ALTN)
-M0=A(*gog(.5,.42)); eg=.02; q0,q1=A(*gog(.5,.22)),A(*gog(.5,.62)); e0=math.atan2(q0[2]-q1[2],q0[1]-q1[1]); RM=(e0,0,0); nM=rot(*RM)@A(0,0,1); M0=(q0+q1)/2+nM*max(0,(M0-(q0+q1)/2)@nM); top(g,M0+nM*.005,1,renk=hx(0x9a1426),n=24,m=8,s=(.185,.185,.050),R=RM); g.halka(M0+nM*.018,.188,.026,24,5,rot_=(pi/2+e0,0,0),doku='duz',renk=ALTN); pati(g,M0+nM*.050,.145,RM)
+def gog(u,v,kal=.05): # beşgen göğüslük: üstü hafif oyuk, altı sivri
+    a=(u-.5)*2; x=.40*a*(1 if v<.45 else 1-.62*((v-.45)/.55)**1.25); ust=1.50-.07*(1-a*a)+.03*abs(a); y=ust-v*(.60-.10*abs(a)); return tuple(isin((x*.55,y,.42),(x*1.15,.14-.30*v,.72),kal,.15,.95))
+n_=14; m_=9; g.yuzey(lambda u,v:gog(1-u,v),n_,m_,'duz',ALTN*.90,0); T0=[gog(u,0) for u in np.linspace(0,1,15)]; T1=[gog(u,1) for u in np.linspace(0,1,15)]; Y0=[gog(0,v) for v in np.linspace(0,1,9)]; Y1=[gog(1,v) for v in np.linspace(0,1,9)]
+for K in(T0,T1,Y0,Y1): boru(g,K,.030,ALTN*1.05)
+q0,q1=A(*gog(.5,.14)),A(*gog(.5,.60)); nM=np.cross(A(1,0,0),q1-q0); nM=nM/np.linalg.norm(nM); nM=nM if nM[2]>0 else -nM; e0=math.atan2(-nM[1],nM[2]); pati(g,(q0+q1)/2+nM*.040,.235,(e0,0,0),ALTN*1.25)
+def serit(al,w): # boynun dibinden sırta dolanan kayış
+    c=A(0,1.47+.13*(1-math.cos(al))*.5*2,.50-.10*(1-math.cos(al))); return isin(c+A(0,w,-w*.35),(math.sin(al),.10*(1-math.cos(al)),math.cos(al)*1.0),.040,.1,.95)
 for s in(-1,1):
-    for i,(y,z,r) in enumerate(((1.36,.60,.235),(1.20,.62,.215),(1.05,.63,.190))): yont(g,[('e',(s*(.50+.02*i),y,z),(r*.62,r*.62,r*1.15)),('e',(s*.28,y-.05,z),(.30,.30,.42),{'neg':1})],lambda P,N:kar(ALTN*.92,(sm(.1,-.5,N[:,1]),ALTK)),330,.03,.022,doku='duz')
+    AL_=np.linspace(.62,pi,15); V=[];F=[]
+    for al in AL_: V+=[serit(al,w) for w in(-.075,-.025,.025,.075)]
+    V=np.array(V)*A(s,1,1); N=V-np.array([[0,1.5,.35]]*len(V)); N/=np.linalg.norm(N,axis=1)[:,None]
+    for a in range(14):
+        for b in range(3): k=a*4+b; F+=[(k,k+4,k+5),(k,k+5,k+1)]
+    F=F if np.cross(V[F[0][1]]-V[F[0][0]],V[F[0][2]]-V[F[0][0]])@N[0]>0 else [(a,c_,b) for a,b,c_ in F]; g.ek(V,N,[(.5,.5)]*len(V),F,'duz',ALTN*.80,2); [boru(g,V[k::4],.017,ALTN*1.05,5) for k in(0,3)]
+    top(g,V[3*4+1]*.5+V[3*4+2]*.5,.032,renk=ALTN*1.3,n=9,m=6)
 g=yeni('ej_tac') # alın zırhı ve küçük taç
-yont(g,[('e',(0,HY+.155,HZ+.08),(.215,.135,.24)),('k',(0,HY+.13,HZ+.20),(0,HY+.045,HZ+.50),.085,.045),('e',(0,HY+.02,HZ+.02),(.245,.200,.27),{'neg':1})],lambda P,N:kar(ALTN*.95,(sm(.2,-.4,N[:,1]),ALTK)),700,.05,.018,doku='duz')
-top(g,(0,HY+.195,HZ+.275),1,renk=hx(0xd81a2a),n=10,m=7,s=(.040,.052,.028),R=(-.75,0,0),mat=1); g.halka((0,HY+.195,HZ+.272),.046,.011,12,4,rot_=(pi/2-.75,0,0),doku='duz',renk=ALTN)
-for i,(a,h_) in enumerate(((-.9,.15),(-.45,.19),(0,.25),(.45,.19),(.9,.15))): p=A(math.sin(a)*.175,HY+.255-.02*abs(a),HZ+.02+math.cos(a)*.10); yont(g,[('k',p,p+A(math.sin(a)*.05,h_,-.03),.036,.006)],ALTN,70,.02,.016,doku='duz'); top(g,p+A(math.sin(a)*.05,h_,-.03),.020,renk=hx(0xfff0b0),n=6,m=5,mat=1)
+def bas_(al,y): # başın çevresinde yükseklik y'deki nokta
+    n=A(math.sin(al),0,math.cos(al)); rr=np.linspace(.05,.5,90); P=A(0,y,HZ-.06)+rr[:,None]*n; d=alan(P,[('e',(0,HY,HZ-.05),(.300,.265,.32)),('e',(0,HY+.09,HZ-.10),(.255,.215,.27)),('k',(-.10,HY+.215,HZ+.20),(-.255,HY+.175,HZ+.02),.060,.055),('k',(.10,HY+.215,HZ+.20),(.255,HY+.175,HZ+.02),.060,.055),('k',(0,HY+.06,HZ+.20),(0,HY+.03,HZ+.50),.060,.045)],.07); return P[min(89,int(np.argmax(d>.034)))]
+def tacY(u): return HY+.232+.01*abs(u)
+U2=np.linspace(-1,1,49); alt=[bas_(u*1.45,tacY(u)) for u in U2]
+def sivri(u): t=abs(u); return max(.045,.235*max(0,1-t/.20),.155*max(0,1-abs(t-.40)/.16),.105*max(0,1-abs(t-.76)/.15))
+ust=[p+A(0,sivri(u),0)+A(math.sin(u*1.45),0,math.cos(u*1.45))*sivri(u)*.10 for p,u in zip(alt,U2)]
+for dz,tr in((.018,1),(-.012,-1)):
+    V=[];N=[];F=[]
+    for p,q,u in zip(alt,ust,U2): n=A(math.sin(u*1.45),0,math.cos(u*1.45)); V+=[p+n*dz,q+n*dz*.4]; N+=[n*tr]*2
+    for a in range(48): F+=[(2*a,2*a+2,2*a+3),(2*a,2*a+3,2*a+1)]
+    V=np.array(V); F=F if np.cross(V[F[0][1]]-V[F[0][0]],V[F[0][2]]-V[F[0][0]])@N[0]>0 else [(a,c_,b) for a,b,c_ in F]; g.ek(V,N,[(.5,.5)]*len(V),F,'duz',ALTN*.95,2)
+boru(g,[p+A(math.sin(u*1.45),0,math.cos(u*1.45))*.006 for p,u in zip(alt,U2)],.022,ALTN*1.1,6); boru(g,ust,.010,ALTN*1.2,4)
+gc=alt[24]+A(0,.085,.026); g.ek([gc+A(0,.062,0),gc+A(.040,0,0),gc+A(0,-.062,0),gc+A(-.040,0,0),gc+A(0,0,.030)],[(0,.5,1),(.5,0,1),(0,-.5,1),(-.5,0,1),(0,0,1)],[(.5,.5)]*5,[(4,1,0),(4,2,1),(4,3,2),(4,0,3)],'duz',hx(0xff6a1e)*1.3,2)
 # ---------- yumurta ve kabuk parçaları
 def yum(ad,k1,k2,k3,parla,bol=0):
     g=yeni(ad); r=lambda v:math.sin(v*pi)**.86*(.46-.10*(1-v) if False else .44*(1-.18*(1-v)))
@@ -128,7 +156,7 @@ def yum(ad,k1,k2,k3,parla,bol=0):
             a=(j+.5*(i%2))/n*2*pi; e=A(math.sin(a),0,math.cos(a)); ny=-math.cos(v*pi)*.75; n_=A(e[0],ny,e[2]); n_/=np.linalg.norm(n_); t=A(e[2],0,-e[0]); u=np.cross(t,n_); u=u if u[1]>0 else -u; c=A(0,y,0)+e*R_; W=w*.60; H=.115
             V=[c-t*W*.95+n_*.006,c+t*W*.95+n_*.006,c+t*W*.80+u*H*.55+n_*.034,c+u*H*1.12+n_*.020,c-t*W*.80+u*H*.55+n_*.034,c+u*H*.40+n_*.052]; C_k=k1*(1-i/16)+k2*(i/16); C_k=C_k*rng.uniform(.88,1.12); F=[(0,1,5),(1,2,5),(2,3,5),(3,4,5),(4,0,5)]
             o=len(g.V); g.ek(np.array(V),[n_-t*.3,n_+t*.3,n_+t*.5+u*.2,n_+u*.7,n_-t*.5+u*.2,n_],[(.5,.5)]*6,F,'duz',C_k,0); g.C[o][3]=k3; g.C[o][5]=C_k*1.15
-yum('ej_yumA',hx(0xc8281a),hx(0xf08a1e),hx(0xffd24a),1); yum('ej_yumB',hx(0x3a8ad8),hx(0xa8e2ff),hx(0xf4fdff),1); yum('ej_yumS',hx(0x333d70),hx(0x6474b8),hx(0xffe24a),1)
+yum('ej_yumA',hx(0xa82418),hx(0xd8401c),hx(0xffd24a),1); yum('ej_yumB',hx(0x5aa0d8),hx(0xb4e4fa),hx(0xf4fdff),1); yum('ej_yumS',hx(0x4a2880),hx(0x8450c4),hx(0xffe24a),1)
 g=yeni('ej_kabuk') # yuvada kalan kırık alt yarı
 V=[];N=[];F=[];n=22
 for i in range(n+1):
