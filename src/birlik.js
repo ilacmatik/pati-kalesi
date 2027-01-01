@@ -1,5 +1,5 @@
 // v146: Birlikler: kayıtlı asker takımları, düşmanın gücüne göre otomatik seçim ve seri sefer
-import { UNITS, CAMPS } from './data.js?v=191';
+import { UNITS, CAMPS } from './data.js?v=192';
 
 export const SERI_N = 5;
 export const Birlik = {

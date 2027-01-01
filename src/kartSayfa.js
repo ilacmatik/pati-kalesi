@@ -1,7 +1,7 @@
 // v181: Kart albümü sayfası, paket açma ekranı ve aile takası
-import { SERI, KART, KART_N, NADIR, KART_KALE, YILDIZ_AL, YILDIZ, seriOdul } from './kart.js?v=191';
-import { kartGonder, kartAile } from './aileOyun.js?v=191';
-import { fmtTime } from './economy.js?v=191';
+import { SERI, KART, KART_N, NADIR, KART_KALE, YILDIZ_AL, YILDIZ, seriOdul } from './kart.js?v=192';
+import { kartGonder, kartAile } from './aileOyun.js?v=192';
+import { fmtTime } from './economy.js?v=192';
 const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
 export const kartYuz = (k, n, o = '') => `<div class="kr r${k.r} ${n ? '' : 'yok'} ${o}"><span class="kr-r" style="background-image:url(${k.img})"></span><img src="img/y/cer-${k.r}.webp" alt="">${n > 1 ? `<i>x${n}</i>` : ''}</div>`;
 export const KartSayfa = {
