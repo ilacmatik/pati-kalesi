@@ -9,8 +9,9 @@ export const EJ_KALE = 12, EJ_SON = 50, EJ_KUL = 10 * 6e4, EJ_ISIT = 30e3;
 export const EJDER = {
   ates: { ad: 'Ateş Ejderi', renk: 0xd8321e, isik: 0xff7a1e, yem: ['et', 'kek', 'borek', 'ekmek', 'pasta'], ozel: 'Nefesi düşmanı yakar' },
   buz: { ad: 'Buz Ejderi', renk: 0x4aa8e0, isik: 0x9ae8ff, yem: ['balik', 'sut', 'yogurt', 'peynir', 'marul'], ozel: 'Nefesi düşmanı yavaşlatır', once: 'ates', lv: 20, kristal: 400 },
-  simsek: { ad: 'Şimşek Ejderi', renk: 0x7a46c8, isik: 0xffe24a, yem: ['bal', 'uzum', 'pekmez', 'cilek', 'elma'], ozel: 'Nefesi düşmandan düşmana sıçrar', once: 'buz', lv: 20, kristal: 1200 },
+  simsek: { ad: 'Şimşek Ejderi', renk: 0x465486, isik: 0xffe24a, yem: ['bal', 'uzum', 'pekmez', 'cilek', 'elma'], ozel: 'Nefesi düşmandan düşmana sıçrar', once: 'buz', lv: 20, kristal: 1200 },
 };
+const YENMEZ = new Set(['sofra', 'kalas', 'tugla', 'celik', 'cam', 'cini', 'mucevher', 'un', 'bugday', 'cay']);
 export const EJ_EVRE = [[1, 'Yavru'], [10, 'Genç'], [25, 'Yetişkin'], [40, 'Efsane']], ejEvre = (l) => EJ_EVRE.reduce((a, [s], i) => (l >= s ? i : a), 0), ejPay = (l) => (l ? .006 * l + [0, .04, .10, .20][ejEvre(l)] : 0), ejXp = (l) => 20 + 10 * l;
 // ---------- rün
 export const RUN = { kilic: { ad: 'Kılıç Rünü', yazi: 'asker vuruşu', v: 1, c: 0, a: 3 }, kalkan: { ad: 'Kalkan Rünü', yazi: 'asker canı', v: 0, c: 1, a: 3 }, pati: { ad: 'Pati Rünü', yazi: 'vuruş ve can', v: .55, c: .55, a: 3 }, yildiz: { ad: 'Yıldız Rünü', yazi: 'vuruş ve can', v: .8, c: .8, a: 1 } };
@@ -38,7 +39,7 @@ export const GucYoluEko = {
   ejOgun(now = Date.now()) { const E = this.ej; return E.g === gun(now) ? E.n : 0; },
   // öğün: dört yem gösterilir, biri ejderin canının çektiği; bedel kaleye göre, her öğünde %6 pahalanır
   ejYemler(id = this.ej.s, now = Date.now()) {
-    const D = EJDER[id]; if (!D) return []; const ac = (k) => RES[k]?.fiyat && !RES[k].nadir && (this.acikMi(k) || (this.res[k] || 0) >= 1), is = this.ej.is || 0, S = D.yem.filter(ac), B = Object.keys(RES).filter((k) => ac(k) && !S.includes(k) && k !== 'sofra').sort((a, b) => (this.res[b] || 0) * RES[b].fiyat - (this.res[a] || 0) * RES[a].fiyat), sev = S.length ? S[is % S.length] : null, L = [...(sev ? [sev] : []), ...B.slice(0, 3)];
+    const D = EJDER[id]; if (!D) return []; const ac = (k) => RES[k]?.fiyat && !RES[k].nadir && (this.acikMi(k) || (this.res[k] || 0) >= 1), is = this.ej.is || 0, S = D.yem.filter(ac), B = Object.keys(RES).filter((k) => ac(k) && !S.includes(k) && !YENMEZ.has(k)).sort((a, b) => (this.res[b] || 0) * RES[b].fiyat - (this.res[a] || 0) * RES[a].fiyat), sev = S.length ? S[is % S.length] : null, L = [...(sev ? [sev] : []), ...B.slice(0, 3)];
     const deger = this.kaleBedel().konserve * .0022 * Math.pow(1.06, Math.min(60, this.ejOgun(now))); return L.map((k) => ({ k, sev: k === sev, n: Math.max(3, yuv(deger / RES[k].fiyat * (k === sev ? .8 : 1))) })).map((q) => ({ ...q, var: this.varTop(q.k) >= q.n }));
   },
   ejXpEkle(n, id = this.ej.s) { const d = this.ej.d[id]; if (!d || d.l >= EJ_SON) return 0; const e0 = ejEvre(d.l); let art = 0; d.x += n * (1 + this.gyGeri()); while (d.l < EJ_SON && d.x >= ejXp(d.l)) { d.x -= ejXp(d.l); d.l++; art++; } if (d.l >= EJ_SON) d.x = 0; if (art) this.emit('ejder', { t: ejEvre(d.l) > e0 ? 'evre' : 'sv', id, l: d.l }); return art; },
