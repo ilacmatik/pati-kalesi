@@ -73,7 +73,7 @@ export const GucSayfa = {
 // oyun içi olaylar: düşen rün, ejder haberi; aralıklı lig kontrolü
 export const GucOyunu = {
   runHaber(e) { const n = Object.values(e.o).reduce((a, b) => a + b, 0), a = Object.keys(e.o).sort((x, y) => y.split(':')[1] - x.split(':')[1])[0]; this._runB = (this._runB || 0) + n; clearTimeout(this._runT); this._runT = setTimeout(() => { const m = this._runB; this._runB = 0; this.ui.toast?.(`${m} rün taşı düştü`, 'Birleştir, askerlerine tak', rImg(a.split(':')[0]), () => this.ui.panel?.('run')); }, 2600); },
-  ejderHaber(e) { const D = EJDER[e.id]; if (e.t === 'dogdu' || this.alan) return; this.ui.toast?.(e.t === 'evre' ? `${D.ad} büyüdü!` : `${D.ad} ${e.l}. seviye`, e.t === 'evre' ? `Artık ${EJ_EVRE[ejEvre(e.l)][1].toLowerCase()} bir ejder` : 'Ordu gücün arttı', 'img/y/gu-yumurta.webp', () => this.ui.panel?.('ejder')); },
+  ejderHaber(e) { const D = EJDER[e.id]; if (e.t === 'dogdu' || this.alan) return; this.ui.toast?.(e.t === 'evre' ? `${D.ad} büyüdü!` : `${D.ad} ${e.l}. seviye`, e.t === 'evre' ? `Artık ${EJ_EVRE[ejEvre(e.l)][1].toLowerCase()} bir ejder` : 'Ordu gücün arttı', `img/y/ej-${e.id}.webp`, () => this.ui.panel?.('ejder')); },
   ligBak() { // liderin gücü ve biten haftanın sonucu
     if (!onlineOn() || this._ligBk) return; this._ligBk = 1; loadBoard().then((r) => { if (!r?.list) return; const e = this.eco; e._gyLider = Math.max(0, ...r.list.filter((p) => p.uid !== r.me).map((p) => Math.max(p.guc || 0, p.gucR || 0))); const s = e.ligSonuc(r.list, r.me); if (s) this._ligSon = s; this.ui.save?.(); }).catch(() => {}).finally(() => { this._ligBk = 0; });
   },

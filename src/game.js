@@ -48,6 +48,7 @@ import { Tasi } from './tasi.js?v=193';
 import { Kral } from './kral.js?v=193';
 import { BalonAnlat } from './balonAnlat.js?v=193';
 import { YetGor } from './yetGor.js?v=193';
+import { EjderKoy } from './ejderKoy.js?v=193';
 // HUD sayıları: 12.345 → 12,3B, 1.250.000 → 1,25M — kutular taşmasın
 const kisa = (n) => { n = Math.floor(n); if (n < 10000) return String(n); if (n < 999500) return (n / 1000).toFixed(n < 1e5 ? 1 : 0).replace('.', ',') + 'B'; return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace('.', ',') + 'M'; };
 
@@ -462,7 +463,7 @@ export class Game {
       if (m.state === 'atk' && !atGate) m.state = 'walk';
       const nearGate = TP && m.pi >= pts.length - 3 && dn < 4 && Math.abs(dtg) < GATE_HALF + 2.5;
       if (nearGate && TP.dps) { m.trapAcc = (m.trapAcc || 0) + TP.dps * dt; if (m.trapAcc >= 3) { const d0 = Math.floor(m.trapAcc); m.trapAcc -= d0; if (this.hurt(m, d0, V(g.cx, 0, g.cz), false, .05)) continue; } }
-      if (m.state === 'walk' && !this.over) { const sp0 = st.speed * (this._dh || 1) * (nearGate ? 1 - TP.slow : 1) * (m.slowF || 1) * (m.drum || 1) * (m.zh || 1) * (m.koru ? this.patronHiz(m, dt) : 1); vx = dx / d * sp0; vz = dz / d * sp0; if (d < .15) vx = vz = 0; }
+      if (m.state === 'walk' && !this.over) { const sp0 = st.speed * (this._dh || 1) * (nearGate ? 1 - TP.slow : 1) * (m.slowF || 1) * (m.ejY > this.time ? .5 : 1) * (m.drum || 1) * (m.zh || 1) * (m.koru ? this.patronHiz(m, dt) : 1); vx = dx / d * sp0; vz = dz / d * sp0; if (d < .15) vx = vz = 0; }
       for (const o of this.mice) {
         if (o === m || o.dead) continue;
         const ox = m.pos.x - o.pos.x, oz = m.pos.z - o.pos.z, od = Math.hypot(ox, oz), mm = m.r + o.r + .08;
@@ -1021,4 +1022,4 @@ export class Game {
 
 function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 
-Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, KarakolOyun, TuristOyun, TatilOyun, GucOyunu, BiliyorOyun, SavasHis, Kafile, Sahne, Savas2, Kral, Tasi, KaleInsaat, KaleYangin, Cevre, YolAg, GarSahne, MahalleOyun, Liman, Blender3, Mera, Meydan, Ahali, BalonAnlat, YetGor, Efekt, Komutan, Zeka, GucOyun, OyunEvi, AkvEv, EserCiz, TurOyun, YilSahne, DostSahne);
+Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, KarakolOyun, TuristOyun, TatilOyun, GucOyunu, EjderKoy, BiliyorOyun, SavasHis, Kafile, Sahne, Savas2, Kral, Tasi, KaleInsaat, KaleYangin, Cevre, YolAg, GarSahne, MahalleOyun, Liman, Blender3, Mera, Meydan, Ahali, BalonAnlat, YetGor, Efekt, Komutan, Zeka, GucOyun, OyunEvi, AkvEv, EserCiz, TurOyun, YilSahne, DostSahne);
