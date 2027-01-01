@@ -1,10 +1,10 @@
 // v146: Oyun Evi: mini oyunların binası. Yükseltilmez, işçi istemez, kendi boş parselinde durur.
 // Ekonomideki bina listesine girmez; tek kaydı w.oyunEvi (kurulduğu an).
-import { yanKay } from './dizi.js?v=193';
+import { yanKay } from './dizi.js?v=194';
 import * as THREE from 'three';
-import { OYUN_YERI } from './data.js?v=193';
-import { oyunEviMesh, oyunArsaMesh, groundPatch, BUILD_SIZE } from './buildings3d.js?v=193';
-import { sim } from './simge.js?v=193';
+import { OYUN_YERI } from './data.js?v=194';
+import { oyunEviMesh, oyunArsaMesh, groundPatch, BUILD_SIZE } from './buildings3d.js?v=194';
+import { sim } from './simge.js?v=194';
 
 const [OX, OZ] = OYUN_YERI, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const OyunEvi = {

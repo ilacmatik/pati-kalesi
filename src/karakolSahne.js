@@ -1,8 +1,8 @@
 // v186: İleri Karakol'un sayfası, saldırı sayacının altındaki düğmesi ve yola çıkan birliğin yürüyüşü
 import * as THREE from 'three';
-import { RES } from './data.js?v=193';
-import { KR_DKSON, KR_STOK, KR_URUN } from './karakol.js?v=193';
-import { buildSoldier } from './army.js?v=193';
+import { RES } from './data.js?v=194';
+import { KR_DKSON, KR_STOK, KR_URUN } from './karakol.js?v=194';
+import { buildSoldier } from './army.js?v=194';
 const kisa = (v) => (v >= 1e6 ? (v / 1e6).toFixed(1).replace('.0', '').replace('.', ',') + 'M' : v >= 1e4 ? Math.round(v / 1000) + 'B' : Math.floor(v).toLocaleString('tr-TR')), sure = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, V = (x, z) => new THREE.Vector3(x, 0, z), IK = 'img/y/kr-birlik.webp';
 export const KarakolSayfa = {
   karakolKart(now) {

@@ -1,8 +1,8 @@
 // v194: Güç Yolu: Savaş Ejderi, rün birleştirme, yıldız haritası ve haftalık Güç Ligi (kurallar). Sayfalar gucSayfa.js'te, ejder yuvası ejderOyun.js'te.
 // Kayıt: w.ej = { d: { ates: { l, x } }, s: seçili, yum: { t, b } kuluçka, g, n: bugünkü öğün, is: istediği yem sırası }
 //        w.run = { c: { 'kilic:3': adet }, t: { 'kisla:0': 'kilic:3' } } · w.yil = { aslan: n, kabuk: n, tac: n, yol, yg } · w.lig = { h, b, al: [], o: { h, y, al }, kupa, tac }
-import { hafta } from './aileHedef.js?v=193';
-import { RES, UNITS } from './data.js?v=193';
+import { hafta } from './aileHedef.js?v=194';
+import { RES, UNITS } from './data.js?v=194';
 const kis = (v, a, b) => Math.max(a, Math.min(b, v)), gun = (t) => Math.floor((t + 3 * 3600e3) / 864e5), yuv = (n) => { const b = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, n))) - 1); return Math.ceil(n / b) * b; };
 // ---------- ejder
 export const EJ_KALE = 12, EJ_SON = 50, EJ_KUL = 10 * 6e4, EJ_ISIT = 30e3;

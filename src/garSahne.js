@@ -1,12 +1,12 @@
 // v175: Tren Garı'nın çizimi: gar binası, peron, raylar, tren ve gara mal taşıyan at arabaları (kurallar: gar.js)
-import { yanKay } from './dizi.js?v=193';
+import { yanKay } from './dizi.js?v=194';
 import * as THREE from 'three';
-import { GAR_YER, RAY, GAR_YOL, RES } from './data.js?v=193';
-import { merge, P, S, C, B, K, T, COL, vcMat, mesh, copeAt } from './models.js?v=193';
-import { isaret, ekIsaret } from './blender3d.js?v=193';
-import { buildCart, groundPatch } from './buildings3d.js?v=193';
-import { GAR_KALE } from './gar.js?v=193';
-import { sikLa } from './yolag.js?v=193';
+import { GAR_YER, RAY, GAR_YOL, RES } from './data.js?v=194';
+import { merge, P, S, C, B, K, T, COL, vcMat, mesh, copeAt } from './models.js?v=194';
+import { isaret, ekIsaret } from './blender3d.js?v=194';
+import { buildCart, groundPatch } from './buildings3d.js?v=194';
+import { GAR_KALE } from './gar.js?v=194';
+import { sikLa } from './yolag.js?v=194';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a), PI = Math.PI, hy = Math.hypot, b0 = (x, y, z) => new THREE.BoxGeometry(x, y, z);
 const KIR = 0xa8452e, KREM = 0xf4e6c8, MAVI = 0x2f5fa8, KOYU = 0x2b2a33, TAS = 0xcfc3a8, AH = 0x9a6236, CAM = 0xffe08a;
 const HAT = sikLa(RAY, .6), UZ = HAT.map(() => 0); for (let i = 1; i < HAT.length; i++) UZ[i] = UZ[i - 1] + hy(HAT[i][0] - HAT[i - 1][0], HAT[i][1] - HAT[i - 1][1]);

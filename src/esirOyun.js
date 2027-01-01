@@ -1,9 +1,9 @@
 // v188: Zindanın içi: patron parmaklık arkasında, muhafızlar kapıda. Kral fidyeyi alıp salar ya da patronu kendi yanına alır.
 import * as THREE from 'three';
-import { Sahne3, V, rnd, kis, sec, aciFark, oynat } from './sahne3.js?v=193';
-import { dusmanYap } from './savasAlani.js?v=193';
-import { buildSoldier } from './army.js?v=193';
-import { ENEMY, UNITS } from './data.js?v=193';
+import { Sahne3, V, rnd, kis, sec, aciFark, oynat } from './sahne3.js?v=194';
+import { dusmanYap } from './savasAlani.js?v=194';
+import { buildSoldier } from './army.js?v=194';
+import { ENEMY, UNITS } from './data.js?v=194';
 const BOYU = { kaptan: 1.75, kralbuldok: 1.85, kurtkral: 1.95 }, HZ = -1.72, KX = -1.42;
 const SOZ = { kaptan: ['Peynirimi geri verin!', 'Tayfam gelip beni alacak!', 'Bu kapı pas tutmuş!'], kralbuldok: ['Hav! Çıkarın beni!', 'Yemekler hiç güzel değil!', 'Bir daha yapmam, söz!'], kurtkral: ['Auuu! Kral dediğin hapse girmez!', 'Bu parmaklıklar bana dar!', 'Ay bile buradan küçük görünüyor.'] };
 const VEDA = { fidye: ['Al fidyeni, gidiyorum!', 'Hazinem gitti!', 'Bir daha buralara uğramam!'], asker: ['Artık senin yanındayım!', 'Emret kralım!', 'Tayfamı da getirdim!'] };

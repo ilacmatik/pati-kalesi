@@ -1,10 +1,10 @@
 // v194: Ejder Yuvası: yumurta kuluçkada ısıtılır, çatlar; yavru yemle büyür, sevilir, uçar, alev püskürür. Kurallar gucYolu.js'te, model ve hareketler ejder3d.js'te.
 import * as THREE from 'three';
-import { Sahne3, V, rnd, kis, TAU } from './sahne3.js?v=193';
-import { ekModel } from './blender3d.js?v=193';
-import { ejderYap, yumurtaYap, EJ_RENK } from './ejder3d.js?v=193';
-import { EJDER, EJ_EVRE, EJ_SON, ejEvre, ejXp, ejPay } from './gucYolu.js?v=193';
-import { RES } from './data.js?v=193';
+import { Sahne3, V, rnd, kis, TAU } from './sahne3.js?v=194';
+import { ekModel } from './blender3d.js?v=194';
+import { ejderYap, yumurtaYap, EJ_RENK } from './ejder3d.js?v=194';
+import { EJDER, EJ_EVRE, EJ_SON, ejEvre, ejXp, ejPay } from './gucYolu.js?v=194';
+import { RES } from './data.js?v=194';
 const yz = (n) => (Math.round(n * 1000) / 10).toString().replace('.', ','), sure = (s) => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, yay = (x) => 1 - Math.pow(1 - x, 3);
 const YUM = { ates: 'img/y/ej-yum-ates.webp', buz: 'img/y/ej-yum-buz.webp', simsek: 'img/y/ej-yum-simsek.webp' }, YUZ = { ates: 'img/y/ej-ates.webp', buz: 'img/y/ej-buz.webp', simsek: 'img/y/ej-simsek.webp' };
 const YN = { on: V(.52, .30, 1), yum: V(0, .42, 1) };

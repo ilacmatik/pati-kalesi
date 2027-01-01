@@ -1,9 +1,9 @@
 // v194: Güç Yolu sayfaları: toplam güç ve lig, Rün Atölyesi, Yıldız Haritası (kurallar gucYolu.js'te)
-import { EJDER, EJ_KALE, EJ_SON, EJ_EVRE, ejEvre, RUN, RUN_B, RUN_SON, RUN_YER, RUN_YUVA, TAKIM, YIL_KALE, YIL_N, YIL_PAY, YIL_TAM, YOL_KAT, LIG_HEDEF, LIG_ODUL, ligYuzde } from './gucYolu.js?v=193';
-import { hafta } from './aileHedef.js?v=193';
-import { fmtTime } from './economy.js?v=193';
-import { onlineOn, loadBoard } from './online.js?v=193';
-import { EjderOyun } from './ejderOyun.js?v=193';
+import { EJDER, EJ_KALE, EJ_SON, EJ_EVRE, ejEvre, RUN, RUN_B, RUN_SON, RUN_YER, RUN_YUVA, TAKIM, YIL_KALE, YIL_N, YIL_PAY, YIL_TAM, YOL_KAT, LIG_HEDEF, LIG_ODUL, ligYuzde } from './gucYolu.js?v=194';
+import { hafta } from './aileHedef.js?v=194';
+import { fmtTime } from './economy.js?v=194';
+import { onlineOn, loadBoard } from './online.js?v=194';
+import { EjderOyun } from './ejderOyun.js?v=194';
 const say = (n) => Math.round(n).toLocaleString('tr-TR'), yz = (n, b = 1) => (Math.round(n * 10 ** b) / 10 ** b).toString().replace('.', ','), esc = (s) => String(s ?? '').replace(/[<&"]/g, ''), rImg = (t) => `img/y/run-${t}.webp`;
 const rk = (l) => ['gri', 'gri', 'gri', 'yesil', 'yesil', 'mavi', 'mavi', 'mor', 'mor', 'altin', 'altin', 'atesli', 'atesli'][l];
 export const runTas = (a, n = 0, ek = '') => { const [t, l] = a.split(':'); return `<span class="rt ${rk(+l)} ${ek}"><img src="${rImg(t)}" alt="${RUN[t].ad} ${l}. seviye"><b>${l}</b>${n > 1 ? `<i>×${n}</i>` : ''}</span>`; };
@@ -25,7 +25,7 @@ export const GucSayfa = {
     const kart = (ac, img, ad, alt, pay, kilit, rz) => `<button class="gy-kart ${kilit ? 'kilitli' : ''}" data-act="ac" data-arg="${ac}" ${kilit ? 'disabled' : ''}><img src="${img}" alt=""><span><b>${ad}</b><small>${alt}</small></span><em>${kilit ? '' : pay}</em>${rz ? `<i class="nokta">${rz}</i>` : ''}</button>`, [rv, rc] = Object.keys(RUN_YER).reduce((a, y) => { const q = e.runToplam(y); return [a[0] + q[0] / 3, a[1] + q[1] / 3]; }, [0, 0]), Y = e.yil, bir = this.runBirAd(), yh = e.yilAcik() && Object.keys(TAKIM).some((k) => e.yeterTop(e.yilBedel(k)));
     h += kart('ejder', ej.yum || !D ? `img/y/ej-yum-${ej.yum?.t || 'ates'}.webp` : `img/y/ej-${ej.s}.webp`, 'Ejder Yuvası', !e.ejAcik() ? `${EJ_KALE}. kalede açılır` : ej.yum ? (ej.yum.b > now ? `Yumurta ${fmtTime((ej.yum.b - now) / 1000)} sonra çatlayacak` : 'Yumurta çatlamaya hazır!') : D ? `${D.ad}, ${e.ejLv(ej.s)}. seviye ${EJ_EVRE[ejEvre(e.ejLv(ej.s))][1].toLowerCase()}` : 'Bir yumurta seni bekliyor', `+%${yz(e.ejPayi() * 100)}`, !e.ejAcik(), e.ejAcik() && (ej.yum ? ej.yum.b <= now : !D) ? '!' : '')
       + kart('run', rImg('kilic'), 'Rün Atölyesi', bir ? `${bir} birleştirme hazır` : e.runTop() ? `${e.runTop()} taşın var` : 'Savaş kazan, rün taşı düşsün', `+%${yz((rv * .6 + rc * .4) * 100)}`, e.w.castle < 6, bir || '')
-      + kart('yildizh', 'img/r-yildiz.png', 'Yıldız Haritası', !e.yilAcik() ? `${YIL_KALE}. kalede açılır` : e.yilTop() ? `${e.yilTop()} yıldız yandı${Y.yol ? `, yolun ${TAKIM[Y.yol].ad}` : ''}` : 'Gökyüzündeki ilk yıldızını yak', `+%${yz((e.yilPay('aslan') + e.yilPay('kabuk') + e.yilPay('tac')) / 3 * 100)}`, !e.yilAcik(), yh ? '!' : '');
+      + kart('yildizh', 'img/y/yildiz-harita.webp', 'Yıldız Haritası', !e.yilAcik() ? `${YIL_KALE}. kalede açılır` : e.yilTop() ? `${e.yilTop()} yıldız yandı${Y.yol ? `, yolun ${TAKIM[Y.yol].ad}` : ''}` : 'Gökyüzündeki ilk yıldızını yak', `+%${yz((e.yilPay('aslan') + e.yilPay('kabuk') + e.yilPay('tac')) / 3 * 100)}`, !e.yilAcik(), yh ? '!' : '');
     const g = e.gyGeri(); return ['Güç Yolu', h + (g > .01 ? `<div class="sec gy-geri"><b>Arayı kapat!</b><small>Ailedeki en güçlü krallığın gerisindesin. Ejderin %${Math.round(g * 100)} hızlı büyür, rünler o kadar çok düşer.</small></div>` : '') + '<small class="gy-not">Saldırı, sefer, Sonsuz Kule, av ve Kayıp Zindan rün taşı düşürür; ejderini de tecrübelendirir. Yüzdeler ordunun gücüne eklenir.</small>'];
   },
   ligHtml() {

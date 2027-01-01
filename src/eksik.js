@@ -1,5 +1,5 @@
 // v191: eksik ürüne basınca "Pazardan tamamla" penceresi. Fiyat ve kurallar Pazar'daki Takas ile aynıdır (10'luk partiler, alındıkça fiyat kayar).
-import { RES, TRADE, YALNIZ_SAT, MKT } from './data.js?v=193';
+import { RES, TRADE, YALNIZ_SAT, MKT } from './data.js?v=194';
 const say = (n) => Math.floor(n).toLocaleString('tr-TR'), alinir = (k) => TRADE.includes(k) && !YALNIZ_SAT.includes(k);
 export const EksikEko = {
   ekAlinir(k) { return alinir(k) && this.done('pazar').length > 0; },

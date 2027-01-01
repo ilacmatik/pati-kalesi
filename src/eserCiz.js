@@ -1,12 +1,12 @@
 // v153: Büyük Eserler'in haritadaki görünümü ve üstlerindeki balon (Game'e karışır)
-import { yanKay } from './dizi.js?v=193';
+import { yanKay } from './dizi.js?v=194';
 import * as THREE from 'three';
-import { ESER_YERI, ESER_BOY } from './data.js?v=193';
-import { ESER, ESER_MAX } from './eserler.js?v=193';
-import { isaret, ekIsaret } from './blender3d.js?v=193';
-import { eserMesh, eserArsaMesh } from './eserMesh.js?v=193';
-import { groundPatch } from './buildings3d.js?v=193';
-import { sim } from './simge.js?v=193';
+import { ESER_YERI, ESER_BOY } from './data.js?v=194';
+import { ESER, ESER_MAX } from './eserler.js?v=194';
+import { isaret, ekIsaret } from './blender3d.js?v=194';
+import { eserMesh, eserArsaMesh } from './eserMesh.js?v=194';
+import { groundPatch } from './buildings3d.js?v=194';
+import { sim } from './simge.js?v=194';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const EserCiz = {
   // tek bina: içindeki eserlerden biri bile yapıldıysa ayakta durur, toplam aşama arttıkça büyür

@@ -1,7 +1,7 @@
 // v161: kralı yürütme. Yürüme tuşu gizlidir; krala dokununca çıkar. Kral seçiliyken boş yere dokununca oraya yürür.
 // Harita kaydırılınca ya da bir süre kullanılmayınca tuş yine gizlenir: gezerken yanlışlıkla basılmaz.
 import * as THREE from 'three';
-import { HARITA } from './data.js?v=193';
+import { HARITA } from './data.js?v=194';
 const $ = (id) => document.getElementById(id), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), uz = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const BEKLE = 14;
 

@@ -1,5 +1,5 @@
 // v181: haftanın aile canavarı: her hafta başka biri gelir, canı ailenin gücüne göre ayarlanır, her gün başka bir askere zayıftır.
-import { UNITS } from './data.js?v=193';
+import { UNITS } from './data.js?v=194';
 export const CANAVAR = [
   { id: 'mamut', ad: 'Buz Mamutu', yer: 'buz' }, { id: 'ahtapot', ad: 'Korsan Ahtapot', yer: 'deniz' }, { id: 'golem', ad: 'Yosunlu Golem', yer: 'orman' }, { id: 'lav', ad: 'Lav Kertenkelesi', yer: 'lav' },
 ];

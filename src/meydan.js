@@ -1,9 +1,9 @@
 // v175: sur içindeki üç alan: Kraliyet Bahçesi, Tören Meydanı, Köy Çeşmesi (Büyük Kale'den sonra)
 import * as THREE from 'three';
-import { isaret } from './blender3d.js?v=193';
-import { MEYDAN, SLOT_BUYUK, UNITS } from './data.js?v=193';
-import { merge, P, S, C, B, K, T, COL, vcMat, mesh, copeAt } from './models.js?v=193';
-import { kisiModel } from './ahali.js?v=193';
+import { isaret } from './blender3d.js?v=194';
+import { MEYDAN, SLOT_BUYUK, UNITS } from './data.js?v=194';
+import { merge, P, S, C, B, K, T, COL, vcMat, mesh, copeAt } from './models.js?v=194';
+import { kisiModel } from './ahali.js?v=194';
 // küçük parçalar az üçgenle: parlak görünümde ortak S ve B yuvarlatılıp ağırlaşıyor
 const s0 = (r) => new THREE.SphereGeometry(r, 6, 4), b0 = (x, y, z) => new THREE.BoxGeometry(x, y, z);
 const PI = Math.PI, CICEK = [0xff6f9f, 0xffd84a, 0xffffff, 0xb77cff, 0xff8a4a], YESIL = 0x4c9433, YESIL2 = 0x62ad42, TAS = 0xe4dccb, TAS2 = 0xcfc3a8, AGAC = 0x8a5a35, SU = 0x6fd0f2;

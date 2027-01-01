@@ -1,71 +1,71 @@
 // Pati Kalesi — alt panel (İnşa, bina, kale, depo). Oyun durmaz, zaman akar.
-import { sim, simYaz } from './simge.js?v=193';
-import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=193';
-import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=193';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=193';
-import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, esikHazir, esikAl, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, hedefEsitle, ITT_CD } from './online.js?v=193';
-import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=193';
-import { YETENEK } from './savas2.js?v=193';
-import { DIYAR, HATIRA_KALE } from './diyar.js?v=193';
-import { NISAN, NISAN_MAX } from './nisan.js?v=193';
-import { GUNLER, DAMGA, KISA_GUN } from './haftaGun.js?v=193';
-import { DevirSayfa } from './devirSayfa.js?v=193';
-import { akvaryumAc } from './akvaryumSahne.js?v=193';
-import { KILIC } from './kilic.js?v=193';
-import { KoyGezi } from './koyGezi.js?v=193';
-import { akvGez } from './akvGez.js?v=193';
-import { AKV_KALE } from './akvaryum.js?v=193';
-import { KalfaSayfa } from './kalfa.js?v=193';
-import { CanavarOyun } from './canavarOyun.js?v=193';
-import { canavarOf, canavarImg, canavarCan, zayifOf, zayifAd, zayifVar, seriSonra, seriKat, ESIK, esikAcik } from './canavar.js?v=193';
-import { vidAcik, vidYol, vidHazirla } from './vidKart.js?v=193';
-import { EfsaneSayfa } from './efsaneSayfa.js?v=193';
-import { KartSayfa } from './kartSayfa.js?v=193';
-import { ZindanSayfa } from './zindanSayfa.js?v=193';
-import { KaziSayfa } from './kaziSayfa.js?v=193';
-import { MinikSayfa } from './minikSayfa.js?v=193';
-import { AdaSayfa } from './adaSayfa.js?v=193';
-import { HaftalikSayfa } from './haftalikSayfa.js?v=193';
-import { KART_N, KART_KALE } from './kart.js?v=193';
-import { ZIN_KALE } from './zindan.js?v=193';
-import { KZ_KALE } from './kazi.js?v=193';
-import { MN_KALE } from './minik.js?v=193';
-import { ADA_KALE } from './ada.js?v=193';
-import { ARMA_AD } from './efsaneYolu.js?v=193';
-import { YilSayfa } from './yilbasi.js?v=193';
-import { yilbasi } from './yilEko.js?v=193';
-import { KarakolSayfa } from './karakolSahne.js?v=193';
-import { TuristSayfa } from './turistSahne.js?v=193';
-import { EksikSayfa } from './eksik.js?v=193';
-import { EJ_KALE } from './gucYolu.js?v=193';
-import { GucSayfa } from './gucSayfa.js?v=193';
-import { TatilSayfa } from './tatilSahne.js?v=193';
-import { TR_KALE } from './turist.js?v=193';
-import { OcakSayfa } from './ocakSayfa.js?v=193';
-import { EserSayfa } from './eserSayfa.js?v=193';
-import { haritaAc } from './mahalle.js?v=193';
-import { GarSayfa } from './garSayfa.js?v=193';
-import { GAR_KALE } from './gar.js?v=193';
-import { ESER } from './eserler.js?v=193';
-import { EFS, PARCA_TAKAS } from './efsane.js?v=193';
-import { MenuSayfa, YENI_MENU } from './menuSayfa.js?v=193';
-import { tasinirMi } from './tasi.js?v=193';
-import { onarKart } from './kaleHasar.js?v=193';
-import { YonetimSayfa } from './yonetim.js?v=193';
-import { FetihSayfa } from './fetihSayfa.js?v=193';
-import { BOLGE } from './fetih.js?v=193';
-import { SeferSayfa } from './seferSayfa.js?v=193';
-import { BALIK, OLTA, oltaUcret, OYUNLAR } from './oyunlar.js?v=193';
-import { UNIFORMA } from './islev.js?v=193';
-import { DALLAR, ON_LV, UZ_LV } from './arastirma.js?v=193';
-import { uretenBina } from './denge.js?v=193';
-import { MUSTERI, KAT, katOfRes, CARSI_MAX, carsiAcik } from './carsi.js?v=193';
-import { KONULAR, panelKonu } from './kilavuz.js?v=193';
-import { CARK_HAK, CARK_RENK } from './cark.js?v=193';
-import { YALNIZ_SAT, KEEP, FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=193';
-import { Save } from './save.js?v=193';
-import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=193';
-import { fmtTime } from './economy.js?v=193';
+import { sim, simYaz } from './simge.js?v=194';
+import { newWorld, CITY_HEROES, CAPM, PROJELER } from './economy.js?v=194';
+import { BASARIM, BAS_KADEME, KOSTUM, MEVSIM, HAVA, UNVAN } from './yenilik.js?v=194';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul, SUS, SUS_YER, susYer } from './sezon.js?v=194';
+import { duelHakki, duelOnizle, duello, onlineOn, loadBoard, sendGift, giftSentToday, sendHelp, helpsLeft, loadBoss, hitBoss, claimBoss, esikHazir, esikAl, weekNo, BOSS_CD, bossReward, ittifakAktif, loadIttifak, hitIttifak, claimIttifak, hedefEsitle, ITT_CD } from './online.js?v=194';
+import { HAZINE, VERGI, KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=194';
+import { YETENEK } from './savas2.js?v=194';
+import { DIYAR, HATIRA_KALE } from './diyar.js?v=194';
+import { NISAN, NISAN_MAX } from './nisan.js?v=194';
+import { GUNLER, DAMGA, KISA_GUN } from './haftaGun.js?v=194';
+import { DevirSayfa } from './devirSayfa.js?v=194';
+import { akvaryumAc } from './akvaryumSahne.js?v=194';
+import { KILIC } from './kilic.js?v=194';
+import { KoyGezi } from './koyGezi.js?v=194';
+import { akvGez } from './akvGez.js?v=194';
+import { AKV_KALE } from './akvaryum.js?v=194';
+import { KalfaSayfa } from './kalfa.js?v=194';
+import { CanavarOyun } from './canavarOyun.js?v=194';
+import { canavarOf, canavarImg, canavarCan, zayifOf, zayifAd, zayifVar, seriSonra, seriKat, ESIK, esikAcik } from './canavar.js?v=194';
+import { vidAcik, vidYol, vidHazirla } from './vidKart.js?v=194';
+import { EfsaneSayfa } from './efsaneSayfa.js?v=194';
+import { KartSayfa } from './kartSayfa.js?v=194';
+import { ZindanSayfa } from './zindanSayfa.js?v=194';
+import { KaziSayfa } from './kaziSayfa.js?v=194';
+import { MinikSayfa } from './minikSayfa.js?v=194';
+import { AdaSayfa } from './adaSayfa.js?v=194';
+import { HaftalikSayfa } from './haftalikSayfa.js?v=194';
+import { KART_N, KART_KALE } from './kart.js?v=194';
+import { ZIN_KALE } from './zindan.js?v=194';
+import { KZ_KALE } from './kazi.js?v=194';
+import { MN_KALE } from './minik.js?v=194';
+import { ADA_KALE } from './ada.js?v=194';
+import { ARMA_AD } from './efsaneYolu.js?v=194';
+import { YilSayfa } from './yilbasi.js?v=194';
+import { yilbasi } from './yilEko.js?v=194';
+import { KarakolSayfa } from './karakolSahne.js?v=194';
+import { TuristSayfa } from './turistSahne.js?v=194';
+import { EksikSayfa } from './eksik.js?v=194';
+import { EJ_KALE } from './gucYolu.js?v=194';
+import { GucSayfa } from './gucSayfa.js?v=194';
+import { TatilSayfa } from './tatilSahne.js?v=194';
+import { TR_KALE } from './turist.js?v=194';
+import { OcakSayfa } from './ocakSayfa.js?v=194';
+import { EserSayfa } from './eserSayfa.js?v=194';
+import { haritaAc } from './mahalle.js?v=194';
+import { GarSayfa } from './garSayfa.js?v=194';
+import { GAR_KALE } from './gar.js?v=194';
+import { ESER } from './eserler.js?v=194';
+import { EFS, PARCA_TAKAS } from './efsane.js?v=194';
+import { MenuSayfa, YENI_MENU } from './menuSayfa.js?v=194';
+import { tasinirMi } from './tasi.js?v=194';
+import { onarKart } from './kaleHasar.js?v=194';
+import { YonetimSayfa } from './yonetim.js?v=194';
+import { FetihSayfa } from './fetihSayfa.js?v=194';
+import { BOLGE } from './fetih.js?v=194';
+import { SeferSayfa } from './seferSayfa.js?v=194';
+import { BALIK, OLTA, oltaUcret, OYUNLAR } from './oyunlar.js?v=194';
+import { UNIFORMA } from './islev.js?v=194';
+import { DALLAR, ON_LV, UZ_LV } from './arastirma.js?v=194';
+import { uretenBina } from './denge.js?v=194';
+import { MUSTERI, KAT, katOfRes, CARSI_MAX, carsiAcik } from './carsi.js?v=194';
+import { KONULAR, panelKonu } from './kilavuz.js?v=194';
+import { CARK_HAK, CARK_RENK } from './cark.js?v=194';
+import { YALNIZ_SAT, KEEP, FEASTS, CONTRACT, HAMAL, POTIONS, BANK, ISLANDS, TOWER, PRESTIGE, CUSTOMERS, ORDERS, ITEMS, GACHA, STAR_NEED, RANKS, HUNT, HUNT_HOME, EVENTS, KING_GEAR, HERO_GEAR, GEAR_PER, HEROES, TRAPS, SPEEDUP, ENEMY, TRADE, MKT, B, RES, GOODS, xpNeed, WHAT, REGIONS, WEEKLY, UNITS, RESEARCH, CAMPS } from './data.js?v=194';
+import { Save } from './save.js?v=194';
+import { LV, CRAFT_K, castleName, castleImg } from './levels.js?v=194';
+import { fmtTime } from './economy.js?v=194';
 
 const $ = (id) => document.getElementById(id);
 // dar kartlar için tek satıra sığan süreler
@@ -78,7 +78,11 @@ const BINA_KISI = { akademi: 'hoca', revir: 'doktor', surlar: 'tasci', banka: 'b
 const ISCI_YUZ = { oduncu: 'oduncu', kereste: 'oduncu', tasocagi: 'madenci', demir: 'madenci', kmaden: 'madenci', tugla: 'madenci', cam: 'madenci', kuyumcu: 'madenci', cini: 'madenci', tarla: 'ciftci', bag: 'ciftci', cay: 'ciftci', meyve: 'ciftci', degirmen: 'ciftci', kumes: 'ciftci', arici: 'ciftci', balikci: 'balikci', ahir: 'sutcu', suthane: 'sutcu', kule: 'yumakci' };
 // kahramanın kısa adı: kendi kısa adı varsa o, yoksa son sözcük
 const kisaAd = (ad) => Object.values(HEROES).find((h) => h.ad === ad)?.kisa || ad.split(' ').pop();
-export const YENILIK = { id: 'v193', ad: 'v193', list: [
+export const YENILIK = { id: 'v194', ad: 'v194', list: [
+  ['<img src="img/y/ej-ates.webp" alt="">', 'Savaş Ejderi geldi', 'Yumurtayı ısıt, çatlat, yavruyu besle. Büyüdükçe bütün ordun güçlenir, saldırıda senin için uçar. 12. kalede açılır.', 'yer:ejder'],
+  ['<img src="img/y/lig-kupa.webp" alt="">', 'Haftalık Güç Ligi', 'Toplam güç değil, hafta içinde en çok güçlenen kazanır. Hedefleri geç, ödülleri al.', 'yer:gucyolu'],
+  ['<img src="img/y/run-kilic.webp" alt="">', 'Rün taşları', 'Savaşlardan taş düşer. Üç eş taşı birleştir, askerine tak.', 'yer:run'],
+  ['<img src="img/y/yildiz-harita.webp" alt="">', 'Yıldız Haritası', 'Gökyüzünde yıldızlarını yak, her biri kalıcı güç versin. 12. kalede açılır.', 'yer:yildizh'],
   ['<img src="img/y/tr-gemi.webp" alt="">', 'Turist gemisi haber veriyor', 'Turistlerin aradığı ürün rafta yoksa kart çıkar. Tek dokunuşla rafa koy ya da pazardan al.', 'yer:turist'],
   ['<img src="img/y/gu-alev.webp" alt="">', 'Kayıp Zindan sana göre', 'Düşmanlar artık kralının gücüne göre gelir. Reis kapısında canın dolar, reiste bir kez yeniden kalkarsın.', 'yer:kayipzindan'],
   ['<img src="img/mn/sus.webp" alt="">', 'Düğmeler yenilendi', 'Kaba yeşil ve mavi düğmeler gitti. Bütün sayfalarda altın renkli, ince kenarlı, sade düğmeler var.', ''],
@@ -204,10 +208,10 @@ function patch(a, b) {
   while (an.length > bn.length) a.removeChild(a.lastChild);
 }
 
-import { EKIP } from './ekip.js?v=193';
-import { CARSI_PANEL } from './aileCarsi.js?v=193';
-import { sohbetAc, sohbetYeni } from './sohbet.js?v=193';
-import { cloudUyeler, cloudUyeYaz } from './cloud.js?v=193';
+import { EKIP } from './ekip.js?v=194';
+import { CARSI_PANEL } from './aileCarsi.js?v=194';
+import { sohbetAc, sohbetYeni } from './sohbet.js?v=194';
+import { cloudUyeler, cloudUyeYaz } from './cloud.js?v=194';
 export class Panels {
   constructor(game, sfx) {
     this.g = game; this.sfx = sfx; this.cur = null;
