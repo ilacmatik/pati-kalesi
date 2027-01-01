@@ -1,11 +1,11 @@
 // v194: Ejder Yuvası: yumurta kuluçkada ısıtılır, çatlar; yavru yemle büyür, sevilir, uçar, alev püskürür. Kurallar gucYolu.js'te, model ve hareketler ejder3d.js'te.
 import * as THREE from 'three';
-import { Sahne3, V, rnd, kis, TAU } from './sahne3.js?v=194';
-import { ekModel } from './blender3d.js?v=194';
-import { ejderYap, yumurtaYap, EJ_RENK } from './ejder3d.js?v=194';
-import { EJDER, EJ_EVRE, EJ_SON, ejEvre, ejXp, ejPay } from './gucYolu.js?v=194';
-import { RES } from './data.js?v=194';
-import { vidAcik, vidYol, vidHazirla } from './vidKart.js?v=194';
+import { Sahne3, V, rnd, kis, TAU } from './sahne3.js?v=195';
+import { ekModel } from './blender3d.js?v=195';
+import { ejderYap, yumurtaYap, EJ_RENK } from './ejder3d.js?v=195';
+import { EJDER, EJ_EVRE, EJ_SON, ejEvre, ejXp, ejPay } from './gucYolu.js?v=195';
+import { RES } from './data.js?v=195';
+import { vidAcik, vidYol, vidHazirla } from './vidKart.js?v=195';
 const yz = (n) => (Math.round(n * 1000) / 10).toString().replace('.', ','), sure = (s) => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, yay = (x) => 1 - Math.pow(1 - x, 3);
 const YUM = { ates: 'img/y/ej-yum-ates.webp', buz: 'img/y/ej-yum-buz.webp', simsek: 'img/y/ej-yum-simsek.webp' }, YUZ = { ates: 'img/y/ej-ates.webp', buz: 'img/y/ej-buz.webp', simsek: 'img/y/ej-simsek.webp' };
 const YN = { on: V(.52, .30, 1), yum: V(0, .42, 1) };
@@ -50,8 +50,8 @@ export class EjderOyun extends Sahne3 {
       const k = this.secim, Q = EJDER[k], why = e.ejYumSart(k); d.ad.innerHTML = `<div><b>${Q.ad} yumurtası</b></div><small>${Q.ozel}.</small>`;
       d.alt.innerHTML = `<button class="btn buyuk ej3-bas" data-yum="${k}" ${why ? 'disabled' : ''}>${Q.kristal ? `Yuvaya koy <span class="ej3-bd"><img src="${RES.kristal.img}" alt="kristal">${Q.kristal}</span>` : 'Yuvaya koy'}</button>${why ? `<small class="ej3-ne">${why}</small>` : ''}`; return;
     }
-    const ev = ejEvre(q.l), son = q.l >= EJ_SON, sonra = EJ_EVRE[ev + 1]; d.ad.innerHTML = `<div><b>${D.ad}</b><small>${q.l}. seviye ${EJ_EVRE[ev][1].toLowerCase()}</small></div><div class="pbar"><i style="width:${son ? 100 : kis(q.x / ejXp(q.l), 0, 1) * 100}%"></i></div><div><small>Ordu gücü <b class="ej3-guc">+%${yz(ejPay(q.l))}</b></small><small>${son ? 'En yüksek seviye' : sonra ? `${sonra[1]}: ${sonra[0]}. seviye` : 'Efsane oldu'}</small></div>`;
-    d.alt.innerHTML = son ? '<div class="ej3-sure"><b>Tam güçte!</b><small>Savaşta krallığının yanında uçuyor.</small></div>' : `<div class="ej3-yem">${e.ejYemler(E.s).map((y) => `<button data-y="${y.k}" class="${y.sev ? 'sev' : ''} ${y.var ? '' : 'az'}"><img src="${RES[y.k].img}" alt="${RES[y.k].ad}"><b>${y.n >= 1e4 ? `${Math.round(y.n / 1e3)}B` : y.n.toLocaleString('tr-TR')}</b>${y.sev ? '<em>Canı çekiyor</em>' : ''}</button>`).join('')}</div>`;
+    const ev = ejEvre(q.l), son = q.l >= EJ_SON, dur = !son && q.l >= e.ejTavan(), sonra = EJ_EVRE[ev + 1]; d.ad.innerHTML = `<div><b>${D.ad}</b><small>${q.l}. seviye ${EJ_EVRE[ev][1].toLowerCase()}</small></div><div class="pbar"><i style="width:${son || dur ? 100 : kis(q.x / ejXp(q.l), 0, 1) * 100}%"></i></div><div><small>Ordu gücü <b class="ej3-guc">+%${yz(ejPay(q.l))}</b></small><small>${son ? 'En yüksek seviye' : sonra ? `${sonra[1]}: ${sonra[0]}. seviye` : 'Efsane oldu'}</small></div>`;
+    d.alt.innerHTML = son ? '<div class="ej3-sure"><b>Tam güçte!</b><small>Savaşta krallığının yanında uçuyor.</small></div>' : dur ? `<div class="ej3-sure"><b>Kalen kadar güçlü!</b><small>${e.ejTavanKale()}. kalede büyümeye devam eder.</small></div>` : `<div class="ej3-yem">${e.ejYemler(E.s).map((y) => `<button data-y="${y.k}" class="${y.sev ? 'sev' : ''} ${y.var ? '' : 'az'}"><img src="${RES[y.k].img}" alt="${RES[y.k].ad}"><b>${y.n >= 1e4 ? `${Math.round(y.n / 1e3)}B` : y.n.toLocaleString('tr-TR')}</b>${y.sev ? '<em>Canı çekiyor</em>' : ''}</button>`).join('')}</div>`;
   }
   // ==================== kurulum: hangi görünüm
   async sahneKur(kim) {

@@ -1,13 +1,13 @@
 // v182: Aile tombalası odası: şömineli sıcak oda, kadife torba, fıçı taşlar. Torbayı salla, çıkan sayıyı kartında kendin yakala; aile masanın çevresinde seninle oynar.
 import * as THREE from 'three';
-import { Sahne3, V, rnd, kis, sec, TAU } from './sahne3.js?v=194';
-import { ekModel } from './blender3d.js?v=194';
-import { ORTA } from './grafik.js?v=194';
-import { TOMB_AD, tombOdul, tombSayi } from './haftalik.js?v=194';
-import { hafta } from './aileHedef.js?v=194';
-import { KOSTUM } from './yenilik.js?v=194';
-import { kilicOf } from './kilic.js?v=194';
-import { loadBoard } from './online.js?v=194';
+import { Sahne3, V, rnd, kis, sec, TAU } from './sahne3.js?v=195';
+import { ekModel } from './blender3d.js?v=195';
+import { ORTA } from './grafik.js?v=195';
+import { TOMB_AD, tombOdul, tombSayi } from './haftalik.js?v=195';
+import { hafta } from './aileHedef.js?v=195';
+import { KOSTUM } from './yenilik.js?v=195';
+import { kilicOf } from './kilic.js?v=195';
+import { loadBoard } from './online.js?v=195';
 const SOZ = { 1: 'Tek başına', 2: 'Çift kuyruk', 7: 'Uğurlu yedi', 9: 'Dokuz canlı', 10: 'On numara', 11: 'İki sopa', 13: 'Uğursuz deme', 20: 'Yirmilik delikanlı', 22: 'İki ördek', 33: 'Doktor kedi', 40: 'Kırk yamalı', 44: 'Çift patili', 50: 'Yarı yol', 55: 'Tekir ikizler', 66: 'Altmış altı', 77: 'Kancalı bıyıklar', 88: 'Tombul teyzeler', 90: 'Büyükanne' };
 const TORBA = V(-.55, 1.035, -.15), TEPSI = V(.80, 1.04, .30), YR = [[0, -2.95], [-1.5, -2.6], [1.5, -2.6], [-2.55, -1.55], [2.55, -1.55]];
 const YUVA = (i) => (i < 8 ? V(TEPSI.x + Math.sin(i / 8 * TAU) * .60, 1.22, TEPSI.z + Math.cos(i / 8 * TAU) * .60) : V(TEPSI.x + Math.sin(i / 4 * TAU + .4) * .22, 1.22, TEPSI.z + Math.cos(i / 4 * TAU + .4) * .22));

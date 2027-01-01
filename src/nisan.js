@@ -1,8 +1,8 @@
 // v153: 11-25 arası yenilikler: Cam Ocağı, Kuyumcu ve Kraliyet Nişanları, üçüncü inşaat ustası, çifte at. Ayrıca "sırada ne açılıyor" listesi.
-import { RES, B, UNITS, CAMPS, HEROES, ENEMY } from './data.js?v=194';
-import { ESER } from './eserler.js?v=194';
-import { BOLGE } from './fetih.js?v=194';
-import { TUR } from './saldiriTur.js?v=194';
+import { RES, B, UNITS, CAMPS, HEROES, ENEMY } from './data.js?v=195';
+import { ESER } from './eserler.js?v=195';
+import { BOLGE } from './fetih.js?v=195';
+import { TUR } from './saldiriTur.js?v=195';
 
 export const NISAN_MAX = 20;
 export const NISAN = {

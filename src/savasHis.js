@@ -1,7 +1,7 @@
 // v187: savaşın hissi: askerin savuruşu ve öne atılışı, ok izi, top mermisinin patlaması, yenilen düşmanın savrulup düşmesi, yoldaki akan yön okları.
 // Hepsinin üst sınırı var: kalabalık savaşta telefon yorulmasın.
 import * as THREE from 'three';
-import { suZaman } from './grafik.js?v=194';
+import { suZaman } from './grafik.js?v=195';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a);
 const YAY = new Set(['kilicli', 'sovalye', 'akinci', 'kalkanli']), RENK = { sovalye: 0xffe08a, akinci: 0xffc070 };
 let izGeo = null, izMat = null, lekeGeo = null;

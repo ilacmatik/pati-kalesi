@@ -1,5 +1,5 @@
 // Pati Kalesi — oyun kılavuzu: konu konu "ne işe yarar", ilk kez kazanılan eşyaların açıklaması, panel → konu eşlemesi.
-import { RES, B, UNITS, ENEMY, ITEMS } from './data.js?v=194';
+import { RES, B, UNITS, ENEMY, ITEMS } from './data.js?v=195';
 
 // ilk kez kazanınca söylenen: [açıklama, gidilecek yer]
 export const ILK = {
@@ -52,8 +52,8 @@ export const KONULAR = [
     ozet('<b>Tatil Adası</b>: iskelenin yanındaki köprüyle gidilir. <b>Lunapark</b> (8. kale) her saat konserve kazandırır, kasası 8 saatte dolar, turistlerden bilet alır. <b>Hilal Otel</b> (10. kale) gemi kalkınca kalan turistlerden 3 saat oda parası alır. İkisi de bir kez kurulur. Üstlerinde çıkan baloncuğa dokun, parayı topla.') + git('yer:tatil', 'Adaya bak ›')],
   ['guc', '🐉', 'Güç Yolu: ejder, rün, yıldız, lig', () => ozet('<b>Savaş Ejderi</b>: 12. kalede yuvaya bir yumurta koy. 10 dakikada çatlar, dokunup ısıttıkça süre kısalır. Yem verdikçe büyür: 10. seviyede genç, 25’te yetişkin, 40’ta efsane olur. Canının çektiği yem daha çok büyütür. Her seviye <b>bütün ordunu</b> güçlendirir, saldırıda da düşmana dalıp nefesini püskürtür.') + git('yer:ejder', 'Yuvaya git ›') +
     ozet('<b>Rün Atölyesi</b>: saldırı, sefer, Sonsuz Kule, av ve Kayıp Zindan rün taşı düşürür. Üç eş taş birleşip bir üst seviye olur. Taşları Kışla, Okçu ve Topçu askerlerine tak.') + git('yer:run', 'Rünlere bak ›') +
-    ozet('<b>Yıldız Haritası</b>: 12. kalede açılır. Her yıldız kalıcı güç verir, seçtiğin yolun yıldızları bir buçuk kat etkilidir. Yolunu günde bir kez değiştirebilirsin.') + git('yer:yildizh', 'Haritayı aç ›') +
-    ozet('<b>Haftalık Güç Ligi</b>: haftanın başından beri gücünü <b>yüzde kaç</b> artırdığın sayılır, yani küçük krallık da birinci olabilir. Hedefleri geçtikçe ödül al. Hafta pazartesi biter, ilk üç ödül kazanır, birinci o hafta taç takar.') + git('yer:gucyolu', 'Lige bak ›')],
+    ozet('<b>Yıldız Haritası</b>: 12. kalede açılır. Her yıldız kalıcı güç verir, seçtiğin yolun yıldızları bir buçuk kat etkilidir. Yolunu günde bir kez değiştirebilirsin. Ejderin, rünlerin ve yıldızların <b>üst sınırı kalenle birlikte</b> yükselir.') + git('yer:yildizh', 'Haritayı aç ›') +
+    ozet('<b>Haftalık Güç Ligi</b>: bu hafta ne kadar güçlendiğin <b>kale seviyene göre</b> puana çevrilir, küçük krallık da birinci olabilir. Hedefleri geçtikçe ödül al. Hafta pazartesi biter, ilk üç ödül kazanır, birinci o hafta taç takar.') + git('yer:gucyolu', 'Lige bak ›')],
   ['eglence', '🎉', 'Eğlence ve koleksiyon', () => ozet('<b>Kart albümü</b>: 6 saatte bir bedava paket gelir, 3 paket birikir. Seri tamamlayınca büyük ödül ve kalıcı %1 üretim. Fazla kartını ailene gönder ya da yıldıza çevir, yıldızla eksik kart al.') +
     ozet('<b>Kayıp Zindan</b>: günde 2 hak. Kralı sen yürütür, sen vurursun; yer kızarınca taklayla kaç. Her odadan sonra üç güçten birini seç, 5. ve 10. odada reis var. Yarıda çıkarsan kaldığın yerden sürer. <b>Kazı</b>: 15 dakikada bir kazma gelir. Aynı eserden çok bulunca yıldızı artar, müze daha çok kazandırır.') +
     ozet('<b>Minik yavru</b>: günde birkaç kez besle, yıka, oyna, uyut; başını okşa. Dört ihtiyacı da iyiyken hediye getirir, bir haftada büyür. <b>Aile Adası</b>: kayıkla git, parmağını sürükleyerek gez. Günlük üç görev katkı verir, hafta sonu iki kat. Binaların gücü bütün aileye işler.') +

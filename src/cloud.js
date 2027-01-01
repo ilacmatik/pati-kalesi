@@ -1,7 +1,7 @@
 // Bulut kayıt (Firebase Authentication + Firestore).
 // firebase-config.js boşsa hiçbir şey yüklenmez; oyun telefondaki kayıtla çalışır.
-import { seriSonra, seriKat } from './canavar.js?v=194';
-import { FIREBASE } from './firebase-config.js?v=194';
+import { seriSonra, seriKat } from './canavar.js?v=195';
+import { FIREBASE } from './firebase-config.js?v=195';
 
 const VER = '11.0.2', BASE = `https://www.gstatic.com/firebasejs/${VER}/`;
 let ready = null;
