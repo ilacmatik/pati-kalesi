@@ -411,7 +411,7 @@ export const Kingdom = {
     }
     // kale binası tepe bayrağı
     if (this.keep) this.keep.rotation.y = Math.PI / 4 + Math.sin(this.time * .6) * .01;
-    this.kaleInsaat(dt); this.akvEvTick(dt); this.kaleYanginTick(dt); this.cevreTick(); this.meydanTick(); this.yolcuTick(dt); this.garTickCiz(dt); this.turistCizTick(dt); this.tatilTick(dt); this.mahalleTick(dt); this.limanTick(dt); this.b3Tick(dt); this.ahaliTick(dt);
+    this.kaleInsaat(dt); this.akvEvTick(dt); this.kaleYanginTick(dt); this.cevreTick(); this.meydanTick(); this.yolcuTick(dt); this.garTickCiz(dt); this.turistCizTick(dt); this.tatilTick(dt); this.gucTick(dt); this.mahalleTick(dt); this.limanTick(dt); this.b3Tick(dt); this.ahaliTick(dt);
     if ((eco.w.castleUp && !eco.w.castleUp.bitti || eco.w.kaleH?.on) && Math.random() < dt * 1.5) this.dust(V(KEEP.x + rnd(-1.5, 1.5), rnd(.3, 2.5), KEEP.z + rnd(-1.5, 1.5)), 2, .5);
     this.updateHelpers(dt);
     this.updateBadges(true);
@@ -535,6 +535,7 @@ export const Kingdom = {
       else if (e.type === 'ustalik') { this.ui.toast(`⭐ ${RES[e.k]?.ad} ustalığı: ${['Acemi', 'Çırak', 'Kalfa', 'Usta', 'Üstat', 'Efsane'][e.s]}!`, `${RES[e.k]?.ad} artık %${e.s * 5} hızlı ve daha kaliteli çıkıyor`, RES[e.k]?.img, () => this.ui.panel?.('ustalik')); this.eco.gunlukYaz('⭐', `${RES[e.k]?.ad} ustalığında ${['Acemi', 'Çırak', 'Kalfa', 'Usta', 'Üstat', 'Efsane'][e.s]} oldun`); }
       else if (e.type === 'kaleOnarildi') { this.refreshGate(); this.sfx.play('levelup'); this.ui.toast('🏰 Kale onarıldı', 'Kapı yine tam gücünde', 'img/kale-saray.jpg'); this.ui.save?.(); }
       else if (e.type.startsWith('trs')) this.trsHaber(e);
+      else if (e.type === 'run') this.runHaber(e); else if (e.type === 'ejder') this.ejderHaber(e);
       else if (e.type === 'trenGeldi' || e.type === 'trenGitti') this.garHaber(e);
       else if (e.type === 'kervan') { this.kervanGeldi(e); this.eco.gunlukYaz('🐫', e.haydut ? `Kervan haydutlara yakalandı, ${kisa(e.kaz)} konserveyle döndü` : `Kervan ${kisa(e.kaz)} konserveyle döndü`); }
       else if (e.type === 'unvan') { this.eco.gunlukYaz('📜', `Yeni unvan: ${e.ad}`); this.sfx.play('levelup'); this.ui.modal({ title: `📜 Yeni unvan: ${e.ad}!`, vid: 'unvan', tek: true, text: `Halkın sana artık "${e.ad}" diyor. Üretim ve ordu gücün kalıcı olarak %${e.i} arttı. Hediye: ${Object.entries(e.got).filter(([, v]) => v).map(([k, v]) => `${v} ${(ITEMS[k] || RES[k])?.ad?.toLowerCase() || k}`).join(', ')}.`, btn: 'Yaşasın!' }); }

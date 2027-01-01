@@ -37,6 +37,8 @@ import { yilbasi } from './yilEko.js?v=193';
 import { KarakolSayfa } from './karakolSahne.js?v=193';
 import { TuristSayfa } from './turistSahne.js?v=193';
 import { EksikSayfa } from './eksik.js?v=193';
+import { EJ_KALE } from './gucYolu.js?v=193';
+import { GucSayfa } from './gucSayfa.js?v=193';
 import { TatilSayfa } from './tatilSahne.js?v=193';
 import { TR_KALE } from './turist.js?v=193';
 import { OcakSayfa } from './ocakSayfa.js?v=193';
@@ -69,7 +71,7 @@ const $ = (id) => document.getElementById(id);
 // dar kartlar için tek satıra sığan süreler
 const kisaSure = (t) => { const d = Math.max(1, Math.ceil(t / 60)); return d >= 60 ? `${Math.floor(d / 60)} sa${d % 60 ? ` ${d % 60} dk` : ''}` : `${d} dk`; };
 const ekinSure = (t) => { t = Math.round(t); return t < 60 ? `${t} sn` : t % 60 ? `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} dk` : `${t / 60} dk`; };
-const SAHNELI = new Set(['esir', 'cark', 'podyum', 'ada', 'tombala', 'kazi', 'minik', 'akvaryum', 'tamharita', 'sohbet']); // sayfası değil kendi ekranı olanlar: open() ile açılır
+const SAHNELI = new Set(['esir', 'cark', 'podyum', 'ada', 'tombala', 'kazi', 'minik', 'akvaryum', 'tamharita', 'sohbet', 'ejder']); // sayfası değil kendi ekranı olanlar: open() ile açılır
 const ORDER = ['oduncu', 'kedievi', 'kule', 'tarla', 'balikci', 'tasocagi', 'pazar', 'kisla', 'okcu', 'revir', 'ahir', 'suthane', 'yardimci', 'akademi', 'topcu', 'demir', 'salon', 'zindan', 'firin', 'kasap', 'iksir', 'banka', 'anit', 'liman', 'kmaden', 'gozlem', 'arici', 'bag', 'postane', 'kumes', 'kereste', 'surlar', 'vergid', 'degirmen', 'demirci', 'talimhane', 'hamam', 'tugla', 'cay', 'gozcu', 'kervansaray', 'meyve', 'kusatma', 'terzi'];
 // oyuna girince 2 kez gösterilen yenilik listesi: [ikon, başlık, açıklama, hedef]
 const BINA_KISI = { akademi: 'hoca', revir: 'doktor', surlar: 'tasci', banka: 'banker', iksir: 'iksirci' }; // v171: binanın görevlisi
@@ -232,7 +234,7 @@ export class Panels {
     setInterval(() => { if (this.cur && !this._typing && !this.el.classList.contains('hidden')) this.render(); }, 500);
   }
   get eco() { return this.g.eco; }
-  open(kind, arg, back) { if (this.g?.alan?.yanBolum && (kind !== 'ada' || arg !== 'duz')) this.g.alan.kapat(); if (kind === 'ada' && arg !== 'duz' && this.eco.adaAcik()) return this.adAc(); if (kind === 'tombala' && arg !== 'duz' && this.eco.tombAcik()) return this.tbAc(); if (kind === 'podyum' && arg !== 'duz') return this.pdAc(); if (kind === 'cark' && arg !== 'duz') return this.ckAc(); if (kind === 'esir') return this.esAc(); if (kind === 'kazi' && arg !== 'duz' && this.eco.kaziAcik()) return this.kzAc(); if (kind === 'minik' && arg !== 'duz' && this.eco.mnAcik()) return this.mnAc(); if (kind === 'gar') this.grS = null; if (kind === 'tamharita') { (this.eco.w.mnGor ??= {}).tamharita = 1; this.close(); return haritaAc(this.g); } if (kind === 'akvaryum' && this.eco.akv) { (this.eco.w.mnGor ??= {}).akvaryum = 1; this.close(); return akvaryumAc(this.g && { game: this.g, sfx: this.sfx, ui: this.g.ui }); } if (YENI_MENU.includes(kind) && !this.eco.w.mnGor?.[kind]) (this.eco.w.mnGor ??= {})[kind] = 1; if (kind === 'sohbet') return sohbetAc(arg); if (kind === 'apazar') { this._apz = null; this.pz = null; } this.tkSira = null; this._esArg = null; if (kind === 'aile') this._aile = null; if (kind === 'album') { this.krSeri = null; this._krA = null; } if (kind === 'ada') this._ad = null; if (kind === 'podyum') { this._pd = null; this._pdF = null; this.pdDuz = 0; } if (kind === 'siralama' && arg) this.siraTab = arg; if (kind === 'duello') this._duelSonuc = null; if (!back) { if (this.cur && this.cur.kind !== kind) (this.stack ??= []).push(this.cur); else if (!this.cur) this.stack = []; } if (kind === 'siralama' && !back) this._board = null; if (kind === 'insa') { this.insaTab = arg === 'yuksel' ? 'yuksel' : 'yeni'; this.insaKat = arg && arg !== 'yuksel' ? katOf(arg) || null : null; } this.cur = { kind, arg }; document.body.classList.add('panel-acik'); this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.body.scrollTop = 0; this.render(); this.sfx.play('pop');
+  open(kind, arg, back) { if (this.g?.alan?.yanBolum && (kind !== 'ada' || arg !== 'duz')) this.g.alan.kapat(); if (kind === 'ada' && arg !== 'duz' && this.eco.adaAcik()) return this.adAc(); if (kind === 'tombala' && arg !== 'duz' && this.eco.tombAcik()) return this.tbAc(); if (kind === 'podyum' && arg !== 'duz') return this.pdAc(); if (kind === 'cark' && arg !== 'duz') return this.ckAc(); if (kind === 'esir') return this.esAc(); if (kind === 'ejder') return this.ejAc(); if (kind === 'gucyolu') this._ligB = null; if (kind === 'kazi' && arg !== 'duz' && this.eco.kaziAcik()) return this.kzAc(); if (kind === 'minik' && arg !== 'duz' && this.eco.mnAcik()) return this.mnAc(); if (kind === 'gar') this.grS = null; if (kind === 'tamharita') { (this.eco.w.mnGor ??= {}).tamharita = 1; this.close(); return haritaAc(this.g); } if (kind === 'akvaryum' && this.eco.akv) { (this.eco.w.mnGor ??= {}).akvaryum = 1; this.close(); return akvaryumAc(this.g && { game: this.g, sfx: this.sfx, ui: this.g.ui }); } if (YENI_MENU.includes(kind) && !this.eco.w.mnGor?.[kind]) (this.eco.w.mnGor ??= {})[kind] = 1; if (kind === 'sohbet') return sohbetAc(arg); if (kind === 'apazar') { this._apz = null; this.pz = null; } this.tkSira = null; this._esArg = null; if (kind === 'aile') this._aile = null; if (kind === 'album') { this.krSeri = null; this._krA = null; } if (kind === 'ada') this._ad = null; if (kind === 'podyum') { this._pd = null; this._pdF = null; this.pdDuz = 0; } if (kind === 'siralama' && arg) this.siraTab = arg; if (kind === 'duello') this._duelSonuc = null; if (!back) { if (this.cur && this.cur.kind !== kind) (this.stack ??= []).push(this.cur); else if (!this.cur) this.stack = []; } if (kind === 'siralama' && !back) this._board = null; if (kind === 'insa') { this.insaTab = arg === 'yuksel' ? 'yuksel' : 'yeni'; this.insaKat = arg && arg !== 'yuksel' ? katOf(arg) || null : null; } this.cur = { kind, arg }; document.body.classList.add('panel-acik'); this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.body.scrollTop = 0; this.render(); this.sfx.play('pop');
     if (kind === 'insa' && arg) setTimeout(() => document.getElementById('ins-' + arg)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 280); }
   back() { const p = this.stack?.pop(); if (p) this.open(p.kind, p.arg, true); else this.close(); }
   vAkvaryum() {
@@ -307,6 +309,9 @@ export class Panels {
     else if (c.kind === 'gar') [title, html] = this.vGar();
     else if (c.kind === 'turist') [title, html] = this.vTurist();
     else if (c.kind === 'tatil') [title, html] = this.vTatil();
+    else if (c.kind === 'gucyolu') [title, html] = this.vGucYolu();
+    else if (c.kind === 'run') [title, html] = this.vRun();
+    else if (c.kind === 'yildizh') [title, html] = this.vYildizH();
     else if (c.kind === 'ocak') [title, html] = this.vOcak();
     else if (c.kind === 'eser') [title, html] = this.vEser(c.arg);
     else if (c.kind === 'kgunluk') [title, html] = this.vKgunluk();
@@ -1305,6 +1310,8 @@ export class Panels {
       ['minik', `img/y/yavru-${e.mnEvre() + 1}.webp`, e.w.minik?.ad ? e.w.minik.ad.replace(/[<&]/g, '') : 'Minik yavru', !e.mnAcik() ? `${MN_KALE}. kalede gelir` : !e.w.minik?.ad ? 'Kapıda bir sepet var!' : e.mnHediyeVar(now) ? 'Sana hediye getirdi!' : e.mnBekleyen(now).length ? 'Seni bekliyor' : 'Keyfi yerinde', e.mnAcik() && (!e.w.minik?.ad || e.mnHediyeVar(now) || e.mnBekleyen(now).length > 1), undefined, !e.mnAcik()],
       ['ada', 'img/y/is-ada.webp', 'Aile Adası', !e.adaAcik() ? `${ADA_KALE}. kalede açılır` : e.adaHazir(now) ? `${e.adaHazir(now)} görev bitti!` : `${e.adaGun(now).filter((q) => q.al).length}/3 görev`, e.adaHazir(now) > 0, e.adaHazir(now) || '', !e.adaAcik()],
       ['tombala', 'img/mn/gunluk.webp', 'Aile tombalası', !e.tombAcik() ? '5. kalede açılır' : e.tombHazir() ? 'Ödülün hazır!' : e.tombBekler(now) ? 'Yeni sayılar var' : `${e.tombSatir()}/3 satır`, e.tombAcik() && (e.tombHazir() > 0 || e.tombBekler(now) > 0), undefined, !e.tombAcik()],
+      ['gucyolu', 'img/y/lig-kupa.webp', 'Güç Yolu', e.ligHazir() ? `${e.ligHazir()} ödülün hazır` : `Bu hafta +%${String(e.ligY()).replace('.', ',')}`, e.ligHazir() > 0, e.ligHazir() || ''],
+      ['ejder', 'img/y/gu-yumurta.webp', 'Ejder Yuvası', !e.ejAcik() ? `${EJ_KALE}. kalede açılır` : e.ej.yum ? (e.ej.yum.b > now ? 'Yumurta kuluçkada' : 'Yumurta çatlıyor!') : e.ej.s ? `${e.ejLv(e.ej.s)}. seviye` : 'Yumurtan bekliyor', e.ejAcik() && (e.ej.yum ? e.ej.yum.b <= now : !e.ej.s), undefined, !e.ejAcik()],
       ['podyum', 'img/y/is-kursu.webp', 'Kostüm podyumu', 'Süslen, yıldız topla', false],
       ['tamharita', 'img/tam-harita.webp', 'Krallığın haritası', 'Bütün mahalleler', false, undefined],
       ['turist', 'img/y/tr-gemi.webp', 'Turist gemisi', e.w.castle < TR_KALE ? `${TR_KALE}. kalede gelir` : !e.turistAcik() ? 'Önce Pazar kur' : e.trs?.bas ? 'Turistler çarşıda' : e.trs ? `${fmtTime(Math.max(0, (e.trs.next - now) / 1000))} sonra` : 'Yolda', false, undefined, e.w.castle < TR_KALE],
@@ -1677,6 +1684,7 @@ export class Panels {
     else if (a === 'akv-kur') { const r = e.akvKur(now); if (r.ok) { this.sfx.play('build'); g.ui.save?.(); this.close(); g.akvEvCiz(); g.akvEvGit(); setTimeout(() => this.open('akvaryum'), 2200); return; } g.ui.toast(r.why || 'Kurulamadı'); }
     else if (['kalfa-tut', 'kalfa-ata', 'kalfa-al', 'kalfa-ekle', 'kalfa-adet', 'kalfa-sil', 'kalfa-tur', 'kalfa-ac', 'kalfa-bina'].includes(a)) { this.kalfaEylem(a, arg); if (a === 'kalfa-bina') return; }
     else if (a === 'ta-kur' || a === 'ta-topla' || a === 'ta-git') { this.tatilEylem(a, arg); if (!this.cur) return; }
+    else if (/^(gy|yh|run|lig)-/.test(a)) return this.gucEylem(a, arg);
     else if (a === 'tr-raf' || a === 'tr-git') { this.turistEylem(a); if (!this.cur) return; }
     else if (a === 'gar-yap' || a.startsWith('vagon')) { this.garEylem(a, arg); if (a === 'gar-yap' && this.cur?.kind !== 'gar') return; }
     else if (a === 'ocak-ac') { this.ocakEylem(a, arg); return; }
@@ -1823,6 +1831,7 @@ Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(OcakS
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(KarakolSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(TuristSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(TatilSayfa));
+Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(GucSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(EksikSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(KalfaSayfa));
 Object.defineProperties(Panels.prototype, Object.getOwnPropertyDescriptors(YilSayfa));

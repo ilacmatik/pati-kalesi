@@ -421,6 +421,7 @@ async function boot() {
   $('btn-gunluk').onclick = () => panels.open('gunluk');
   $('btn-ordu').onclick = () => panels.open('sefer');
   $('btn-tuccar').onclick = () => panels.open('tuccar');
+  document.querySelector('.guc-chip').onclick = () => panels.open('gucyolu');
   $('btn-turist').onclick = () => { game.turistGit(); panels.open('turist'); };
   $('btn-tgemi').onclick = () => { const b = game.eco.done('liman')[0]; if (b) { const q = game.slotPos(b); game.focus?.(q.x, q.z); } panels.open('tgemi'); };
   $('btn-festival').onclick = () => panels.open('festival');

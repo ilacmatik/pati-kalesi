@@ -56,7 +56,7 @@ export const ZindanEko = {
   zinOdaBitir(can, rnd = Math.random) {
     const Z = this.zin, r = Z.r; if (!r || r.s) return null; const sv = Z.sv, oda = r.oda, tc = zinCan(r); r.can = kis(Math.round(can), 1, tc);
     const R = zinOdaOdul(sv, oda, Math.max(1, this.w.castle), say(r, 'miknatis')); this.give(R); for (const [k, v] of Object.entries(R)) r.od[k] = (r.od[k] || 0) + v;
-    Z.oda++; Z.rk = Math.max(Z.rk, (sv - 1) * ZIN_ODA + oda); this.gainXp(this.xpPay(zinReis(oda) ? .03 : .01, 8 + oda * 2));
+    this.runDus(zinReis(oda) ? 'reis' : 'oda'); Z.oda++; Z.rk = Math.max(Z.rk, (sv - 1) * ZIN_ODA + oda); this.gainXp(this.xpPay(zinReis(oda) ? .03 : .01, 8 + oda * 2));
     if (oda >= ZIN_ODA) { const o = can / tc; Z.zor = kis(this.zinZor * (r.pes ? .97 : o > .6 ? 1.12 : o > .3 ? 1.05 : 1), ...ZIN_Z); Z.r = null; Z.sv++; return { oda, sv, zafer: 1, od: r.od, R }; }
     r.can = Math.min(tc, r.can + Math.round(tc * .12)); r.oda++; if (zinReis(r.oda)) { r.can = tc; r.pes = 0; } /* reis kapısında can dolar */ r.s = this.zinUc(rnd); return { oda, sv, od: r.od, R };
   },

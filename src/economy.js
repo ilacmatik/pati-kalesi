@@ -20,6 +20,7 @@ import { KalfaEko } from './kalfa.js?v=193';
 import { KarakolEko } from './karakol.js?v=193';
 import { TuristEko } from './turist.js?v=193';
 import { EksikEko } from './eksik.js?v=193';
+import { GucYoluEko } from './gucYolu.js?v=193';
 import { TatilEko } from './tatil.js?v=193';
 import { OcakEko, kampKat } from './ocak.js?v=193';
 import { GucEco, calinacak, degerli } from './savasGucu.js?v=193';
@@ -660,8 +661,8 @@ export class Economy {
   unitHome(k) { return Object.keys(B).find((t) => B[t].army?.includes(k)); }
   unitLv(k) { return this.lvOf(this.unitHome(k)) || 1; }
   unitStats(k) {
-    const U = UNITS[k], m = (1 + .12 * (this.unitLv(k) - 1)) * this.rankMul(k) * this.orduCarpan(), h = 1 + this.heroFor(k), ev = this.unitHome(k);
-    return { ...U, hp: Math.round(U.hp * m * h * (1 + this.yolE(ev, 'can')) * (1 + this.hero('minnos')) * (1 + this.tech('zirh'))), dmg: +(U.dmg * m * h * (1 + this.yolE(ev, 'vur')) * (1 + this.tech('saldiri'))).toFixed(1) };
+    const U = UNITS[k], m = (1 + .12 * (this.unitLv(k) - 1)) * this.rankMul(k) * this.orduCarpan() * (1 + this.ejPayi()), h = 1 + this.heroFor(k) * (1 + this.yilPay('tac')), ev = this.unitHome(k), [rv, rc] = this.runToplam(ev);
+    return { ...U, hp: Math.round(U.hp * m * h * (1 + this.yolE(ev, 'can')) * (1 + this.hero('minnos')) * (1 + this.tech('zirh')) * (1 + rc) * (1 + this.yilPay('kabuk'))), dmg: +(U.dmg * m * h * (1 + this.yolE(ev, 'vur')) * (1 + this.tech('saldiri')) * (1 + rv) * (1 + this.yilPay('aslan'))).toFixed(1) };
   }
   canTrain(b, k, n) {
     if (b.lv < 1) return { ok: false, why: 'Bina hazır değil' };
@@ -738,7 +739,7 @@ export class Economy {
       got = {}; const gg = 1 + this.hero('golge'); for (const [k, v] of Object.entries(this.campReward(m.id, m.lvl))) Object.assign(got, this.give({ [k]: k === 'parca' || k === 'h5' ? v : Math.round(v * gg) }));
       this.camps[m.id] = Math.max(this.camps[m.id], m.lvl + 1); this.gainXp(20 + m.lvl * 5);
       if (Math.random() < .2) this.haritaParca(1);
-      this.w.stats.camps = (this.w.stats.camps || 0) + 1; this.hedefSay('sefer', 1);
+      this.w.stats.camps = (this.w.stats.camps || 0) + 1; this.runDus('sefer'); this.ejXpEkle(2); this.hedefSay('sefer', 1);
       if (Math.random() < .35) { this.addItem('h5', 1); m.card = 1; }
     }
     const rep = { id: m.id, lvl: m.lvl, win, ap, cp, back, hurt, lost, got, card: m.card || 0, at: m.until };
@@ -958,7 +959,7 @@ export class Economy {
     const gece = !!this.w.raid.gece; this.w.raid.gece = false;
     if (won && gece) { this.w.stats.gece = (this.w.stats.gece || 0) + 1; this.res.konserve += Math.round(RAID.reward(n, this.w.castle) * .5); }
     if (won && Math.random() < (gece ? .25 : .08)) this.haritaParca(1);
-    if (won) { const r = Math.round(RAID.reward(n, this.w.castle) * (.6 + .4 * this.zor)); this.res.konserve += r; this.gainXp(20 + Math.min(n, 40) * 3); this.w.stats.raids++; this.hedefSay('savas', 1); }
+    if (won) { const r = Math.round(RAID.reward(n, this.w.castle) * (.6 + .4 * this.zor)); this.res.konserve += r; this.gainXp(20 + Math.min(n, 40) * 3); this.w.stats.raids++; this.runDus('raid'); this.ejXpEkle(6); this.hedefSay('savas', 1); }
     this.w.raid.n++;
     // ordu yaralıysa ya da azaldıysa düşman toparlanmana fırsat verir (en çok 2 katı süre)
     const cap = Math.max(1, this.armyCap), yara = this.armyCount(this.wounded) / cap, az = this.armyCount() < cap * .3 && (this.done('kisla').length) ? .5 : 0;
@@ -1015,6 +1016,7 @@ Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(Ocak
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(KarakolEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(TuristEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(TatilEko));
+Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(GucYoluEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(EksikEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(KalfaEko));
 Object.defineProperties(Economy.prototype, Object.getOwnPropertyDescriptors(AkvEko));
