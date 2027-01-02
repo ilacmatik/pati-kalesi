@@ -1,11 +1,11 @@
 // v184: Kazı alanı ve müzenin kendisi. Kazıda toprağı kazmayla sen vurur, eseri çukurdan çıkarırsın; müzede salonu yürüyerek gezer, eserlerine bakar, ziyaretçi parasını toplarsın.
 import * as THREE from 'three';
-import { Sahne3, V, rnd, kis, sec, TAU, aciFark } from './sahne3.js?v=200';
-import { ekModel } from './blender3d.js?v=200';
-import { ORTA } from './grafik.js?v=200';
-import { MUZE, KZ_EN, KZ_BOY, KZ_DK, ESER_ESIK, eserHucre } from './kazi.js?v=200';
-import { fmtTime } from './economy.js?v=200';
-import { KOSTUM } from './yenilik.js?v=200';
+import { Sahne3, V, rnd, kis, sec, TAU, aciFark } from './sahne3.js?v=201';
+import { ekModel } from './blender3d.js?v=201';
+import { ORTA } from './grafik.js?v=201';
+import { MUZE, KZ_EN, KZ_BOY, KZ_DK, ESER_ESIK, eserHucre } from './kazi.js?v=201';
+import { fmtTime } from './economy.js?v=201';
+import { KOSTUM } from './yenilik.js?v=201';
 const H = Math.hypot, TABAN = -.72, say = (n) => Math.floor(n).toLocaleString('tr-TR'), im = (k) => `img/y/mu-${k}.webp`, ENDER = ['', 'Sıradan', 'Nadir', 'Değerli', 'Efsane'], HX = (i) => i % KZ_EN - (KZ_EN - 1) / 2, HZ = (i) => Math.floor(i / KZ_EN) - (KZ_BOY - 1) / 2;
 class Ortak extends Sahne3 {
   odul(R, kart) { const e = document.createElement('div'); e.className = 'z3-odul'; e.innerHTML = this.g.panels.odulKare({ ...R, ...(kart ? { kart } : {}) }); this.ui.appendChild(e); this.bek(() => e.remove(), 2400); }

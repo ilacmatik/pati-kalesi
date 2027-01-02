@@ -1,7 +1,7 @@
 // v190: Turist gemisi (kurallar; çizimi ve sayfası turistSahne.js). Gemi 3 saatte bir gelir, turistler çarşıya yürür, 8 dakika alışveriş yapar.
 // Aradıkları üç ürün raftaysa iki kat fiyata alırlar. Memnun giderlerse sonraki gemi daha kalabalık gelir.
 // w.trs: { next: sıradaki geliş, k: aradıkları ürünler, bas: geliş anı (0: gemi yok), n: turist, a: yapılan alışveriş, m: aradığını bulan, p: kazanç, un: toplam yıldız, son: { p, y, n } }
-import { RES } from './data.js?v=200';
+import { RES } from './data.js?v=201';
 const DK = 6e4, kat = (c) => (c <= 10 ? 1 : 1 + (c - 10) * .2);
 export const TR_KALE = 6, TR_ARA = 180 * DK, TR_GEL = 24, TR_ILK = 72, TR_SON = 504, TR_DONUS = 78, TR_ALIS = 3; // saniye: yanaşma, ilk alışveriş, kalkış, kalkıştan önce dönüş; kişi başı alışveriş
 export const TuristEko = {

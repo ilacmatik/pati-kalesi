@@ -1,5 +1,5 @@
 // v181: Efsane Yolu sayfası: seviye, yana kayan ödül yolu ve dostlar tek ekranda
-import { EY, EY_N, ARMA_AD, DOST, EY_KOSTUM, eyLv, eyOdul } from './efsaneYolu.js?v=200';
+import { EY, EY_N, ARMA_AD, DOST, EY_KOSTUM, eyLv, eyOdul } from './efsaneYolu.js?v=201';
 const say = (n) => Math.floor(n).toLocaleString('tr-TR'), kisa = (v) => v >= 1e6 ? (v / 1e6).toFixed(1).replace('.0', '').replace('.', ',') + 'M' : v >= 1e4 ? Math.round(v / 1000) + 'B' : say(v);
 const yuz = (O) => O.arma ? [`img/y/arma-${O.arma}.webp`, ARMA_AD[O.arma - 1], 'Üretim ve ordu +%1'] : O.dost ? [`img/y/dost-${O.dost}.webp`, DOST[O.dost].ad, 'Kralla gezer'] : O.kostum ? [`img/ks-${O.kostum}.jpg`, EY_KOSTUM[O.kostum], 'Kral kostümü'] : ['img/i-sandik-altin.png', 'Efsane hazinesi', 'Bol ödül'];
 export const EfsaneSayfa = {

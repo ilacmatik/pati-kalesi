@@ -1,14 +1,14 @@
 // v184: aileden birinin köyünü gezmek. Köy, profildeki kısa özetten (profil.koy) ayrı bir sahnede yeniden kurulur; kendi köyümüze ve kayda hiç dokunulmaz.
 // Çizimi oyunun kendi işlevleri yapar: M, oyunun işlevlerini kullanan ama kendi dünyası, kendi ekonomisi olan bir "misafir" nesnesidir.
-import { Sahne3, V, aciFark } from './sahne3.js?v=200';
-import { World } from './world.js?v=200';
-import { Economy } from './economy.js?v=200';
-import { koyDunya } from './koyOzet.js?v=200';
-import { B, keepAyarla } from './data.js?v=200';
-import { castleName } from './levels.js?v=200';
-import { kilicOf } from './kilic.js?v=200';
-import { sendGift, giftSentToday } from './online.js?v=200';
-import { KAR, PARLAK } from './grafik.js?v=200';
+import { Sahne3, V, aciFark } from './sahne3.js?v=201';
+import { World } from './world.js?v=201';
+import { Economy } from './economy.js?v=201';
+import { koyDunya } from './koyOzet.js?v=201';
+import { B, keepAyarla } from './data.js?v=201';
+import { castleName } from './levels.js?v=201';
+import { kilicOf } from './kilic.js?v=201';
+import { sendGift, giftSentToday } from './online.js?v=201';
+import { KAR, PARLAK } from './grafik.js?v=201';
 const H = Math.hypot;
 const bos = () => new Proxy(function () {}, { get: (o, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'then' ? undefined : bos()), apply: () => undefined, set: () => true });
 export class KoyGezi extends Sahne3 {
@@ -21,7 +21,7 @@ export class KoyGezi extends Sahne3 {
       this.kale0 = g.eco.w.castle; this.era0 = g.world.era; const e = this.E = new Economy(koyDunya(p)), W = new World(this.sc); this.W3 = W;
       const M = this.M = Object.create(Object.getPrototypeOf(g)); Object.assign(M, { scene: this.sc, world: W, eco: e, camDir: g.camDir, camTarget: V(), mat: g.mat, geo: g.geo, bm: new Map(), towers: [], mice: [], kittens: [], paths: {}, time: 100, built: 0, hafif: g.hafif, kalite: g.kalite, renderer: g.renderer, layer: document.createElement('div'), ui: bos(), sfx: bos(), parts: bos(), sparks: bos(), rings: bos(), floaters: bos(), slashes: bos(), W: g.W, H: g.H, hpMax: 1, hp: 1, _tabelaDoku: g._tabelaDoku ??= {}, king: { pos: V(0, 0, 9) }, checkUpgradable() {}, buildLvTags() {}, nearCam: (q, r) => H(q.x - this.k.pos.x, q.z - this.k.pos.z) < r });
       const ara = () => new Promise((r) => { this.bek(r, 1); }); for (const y of ['n', 'e', 'w']) { M.paths[y] = W.pathPts(y); W.setPath(y, true); } for (const r of e.w.regions) W.setRegionOpen(r, false); M.setCastle(e.w.castle, true); await ara(); if (this.bitti) return;
-      M.syncKingdom(true); for (const r of M.bm.values()) if (r.t === 'tarla') { const b = e.byId(r.id); if (b?.crop) { try { const { cropField, cropAnim } = await import('./buildings3d.js?v=200'); r.crop = cropField(b.crop.k, b.lv); r.group.add(r.crop); cropAnim(r.crop, 1, 1); } catch { /* ekinsiz tarla */ } } } await ara(); if (this.bitti) return;
+      M.syncKingdom(true); for (const r of M.bm.values()) if (r.t === 'tarla') { const b = e.byId(r.id); if (b?.crop) { try { const { cropField, cropAnim } = await import('./buildings3d.js?v=201'); r.crop = cropField(b.crop.k, b.lv); r.group.add(r.crop); cropAnim(r.crop, 1, 1); } catch { /* ekinsiz tarla */ } } } await ara(); if (this.bitti) return;
       M.susKur(true); M.garCiz(); M.updateWalls(); for (const q of W.gates) q.leaves?.forEach((l, i) => { l.rotation.y = (i ? 1 : -1) * 1.45; }); M.cevreKur(); await ara(); if (this.bitti) return; this.giy = 0; M.b3Tick(5); M._ahT = 0; const k = this.k = this.kral(this.eco.kostum().id, 1.16, this.eco.kilicNo()); k.v = 0; k.pos.set(.6, 0, e.w.castle >= 4 ? 12 : 11); k.yaw = Math.PI; k.root.scale.y *= 1.12; M.king = k;
       const h = this.ev = this.kral(p.kostum, 1.16, p.kl ?? kilicOf(p.lvl)); h.root.scale.y *= 1.12; h.v = 0; h.el = 0; h.pos.set(2.6, 0, 9.4); M.collide(h.pos, .4); h.yaw = 0; h.ad = String(p.ad || 'Kedi').slice(0, 14); h.bk = 6; this.zh = this.z0 = 0; this.cam.far = 220; this.arayuz(); this.karart(false); this.g.sfx.play('duduk'); this.bek(() => { h.el = 1.6; this.g.sfx.play('happy'); this.mesaj(`${h.ad}: Köyüme hoş geldin!`, 'iyi', 2600); }, 500);
     } catch (x) { window.pkHata?.(x, 'koyGezi'); if (!this.bitti) { this.kapat(); this.bittiCb?.(true); } }

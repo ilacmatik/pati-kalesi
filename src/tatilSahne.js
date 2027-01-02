@@ -1,12 +1,12 @@
 // v190: Tatil Adası'nın haritadaki hâli (dönen aletler, gezen kediler) ve sayfası. Kurallar: tatil.js
 import * as THREE from 'three';
-import { yanKay } from './dizi.js?v=200';
-import { ekModel } from './blender3d.js?v=200';
-import { fmtTime } from './economy.js?v=200';
-import { ORTA, ortam } from './grafik.js?v=200';
-import { TATIL, TT_KAP, ODA } from './tatil.js?v=200';
-import { BINIS } from './lunaBin.js?v=200';
-import { TREN } from './tatilYol.js?v=200';
+import { yanKay } from './dizi.js?v=201';
+import { ekModel } from './blender3d.js?v=201';
+import { fmtTime } from './economy.js?v=201';
+import { ORTA, ortam } from './grafik.js?v=201';
+import { TATIL, TT_KAP, ODA } from './tatil.js?v=201';
+import { BINIS } from './lunaBin.js?v=201';
+import { TREN } from './tatilYol.js?v=201';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a), hy = Math.hypot, kis = (v, a, b) => Math.max(a, Math.min(b, v)), say = (n) => Math.floor(n).toLocaleString('tr-TR'), K2 = Math.SQRT1_2;
 export const ADA_C = [43, 77]; const YG = .36, RA = 13.6;
 // ada içi eksen (u sağ, v öne) ile dünya arasında çeviri; ada 45 derece dönüktür
