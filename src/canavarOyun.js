@@ -1,11 +1,11 @@
 // v184: Haftanın aile canavarıyla bizzat dövüş. Elli saniye: ne kadar yaralarsan ordunun vuruşu o kadar büyür (1 kattan 1,5 kata). Yenilsen de vuruşun boşa gitmez.
 import * as THREE from 'three';
-import { V, rnd, kis, sec, TAU } from './sahne3.js?v=199';
-import { ZindanOyun, REIS } from './zindanOyun.js?v=199';
-import { ekModel } from './blender3d.js?v=199';
-import { dusmanYap } from './savasAlani.js?v=199';
-import { canavarOf } from './canavar.js?v=199';
-import { weekNo, hitBoss } from './online.js?v=199';
+import { V, rnd, kis, sec, TAU } from './sahne3.js?v=200';
+import { ZindanOyun, REIS } from './zindanOyun.js?v=200';
+import { ekModel } from './blender3d.js?v=200';
+import { dusmanYap } from './savasAlani.js?v=200';
+import { canavarOf } from './canavar.js?v=200';
+import { weekNo, hitBoss } from './online.js?v=200';
 export const CV_SURE = 50, CV_CAN = 3400, cvKat = (v) => 1 + .5 * kis(v / CV_CAN, 0, 1);
 // parçaların eklem yerleri, dövüş huyu, mermi rengi, ortam ışığı
 const T = {

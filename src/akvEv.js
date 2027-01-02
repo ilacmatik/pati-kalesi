@@ -1,9 +1,9 @@
 // v173: Akvaryum binası. Yükseltilmez, işçi istemez; dokununca akvaryum açılır. Üstündeki balon balığın ihtiyacını söyler, karşılanınca kalkar.
-import { yanKay } from './dizi.js?v=199';
+import { yanKay } from './dizi.js?v=200';
 import * as THREE from 'three';
-import { akvYeri } from './yerlesim.js?v=199';
-import { AKV_KALE } from './akvaryum.js?v=199';
-import { akvaryumMesh, akvArsaMesh, groundPatch } from './buildings3d.js?v=199';
+import { akvYeri } from './yerlesim.js?v=200';
+import { AKV_KALE } from './akvaryum.js?v=200';
+import { akvaryumMesh, akvArsaMesh, groundPatch } from './buildings3d.js?v=200';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const AkvEv = {
