@@ -221,7 +221,7 @@ export class Panels {
   constructor(game, sfx) {
     this.g = game; this.sfx = sfx; this.cur = null;
     this.el = $('sheet'); this.body = $('sh-body');
-    $('sh-x').onclick = () => this.close(); $('sh-back').onclick = () => this.back();
+    $('sh-x').onclick = () => { this._mnGit = 0; this.close(); }; $('sh-back').onclick = () => this.back();
     $('sh-info').onclick = () => { const c = this.cur; if (!c || c.kind === 'kilavuz') return; this.open('kilavuz', panelKonu(c.kind, c.kind === 'bina' ? this.eco.byId(+c.arg) : null), true); };
     this.body.addEventListener('click', (e) => { let b = e.target.closest('[data-act]'); const dis = b?.parentElement?.closest('button[data-act]'); if (b?.dataset.act === 'kaynak' && dis) b = dis; if (b && !b.disabled) this.act(b.dataset.act, b.dataset.arg); });
     // elle miktar kutuları (pazar ve at arabası)
@@ -243,7 +243,7 @@ export class Panels {
     setInterval(() => { if (this.cur && !this._typing && !this.el.classList.contains('hidden')) this.render(); }, 500);
   }
   get eco() { return this.g.eco; }
-  open(kind, arg, back) { if (this.g?.alan?.yanBolum && (kind !== 'ada' || arg !== 'duz')) this.g.alan.kapat(); if (kind === 'ada' && arg !== 'duz' && this.eco.adaAcik()) return this.adAc(); if (kind === 'tombala' && arg !== 'duz' && this.eco.tombAcik()) return this.tbAc(); if (kind === 'podyum' && arg !== 'duz') return this.pdAc(); if (kind === 'cark' && arg !== 'duz') return this.ckAc(); if (kind === 'esir') return this.esAc(); if (kind === 'ejder') return this.ejAc(); if (kind === 'gucyolu') this._ligB = null; if (kind === 'kazi' && arg !== 'duz' && this.eco.kaziAcik()) return this.kzAc(); if (kind === 'minik' && arg !== 'duz' && this.eco.mnAcik()) return this.mnAc(); if (kind === 'gar') this.grS = null; if (kind === 'tamharita') { (this.eco.w.mnGor ??= {}).tamharita = 1; this.close(); return haritaAc(this.g); } if (kind === 'akvaryum' && this.eco.akv) { (this.eco.w.mnGor ??= {}).akvaryum = 1; this.close(); return akvaryumAc(this.g && { game: this.g, sfx: this.sfx, ui: this.g.ui }); } if (YENI_MENU.includes(kind) && !this.eco.w.mnGor?.[kind]) (this.eco.w.mnGor ??= {})[kind] = 1; if (kind === 'sohbet') return sohbetAc(arg); if (kind === 'apazar') { this._apz = null; this.pz = null; } this.tkSira = null; this._esArg = null; if (kind === 'aile') this._aile = null; if (kind === 'album') { this.krSeri = null; this._krA = null; } if (kind === 'ada') this._ad = null; if (kind === 'podyum') { this._pd = null; this._pdF = null; this.pdDuz = 0; } if (kind === 'siralama' && arg) this.siraTab = arg; if (kind === 'duello') this._duelSonuc = null; if (!back) { if (this.cur && this.cur.kind !== kind) (this.stack ??= []).push(this.cur); else if (!this.cur) this.stack = []; } if (kind === 'siralama' && !back) this._board = null; if (kind === 'insa') { this.insaTab = arg === 'yuksel' ? 'yuksel' : 'yeni'; this.insaKat = arg && arg !== 'yuksel' ? katOf(arg) || null : null; } this.cur = { kind, arg }; document.body.classList.add('panel-acik'); this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.body.scrollTop = 0; this.render(); this.sfx.play('pop');
+  open(kind, arg, back) { if (this.g?.alan?.yanBolum && (kind !== 'ada' || arg !== 'duz')) this.g.alan.kapat(); if (kind === 'ada' && arg !== 'duz' && this.eco.adaAcik()) return this.adAc(); if (kind === 'tombala' && arg !== 'duz' && this.eco.tombAcik()) return this.tbAc(); if (kind === 'podyum' && arg !== 'duz') return this.pdAc(); if (kind === 'cark' && arg !== 'duz') return this.ckAc(); if (kind === 'esir') return this.esAc(); if (kind === 'ejder') return this.ejAc(); if (kind === 'gucyolu') this._ligB = null; if (kind === 'kazi' && arg !== 'duz' && this.eco.kaziAcik()) return this.kzAc(); if (kind === 'minik' && arg !== 'duz' && this.eco.mnAcik()) return this.mnAc(); if (kind === 'gar') this.grS = null; if (kind === 'tamharita') { (this.eco.w.mnGor ??= {}).tamharita = 1; const mnu = this.cur?.kind === 'menu'; this.close(); return haritaAc(this.g, { bitince: (git) => mnu && !git && this.open('menu') }); } if (kind === 'akvaryum' && this.eco.akv) { (this.eco.w.mnGor ??= {}).akvaryum = 1; const mnu = this.cur?.kind === 'menu'; this.close(); return akvaryumAc(this.g && { game: this.g, sfx: this.sfx, ui: this.g.ui, bitince: () => mnu && this.open('menu') }); } if (YENI_MENU.includes(kind) && !this.eco.w.mnGor?.[kind]) (this.eco.w.mnGor ??= {})[kind] = 1; if (kind === 'sohbet') return sohbetAc(arg); if (kind === 'apazar') { this._apz = null; this.pz = null; } this.tkSira = null; this._esArg = null; if (kind === 'aile') this._aile = null; if (kind === 'album') { this.krSeri = null; this._krA = null; } if (kind === 'ada') this._ad = null; if (kind === 'podyum') { this._pd = null; this._pdF = null; this.pdDuz = 0; } if (kind === 'siralama' && arg) this.siraTab = arg; if (kind === 'duello') this._duelSonuc = null; if (!back) { if (this.cur && this.cur.kind !== kind) (this.stack ??= []).push(this.cur); else if (!this.cur) this.stack = []; } if (kind === 'siralama' && !back) this._board = null; if (kind === 'menu') { if (!back && !this._mnGit) this.mnKay = 0; this._mnGit = 0; } if (kind === 'insa') { this.insaTab = arg === 'yuksel' ? 'yuksel' : 'yeni'; this.insaKat = arg && arg !== 'yuksel' ? katOf(arg) || null : null; } this.cur = { kind, arg }; document.body.classList.add('panel-acik'); this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.body.scrollTop = 0; this.render(); this.sfx.play('pop');
     if (kind === 'insa' && arg) setTimeout(() => document.getElementById('ins-' + arg)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 280); }
   back() { const p = this.stack?.pop(); if (p) this.open(p.kind, p.arg, true); else this.close(); }
   vAkvaryum() {
@@ -265,7 +265,7 @@ export class Panels {
   }
   render() {
     const c = this.cur; if (!c) return;
-    let title = '', html = '';
+    let title = '', html = ''; this.el.classList.toggle('mn-tam', c.kind === 'menu');
     if (c.kind === 'insa') [title, html] = this.vInsa();
     else if (c.kind === 'kale') [title, html] = this.vKale();
     else if (c.kind === 'proje') [title, html] = ['İnşaat ve projeler', this.vProjeler(true)];
@@ -346,7 +346,7 @@ export class Panels {
       else this.body.innerHTML = html;
       for (const t of this.body.querySelectorAll('.kf-say')) { const v = t.getAttribute('value'); if (t.value !== v && t !== document.activeElement) t.value = v; }
       for (const t of this.body.querySelectorAll('input[data-kv]')) { const v = t.getAttribute('value'); if (t.value !== v && !t.matches(':active')) t.value = v; } // kaydırıcının topuzu sayıyla aynı yerde dursun
-      this._last = html; this._key = c.kind + ':' + c.arg;
+      this._last = html; this._key = c.kind + ':' + c.arg; if (c.kind === 'menu') this.mnYerles(!same);
       this.ynKutu();
     }
   }
@@ -1611,7 +1611,7 @@ export class Panels {
     else if (a === 'perk') { const r = e.buyPerk(arg); if (r.ok) { this.sfx.play('levelup'); g.ui.save?.(); } else g.ui.toast(r.why); }
     else if (['krallik-devret', 'devir-don', 'devir-kal'].includes(a)) { this.devirEylem(a); return; }
     else if (a === 'ac-menu' && arg === 'egitim') { this.close(); window.pkEgitim?.(); return; }
-    else if (a === 'ac-menu') { const [k, x] = arg.split(':'); this.open(k, x ?? undefined); return; }
+    else if (a === 'ac-menu') { const [k, x] = arg.split(':'); if (this.cur?.kind === 'menu') { this.mnSayac(arg); this._mnGit = 1; } this.open(k, x ?? undefined); return; }
     else if (a === 'pazara') { const p = e.done('pazar')[0]; if (p) { this.open('bina', p.id); return; } }
     else if (a === 'mq') { this.mq = +arg; const i = $('mq-in'); if (i) i.value = ''; }
     else if (a === 'yuk' || a === 'yuk-oto' || a === 'yuk-sifir') {
@@ -1699,7 +1699,7 @@ export class Panels {
     else if (a === 'gar-yap' || a.startsWith('vagon')) { this.garEylem(a, arg); if (a === 'gar-yap' && this.cur?.kind !== 'gar') return; }
     else if (a === 'ocak-ac') { this.ocakEylem(a, arg); return; }
     else if (['ocak-erit', 'ocak-guc', 'ocak-sur', 'ocak-silah'].includes(a)) this.ocakEylem(a, arg);
-    else if (['menu-tab', 'kv-hepsi', 'kv-tik', 'kv-oto', 'kv-hiz', 'sezon-hepsi'].includes(a)) this.menuEylem(a, arg);
+    else if (['menu-tab', 'menu-al', 'menu-kilit', 'kv-hepsi', 'kv-tik', 'kv-oto', 'kv-hiz', 'sezon-hepsi'].includes(a)) this.menuEylem(a, arg);
     else if (a === 'kv-sec') this.kvSec = arg;
     else if (a === 'kv-yuk') { const [k, d] = arg.split(':'), Y = (this.kvYuk ??= {}), hav = Math.floor(e.res[k] || 0); Y[k] = d === 'all' ? hav : Math.max(0, Math.min(hav, (Y[k] || 0) + +d)); }
     else if (a === 'kv-esk') this.kvEsk = Math.max(0, Math.min(8, (this.kvEsk ?? 2) + +arg));

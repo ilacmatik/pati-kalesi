@@ -16,7 +16,7 @@ export function boyali(t, c) {
 }
 const IC = (k) => `<img class="aq-ic" src="${yolu('i-' + k)}" alt="">`;
 
-export function akvaryumAc({ game, sfx, ui }) {
+export function akvaryumAc({ game, sfx, ui, bitince }) {
   if (document.querySelector('.akv')) return; const e = game.eco; e.akvTick(); game.paused = true; game.mini = true;
   const ov = document.createElement('div'); ov.className = 'akv'; const hafif = !vidAcik();
   ov.innerHTML = `<img class="aq-zemin" src="img/akv/zemin.webp" alt=""><canvas></canvas><div class="aq-ust"><button data-k="cik" aria-label="Akvaryumdan çık"><img src="img/mo/i-carpi.webp" alt=""></button><div class="aq-gos"></div><span class="aq-inci">${IC('inci')}<b></b></span></div><button class="aq-oda" data-k="oda"></button><div class="aq-mesaj" role="status"></div><div class="aq-kart"></div><button class="aq-top" data-k="topla"></button><button class="aq-tut" data-k="tut"></button><div class="aq-alt"></div><div class="aq-ogr"></div><div class="aq-sayfa"></div>`;
@@ -145,7 +145,7 @@ export function akvaryumAc({ game, sfx, ui }) {
     const sv = e.akvSv(f), pu = e.akvSalPuan(f); el.innerHTML = `<img src="img/akv/${f.t}.webp" alt="" ${f.c ? `style="filter:${RENK[f.c].f}"` : ''}><div><b>${f.c ? RENK[f.c].ad + ' ' : ''}${t.ad}</b><small>${d}</small><small class="sv"><b>Sv ${sv}</b><u><i style="width:${sv >= BALIK_SV ? 100 : ((f.x || 0) - svSaat(sv)) / (svSaat(sv + 1) - svSaat(sv)) * 100}%"></i></u></small></div><span>${f.h ? btn('ilac', f.id, `İlaç ver (${A.ilac})`, A.ilac > 0) : f.g ? btn('vazgec', f.id, 'Vazgeç', true, 'gri') : btn('sal', f.id, _sat === 's' + f.id ? 'Emin misin?' : `Göle sal +${pu}`, pu > 0 && A.b.length > 2) + btn('sat', f.id, _sat === f.id ? `Sat +${say(e.akvSatFiyat(f))}?` : 'Sat', A.b.length > 1, 'gri')}</span><button data-k="kartk" aria-label="Kapat">✕</button>`; el.classList.add('var');
   }
   let _sat = 0; const kaydet = () => { gosterge(); if (sayfa) sayfaCiz(); if (sec) kartCiz(); ui.save?.(); }, sonuc = (r, m, s = 'collect') => { if (r.ok) { sfx.play(s); if (m) mesaj(m); } else { sfx.play('full'); if (r.why) mesaj(r.why); } kaydet(); return r.ok; };
-  const temizle = () => { kapali = true; cancelAnimationFrame(raf); removeEventListener('resize', olcu); removeEventListener('popstate', temizle); if (ov._ev?.length) e.events?.push?.(...ov._ev); U3?.kapat(); U3 = null; ov.remove(); game.paused = false; game.mini = false; game.last = performance.now(); game.hud(true); ui.save?.(); };
+  const temizle = () => { kapali = true; cancelAnimationFrame(raf); removeEventListener('resize', olcu); removeEventListener('popstate', temizle); if (ov._ev?.length) e.events?.push?.(...ov._ev); U3?.kapat(); U3 = null; ov.remove(); game.paused = false; game.mini = false; game.last = performance.now(); game.hud(true); ui.save?.(); bitince?.(); };
   ov.addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-k]'); if (!b || b.disabled) return; const k = b.dataset.k, v = b.dataset.v; if (k !== 'sat' && k !== 'sal') _sat = 0;
     if (k === 'cik') return temizle(); if (k === 'topla') return topla(); if (k === 'tut') { sfx.play('pop'); if (arac) { arac = ''; kaydet(); } else gizli = !gizli; return altCiz(); } if (k === 'oda') { sfx.play('su'); return odaya(oda ? 0 : 1); } if (k === 'dersile') { sfx.play('pop'); return dersIle(); } if (k === 'dersgec') { ders = -1; e.akv.tanit = 1; ui.save?.(); return dersCiz(); } if (k === 'ogren') return ov._ders(); if (k === 'kapat') { sayfa = ''; sfx.play('pop'); return sayfaCiz(); } if (k === 'kartk') { sec = 0; return kartCiz(); }
