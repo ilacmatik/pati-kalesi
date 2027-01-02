@@ -1,7 +1,7 @@
 // v153: Büyük Eserler sayfası (Panels'e karışır)
-import { RES, B } from './data.js?v=198';
-import { uretenBina } from './denge.js?v=198';
-import { ESER, ESER_MAX, GOSTERI } from './eserler.js?v=198';
+import { RES, B } from './data.js?v=199';
+import { uretenBina } from './denge.js?v=199';
+import { ESER, ESER_MAX, GOSTERI } from './eserler.js?v=199';
 
 const say = (n) => Math.floor(n).toLocaleString('tr-TR'), kisa = (v) => v >= 1e6 ? (v / 1e6).toFixed(1).replace('.0', '').replace('.', ',') + 'M' : v >= 1e4 ? Math.round(v / 1000) + 'B' : say(v);
 export const EserSayfa = {

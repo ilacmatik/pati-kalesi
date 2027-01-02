@@ -1,7 +1,7 @@
 // v194: Savaş Ejderi: Blender'da yontulan tek parça deri burada kemiklere bağlanır. Pozlar elle çalınmaz, her kare hesaplanır: süzülme, kanat çırpma, dalış, alev, yeme, uyku
 import * as THREE from 'three';
-import { ekModel } from './blender3d.js?v=198';
-import { ORTA } from './grafik.js?v=198';
+import { ekModel } from './blender3d.js?v=199';
+import { ORTA } from './grafik.js?v=199';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), kis = (v, a, b) => Math.max(a, Math.min(b, v)), ss = (a, b, x) => { const t = kis((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, kar = (a, b, t) => a + (b - a) * t;
 export const EJ_RENK = { ates: [0xd23a20, 0xf6d592, 0x7a1a14, 0xff8a2a], buz: [0x8ccbea, 0xf6f0e0, 0x3d78b0, 0xa8ecff], simsek: [0x7a48b4, 0xd2b8e8, 0x3a2264, 0xffe95a] }; // ana pul, karın, sırt, nefes
 // evreye göre oranlar: yavru kocaman kafalı, kısa bacaklı; efsane iri kanatlı
