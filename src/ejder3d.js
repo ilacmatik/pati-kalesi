@@ -41,7 +41,7 @@ async function oz() {
     const ek = (g, M, fn, tip) => {
       const o0 = P.length / 3, p = g.attributes.position, q = g.attributes.normal, c = g.attributes.color; nm.getNormalMatrix(M);
       for (let i = 0; i < p.count; i++) {
-        v.fromBufferAttribute(p, i).applyMatrix4(M); n.fromBufferAttribute(q, i).applyMatrix3(nm).normalize(); P.push(v.x, v.y, v.z); N.push(n.x, n.y, n.z); const r = c ? [c.getX(i) ** 2 * 1.14, c.getY(i) ** 2 * 1.14, c.getZ(i) ** 2 * 1.14] : [1, 0, 0]; /* dosyada renkler karekök olarak durur */ C.push(...r); U.push(tip, tip === 2 ? kis((r[0] + r[2]) / Math.max(.01, r[0] + r[1] + r[2]), 0, 1) : 0);
+        v.fromBufferAttribute(p, i).applyMatrix4(M); n.fromBufferAttribute(q, i).applyMatrix3(nm).normalize(); P.push(v.x, v.y, v.z); N.push(n.x, n.y, n.z); const r = c ? [c.getX(i) ** 2 * 1.14, c.getY(i) ** 2 * 1.14, c.getZ(i) ** 2 * 1.14] : [1, 0, 0]; /* dosyada renkler karekök olarak durur */ C.push(...r); U.push(tip, tip === 2 ? ss(.80, .97, (r[0] + r[2]) / Math.max(.01, r[0] + r[1] + r[2])) : 0);
         const o = []; fn(v, o); const t = {}; for (const [k, w] of o) if (w > 0) t[k] = (t[k] || 0) + w; const S = Object.entries(t).sort((a, b) => b[1] - a[1]).slice(0, 4), T = S.reduce((a, b) => a + b[1], 0) || 1; for (let j = 0; j < 4; j++) { SI.push(S[j] ? +S[j][0] : 0); SW.push(S[j] ? S[j][1] / T : 0); }
       }
       if (g.index) for (let i = 0, k = g.userData.gol?.[0] ?? g.index.count; i < k; i++) I.push(g.index.getX(i) + o0); else for (let i = 0; i < p.count; i++) I.push(i + o0);
@@ -59,15 +59,24 @@ function boya(G, id) { // renkler ağırlık taşır: ana, karın, sırt
 }
 function malzeme(altin) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: altin ? .34 : .58, metalness: altin && !ORTA ? .35 : 0, side: THREE.DoubleSide, emissive: 0xffffff, emissiveIntensity: 0 }), P = (m.userData.P = { par: { value: 0 }, t: { value: 0 }, pr: { value: new THREE.Color(0xff8a2a) } });
-  m.onBeforeCompile = (s) => { s.uniforms.ejPar = P.par; s.uniforms.ejPr = P.pr; s.uniforms.ejT = P.t; s.vertexShader = 'attribute float pul; uniform float ejT; varying float vAlev; varying float vPul; varying vec3 vIlk; varying vec3 vIN;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vPul = max(pul, 0.); vIlk = position; vIN = normal; vAlev = pul < 0. ? 1. : 0.; if (pul < 0.) { float q = -pul; transformed.x += sin(ejT * 11. + position.y * 7.) * .11 * q; transformed.z += sin(ejT * 8.3 + position.y * 6. + 1.) * .10 * q; transformed.y += sin(ejT * 13. + position.x * 20.) * .07 * q; }');
-    s.fragmentShader = `uniform float ejPar; uniform vec3 ejPr; varying float vAlev; varying float vPul; varying vec3 vIlk; varying vec3 vIN;
-      float ejPul(vec2 p) { float r = floor(p.y); p.x += .5 * mod(r, 2.); vec2 f = vec2(fract(p.x) - .5, fract(p.y)); float d = length(vec2(f.x * 1.15, f.y * .92)); return smoothstep(.70, .50, d) * (.45 + .55 * f.y) + .42 * smoothstep(.50, .70, d); }\n` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-      if (vPul > .02) { vec3 n = abs(vIN); vec2 u = n.x > max(n.y, n.z) ? vec2(vIlk.y, -vIlk.z) : n.y > n.z ? vec2(vIlk.x, -vIlk.z) : vec2(vIlk.x, vIlk.y); u *= 7.5; float w = max(fwidth(u.x), fwidth(u.y)), k = vPul * smoothstep(.55, .18, w); diffuseColor.rgb *= mix(1., .60 + .78 * ejPul(u), k); }`)
+  m.onBeforeCompile = (s) => { s.uniforms.ejPar = P.par; s.uniforms.ejPr = P.pr; s.uniforms.ejT = P.t; s.uniforms.ejMet = { value: altin ? 1 : 0 }; s.vertexShader = 'attribute float pul; uniform float ejT; varying float vAlev; varying float vPul; varying vec3 vIlk; varying vec3 vIN;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vPul = max(pul, 0.); vIlk = position; vIN = normal; vAlev = pul < 0. ? 1. : 0.; if (pul < 0.) { float q = -pul; transformed.x += sin(ejT * 11. + position.y * 7.) * .11 * q; transformed.z += sin(ejT * 8.3 + position.y * 6. + 1.) * .10 * q; transformed.y += sin(ejT * 13. + position.x * 20.) * .07 * q; }');
+    s.fragmentShader = `uniform float ejPar, ejMet; uniform vec3 ejPr; varying float vAlev; varying float vPul; varying vec3 vIlk; varying vec3 vIN;
+      float ejY = 0., ejK = 0.;
+      float ejPul(vec2 p) { float h = .42; for (int i = 0; i < 2; i++) { float r = floor(p.y) + float(i), o = .5 * mod(r, 2.); vec2 c = vec2(floor(p.x - o) + .5 + o, r); float d = length((p - c) * vec2(1.02, .80)); if (d < .60) { h = .42 + .58 * smoothstep(.60, .42, d) * (.62 + .38 * clamp((p.y - c.y) * -1. + .5, 0., 1.)); if (i == 0) break; } } return h; }\n` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      if (vPul > .02) { vec3 n = abs(vIN); vec2 u = n.x > max(n.y, n.z) ? vec2(vIlk.y, -vIlk.z) : n.y > n.z ? vec2(vIlk.x, -vIlk.z) : vec2(vIlk.x, vIlk.y); u *= 7.6; float w = max(fwidth(vIlk.x) + fwidth(vIlk.y) + fwidth(vIlk.z), .0) * 5.2; ejK = vPul * smoothstep(.60, .16, w); ejY = ejPul(u); diffuseColor.rgb *= mix(1., .60 + .56 * ejY, ejK); }`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      if (ejK > .02) { vec3 P = -vViewPosition, sx = dFdx(P), sy = dFdy(P), R1 = cross(sy, normal), R2 = cross(normal, sx); float dt = dot(sx, R1); vec3 gr = sign(dt) * (clamp(dFdx(ejY), -.3, .3) * R1 + clamp(dFdy(ejY), -.3, .3) * R2); normal = normalize(abs(dt) * normal - .020 * ejK * gr); }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      totalEmissiveRadiance = diffuseColor.rgb * emissive + ejPr * ejPar * pow(1. - abs(dot(normalize(vViewPosition), normal)), 2.2); if (vAlev > .5) totalEmissiveRadiance += diffuseColor.rgb * .30;`); };
-  m.customProgramCacheKey = () => 'ejder2'; return m;
+      totalEmissiveRadiance = diffuseColor.rgb * emissive + ejPr * ejPar * pow(1. - abs(dot(normalize(vViewPosition), normal)), 2.2); if (ejMet > .5) { vec3 rf = reflect(-normalize(vViewPosition), normal); totalEmissiveRadiance += diffuseColor.rgb * (.62 * smoothstep(.25, .62, rf.y) * smoothstep(1.0, .72, rf.y) + .28 * smoothstep(.55, .95, rf.x) + .10); diffuseColor.rgb *= .62 + .38 * smoothstep(-.5, .35, rf.y); } if (vAlev > .5) totalEmissiveRadiance += diffuseColor.rgb * .30;`); };
+  m.customProgramCacheKey = () => 'ejder3'; return m;
 }
-const KAT = { oy: .88, oz: -1.02, ox: .10, dy: -1.66, p: [1.90, 1.40, .98, .52] }; // kapalı kanat
+// kapalı kanat (çizimdeki duruş): üst kol geriye, ön kol dik yukarı, parmaklar arkaya doğru yelpaze; her kemik için dünya yönünden yerel dönüş çıkarılır
+const KAPALI = (() => {
+  const O = {}, M = (d, n) => { const x = V(...d).normalize(), z = V().crossVectors(x, V(...n)).normalize(), y = V().crossVectors(z, x); return new THREE.Matrix4().makeBasis(x, y, z); }, Q = (d0, n0, d1, n1) => new THREE.Quaternion().setFromRotationMatrix(M(d1, n1).multiply(M(d0, n0).transpose()));
+  for (const s of [1, -1]) { const a = s > 0 ? 'L' : 'R', k = (d) => [d[0] * s, d[1], d[2]], up = [0, 1, 0], ic = k([-1, .22, 0]), o = Q(k([.82, .34, -.22]), up, k([.62, .42, -.66]), ic), d = Q(k([.86, .16, .50]), up, k([.20, .93, .22]), ic); O['omuz' + a] = o; O['dirsek' + a] = o.clone().invert().multiply(d); O['bilek' + a] = new THREE.Quaternion();
+    [[[1.64, -.06, -.48], [.40, -.34, -.86]], [[1.36, -.22, -1.60], [.30, -.66, -.72]], [[.54, -.36, -2.26], [.20, -.88, -.50]], [[-.62, -.50, -2.20], [.06, -.97, -.28]]].forEach(([r0, r1], i) => { O[`p${i + 1}${a}`] = d.clone().invert().multiply(Q(k(r0), up, k(r1), ic)); }); }
+  return O;
+})();
 export class Ejder3 {
   constructor(G, id, evre) {
     this.id = id; this.root = new THREE.Group(); this.ic = new THREE.Group(); this.root.add(this.ic); const R = boya(G, id), B = (this.B = {}), L = KEMIK.map(([ad, ust, x, y, z]) => { const b = (B[ad] = new THREE.Bone()); b.userData.ilk = V(x, y, z); if (ust) { const u = YER[ust]; b.position.set(x - u.x, y - u.y, z - u.z); B[ust].add(b); } else b.position.set(x, y, z); b.userData.yer = b.position.clone(); return b; });
@@ -94,8 +103,9 @@ export class Ejder3 {
     // kanatlar
     for (const a of 'LR') {
       const s = a === 'L' ? 1 : -1, r = (b, x, yv, z) => B[b + a].rotation.set(x, s * yv, s * z), kat = kis(k0 * (1 - ger * .9 - sev * .55), 0, 1) + 0, ac = 1 - kat, gen = (uc * cirp * (1 - .88 * suz) + k0 * ger * .15 + k0 * sev * .25) * ac, u = Math.sin(f), u2 = Math.sin(f - .75), u3 = Math.sin(f - 1.35), don = g.d * s * -.12;
-      r('omuz', KAT.ox * kat - Math.cos(f) * .16 * gen, KAT.oy * kat + dal * .75 * ac, KAT.oz * kat + (.10 + u * .66 * gen + suz * .06 + ger * .42 * k0 + don + nf * .01) * ac + nf * .012 * kat); r('dirsek', 0, KAT.dy * kat - dal * .9 * ac + (u2 < 0 ? 0 : 0), (u2 * .34 * gen - .04 * suz) * ac); r('bilek', 0, dal * .25 * ac, (u3 * .36 * gen) * ac);
-      const top = Math.max(0, -Math.cos(f - .9)) * gen; for (let i = 0; i < 4; i++) r('p' + (i + 1), (i - 1) * .02 * u3 * gen, KAT.p[i] * kat + dal * (.5 - i * .1) * ac + top * (.20 - .05 * i) * ac, (u3 * .10 * gen * (i < 2 ? 1 : .6)) * ac);
+      r('omuz', -Math.cos(f) * .16 * gen, dal * .75 * ac, (.10 + u * .66 * gen + suz * .06 + ger * .42 * k0 + don + nf * .01) * ac); r('dirsek', 0, -dal * .9 * ac, (u2 * .34 * gen - .04 * suz) * ac); r('bilek', 0, dal * .25 * ac, (u3 * .36 * gen) * ac);
+      const top = Math.max(0, -Math.cos(f - .9)) * gen; for (let i = 0; i < 4; i++) r('p' + (i + 1), (i - 1) * .02 * u3 * gen, dal * (.5 - i * .1) * ac + top * (.20 - .05 * i) * ac, (u3 * .10 * gen * (i < 2 ? 1 : .6)) * ac);
+      if (kat > .002) { const y = kat * kat * (3 - 2 * kat); for (const b of ['omuz', 'dirsek', 'bilek', 'p1', 'p2', 'p3', 'p4']) { const q = B[b + a]; q.quaternion.slerp(KAPALI[b + a], y); } B['omuz' + a].rotateX(s * nf * .012 * kat); }
       // bacaklar
       const yur = Math.sin(t * 7 + (a === 'L' ? 0 : Math.PI)) * (this.yuru || 0), ot = ger * .05; B['on' + a].rotation.set(uc * .95 + k0 * (yat * -1.05 - yur * .5 + ot) - B.govde.rotation.x * k0, 0, s * (.04 * uc + yat * .12)); B['onD' + a].rotation.x = -uc * .15 + k0 * (yat * .25 + Math.max(0, yur) * .6) ; B['onA' + a].rotation.x = uc * .75 + k0 * (yat * .80 - Math.max(0, yur) * .1); B['ar' + a].rotation.set(uc * .85 + k0 * (yat * -.75 + yur * .45 + ot) - B.govde.rotation.x * k0, 0, s * (.05 * uc + yat * .18)); B['arD' + a].rotation.x = uc * .55 + k0 * (yat * 1.25 + Math.max(0, -yur) * .5); B['arA' + a].rotation.x = uc * .55 - k0 * (yat * .50);
     }

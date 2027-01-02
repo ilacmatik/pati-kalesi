@@ -46,7 +46,10 @@ for i,(y,z,h_,w,e) in enumerate([(2.50,1.12,.17,.06,-.15),(2.26,.94,.21,.07,-.45
     yont(g,[('k',(0,y-.07,z),(0,y+h_*.55,z-h_*.45),w,w*.55,.55),('k',(0,y+h_*.55,z-h_*.45),(0,y+h_,z-h_*1.05),w*.55,.006,.6)],lambda P,N,y=y,h_=h_:kar(KOYU,(sm(y+h_*.1,y+h_,P[:,1])*.75,KARN)),110,.03,.020,doku='duz')
 # kuyruk ucu: gerçek alev; rengi türe göre oyunda
 g=yeni('ej_alev')
-for x,(h_,w,eg,z0) in enumerate(((.86,.17,0,0),(.60,.12,.16,-.02),(.60,.12,-.16,-.02),(.52,.11,.0,.16),(.44,.10,.0,-.22))): p=A(0,1.02,-3.10); yont(g,[('k',p,p+A(eg*.5,h_*.30,-.10+z0*.5),.075,w,.8),('k',p+A(eg*.5,h_*.30,-.10+z0*.5),p+A(eg*.9,h_*.66,-.24+z0),w,w*.50,.8),('k',p+A(eg*.9,h_*.66,-.24+z0),p+A(eg*.8,h_,-.20+z0*1.2),w*.50,.006,.8)],lambda P,N,h_=h_:kar(hx(0xffc040)*1.2,(sm(1.02+h_*.25,1.02+h_*.62,P[:,1]),hx(0xff8a1e)*1.15),(sm(1.02+h_*.62,1.02+h_,P[:,1])*.85,hx(0xe83a12))),230,.07,.024,doku='duz')
+def dil(x0,z0,h_,w,eg,ez): # tek alev dili: dipte dolgun, ucu kıvrık sivri
+    p=A(x0,.98,-3.10+z0); q=[p,p+A(eg*.25,h_*.26,ez*.35),p+A(eg*.75,h_*.52,ez*.85),p+A(eg*.80,h_*.78,ez*.80),p+A(eg*1.15,h_,ez*1.25)]; R=[w*.55,w,w*.72,w*.36,.004]
+    yont(g,[('k',q[i],q[i+1],R[i],R[i+1],.75) for i in range(4)],lambda P,N:kar(hx(0xffd050)*1.25,(sm(.98+h_*.18,.98+h_*.50,P[:,1]),hx(0xff8a1e)*1.15),(sm(.98+h_*.52,.98+h_*.95,P[:,1])*.9,hx(0xe8340e))),210,.045,.022,doku='duz')
+for a in((0,-.02,1.05,.125,.03,-.16),(.05,.06,.66,.085,.22,.10),(-.05,.06,.70,.085,-.22,.04),(.03,-.10,.74,.085,.14,-.34),(-.04,-.08,.56,.075,-.18,-.30),(0,.12,.46,.070,.0,.22)): dil(*a)
 # ---------- kanat: kol, parmaklar ve zar (açık duruş)
 SH,EL,WR=A(.30,1.52,.50),A(1.12,1.86,.28),A(1.98,2.02,.78); T1,T2,T3,T4,GB=A(3.62,1.96,.30),A(3.34,1.80,-.82),A(2.52,1.66,-1.48),A(1.36,1.52,-1.42),A(.30,1.30,-.62)
 g=yeni('ej_kanat'); ay=lambda v,s:A(v[0]*s,v[1],v[2])
@@ -64,7 +67,15 @@ def zar(g,s,U,Pa,Pb,cuk,n=7,m=5): # iki parmak arasında gerili zar: kenarı iç
 for s in(-1,1):
     for U,a,b,c in((WR,T1,T2,.20),(WR,T2,T3,.20),(WR,T3,T4,.16)): zar(g,s,U if U is not WR or b is not T4 else WR,a,b,c)
     zar(g,s,EL,T4,GB,.14); # kol içi
-    V=np.array([ay(v,s) for v in(WR,EL,T4,SH,GB)]); g.ek(V,[(0,1,0)]*5,[(.5,.5)]*5,[(0,1,2),(1,3,4)] if np.cross(V[1]-V[0],V[2]-V[0])[1]>0 else [(0,2,1),(1,4,3)],'duz',ANA*.45+KARN*.35,2)
+    for A_,B_,C_ in((WR,EL,T4),(EL,SH,GB)):
+        V=[];F=[];ix={};n=7
+        for a in range(n+1):
+            for b in range(n+1-a): ix[a,b]=len(V); V.append(ay((A_*a+B_*b+C_*(n-a-b))/n,s))
+        for a in range(n):
+            for b in range(n-a):
+                F.append((ix[a,b],ix[a+1,b],ix[a,b+1]))
+                if a+b<n-1: F.append((ix[a+1,b],ix[a+1,b+1],ix[a,b+1]))
+        V=np.array(V); F=F if np.cross(V[F[0][1]]-V[F[0][0]],V[F[0][2]]-V[F[0][0]])[1]>0 else [(a,c_,b) for a,b,c_ in F]; g.ek(V,[(0,1,0)]*len(V),[(.5,.5)]*len(V),F,'duz',ANA*.45+KARN*.35,2)
     yont(g,[('k',ay(SH,s),ay(EL,s),.135,.085),('k',ay(EL,s),ay(WR,s),.090,.065),('e',ay(SH-A(.05,.03,0),s),(.20,.17,.22)),('e',ay(EL,s),(.105,.10,.105)),('e',ay(WR,s),(.085,.08,.085))],lambda P,N:kar(ANA,(sm(.2,.9,N[:,1])*.35,KOYU)),900,.07,.026,doku='duz')
     for t,r in((T1,.058),(T2,.050),(T3,.046),(T4,.044)): m_=WR*.45+t*.55+A(0,.07,0); yont(g,[('k',ay(WR,s),ay(m_,s),r,r*.70),('k',ay(m_,s),ay(t,s),r*.70,.010)],lambda P,N:kar(ANA,(.35+0*P[:,0],KOYU)),230,.03,.022,doku='duz')
     yont(g,[('k',ay(WR,s),ay(WR+A(.03,.10,.16),s),.050,.040),('k',ay(WR+A(.03,.10,.16),s),ay(WR+A(.02,.06,.33),s),.040,.005)],KOYU*.3+KARN*.9,100,.02,.018,doku='duz')
@@ -97,8 +108,9 @@ yont(g,[('k',(0,HY+.03,HZ+.60),(0,HY+.155,HZ+.66),.046,.005)],KARN*.82+ANA*.08,9
 # ---------- boynuzlar
 g=yeni('ej_boynuz')
 for s in(-1,1):
-    K=[A(s*.135,HY+.18,HZ-.10),A(s*.235,HY+.37,HZ-.36),A(s*.330,HY+.56,HZ-.56),A(s*.350,HY+.90,HZ-.60)]; R=[.088,.072,.050,.006]; yont(g,[('k',K[i],K[i+1],R[i],R[i+1],{'k':.05}) for i in range(3)],lambda P,N:kar(KEMK,(sm(HZ-.15,HZ-.85,P[:,2]),KEM)),620,.03,.018,doku='duz')
-    for t in np.linspace(.12,2.3,9): i=int(t); u=t-i; p=K[i]*(1-u)+K[i+1]*u; d=K[i+1]-K[i]; d/=np.linalg.norm(d); g.halka(p,(R[i]*(1-u)+R[i+1]*u)*.99,.010,10,3,rot_=(math.atan2(d[2],d[1]),0,-math.atan2(d[0],math.hypot(d[1],d[2]))),doku='duz',renk=KEMK*.9)
+    K=[A(s*.135,HY+.18,HZ-.10),A(s*.235,HY+.37,HZ-.36),A(s*.330,HY+.56,HZ-.56),A(s*.350,HY+.90,HZ-.60)]; from scipy.interpolate import CubicSpline
+    KS_=CubicSpline([0,1,2,3],np.array(K)); RS_=CubicSpline([0,1,2,3],[.090,.073,.050,.008]); tt=np.linspace(0,3,10); yont(g,[('k',KS_(a),KS_(b),float(RS_(a)),float(RS_(b)),{'k':.03}) for a,b in zip(tt[:-1],tt[1:])],lambda P,N:kar(KEMK,(sm(HY+.25,HY+.85,P[:,1]),KEM)),760,.03,.018,doku='duz')
+    for t in np.linspace(.15,2.45,9): d=KS_(t,1); d/=np.linalg.norm(d); g.halka(KS_(t),float(RS_(t))*.985,.011,12,4,rot_=(math.atan2(d[2],d[1]),0,-math.atan2(d[0],math.hypot(d[1],d[2]))),doku='duz',renk=KEMK*.85)
     K2=[A(s*.235,HY+.10,HZ-.18),A(s*.345,HY+.14,HZ-.36),A(s*.385,HY+.22,HZ-.52)]; yont(g,[('k',K2[0],K2[1],.046,.032),('k',K2[1],K2[2],.032,.005)],lambda P,N:kar(KEMK,(sm(HZ-.2,HZ-.5,P[:,2]),KEM)),150,.02,.018,doku='duz')
 # ---------- alt çene (çene kemiği): menteşe (0,2.36,1.50)
 g=yeni('ej_cene'); yont(g,[('k',(0,HY-.165,HZ+.02),(0,HY-.190,HZ+.50),.195,.118,.95),('e',(0,HY-.185,HZ+.55),(.138,.072,.105)),('k',(0,HY-.235,HZ+.52),(0,HY-.285,HZ+.60),.045,.012,{'k':.04}),('e',(0,HY-.02,HZ+.30),(.40,.135,.52),{'neg':1})],lambda P,N:kar(KARN,(sm(HY-.205,HY-.165,P[:,1]),ANA)),760,.05,.018,doku='duz')
@@ -106,7 +118,7 @@ D=yeni('ej_dil'); D.ek([(-.105,HY-.150,HZ+.12),(.105,HY-.150,HZ+.12),(.085,HY-.1
 for s in(-1,1):
     for z_,l in((.52,.075),(.43,.045),(.34,.045)): D.torna((s*(.098+.12*(.52-z_)),HY-.165,HZ+z_),[(.020,0),(.001,l)],6,doku='duz',renk=KEM)
 # ---------- zırh: göğüs (pati arması), omuz, alın tacı
-pati=lambda g,c,r,R=(0,0,0),k=ALTN:[top(g,A(*c)+rot(*R)@A(*v)*r,1,renk=k,n=10,m=6,s=(a*r,b*r,.30*r),R=R) for v,a,b in(((0,-.22,0),.50,.42),((-.52,.26,0),.19,.25),((-.19,.55,0),.20,.27),((.19,.55,0),.20,.27),((.52,.26,0),.19,.25))]
+pati=lambda g,c,r,R=(0,0,0),k=ALTN:[top(g,A(*c)+rot(*R)@A(*v)*r,1,renk=k,n=10,m=6,s=(a*r,b*r,.17*r),R=R) for v,a,b in(((0,-.22,0),.50,.42),((-.52,.26,0),.19,.25),((-.19,.55,0),.20,.27),((.19,.55,0),.20,.27),((.52,.26,0),.19,.25))]
 def boru(g,K,r,k,m=6): # kesintisiz yuvarlak kenar
     K=np.array(K); T=np.gradient(K,axis=0); T/=np.linalg.norm(T,axis=1)[:,None]; V=[];N=[];F=[]
     for p,t in zip(K,T):
@@ -121,11 +133,12 @@ def gog(u,v,kal=.05): # beşgen göğüslük: üstü hafif oyuk, altı sivri
     a=(u-.5)*2; x=.40*a*(1 if v<.45 else 1-.62*((v-.45)/.55)**1.25); ust=1.50-.07*(1-a*a)+.03*abs(a); y=ust-v*(.60-.10*abs(a)); return tuple(isin((x*.55,y,.42),(x*1.15,.14-.30*v,.72),kal,.15,.95))
 n_=14; m_=9; g.yuzey(lambda u,v:gog(1-u,v),n_,m_,'duz',ALTN*.90,0); T0=[gog(u,0) for u in np.linspace(0,1,15)]; T1=[gog(u,1) for u in np.linspace(0,1,15)]; Y0=[gog(0,v) for v in np.linspace(0,1,9)]; Y1=[gog(1,v) for v in np.linspace(0,1,9)]
 for K in(T0,T1,Y0,Y1): boru(g,K,.030,ALTN*1.05)
-q0,q1=A(*gog(.5,.14)),A(*gog(.5,.60)); nM=np.cross(A(1,0,0),q1-q0); nM=nM/np.linalg.norm(nM); nM=nM if nM[2]>0 else -nM; e0=math.atan2(-nM[1],nM[2]); pati(g,(q0+q1)/2+nM*.040,.235,(e0,0,0),ALTN*1.25)
+boru(g,[gog(.5+(u-.5)*.80,.10,.058) for u in np.linspace(0,1,13)],.012,ALTK*1.25,5); [boru(g,[gog(.5+(u-.5)*.80,.10+.76*v,.058) for v in np.linspace(0,1,10)],.012,ALTK*1.25,5) for u in(0,1)]; boru(g,[gog(.5+(u-.5)*.80,.86,.058) for u in np.linspace(0,1,9)],.012,ALTK*1.25,5)
+q0,q1=A(*gog(.5,.14)),A(*gog(.5,.60)); nM=np.cross(A(1,0,0),q1-q0); nM=nM/np.linalg.norm(nM); nM=nM if nM[2]>0 else -nM; e0=math.atan2(-nM[1],nM[2]); pati(g,(q0+q1)/2+nM*.030,.250,(e0,0,0),ALTN*1.25)
 def serit(al,w): # boynun dibinden sırta dolanan kayış
     c=A(0,1.47+.13*(1-math.cos(al))*.5*2,.50-.10*(1-math.cos(al))); return isin(c+A(0,w,-w*.35),(math.sin(al),.10*(1-math.cos(al)),math.cos(al)*1.0),.040,.1,.95)
 for s in(-1,1):
-    AL_=np.linspace(.62,pi,15); V=[];F=[]
+    AL_=np.linspace(.74,pi,15); V=[];F=[]
     for al in AL_: V+=[serit(al,w) for w in(-.075,-.025,.025,.075)]
     V=np.array(V)*A(s,1,1); N=V-np.array([[0,1.5,.35]]*len(V)); N/=np.linalg.norm(N,axis=1)[:,None]
     for a in range(14):

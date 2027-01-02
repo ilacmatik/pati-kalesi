@@ -2723,3 +2723,4 @@ body.ada-acik .sheet { visibility: visible !important; z-index: 76; } body.ada-a
 /* v196: basılabilen olumlu iş dolu bal rengi, basılamayan düz ve geri planda; yalnız − / + düğmeleri ve ikinciller açık kalır */
 .btn:not(.ikincil):not(.kirmizi):not(.hsl-kirmizi):not(.kucuk):not(:disabled) { background: linear-gradient(#fddd88, #f0b944); color: #43260a; border-color: #c98f26; box-shadow: 0 2px 4px rgba(110,66,16,.24); }
 .btn:disabled, .btn.ikincil:disabled, .btn.buyuk:disabled, .mo .btn:disabled { background: #ece5d8; color: #776b58; border-color: transparent; box-shadow: none; font-weight: 700; }
+.ej3-uc i { font-style: normal; font-size: 34px; line-height: 1; color: #ff4d6a; text-shadow: 0 0 3px #fff, 0 2px 4px rgba(90,10,30,.6); }
