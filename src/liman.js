@@ -1,6 +1,6 @@
 // v176: büyük liman: rıhtım, iki iskele, deniz feneri, vinç, antrepo; bağlı gemiler ve açıkta balık tutan sandallar
 import * as THREE from 'three';
-import { P, S, C, B, K, T, COL, merge, mesh, vcMat } from './models.js?v=202';
+import { P, S, C, B, K, T, COL, merge, mesh, vcMat } from './models.js?v=203';
 const PI = Math.PI, SG = (r) => new THREE.SphereGeometry(r, 8, 6), BG = (x, y, z) => new THREE.BoxGeometry(x, y, z), TH = [0xb98a55, 0xc99a5e, 0xa8774a], AH = 0x7a4e2a, KREM = 0xfff3d6;
 export const LIMAN_ONU = [5.8, 11.6]; // sefer gemisinin kalktığı yer (limana göre)
 // ---------- rıhtım ----------

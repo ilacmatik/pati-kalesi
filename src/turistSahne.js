@@ -1,13 +1,13 @@
 // v190: Turist gemisinin haritadaki hâli (iskele, gemi, yürüyen turistler) ve sayfası. Kurallar: turist.js
 import * as THREE from 'three';
-import { yanKay } from './dizi.js?v=202';
-import { RES, ITEMS } from './data.js?v=202';
-import { ekModel } from './blender3d.js?v=202';
-import { fmtTime } from './economy.js?v=202';
-import { ORTA } from './grafik.js?v=202';
-import { vidAcik, vidYol, vidHazirla } from './vidKart.js?v=202';
-import { taYer } from './tatilSahne.js?v=202';
-import { TR_GEL, TR_SON, TR_DONUS, TR_KALE } from './turist.js?v=202';
+import { yanKay } from './dizi.js?v=203';
+import { RES, ITEMS } from './data.js?v=203';
+import { ekModel } from './blender3d.js?v=203';
+import { fmtTime } from './economy.js?v=203';
+import { ORTA } from './grafik.js?v=203';
+import { vidAcik, vidYol, vidHazirla } from './vidKart.js?v=203';
+import { taYer } from './tatilSahne.js?v=203';
+import { TR_GEL, TR_SON, TR_DONUS, TR_KALE } from './turist.js?v=203';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a), hy = Math.hypot, kis = (v, a, b) => Math.max(a, Math.min(b, v)), say = (n) => Math.floor(n).toLocaleString('tr-TR'), sure = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, GM = 'img/y/tr-gemi.webp';
 export const ISKELE = [19.4, 60.2]; const GX = 15.5, GZ = 71.2, KZ = 73.5, UST = .32;
 // gemi rotası: d = rıhtıma uzaklık; açıkta doğuya kıvrılır
