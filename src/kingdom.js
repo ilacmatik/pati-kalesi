@@ -1088,7 +1088,7 @@ export const Kingdom = {
     this.camera.position.copy(this.camTarget).addScaledVector(this.camDir, this._cz).add(V(rnd(-s, s), rnd(-s, s), rnd(-s, s)));
     this.camera.lookAt(this.camTarget);
     // yakın sınır uzaklıkla büyür: kum, su, yol gibi birbirine çok yakın katmanlar uzaktan titremez
-    const yk = Math.max(.5, (this._cz - 14) * .5); if (Math.abs(yk - this.camera.near) > this.camera.near * .03) { this.camera.near = yk; this.camera.updateProjectionMatrix(); }
+    const yk = this._ejk?.d === 'bak' ? Math.min(4, Math.max(.5, (this._cz - 14) * .5)) : Math.max(.5, (this._cz - 14) * .5); /* ejder ekrana gelirken yakın kesme düzlemi açılır */ if (Math.abs(yk - this.camera.near) > this.camera.near * .03) { this.camera.near = yk; this.camera.updateProjectionMatrix(); }
     // gölge kamerası 2 birimlik adımlarla kayar: titreme olmaz, gölge haritası her karede yeniden çizilmez
     const gx = Math.round(this.camTarget.x / 2) * 2, gz = Math.round(this.camTarget.z / 2) * 2;
     this.sun.position.set(gx - 15, 15, gz + 6); this.sun.target.position.set(gx, 0, gz); this.golgeAlan();

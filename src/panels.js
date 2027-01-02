@@ -756,7 +756,7 @@ export class Panels {
     }
     if (b.t === 'kedievi') h += `<div class="sec"><span>Bu evde <b>${e.evPop(b.lv)}</b> işçi yaşıyor · sonraki seviye ${e.evPop(b.lv + 1)}.</span><small>İşçi yetmezse evlere kendiliğinden yeni kediler taşınır. Krallıkta ${e.pop} kedi var, ${e.used} tanesi binalarda çalışıyor. ${e.free > 0 ? `${e.free} kedi de ekiplerde: inşaatı hızlandırır, kapıyı korur, ürün ve konserve getirir.` : 'Ekiplere kedi kalmadı: yeni işler için kedi evini büyüt.'}</small></div>`;
     if (b.t === 'yardimci') h += `<div class="sec"><span><b>${LV.helpers(b.lv)}</b> yardımcı kedi kılçık topluyor.</span></div>`;
-    if (d.army) h += this.vEgitim(b);
+    if (d.army) h += this.runSerit(b.t) + this.vEgitim(b);
     if (b.t === 'akademi') h += this.vArastirma(); if (b.lv > 0 && ['demir', 'oduncu', 'tasocagi'].includes(b.t)) h += this.ocGit({ demir: 'demir', oduncu: 'odun', tasocagi: 'tas' }[b.t]);
     if (b.t === 'salon') h += this.vSalon();
     if (b.t === 'zindan') h += this.vZindan();
@@ -1317,7 +1317,8 @@ export class Panels {
       ['minik', `img/y/yavru-${e.mnEvre() + 1}.webp`, e.w.minik?.ad ? e.w.minik.ad.replace(/[<&]/g, '') : 'Minik yavru', !e.mnAcik() ? `${MN_KALE}. kalede gelir` : !e.w.minik?.ad ? 'Kapıda bir sepet var!' : e.mnHediyeVar(now) ? 'Sana hediye getirdi!' : e.mnBekleyen(now).length ? 'Seni bekliyor' : 'Keyfi yerinde', e.mnAcik() && (!e.w.minik?.ad || e.mnHediyeVar(now) || e.mnBekleyen(now).length > 1), undefined, !e.mnAcik()],
       ['ada', 'img/y/is-ada.webp', 'Aile Adası', !e.adaAcik() ? `${ADA_KALE}. kalede açılır` : e.adaHazir(now) ? `${e.adaHazir(now)} görev bitti!` : `${e.adaGun(now).filter((q) => q.al).length}/3 görev`, e.adaHazir(now) > 0, e.adaHazir(now) || '', !e.adaAcik()],
       ['tombala', 'img/mn/gunluk.webp', 'Aile tombalası', !e.tombAcik() ? '5. kalede açılır' : e.tombHazir() ? 'Ödülün hazır!' : e.tombBekler(now) ? 'Yeni sayılar var' : `${e.tombSatir()}/3 satır`, e.tombAcik() && (e.tombHazir() > 0 || e.tombBekler(now) > 0), undefined, !e.tombAcik()],
-      ['gucyolu', 'img/y/lig-kupa.webp', 'Güç Yolu', e.ligHazir() ? `${e.ligHazir()} ödülün hazır` : `Bu hafta +%${String(e.ligY()).replace('.', ',')}`, e.ligHazir() > 0, e.ligHazir() || ''],
+      ['gucyolu', 'img/y/lig-kupa.webp', 'Güç Yolu', e.ligHazir() ? `${e.ligHazir()} ödülün hazır` : `Bu hafta ${String(e.ligY()).replace('.', ',')} puan`, e.ligHazir() > 0, e.ligHazir() || ''],
+      ['run', 'img/y/run-kilic.webp', 'Rün Atölyesi', (() => { const n = this.runBirAd(); return e.w.castle < 6 ? '6. kalede açılır' : n ? `${n} birleşme hazır` : e.runTop() ? `${e.runTop()} taşın var` : 'Askerini güçlendir'; })(), e.w.castle >= 6 && this.runBirAd() > 0],
       ['ejder', 'img/y/ej-ates.webp', 'Ejder Yuvası', !e.ejAcik() ? `${EJ_KALE}. kalede açılır` : e.ej.yum ? (e.ej.yum.b > now ? 'Yumurta kuluçkada' : 'Yumurta çatlıyor!') : e.ej.s ? `${e.ejLv(e.ej.s)}. seviye` : 'Yumurtan bekliyor', e.ejAcik() && (e.ej.yum ? e.ej.yum.b <= now : !e.ej.s), undefined, !e.ejAcik()],
       ['podyum', 'img/y/is-kursu.webp', 'Kostüm podyumu', 'Süslen, yıldız topla', false],
       ['tamharita', 'img/tam-harita.webp', 'Krallığın haritası', 'Bütün mahalleler', false, undefined],
