@@ -113,13 +113,13 @@ export const Sahne = {
     // zemin örtüsü: kışın kar lekeleri, yağmurda ıslak koyuluk
     const karOp = yil ? (e.diyar === 'kar' ? .8 : .62) : mev === 'kis' ? (hava === 'kar' ? .5 : .34) + (e.diyar === 'kar' ? .3 : 0) : 0, isOp = !yil && mev !== 'kis' && (hava === 'yagmur' || hava === 'firtina') ? .13 : 0;
     const om = this.ortu.material, im = this.islak.material, k = Math.min(1, dt * .5);
-    KAR.value += ((yil ? 1 : mev === 'kis' ? (hava === 'kar' ? .85 : .6) : 0) - KAR.value) * k; om.opacity += ((PARLAK ? 0 : karOp) - om.opacity) * k; im.opacity += (isOp - im.opacity) * k;
+    /* v202: haritadaki kar yarıya indi: örtü, çatılar ve yağan taneler */ KAR.value += ((yil ? .5 : mev === 'kis' ? (hava === 'kar' ? .43 : .3) : 0) - KAR.value) * k; om.opacity += ((PARLAK ? 0 : karOp * .5) - om.opacity) * k; im.opacity += (isOp - im.opacity) * k;
     this.ortu.visible = om.opacity > .01; this.islak.visible = im.opacity > .01;
     // yağış parçacıkları: kar, yağmur, sonbaharda yaprak
     const tur = yil || hava === 'kar' ? 'kar' : hava === 'yagmur' || hava === 'firtina' ? 'yagmur' : mev === 'sonbahar' ? 'yaprak' : null;
     const Y = this.yagis; Y.visible = !!tur && !this.hafif;
     if (tur && !this.hafif) {
-      if (Y._tur !== tur) { Y._tur = tur; Y.material.color.set(tur === 'kar' ? 0xffffff : tur === 'yagmur' ? 0x9ec4e6 : 0xe0802a); Y.material.size = tur === 'kar' ? .18 : tur === 'yagmur' ? .13 : .22; Y.material.opacity = tur === 'yaprak' ? .9 : .75; }
+      if (Y._tur !== tur) { Y._tur = tur; Y.material.color.set(tur === 'kar' ? 0xffffff : tur === 'yagmur' ? 0x9ec4e6 : 0xe0802a); Y.material.size = tur === 'kar' ? .18 : tur === 'yagmur' ? .13 : .22; Y.material.opacity = tur === 'yaprak' ? .9 : .75; Y.geometry.setDrawRange(0, tur === 'kar' ? 130 : 260); }
       const c = this.camTarget, a = Y.geometry.attributes.position, arr = a.array, vy = tur === 'kar' ? 1.6 : tur === 'yagmur' ? 14 : 1.2, t = this.time;
       for (let i = 0; i < arr.length; i += 3) {
         arr[i + 1] -= vy * dt; if (tur !== 'yagmur') arr[i] += Math.sin(t * 1.3 + i) * dt * (tur === 'yaprak' ? 1.4 : .4);

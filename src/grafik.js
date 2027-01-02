@@ -59,7 +59,7 @@ export function cimMat(map, renk, ic) {
  vec3 koyu=vec3(${ic ? '.235,.455,.085' : '.235,.435,.085'}), orta=vec3(${ic ? '.335,.575,.115' : '.335,.550,.115'}), acik=vec3(${ic ? '.470,.690,.170' : '.475,.665,.170'});
  float k=a*.62+b*.38; vec3 y=mix(koyu,orta,smoothstep(.18,.5,k)); y=mix(y,acik,smoothstep(.5,.82,k)); y*=(.86+.20*ot)*(.84+1.0*ln);
  vec2 hc=floor(yp*2.4), hf=fract(yp*2.4)-.5; float hr=h31(vec3(hc,3.)); if(hr<.16*smoothstep(.56,.74,b)){ vec2 o=hf-(vec2(h31(vec3(hc,5.)),h31(vec3(hc,7.)))-.5)*.6; float q=length(o), an=atan(o.y,o.x); float yap=1.-smoothstep(.11,.14,q+.025*cos(an*5.)); y=mix(y,hr<.05?vec3(.95,.62,.10):vec3(.92,.90,.84),yap); y=mix(y,vec3(.95,.55,.05),1.-smoothstep(.035,.05,q)); }
- float km=kar*smoothstep(.10,.34,k+.16*(ot-.5)); diffuseColor.rgb=mix(diffuseColor.rgb*y,vec3(.87,.91,.97)*(.88+.10*ot+.12*b),km*.95);`); };
+ float ke=.73-.43*kar, km=min(1.,kar*3.)*smoothstep(ke,ke+.16,k+.16*(ot-.5)); diffuseColor.rgb=mix(diffuseColor.rgb*y,vec3(.87,.91,.97)*(.88+.10*ot+.12*b),km*.95);`); };
   return m;
 }
 // ---------- toprak yol: kenarı çime karışır, içinde gömülü yassı taşlar ----------
