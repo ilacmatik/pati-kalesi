@@ -1,13 +1,13 @@
 // v182: oyun içi 3D bölümlerin ortak motoru (zindan, ada, yavru yuvası, tombala). Köyün çizicisini kullanır; açıkken köy bekler.
 import * as THREE from 'three';
-import * as M from './models.js?v=195';
-import { PARLAK, ORTA, suZaman, KAR } from './grafik.js?v=195';
-import { Particles } from './fx.js?v=195';
-import { ekModel } from './blender3d.js?v=195';
-import { kralGiydir, kral3dTick, kilicUcu } from './kral3d.js?v=195';
-import { sapkaParca } from './sahne.js?v=195';
-import { KOSTUM } from './yenilik.js?v=195';
-import { KILIC } from './kilic.js?v=195';
+import * as M from './models.js?v=196';
+import { PARLAK, ORTA, suZaman, KAR } from './grafik.js?v=196';
+import { Particles } from './fx.js?v=196';
+import { ekModel } from './blender3d.js?v=196';
+import { kralGiydir, kral3dTick, kilicUcu } from './kral3d.js?v=196';
+import { sapkaParca } from './sahne.js?v=196';
+import { KOSTUM } from './yenilik.js?v=196';
+import { KILIC } from './kilic.js?v=196';
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a), kis = (v, a, b) => Math.max(a, Math.min(b, v)), sec = (L) => L[Math.floor(Math.random() * L.length)], TAU = Math.PI * 2;
 export const aciFark = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 export class Sahne3 {

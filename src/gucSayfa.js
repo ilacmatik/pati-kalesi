@@ -1,9 +1,9 @@
 // v194: Güç Yolu sayfaları: toplam güç ve lig, Rün Atölyesi, Yıldız Haritası (kurallar gucYolu.js'te)
-import { EJDER, EJ_KALE, EJ_SON, EJ_EVRE, ejEvre, RUN, RUN_B, RUN_SON, RUN_YER, RUN_YUVA, TAKIM, YIL_KALE, YIL_N, YIL_SON, YIL_PAY, YIL_TAM, YOL_KAT, LIG_HEDEF, LIG_ODUL, ligYuzde } from './gucYolu.js?v=195';
-import { hafta } from './aileHedef.js?v=195';
-import { fmtTime } from './economy.js?v=195';
-import { onlineOn, loadBoard } from './online.js?v=195';
-import { EjderOyun } from './ejderOyun.js?v=195';
+import { EJDER, EJ_KALE, EJ_SON, EJ_EVRE, ejEvre, RUN, RUN_B, RUN_SON, RUN_YER, RUN_YUVA, TAKIM, YIL_KALE, YIL_N, YIL_SON, YIL_PAY, YIL_TAM, YOL_KAT, LIG_HEDEF, LIG_ODUL, ligYuzde } from './gucYolu.js?v=196';
+import { hafta } from './aileHedef.js?v=196';
+import { fmtTime } from './economy.js?v=196';
+import { onlineOn, loadBoard } from './online.js?v=196';
+import { EjderOyun } from './ejderOyun.js?v=196';
 const say = (n) => Math.round(n).toLocaleString('tr-TR'), yz = (n, b = 1) => (Math.round(n * 10 ** b) / 10 ** b).toString().replace('.', ','), esc = (s) => String(s ?? '').replace(/[<&"]/g, ''), rImg = (t) => `img/y/run-${t}.webp`;
 const rk = (l) => ['gri', 'gri', 'gri', 'yesil', 'yesil', 'mavi', 'mavi', 'mor', 'mor', 'altin', 'altin', 'atesli', 'atesli'][l];
 export const runTas = (a, n = 0, ek = '') => { const [t, l] = a.split(':'); return `<span class="rt ${rk(+l)} ${ek}"><img src="${rImg(t)}" alt="${RUN[t].ad} ${l}. seviye"><b>${l}</b>${n > 1 ? `<i>×${n}</i>` : ''}</span>`; };

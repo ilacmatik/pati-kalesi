@@ -1,5 +1,5 @@
 // Pati Kalesi — oyun kılavuzu: konu konu "ne işe yarar", ilk kez kazanılan eşyaların açıklaması, panel → konu eşlemesi.
-import { RES, B, UNITS, ENEMY, ITEMS } from './data.js?v=195';
+import { RES, B, UNITS, ENEMY, ITEMS } from './data.js?v=196';
 
 // ilk kez kazanınca söylenen: [açıklama, gidilecek yer]
 export const ILK = {

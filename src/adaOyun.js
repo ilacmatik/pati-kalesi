@@ -1,13 +1,13 @@
 // v182: Aile Adası'nın kendisi: yürünen 3D ada. Binalar ailenin katkısıyla kat kat büyür, aile üyelerinin kralları adada gezer, balon yarışı gökyüzünde görünür, sahilde denizkabuğu toplanır.
 import * as THREE from 'three';
-import { Sahne3, V, rnd, kis, sec, TAU, aciFark } from './sahne3.js?v=195';
-import { ekModel } from './blender3d.js?v=195';
-import { PARLAK, ORTA, suMat, cimTutam, suKarart } from './grafik.js?v=195';
-import { ADA_BINA, ADA_ESIK, adaSv, yarisSira } from './ada.js?v=195';
-import { adaEsitle } from './aileOyun.js?v=195';
-import { loadBoard } from './online.js?v=195';
-import { kilicOf } from './kilic.js?v=195';
-import { CanliAda, IFADE } from './canliAda.js?v=195';
+import { Sahne3, V, rnd, kis, sec, TAU, aciFark } from './sahne3.js?v=196';
+import { ekModel } from './blender3d.js?v=196';
+import { PARLAK, ORTA, suMat, cimTutam, suKarart } from './grafik.js?v=196';
+import { ADA_BINA, ADA_ESIK, adaSv, yarisSira } from './ada.js?v=196';
+import { adaEsitle } from './aileOyun.js?v=196';
+import { loadBoard } from './online.js?v=196';
+import { kilicOf } from './kilic.js?v=196';
+import { CanliAda, IFADE } from './canliAda.js?v=196';
 const sm = (a, b, x) => { const t = kis((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, H = Math.hypot;
 // ada zemininin yüksekliği: assets/blender/ada.py'deki H ile birebir aynı
 export const kiyiR = (x, z) => { const t = Math.atan2(z, x); return 21 + 1.6 * Math.sin(2 * t + .6) + Math.sin(3 * t + 1.9) + .6 * Math.sin(5 * t); };

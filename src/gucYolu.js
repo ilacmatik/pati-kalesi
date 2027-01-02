@@ -1,8 +1,8 @@
 // v194: Güç Yolu: Savaş Ejderi, rün birleştirme, yıldız haritası ve haftalık Güç Ligi (kurallar). Sayfalar gucSayfa.js'te, ejder yuvası ejderOyun.js'te.
 // Kayıt: w.ej = { d: { ates: { l, x } }, s: seçili, yum: { t, b } kuluçka, g, n: bugünkü öğün, is: istediği yem sırası }
 //        w.run = { c: { 'kilic:3': adet }, t: { 'kisla:0': 'kilic:3' } } · w.yil = { aslan: n, kabuk: n, tac: n, yol, yg } · w.lig = { h, b, al: [], o: { h, y, al }, kupa, tac }
-import { hafta } from './aileHedef.js?v=195';
-import { RES, UNITS } from './data.js?v=195';
+import { hafta } from './aileHedef.js?v=196';
+import { RES, UNITS } from './data.js?v=196';
 const kis = (v, a, b) => Math.max(a, Math.min(b, v)), gun = (t) => Math.floor((t + 3 * 3600e3) / 864e5), yuv = (n) => { const b = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, n))) - 1); return Math.ceil(n / b) * b; };
 // ---------- denge (v195): bir kale seviyesi orduyu c. kalede yaklaşık %n(c) büyütür (ölçüm: 16'da %18, 30'da %13, 60'ta %6, 100'de %2).
 // Ejder + rün + yıldızın birlikte verebileceği en yüksek çarpan kaleyle birlikte açılır: M(c) = 1 + 1,7·(1 - e^(-(c-8)/40)) → 12: x1,2 · 20: x1,4 · 30: x1,7 · 60: x2,2 · 100: x2,5.
