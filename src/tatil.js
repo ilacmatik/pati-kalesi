@@ -1,12 +1,12 @@
 // v190: Tatil Adası (kurallar; çizimi ve sayfası tatilSahne.js). Hilal Otel ve Lunapark bir kez kurulur, seviyeleri yoktur.
 // Otel: gemi kalkarken turistlerin bir kısmı kalır, 3 saat boyunca oda parası bırakır. Lunapark: köylüden saatlik gelir, gemi varken turistlerden bilet parası.
 // w.ttl: { luna: { t, k: kasa, s: son hesap }, otel: { t, k, s, m: misafir, b: kalışın bitişi } }
-const SAAT = 3600e3, kat = (c) => (c <= 10 ? 1 : 1 + (c - 10) * .2), yer = (e) => Math.max(1, e.w.castle) * kat(Math.max(1, e.w.castle));
+const SAAT = 3600e3, kat = (c) => (c <= 10 ? 1 : 1 + (c - 10) * .2), yer = (e) => { const c = Math.max(1, e.w.castle); return c * kat(c); };
 export const TATIL = {
   luna: { ad: 'Lunapark', img: 'img/y/ta-luna.webp', kale: 8, cost: { konserve: 15000, odun: 2500, tas: 2000, demir: 250 } },
   otel: { ad: 'Hilal Otel', img: 'img/y/ta-otel.webp', kale: 10, cost: { konserve: 30000, odun: 5000, tas: 6000, demir: 700 } },
 };
-export const TT_KAP = 8, ODA = 12, KALIS = 3, L_SAAT = 70, BILET = 25, GECE = 25; // kasa kaç saatte dolar, oda, kalış (saat), kale × kat başına ücretler
+export const TT_KAP = 8, ODA = 12, KALIS = 3, L_SAAT = 140, BILET = 50, GECE = 50; // v201: kazanç iki katına çıktı; kasa kaç saatte dolar, oda, kalış (saat), kale × kat başına ücretler
 export const TatilEko = {
   get ttl() { return (this.w.ttl ??= {}); },
   ttVar(id) { return !!this.ttl[id]; },

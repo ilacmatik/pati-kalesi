@@ -666,7 +666,7 @@ export const Kingdom = {
     if (this._ae?.hal && Math.hypot(p.x - this._ae.x, p.z - this._ae.z) < 2.1) return this.akvEvDokun();
     if (!best && this.yilIc(p)) return this.yilDokun();
     if (!best && this.garIc(p)) return this.garDokun();
-    if (!best && this.tatilIc(p)) { this.sfx.unlock(); return this.ui.panel?.('tatil'); }
+    if (this._bin) return; if (!best && this.tatilIc(p)) { this.sfx.unlock(); return this.ui.panel?.('tatil'); }
     if (!best && this.turistIc(p)) { this.sfx.unlock(); return this.ui.panel?.('turist'); }
     if (!best) best = this.limanIc(p);
     if (this.eserDokun(p)) return;
@@ -1076,6 +1076,7 @@ export const Kingdom = {
   focus(x, z) { this.camTarget.set(clamp(x, -HARITA.x, HARITA.x), 0, clamp(z, HARITA.z0, HARITA.z1)); this.camFree = true; this._focusT = .6; },
   recenter() { this.camFree = false; },
   updateCamera(dt) {
+    if (this._bin) return this.binKamera(dt);
     const k = this.king.pos;
     if (Math.hypot(this.input?.x || 0, this.input?.y || 0) > .1 || this.readKeysAny?.()) this.camFree = false;
     if (!this.camFree) {

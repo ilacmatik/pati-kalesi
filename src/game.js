@@ -27,6 +27,7 @@ import { TuristOyun } from './turistSahne.js?v=200';
 import { BiliyorOyun } from './biliyor.js?v=200';
 import { GucOyunu } from './gucSayfa.js?v=200';
 import { TatilOyun } from './tatilSahne.js?v=200';
+import { LunaBin } from './lunaBin.js?v=200';
 import { Kafile } from './kafile.js?v=200';
 import { Sahne } from './sahne.js?v=200';
 import { Avm } from './avm.js?v=200';
@@ -1022,4 +1023,4 @@ export class Game {
 
 function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 
-Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, KarakolOyun, TuristOyun, TatilOyun, GucOyunu, EjderKoy, BiliyorOyun, SavasHis, Kafile, Sahne, Savas2, Kral, Tasi, KaleInsaat, KaleYangin, Cevre, YolAg, GarSahne, MahalleOyun, Liman, Blender3, Mera, Meydan, Ahali, BalonAnlat, YetGor, Efekt, Komutan, Zeka, GucOyun, OyunEvi, AkvEv, EserCiz, TurOyun, YilSahne, DostSahne);
+Object.assign(Game.prototype, Kingdom, Gather, Army, Visitors, Patrol, KarakolOyun, TuristOyun, TatilOyun, LunaBin, GucOyunu, EjderKoy, BiliyorOyun, SavasHis, Kafile, Sahne, Savas2, Kral, Tasi, KaleInsaat, KaleYangin, Cevre, YolAg, GarSahne, MahalleOyun, Liman, Blender3, Mera, Meydan, Ahali, BalonAnlat, YetGor, Efekt, Komutan, Zeka, GucOyun, OyunEvi, AkvEv, EserCiz, TurOyun, YilSahne, DostSahne);

@@ -247,7 +247,7 @@ export class Panels {
     setInterval(() => { if (this.cur && !this._typing && !this.el.classList.contains('hidden')) this.render(); }, 500);
   }
   get eco() { return this.g.eco; }
-  open(kind, arg, back) { if (this.g?.alan?.yanBolum && (kind !== 'ada' || arg !== 'duz')) this.g.alan.kapat(); if (kind === 'ada' && arg !== 'duz' && this.eco.adaAcik()) return this.adAc(); if (kind === 'tombala' && arg !== 'duz' && this.eco.tombAcik()) return this.tbAc(); if (kind === 'podyum' && arg !== 'duz') return this.pdAc(); if (kind === 'cark' && arg !== 'duz') return this.ckAc(); if (kind === 'esir') return this.esAc(); if (kind === 'ejder') return this.ejAc(); if (kind === 'gucyolu') this._ligB = null; if (kind === 'kazi' && arg !== 'duz' && this.eco.kaziAcik()) return this.kzAc(); if (kind === 'minik' && arg !== 'duz' && this.eco.mnAcik()) return this.mnAc(); if (kind === 'gar') this.grS = null; if (kind === 'tamharita') { (this.eco.w.mnGor ??= {}).tamharita = 1; const mnu = this.cur?.kind === 'menu'; this.close(); return haritaAc(this.g, { bitince: (git) => mnu && !git && this.open('menu') }); } if (kind === 'akvaryum' && this.eco.akv) { (this.eco.w.mnGor ??= {}).akvaryum = 1; const mnu = this.cur?.kind === 'menu'; this.close(); return akvaryumAc(this.g && { game: this.g, sfx: this.sfx, ui: this.g.ui, bitince: () => mnu && this.open('menu') }); } if (YENI_MENU.includes(kind) && !this.eco.w.mnGor?.[kind]) (this.eco.w.mnGor ??= {})[kind] = 1; if (kind === 'sohbet') return sohbetAc(arg); if (kind === 'apazar') { this._apz = null; this.pz = null; } this.tkSira = null; this._esArg = null; if (kind === 'aile') this._aile = null; if (kind === 'album') { this.krSeri = null; this._krA = null; } if (kind === 'ada') this._ad = null; if (kind === 'podyum') { this._pd = null; this._pdF = null; this.pdDuz = 0; } if (kind === 'siralama' && arg) this.siraTab = arg; if (kind === 'duello') this._duelSonuc = null; if (!back) { if (this.cur && this.cur.kind !== kind) (this.stack ??= []).push(this.cur); else if (!this.cur) this.stack = []; } if (kind === 'siralama' && !back) this._board = null; if (kind === 'menu') { if (!back && !this._mnGit) this.mnKay = 0; this._mnGit = 0; } if (kind === 'insa') { this.insaTab = arg === 'yuksel' ? 'yuksel' : 'yeni'; this.insaKat = arg && arg !== 'yuksel' ? katOf(arg) || null : null; } this.cur = { kind, arg }; document.body.classList.add('panel-acik'); this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.body.scrollTop = 0; this.render(); this.sfx.play('pop');
+  open(kind, arg, back) { if (this.g?.alan?.yanBolum && (kind !== 'ada' || arg !== 'duz')) this.g.alan.kapat(); if (kind === 'ada' && arg !== 'duz' && this.eco.adaAcik()) return this.adAc(); if (kind === 'tombala' && arg !== 'duz' && this.eco.tombAcik()) return this.tbAc(); if (kind === 'podyum' && arg !== 'duz') return this.pdAc(); if (kind === 'cark' && arg !== 'duz') return this.ckAc(); if (kind === 'esir') return this.esAc(); if (kind === 'ejder') return this.ejAc(); if (kind === 'gucyolu') this._ligB = null; if (kind === 'kazi' && arg !== 'duz' && this.eco.kaziAcik()) return this.kzAc(); if (kind === 'minik' && arg !== 'duz' && this.eco.mnAcik()) return this.mnAc(); if (kind === 'gar') this.grS = null; if (kind === 'tamharita') { (this.eco.w.mnGor ??= {}).tamharita = 1; const mnu = this.cur?.kind === 'menu'; this.close(); return haritaAc(this.g, { bitince: (git) => mnu && !git && this.open('menu') }); } if (kind === 'akvaryum' && this.eco.akv) { (this.eco.w.mnGor ??= {}).akvaryum = 1; const mnu = this.cur?.kind === 'menu'; this.close(); return akvaryumAc(this.g && { game: this.g, sfx: this.sfx, ui: this.g.ui, bitince: () => mnu && this.open('menu') }); } if (YENI_MENU.includes(kind) && !this.eco.w.mnGor?.[kind]) (this.eco.w.mnGor ??= {})[kind] = 1; if (kind === 'sohbet') return sohbetAc(arg); if (kind === 'apazar') { this._apz = null; this.pz = null; } this.tkSira = null; this._esArg = null; if (kind === 'aile') this._aile = null; if (kind === 'album') { this.krSeri = null; this._krA = null; } if (kind === 'ada') this._ad = null; if (kind === 'podyum') { this._pd = null; this._pdF = null; this.pdDuz = 0; } if (kind === 'siralama' && arg) this.siraTab = arg; if (kind === 'duello') this._duelSonuc = null; if (!back) { if (this.cur && this.cur.kind !== kind) (this.stack ??= []).push(this.cur); else if (!this.cur) this.stack = []; } if (kind === 'siralama' && !back) this._board = null; if (kind === 'menu') { if (!back && !this._mnGit) this.mnKay = 0; this._mnGit = 0; } if (kind === 'insa') { this.insaTab = arg === 'yuksel' ? 'yuksel' : 'yeni'; this.insaKat = arg && arg !== 'yuksel' ? katOf(arg) || null : null; this.insaKilit = false; } this.cur = { kind, arg }; document.body.classList.add('panel-acik'); this.el.classList.remove('hidden'); this.el.classList.remove('in'); void this.el.offsetWidth; this.el.classList.add('in'); this.body.scrollTop = 0; this.render(); this.sfx.play('pop');
     if (kind === 'insa' && arg) setTimeout(() => document.getElementById('ins-' + arg)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 280); }
   back() { const p = this.stack?.pop(); if (p) this.open(p.kind, p.arg, true); else this.close(); }
   vAkvaryum() {
@@ -269,7 +269,7 @@ export class Panels {
   }
   render() {
     const c = this.cur; if (!c) return;
-    let title = '', html = ''; this.el.classList.toggle('mn-tam', c.kind === 'menu');
+    let title = '', html = ''; this.el.classList.toggle('mn-tam', ['menu', 'insa', 'kale', 'canta'].includes(c.kind));
     if (c.kind === 'insa') [title, html] = this.vInsa();
     else if (c.kind === 'kale') [title, html] = this.vKale();
     else if (c.kind === 'proje') [title, html] = ['İnşaat ve projeler', this.vProjeler(true)];
@@ -356,35 +356,32 @@ export class Panels {
   }
 
   // ---------------- İnşa menüsü
+  yanUst() { this.body.scrollTop = 0; const l = this.body.querySelector('.mn-l'); if (l) l.scrollTop = 0; }
+  // v201: menüyle aynı düzen: solda bölümler, sağda satırlar
+  yanSayfa(L, icerik) { return `<nav class="mn-yan" aria-label="Bölümler">${L.map((x) => x === '-' ? '<hr>' : `<button class="${x.sec ? 'secili' : ''}" data-act="${x.act}" data-arg="${x.arg}"><img src="${x.img}" alt=""><span>${x.ad}</span><i class="${x.n ? 'nokta' : x.iyi ? 'nokta yeni' : 'yok'}">${x.n || ''}</i></button>`).join('')}</nav><div class="mn-l">${icerik}</div>`; }
   vInsa() {
-    const e = this.eco;
-    const need = new Set((e.ageReq()?.rows || []).filter((x) => !x.ok).map((x) => x.t));
-    const kat = KATLAR.find((k) => k.id === this.insaKat);
-    const cards = (kat ? kat.list : ORDER).map((t) => {
-      const d = B[t], ok = e.canBuild(t), have = e.list(t).length, lv0 = d.lv[0];
-      const time = lv0.time;
-      const locked = d.castle > e.w.castle;
-      const hl = this.cur?.arg === t;
-      return `<div class="card ${locked ? 'kilitli' : ''} ${hl ? 'vurgu' : ''}" id="ins-${t}">${hl ? '<span class="hedef-etiket">Bu bina</span>' : ''}
-        <img class="card-img" src="${d.img}" alt="">
-        ${need.has(t) ? '<span class="rozet">🏰 Kale için</span>' : ''}
-        <div class="card-in"><b>${d.ad}</b>${have ? `<small>×${have}</small>` : ''}
-          <small class="ne">${WHAT[t]}${t === 'kedievi' ? ` (+${d.pop[0]} işçi, şimdi ${e.pop})` : (d.worker ? ' 1 işçi ister.' : '')}</small>
-          <div class="costs">${this.cost(e.buildCost(t))}<span class="cost"><img src="img/r-saat.png">${fmtTime(time)}</span></div>
-          ${ok.ok ? `<button class="btn" data-act="kur" data-arg="${t}">Kur</button>` : `<small class="why">${locked ? '🔒 ' : ''}${ok.why}</small>`}
-        </div></div>`;
-    }).join('');
-    const kaleSet = new Set((e.ageReq()?.rows || []).find((x) => x.hepsi)?.eksik || []);
+    const e = this.eco, now = Date.now(), need = new Set((e.ageReq()?.rows || []).filter((x) => !x.ok).map((x) => x.t)), kur = (k, f) => k.list.filter((t) => e.canBuild(t).ok && (!f || need.has(t))).length;
+    if (!KATLAR.some((k) => k.id === this.insaKat)) this.insaKat = (KATLAR.find((k) => kur(k, 1)) || KATLAR.find((k) => kur(k)) || KATLAR[0]).id;
+    const kat = KATLAR.find((k) => k.id === this.insaKat), yeni = (this.insaTab || 'yeni') === 'yeni', kaleSet = new Set((e.ageReq()?.rows || []).find((x) => x.hepsi)?.eksik || []);
     // yükseltilebilir binalar: önce şimdi yükseltilebilenler, sonra en yakın olanlar
-    const ups = e.w.bld.filter((b) => b.lv >= 1 && b.t !== 'kule' || (b.t === 'kule' && b.lv >= 1)).map((b) => ({ b, c: e.canUpgrade(b), L: b.lv < e.maxLv(b.t) ? LV.info(b.t, b.lv + 1) : null }))
-      .filter((x) => x.L || x.b.until).sort((a, c) => (c.c.ok - a.c.ok) || (kaleSet.has(c.b.id) - kaleSet.has(a.b.id)) || (a.b.lv - c.b.lv));
-    const nOk = ups.filter((x) => x.c.ok).length, tab = this.insaTab || 'yeni';
-    const upRows = ups.map(({ b, c, L }) => b.until ? `<div class="up-row"><img src="${B[b.t].img}" alt="" data-act="bina-goster" data-arg="${b.id}" title="Haritada göster"><div><b>${B[b.t].ad}</b><small>${b.bitti ? '🎉 Bitti, dokunup tamamla' : `🔨 Seviye ${b.lv + 1} yapılıyor · ${fmtTime((b.until - Date.now()) / 1000)} kaldı`}</small></div><div class="up-btns"><button class="btn kucuk2 ikincil" data-act="git-bina" data-arg="${b.id}" aria-label="Binaya git">Git</button></div></div>` : `<div class="up-row ${c.ok ? 'hazir' : ''}"><img src="${B[b.t].img}" alt="" data-act="bina-goster" data-arg="${b.id}" title="Haritada göster"><div><b>${B[b.t].ad}${kaleSet.has(b.id) ? ' <i class="kale-rozet">🏰 Kale için</i>' : ''}</b><small>Seviye ${b.lv} → ${b.lv + 1} · ${fmtTime(L.time)}</small>
-        <div class="costs">${this.cost(L.cost)}</div>${c.ok ? '' : `<small class="why">${c.why}</small>`}</div>
-        <div class="up-btns"><button class="btn kucuk2 ikincil" data-act="git-bina" data-arg="${b.id}" aria-label="Binaya git">Git</button>${c.ok ? `<button class="btn kucuk2" data-act="yukselt" data-arg="${b.id}">⬆ Yükselt</button>` : ''}</div></div>`).join('');
-    const tabs = `<div class="sekme"><button class="${tab === 'yeni' ? 'secili' : ''}" data-act="insa-tab" data-arg="yeni">🔨 Yeni bina</button><button class="${tab === 'yuksel' ? 'secili' : ''}" data-act="insa-tab" data-arg="yuksel">⬆ Yükselt${nOk ? ` <i>${nOk}</i>` : ''}</button></div>`;
-    return ['İnşa et', `<p class="desc">İşçi: <b>${e.used}/${e.pop}</b> · Aynı anda 2 inşaat · Kale: <b>${castleName(e.w.castle)}</b></p>${tabs}` +
-      (tab === 'yeni' ? (kat ? `<button class="kat-geri" data-act="insa-kat" data-arg=""><span>‹</span> ${kat.ikon} <b>${kat.ad}</b><small>Kategoriler</small></button><div class="cards">${cards}</div>` : this.insaKatlar(need)) : `<div class="up-list">${upRows || '<small>Henüz yükseltilecek bina yok.</small>'}</div><small>Yeşil olanlar şimdi yükseltilebilir. "Git" binayı haritada gösterir.</small>`)];
+    const ups = e.w.bld.filter((b) => b.lv >= 1).map((b) => ({ b, c: e.canUpgrade(b), L: b.lv < e.maxLv(b.t) ? LV.info(b.t, b.lv + 1) : null })).filter((x) => x.L || x.b.until).sort((x, y) => (y.c.ok - x.c.ok) || (kaleSet.has(y.b.id) - kaleSet.has(x.b.id)) || (x.b.lv - y.b.lv)), nOk = ups.filter((x) => x.c.ok && !x.b.until).length;
+    const ust = `<div class="in-ozet"><span>Boş işçi <b>${Math.max(0, e.pop - e.used)}</b></span><span>Kale <b>${castleName(e.w.castle)}</b></span></div>`, rozet = '<i class="in-kale">Kale için</i>'; let h = ust;
+    if (yeni) {
+      const kart = (t) => { const d = B[t], ok = e.canBuild(t), n = e.list(t).length, hl = this.cur?.arg === t; return `<div class="mn-s in-s ${hl ? 'vurgu' : ''} ${ok.ok ? '' : 'yok'}" id="ins-${t}"><img src="${d.img}" alt=""><div><b>${d.ad}${n ? ` <em>×${n}</em>` : ''}${need.has(t) ? rozet : ''}</b><small>${WHAT[t]}${t === 'kedievi' ? ` (+${d.pop[0]} işçi)` : ''}</small></div>${ok.ok ? `<button class="btn kucuk2 mn-yap" data-act="kur" data-arg="${t}">Kur</button>` : ''}<div class="in-b"><div class="costs">${this.cost(e.buildCost(t))}<span class="cost"><img src="img/r-saat.png">${fmtTime(d.lv[0].time)}</span></div>${ok.ok ? '' : `<small class="why">${ok.why}</small>`}</div></div>`; };
+      const acik = kat.list.filter((t) => !(B[t].castle > e.w.castle)), kilit = kat.list.filter((t) => B[t].castle > e.w.castle).sort((x, y) => B[x].castle - B[y].castle), ok = acik.filter((t) => e.canBuild(t).ok).sort((x, y) => need.has(y) - need.has(x)), dolu = (t) => e.list(t).length && /^(Zaten var|En çok)/.test(e.canBuild(t).why || ''), var1 = acik.filter(dolu), yok = acik.filter((t) => !e.canBuild(t).ok && !dolu(t)).sort((x, y) => need.has(y) - need.has(x));
+      // kurulmuş olanlar: bedel yazmaz, dokununca binaya gider
+      const hazir = (t) => { const L = e.list(t), n = L.length, mx = Math.max(...L.map((b) => b.lv)); return `<div class="mn-s ${this.cur?.arg === t ? 'vurgu' : ''}" id="ins-${t}"><button data-act="git-bina" data-arg="${L[0].id}"><img class="in-kucuk" src="${B[t].img}" alt=""><span><b>${B[t].ad}</b><small>${n > 1 ? `${n} tane, en yükseği ${mx}. seviye` : mx ? `${mx}. seviye` : 'Yapılıyor'}</small></span><em>›</em></button></div>`; };
+      const ac = this.insaKilit || kilit.includes(this.cur?.arg);
+      h += (ok.length ? `<h4>Şimdi kurabilirsin</h4><section>${ok.map(kart).join('')}</section>` : '') + (yok.length ? `<h4>Şimdilik kurulamaz</h4><section>${yok.map(kart).join('')}</section>` : '') + (var1.length ? `<h4>Kurdukların</h4><section>${var1.map(hazir).join('')}</section>` : '') + (kilit.length ? `<button class="mn-kilit" data-act="insa-kilit" aria-expanded="${!!ac}"><span>Yakında açılacak</span><b>${kilit.length}</b><em>${ac ? '⌃' : '⌄'}</em></button>${ac ? `<section>${kilit.map(kart).join('')}</section>` : ''}` : '');
+    } else {
+      // aynı binalar aynı seviyedeyse tek satırda toplanır; düğme sıradakini yükseltir
+      const G = []; for (const x of ups) { const k = x.b.until ? 'u' + x.b.id : `${x.b.t}:${x.b.lv}:${x.c.ok}:${kaleSet.has(x.b.id)}`, v = G.find((q) => q.k === k); if (v) v.n++; else G.push({ ...x, k, n: 1 }); }
+      const satir = ({ b, c, L, n }) => `<div class="mn-s in-s ${c.ok || b.until ? '' : 'yok'}"><img src="${B[b.t].img}" alt="" data-act="bina-goster" data-arg="${b.id}" role="button" aria-label="Haritada göster"><div data-act="git-bina" data-arg="${b.id}" role="button"><b>${B[b.t].ad}${n > 1 ? ` <em>×${n}</em>` : ''}</b>${b.until ? `<small>${b.bitti ? 'Bitti, dokunup tamamla' : `Seviye ${b.lv + 1} yapılıyor, ${fmtTime((b.until - now) / 1000)} kaldı`}</small>` : `<small>Seviye ${b.lv} → ${b.lv + 1}</small>`}</div>${c.ok && !b.until ? `<button class="btn kucuk2 mn-yap" data-act="yukselt" data-arg="${b.id}">Yükselt</button>` : '<em class="in-ok">›</em>'}${b.until ? '' : `<div class="in-b"><div class="costs">${this.cost(L.cost)}<span class="cost"><img src="img/r-saat.png">${fmtTime(L.time)}</span></div>${c.ok ? '' : `<small class="why">${c.why}</small>`}</div>`}</div>`;
+      const bol = (ad, f) => { const Q = G.filter(f); return Q.length ? `<h4>${ad}</h4><section>${Q.map(satir).join('')}</section>` : ''; };
+      h += bol('Sürüyor', (x) => x.b.until) + bol('Önce bunlar: kale için gerekli', (x) => x.c.ok && !x.b.until && kaleSet.has(x.b.id)) + bol('Şimdi yükseltebilirsin', (x) => x.c.ok && !x.b.until && !kaleSet.has(x.b.id)) + bol('Bekleyenler', (x) => !x.c.ok && !x.b.until) + (G.length ? '' : '<section><p class="in-bos">Henüz yükseltilecek bina yok.</p></section>') + '<button class="btn ikincil" data-act="ac-menu" data-arg="proje">Hepsini birlikte yükselt</button>';
+    }
+    const IK = { hammadde: 'img/y/is-odun.webp', gida: 'img/gn-hasat.png', savas: 'img/mn/ordu.webp', koy: 'img/sim/evcik.webp' };
+    return ['İnşa et', this.yanSayfa([...KATLAR.map((k) => ({ act: 'insa-kat', arg: k.id, img: IK[k.id], ad: k.ad.replace(' & ', '<br>').replace('Hammadde', 'Ham<br>madde'), sec: yeni && kat.id === k.id, n: kur(k) })), '-', { act: 'insa-tab', arg: 'yuksel', img: 'img/sim/cekic.webp', ad: 'Yükselt', sec: !yeni, n: nOk }], h)];
   }
 
   vHamal() {
@@ -508,16 +505,6 @@ export class Panels {
     const e = this.eco, now = Date.now(), on = e.festival(now);
     return ['🎪 Kale festivali', `<img class="yakinda genis" src="img/i-festival.png" alt="" style="max-height:110px;object-fit:contain"><p class="desc">Her ayın ilk 3 günü kale bayraklarla süslenir! Festival boyunca pazarda satışlar <b>%20 kârlı</b> ve her gün bedava bir <b>festival sandığı</b> var.</p>
       ${on ? (e.festivalHazir(now) ? '<button class="btn buyuk" data-act="fest-al">🎁 Festival sandığını aç</button>' : '<div class="sec"><small>Bugünün sandığını açtın, yarın yenisi gelir.</small></div>') : '<div class="sec"><small>Festival ayın 1\'inde başlar.</small></div>'}<small>Sandıkta: konserve, 1 Altın Anahtar ve 2 kahraman parçası.</small>`];
-  }
-
-  insaKatlar(need) {
-    const e = this.eco;
-    return `<div class="kat-grid">${KATLAR.map((k) => {
-      const ok = k.list.filter((t) => e.canBuild(t).ok).length, kale = k.list.some((t) => need.has(t)), acik = k.list.filter((t) => !(B[t].castle > e.w.castle)).length, sahip = k.list.reduce((n, t) => n + e.list(t).length, 0);
-      return `<button class="kat-kart" data-act="insa-kat" data-arg="${k.id}" style="--kr:${k.renk}">
-        <img src="${k.img}" alt="">${ok ? `<i class="kat-ok">${ok} kurulabilir</i>` : ''}${kale ? '<i class="kat-kale">🏰 Kale için</i>' : ''}
-        <span class="kat-yazi"><b>${k.ikon} ${k.ad}</b><small>${k.alt}</small><em>${sahip} bina · ${acik}/${k.list.length} tür açık</em></span></button>`; }).join('')}</div>
-      <small>Bir kategoriye dokun, içindeki binaları gör.</small>`;
   }
 
   // ---------------- Bina paneli
@@ -863,10 +850,10 @@ export class Panels {
   // ---------------- Çanta: Kaynak · Hızlandırma · Eşya
   vCanta() {
     const e = this.eco, now = Date.now(), tab = this.cantaTab || 'kaynak';
-    let h = `<div class="sekme alt-sekme">${[['kaynak', '📦 Kaynak'], ['hiz', '⏩ Hızlandırma'], ['esya', '🎒 Eşya']].map(([k, t]) => `<button class="${tab === k ? 'secili' : ''}" data-act="canta-tab" data-arg="${k}">${t}</button>`).join('')}</div>`;
+    let h = '';
     const kare = (img, n, ad, cls = 'mavi') => `<div class="canta-kare"><span class="ok-kare ${cls}"><img src="${img}" alt=""><i>${n}</i></span><small>${ad}</small></div>`;
     const kisa = (v) => v >= 1e6 ? (v / 1e6).toFixed(1).replace('.0', '') + 'M' : v >= 1e4 ? Math.round(v / 1000) + 'B' : Math.floor(v);
-    if (tab === 'kaynak') h += `<div class="canta-izgara">${['konserve', 'odun', 'tas', 'demir', ...GOODS, 'kristal', 'yildiz'].filter((k) => (e.res[k] || 0) >= 1).map((k) => kare(RES[k].img, kisa(e.res[k]), RES[k].ad, k === 'konserve' ? 'yesil' : 'mavi')).join('')}</div><button class="btn ikincil" data-act="ac-menu" data-arg="depo">📦 Depoya git</button>`;
+    if (tab === 'kaynak') h += `<div class="canta-izgara">${['konserve', 'odun', 'tas', 'demir', ...GOODS, 'kristal', 'yildiz'].filter((k) => (e.res[k] || 0) >= 1).map((k) => kare(RES[k].img, kisa(e.res[k]), RES[k].ad, k === 'konserve' ? 'yesil' : 'mavi')).join('')}</div><button class="btn ikincil" data-act="ac-menu" data-arg="depo">Depoya git</button>`;
     else if (tab === 'hiz') {
       h += `<div class="canta-izgara">${Object.entries(SPEEDUP).map(([k, v]) => kare('img/i-hizlan.png', e.item(k), v.ad, 'yesil')).join('')}</div>`;
       const isler = [...e.w.bld.filter((b) => b.until > now).map((b) => ({ ad: `🔨 ${B[b.t].ad} Sv ${b.lv + 1}`, kalan: b.until - now, what: 'bld', id: b.id })),
@@ -879,7 +866,7 @@ export class Panels {
       if (e.item('anahtar')) h += '<button class="btn" data-act="karakter" data-arg="@sandik">🗝 Kahraman sandığını aç</button>';
       if (['ib', 'ic', 'ik'].some((k) => e.item(k))) h += '<button class="btn ikincil" data-act="ac-menu" data-arg="bina:' + (e.list('iksir')[0]?.id ?? '') + '">🧪 İksirhaneye git</button>';
     }
-    return ['Çanta', h];
+    return ['Çanta', this.yanSayfa([['kaynak', 'img/i-depo.png', 'Kaynak'], ['hiz', 'img/i-hizlan.png', 'Hızlandır'], ['esya', 'img/sim/canta.webp', 'Eşya']].map(([k, img, ad]) => ({ act: 'canta-tab', arg: k, img, ad, sec: tab === k })), h)];
   }
   // ---------------- Ayarlar
   // v155: sohbet kurulumu: kural metni yöneticinin kimliğiyle hazırlanır, üyeler buradan seçilir
@@ -1042,24 +1029,19 @@ export class Panels {
     return `${kul}<div class="sec ambar-kart"><b>${ka ? '🏛 Kraliyet Ambarı\'nda bekleyen' : '🐫 Yedek depo'}</b>${ka ? '' : '<div class="amb-yol"><span><i>⚔</i>Ganimet ve kervan kazancı gelir</span><em>›</em><span><i>🐫</i>Depoya sığmayan burada bekler</span><em>›</em><span><i>📦</i>Sen harcadıkça depona geçer</span></div>'}${C || '<small>Şu an boş.</small>'}</div>`;
   }
   vKale() {
-    const e = this.eco, w = e.w, cur = { ad: castleName(w.castle), img: castleImg(w.castle) }, now = Date.now();
-    let h = onarKart(e, now, fmtTime) + `<button class="btn ikincil genis-btn pj-git" data-act="ac" data-arg="proje">🏗 Toplu yükseltme projeleri ›</button>` + `<div class="bhead"><img src="${cur.img}"><div><b>${cur.ad}</b><small>Krallık seviyesi ${w.lvl} · ${w.stats.raids} saldırı püskürtüldü · ${w.stats.kills} fare</small>
-      <div class="pbar xp"><i style="width:${Math.min(100, w.xp / xpNeed(w.lvl) * 100)}%"></i></div></div></div>`;
-    if (w.castleUp) {
-      const k = Math.min(1, (now - w.castleUp.start) / (w.castleUp.until - w.castleUp.start));
-      if (w.castleUp.bitti) return ['Kale', h + `<div class="sec bitti-kart"><img class="yakinda" src="${castleImg(w.castleUp.to)}" alt=""><b>🎉 ${castleName(w.castleUp.to)} hazır!</b><button class="btn buyuk" data-act="onayla" data-arg="kale:">🏰 Kaleyi aç</button></div>` + this.vTuzak()];
-      h += `<div class="sec"><img class="yakinda" src="img/kale-yukseliyor.jpg" alt=""><b>${castleName(w.castleUp.to)} yapılıyor…</b><div class="pbar"><i style="width:${k * 100}%"></i></div><small>${fmtTime((w.castleUp.until - now) / 1000)} kaldı</small></div>`;
-      return ['Kale', h + this.vTuzak()];
-    }
-    const r = e.ageReq();
-    if (!r) return ['Kale', h + '<div class="sec"><b>En yüksek kale seviyesi!</b></div>' + this.vTuzak()];
-    const ok = e.canAgeUp();
-    h += `<div class="sec up"><b>Sonraki: ${r.next.ad}</b><p class="desc">Kaleyi büyütmek için önce krallığını kur:</p>
-      <ul class="sart">${r.rows.map((x) => x.hepsi ? `<li class="hepsi-li ${x.ok ? 'tamam' : ''}">${x.ok ? '✅' : '⬜'} ${x.ad} <small>(${x.have}/${x.n} hazır)</small>${x.ok ? '' : `<div class="geri-bina">${x.eksik.slice(0, 8).map((id) => { const b = e.byId(id); return `<button data-act="git-bina" data-arg="${id}"><img src="${B[b.t].img}" alt=""><b>${B[b.t].ad}</b><small>sv. ${b.lv} → ${Math.min(x.hedef, e.maxLv(b.t))}${b.until ? ' 🔨' : ''}</small></button>`; }).join('')}${x.eksik.length > 8 ? `<small>+${x.eksik.length - 8} bina daha · İnşa › Yükselt</small>` : ''}</div>`}</li>` : `<li class="${x.ok ? 'tamam' : ''}">${x.ok ? '✅' : '⬜'} ${x.depo || x.lv ? `${x.ad} sv. ${x.n}` : `${x.ad}${x.n > 1 ? ` ×${x.n}` : ''}`} <small>(${x.have}/${x.n})</small></li>`).join('')}</ul>
-      <div class="costs">${this.cost(r.cost)}<span class="cost"><img src="img/r-saat.png">${fmtTime(r.time)}</span></div>
-      ${ok.ok ? '<button class="btn buyuk" data-act="cag">Kaleyi büyüt</button>' : `<small class="why">${ok.why}</small>`}
-      <small>Büyüyünce: daha geniş alan, ${r.next.maxKule} kule, yeni binalar, daha güçlü kapı.</small></div>`;
-    const [ks, kt] = this.icSek('kale', [['up', '🏰 Büyüt'], ['on', '🔮 Önünde ne var'], ['tz', '🪤 Tuzaklar']]); return ['Kale', kt + (ks === 'up' ? h : ks === 'on' ? this.siradaKart() : this.vTuzak())];
+    const e = this.eco, w = e.w, now = Date.now(), S = (this._ic ??= {}), sek = ['up', 'on', 'tz'].includes(S.kale) ? S.kale : 'up', r = e.ageReq(), ok = r && e.canAgeUp(), U = w.castleUp;
+    const sayfa = (h) => ['Kale', this.yanSayfa([{ act: 'ic-sek', arg: 'kale:up', img: 'img/mn/kale.webp', ad: 'Büyüt', sec: sek === 'up', iyi: ok?.ok || U?.bitti }, { act: 'ic-sek', arg: 'kale:on', img: 'img/sim/durbun.webp', ad: 'Önünde ne var', sec: sek === 'on' }, { act: 'ic-sek', arg: 'kale:tz', img: 'img/sim/bomba.webp', ad: 'Tuzaklar', sec: sek === 'tz' }, '-', { act: 'ac-menu', arg: 'proje', img: 'img/sim/vinc.webp', ad: 'Toplu yükselt' }], h)];
+    if (sek === 'on') return sayfa(this.siradaKart()); if (sek === 'tz') return sayfa(this.vTuzak());
+    let h = `${onarKart(e, now, fmtTime)}<div class="kl-bas"><img src="${castleImg(w.castle)}" alt=""><div><b>${castleName(w.castle)}</b><small>Krallık seviyesi ${w.lvl}</small><u class="mn-bar"><i style="width:${Math.min(100, w.xp / xpNeed(w.lvl) * 100)}%"></i></u><small>${w.stats.raids.toLocaleString("tr-TR")} saldırı püskürttün</small></div></div>`;
+    if (U?.bitti) return sayfa(h + `<div class="sec bitti-kart"><img class="yakinda" src="${castleImg(U.to)}" alt=""><b>${castleName(U.to)} hazır!</b><button class="btn buyuk" data-act="onayla" data-arg="kale:">Kaleyi aç</button></div>`);
+    if (U) return sayfa(h + `<div class="sec"><img class="yakinda" src="img/kale-yukseliyor.jpg" alt=""><b>${castleName(U.to)} yapılıyor…</b><div class="pbar"><i style="width:${Math.min(1, (now - U.start) / (U.until - U.start)) * 100}%"></i></div><small>${fmtTime((U.until - now) / 1000)} kaldı</small></div>`);
+    if (!r) return sayfa(h + '<div class="sec"><b>En yüksek kale seviyesi!</b></div>');
+    const ek = r.rows.filter((x) => !x.ok), tm = r.rows.filter((x) => x.ok), ad = (x) => x.hepsi ? `Bütün binalar en az ${x.hedef}. seviye` : x.depo || x.lv ? `${x.ad} ${x.n}. seviye` : `${x.n} ${x.ad}`, img = (x) => x.hepsi ? 'img/sim/evcik.webp' : B[x.t].img;
+    const git = (x) => { if (x.hepsi) return '<button class="btn kucuk2 mn-yap" data-act="ac-menu" data-arg="insa:yuksel">Yükselt</button>'; const b = (x.depo ? e.list('depo') : e.list(x.t))[0]; return x.lv || x.depo ? (b ? `<button class="btn kucuk2 mn-yap" data-act="git-bina" data-arg="${b.id}">Git</button>` : `<button class="btn kucuk2 mn-yap" data-act="ac-menu" data-arg="insa:${x.t}">Kur</button>`) : `<button class="btn kucuk2 mn-yap" data-act="ac-menu" data-arg="insa:${x.t}">Kur</button>`; };
+    const satir = (x) => `<div class="mn-s in-s kl-s"><img src="${img(x)}" alt=""><div><b>${ad(x)}</b><small>${x.have}/${x.n}${x.hepsi ? ' hazır' : ''}</small>${x.ok ? '' : `<u class="mn-bar"><i style="width:${Math.min(100, x.have / x.n * 100)}%"></i></u>`}</div>${x.ok ? '<i class="kl-tik" aria-label="Tamam">✓</i>' : git(x)}</div>`;
+    h += `<h4>Sırada: ${r.next.ad}</h4>${ek.length ? `<section>${ek.map(satir).join('')}</section>` : ''}${tm.length ? `<button class="mn-kilit iyi" data-act="kale-sart" aria-expanded="${!!this.klSart}"><span>${ek.length ? 'Tamamlanan şartlar' : 'Bütün şartlar tamam'}</span><b>${tm.length}</b><em>${this.klSart ? '⌃' : '⌄'}</em></button>${this.klSart ? `<section>${tm.map(satir).join('')}</section>` : ''}` : ''}
+      <section class="kl-bedel"><div class="costs">${this.cost(r.cost)}<span class="cost"><img src="img/r-saat.png">${fmtTime(r.time)}</span></div>${ok.ok ? '<button class="btn buyuk" data-act="cag">Kaleyi büyüt</button>' : `<small class="why">${ok.why}</small>`}<small>Büyüyünce daha geniş alan, ${r.next.maxKule} kule, yeni binalar ve daha güçlü kapı gelir.</small></section>`;
+    return sayfa(h);
   }
 
   // ---------------- hızlandırma düğmeleri
@@ -1628,7 +1610,7 @@ export class Panels {
     else if (a === 'gonder') { const r = e.sendCart(now, this.cartSel); if (r.ok) { this.cartSel = null; g.ui.toast('Araba yola çıktı!', `${r.value} konserve getirecek`); this.close(); const p = e.done('pazar')[0]; const q = g.slotPos(p); g.focus(q.x + 4, q.z); } }
     else if (a === 'yukselt') { const r = e.upgrade(e.byId(+arg), now); if (r.ok) { this.sfx.play('build'); g.syncKingdom(); if (this.cur?.kind === 'insa') g.ui.toast(`${B[e.byId(+arg).t].ad} yükseliyor`, 'İnşaat başladı', B[e.byId(+arg).t].img); } else g.ui.toast(r.why); }
     else if (['sel', 'sel1', 'sefer', 'or-hedef', 'or-mod', 'or-kaydet', 'or-ad', 'seri-dur', 'or-asker', 'or-izle'].includes(a)) this.seferEylem(a, arg, now);
-    else if (a === 'canta-tab') { this.cantaTab = arg; this.body.scrollTop = 0; }
+    else if (a === 'canta-tab') { this.cantaTab = arg; this.yanUst(); }
     else if (a === 'ses-ac') { this.sfx.toggle(); if (!this.sfx.muted) this.sfx.setVol(this.sfx.vol); }
     else if (a === 'kalite') { g.setQuality(arg); }
     else if (a === 'yn') { if (this.ynAct(arg) === false) return; }
@@ -1681,7 +1663,7 @@ export class Panels {
     }
     else if (a === 'koy-tab') { this.koyTab = arg; this.body.scrollTop = 0; }
     else if (a === 'isci-dagit') { e.w.manuelIsci = false; const n = e.autoAssign(); this.sfx.play('pop'); g.ui.toast(`${n} işçi işe gönderildi`, 'Üretim hızlandı', 'img/i-isci.png'); g.hud(true); }
-    else if (a === 'insa-tab') { this.insaTab = arg; this.body.scrollTop = 0; }
+    else if (a === 'insa-tab') { this.insaTab = arg; this.yanUst(); } else if (a === 'insa-kilit') this.insaKilit = !this.insaKilit; else if (a === 'kale-sart') this.klSart = !this.klSart;
     else if (a === 'hamal-kirala') { const r = e.hamalKirala(now); if (r.ok) { this.sfx.play('win'); g.ui.toast('🎒 Hamal Kedi yola çıktı!', `${HAMAL.saat} saat boyunca sen yokken dolan binaları toplayacak`, 'img/i-hamal.png'); } else g.ui.toast(r.why); }
     else if (a === 'hazine-bagis') { const n = Math.floor(e.res.konserve * .25); e.res.konserve -= n; e.yaz('konserve', n, 'Hazineye bağış'); const up = e.hazineEkle(n); this.sfx.play(up ? 'win' : 'coin'); if (up) g.ui.modal({ title: `💰 Hazine ${e.hzn.lv}. seviye!`, vid: 'hazine', tek: true, text: `Krallık hazinesi büyüdü. Bütün üretim ve ordun kalıcı olarak güçlendi: toplam +%${(e.hazineBonus() * 100).toFixed(1).replace('.0', '').replace('.', ',')}.`, btn: 'Yaşasın!' }); else g.ui.toast('💰 Hazineye bağış', `${kisaS(n)} konserve${up ? ` · Hazine ${e.hzn.lv}. seviye!` : ''}`, 'img/i-hazine.png'); e.gunlukYaz('💰', `Hazineye ${kisaS(n)} konserve bağışladın`); }
     else if (a === 'ft-sec') { this._ftS = +arg; this._ftP = null; this.sfx.play('pop'); }
@@ -1697,7 +1679,7 @@ export class Panels {
     else if (a === 'vergi') { e.w.vergi = arg; this.sfx.play('pop'); }
     else if (a === 'akv-kur') { const r = e.akvKur(now); if (r.ok) { this.sfx.play('build'); g.ui.save?.(); this.close(); g.akvEvCiz(); g.akvEvGit(); setTimeout(() => this.open('akvaryum'), 2200); return; } g.ui.toast(r.why || 'Kurulamadı'); }
     else if (['kalfa-tut', 'kalfa-ata', 'kalfa-al', 'kalfa-ekle', 'kalfa-adet', 'kalfa-sil', 'kalfa-tur', 'kalfa-ac', 'kalfa-bina'].includes(a)) { this.kalfaEylem(a, arg); if (a === 'kalfa-bina') return; }
-    else if (a === 'ta-kur' || a === 'ta-topla' || a === 'ta-git') { this.tatilEylem(a, arg); if (!this.cur) return; }
+    else if (a === 'ta-kur' || a === 'ta-topla' || a === 'ta-git' || a === 'ta-bin') { this.tatilEylem(a, arg); if (!this.cur) return; }
     else if (/^(gy|yh|run|lig)-/.test(a)) return this.gucEylem(a, arg);
     else if (a === 'tr-raf' || a === 'tr-git') { this.turistEylem(a); if (!this.cur) return; }
     else if (a === 'gar-yap' || a.startsWith('vagon')) { this.garEylem(a, arg); if (a === 'gar-yap' && this.cur?.kind !== 'gar') return; }
@@ -1754,7 +1736,7 @@ export class Panels {
     else if (a === 'fest-al') { const r = e.festivalAl(now); if (r.ok) { this.sfx.play('win'); g.ui.toast('🎪 Festival sandığı!', Object.entries(r.got).filter(([, v]) => v).map(([k, v]) => `+${v} ${k.startsWith('p:') ? 'parça' : (ITEMS[k] || RES[k])?.ad?.toLowerCase() || k}`).join(', '), 'img/i-festival.png'); } }
     else if (a === 'sofra') { const r = e.sofraIkram(now); if (r.ok) { this.sfx.play('win'); g.ui.toast('🍽 Kral Sofrası ikram edildi!', 'Kahramanlar 1 saat %20 güçlü', 'img/r-sofra.png'); } else g.ui.toast(r.why); }
     else if (a === 'yavru-ad') { const nm = prompt('Yavrunun adı ne olsun?', e.w.yavru?.[+arg]?.ad || ''); if (nm) e.yavruAdla(+arg, nm); }
-    else if (a === 'insa-kat') { this.insaKat = arg || null; this.body.scrollTop = 0; }
+    else if (a === 'insa-kat') { this.insaKat = arg; this.insaTab = 'yeni'; this.insaKilit = false; if (this.cur) this.cur.arg = ''; this.yanUst(); }
     else if (a === 'git-bina') { const b = e.byId(+arg); if (b) { g.pointTo(b, true); } return; }
     else if (a === 'bolgeac') { const r = e.openRegion(arg); if (r.ok) this.close(); }
     else if (a === 'gunlukal') { const t = e.claimDaily(+arg, now); if (t) { this.sfx.play('levelup'); if (t.hepsi) g.ui.toast('🎁 Günün büyük ödülü!', this.odulYazi(t.hepsi), 'img/i-buyuk-sandik.png'); if (t.damga) setTimeout(() => g.ui.toast('🏅 Gün damgası aldın', `Bu hafta ${e.damga.L.length}/${DAMGA}`, 'img/gn-damga.png'), 1800); g.ui.save?.(); for (const [k, v] of Object.entries(t.reward)) if (RES[k]) g.flyIcons(k, g.king.pos.clone().setY(1.5), v); } }
@@ -1767,7 +1749,7 @@ export class Panels {
     else if (a === 'tk-kat') { this.tkKat = arg; this.tkSira = null; }
     else if (a === 'yk-kat') { this.ykKat = arg; }
     else if (a === 'as-sec') { this._ask = arg; this.sfx.play('pop'); }
-    else if (a === 'ic-sek') { const [i, k] = arg.split(':'); (this._ic ??= {})[i] = k; this.body.scrollTop = 0; this.sfx.play('pop'); }
+    else if (a === 'ic-sek') { const [i, k] = arg.split(':'); (this._ic ??= {})[i] = k; this.yanUst(); this.sfx.play('pop'); }
     else if (a === 'pz-tab') { this.pzTab = arg; this.rafSec = null; }
     else if (a === 'raf-sec') { this.rafSec = this.rafSec === +arg ? null : +arg; }
     else if (a === 'raf-kat') { this.rafKat = arg; }
