@@ -691,7 +691,7 @@ export class Panels {
         <div class="iksirler">${Object.entries(POTIONS).map(([id, P]) => { const it = e.potionItem[id], n = e.item(it), on = e.buff(id, now);
           return `<div class="iksir ${on ? 'aktif' : ''}"><img src="${P.img}" alt=""><b>${P.ad}</b><small>${P.desc} · 30 dk</small>${on ? `<span class="sure">Etkin · ${fmtTime(e.buffLeft(id, now))}</span>` : ''}
             <div class="costs">${Object.entries(P.in).map(([k, v]) => `<span class="cost ${e.res[k] >= v ? '' : 'eksik'}"><img src="${RES[k].img}">${v}</span>`).join('')}</div>
-            <div class="row2"><button class="btn kucuk2 ikincil" data-act="demle" data-arg="${b.id}:${id}" ${b.brew || !e.canAfford(P.in) ? 'disabled' : ''}>Demle · ${fmtTime(e.brewTime(b, id))}</button>
+            <div class="row2"><button class="btn kucuk2" data-act="demle" data-arg="${b.id}:${id}" ${b.brew || !e.canAfford(P.in) ? 'disabled' : ''}>Demle · ${fmtTime(e.brewTime(b, id))}</button>
             <button class="btn kucuk2" data-act="ic" data-arg="${id}" ${n ? '' : 'disabled'}>İç (${n})</button></div></div>`; }).join('')}</div></div>`;
     }
     if (b.t === 'karakol' && b.lv > 0) h += this.karakolKart(now);
@@ -1533,7 +1533,7 @@ export class Panels {
     let h = (L ? `<div class="mektup ${lok ? 'hazir' : ''}"><div class="sip-ust"><img class="musteri" src="img/z-posta.jpg" alt=""><b>📜 Kraliyet mektubu</b><span class="sure">${fmtTime((L.until - now) / 1000)}</span></div>
       <div class="sip-mal">${Object.entries(L.items).map(([k, n]) => { const have = Math.floor(e.res[k] || 0); return `<span class="cost ${have >= n ? 'var' : 'eksik'}" ${have >= n ? '' : `data-act="${e.ekAlinir(k) ? 'eksik' : 'kaynak-git'}" data-arg="${e.ekAlinir(k) ? this.ekArg(L.items) : k}" role="button"`}><img src="${RES[k].img}">${Math.min(have, n)}/${n}</span>`; }).join('')}</div>
       <div class="sip-odul"><span class="cost"><img src="img/konserve.png">${L.r.konserve}</span>${this.odul(L.bonus).replace(/class="cost"/g, 'class="cost bonus"')}</div>
-      <button class="btn ${lok ? '' : 'ikincil'}" data-act="mektup" ${lok ? '' : 'disabled'}>${lok ? 'Saraya gönder' : 'Ürün eksik'}</button></div>` : '') +
+      ${lok ? '<button class="btn" data-act="mektup">Saraya gönder</button>' : this.sipEksik(L.items)}</div>` : '') +
       `<img class="yakinda genis" src="img/sahne-siparis.jpg" alt=""><p class="desc">Kedi müşterilerin siparişlerini hazırla, konserve ve sürpriz ödüller kazan. Kale büyüdükçe pano genişler (${ORDERS.slots(e.w.castle)} yer).</p><div class="siparisler">`;
     O.forEach((o, i) => {
       if (o.wait) { h += `<div class="sip bos"><span class="bekle">🐾</span><small>Yeni müşteri yolda</small><b>${fmtTime(Math.max(0, (o.wait - now) / 1000))}</b></div>`; return; }
@@ -1541,7 +1541,7 @@ export class Panels {
       h += `<div class="sip ${ok ? 'hazir' : ''}"><div class="sip-ust"><img class="musteri" src="${C.img}" alt=""><b>${C.ad}</b><button class="sil" data-act="sip-sil" data-arg="${i}" aria-label="Siparişi sil">✕</button></div>
         <div class="sip-mal">${Object.entries(o.items).map(([k, n]) => { const have = Math.floor(e.res[k] || 0); return `<span class="cost ${have >= n ? 'var' : 'eksik'}" ${have >= n ? '' : `data-act="${e.ekAlinir(k) ? 'eksik' : 'kaynak-git'}" data-arg="${e.ekAlinir(k) ? this.ekArg(o.items) : k}" role="button"`}><img src="${RES[k].img}">${Math.min(have, n)}/${n}</span>`; }).join('')}</div>
         <div class="sip-odul"><span class="cost"><img src="img/konserve.png">${o.r.konserve}</span><span class="cost xp">+${o.xp} XP</span>${o.bonus ? this.odul(o.bonus).replace(/class="cost"/g, 'class="cost bonus"') : ''}</div>
-        <button class="btn kucuk2 ${ok ? '' : 'ikincil'}" data-act="sip-ver" data-arg="${i}" ${ok ? '' : 'disabled'}>${ok ? 'Teslim et' : 'Ürün eksik'}</button></div>`;
+        ${ok ? `<button class="btn kucuk2" data-act="sip-ver" data-arg="${i}">Teslim et</button>` : this.sipEksik(o.items)}</div>`;
     });
     return ['Sipariş panosu', h + '</div><small>Eksik ürünü Pazar\'dan alabilirsin. Beğenmediğin siparişi ✕ ile sil: 2 dakika sonra yeni müşteri gelir.</small>'];
   }

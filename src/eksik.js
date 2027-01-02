@@ -16,6 +16,8 @@ export const EksikSayfa = {
   // maliyet içinde pazardan alınabilecek eksik varsa düğmenin taşıyacağı liste ("odun:50,tas:20"), yoksa boş
   ekArg(c, mult = 1) { const e = this.eco, L = Object.entries(c).map(([k, v]) => [k, Math.ceil(v * mult)]); return L.some(([k, n]) => k !== 'konserve' && e.elde(k) < n && e.ekAlinir(k)) ? L.map((q) => q.join(':')).join(',') : ''; },
   // "Kaynak yetmiyor" yazısının yerine düğme koyar; her yazı kendinden önceki maliyetin eksiğini taşır
+  // sipariş ve mektup: eksik pazarda varsa düğme onu aldırır, yoksa yalnız bilgi verir
+  sipEksik(items) { const a = this.ekArg(items); return a ? `<button class="btn kucuk2 ikincil" data-act="eksik" data-arg="${a}">Eksiği al</button>` : '<button class="btn kucuk2" disabled>Ürün eksik</button>'; },
   ekDugme(html) { let son = ''; return html.replace(/data-act="eksik" data-arg="([^"]+)"|class="costs"|<small class="why">([^<]*?)Kaynak yetmiyor<\/small>/g, (m, a, on) => { if (a) { son = a; return m; } if (m[0] === 'c') { son = ''; return m; } const s = son; son = ''; return s ? `<button class="btn kucuk2 ek-dug" data-act="eksik" data-arg="${s}">Eksikleri pazardan al</button>` : m; }); },
   ekAc(arg) {
     const e = this.eco, N = Object.fromEntries(arg.split(',').map((q) => { const [k, n] = q.split(':'); return [k, +n]; })), o = document.createElement('div'); document.querySelector('.ekk')?.remove(); o.className = 'ekk'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Eksikleri pazardan al'); this.sfx.play('pop'); let zam = 0;
