@@ -1,10 +1,10 @@
 // v182: Kayıp Zindan'ın kendisi: kralı parmağınla yürüt, kılıcı sen salla, takla atıp kaç, özel gücü patlat. Odalar ve ödüller zindan.js'te.
 import * as THREE from 'three';
-import { Sahne3, V, rnd, kis, sec, TAU, aciFark, oynat } from './sahne3.js?v=201';
-import { dusmanYap } from './savasAlani.js?v=201';
-import { ekModel } from './blender3d.js?v=201';
-import { GUC, ZIN_ODA, zinCan, zinKamp, zinReis } from './zindan.js?v=201';
-import { ENEMY } from './data.js?v=201';
+import { Sahne3, V, rnd, kis, sec, TAU, aciFark, oynat } from './sahne3.js?v=202';
+import { dusmanYap } from './savasAlani.js?v=202';
+import { ekModel } from './blender3d.js?v=202';
+import { GUC, ZIN_ODA, zinCan, zinKamp, zinReis } from './zindan.js?v=202';
+import { ENEMY } from './data.js?v=202';
 // tür: hız, yaklaşma uzaklığı, gerilme süresi, vuruş biçimi, boy
 const TIP = {
   kilicli: { h: 3, m: 1.5, g: .55, b: 'kes' }, mizrakci: { h: 2.6, m: 2.5, g: .6, b: 'sap' }, sapanci: { h: 2.5, m: 6, g: .7, b: 'at', kac: 4 }, kopek: { h: 3.4, m: 5, g: .65, b: 'kos' }, yarasa: { h: 3.6, m: 3.6, g: .5, b: 'kos', uc: 1.1 }, rakun: { h: 3.5, m: 1.5, g: .45, b: 'kes' }, tilki: { h: 4.6, m: 1.5, g: .36, b: 'kes', cekil: 1 },

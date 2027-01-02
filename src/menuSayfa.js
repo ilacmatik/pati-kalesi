@@ -1,11 +1,11 @@
 // v146: Menü beş sekme; ayrıca menüden açılan sezon, ustalık, kervan, savunma planı ve hikâye sayfaları
-import { HEROES, RES, GOODS, ITEMS, B } from './data.js?v=201';
-import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul } from './sezon.js?v=201';
-import { KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=201';
-import { BASARIM } from './yenilik.js?v=201';
-import { LIG_HEDEF } from './gucYolu.js?v=201';
-import { KART_N } from './kart.js?v=201';
-import { fmtTime } from './economy.js?v=201';
+import { HEROES, RES, GOODS, ITEMS, B } from './data.js?v=202';
+import { SEZON, sezonOdul, HIKAYE, hikayeGuc, hikayeOdul } from './sezon.js?v=202';
+import { KERVAN, USTALIK, UST_AD } from './ekonomi2.js?v=202';
+import { BASARIM } from './yenilik.js?v=202';
+import { LIG_HEDEF } from './gucYolu.js?v=202';
+import { KART_N } from './kart.js?v=202';
+import { fmtTime } from './economy.js?v=202';
 
 const say = (n) => Math.floor(n).toLocaleString('tr-TR'), kisa = (v) => v >= 1e6 ? (v / 1e6).toFixed(1).replace('.0', '') + 'M' : v >= 1e4 ? Math.round(v / 1000) + 'B' : say(v);
 // v200: solda sekmeler, sağda liste. Sekme: [ad, simge, gruplar [başlık, satırlar], ilk açılışta "sık açtıkların"]
