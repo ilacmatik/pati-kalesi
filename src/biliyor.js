@@ -1,7 +1,7 @@
 // v191: "Bunu biliyor muydun?" Oyunu bilmeyene tam ekran, tek konuluk kısa anlatım; düğmesi anlatılan yere götürür.
 // Yalnız işine yarayacak olan çıkar (örneğin hamalı tutmuş olana hamal anlatılmaz), her konu bir kez, günde en çok 2, arada en az 45 dakika oyun.
-import { sim } from './simge.js?v=196';
-import { KALFA_KALE } from './kalfa.js?v=196';
+import { sim } from './simge.js?v=197';
+import { KALFA_KALE } from './kalfa.js?v=197';
 const var_ = (e, t) => e.done(t).length > 0, k = (e) => e.w.castle || 1;
 export const GUNLUK = 2, ARA = 45 * 60, ILKI = 5 * 60; // günde kaç kart, iki kart arası ve açılıştan sonra ilk kart (oyun saniyesi)
 // [kimlik, resim, başlık, yazı, koşul, hedef, düğme]. Hedef: yer:sayfa · bina:tür (yoksa inşa) · araba · dukkan · '' (yalnız bilgi)

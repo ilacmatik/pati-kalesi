@@ -1,9 +1,9 @@
 // v194: Savaş Ejderi köyün göğünde (Game'e karışır): barışta arada bir kalenin çevresinde tur atar, saldırıda düşmanın en kalabalık yerine dalıp nefesini püskürtür.
 // Hasarı düşman canının yüzdesidir: ejder yardım eder, savaşı tek başına bitirmez (asıl katkısı ordu gücüne eklenen paydır).
 import * as THREE from 'three';
-import { ejderYap, EJ_RENK } from './ejder3d.js?v=196';
-import { ejEvre } from './gucYolu.js?v=196';
-import { KEEP } from './data.js?v=196';
+import { ejderYap, EJ_RENK } from './ejder3d.js?v=197';
+import { ejEvre } from './gucYolu.js?v=197';
+import { KEEP } from './data.js?v=197';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a), kis = (v, a, b) => Math.max(a, Math.min(b, v)), OLCEK = .78, YUK = 7.2;
 const P = V(), Y = V(), Q = V(), T = V();
 export const ejVurus = (l, boss) => (boss ? .010 + .0004 * l : .05 + .003 * l); // bir nefes dokunuşu: düşman canının payı (bir dalışta en çok 3 dokunuş)

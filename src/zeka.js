@@ -1,8 +1,8 @@
 // v145: düşman tavırları (kule bozan, asker avcısı, toparlanan) ve kapı bekçilerinin ağ atması. Game'e karışır.
-import { sim } from './simge.js?v=196';
+import { sim } from './simge.js?v=197';
 import * as THREE from 'three';
-import { P, S, merge, mesh, vcMat, ortak } from './models.js?v=196';
-import { buildSoldier } from './army.js?v=196';
+import { P, S, merge, mesh, vcMat, ortak } from './models.js?v=197';
+import { buildSoldier } from './army.js?v=197';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), MAT = vcMat();
 const AG_MAT = new THREE.MeshBasicMaterial({ color: 0xf4ead0, wireframe: true, transparent: true, opacity: .9 });

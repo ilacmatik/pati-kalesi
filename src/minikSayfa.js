@@ -1,6 +1,6 @@
 // v181: Minik yavru sayfası
-import { MinikOyun } from './minikOyun.js?v=196';
-import { BAKIM, MN_AD, MN_BUYU, MN_EVRE, MN_KALE, MN_ENCOK } from './minik.js?v=196';
+import { MinikOyun } from './minikOyun.js?v=197';
+import { BAKIM, MN_AD, MN_BUYU, MN_EVRE, MN_KALE, MN_ENCOK } from './minik.js?v=197';
 const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
 export const MinikSayfa = {
   vMinik() {
