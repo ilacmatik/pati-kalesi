@@ -1,10 +1,10 @@
 // v175: toprak yol ağı. Bütün binalar tek parça, kesintisiz toprak yollarla birbirine bağlı; yayalar, at arabaları, devriyeler ve traktör bu yollardan gider
 import * as THREE from 'three';
-import { ribbon } from './world.js?v=197';
-import { MERA, MEYDAN } from './data.js?v=197';
-import { DIS_YOL, BOY, grup } from './yerlesim.js?v=197';
-import { kisiModel } from './ahali.js?v=197';
-import { buildCart } from './buildings3d.js?v=197';
+import { ribbon } from './world.js?v=198';
+import { MERA, MEYDAN } from './data.js?v=198';
+import { DIS_YOL, BOY, grup } from './yerlesim.js?v=198';
+import { kisiModel } from './ahali.js?v=198';
+import { buildCart } from './buildings3d.js?v=198';
 const rnd = (a, b) => a + Math.random() * (b - a), PI = Math.PI, hy = Math.hypot;
 export const YAYA = ['kervanci', 'terzi', 'postaci', 'usta', 'cirak', 'banker', 'kalfa', 'hoca', 'doktor'];
 // çizgiyi yuvarlatıp eşit aralıklı noktalara böler

@@ -1,8 +1,8 @@
 // v184: Şans çarkı: akşam panayırı çadırında gerçek bir çark. Parmakla savur ya da düğmeye bas; pati dil çivilere vura vura yavaşlatır, sandık açılır.
 import * as THREE from 'three';
-import { Sahne3, V, rnd, kis, sec, TAU } from './sahne3.js?v=197';
-import { ITEMS, RES } from './data.js?v=197';
-import { CARK_GARANTI, CARK_HAK, CARK_RENK } from './cark.js?v=197';
+import { Sahne3, V, rnd, kis, sec, TAU } from './sahne3.js?v=198';
+import { ITEMS, RES } from './data.js?v=198';
+import { CARK_GARANTI, CARK_HAK, CARK_RENK } from './cark.js?v=198';
 const N = 8, DLM = TAU / N, R = 1.62, HY = 3.02, CZ = -.8, SURE = 6.2, AMP = 24;
 // dilimin üstündeki yazı: ne kadar kazanılır
 const etiket = (o) => { const [k, v] = Object.entries(o.r)[0]; return o.r.anahtar && o.r.h60 ? 'HAZİNE' : o.r.ib ? `${o.r.ib + o.r.ic} iksir` : { h60: `${v} saat`, parca: `${v} parça`, altin: `${v} altın`, kart: `${v} paket`, anahtar: `${v} anahtar`, kristal: `${v} kristal` }[k] || String(v); };

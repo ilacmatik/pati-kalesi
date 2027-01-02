@@ -1,10 +1,10 @@
 // Pati Kalesi — krallık binaları, işçi kediler, inek, at arabası (hepsi kodla)
-import { isaret } from './blender3d.js?v=197';
-import { limanParca } from './liman.js?v=197';
-import { MERKEZ_BINA, MERKEZ_OLCEK } from './merkez.js?v=197';
-import { BOY } from './yerlesim.js?v=197';
+import { isaret } from './blender3d.js?v=198';
+import { limanParca } from './liman.js?v=198';
+import { MERKEZ_BINA, MERKEZ_OLCEK } from './merkez.js?v=198';
+import { BOY } from './yerlesim.js?v=198';
 import * as THREE from 'three';
-import { ortak, merge, P, S, C, B, K, Cap, T, vcMat, mesh, buildCat, rockGeo, treeGeo, COL, blobShadow } from './models.js?v=197';
+import { ortak, merge, P, S, C, B, K, Cap, T, vcMat, mesh, buildCat, rockGeo, treeGeo, COL, blobShadow } from './models.js?v=198';
 
 const MAT = vcMat();
 const grp = (x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); return g; };

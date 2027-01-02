@@ -1,9 +1,9 @@
 // v184: akvaryumun üç boyutlu içi. Balıklar eski çizimlerin hacim verilmiş hâlidir: yanları resimden, gövde kalınlığı BICIM'den gelir, kuyruk gölgelendiricide bükülür.
 // Ekrandaki yerler akvaryumSahne.js'in piksel dünyasıyla aynıdır: balık, yem ve dokunma hep üst üste oturur.
 import * as THREE from 'three';
-import { Sahne3, V, rnd, kis } from './sahne3.js?v=197';
-import { ekModel } from './blender3d.js?v=197';
-import { ORTA } from './grafik.js?v=197';
+import { Sahne3, V, rnd, kis } from './sahne3.js?v=198';
+import { ekModel } from './blender3d.js?v=198';
+import { ORTA } from './grafik.js?v=198';
 const UZ = 13.7, BOYH = 10, zam = { value: 0 };
 // gövde: [x, orta y, yarı yükseklik] (resmin enine oranla); k: kalınlık oranı
 const BICIM = {

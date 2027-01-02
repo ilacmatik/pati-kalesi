@@ -1,7 +1,7 @@
 // v181: Aile Adası sayfası: ada, günlük görevler, balon yarışı
-import { ADA_BINA, ADA_GOREV, ADA_ESIK, ADA_KALE, adaSv, derbi, yarisSira, yarisOdul } from './ada.js?v=197';
-import { AdaOyun } from './adaOyun.js?v=197';
-import { adaEsitle } from './aileOyun.js?v=197';
+import { ADA_BINA, ADA_GOREV, ADA_ESIK, ADA_KALE, adaSv, derbi, yarisSira, yarisOdul } from './ada.js?v=198';
+import { AdaOyun } from './adaOyun.js?v=198';
+import { adaEsitle } from './aileOyun.js?v=198';
 const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;'), say = (n) => Math.floor(n).toLocaleString('tr-TR');
 export const AdaSayfa = {
   adaYukle(zorla) { if (this._adB || (this._ad && !zorla)) return; this._adB = 1; adaEsitle(this.eco).then((r) => { this._adB = 0; this._ad = r; if (this.cur?.kind === 'ada') this.render(); }, () => { this._adB = 0; this._ad = { error: 'Bağlantı yok' }; }); },

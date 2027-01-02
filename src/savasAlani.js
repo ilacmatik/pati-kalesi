@@ -1,15 +1,15 @@
 // v147: Sefer savaş alanı: ordu kampa varınca gönderilen takım ile düşman karşı karşıya gelir, birkaç saniye kendiliğinden savaşır.
 // Sonuç resolveMarch'ta bellidir (rapor); burası onu kendi askerlerinin modelleriyle canlandırır. Köyün sahnesinden ayrıdır, çizici ortaktır.
 import * as THREE from 'three';
-import { isaret, ekModel } from './blender3d.js?v=197';
-import { PARLAK, ORTA, suZaman } from './grafik.js?v=197';
-import * as M from './models.js?v=197';
-import { Particles } from './fx.js?v=197';
-import { buildSoldier } from './army.js?v=197';
-import { GORUNUM } from './komutan.js?v=197';
-import { ribbon } from './world.js?v=197';
-import { UNITS, ENEMY, HEROES, CAMPS } from './data.js?v=197';
-import { sim } from './simge.js?v=197';
+import { isaret, ekModel } from './blender3d.js?v=198';
+import { PARLAK, ORTA, suZaman } from './grafik.js?v=198';
+import * as M from './models.js?v=198';
+import { Particles } from './fx.js?v=198';
+import { buildSoldier } from './army.js?v=198';
+import { GORUNUM } from './komutan.js?v=198';
+import { ribbon } from './world.js?v=198';
+import { UNITS, ENEMY, HEROES, CAMPS } from './data.js?v=198';
+import { sim } from './simge.js?v=198';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a), kis = (v, a, b) => Math.max(a, Math.min(b, v)), say = (n) => Math.round(n).toLocaleString('tr-TR');
 const { P, C, K, S, B } = M, MENZIL = new Set(['okcu', 'avci', 'topcu', 'sapanci', 'buyucu', 'yildizok']);
